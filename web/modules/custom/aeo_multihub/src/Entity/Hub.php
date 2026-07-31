@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\aeo_multihub\Entity;
 
 use Drupal\Core\Entity\ContentEntityBase;
+use Drupal\Core\Entity\EntityStorageException;
+use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
 
@@ -439,6 +441,26 @@ final class Hub extends ContentEntityBase {
       ]);
 
     return $fields;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function preSave(EntityStorageInterface $storage): void {
+    parent::preSave($storage);
+    $violations = $this->validate();
+    if ($violations->count() > 0) {
+      throw new EntityStorageException(
+        'Hub validation failed: ' . (string) $violations
+      );
+    }
+  }
+
+  /**
+   * Hub settings — to be extended later.
+   */
+  public static function getSettings(): array {
+    return [];
   }
 
 }
