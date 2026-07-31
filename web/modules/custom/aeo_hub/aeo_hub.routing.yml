@@ -7,6 +7,20 @@ aeo_hub.jsonld:
   options:
     no_cache: TRUE
 
+aeo_hub.jsonld_node:
+  path: '/jsonld/node/{node}'
+  defaults:
+    _controller: 'Drupal\aeo_hub\Controller\HubApiController::node'
+  requirements:
+    _access: 'TRUE'
+    _entity_access: node.view
+    node: \d+
+  options:
+    no_cache: TRUE
+    parameters:
+      node:
+        type: entity:node
+
 aeo_hub.llms_txt:
   path: '/llms.txt'
   defaults:
