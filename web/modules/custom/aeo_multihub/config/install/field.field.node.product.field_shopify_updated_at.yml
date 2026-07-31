@@ -1,0 +1,18 @@
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_shopify_updated_at
+    - node.type.product
+id: node.product.field_shopify_updated_at
+field_name: field_shopify_updated_at
+entity_type: node
+bundle: product
+label: 'Updated At'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string
