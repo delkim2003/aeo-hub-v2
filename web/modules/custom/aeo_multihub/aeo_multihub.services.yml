@@ -1,2 +1,10 @@
 services:
-  # Services will be added in later tasks.
+  aeo_multihub.hub_resolver:
+    class: Drupal\aeo_multihub\Service\HubResolver
+    arguments: ['@entity_type.manager', '@request_stack']
+
+  aeo_multihub.hub_resolver_subscriber:
+    class: Drupal\aeo_multihub\EventSubscriber\HubResolverSubscriber
+    arguments: ['@aeo_multihub.hub_resolver']
+    tags:
+      - { name: event_subscriber }
