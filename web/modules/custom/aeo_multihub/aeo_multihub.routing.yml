@@ -1,0 +1,27 @@
+aeo_multihub.jsonld:
+  path: /jsonld
+  defaults:
+    _controller: 'Drupal\aeo_multihub\Controller\ApiController::jsonld'
+  requirements:
+    _access: 'TRUE'
+
+aeo_multihub.llms_txt:
+  path: /llms.txt
+  defaults:
+    _controller: 'Drupal\aeo_multihub\Controller\ApiController::llmsTxt'
+  requirements:
+    _access: 'TRUE'
+
+aeo_multihub.api_v1_score:
+  path: /api/v1/score/{nid}
+  defaults:
+    _controller: 'Drupal\aeo_multihub\Controller\ApiController::score'
+  requirements:
+    _access: 'TRUE'
+
+aeo_multihub.api_v1_analyze:
+  path: /api/v1/analyze
+  defaults:
+    _controller: 'Drupal\aeo_multihub\Controller\ApiController::analyze'
+  requirements:
+    _access: 'TRUE'
