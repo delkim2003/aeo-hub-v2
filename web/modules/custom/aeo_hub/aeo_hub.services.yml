@@ -1,2 +1,4 @@
 services:
-  # Services will be added in later tasks.
+  aeo_hub.shopify_lock:
+    class: Drupal\aeo_hub\Service\ShopifyLockService
+    arguments: ['@lock']

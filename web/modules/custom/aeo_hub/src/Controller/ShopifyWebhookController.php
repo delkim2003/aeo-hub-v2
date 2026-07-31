@@ -5,10 +5,22 @@ declare(strict_types=1);
 namespace Drupal\aeo_hub\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\aeo_hub\Service\ShopifyLockServiceInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 final class ShopifyWebhookController extends ControllerBase {
+
+  public function __construct(
+    private readonly ShopifyLockServiceInterface $shopifyLock,
+  ) {}
+
+  public static function create(ContainerInterface $container): static {
+    return new static(
+      $container->get('aeo_hub.shopify_lock'),
+    );
+  }
 
   public function receive(Request $request): JsonResponse {
     $domain = $request->headers->get('X-Shopify-Shop-Domain');
@@ -50,10 +62,21 @@ final class ShopifyWebhookController extends ControllerBase {
       return new JsonResponse(['status' => 'received'], 202);
     }
 
-    if ($topic === 'products/create' || $topic === 'products/update') {
-      $data = json_decode($payload, TRUE, 512, JSON_THROW_ON_ERROR);
-      $shopifyId = $data['id'] ?? NULL;
-      if ($shopifyId) {
+    $data = json_decode($payload, TRUE, 512, JSON_THROW_ON_ERROR);
+    $shopifyId = $data['id'] ?? NULL;
+    if (!$shopifyId) {
+      return new JsonResponse(['error' => 'Missing product ID'], 400);
+    }
+
+    if (!$this->shopifyLock->acquire((string) $shopifyId)) {
+      \Drupal::logger('aeo_hub')->warning('Lock conflict for Shopify product @shopify_id', [
+        '@shopify_id' => $shopifyId,
+      ]);
+      return new JsonResponse(['error' => 'Conflict – product is already being processed'], 409);
+    }
+
+    try {
+      if ($topic === 'products/create' || $topic === 'products/update') {
         $nodes = $this->entityTypeManager()->getStorage('node')->loadByProperties([
           'type' => 'product',
           'field_shopify_id' => $shopifyId,
@@ -71,13 +94,8 @@ final class ShopifyWebhookController extends ControllerBase {
           ]);
         }
       }
-      return new JsonResponse(['status' => 'received'], 202);
-    }
 
-    if ($topic === 'products/delete') {
-      $data = json_decode($payload, TRUE, 512, JSON_THROW_ON_ERROR);
-      $shopifyId = $data['id'] ?? NULL;
-      if ($shopifyId) {
+      if ($topic === 'products/delete') {
         $nodes = $this->entityTypeManager()->getStorage('node')->loadByProperties([
           'type' => 'product',
           'field_shopify_id' => $shopifyId,
@@ -90,10 +108,12 @@ final class ShopifyWebhookController extends ControllerBase {
           ]);
         }
       }
+
       return new JsonResponse(['status' => 'received'], 202);
     }
-
-    return new JsonResponse(['status' => 'received'], 202);
+    finally {
+      $this->shopifyLock->release((string) $shopifyId);
+    }
   }
 
 }
