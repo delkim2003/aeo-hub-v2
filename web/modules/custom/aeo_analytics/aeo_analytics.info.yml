@@ -1,0 +1,7 @@
+name: AEO Analytics
+type: module
+description: 'Analytics and reporting module for AEO Hub.'
+core_version_requirement: ^11
+package: AEO
+dependencies:
+  - aeo_hub:aeo_hub

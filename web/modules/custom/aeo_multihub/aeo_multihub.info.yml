@@ -1,0 +1,7 @@
+name: AEO MultiHub
+type: module
+description: 'Multi-hub federation and management for AEO Hub.'
+core_version_requirement: ^11
+package: AEO
+dependencies:
+  - aeo_hub:aeo_hub

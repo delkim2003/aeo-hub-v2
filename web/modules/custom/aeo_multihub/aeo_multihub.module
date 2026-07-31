@@ -1,0 +1,10 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @file
+ * AEO MultiHub module — federates multiple AEO Hub instances.
+ *
+ * @see \Drupal\aeo_multihub\Service\AeoMultihubServiceInterface
+ */
