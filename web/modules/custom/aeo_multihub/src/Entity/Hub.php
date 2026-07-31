@@ -53,7 +53,7 @@ final class Hub extends ContentEntityBase {
       ->setRequired(TRUE)
       ->setSetting('max_length', 255)
       ->addConstraint('UniqueField')
-      ->addConstraint('Length', ['max' => 255])
+      ->addPropertyConstraints('value', ['Length' => ['max' => 255]])
       ->setDisplayOptions('form', [
         'type' => 'string_textfield',
         'weight' => -50,
@@ -64,7 +64,7 @@ final class Hub extends ContentEntityBase {
       ->setDescription(t('Human-readable display name for this hub.'))
       ->setRequired(TRUE)
       ->setSetting('max_length', 255)
-      ->addConstraint('Length', ['max' => 255])
+      ->addPropertyConstraints('value', ['Length' => ['max' => 255]])
       ->setDisplayOptions('form', [
         'type' => 'string_textfield',
         'weight' => -49,
@@ -423,10 +423,10 @@ final class Hub extends ContentEntityBase {
       ->setLabel(t('Subdomain'))
       ->setDescription(t('Subdomain prefix for this hub.'))
       ->setSetting('max_length', 255)
-      ->addConstraint('Regex', [
+      ->addPropertyConstraints('value', ['Regex' => [
         'pattern' => $subdomain_pattern,
         'message' => $subdomain_message,
-      ])
+      ]])
       ->setDisplayOptions('form', [
         'type' => 'string_textfield',
         'weight' => 40,
