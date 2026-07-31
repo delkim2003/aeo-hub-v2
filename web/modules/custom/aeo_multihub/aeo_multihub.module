@@ -8,3 +8,53 @@ declare(strict_types=1);
  *
  * @see \Drupal\aeo_multihub\Service\AeoMultihubServiceInterface
  */
+
+use Drupal\Core\Entity\Query\QueryInterface;
+
+/**
+ * Implements hook_entity_query_alter().
+ *
+ * Filters node entity queries by the current hub on frontend paths
+ * via a whitelist approach. Admin, CLI, API, and other paths are
+ * left untouched.
+ */
+function aeo_multihub_entity_query_alter(QueryInterface $query): void {
+  if (PHP_SAPI === 'cli') {
+    return;
+  }
+
+  $request = \Drupal::requestStack()->getCurrentRequest();
+  if ($request === NULL) {
+    return;
+  }
+
+  $entityType = $query->getEntityType();
+  if ($entityType !== 'node') {
+    return;
+  }
+
+  $path = $request->getPathInfo();
+  $whitelist = [
+    '/node/', '/blog/', '/produkte/', '/produkt/', '/faq/',
+    '/autor/', '/event/', '/video/', '/howto/', '/localbusiness/',
+    '/page/', '/article/',
+  ];
+  $found = FALSE;
+  foreach ($whitelist as $prefix) {
+    if (\str_starts_with($path, $prefix)) {
+      $found = TRUE;
+      break;
+    }
+  }
+  if (!$found) {
+    return;
+  }
+
+  $hubResolver = \Drupal::service('aeo_multihub.hub_resolver');
+  $hubId = $hubResolver->getHubId();
+  if ($hubId === 'default') {
+    return;
+  }
+
+  $query->condition('field_hub_reference', $hubId);
+}
