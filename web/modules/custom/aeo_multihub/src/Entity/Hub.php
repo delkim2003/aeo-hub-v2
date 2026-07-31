@@ -26,10 +26,10 @@ use Drupal\Core\Field\BaseFieldDefinition;
  *       "delete" = "Drupal\aeo_multihub\Form\HubDeleteForm",
  *     },
  *   },
- *   admin_permission = "administer site configuration",
+ *   admin_permission = "administer aeo hub",
  *   base_table = "aeo_hub",
- *   data_table = "aeo_hub_field_data",
  *   links = {
+ *     "add-form" = "/admin/aeo/hubs/add",
  *     "canonical" = "/admin/aeo/hubs/{aeo_hub}",
  *     "edit-form" = "/admin/aeo/hubs/{aeo_hub}/edit",
  *     "delete-form" = "/admin/aeo/hubs/{aeo_hub}/delete",

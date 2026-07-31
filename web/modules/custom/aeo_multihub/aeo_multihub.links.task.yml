@@ -1,0 +1,15 @@
+entity.aeo_hub.canonical:
+  route_name: entity.aeo_hub.canonical
+  base_route: entity.aeo_hub.canonical
+  title: 'View'
+
+entity.aeo_hub.edit_form:
+  route_name: entity.aeo_hub.edit_form
+  base_route: entity.aeo_hub.canonical
+  title: 'Edit'
+
+entity.aeo_hub.delete_form:
+  route_name: entity.aeo_hub.delete_form
+  base_route: entity.aeo_hub.canonical
+  title: 'Delete'
+  weight: 10

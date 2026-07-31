@@ -1,0 +1,5 @@
+entity.aeo_hub.add_form:
+  route_name: entity.aeo_hub.add_form
+  title: 'Add Hub'
+  appears_on:
+    - entity.aeo_hub.collection

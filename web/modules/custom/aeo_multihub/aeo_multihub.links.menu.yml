@@ -1,0 +1,6 @@
+aeo_multihub.admin:
+  title: 'Hubs'
+  description: 'Manage AEO Hub instances'
+  route_name: entity.aeo_hub.collection
+  parent: system.admin_config
+  weight: -10
