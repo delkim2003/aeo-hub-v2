@@ -1,1 +1,27 @@
-# Routes will be added in Task 2.6.
+aeo_hub.jsonld:
+  path: '/jsonld'
+  defaults:
+    _controller: 'Drupal\aeo_hub\Controller\HubApiController::jsonld'
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+aeo_hub.llms_txt:
+  path: '/llms.txt'
+  defaults:
+    _controller: 'Drupal\aeo_hub\Controller\HubApiController::llmsTxt'
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+aeo_hub.api:
+  path: '/api/v1/{endpoint}'
+  defaults:
+    _controller: 'Drupal\aeo_hub\Controller\HubApiController::api'
+  requirements:
+    _access: 'TRUE'
+    endpoint: '.+'
+  options:
+    no_cache: TRUE
