@@ -18,6 +18,14 @@ final class ShopifyImportService implements ShopifyImportServiceInterface {
   public function importProduct(array $data, string $hubId): int {
     $shopifyId = (string) $data['id'];
 
+    if (strtolower($data['status'] ?? '') !== 'active') {
+      \Drupal::logger('aeo_hub')->notice('Skipping non-active product @shopify_id (status: @status)', [
+        '@shopify_id' => $shopifyId,
+        '@status' => $data['status'] ?? 'unknown',
+      ]);
+      return 0;
+    }
+
     if (!$this->shopifyLock->acquire($shopifyId)) {
       $nodes = $this->entityTypeManager->getStorage('node')->loadByProperties([
         'type' => 'product',

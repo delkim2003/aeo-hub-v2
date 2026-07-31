@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\aeo_hub\Commands;
+
+use Drush\Attributes as CLI;
+use Drush\Commands\DrushCommands;
+
+final class AeoHubCommands extends DrushCommands {
+
+  #[CLI\Command(name: 'aeo:sync')]
+  #[CLI\Argument(name: 'batchSize', description: 'Maximum products to queue per hub.')]
+  #[CLI\Option(name: 'batch-size', description: 'Maximum products to queue per hub.')]
+  #[CLI\Usage(name: 'drush aeo:sync', description: 'Run full sync.')]
+  #[CLI\Usage(name: 'drush aeo:sync --batch-size=25', description: 'Run sync with a batch size of 25 per hub.')]
+  public function sync(int $batchSize = 50): void {
+    $lastSync = \Drupal::state()->get('aeo_hub.last_sync', 0);
+
+    $this->logger()->info('Starting aeo:sync. Last sync: @last', [
+      '@last' => $lastSync ? date('c', (int) $lastSync) : 'never',
+    ]);
+
+    $hubs = \Drupal::entityTypeManager()->getStorage('aeo_hub')->loadMultiple();
+    if (empty($hubs)) {
+      $this->logger()->warning('No aeo_hub entities found.');
+      $this->output()->writeln('No hub entities to sync.');
+      return;
+    }
+
+    $totalQueued = 0;
+
+    foreach ($hubs as $hub) {
+      $this->logger()->info('Checking hub @id', ['@id' => $hub->id()]);
+
+      $products = $this->simulateSync($hub, $lastSync);
+
+      if (empty($products)) {
+        $this->logger()->info('No products to queue for hub @id', ['@id' => $hub->id()]);
+        continue;
+      }
+
+      $queue = \Drupal::queue('aeo_hub_shopify_import');
+      $count = 0;
+
+      foreach ($products as $product) {
+        if ($count >= $batchSize) {
+          break;
+        }
+        $queue->createItem([
+          'product' => $product,
+          'hub_id' => $hub->id(),
+        ]);
+        $count++;
+      }
+
+      $totalQueued += $count;
+      $this->logger()->info('Queued @count products for hub @id', [
+        '@count' => $count,
+        '@id' => $hub->id(),
+      ]);
+    }
+
+    \Drupal::state()->set('aeo_hub.last_sync', time());
+
+    $this->logger()->info('Sync complete. Total products queued: @total', [
+      '@total' => $totalQueued,
+    ]);
+    $this->output()->writeln("Sync complete. Queued {$totalQueued} products.");
+  }
+
+  private function simulateSync(object $hub, int $lastSync): array {
+    $this->logger()->info(
+      'Stub: Shopify credentials for hub @id not yet configured — skipping real API call.',
+      ['@id' => $hub->id()]
+    );
+    return [];
+  }
+
+}

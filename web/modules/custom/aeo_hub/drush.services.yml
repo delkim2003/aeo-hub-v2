@@ -1,0 +1,5 @@
+services:
+  aeo_hub.commands:
+    class: Drupal\aeo_hub\Commands\AeoHubCommands
+    tags:
+      - { name: drush.command }
