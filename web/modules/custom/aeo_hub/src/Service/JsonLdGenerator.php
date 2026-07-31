@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_hub\Service;
 
+use Drupal\aeo_multihub\Service\HubResolverInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
 
 final class JsonLdGenerator implements JsonLdGeneratorInterface {
 
   public function __construct(
     private readonly LoggerChannelFactoryInterface $loggerFactory,
+    private readonly HubResolverInterface $hubResolver,
+    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly FileUrlGeneratorInterface $fileUrlGenerator,
   ) {}
 
   public function generateProductJsonLd(NodeInterface $node): array {
@@ -104,16 +111,100 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
 
   public function generateSiteJsonLd(): array {
     try {
+      $hubId = $this->hubResolver->getHubId();
+      if ($hubId === 'default') {
+        return [
+          '@context' => 'https://schema.org',
+          '@graph' => [],
+        ];
+      }
+
+      $hub = $this->hubResolver->getHubEntity();
+      if (!$hub) {
+        return [
+          '@context' => 'https://schema.org',
+          '@graph' => [],
+        ];
+      }
+
+      $hubName = '';
+      if ($hub->hasField('hub_name') && !$hub->get('hub_name')->isEmpty()) {
+        $hubName = $hub->get('hub_name')->value;
+      }
+
+      $canonicalUrl = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
+
+      $logoUrl = '';
+      if ($hub->hasField('logo_path') && !$hub->get('logo_path')->isEmpty()) {
+        $media = $hub->get('logo_path')->entity;
+        if ($media && $media->hasField('field_media_image') && !$media->get('field_media_image')->isEmpty()) {
+          $file = $media->get('field_media_image')->entity;
+          if ($file) {
+            $logoUrl = $this->fileUrlGenerator->generateAbsoluteString($file->getFileUri());
+          }
+        }
+      }
+
+      $socialFields = [
+        'social_facebook',
+        'social_instagram',
+        'social_youtube',
+        'social_linkedin',
+        'social_tiktok',
+        'social_twitter',
+      ];
+
+      $sameAs = [];
+      foreach ($socialFields as $fieldName) {
+        if ($hub->hasField($fieldName) && !$hub->get($fieldName)->isEmpty()) {
+          $value = $hub->get($fieldName)->value;
+          if ($value !== NULL && $value !== '') {
+            $sameAs[] = $value;
+          }
+        }
+      }
+
+      $graph = [];
+      $organization = [
+        '@type' => 'Organization',
+        'name' => $hubName,
+        'url' => $canonicalUrl,
+      ];
+
+      if ($logoUrl !== '') {
+        $organization['logo'] = $logoUrl;
+      }
+
+      if ($sameAs !== []) {
+        $organization['sameAs'] = $sameAs;
+      }
+
+      $graph[] = $organization;
+
+      $graph[] = [
+        '@type' => 'WebSite',
+        'name' => $hubName,
+        'url' => $canonicalUrl,
+        'potentialAction' => [
+          '@type' => 'SearchAction',
+          'target' => $canonicalUrl . 'search?q={search_term}',
+          'query-input' => 'required name=search_term',
+        ],
+      ];
+
       return [
         '@context' => 'https://schema.org',
-        '@graph' => [],
+        '@graph' => $graph,
       ];
     }
     catch (\Throwable $e) {
       $this->loggerFactory->get('aeo_hub')->error('JSON-LD Site generation failed: @message', [
         '@message' => $e->getMessage(),
       ]);
-      return [];
+      return [
+        '@context' => 'https://schema.org',
+        '@graph' => [],
+      ];
     }
   }
 

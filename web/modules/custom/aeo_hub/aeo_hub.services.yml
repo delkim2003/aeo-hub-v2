@@ -9,4 +9,4 @@ services:
 
   aeo_hub.jsonld_generator:
     class: Drupal\aeo_hub\Service\JsonLdGenerator
-    arguments: ['@logger.factory']
+    arguments: ['@logger.factory', '@aeo_multihub.hub_resolver', '@entity_type.manager', '@file_url_generator']
