@@ -18,6 +18,9 @@ use Drupal\Core\Field\BaseFieldDefinition;
  *   label = @Translation("Hub"),
  *   handlers = {
  *     "list_builder" = "Drupal\aeo_multihub\HubListBuilder",
+ *     "route_provider" = {
+ *       "html" = "Drupal\Core\Entity\Routing\DefaultHtmlRouteProvider",
+ *     },
  *     "form" = {
  *       "default" = "Drupal\aeo_multihub\Form\HubForm",
  *       "delete" = "Drupal\aeo_multihub\Form\HubDeleteForm",
