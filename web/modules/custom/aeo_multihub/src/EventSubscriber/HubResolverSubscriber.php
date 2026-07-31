@@ -72,14 +72,27 @@ final class HubResolverSubscriber implements EventSubscriberInterface {
         }
       }
 
-      if ($this->hubResolver->getHubId() !== 'default') {
+      // Canonical tag: inject for subdomain-based hubs.
+      $hubId = $this->hubResolver->getHubId();
+      if ($hubId !== 'default') {
         $theme = $this->hubResolver->getTheme();
         $subdomain = $theme['subdomain'] ?? NULL;
         if (!empty($subdomain)) {
-          $canonical = "<link rel=\"canonical\" href=\"https://{$subdomain}.aeo-hub.de\" />\n</head>";
+          $request = $event->getRequest();
+          $host = $request->getHost();
+          $scheme = $request->getScheme();
+          $path = $request->getRequestUri();
+
+          $parts = \explode('.', $host);
+          $baseDomain = \count($parts) >= 3
+            ? \implode('.', \array_slice($parts, -2))
+            : $host;
+          $canonicalUrl = $scheme . '://' . $subdomain . '.' . $baseDomain . $path;
+          $linkTag = '<link rel="canonical" href="' . $canonicalUrl . "\">\n</head>";
+
           $content = $response->getContent();
           if ($content !== FALSE) {
-            $content = \str_replace('</head>', $canonical, (string) $content);
+            $content = \str_replace('</head>', $linkTag, (string) $content);
             $response->setContent($content);
           }
         }
