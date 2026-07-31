@@ -25,3 +25,13 @@ aeo_hub.api:
     endpoint: '.+'
   options:
     no_cache: TRUE
+
+aeo_hub.shopify_webhook:
+  path: '/aeo-api/shopify/webhook'
+  defaults:
+    _controller: 'Drupal\aeo_hub\Controller\ShopifyWebhookController::receive'
+  requirements:
+    _access: 'TRUE'
+    _method: POST
+  options:
+    no_cache: TRUE
