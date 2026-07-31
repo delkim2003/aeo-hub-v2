@@ -1,0 +1,10 @@
+langcode: de
+status: true
+dependencies:
+  module:
+    - node
+id: node.aeo_snippet
+label: 'AEO Snippet'
+description: ''
+targetEntityType: node
+cache: true
