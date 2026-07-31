@@ -184,6 +184,47 @@ final class HubResolver implements HubResolverInterface {
   }
 
   /**
+   * {@inheritdoc}
+   */
+  public function getCssCustomProperties(): string {
+    $theme = $this->getTheme();
+    if ($theme === []) {
+      return '';
+    }
+
+    $designFields = ['accent_color', 'headline_font', 'body_font', 'mono_font'];
+
+    $lines = [];
+    foreach ($designFields as $field) {
+      if (!isset($theme[$field])) {
+        continue;
+      }
+      $varName = '--hub-' . \str_replace('_', '-', $field);
+      $value = $theme[$field];
+
+      // Strip any tags from field values (prevents CSS injection).
+      if (\is_string($value)) {
+        $value = \strip_tags($value);
+      }
+
+      // Font fields need quotes; colors/hex values do not.
+      $fontFields = ['headline_font', 'body_font', 'mono_font'];
+      if (\in_array($field, $fontFields, TRUE)) {
+        $lines[] = "  {$varName}: '{$value}';";
+      }
+      else {
+        $lines[] = "  {$varName}: {$value};";
+      }
+    }
+
+    if ($lines === []) {
+      return '';
+    }
+
+    return ":root {\n" . \implode("\n", $lines) . "\n}";
+  }
+
+  /**
    * Returns the active hub override array for the current request.
    *
    * @return array|null

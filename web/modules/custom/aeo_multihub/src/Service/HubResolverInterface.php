@@ -58,4 +58,18 @@ interface HubResolverInterface {
    */
   public function getAllHubs(): array;
 
+  /**
+   * Returns a CSS :root custom-property block string for the active hub.
+   *
+   * Maps design-relevant theme fields (accent_color, headline_font,
+   * body_font, mono_font) to `--hub-*` CSS custom properties.
+   *
+   * Returns an empty string when the default hub is active or when
+   * the theme array contains no design fields.
+   *
+   * @return string
+   *   CSS :root block, e.g. ":root { ... }", or "".
+   */
+  public function getCssCustomProperties(): string;
+
 }

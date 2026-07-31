@@ -59,6 +59,19 @@ final class HubResolverSubscriber implements EventSubscriberInterface {
       'X-Drupal-Cache-Tags',
       $existing ? "$existing $tag" : $tag,
     );
+
+    $contentType = $response->headers->get('Content-Type', '');
+    if (\str_contains($contentType, 'text/html')) {
+      $css = $this->hubResolver->getCssCustomProperties();
+      if ($css !== '') {
+        $styleTag = "<style id=\"hub-custom-properties\">\n{$css}\n</style>\n</head>";
+        $content = $response->getContent();
+        if ($content !== FALSE) {
+          $content = \str_replace('</head>', $styleTag, (string) $content);
+          $response->setContent($content);
+        }
+      }
+    }
   }
 
 }
