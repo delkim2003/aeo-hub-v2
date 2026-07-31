@@ -1,1 +1,2 @@
-{"plugin": ["openrtk"]}
+{
+  "$schema": "https://opencode.ai/config.json","plugin": ["openrtk"]}

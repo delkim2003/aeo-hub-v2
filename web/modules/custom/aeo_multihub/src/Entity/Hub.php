@@ -57,6 +57,8 @@ final class Hub extends ContentEntityBase {
       ->setSetting('max_length', 255)
       ->addConstraint('UniqueField')
       ->addPropertyConstraints('value', ['Length' => ['max' => 255]])
+      ->setReadOnly(TRUE)
+      ->setDisplayConfigurable('form', FALSE)
       ->setDisplayOptions('form', [
         'type' => 'string_textfield',
         'weight' => -50,

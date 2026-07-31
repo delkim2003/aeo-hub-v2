@@ -88,7 +88,7 @@ final class HubResolverSubscriber implements EventSubscriberInterface {
             ? \implode('.', \array_slice($parts, -2))
             : $host;
           $canonicalUrl = $scheme . '://' . $subdomain . '.' . $baseDomain . $path;
-          $linkTag = "<link rel=\"canonical\" href=\"{$canonicalUrl}\">\n</head>";
+          $linkTag = '<link rel="canonical" href="' . \htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') . "\">\n</head>";
 
           $content = $response->getContent();
           if ($content !== FALSE) {
