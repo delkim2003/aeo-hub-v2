@@ -28,8 +28,7 @@ function aeo_multihub_entity_query_alter(QueryInterface $query): void {
     return;
   }
 
-  $entityType = $query->getEntityType();
-  if ($entityType !== 'node') {
+  if (!method_exists($query, 'getEntityTypeId') || $query->getEntityTypeId() !== 'node') {
     return;
   }
 
