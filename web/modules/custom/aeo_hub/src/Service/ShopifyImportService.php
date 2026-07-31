@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\aeo_hub\Service;
+
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\aeo_multihub\Service\HubResolverInterface;
+
+final class ShopifyImportService implements ShopifyImportServiceInterface {
+
+  public function __construct(
+    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly ShopifyLockServiceInterface $shopifyLock,
+    private readonly HubResolverInterface $hubResolver,
+  ) {}
+
+  public function importProduct(array $data, string $hubId): int {
+    $shopifyId = (string) $data['id'];
+
+    if (!$this->shopifyLock->acquire($shopifyId)) {
+      $nodes = $this->entityTypeManager->getStorage('node')->loadByProperties([
+        'type' => 'product',
+        'field_shopify_id' => $shopifyId,
+      ]);
+      if (!empty($nodes)) {
+        return (int) reset($nodes)->id();
+      }
+      return 0;
+    }
+
+    try {
+      $nodes = $this->entityTypeManager->getStorage('node')->loadByProperties([
+        'type' => 'product',
+        'field_shopify_id' => $shopifyId,
+      ]);
+
+      if (!empty($nodes)) {
+        $node = reset($nodes);
+      }
+      else {
+        $node = $this->entityTypeManager->getStorage('node')->create([
+          'type' => 'product',
+        ]);
+      }
+
+      $node->set('title', $data['title'] ?? '');
+      $node->set('field_shopify_id', $data['id'] ?? '');
+      $node->set('field_shopify_handle', $data['handle'] ?? '');
+      $node->set('field_shopify_vendor', $data['vendor'] ?? '');
+      $node->set('field_shopify_product_type', $data['product_type'] ?? '');
+      $node->set('field_shopify_price', $data['variants'][0]['price'] ?? '');
+      $node->set('field_shopify_compare_at_price', $data['variants'][0]['compare_at_price'] ?? '');
+      $node->set('field_shopify_status', $data['status'] ?? '');
+      $node->set('field_shopify_tags', implode(',', $data['tags'] ?? []));
+      $node->set('field_shopify_updated_at', $data['updated_at'] ?? '');
+      $node->set('field_shopify_image_url', $data['image']['src'] ?? '');
+      $node->set('field_shopify_variants_json', json_encode($data['variants'] ?? [], JSON_THROW_ON_ERROR));
+      $node->set('field_shopify_options_json', json_encode($data['options'] ?? [], JSON_THROW_ON_ERROR));
+      $node->set('field_shopify_body_html', $data['body_html'] ?? '');
+      $node->set('field_hub_reference', $hubId);
+
+      $node->save();
+
+      \Drupal::state()->set('aeo_hub.last_sync', time());
+
+      return (int) $node->id();
+    }
+    finally {
+      $this->shopifyLock->release($shopifyId);
+    }
+  }
+
+  public function deleteProduct(int $shopifyId): void {
+    $nodes = $this->entityTypeManager->getStorage('node')->loadByProperties([
+      'type' => 'product',
+      'field_shopify_id' => $shopifyId,
+    ]);
+
+    if (!empty($nodes)) {
+      $node = reset($nodes);
+      $node->delete();
+    }
+  }
+
+}

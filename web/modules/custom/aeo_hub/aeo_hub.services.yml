@@ -2,3 +2,7 @@ services:
   aeo_hub.shopify_lock:
     class: Drupal\aeo_hub\Service\ShopifyLockService
     arguments: ['@lock']
+
+  aeo_hub.shopify_import:
+    class: Drupal\aeo_hub\Service\ShopifyImportService
+    arguments: ['@entity_type.manager', '@aeo_hub.shopify_lock', '@aeo_multihub.hub_resolver']

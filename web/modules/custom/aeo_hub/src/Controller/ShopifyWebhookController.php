@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_hub\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
-use Drupal\aeo_hub\Service\ShopifyLockServiceInterface;
+use Drupal\aeo_hub\Service\ShopifyImportServiceInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -13,12 +13,12 @@ use Symfony\Component\HttpFoundation\Request;
 final class ShopifyWebhookController extends ControllerBase {
 
   public function __construct(
-    private readonly ShopifyLockServiceInterface $shopifyLock,
+    private readonly ShopifyImportServiceInterface $shopifyImport,
   ) {}
 
   public static function create(ContainerInterface $container): static {
     return new static(
-      $container->get('aeo_hub.shopify_lock'),
+      $container->get('aeo_hub.shopify_import'),
     );
   }
 
@@ -68,52 +68,22 @@ final class ShopifyWebhookController extends ControllerBase {
       return new JsonResponse(['error' => 'Missing product ID'], 400);
     }
 
-    if (!$this->shopifyLock->acquire((string) $shopifyId)) {
-      \Drupal::logger('aeo_hub')->warning('Lock conflict for Shopify product @shopify_id', [
+    if ($topic === 'products/create' || $topic === 'products/update') {
+      $nid = $this->shopifyImport->importProduct($data, $hub->id());
+      \Drupal::logger('aeo_hub')->info('Imported Shopify product @shopify_id, nid @nid', [
+        '@shopify_id' => $shopifyId,
+        '@nid' => $nid,
+      ]);
+    }
+
+    if ($topic === 'products/delete') {
+      $this->shopifyImport->deleteProduct((int) $shopifyId);
+      \Drupal::logger('aeo_hub')->info('Deleted Shopify product @shopify_id', [
         '@shopify_id' => $shopifyId,
       ]);
-      return new JsonResponse(['error' => 'Conflict – product is already being processed'], 409);
     }
 
-    try {
-      if ($topic === 'products/create' || $topic === 'products/update') {
-        $nodes = $this->entityTypeManager()->getStorage('node')->loadByProperties([
-          'type' => 'product',
-          'field_shopify_id' => $shopifyId,
-        ]);
-        if (!empty($nodes)) {
-          $node = reset($nodes);
-          \Drupal::logger('aeo_hub')->info('Shopify product update for @shopify_id, node @nid', [
-            '@shopify_id' => $shopifyId,
-            '@nid' => $node->id(),
-          ]);
-        }
-        else {
-          \Drupal::logger('aeo_hub')->info('Shopify product create for @shopify_id (new node)', [
-            '@shopify_id' => $shopifyId,
-          ]);
-        }
-      }
-
-      if ($topic === 'products/delete') {
-        $nodes = $this->entityTypeManager()->getStorage('node')->loadByProperties([
-          'type' => 'product',
-          'field_shopify_id' => $shopifyId,
-        ]);
-        if (!empty($nodes)) {
-          $node = reset($nodes);
-          \Drupal::logger('aeo_hub')->info('Shopify product delete for @shopify_id, node @nid', [
-            '@shopify_id' => $shopifyId,
-            '@nid' => $node->id(),
-          ]);
-        }
-      }
-
-      return new JsonResponse(['status' => 'received'], 202);
-    }
-    finally {
-      $this->shopifyLock->release((string) $shopifyId);
-    }
+    return new JsonResponse(['status' => 'received'], 202);
   }
 
 }
