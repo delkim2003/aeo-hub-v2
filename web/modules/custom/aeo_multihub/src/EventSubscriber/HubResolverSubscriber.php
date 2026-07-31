@@ -71,6 +71,19 @@ final class HubResolverSubscriber implements EventSubscriberInterface {
           $response->setContent($content);
         }
       }
+
+      if ($this->hubResolver->getHubId() !== 'default') {
+        $theme = $this->hubResolver->getTheme();
+        $subdomain = $theme['subdomain'] ?? NULL;
+        if (!empty($subdomain)) {
+          $canonical = "<link rel=\"canonical\" href=\"https://{$subdomain}.aeo-hub.de\" />\n</head>";
+          $content = $response->getContent();
+          if ($content !== FALSE) {
+            $content = \str_replace('</head>', $canonical, (string) $content);
+            $response->setContent($content);
+          }
+        }
+      }
     }
   }
 
