@@ -109,6 +109,38 @@ final class Hub extends ContentEntityBase {
         'weight' => -37,
       ]);
 
+    $fields['logo_path'] = BaseFieldDefinition::create('entity_reference')
+      ->setLabel(t('Logo'))
+      ->setDescription(t('Site logo image.'))
+      ->setSetting('target_type', 'media')
+      ->setSetting('handler', 'default:media')
+      ->setSetting('handler_settings', ['target_bundles' => ['image' => 'image']])
+      ->setDisplayOptions('form', [
+        'type' => 'media_library_widget',
+        'weight' => -36,
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'entity_reference_entity_view',
+        'weight' => -36,
+      ])
+      ->setCardinality(1);
+
+    $fields['favicon_path'] = BaseFieldDefinition::create('entity_reference')
+      ->setLabel(t('Favicon'))
+      ->setDescription(t('Site favicon image.'))
+      ->setSetting('target_type', 'media')
+      ->setSetting('handler', 'default:media')
+      ->setSetting('handler_settings', ['target_bundles' => ['image' => 'image']])
+      ->setDisplayOptions('form', [
+        'type' => 'media_library_widget',
+        'weight' => -35,
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'entity_reference_entity_view',
+        'weight' => -35,
+      ])
+      ->setCardinality(1);
+
     // ── HERO ────────────────────────────────────────────────────
     $fields['hero_title'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Hero Title'))
@@ -136,6 +168,38 @@ final class Hub extends ContentEntityBase {
         'type' => 'string_textfield',
         'weight' => -28,
       ]);
+
+    $fields['hero_image'] = BaseFieldDefinition::create('entity_reference')
+      ->setLabel(t('Hero Image'))
+      ->setDescription(t('Hero section background or banner image.'))
+      ->setSetting('target_type', 'media')
+      ->setSetting('handler', 'default:media')
+      ->setSetting('handler_settings', ['target_bundles' => ['image' => 'image']])
+      ->setDisplayOptions('form', [
+        'type' => 'media_library_widget',
+        'weight' => -27,
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'entity_reference_entity_view',
+        'weight' => -27,
+      ])
+      ->setCardinality(1);
+
+    $fields['field_og_image'] = BaseFieldDefinition::create('entity_reference')
+      ->setLabel(t('OG Image'))
+      ->setDescription(t('Open Graph / social sharing image.'))
+      ->setSetting('target_type', 'media')
+      ->setSetting('handler', 'default:media')
+      ->setSetting('handler_settings', ['target_bundles' => ['image' => 'image']])
+      ->setDisplayOptions('form', [
+        'type' => 'media_library_widget',
+        'weight' => -26,
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'entity_reference_entity_view',
+        'weight' => -26,
+      ])
+      ->setCardinality(1);
 
     // ── CTA ─────────────────────────────────────────────────────
     $fields['cta_label'] = BaseFieldDefinition::create('string')
