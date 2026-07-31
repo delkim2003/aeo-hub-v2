@@ -1,0 +1,4 @@
+aeo_multihub.settings:
+  type: config_object
+  label: 'AEO MultiHub settings'
+  mapping: {}

@@ -1,0 +1,8 @@
+'administer aeo hub':
+  title: 'Administer AEO Hub settings'
+  description: 'Allow users to manage AEO Hub configuration and entities.'
+  restrict access: TRUE
+
+'view aeo dashboard':
+  title: 'View AEO Dashboard'
+  description: 'Allow users to view the AEO Dashboard.'
