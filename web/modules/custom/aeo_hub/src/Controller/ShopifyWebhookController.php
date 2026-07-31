@@ -69,10 +69,12 @@ final class ShopifyWebhookController extends ControllerBase {
     }
 
     if ($topic === 'products/create' || $topic === 'products/update') {
-      $nid = $this->shopifyImport->importProduct($data, $hub->id());
-      \Drupal::logger('aeo_hub')->info('Imported Shopify product @shopify_id, nid @nid', [
+      \Drupal::queue('aeo_hub_shopify_import')->createItem([
+        'product' => $data,
+        'hub_id' => $hub->id(),
+      ]);
+      \Drupal::logger('aeo_hub')->info('Enqueued Shopify product @shopify_id for import', [
         '@shopify_id' => $shopifyId,
-        '@nid' => $nid,
       ]);
     }
 
