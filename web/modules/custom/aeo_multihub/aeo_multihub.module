@@ -8,17 +8,3 @@ declare(strict_types=1);
  *
  * @see \Drupal\aeo_multihub\Service\AeoMultihubServiceInterface
  */
-
-use Drupal\aeo_multihub\Entity\Hub;
-
-/**
- * Implements hook_install().
- */
-function aeo_multihub_install(): void {
-  $hub = Hub::create([
-    'type' => 'aeo_hub',
-    'hub_id' => 'default',
-    'hub_name' => 'Default Hub',
-  ]);
-  $hub->save();
-}

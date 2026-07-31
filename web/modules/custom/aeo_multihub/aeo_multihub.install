@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @file
+ * Install, update and uninstall functions for the AEO MultiHub module.
+ */
+
+use Drupal\aeo_multihub\Entity\Hub;
+use Drupal\node\Entity\NodeType;
+
+/**
+ * Implements hook_install().
+ */
+function aeo_multihub_install(): void {
+  $hub = Hub::create([
+    'type' => 'aeo_hub',
+    'hub_id' => 'default',
+    'hub_name' => 'Default Hub',
+  ]);
+  $hub->save();
+
+  _aeo_multihub_create_content_types();
+}
+
+/**
+ * Creates all content types for the AEO Hub platform.
+ */
+function _aeo_multihub_create_content_types(): void {
+  $types = [
+    'product' => [
+      'name' => 'Produkt',
+      'description' => 'Produkt-Content-Type für AEO-optimierte Produktbeschreibungen mit Schema.org-Integration.',
+    ],
+    'blog' => [
+      'name' => 'Blog',
+      'description' => 'Blog-Content-Type für AEO-optimierte Artikel und Beiträge.',
+    ],
+    'faq' => [
+      'name' => 'FAQ',
+      'description' => 'FAQ-Content-Type für AEO-optimierte Frage-Antwort-Seiten mit FAQPage-Schema.',
+    ],
+    'autor' => [
+      'name' => 'Autor',
+      'description' => 'Autor-Content-Type für AEO-optimierte Autorenprofile mit Person-Schema.',
+    ],
+    'event' => [
+      'name' => 'Event',
+      'description' => 'Event-Content-Type für AEO-optimierte Veranstaltungsseiten mit Event-Schema.',
+    ],
+    'video' => [
+      'name' => 'Video',
+      'description' => 'Video-Content-Type für AEO-optimierte Videoseiten mit VideoObject-Schema.',
+    ],
+    'howto' => [
+      'name' => 'HowTo',
+      'description' => 'HowTo-Content-Type für AEO-optimierte Schritt-für-Schritt-Anleitungen mit HowTo-Schema.',
+    ],
+    'localbusiness' => [
+      'name' => 'LocalBusiness',
+      'description' => 'LocalBusiness-Content-Type für AEO-optimierte lokale Unternehmensseiten mit LocalBusiness-Schema.',
+    ],
+    'page' => [
+      'name' => 'Page',
+      'description' => 'Page-Content-Type für AEO-optimierte statische Seiten.',
+    ],
+    'article' => [
+      'name' => 'Artikel',
+      'description' => 'Artikel-Content-Type für AEO-optimierte Nachrichtenartikel und Beiträge mit Article-Schema.',
+    ],
+  ];
+
+  foreach ($types as $machine_name => $info) {
+    $type = NodeType::load($machine_name);
+    if ($type === NULL) {
+      $type = NodeType::create([
+        'type' => $machine_name,
+        'name' => $info['name'],
+        'description' => $info['description'],
+        'new_revision' => TRUE,
+        'display_submitted' => FALSE,
+      ]);
+      $type->save();
+    }
+  }
+}
