@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\node\NodeForm;
+
+/**
+ * Implements hook_form_node_form_alter().
+ */
+function aeo_analytics_form_node_form_alter(&$form, FormStateInterface $form_state, $form_id): void {
+  if (!$form_state->getFormObject() instanceof NodeForm) {
+    return;
+  }
+
+  $node = $form_state->getFormObject()->getEntity();
+  if (!$node->id()) {
+    return; // Nur bei bestehenden Nodes
+  }
+
+  try {
+    $scoreService = \Drupal::service('aeo_analytics.score_calculator');
+    $scoreData = $scoreService->calculateNodeScore($node);
+    $score = is_array($scoreData) ? ($scoreData['score'] ?? 0) : $scoreData;
+
+    $color = match(true) {
+      $score >= 70 => '#22c55e',
+      $score >= 40 => '#eab308',
+      default => '#ef4444',
+    };
+
+    $form['aeo_score_widget'] = [
+      '#type' => 'markup',
+      '#markup' => '<div style="padding:8px 12px;border-left:4px solid ' . $color . ';margin:8px 0;background:#f8f9fa;font-size:14px"><strong>AEO-Score:</strong> <span style="color:' . $color . ';font-size:18px;font-weight:bold">' . $score . '</span>/100</div>',
+      '#weight' => -10,
+    ];
+  }
+  catch (\Exception $e) {
+    // Silently skip
+  }
+}
