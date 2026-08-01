@@ -114,6 +114,11 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
       $hubId = $this->hubResolver->getHubId();
 
       $hub = $this->hubResolver->getHubEntity();
+      // Fallback: load default hub directly via entity storage
+      if (!$hub) {
+        $hubs = $this->entityTypeManager->getStorage('aeo_hub')->loadByProperties(['hub_id' => $hubId]);
+        $hub = !empty($hubs) ? reset($hubs) : NULL;
+      }
       if (!$hub) {
         return [
           '@context' => 'https://schema.org',
