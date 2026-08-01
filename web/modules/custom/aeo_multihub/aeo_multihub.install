@@ -85,3 +85,18 @@ function _aeo_multihub_create_content_types(): void {
     }
   }
 }
+
+/**
+ * P8.6: Add shopify_api_secret column to aeo_hub table.
+ */
+function aeo_multihub_update_8001(&$sandbox): void {
+  $database = \Drupal::database();
+  if (!$database->schema()->fieldExists('aeo_hub', 'shopify_api_secret')) {
+    $database->schema()->addField('aeo_hub', 'shopify_api_secret', [
+      'type' => 'varchar',
+      'length' => 255,
+      'not null' => FALSE,
+      'description' => 'Shopify API Secret for webhook validation',
+    ]);
+  }
+}
