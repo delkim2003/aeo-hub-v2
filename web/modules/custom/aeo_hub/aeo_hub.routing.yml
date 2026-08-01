@@ -13,7 +13,6 @@ aeo_hub.jsonld_node:
     _controller: 'Drupal\aeo_hub\Controller\HubApiController::node'
   requirements:
     _access: 'TRUE'
-    _entity_access: node.view
     node: \d+
   options:
     no_cache: TRUE

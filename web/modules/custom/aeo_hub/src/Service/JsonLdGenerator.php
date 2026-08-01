@@ -112,12 +112,6 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
   public function generateSiteJsonLd(): array {
     try {
       $hubId = $this->hubResolver->getHubId();
-      if ($hubId === 'default') {
-        return [
-          '@context' => 'https://schema.org',
-          '@graph' => [],
-        ];
-      }
 
       $hub = $this->hubResolver->getHubEntity();
       if (!$hub) {
