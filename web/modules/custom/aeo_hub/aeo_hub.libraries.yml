@@ -1,0 +1,7 @@
+answer_generator:
+  js:
+    js/answer-generator.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupal.ajax
+    - core/once

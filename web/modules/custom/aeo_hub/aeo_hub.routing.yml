@@ -65,3 +65,12 @@ aeo_hub.settings:
     _title: 'AEO Hub'
   requirements:
     _permission: 'administer site configuration'
+
+aeo_hub.generate_answer:
+  path: '/aeo-api/generate-answer/{node}'
+  defaults:
+    _controller: '\Drupal\aeo_hub\Controller\AnswerController::generate'
+  requirements:
+    _permission: 'create blog content'
+    node: '\d+'
+  methods: [POST]

@@ -10,4 +10,6 @@ interface AnswerGeneratorInterface {
 
   public function generate(NodeInterface $node): string;
 
+  public function generateWithoutSave(NodeInterface $node): string;
+
 }
