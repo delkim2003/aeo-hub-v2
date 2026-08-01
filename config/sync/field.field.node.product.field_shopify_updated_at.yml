@@ -1,0 +1,19 @@
+uuid: 744fe96f-3c15-4e2c-8d24-e049a02805ba
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_shopify_updated_at
+    - node.type.product
+id: node.product.field_shopify_updated_at
+field_name: field_shopify_updated_at
+entity_type: node
+bundle: product
+label: 'Updated At'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

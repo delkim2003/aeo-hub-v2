@@ -1,0 +1,23 @@
+uuid: 6fe32331-6b0e-4433-9966-87ed76a8988b
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_hub_reference
+    - node.type.localbusiness
+_core:
+  default_config_hash: JpVXOrZ7t9JSr9kx7JqZpfBNa4C3iSCXOI9uBDj0sK4
+id: node.localbusiness.field_hub_reference
+field_name: field_hub_reference
+entity_type: node
+bundle: localbusiness
+label: Hub
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:aeo_hub'
+  handler_settings: {  }
+field_type: entity_reference

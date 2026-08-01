@@ -1,0 +1,21 @@
+uuid: 6ac0c631-746b-4550-82c4-07664f42bd90
+langcode: de
+status: true
+dependencies:
+  module:
+    - node
+id: node.field_shopify_updated_at
+field_name: field_shopify_updated_at
+entity_type: node
+type: string
+settings:
+  max_length: 50
+  case_sensitive: false
+  is_ascii: false
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

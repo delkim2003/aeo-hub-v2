@@ -1,0 +1,21 @@
+uuid: b3d0b9a8-af37-4556-bc98-a95aa7b7ec69
+langcode: de
+status: true
+dependencies:
+  module:
+    - node
+_core:
+  default_config_hash: generated
+id: node.field_aeo_answer
+field_name: field_aeo_answer
+entity_type: node
+type: string_long
+settings:
+  case_sensitive: false
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

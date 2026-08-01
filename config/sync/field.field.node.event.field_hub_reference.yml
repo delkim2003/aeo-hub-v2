@@ -1,0 +1,23 @@
+uuid: 523163ec-44a0-4964-962a-0fa1958ec792
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_hub_reference
+    - node.type.event
+_core:
+  default_config_hash: obKPpbCD4UIoEiij684wBkT5454aRNsNeC_gX0BNxJc
+id: node.event.field_hub_reference
+field_name: field_hub_reference
+entity_type: node
+bundle: event
+label: Hub
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:aeo_hub'
+  handler_settings: {  }
+field_type: entity_reference

@@ -1,0 +1,11 @@
+uuid: 7aa61ced-d250-4171-b488-ae708b3f653b
+langcode: de
+status: true
+dependencies:
+  module:
+    - node
+id: node.aeo_snippet
+label: 'AEO Snippet'
+description: ''
+targetEntityType: node
+cache: true

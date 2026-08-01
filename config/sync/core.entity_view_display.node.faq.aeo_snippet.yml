@@ -1,0 +1,34 @@
+uuid: dcd894e0-0438-4ef7-bbfd-2e72c640ea8b
+langcode: de
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.aeo_snippet
+    - field.field.node.faq.field_aeo_answer
+    - field.field.node.faq.field_hub_reference
+    - node.type.faq
+  module:
+    - user
+id: node.faq.aeo_snippet
+targetEntityType: node
+bundle: faq
+mode: aeo_snippet
+content:
+  field_aeo_answer:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_hub_reference:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  langcode: true
+  links: true

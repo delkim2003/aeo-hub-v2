@@ -1,0 +1,19 @@
+uuid: 9923a10a-7936-4d25-846c-c8c3f4ca7a4c
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_shopify_product_type
+    - node.type.product
+id: node.product.field_shopify_product_type
+field_name: field_shopify_product_type
+entity_type: node
+bundle: product
+label: 'Product Type'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

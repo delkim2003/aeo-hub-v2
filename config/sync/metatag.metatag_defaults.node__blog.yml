@@ -1,0 +1,14 @@
+tags:
+  title: '[node:title] | [site:name]'
+  description: '[node:field_aeo_answer:value]'
+  abstract: '[node:field_aeo_answer:value]'
+  keywords: ''
+  canonical_url: '[current-page:url]'
+  robots: 'index, follow'
+  og_title: '[node:title]'
+  og_description: '[node:field_aeo_answer:value]'
+  og_type: article
+  og_url: '[current-page:url]'
+  twitter_cards_type: summary_large_image
+  twitter_cards_title: '[node:title]'
+  twitter_cards_description: '[node:field_aeo_answer:value]'

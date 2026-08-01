@@ -1,0 +1,33 @@
+uuid: c17c3ea7-b3e8-4d48-82dc-7ea7633eb975
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.field.node.autor.field_aeo_answer
+    - field.field.node.autor.field_hub_reference
+    - node.type.autor
+  module:
+    - user
+id: node.autor.default
+targetEntityType: node
+bundle: autor
+mode: default
+content:
+  field_aeo_answer:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_hub_reference:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  langcode: true
+  links: true

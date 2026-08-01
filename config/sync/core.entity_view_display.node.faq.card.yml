@@ -1,0 +1,34 @@
+uuid: a0384a70-dee8-491b-a2b4-38070f7a6652
+langcode: de
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.card
+    - field.field.node.faq.field_aeo_answer
+    - field.field.node.faq.field_hub_reference
+    - node.type.faq
+  module:
+    - user
+id: node.faq.card
+targetEntityType: node
+bundle: faq
+mode: card
+content:
+  field_aeo_answer:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_hub_reference:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  langcode: true
+  links: true

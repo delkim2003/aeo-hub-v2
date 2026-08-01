@@ -1,0 +1,23 @@
+uuid: f2d41bea-937e-4b07-9d1a-3667903a23a1
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_hub_reference
+    - node.type.video
+_core:
+  default_config_hash: AZG1frgvF_SbD68RR3JnVff1s_RnzijhwaUe7uRWhvc
+id: node.video.field_hub_reference
+field_name: field_hub_reference
+entity_type: node
+bundle: video
+label: Hub
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:aeo_hub'
+  handler_settings: {  }
+field_type: entity_reference

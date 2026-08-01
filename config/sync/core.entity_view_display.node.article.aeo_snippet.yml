@@ -1,0 +1,34 @@
+uuid: dd109ab7-7a48-4b61-959c-325a0303e064
+langcode: de
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.aeo_snippet
+    - field.field.node.article.field_aeo_answer
+    - field.field.node.article.field_hub_reference
+    - node.type.article
+  module:
+    - user
+id: node.article.aeo_snippet
+targetEntityType: node
+bundle: article
+mode: aeo_snippet
+content:
+  field_aeo_answer:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_hub_reference:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  langcode: true
+  links: true

@@ -1,0 +1,13 @@
+uuid: f15ab216-2d54-4cb6-8ec4-94702d18a8ba
+langcode: de
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: ZdxxNTBmCC7X7itKTnvBhwfThr3cts43Fbsh797Q8Gg
+name: Autor
+type: autor
+description: 'Autor-Content-Type f&uuml;r AEO-optimierte Autorenprofile mit Person-Schema.'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: false

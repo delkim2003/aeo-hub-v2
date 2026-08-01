@@ -1,0 +1,13 @@
+uuid: a4c12b84-64cf-4a47-9a99-8b9052ec16ce
+langcode: de
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: M5PdjfKT0cNSKwxzZe4jcbyRkhTrcGCTBsAg1ZEZtlM
+name: FAQ
+type: faq
+description: 'FAQ-Content-Type f&uuml;r AEO-optimierte Frage-Antwort-Seiten mit FAQPage-Schema.'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: false

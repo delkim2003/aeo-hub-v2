@@ -1,0 +1,13 @@
+uuid: a3b9137b-b69c-4b15-9360-6b90d53b7595
+langcode: de
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: 0nOzatPYuJI0OeEuRw2WBMqwV_AZZ3XO93bN4_uX00M
+name: LocalBusiness
+type: localbusiness
+description: 'LocalBusiness-Content-Type f&uuml;r AEO-optimierte lokale Unternehmensseiten mit LocalBusiness-Schema.'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: false

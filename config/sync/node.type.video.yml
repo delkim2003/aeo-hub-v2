@@ -1,0 +1,13 @@
+uuid: 4de0288c-9506-45fa-82c0-ff5d9d3c6637
+langcode: de
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: aCDJ0Wuf9Qe7PW3qwSZid3VnmYxhvjEJCkr_Eqbiz80
+name: Video
+type: video
+description: 'Video-Content-Type f&uuml;r AEO-optimierte Videoseiten mit VideoObject-Schema.'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: false

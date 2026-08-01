@@ -1,0 +1,2 @@
+system_prompt: 'Schreibe AEO-Kurzantwort (max 300 Zeichen) für: [node:title]. Inhalt: [node:body:summary]'
+livescore_prompt: 'Analysiere Content SEO/GEO: Antwort in JSON {score:int, level:green|yellow|red, strengths:[...], improvements:[...]}'

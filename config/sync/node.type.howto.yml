@@ -1,0 +1,13 @@
+uuid: b32ded97-585c-4ee9-b7e8-2b1b7cccafc4
+langcode: de
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: JZGaH_Pzvy5PUltgR1F3nnw76WNOT7ggo9JZ0VO3rAQ
+name: HowTo
+type: howto
+description: 'HowTo-Content-Type f&uuml;r AEO-optimierte Schritt-f&uuml;r-Schritt-Anleitungen mit HowTo-Schema.'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: false

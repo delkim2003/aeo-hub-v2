@@ -1,0 +1,23 @@
+uuid: ad4693df-a12a-43b8-8c67-4785eb772c7a
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_hub_reference
+    - node.type.autor
+_core:
+  default_config_hash: z2U3UShoTcNvE4lTc4-G5VgNrZYxvCa420_t4ofo7f0
+id: node.autor.field_hub_reference
+field_name: field_hub_reference
+entity_type: node
+bundle: autor
+label: Hub
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:aeo_hub'
+  handler_settings: {  }
+field_type: entity_reference

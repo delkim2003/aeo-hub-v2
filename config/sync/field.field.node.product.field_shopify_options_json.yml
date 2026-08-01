@@ -1,0 +1,19 @@
+uuid: 439487b5-7455-4b1f-95e4-2b1f922eedaa
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_shopify_options_json
+    - node.type.product
+id: node.product.field_shopify_options_json
+field_name: field_shopify_options_json
+entity_type: node
+bundle: product
+label: 'Options JSON'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

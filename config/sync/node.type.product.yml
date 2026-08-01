@@ -1,0 +1,13 @@
+uuid: 92686316-5ef5-4ec2-99aa-a7983a4552e6
+langcode: de
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: LY4QOFxbAgtk3I6kvL-rnCYl4eZEyP995aHBo3Lgzj4
+name: Produkt
+type: product
+description: 'Produkt-Content-Type f&uuml;r AEO-optimierte Produktbeschreibungen mit Schema.org-Integration.'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: false

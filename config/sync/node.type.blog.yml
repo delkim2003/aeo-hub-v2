@@ -1,0 +1,13 @@
+uuid: 3bbdc55b-3c45-4719-af5d-6b06f18793e1
+langcode: de
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: dzoFMpr_Gy4x_isbJjOl8i3KnfXLlbc0euruSIzEFNg
+name: Blog
+type: blog
+description: 'Blog-Content-Type f&uuml;r AEO-optimierte Artikel und Beitr&auml;ge.'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: false

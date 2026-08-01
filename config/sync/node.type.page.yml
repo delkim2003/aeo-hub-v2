@@ -1,0 +1,13 @@
+uuid: 35f13d0f-20fc-4c0b-ad80-6cc0609f9106
+langcode: de
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: J_jY9x3_8yc1Q_XjWXky_abTszh8V71WbvPHwEjKW2A
+name: Page
+type: page
+description: 'Page-Content-Type f&uuml;r AEO-optimierte statische Seiten.'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: false

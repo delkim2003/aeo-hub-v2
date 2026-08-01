@@ -1,0 +1,13 @@
+uuid: 4ad91dd9-7f40-4562-8d24-e685e2f654ea
+langcode: de
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: IHGPDv97cSJqrTQV6WxeRiDLIzqLDsVCWE3RH5jkXxM
+name: Event
+type: event
+description: 'Event-Content-Type f&uuml;r AEO-optimierte Veranstaltungsseiten mit Event-Schema.'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: false

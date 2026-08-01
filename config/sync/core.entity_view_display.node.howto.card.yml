@@ -1,0 +1,34 @@
+uuid: a1a0b446-96dd-4d94-9fcc-7ad12beab753
+langcode: de
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.card
+    - field.field.node.howto.field_aeo_answer
+    - field.field.node.howto.field_hub_reference
+    - node.type.howto
+  module:
+    - user
+id: node.howto.card
+targetEntityType: node
+bundle: howto
+mode: card
+content:
+  field_aeo_answer:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_hub_reference:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  langcode: true
+  links: true

@@ -1,0 +1,33 @@
+uuid: ff2b6ed0-34b4-4cca-b226-93a45a7073cf
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.field.node.blog.field_aeo_answer
+    - field.field.node.blog.field_hub_reference
+    - node.type.blog
+  module:
+    - user
+id: node.blog.default
+targetEntityType: node
+bundle: blog
+mode: default
+content:
+  field_aeo_answer:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_hub_reference:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  langcode: true
+  links: true

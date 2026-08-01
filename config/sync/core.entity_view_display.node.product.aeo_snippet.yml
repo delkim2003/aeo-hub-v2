@@ -1,0 +1,60 @@
+uuid: 8cebfbe8-2d71-4cae-b2d5-c6f372d3219f
+langcode: de
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.aeo_snippet
+    - field.field.node.product.field_aeo_answer
+    - field.field.node.product.field_hub_reference
+    - field.field.node.product.field_shopify_body_html
+    - field.field.node.product.field_shopify_compare_at_price
+    - field.field.node.product.field_shopify_handle
+    - field.field.node.product.field_shopify_id
+    - field.field.node.product.field_shopify_image_url
+    - field.field.node.product.field_shopify_options_json
+    - field.field.node.product.field_shopify_price
+    - field.field.node.product.field_shopify_product_type
+    - field.field.node.product.field_shopify_status
+    - field.field.node.product.field_shopify_tags
+    - field.field.node.product.field_shopify_updated_at
+    - field.field.node.product.field_shopify_variants_json
+    - field.field.node.product.field_shopify_vendor
+    - node.type.product
+  module:
+    - user
+id: node.product.aeo_snippet
+targetEntityType: node
+bundle: product
+mode: aeo_snippet
+content:
+  field_aeo_answer:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_hub_reference:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  field_shopify_body_html: true
+  field_shopify_compare_at_price: true
+  field_shopify_handle: true
+  field_shopify_id: true
+  field_shopify_image_url: true
+  field_shopify_options_json: true
+  field_shopify_price: true
+  field_shopify_product_type: true
+  field_shopify_status: true
+  field_shopify_tags: true
+  field_shopify_updated_at: true
+  field_shopify_variants_json: true
+  field_shopify_vendor: true
+  langcode: true
+  links: true

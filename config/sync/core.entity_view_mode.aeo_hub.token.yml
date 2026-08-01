@@ -1,0 +1,11 @@
+uuid: 9c1e50b6-0b6c-4fa3-933f-f1cdea1d1f5f
+langcode: de
+status: true
+dependencies:
+  module:
+    - aeo_multihub
+id: aeo_hub.token
+label: Token
+description: null
+targetEntityType: aeo_hub
+cache: true

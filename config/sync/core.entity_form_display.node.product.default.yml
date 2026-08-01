@@ -1,0 +1,102 @@
+uuid: ce03435e-7548-4b55-96b6-3613b9a965c0
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.field.node.product.field_aeo_answer
+    - field.field.node.product.field_hub_reference
+    - field.field.node.product.field_shopify_body_html
+    - field.field.node.product.field_shopify_compare_at_price
+    - field.field.node.product.field_shopify_handle
+    - field.field.node.product.field_shopify_id
+    - field.field.node.product.field_shopify_image_url
+    - field.field.node.product.field_shopify_options_json
+    - field.field.node.product.field_shopify_price
+    - field.field.node.product.field_shopify_product_type
+    - field.field.node.product.field_shopify_status
+    - field.field.node.product.field_shopify_tags
+    - field.field.node.product.field_shopify_updated_at
+    - field.field.node.product.field_shopify_variants_json
+    - field.field.node.product.field_shopify_vendor
+    - node.type.product
+  module:
+    - path
+id: node.product.default
+targetEntityType: node
+bundle: product
+mode: default
+content:
+  created:
+    type: datetime_timestamp
+    weight: 10
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_aeo_answer:
+    type: string_textarea
+    weight: 0
+    region: content
+    settings:
+      rows: 5
+      placeholder: ''
+    third_party_settings: {  }
+  field_hub_reference:
+    type: options_select
+    weight: 1
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  langcode:
+    type: language_select
+    weight: 2
+    region: content
+    settings:
+      include_locked: true
+    third_party_settings: {  }
+  path:
+    type: path
+    weight: 30
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  status:
+    type: boolean_checkbox
+    weight: 120
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  title:
+    type: string_textfield
+    weight: -5
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  uid:
+    type: entity_reference_autocomplete
+    weight: 5
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+hidden:
+  field_shopify_body_html: true
+  field_shopify_compare_at_price: true
+  field_shopify_handle: true
+  field_shopify_id: true
+  field_shopify_image_url: true
+  field_shopify_options_json: true
+  field_shopify_price: true
+  field_shopify_product_type: true
+  field_shopify_status: true
+  field_shopify_tags: true
+  field_shopify_updated_at: true
+  field_shopify_variants_json: true
+  field_shopify_vendor: true
+  promote: true
+  sticky: true

@@ -1,0 +1,33 @@
+uuid: 91051f67-0035-4d33-945f-122eb3778961
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.field.node.howto.field_aeo_answer
+    - field.field.node.howto.field_hub_reference
+    - node.type.howto
+  module:
+    - user
+id: node.howto.default
+targetEntityType: node
+bundle: howto
+mode: default
+content:
+  field_aeo_answer:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_hub_reference:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  langcode: true
+  links: true

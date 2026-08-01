@@ -1,0 +1,33 @@
+uuid: 16f6e866-3799-4138-a92f-74c09809b23d
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.field.node.event.field_aeo_answer
+    - field.field.node.event.field_hub_reference
+    - node.type.event
+  module:
+    - user
+id: node.event.default
+targetEntityType: node
+bundle: event
+mode: default
+content:
+  field_aeo_answer:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_hub_reference:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  langcode: true
+  links: true

@@ -1,0 +1,22 @@
+uuid: d1ed618d-ea3a-4b06-8140-3295988707d9
+langcode: de
+status: true
+dependencies:
+  module:
+    - aeo_multihub
+    - node
+_core:
+  default_config_hash: _XPauGmxXymx6Mj6oyotECr16Ku8_Gn-NpDkBte8JFQ
+id: node.field_hub_reference
+field_name: field_hub_reference
+entity_type: node
+type: entity_reference
+settings:
+  target_type: aeo_hub
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

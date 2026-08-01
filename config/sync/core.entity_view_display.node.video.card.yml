@@ -1,0 +1,34 @@
+uuid: 0d6baa08-1cee-4066-b20b-9bd35e832cc0
+langcode: de
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.card
+    - field.field.node.video.field_aeo_answer
+    - field.field.node.video.field_hub_reference
+    - node.type.video
+  module:
+    - user
+id: node.video.card
+targetEntityType: node
+bundle: video
+mode: card
+content:
+  field_aeo_answer:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_hub_reference:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  langcode: true
+  links: true
