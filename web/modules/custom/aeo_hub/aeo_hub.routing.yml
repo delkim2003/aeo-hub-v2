@@ -48,6 +48,15 @@ aeo_hub.sitemap:
   options:
     no_cache: TRUE
 
+aeo_hub.robots_txt:
+  path: '/robots.txt'
+  defaults:
+    _controller: 'Drupal\aeo_hub\Controller\HubApiController::robotsTxt'
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
 aeo_hub.shopify_webhook:
   path: '/aeo-api/shopify/webhook'
   defaults:
