@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\node\NodeForm;
+use Drupal\node\Form\NodeForm;
 
 /**
  * Implements hook_form_node_form_alter().
  */
-function aeo_analytics_form_node_form_alter(&$form, FormStateInterface $form_state, $form_id): void {
+function aeo_analytics_form_node_form_alter(&$form, FormStateInterface $form_state, $form_id) {
   if (!$form_state->getFormObject() instanceof NodeForm) {
     return;
   }
