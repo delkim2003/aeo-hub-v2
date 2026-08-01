@@ -75,8 +75,8 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
 
   private function evaluateJsonLd(NodeInterface $node): int {
     try {
-      $jsonLd = $this->jsonLdGenerator->generateProductJsonLd($node);
-      if (!empty($jsonLd)) {
+      $jsonLd = $this->jsonLdGenerator->generateForNode($node);
+      if ($jsonLd !== '') {
         return 25;
       }
     }

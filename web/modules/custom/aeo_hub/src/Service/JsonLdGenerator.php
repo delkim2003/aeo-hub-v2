@@ -207,4 +207,189 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     }
   }
 
+  public function generateArticleJsonLd(NodeInterface $node): array {
+    $bundle = $node->bundle();
+
+    if (!in_array($bundle, ['blog', 'article'], TRUE)) {
+      return [];
+    }
+
+    try {
+      $schemaType = $bundle === 'blog' ? 'BlogPosting' : 'Article';
+
+      $canonicalUrl = $node->toUrl('canonical', ['absolute' => TRUE])->toString();
+
+      $description = '';
+      if ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
+        $description = $node->get('field_aeo_answer')->value;
+      }
+      elseif ($node->hasField('body') && !$node->get('body')->isEmpty()) {
+        $bodyValue = $node->get('body')->getValue();
+        $description = strip_tags($bodyValue[0]['value'] ?? '');
+      }
+
+      $imageUrl = '';
+      if ($node->hasField('field_og_image') && !$node->get('field_og_image')->isEmpty()) {
+        $media = $node->get('field_og_image')->entity;
+        if ($media && $media->hasField('field_media_image') && !$media->get('field_media_image')->isEmpty()) {
+          $file = $media->get('field_media_image')->entity;
+          if ($file) {
+            $imageUrl = $this->fileUrlGenerator->generateAbsoluteString($file->getFileUri());
+          }
+        }
+      }
+
+      $authorName = 'AEO Hub';
+      $owner = $node->getOwner();
+      if ($owner && !$owner->isAnonymous()) {
+        $authorName = $owner->getDisplayName() ?: $owner->getAccountName();
+      }
+
+      $jsonLd = [
+        '@context' => 'https://schema.org',
+        '@type' => $schemaType,
+        'headline' => $node->getTitle(),
+        'author' => [
+          '@type' => 'Person',
+          'name' => $authorName,
+        ],
+        'datePublished' => date('c', (int) $node->getCreatedTime()),
+        'dateModified' => date('c', (int) $node->getChangedTime()),
+        'url' => $canonicalUrl,
+      ];
+
+      if ($description !== '') {
+        $jsonLd['description'] = mb_substr($description, 0, 300);
+      }
+
+      if ($imageUrl !== '') {
+        $jsonLd['image'] = $imageUrl;
+      }
+
+      return $jsonLd;
+    }
+    catch (\Throwable $e) {
+      $this->loggerFactory->get('aeo_hub')->error('JSON-LD Article generation failed for node @nid: @message', [
+        '@nid' => $node->id(),
+        '@message' => $e->getMessage(),
+      ]);
+      return [];
+    }
+  }
+
+  public function generateFaqPageJsonLd(NodeInterface $node): array {
+    if ($node->bundle() !== 'faq') {
+      return [];
+    }
+
+    try {
+      $canonicalUrl = $node->toUrl('canonical', ['absolute' => TRUE])->toString();
+
+      $answer = '';
+      if ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
+        $answer = $node->get('field_aeo_answer')->value;
+      }
+      elseif ($node->hasField('body') && !$node->get('body')->isEmpty()) {
+        $bodyValue = $node->get('body')->getValue();
+        $answer = strip_tags($bodyValue[0]['value'] ?? '');
+      }
+
+      $jsonLd = [
+        '@context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'mainEntity' => [
+          [
+            '@type' => 'Question',
+            'name' => $node->getTitle(),
+            'acceptedAnswer' => [
+              '@type' => 'Answer',
+              'text' => $answer,
+            ],
+          ],
+        ],
+      ];
+
+      return $jsonLd;
+    }
+    catch (\Throwable $e) {
+      $this->loggerFactory->get('aeo_hub')->error('JSON-LD FAQ generation failed for node @nid: @message', [
+        '@nid' => $node->id(),
+        '@message' => $e->getMessage(),
+      ]);
+      return [];
+    }
+  }
+
+  public function generateBreadcrumbList(): array {
+    try {
+      $baseUrl = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
+
+      $items = [
+        [
+          '@type' => 'ListItem',
+          'position' => 1,
+          'name' => 'Home',
+          'item' => $baseUrl,
+        ],
+      ];
+
+      if (method_exists(\Drupal::class, 'request')) {
+        $request = \Drupal::request();
+        $currentUri = $request->getRequestUri();
+
+        if ($currentUri && $currentUri !== '/') {
+          $pathParts = array_filter(explode('/', trim($currentUri, '/')));
+          $position = 2;
+          $currentUrl = rtrim($baseUrl, '/') . $currentUri;
+          $currentName = ucfirst(str_replace(['-', '_'], ' ', (string) end($pathParts)));
+
+          $items[] = [
+            '@type' => 'ListItem',
+            'position' => $position,
+            'name' => $currentName,
+            'item' => $currentUrl,
+          ];
+        }
+      }
+
+      return [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => $items,
+      ];
+    }
+    catch (\Throwable $e) {
+      $this->loggerFactory->get('aeo_hub')->error('JSON-LD BreadcrumbList generation failed: @message', [
+        '@message' => $e->getMessage(),
+      ]);
+      return [];
+    }
+  }
+
+  public function generateForNode(NodeInterface $node): string {
+    try {
+      $bundle = $node->bundle();
+
+      $result = match ($bundle) {
+        'product' => $this->generateProductJsonLd($node),
+        'blog', 'article' => $this->generateArticleJsonLd($node),
+        'faq' => $this->generateFaqPageJsonLd($node),
+        default => [],
+      };
+
+      if (empty($result)) {
+        return '';
+      }
+
+      return json_encode($result, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
+    catch (\Throwable $e) {
+      $this->loggerFactory->get('aeo_hub')->error('JSON-LD generation for node @nid failed: @message', [
+        '@nid' => $node->id(),
+        '@message' => $e->getMessage(),
+      ]);
+      return '';
+    }
+  }
+
 }

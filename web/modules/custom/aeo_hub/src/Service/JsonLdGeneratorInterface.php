@@ -12,4 +12,12 @@ interface JsonLdGeneratorInterface {
 
   public function generateSiteJsonLd(): array;
 
+  public function generateArticleJsonLd(NodeInterface $node): array;
+
+  public function generateFaqPageJsonLd(NodeInterface $node): array;
+
+  public function generateBreadcrumbList(): array;
+
+  public function generateForNode(NodeInterface $node): string;
+
 }
