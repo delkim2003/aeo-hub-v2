@@ -69,8 +69,6 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
   private function getCorePages(): array {
     $pages = [];
 
-    $baseUrl = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
-
     $corePaths = [
       ['title' => 'Home', 'path' => '/node/1'],
       ['title' => 'Blog', 'path' => '/blog'],
@@ -82,7 +80,7 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
     foreach ($corePaths as $page) {
       $pages[] = [
         'title' => $page['title'],
-        'url' => $baseUrl . ltrim($page['path'], '/'),
+        'url' => Url::fromUserInput($page['path'], ['absolute' => TRUE])->toString(),
       ];
     }
 
