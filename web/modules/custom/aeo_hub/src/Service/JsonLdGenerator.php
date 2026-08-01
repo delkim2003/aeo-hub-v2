@@ -210,12 +210,23 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
   public function generateArticleJsonLd(NodeInterface $node): array {
     $bundle = $node->bundle();
 
-    if (!in_array($bundle, ['blog', 'article'], TRUE)) {
+    $schemaTypes = [
+      'blog' => 'BlogPosting',
+      'article' => 'Article',
+      'autor' => 'Person',
+      'event' => 'Event',
+      'howto' => 'HowTo',
+      'localbusiness' => 'LocalBusiness',
+      'page' => 'WebPage',
+      'video' => 'VideoObject',
+    ];
+
+    if (!isset($schemaTypes[$bundle])) {
       return [];
     }
 
     try {
-      $schemaType = $bundle === 'blog' ? 'BlogPosting' : 'Article';
+      $schemaType = $schemaTypes[$bundle];
 
       $canonicalUrl = $node->toUrl('canonical', ['absolute' => TRUE])->toString();
 
