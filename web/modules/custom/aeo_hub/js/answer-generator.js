@@ -68,7 +68,7 @@
             .then(function (data) {
               if (data.answer !== undefined) {
                 textarea.value = data.answer;
-                var realField = context.querySelector('[data-drupal-selector^="edit-field-aeo-answer-"]');
+                var realField = context.querySelector('[data-drupal-selector="edit-field-aeo-answer-0-value"]');
                 if (realField && realField.tagName === 'TEXTAREA') {
                   realField.value = data.answer;
                 } else if (realField && realField.tagName === 'INPUT') {
