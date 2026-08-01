@@ -202,4 +202,8 @@ AddType image/webp .webp
   Header always set X-Content-Type-Options nosniff
   # Disable Proxy header, since it's an attack vector.
   RequestHeader unset Proxy
+  # P7.16: Security Headers
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 </IfModule>
