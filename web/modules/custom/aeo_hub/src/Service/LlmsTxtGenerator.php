@@ -16,10 +16,14 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
   ) {}
 
   public function generate(): string {
-    $hubName = $this->hubResolver->getHubName() ?: 'Default Hub';
     $hubId = $this->hubResolver->getHubId();
-
-    $lines = [];
+    $hubName = $this->hubResolver->getHubName() ?: 'Default Hub';
+    // Fallback: load default hub directly for proper name
+    if ($hubName === 'default' || $hubName === $hubId) {
+      $hubs = $this->entityTypeManager->getStorage('aeo_hub')->loadByProperties(['hub_id' => $hubId]);
+      $hub = !empty($hubs) ? reset($hubs) : NULL;
+      $hubName = ($hub && $hub->hasField('hub_name')) ? ($hub->get('hub_name')->value ?: $hubName) : $hubName;
+    }
 
     $lines[] = '# ' . $hubName . ' — llms.txt';
     $lines[] = '> AI-ready index for ' . $hubName;
