@@ -420,6 +420,15 @@ final class Hub extends ContentEntityBase {
         'weight' => 32,
       ]);
 
+    $fields['shopify_api_secret'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Shopify API Secret'))
+      ->setDescription(t('HMAC secret for Shopify webhook validation.'))
+      ->setSetting('max_length', 255)
+      ->setDisplayOptions('form', [
+        'type' => 'string_textfield',
+        'weight' => 33,
+      ]);
+
     // ── SUBDOMAIN & META ────────────────────────────────────────
     $subdomain_pattern = '/^[a-z0-9]([a-z0-9\-]*[a-z0-9])?$/';
     $subdomain_message = 'The subdomain must contain only lowercase letters, numbers, and hyphens, and must start and end with a letter or number.';
