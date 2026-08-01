@@ -26,7 +26,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     }
 
     try {
-      $canonicalUrl = $node->toUrl('canonical', ['absolute' => TRUE])->toString();
+      $canonicalUrl = $this->getNodeUrl($node);
 
       $body = '';
       if ($node->hasField('body') && !$node->get('body')->isEmpty()) {
@@ -228,7 +228,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     try {
       $schemaType = $schemaTypes[$bundle];
 
-      $canonicalUrl = $node->toUrl('canonical', ['absolute' => TRUE])->toString();
+      $canonicalUrl = $this->getNodeUrl($node);
 
       $description = '';
       if ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
@@ -294,7 +294,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     }
 
     try {
-      $canonicalUrl = $node->toUrl('canonical', ['absolute' => TRUE])->toString();
+      $this->getNodeUrl($node);
 
       $answer = '';
       if ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
@@ -472,6 +472,13 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
       ]);
       return [];
     }
+  }
+
+  private function getNodeUrl(NodeInterface $node): string {
+    if (!$node->id()) {
+      return '';
+    }
+    return $node->toUrl('canonical', ['absolute' => TRUE])->toString();
   }
 
 }
