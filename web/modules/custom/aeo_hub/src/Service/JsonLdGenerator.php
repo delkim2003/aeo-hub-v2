@@ -349,7 +349,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         $currentUri = $request->getRequestUri();
 
         if ($currentUri && $currentUri !== '/') {
-          $pathParts = array_filter(explode('/', trim($currentUri, '/')));
+          $pathParts = explode('/', trim($currentUri, '/'));
           $position = 2;
           $currentUrl = rtrim($baseUrl, '/') . $currentUri;
           $currentName = ucfirst(str_replace(['-', '_'], ' ', (string) end($pathParts)));
@@ -383,8 +383,9 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
 
       $result = match ($bundle) {
         'product' => $this->generateProductJsonLd($node),
-        'blog', 'article', 'autor', 'event', 'howto', 'localbusiness', 'page', 'video' => $this->generateArticleJsonLd($node),
+        'blog' => $this->generateBlogJsonLd($node),
         'faq' => $this->generateFaqPageJsonLd($node),
+        'article', 'autor', 'event', 'howto', 'localbusiness', 'page', 'video' => $this->generateArticleJsonLd($node),
         default => $this->generateArticleJsonLd($node),
       };
 
@@ -400,6 +401,76 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         '@message' => $e->getMessage(),
       ]);
       return '';
+    }
+  }
+
+  private function generateBlogJsonLd(NodeInterface $node): array {
+    $article = $this->generateArticleJsonLd($node);
+
+    $faqPage = $this->buildFaqPageFromReferences($node);
+
+    if (empty($faqPage)) {
+      return $article;
+    }
+
+    if (empty($article)) {
+      return $faqPage;
+    }
+
+    unset($article['@context']);
+
+    return [
+      '@context' => 'https://schema.org',
+      '@graph' => [$article, $faqPage],
+    ];
+  }
+
+  private function buildFaqPageFromReferences(NodeInterface $node): array {
+    if (!$node->hasField('field_faq_reference') || $node->get('field_faq_reference')->isEmpty()) {
+      return [];
+    }
+
+    try {
+      $questions = [];
+      foreach ($node->get('field_faq_reference')->referencedEntities() as $faqNode) {
+        if (!($faqNode instanceof NodeInterface) || $faqNode->bundle() !== 'faq') {
+          continue;
+        }
+
+        $answer = '';
+        if ($faqNode->hasField('field_aeo_answer') && !$faqNode->get('field_aeo_answer')->isEmpty()) {
+          $answer = $faqNode->get('field_aeo_answer')->value;
+        }
+        elseif ($faqNode->hasField('body') && !$faqNode->get('body')->isEmpty()) {
+          $bodyValue = $faqNode->get('body')->getValue();
+          $answer = strip_tags($bodyValue[0]['value'] ?? '');
+        }
+
+        $questions[] = [
+          '@type' => 'Question',
+          'name' => $faqNode->getTitle(),
+          'acceptedAnswer' => [
+            '@type' => 'Answer',
+            'text' => $answer,
+          ],
+        ];
+      }
+
+      if (empty($questions)) {
+        return [];
+      }
+
+      return [
+        '@type' => 'FAQPage',
+        'mainEntity' => $questions,
+      ];
+    }
+    catch (\Throwable $e) {
+      $this->loggerFactory->get('aeo_hub')->error('JSON-LD FAQ reference build failed for node @nid: @message', [
+        '@nid' => $node->id(),
+        '@message' => $e->getMessage(),
+      ]);
+      return [];
     }
   }
 
