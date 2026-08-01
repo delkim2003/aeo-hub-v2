@@ -153,3 +153,134 @@ function aeo_multihub_update_8002(&$sandbox): void {
     $field->save();
   }
 }
+
+/**
+ * 3.8: Add body, field_image, and field_tags to Blog content type.
+ */
+function aeo_multihub_update_8003(&$sandbox): void {
+  $storage = \Drupal::entityTypeManager()->getStorage('field_storage_config');
+
+  // ── body (text_with_summary) ──
+  if ($storage->load('node.body') === NULL) {
+    \Drupal\field\Entity\FieldStorageConfig::create([
+      'field_name' => 'body',
+      'entity_type' => 'node',
+      'type' => 'text_with_summary',
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if (\Drupal::entityTypeManager()->getStorage('field_config')->load('node.blog.body') === NULL) {
+    \Drupal\field\Entity\FieldConfig::create([
+      'field_storage' => $storage->load('node.body'),
+      'bundle' => 'blog',
+      'label' => 'Body',
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── field_image (image) ──
+  if ($storage->load('node.field_image') === NULL) {
+    \Drupal\field\Entity\FieldStorageConfig::create([
+      'field_name' => 'field_image',
+      'entity_type' => 'node',
+      'type' => 'image',
+      'settings' => ['uri_scheme' => 'public'],
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if (\Drupal::entityTypeManager()->getStorage('field_config')->load('node.blog.field_image') === NULL) {
+    \Drupal\field\Entity\FieldConfig::create([
+      'field_storage' => $storage->load('node.field_image'),
+      'bundle' => 'blog',
+      'label' => 'Bild',
+      'settings' => [
+        'file_extensions' => 'png gif jpg jpeg webp',
+        'alt_field' => TRUE,
+        'title_field' => FALSE,
+      ],
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── field_tags (entity_reference → taxonomy_term, tags) ──
+  if ($storage->load('node.field_tags') === NULL) {
+    \Drupal\field\Entity\FieldStorageConfig::create([
+      'field_name' => 'field_tags',
+      'entity_type' => 'node',
+      'type' => 'entity_reference',
+      'settings' => ['target_type' => 'taxonomy_term'],
+      'cardinality' => -1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if (\Drupal::entityTypeManager()->getStorage('field_config')->load('node.blog.field_tags') === NULL) {
+    \Drupal\field\Entity\FieldConfig::create([
+      'field_storage' => $storage->load('node.field_tags'),
+      'bundle' => 'blog',
+      'label' => 'Tags',
+      'settings' => [
+        'handler' => 'default:taxonomy_term',
+        'handler_settings' => [
+          'target_bundles' => ['tags' => 'tags'],
+          'sort' => ['field' => 'name', 'direction' => 'asc'],
+          'auto_create' => FALSE,
+        ],
+      ],
+      'translatable' => TRUE,
+    ])->save();
+  }
+}
+
+/**
+ * 3.8b: Add body, field_image, field_tags to blog form & view displays.
+ */
+function aeo_multihub_update_8004(&$sandbox): void {
+  $form_display = \Drupal::entityTypeManager()
+    ->getStorage('entity_form_display')
+    ->load('node.blog.default');
+  if ($form_display) {
+    $form_display->setComponent('body', [
+      'type' => 'text_textarea_with_summary',
+      'weight' => 1,
+    ]);
+    $form_display->setComponent('field_image', [
+      'type' => 'image_image',
+      'weight' => 2,
+      'settings' => [
+        'preview_image_style' => 'thumbnail',
+        'progress_indicator' => 'throbber',
+      ],
+    ]);
+    $form_display->setComponent('field_tags', [
+      'type' => 'entity_reference_autocomplete',
+      'weight' => 3,
+    ]);
+    $form_display->save();
+  }
+
+  $view_display = \Drupal::entityTypeManager()
+    ->getStorage('entity_view_display')
+    ->load('node.blog.default');
+  if ($view_display) {
+    $view_display->setComponent('body', [
+      'type' => 'text_default',
+      'weight' => 1,
+      'label' => 'hidden',
+    ]);
+    $view_display->setComponent('field_image', [
+      'type' => 'image',
+      'weight' => 2,
+      'label' => 'hidden',
+      'settings' => [
+        'image_style' => 'large',
+        'image_link' => '',
+      ],
+    ]);
+    $view_display->setComponent('field_tags', [
+      'type' => 'entity_reference_label',
+      'weight' => 3,
+      'label' => 'inline',
+    ]);
+    $view_display->save();
+  }
+}
