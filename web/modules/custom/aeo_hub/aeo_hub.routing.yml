@@ -39,6 +39,15 @@ aeo_hub.api:
   options:
     no_cache: TRUE
 
+aeo_hub.sitemap:
+  path: '/sitemap.xml'
+  defaults:
+    _controller: 'Drupal\aeo_hub\Controller\HubApiController::sitemapXml'
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
 aeo_hub.shopify_webhook:
   path: '/aeo-api/shopify/webhook'
   defaults:

@@ -57,3 +57,37 @@ function aeo_multihub_entity_query_alter(QueryInterface $query): void {
 
   $query->condition('field_hub_reference', $hubId);
 }
+
+/**
+ * Implements hook_page_attachments().
+ *
+ * Injects <meta name="aeo-answer"> when viewing a node
+ * that has a populated field_aeo_answer.
+ */
+function aeo_multihub_page_attachments(array &$attachments): void {
+  if (PHP_SAPI === 'cli') {
+    return;
+  }
+
+  $node = \Drupal::routeMatch()->getParameter('node');
+  if (!$node instanceof \Drupal\node\NodeInterface) {
+    return;
+  }
+
+  if (!$node->hasField('field_aeo_answer') || $node->get('field_aeo_answer')->isEmpty()) {
+    return;
+  }
+
+  $value = strip_tags($node->get('field_aeo_answer')->value);
+
+  $attachments['#attached']['html_head'][] = [
+    [
+      '#tag' => 'meta',
+      '#attributes' => [
+        'name' => 'aeo-answer',
+        'content' => $value,
+      ],
+    ],
+    'aeo_answer',
+  ];
+}

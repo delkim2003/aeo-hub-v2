@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @file
+ * Install, update, and schema hooks for the AEO Hub module.
+ */
+
+/**
+ * Implements hook_schema().
+ */
+function aeo_hub_schema(): array {
+  $schema['aeo_llm_tracker'] = [
+    'description' => 'Tracks LLM API calls for analytics.',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'not null' => TRUE,
+        'description' => 'Primary key.',
+      ],
+      'model' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'LLM model name.',
+      ],
+      'endpoint' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'API endpoint called.',
+      ],
+      'duration' => [
+        'type' => 'float',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Call duration in seconds.',
+      ],
+      'tokens' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Number of tokens used.',
+      ],
+      'created' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Unix timestamp when the call was made.',
+      ],
+    ],
+    'primary key' => ['id'],
+  ];
+
+  return $schema;
+}
+
+/**
+ * Creates the aeo_llm_tracker table.
+ */
+function aeo_hub_update_8001(): void {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('aeo_llm_tracker')) {
+    $spec = [
+      'description' => 'Tracks LLM API calls for analytics.',
+      'fields' => [
+        'id' => [
+          'type' => 'serial',
+          'not null' => TRUE,
+          'description' => 'Primary key.',
+        ],
+        'model' => [
+          'type' => 'varchar',
+          'length' => 255,
+          'not null' => TRUE,
+          'default' => '',
+          'description' => 'LLM model name.',
+        ],
+        'endpoint' => [
+          'type' => 'varchar',
+          'length' => 255,
+          'not null' => TRUE,
+          'default' => '',
+          'description' => 'API endpoint called.',
+        ],
+        'duration' => [
+          'type' => 'float',
+          'not null' => TRUE,
+          'default' => 0,
+          'description' => 'Call duration in seconds.',
+        ],
+        'tokens' => [
+          'type' => 'int',
+          'not null' => TRUE,
+          'default' => 0,
+          'description' => 'Number of tokens used.',
+        ],
+        'created' => [
+          'type' => 'int',
+          'not null' => TRUE,
+          'default' => 0,
+          'description' => 'Unix timestamp when the call was made.',
+        ],
+      ],
+      'primary key' => ['id'],
+    ];
+    $schema->createTable('aeo_llm_tracker', $spec);
+  }
+}
