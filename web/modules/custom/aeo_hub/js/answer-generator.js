@@ -35,7 +35,7 @@
       var csrfToken = drupalSettings.aeo_hub?.csrfToken || '';
       var isNew = drupalSettings.aeo_hub?.isNew || false;
 
-      once('aeo-hub-answer-generator', '[data-drupal-selector="edit-aeo-generate-answer-generate-button"]', context).forEach(function (button) {
+      once('aeo-hub-answer-generator', '[data-drupal-selector="edit-generate-button"]', context).forEach(function (button) {
         button.addEventListener('click', function (e) {
           e.preventDefault();
 

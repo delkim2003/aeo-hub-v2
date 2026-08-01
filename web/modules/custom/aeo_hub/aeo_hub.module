@@ -36,7 +36,7 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
     '#type' => 'button',
     '#value' => t('🤖 Antwort generieren'),
     '#attributes' => [
-      'data-drupal-selector' => 'edit-aeo-generate-answer-generate-button',
+      'data-drupal-selector' => 'edit-generate-button',
     ],
     '#ajax' => [
       'callback' => '_aeo_hub_generate_answer_callback',
