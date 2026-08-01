@@ -66,7 +66,9 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
     '#title' => t('Generierte Antwort'),
     '#default_value' => '',
     '#disabled' => !$isNew,
-    '#attributes' => $textarea_attrs,
+    '#attributes' => $textarea_attrs + [
+      'data-drupal-selector' => 'edit-generated-answer',
+    ],
   ];
 
   $form['#attached']['library'][] = 'aeo_hub/answer_generator';

@@ -39,7 +39,7 @@
         button.addEventListener('click', function (e) {
           e.preventDefault();
 
-          var textarea = context.querySelector('[data-drupal-selector="edit-aeo-generate-answer-answer-container-generated-answer"]');
+          var textarea = context.querySelector('[data-drupal-selector="edit-generated-answer"]');
           if (!textarea) {
             return;
           }
