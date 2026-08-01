@@ -69,33 +69,21 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
   private function getCorePages(): array {
     $pages = [];
 
-    try {
-      $menuIds = $this->entityTypeManager->getStorage('menu_link_content')->getQuery()
-        ->condition('menu_name', 'main')
-        ->condition('enabled', 1)
-        ->sort('weight', 'ASC')
-        ->sort('title', 'ASC')
-        ->accessCheck(FALSE)
-        ->execute();
+    $baseUrl = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
 
-      if (empty($menuIds)) {
-        return $pages;
-      }
+    $corePaths = [
+      ['title' => 'Home', 'path' => '/node/1'],
+      ['title' => 'Blog', 'path' => '/blog'],
+      ['title' => 'Produkte', 'path' => '/produkte'],
+      ['title' => 'FAQ', 'path' => '/faq'],
+      ['title' => 'Kontakt', 'path' => '/kontakt'],
+    ];
 
-      $menuLinks = $this->entityTypeManager->getStorage('menu_link_content')->loadMultiple($menuIds);
-
-      foreach ($menuLinks as $link) {
-        $uri = $link->getUrlObject();
-        $url = $uri->isExternal()
-          ? $uri->toUriString()
-          : $uri->setAbsolute(TRUE)->toString();
-        $pages[] = [
-          'title' => $link->getTitle(),
-          'url' => $url,
-        ];
-      }
-    }
-    catch (\Throwable) {
+    foreach ($corePaths as $page) {
+      $pages[] = [
+        'title' => $page['title'],
+        'url' => $baseUrl . ltrim($page['path'], '/'),
+      ];
     }
 
     return $pages;
