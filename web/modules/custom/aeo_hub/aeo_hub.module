@@ -38,15 +38,8 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
     '#attributes' => [
       'data-drupal-selector' => 'edit-generate-button',
     ],
-    '#ajax' => [
-      'callback' => '_aeo_hub_generate_answer_callback',
-      'wrapper' => 'aeo-answer-wrapper',
-      'event' => 'click',
-      'progress' => [
-        'type' => 'throbber',
-        'message' => t('Generiere Antwort...'),
-      ],
-    ],
+    // Kein #ajax: answer-generator.js übernimmt den Fetch komplett
+    // (Drupal-Ajax + eigener Listener konkurrierten und blockten sich).
   ];
 
   $textarea_attrs = [
