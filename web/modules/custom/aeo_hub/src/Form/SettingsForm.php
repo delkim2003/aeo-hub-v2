@@ -1,4 +1,6 @@
-&lt;?php
+<?php
+
+declare(strict_types=1);
 
 namespace Drupal\aeo_hub\Form;
 
@@ -76,8 +78,7 @@ final class SettingsForm extends ConfigFormBase {
       ->set('system_prompt', $form_state->getValue('system_prompt'))
       ->set('livescore_prompt', $form_state->getValue('livescore_prompt'))
       ->set('score_threshold_green', $form_state->getValue('score_threshold_green'))
-      ->set('score_threshold_yellow', $form_state->getValue('score_threshold_yellow'))
-      ->save();
+      ->set('score_threshold_yellow', $form_state->getValue('score_threshold_yellow'));
 
     parent::submitForm($form, $form_state);
   }
