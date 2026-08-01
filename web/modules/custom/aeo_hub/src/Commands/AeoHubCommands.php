@@ -77,4 +77,36 @@ final class AeoHubCommands extends DrushCommands {
     return [];
   }
 
+  #[CLI\Command(name: 'aeo:score-bulk')]
+  #[CLI\Usage(name: 'drush aeo:score-bulk', description: 'Calculate scores for all nodes.')]
+  public function scoreBulk(): void {
+    $calculator = \Drupal::service('aeo_analytics.score_calculator');
+    $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple();
+
+    if (empty($nodes)) {
+      $this->output()->writeln('No nodes found.');
+      return;
+    }
+
+    $rows = [];
+    foreach ($nodes as $node) {
+      $result = $calculator->calculateNodeScore($node);
+      $rows[] = [
+        $node->id(),
+        $node->getTitle(),
+        $result['score'],
+        $result['level'],
+      ];
+    }
+
+    $this->output()->writeln(sprintf('%-6s %-40s %-6s %-6s', 'NID', 'Title', 'Score', 'Level'));
+    $this->output()->writeln(str_repeat('-', 60));
+
+    foreach ($rows as $row) {
+      $this->output()->writeln(sprintf('%-6d %-40s %-6d %-6s', $row[0], mb_substr($row[1], 0, 40), $row[2], $row[3]));
+    }
+
+    $this->output()->writeln(sprintf('Total: %d nodes scored.', count($rows)));
+  }
+
 }

@@ -83,3 +83,11 @@ aeo_hub.generate_answer:
     _permission: 'create blog content'
     node: '\d+'
   methods: [POST]
+
+aeo_hub.crawler_report:
+  path: '/admin/reports/aeo-crawlers'
+  defaults:
+    _controller: '\Drupal\aeo_hub\Controller\CrawlerReportController::report'
+    _title: 'AEO Crawler Report'
+  requirements:
+    _permission: 'view aeo dashboard'

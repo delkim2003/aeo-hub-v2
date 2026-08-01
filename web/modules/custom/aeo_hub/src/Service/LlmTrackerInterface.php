@@ -13,4 +13,9 @@ interface LlmTrackerInterface {
    */
   public function getStats(): array;
 
+  /**
+   * @return list<array{model: string, endpoint: string, duration: float, tokens: int, created: int}>
+   */
+  public function getRecords(): array;
+
 }

@@ -40,4 +40,14 @@ final class LlmTracker implements LlmTrackerInterface {
     ];
   }
 
+  public function getRecords(): array {
+    return \Drupal::database()
+      ->select('aeo_llm_tracker', 't')
+      ->fields('t', ['model', 'endpoint', 'duration', 'tokens', 'created'])
+      ->orderBy('created', 'DESC')
+      ->range(0, 100)
+      ->execute()
+      ->fetchAll(\PDO::FETCH_ASSOC);
+  }
+
 }
