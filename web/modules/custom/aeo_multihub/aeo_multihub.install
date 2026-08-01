@@ -100,3 +100,56 @@ function aeo_multihub_update_8001(&$sandbox): void {
     ]);
   }
 }
+
+/**
+ * P5.13: Add field_faq_reference field to Blog content type.
+ */
+function aeo_multihub_update_8002(&$sandbox): void {
+  // Field storage.
+  $field_storage = \Drupal::entityTypeManager()
+    ->getStorage('field_storage_config')
+    ->load('node.field_faq_reference');
+
+  if ($field_storage === NULL) {
+    $field_storage = \Drupal\field\Entity\FieldStorageConfig::create([
+      'field_name' => 'field_faq_reference',
+      'entity_type' => 'node',
+      'type' => 'entity_reference',
+      'settings' => [
+        'target_type' => 'node',
+      ],
+      'cardinality' => -1,
+      'translatable' => TRUE,
+    ]);
+    $field_storage->save();
+  }
+
+  // Field instance on blog bundle.
+  $field = \Drupal::entityTypeManager()
+    ->getStorage('field_config')
+    ->load('node.blog.field_faq_reference');
+
+  if ($field === NULL) {
+    $field = \Drupal\field\Entity\FieldConfig::create([
+      'field_storage' => $field_storage,
+      'bundle' => 'blog',
+      'label' => 'Verknüpfte FAQs',
+      'settings' => [
+        'handler' => 'default:node',
+        'handler_settings' => [
+          'target_bundles' => [
+            'faq' => 'faq',
+          ],
+          'sort' => [
+            'field' => '_none',
+            'direction' => 'ASC',
+          ],
+          'auto_create' => FALSE,
+          'auto_create_bundle' => '',
+        ],
+      ],
+      'translatable' => TRUE,
+    ]);
+    $field->save();
+  }
+}
