@@ -79,6 +79,10 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
   }
 
   private function evaluateJsonLd(NodeInterface $node): int {
+    $title = $node->getTitle();
+    if (empty($title) || (is_string($title) && trim($title) === '')) {
+      return 0;
+    }
     try {
       $jsonLd = $this->jsonLdGenerator->generateForNode($node);
       if ($jsonLd !== '') {
@@ -102,6 +106,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
   }
 
   private function evaluateStructure(NodeInterface $node): int {
+    if ($node->isNew()) {
+      return 0;
+    }
     return $node->isPublished() ? 20 : 0;
   }
 
