@@ -81,9 +81,10 @@ aeo_hub.generate_answer:
     _controller: '\Drupal\aeo_hub\Controller\AnswerController::generate'
   requirements:
     _permission: 'create blog content'
-    _csrf_token: 'TRUE'
     node: '\d+'
   methods: [POST]
+  options:
+    no_cache: TRUE
 
 aeo_hub.generate_answer_from_form:
   path: '/aeo-api/generate-answer-from-form'
@@ -91,8 +92,9 @@ aeo_hub.generate_answer_from_form:
     _controller: '\Drupal\aeo_hub\Controller\AnswerController::generateFromForm'
   requirements:
     _permission: 'create blog content'
-    _csrf_token: 'TRUE'
   methods: [POST]
+  options:
+    no_cache: TRUE
 
 aeo_hub.crawler_report:
   path: '/admin/reports/aeo-crawlers'
