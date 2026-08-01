@@ -10,3 +10,7 @@ services:
   aeo_hub.jsonld_generator:
     class: Drupal\aeo_hub\Service\JsonLdGenerator
     arguments: ['@logger.factory', '@aeo_multihub.hub_resolver', '@entity_type.manager', '@file_url_generator']
+
+  aeo_hub.llms_txt_generator:
+    class: Drupal\aeo_hub\Service\LlmsTxtGenerator
+    arguments: ['@entity_type.manager', '@aeo_multihub.hub_resolver']
