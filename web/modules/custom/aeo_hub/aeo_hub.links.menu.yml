@@ -1,0 +1,4 @@
+aeo_hub.settings:
+  title: 'AEO Hub'
+  parent: system.admin_config
+  route_name: aeo_hub.settings

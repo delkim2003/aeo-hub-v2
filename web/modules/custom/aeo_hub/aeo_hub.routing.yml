@@ -57,3 +57,11 @@ aeo_hub.shopify_webhook:
     _method: POST
   options:
     no_cache: TRUE
+
+aeo_hub.settings:
+  path: '/admin/config/aeo-hub'
+  defaults:
+    _form: '\Drupal\aeo_hub\Form\SettingsForm'
+    _title: 'AEO Hub'
+  requirements:
+    _permission: 'administer site configuration'
