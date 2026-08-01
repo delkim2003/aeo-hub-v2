@@ -372,9 +372,9 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
 
       $result = match ($bundle) {
         'product' => $this->generateProductJsonLd($node),
-        'blog', 'article' => $this->generateArticleJsonLd($node),
+        'blog', 'article', 'autor', 'event', 'howto', 'localbusiness', 'page', 'video' => $this->generateArticleJsonLd($node),
         'faq' => $this->generateFaqPageJsonLd($node),
-        default => [],
+        default => $this->generateArticleJsonLd($node),
       };
 
       if (empty($result)) {

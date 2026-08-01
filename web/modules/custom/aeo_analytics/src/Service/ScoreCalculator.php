@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Drupal\aeo_analytics\Service;
 
 use Drupal\aeo_hub\Service\JsonLdGeneratorInterface;
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\node\NodeInterface;
 
 final class ScoreCalculator implements ScoreCalculatorInterface {
 
   public function __construct(
     private readonly JsonLdGeneratorInterface $jsonLdGenerator,
+    private readonly ConfigFactoryInterface $configFactory,
   ) {}
 
   public function calculateNodeScore(NodeInterface $node): array {
@@ -57,7 +59,10 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'weight' => 20,
     ];
 
-    $level = $score >= 70 ? 'green' : ($score >= 40 ? 'yellow' : 'red');
+    $config = $this->configFactory->get('aeo_hub.settings');
+    $greenThreshold = (int) ($config->get('score_threshold_green') ?? 70);
+    $yellowThreshold = (int) ($config->get('score_threshold_yellow') ?? 40);
+    $level = $score >= $greenThreshold ? 'green' : ($score >= $yellowThreshold ? 'yellow' : 'red');
 
     return [
       'score' => $score,
