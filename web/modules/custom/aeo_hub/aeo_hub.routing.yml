@@ -81,6 +81,7 @@ aeo_hub.generate_answer:
     _controller: '\Drupal\aeo_hub\Controller\AnswerController::generate'
   requirements:
     _permission: 'create blog content'
+    _csrf_token: 'TRUE'
     node: '\d+'
   methods: [POST]
 

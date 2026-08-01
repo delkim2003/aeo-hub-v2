@@ -68,6 +68,7 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
   // Attach the library with the JavaScript behavior.
   $form['#attached']['library'][] = 'aeo_hub/answer_generator';
   $form['#attached']['drupalSettings']['aeo_hub']['generateAnswerUrl'] = '/aeo-api/generate-answer/' . $node->id();
+  $form['#attached']['drupalSettings']['aeo_hub']['csrfToken'] = \Drupal::csrfToken()->get();
 }
 
 /**

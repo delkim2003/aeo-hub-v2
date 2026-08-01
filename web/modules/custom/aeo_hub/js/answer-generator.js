@@ -30,6 +30,7 @@
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
+              'X-CSRF-Token': drupalSettings.aeo_hub?.csrfToken || '',
             },
           })
             .then(function (response) {
