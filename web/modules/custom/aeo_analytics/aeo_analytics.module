@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\node\Entity\Node;
 use Drupal\node\Form\NodeForm;
 
 /**
@@ -14,8 +15,78 @@ function aeo_analytics_form_node_form_alter(&$form, FormStateInterface $form_sta
   }
 
   $node = $form_state->getFormObject()->getEntity();
+  $widgetMarkup = _aeo_analytics_build_score_markup($node);
+
+  $form['aeo_score_widget'] = [
+    '#type' => 'container',
+    '#weight' => -10,
+    '#attributes' => ['id' => 'aeo-score-container'],
+    'score_display' => [
+      '#type' => 'markup',
+      '#markup' => $widgetMarkup,
+    ],
+    'update_button' => [
+      '#type' => 'button',
+      '#value' => '🔄 Score aktualisieren',
+      '#ajax' => [
+        'callback' => '_aeo_analytics_score_ajax_callback',
+        'wrapper' => 'aeo-score-container',
+        'progress' => ['type' => 'throbber', 'message' => 'Score wird berechnet…'],
+      ],
+      '#limit_validation_errors' => [],
+      '#name' => 'aeo_score_update',
+    ],
+  ];
+}
+
+/**
+ * AJAX callback: recalculates score from current unsaved form values.
+ */
+function _aeo_analytics_score_ajax_callback(array &$form, FormStateInterface $form_state) {
+  $node = $form_state->getFormObject()->getEntity();
+  $userInput = $form_state->getUserInput();
+
+  $title = $userInput['title'][0]['value'] ?? '';
+  $bodyValue = $userInput['body'][0]['value'] ?? '';
+  $bodyFormat = $userInput['body'][0]['format'] ?? filter_default_format();
+
+  $tempNode = Node::create([
+    'type' => $node->bundle(),
+    'title' => $title,
+    'body' => [
+      'value' => $bodyValue,
+      'format' => $bodyFormat,
+    ],
+  ]);
+
+  if ($node->hasField('field_aeo_answer') && isset($userInput['field_aeo_answer'][0]['value'])) {
+    $tempNode->set('field_aeo_answer', $userInput['field_aeo_answer'][0]['value']);
+  }
+
+  $scoreService = \Drupal::service('aeo_analytics.score_calculator');
+  $scoreData = $scoreService->calculateNodeScore($tempNode);
+  $score = $scoreData['score'] ?? 0;
+
+  $color = match (TRUE) {
+    $score >= 70 => '#22c55e',
+    $score >= 40 => '#eab308',
+    default => '#ef4444',
+  };
+
+  $form['aeo_score_widget']['score_display']['#markup'] =
+    '<div style="padding:8px 12px;border-left:4px solid ' . $color . ';margin:8px 0;background:#f8f9fa;font-size:14px"><strong>AEO-Score:</strong> <span style="color:' . $color . ';font-size:18px;font-weight:bold">' . $score . '</span>/100</div>';
+
+  return $form['aeo_score_widget'];
+}
+
+/**
+ * Builds the score display markup.
+ *
+ * Shows the current score for saved nodes, or a grey placeholder for unsaved.
+ */
+function _aeo_analytics_build_score_markup($node): string {
   if (!$node->id()) {
-    return; // Nur bei bestehenden Nodes
+    return '<div style="padding:8px 12px;border-left:4px solid #9ca3af;margin:8px 0;background:#f8f9fa;font-size:14px"><strong>AEO-Score:</strong> <span style="color:#9ca3af;font-size:18px;font-weight:bold">—</span>/100</div>';
   }
 
   try {
@@ -23,19 +94,15 @@ function aeo_analytics_form_node_form_alter(&$form, FormStateInterface $form_sta
     $scoreData = $scoreService->calculateNodeScore($node);
     $score = is_array($scoreData) ? ($scoreData['score'] ?? 0) : $scoreData;
 
-    $color = match(true) {
+    $color = match (TRUE) {
       $score >= 70 => '#22c55e',
       $score >= 40 => '#eab308',
       default => '#ef4444',
     };
 
-    $form['aeo_score_widget'] = [
-      '#type' => 'markup',
-      '#markup' => '<div style="padding:8px 12px;border-left:4px solid ' . $color . ';margin:8px 0;background:#f8f9fa;font-size:14px"><strong>AEO-Score:</strong> <span style="color:' . $color . ';font-size:18px;font-weight:bold">' . $score . '</span>/100</div>',
-      '#weight' => -10,
-    ];
+    return '<div style="padding:8px 12px;border-left:4px solid ' . $color . ';margin:8px 0;background:#f8f9fa;font-size:14px"><strong>AEO-Score:</strong> <span style="color:' . $color . ';font-size:18px;font-weight:bold">' . $score . '</span>/100</div>';
   }
   catch (\Exception $e) {
-    // Silently skip
+    return '';
   }
 }
