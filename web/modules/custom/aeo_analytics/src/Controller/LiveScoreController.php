@@ -38,7 +38,10 @@ final class LiveScoreController extends ControllerBase {
     }
 
     $title = strip_tags($data['title']);
-    $body = strip_tags($data['body'] ?? '');
+    // Body NICHT strippen — ScoreCalculator braucht HTML-Tags
+    // (H2/H3, <a>, <img>) für headings/images/links-Kriterien.
+    // Er strippt selbst via getBodyText() für Text-Kriterien.
+    $body = (string) ($data['body'] ?? '');
     $answer = strip_tags($data['answer'] ?? '');
     $type = $data['type'] ?? 'blog';
 
