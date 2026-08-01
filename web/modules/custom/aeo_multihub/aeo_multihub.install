@@ -284,3 +284,36 @@ function aeo_multihub_update_8004(&$sandbox): void {
     $view_display->save();
   }
 }
+
+/**
+ * 3.10a: Make field_faq_reference visible in blog form & view displays.
+ */
+function aeo_multihub_update_8005(&$sandbox): void {
+  $form_display = \Drupal::entityTypeManager()
+    ->getStorage('entity_form_display')
+    ->load('node.blog.default');
+  if ($form_display) {
+    $form_display->setComponent('field_faq_reference', [
+      'type' => 'entity_reference_autocomplete',
+      'weight' => 1.5,
+      'region' => 'content',
+    ]);
+    $form_display->save();
+  }
+
+  $view_display = \Drupal::entityTypeManager()
+    ->getStorage('entity_view_display')
+    ->load('node.blog.default');
+  if ($view_display) {
+    $view_display->setComponent('field_faq_reference', [
+      'type' => 'entity_reference_label',
+      'label' => 'above',
+      'weight' => 1.5,
+      'region' => 'content',
+      'settings' => [
+        'link' => true,
+      ],
+    ]);
+    $view_display->save();
+  }
+}
