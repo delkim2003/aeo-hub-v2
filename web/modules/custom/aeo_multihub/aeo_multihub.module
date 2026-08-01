@@ -9,7 +9,84 @@ declare(strict_types=1);
  * @see \Drupal\aeo_multihub\Service\AeoMultihubServiceInterface
  */
 
+use Drupal\aeo_multihub\Entity\Hub;
 use Drupal\Core\Entity\Query\QueryInterface;
+
+/**
+ * Implements hook_preprocess_html().
+ *
+ * Injects site_name→<title>, favicon_path→<link rel="icon">,
+ * and accent_color→<meta name="theme-color"> from the active Hub entity.
+ *
+ * Uses hook_preprocess_html() instead of hook_page_attachments() to avoid
+ * collisions with the existing F1 (aeo-answer + JSON-LD) implementation.
+ */
+function aeo_multihub_preprocess_html(array &$variables): void {
+  if (PHP_SAPI === 'cli') {
+    return;
+  }
+
+  try {
+    $hubResolver = \Drupal::service('aeo_multihub.hub_resolver');
+    $hub = $hubResolver->getHubEntity();
+  }
+  catch (\Exception) {
+    return;
+  }
+
+  if (!$hub instanceof Hub) {
+    return;
+  }
+
+  $hubId = $hub->id();
+  $cacheTag = 'hub:' . $hubId;
+
+  // 1. site_name → <title>
+  if ($hub->hasField('hub_name') && !$hub->get('hub_name')->isEmpty()) {
+    $variables['head_title']['title'] = $hub->get('hub_name')->value;
+  }
+
+  // 2. favicon_path → <link rel="icon">
+  if ($hub->hasField('favicon_path') && !$hub->get('favicon_path')->isEmpty()) {
+    $mediaEntity = $hub->get('favicon_path')->entity;
+    if ($mediaEntity !== NULL && $mediaEntity->hasField('field_media_image')) {
+      $file = $mediaEntity->get('field_media_image')->entity;
+      if ($file !== NULL) {
+        $faviconUrl = \Drupal::service('file_url_generator')
+          ->generateAbsoluteString($file->getFileUri());
+
+        $variables['#attached']['html_head'][] = [
+          [
+            '#tag' => 'link',
+            '#attributes' => [
+              'rel' => 'icon',
+              'href' => $faviconUrl,
+            ],
+          ],
+          'aeo_favicon',
+        ];
+        $variables['#cache']['tags'][] = $cacheTag;
+      }
+    }
+  }
+
+  // 3. accent_color → <meta name="theme-color">
+  if ($hub->hasField('accent_color') && !$hub->get('accent_color')->isEmpty()) {
+    $accent = $hub->get('accent_color')->value;
+
+    $variables['#attached']['html_head'][] = [
+      [
+        '#tag' => 'meta',
+        '#attributes' => [
+          'name' => 'theme-color',
+          'content' => $accent,
+        ],
+      ],
+      'aeo_theme_color',
+    ];
+    $variables['#cache']['tags'][] = $cacheTag;
+  }
+}
 
 /**
  * Implements hook_entity_query_alter().
@@ -74,20 +151,36 @@ function aeo_multihub_page_attachments(array &$attachments): void {
     return;
   }
 
-  if (!$node->hasField('field_aeo_answer') || $node->get('field_aeo_answer')->isEmpty()) {
-    return;
+  if ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
+    $value = strip_tags($node->get('field_aeo_answer')->value);
+
+    $attachments['#attached']['html_head'][] = [
+      [
+        '#tag' => 'meta',
+        '#attributes' => [
+          'name' => 'aeo-answer',
+          'content' => $value,
+        ],
+      ],
+      'aeo_answer',
+    ];
   }
 
-  $value = strip_tags($node->get('field_aeo_answer')->value);
-
-  $attachments['#attached']['html_head'][] = [
-    [
-      '#tag' => 'meta',
-      '#attributes' => [
-        'name' => 'aeo-answer',
-        'content' => $value,
-      ],
-    ],
-    'aeo_answer',
-  ];
+  // JSON-LD Embedding (P5.18)
+  try {
+    $jsonLd = \Drupal::service('aeo_hub.jsonld_generator')->generateForNode($node);
+    if ($jsonLd) {
+      $attachments['#attached']['html_head'][] = [
+        [
+          '#tag' => 'script',
+          '#attributes' => ['type' => 'application/ld+json'],
+          '#value' => $jsonLd,
+        ],
+        'aeo_jsonld_' . $node->id(),
+      ];
+    }
+  }
+  catch (\Exception $e) {
+    // Silently skip if JSON-LD generation fails
+  }
 }
