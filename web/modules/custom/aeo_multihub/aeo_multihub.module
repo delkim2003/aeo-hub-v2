@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 use Drupal\aeo_multihub\Entity\Hub;
 use Drupal\Core\Entity\Query\QueryInterface;
+use Drupal\node\NodeInterface;
 
 /**
  * Implements hook_preprocess_html().
@@ -183,4 +184,96 @@ function aeo_multihub_page_attachments(array &$attachments): void {
   catch (\Exception $e) {
     // Silently skip if JSON-LD generation fails
   }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for node__blog.
+ *
+ * Renders referenced FAQ nodes as an accordion block (details/summary)
+ * on the blog detail page. Teasers and other view modes are skipped.
+ */
+function aeo_multihub_preprocess_node__blog(array &$variables): void {
+  $node = $variables['node'];
+
+  // Only on full-page view modes, not teasers/cards/search results.
+  if (!in_array($variables['view_mode'], ['default', 'full'], TRUE)) {
+    return;
+  }
+
+  if (!$node->hasField('field_faq_reference') || $node->get('field_faq_reference')->isEmpty()) {
+    return;
+  }
+
+  $faqNodes = $node->get('field_faq_reference')->referencedEntities();
+  if (empty($faqNodes)) {
+    return;
+  }
+
+  $items = [];
+  $cacheTags = $node->getCacheTags();
+
+  foreach ($faqNodes as $faqNode) {
+    if (!($faqNode instanceof NodeInterface) || $faqNode->bundle() !== 'faq') {
+      continue;
+    }
+
+    $answer = '';
+    if ($faqNode->hasField('field_aeo_answer') && !$faqNode->get('field_aeo_answer')->isEmpty()) {
+      $answer = $faqNode->get('field_aeo_answer')->value;
+    }
+    elseif ($faqNode->hasField('body') && !$faqNode->get('body')->isEmpty()) {
+      $bodyValue = $faqNode->get('body')->getValue();
+      $answer = strip_tags($bodyValue[0]['value'] ?? '');
+    }
+
+    if ($answer === '') {
+      continue;
+    }
+
+    $cacheTags = array_merge($cacheTags, $faqNode->getCacheTags());
+
+    $items[] = [
+      '#type' => 'html_tag',
+      '#tag' => 'details',
+      '#attributes' => ['class' => ['aeo-faq-item']],
+      'summary' => [
+        '#type' => 'html_tag',
+        '#tag' => 'summary',
+        '#value' => $faqNode->getTitle(),
+      ],
+      'answer' => [
+        '#type' => 'html_tag',
+        '#tag' => 'div',
+        '#attributes' => ['class' => ['aeo-faq-answer']],
+        '#value' => $answer,
+      ],
+    ];
+  }
+
+  if (empty($items)) {
+    return;
+  }
+
+  $block = [
+    '#theme' => 'container',
+    '#children' => [
+      'heading' => [
+        '#type' => 'html_tag',
+        '#tag' => 'h2',
+        '#value' => t('Häufige Fragen'),
+        '#attributes' => ['class' => ['aeo-faq-heading']],
+      ],
+      'items' => $items,
+    ],
+    '#attributes' => ['class' => ['aeo-faq-block']],
+    '#cache' => [
+      'tags' => array_unique($cacheTags),
+    ],
+  ];
+
+  // Existing field_faq_reference (entity_reference_label) hides itself
+  // via update hook 8007; belt-and-suspenders unset.
+  unset($variables['content']['field_faq_reference']);
+
+  $variables['content']['faq_block'] = $block;
 }
