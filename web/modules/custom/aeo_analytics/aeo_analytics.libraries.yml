@@ -1,0 +1,10 @@
+live_score:
+  js:
+    js/live-score.js: {}
+  css:
+    component:
+      css/live-score.css: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once

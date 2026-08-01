@@ -1,0 +1,10 @@
+aeo_analytics.live_score:
+  path: '/aeo-api/live-score'
+  defaults:
+    _controller: '\Drupal\aeo_analytics\Controller\LiveScoreController::analyze'
+    _title: 'Live AEO Score'
+  requirements:
+    _permission: 'create blog content'
+    _method: POST
+  options:
+    no_cache: TRUE

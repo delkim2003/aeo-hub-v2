@@ -3,106 +3,67 @@
 declare(strict_types=1);
 
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\node\Entity\Node;
-use Drupal\node\Form\NodeForm;
 
 /**
- * Implements hook_form_node_form_alter().
+ * Implements hook_form_alter().
+ *
+ * Adds the Live AEO Score widget to all node add / edit forms with a body field.
  */
-function aeo_analytics_form_node_form_alter(&$form, FormStateInterface $form_state, $form_id) {
-  if (!$form_state->getFormObject() instanceof NodeForm) {
+function aeo_analytics_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  if (!str_starts_with($form_id, 'node_') || (!str_ends_with($form_id, '_form') && !str_ends_with($form_id, '_edit_form'))) {
     return;
   }
 
-  $node = $form_state->getFormObject()->getEntity();
-  $widgetMarkup = _aeo_analytics_build_score_markup($node);
+  $type = preg_replace('/^node_|_form$|_edit_form$/', '', $form_id);
 
-  $form['aeo_score_widget'] = [
-    '#type' => 'container',
-    '#weight' => -10,
-    '#attributes' => ['id' => 'aeo-score-container'],
-    'score_display' => [
-      '#type' => 'markup',
-      '#markup' => $widgetMarkup,
-    ],
-    'update_button' => [
-      '#type' => 'button',
-      '#value' => '🔄 Score aktualisieren',
-      '#ajax' => [
-        'callback' => '_aeo_analytics_score_ajax_callback',
-        'wrapper' => 'aeo-score-container',
-        'progress' => ['type' => 'throbber', 'message' => 'Score wird berechnet…'],
-      ],
-      '#limit_validation_errors' => [],
-      '#name' => 'aeo_score_update',
+  $definitions = \Drupal::service('entity_field.manager')->getFieldDefinitions('node', $type);
+  if (!isset($definitions['body'])) {
+    return;
+  }
+
+  $form['aeo_live_score'] = [
+    '#type' => 'details',
+    '#title' => t('AEO Live Score'),
+    '#weight' => -100,
+    '#open' => TRUE,
+    'widget' => [
+      '#markup' => '<div id="aeo-live-score-widget" aria-live="polite"></div>',
     ],
   ];
-}
 
-/**
- * AJAX callback: recalculates score from current unsaved form values.
- */
-function _aeo_analytics_score_ajax_callback(array &$form, FormStateInterface $form_state) {
-  $node = $form_state->getFormObject()->getEntity();
-  $userInput = $form_state->getUserInput();
-
-  $title = $userInput['title'][0]['value'] ?? '';
-  $bodyValue = $userInput['body'][0]['value'] ?? '';
-  $bodyFormat = $userInput['body'][0]['format'] ?? filter_default_format();
-
-  $tempNode = Node::create([
-    'type' => $node->bundle(),
-    'title' => $title,
-    'body' => [
-      'value' => $bodyValue,
-      'format' => $bodyFormat,
+  $form['aeo_live_score']['#attached'] = [
+    'library' => ['aeo_analytics/live_score'],
+    'drupalSettings' => [
+      'aeoLiveScore' => [
+        'liveScoreEndpoint' => '/aeo-api/live-score',
+        'debounceMs' => 500,
+        'contentType' => $type,
+      ],
     ],
-  ]);
+  ];
 
-  if ($node->hasField('field_aeo_answer') && isset($userInput['field_aeo_answer'][0]['value'])) {
-    $tempNode->set('field_aeo_answer', $userInput['field_aeo_answer'][0]['value']);
+  $user = \Drupal::currentUser();
+  if ($user->hasRole('influencer') && !$user->hasRole('administrator') && !$user->hasRole('content_editor')) {
+    $form['actions']['submit']['#submit'][] = 'aeo_analytics_teamer_blog_submit';
   }
-
-  $scoreService = \Drupal::service('aeo_analytics.score_calculator');
-  $scoreData = $scoreService->calculateNodeScore($tempNode);
-  $score = $scoreData['score'] ?? 0;
-
-  $color = match (TRUE) {
-    $score >= 70 => '#22c55e',
-    $score >= 40 => '#eab308',
-    default => '#ef4444',
-  };
-
-  $form['aeo_score_widget']['score_display']['#markup'] =
-    '<div style="padding:8px 12px;border-left:4px solid ' . $color . ';margin:8px 0;background:#f8f9fa;font-size:14px"><strong>AEO-Score:</strong> <span style="color:' . $color . ';font-size:18px;font-weight:bold">' . $score . '</span>/100</div>';
-
-  return $form['aeo_score_widget'];
 }
 
 /**
- * Builds the score display markup.
- *
- * Shows the current score for saved nodes, or a grey placeholder for unsaved.
+ * Redirects Teamer to their dashboard after blog save.
  */
-function _aeo_analytics_build_score_markup($node): string {
-  if (!$node->id()) {
-    return '<div style="padding:8px 12px;border-left:4px solid #9ca3af;margin:8px 0;background:#f8f9fa;font-size:14px"><strong>AEO-Score:</strong> <span style="color:#9ca3af;font-size:18px;font-weight:bold">—</span>/100</div>';
-  }
+function aeo_analytics_teamer_blog_submit($form, FormStateInterface $form_state) {
+  $form_state->setRedirect('aeo_analytics.teamer_dashboard');
+}
 
-  try {
-    $scoreService = \Drupal::service('aeo_analytics.score_calculator');
-    $scoreData = $scoreService->calculateNodeScore($node);
-    $score = is_array($scoreData) ? ($scoreData['score'] ?? 0) : $scoreData;
-
-    $color = match (TRUE) {
-      $score >= 70 => '#22c55e',
-      $score >= 40 => '#eab308',
-      default => '#ef4444',
-    };
-
-    return '<div style="padding:8px 12px;border-left:4px solid ' . $color . ';margin:8px 0;background:#f8f9fa;font-size:14px"><strong>AEO-Score:</strong> <span style="color:' . $color . ';font-size:18px;font-weight:bold">' . $score . '</span>/100</div>';
-  }
-  catch (\Exception $e) {
-    return '';
+/**
+ * Implements hook_user_login().
+ *
+ * Teamer werden nach Login auf ihr Dashboard geleitet.
+ */
+function aeo_analytics_user_login($account) {
+  if ($account->hasRole('influencer') && !$account->hasRole('administrator') && !$account->hasRole('content_editor')) {
+    \Drupal::messenger()->addStatus(t('Willkommen, @name! Dein Teamer-Dashboard ist bereit.', ['@name' => $account->getDisplayName()]));
+    $hubId = \Drupal::service('aeo_multihub.hub_context')->getHubId();
+    \Drupal::request()->getSession()->set('aeo_teamer_redirect:' . $hubId, '/admin/teamer');
   }
 }
