@@ -39,11 +39,15 @@ final class HubApiController extends ControllerBase {
     return new JsonResponse($this->jsonLdGenerator->generateSiteJsonLd());
   }
 
-  public function node(NodeInterface $node): JsonResponse {
+  public function node(NodeInterface $node): Response {
     if (!$node->isPublished()) {
       throw new NotFoundHttpException();
     }
-    return new JsonResponse($this->jsonLdGenerator->generateProductJsonLd($node));
+    $json = $this->jsonLdGenerator->generateForNode($node);
+    if ($json === '') {
+      $json = '[]';
+    }
+    return new Response($json, 200, ['Content-Type' => 'application/json']);
   }
 
   public function llmsTxt(): Response {
