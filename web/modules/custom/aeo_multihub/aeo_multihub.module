@@ -10,11 +10,7 @@ declare(strict_types=1);
  */
 
 use Drupal\aeo_multihub\Entity\Hub;
-use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Entity\Query\QueryInterface;
-use Drupal\Core\Session\AccountInterface;
-use Drupal\node\NodeInterface;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
  * Implements hook_preprocess_html().
@@ -186,61 +182,5 @@ function aeo_multihub_page_attachments(array &$attachments): void {
   }
   catch (\Exception $e) {
     // Silently skip if JSON-LD generation fails
-  }
-}
-
-/**
- * Implements hook_node_access().
- *
- * Blocks create access for the article content type.
- * Invoked when $node->access('create') is called on a node entity,
- * which goes through checkAccess()→invokeAll('node_access').
- */
-function aeo_multihub_node_access(NodeInterface $node, string $op, AccountInterface $account): AccessResult {
-  if ($op === 'create' && $node->bundle() === 'article') {
-    return AccessResult::forbidden('The article content type has been disabled.');
-  }
-  return AccessResult::neutral();
-}
-
-/**
- * Implements hook_node_create_access().
- *
- * Blocks create access for the article content type via the
- * EntityAccessControlHandler::createAccess() path.
- * Covers non-admin users — admin users with "bypass node access"
- * bypass this hook (handled by form alter below).
- */
-function aeo_multihub_node_create_access(AccountInterface $account, array $context, ?string $entity_bundle = NULL): AccessResult {
-  if ($entity_bundle === 'article') {
-    return AccessResult::forbidden('The article content type has been disabled.');
-  }
-  return AccessResult::neutral();
-}
-
-/**
- * Implements hook_preprocess_node_add_list().
- *
- * Removes "article" from the /node/add content type listing.
- * Covers users with "bypass node access" who would otherwise see
- * article in the list because NodeAccessControlHandler short-circuits.
- */
-function aeo_multihub_preprocess_node_add_list(array &$variables): void {
-  unset($variables['types']['article']);
-  if (empty($variables['types'])) {
-    $variables['empty'] = TRUE;
-  }
-}
-
-/**
- * Implements hook_form_alter().
- *
- * Blocks direct access to /node/add/article for all users (including
- * those with "bypass node access") by throwing AccessDeniedHttpException
- * when the NodeForm for article is being built.
- */
-function aeo_multihub_form_alter(&$form, \Drupal\Core\Form\FormStateInterface $form_state, $form_id): void {
-  if ($form_id === 'node_article_form' || $form_id === 'node_article_edit_form') {
-    throw new AccessDeniedHttpException('The article content type has been disabled.');
   }
 }
