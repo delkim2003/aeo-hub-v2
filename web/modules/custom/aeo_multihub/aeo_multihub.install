@@ -317,3 +317,27 @@ function aeo_multihub_update_8005(&$sandbox): void {
     $view_display->save();
   }
 }
+
+/**
+ * 5.27: Hide field_aeo_answer and field_hub_reference in all Blog view displays.
+ */
+function aeo_multihub_update_8006(&$sandbox): void {
+  $storage = \Drupal::entityTypeManager()->getStorage('entity_view_display');
+  $display_ids = [
+    'node.blog.default',
+    'node.blog.teaser',
+    'node.blog.card',
+    'node.blog.aeo_snippet',
+  ];
+
+  foreach ($display_ids as $id) {
+    $display = $storage->load($id);
+    if ($display) {
+      // WICHTIG: removeComponent() statt direktem unset() auf
+      // $display->content — content/hidden sind magische Properties.
+      $display->removeComponent('field_aeo_answer');
+      $display->removeComponent('field_hub_reference');
+      $display->save();
+    }
+  }
+}
