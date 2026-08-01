@@ -1,0 +1,19 @@
+aeo_hub.settings:
+  type: config_object
+  label: 'AEO Hub Settings'
+  mapping:
+    deepseek_api_key:
+      type: string
+      label: 'DeepSeek API Key'
+    system_prompt:
+      type: text
+      label: 'System Prompt für AnswerGenerator'
+    livescore_prompt:
+      type: text
+      label: 'System Prompt für LiveScoreService'
+    score_threshold_green:
+      type: integer
+      label: 'Score-Schwelle Grün'
+    score_threshold_yellow:
+      type: integer
+      label: 'Score-Schwelle Gelb'
