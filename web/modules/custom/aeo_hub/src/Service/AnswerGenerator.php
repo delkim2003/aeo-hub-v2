@@ -64,6 +64,7 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
 
       if ($answer !== '' && $node->hasField('field_aeo_answer')) {
         $node->set('field_aeo_answer', $answer);
+        $node->save();
       }
 
       return $answer;
