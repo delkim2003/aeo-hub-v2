@@ -123,4 +123,48 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
     }
   }
 
+  public function generateFromData(string $title, string $body): string {
+    try {
+      $apiKey = $this->configFactory->get('aeo_hub.settings')->get('deepseek_api_key');
+      if (empty($apiKey)) {
+        return '';
+      }
+
+      $title = trim($title);
+      $bodySummary = mb_substr(strip_tags($body), 0, 2000);
+
+      $response = $this->httpClient->request('POST', self::DEEPSEEK_API_URL, [
+        'headers' => [
+          'Authorization' => 'Bearer ' . $apiKey,
+          'Content-Type' => 'application/json',
+        ],
+        'json' => [
+          'model' => 'deepseek-chat',
+          'messages' => [
+            [
+              'role' => 'system',
+              'content' => 'Schreibe AEO-Kurzantwort (max 300 Zeichen) für: ' . $title . '. Inhalt: ' . $bodySummary,
+            ],
+            [
+              'role' => 'user',
+              'content' => 'Generiere nur die Kurzantwort, kein JSON, kein Markup.',
+            ],
+          ],
+          'temperature' => 0.5,
+          'max_tokens' => 150,
+        ],
+        'timeout' => 30,
+      ]);
+
+      $responseBody = (string) $response->getBody();
+      $data = json_decode($responseBody, TRUE);
+
+      $answer = $data['choices'][0]['message']['content'] ?? '';
+      return trim($answer);
+    }
+    catch (GuzzleException | \Throwable) {
+      return '';
+    }
+  }
+
 }

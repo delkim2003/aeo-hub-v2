@@ -85,6 +85,15 @@ aeo_hub.generate_answer:
     node: '\d+'
   methods: [POST]
 
+aeo_hub.generate_answer_from_form:
+  path: '/aeo-api/generate-answer-from-form'
+  defaults:
+    _controller: '\Drupal\aeo_hub\Controller\AnswerController::generateFromForm'
+  requirements:
+    _permission: 'create blog content'
+    _csrf_token: 'TRUE'
+  methods: [POST]
+
 aeo_hub.crawler_report:
   path: '/admin/reports/aeo-crawlers'
   defaults:

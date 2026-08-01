@@ -1,46 +1,74 @@
 /**
  * AEO Hub - Answer Generator Ajax behavior.
  *
- * Handles the "🤖 Antwort generieren" button on blog/article edit forms.
- * On click, POSTs to /aeo-api/generate-answer/{nid} and fills the textarea.
+ * Handles the "🤖 Antwort generieren" button on blog/article forms.
+ * For saved nodes: POSTs to /aeo-api/generate-answer/{nid}.
+ * For new nodes: POSTs to /aeo-api/generate-answer-from-form with {title, body}.
  */
 (function (Drupal, drupalSettings, once) {
   'use strict';
 
+  function getBodyContent() {
+    var editable = document.querySelector('.ck-editor__editable');
+    if (editable) {
+      return editable.textContent || '';
+    }
+    var textarea = document.querySelector('[data-drupal-selector="edit-body-0-value"]');
+    if (textarea) {
+      return textarea.value;
+    }
+    return '';
+  }
+
+  function getTitleValue() {
+    var field = document.querySelector('[name="title[0][value]"]');
+    return field ? field.value : '';
+  }
+
   Drupal.behaviors.aeoHubAnswerGenerator = {
     attach: function (context, settings) {
-      const url = drupalSettings.aeo_hub?.generateAnswerUrl;
+      var url = drupalSettings.aeo_hub?.generateAnswerUrl;
       if (!url) {
         return;
       }
+
+      var csrfToken = drupalSettings.aeo_hub?.csrfToken || '';
+      var isNew = drupalSettings.aeo_hub?.isNew || false;
 
       once('aeo-hub-answer-generator', '[data-drupal-selector="edit-aeo-generate-answer-generate-button"]', context).forEach(function (button) {
         button.addEventListener('click', function (e) {
           e.preventDefault();
 
-          const textarea = context.querySelector('[data-drupal-selector="edit-aeo-generate-answer-answer-container-generated-answer"]');
+          var textarea = context.querySelector('[data-drupal-selector="edit-aeo-generate-answer-answer-container-generated-answer"]');
           if (!textarea) {
             return;
           }
 
-          const throbber = context.querySelector('.ajax-progress');
           button.disabled = true;
 
-          fetch(url, {
+          var fetchOptions = {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-CSRF-Token': drupalSettings.aeo_hub?.csrfToken || '',
+              'X-CSRF-Token': csrfToken,
             },
-          })
+          };
+
+          if (isNew) {
+            fetchOptions.body = JSON.stringify({
+              title: getTitleValue(),
+              body: getBodyContent(),
+            });
+          }
+
+          fetch(url, fetchOptions)
             .then(function (response) {
               return response.json();
             })
             .then(function (data) {
               if (data.answer !== undefined) {
                 textarea.value = data.answer;
-                // Also set the real field_aeo_answer widget value.
-                const realField = context.querySelector('[data-drupal-selector^="edit-field-aeo-answer-"]');
+                var realField = context.querySelector('[data-drupal-selector^="edit-field-aeo-answer-"]');
                 if (realField && realField.tagName === 'TEXTAREA') {
                   realField.value = data.answer;
                 } else if (realField && realField.tagName === 'INPUT') {

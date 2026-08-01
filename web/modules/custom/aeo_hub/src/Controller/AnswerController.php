@@ -39,4 +39,28 @@ final class AnswerController extends ControllerBase {
     }
   }
 
+  /**
+   * Generates an AI answer from form data (title + body).
+   *
+   * @param \Symfony\Component\HttpFoundation\Request $request
+   *   The current request with JSON body {title, body}.
+   *
+   * @return \Symfony\Component\HttpFoundation\JsonResponse
+   *   JSON response with the answer or an error.
+   */
+  public function generateFromForm(Request $request): JsonResponse {
+    $content = json_decode($request->getContent(), TRUE);
+    $title = (string) ($content['title'] ?? '');
+    $body = (string) ($content['body'] ?? '');
+
+    try {
+      $generator = \Drupal::service('aeo_hub.answer_generator');
+      $answer = $generator->generateFromData($title, $body);
+      return new JsonResponse(['answer' => $answer]);
+    }
+    catch (\Exception $e) {
+      return new JsonResponse(['error' => $e->getMessage()], 500);
+    }
+  }
+
 }

@@ -12,4 +12,6 @@ interface AnswerGeneratorInterface {
 
   public function generateWithoutSave(NodeInterface $node): string;
 
+  public function generateFromData(string $title, string $body): string;
+
 }

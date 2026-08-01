@@ -23,10 +23,7 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
     return;
   }
 
-  // Only show the button on existing nodes (nid set).
-  if ($node->isNew()) {
-    return;
-  }
+  $isNew = $node->isNew();
 
   $form['aeo_generate_answer'] = [
     '#type' => 'details',
@@ -38,6 +35,9 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
   $form['aeo_generate_answer']['generate_button'] = [
     '#type' => 'button',
     '#value' => t('🤖 Antwort generieren'),
+    '#attributes' => [
+      'data-drupal-selector' => 'edit-aeo-generate-answer-generate-button',
+    ],
     '#ajax' => [
       'callback' => '_aeo_hub_generate_answer_callback',
       'wrapper' => 'aeo-answer-wrapper',
@@ -49,6 +49,13 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
     ],
   ];
 
+  $textarea_attrs = [
+    'style' => 'background:#f8f9fa;',
+  ];
+  if (!$isNew) {
+    $textarea_attrs['readonly'] = 'readonly';
+  }
+
   $form['aeo_generate_answer']['answer_container'] = [
     '#type' => 'container',
     '#attributes' => ['id' => 'aeo-answer-wrapper'],
@@ -58,17 +65,16 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
     '#type' => 'textarea',
     '#title' => t('Generierte Antwort'),
     '#default_value' => '',
-    '#disabled' => TRUE,
-    '#attributes' => [
-      'readonly' => 'readonly',
-      'style' => 'background:#f8f9fa;',
-    ],
+    '#disabled' => !$isNew,
+    '#attributes' => $textarea_attrs,
   ];
 
-  // Attach the library with the JavaScript behavior.
   $form['#attached']['library'][] = 'aeo_hub/answer_generator';
-  $form['#attached']['drupalSettings']['aeo_hub']['generateAnswerUrl'] = '/aeo-api/generate-answer/' . $node->id();
+  $form['#attached']['drupalSettings']['aeo_hub']['generateAnswerUrl'] = $isNew
+    ? '/aeo-api/generate-answer-from-form'
+    : '/aeo-api/generate-answer/' . $node->id();
   $form['#attached']['drupalSettings']['aeo_hub']['csrfToken'] = \Drupal::csrfToken()->get();
+  $form['#attached']['drupalSettings']['aeo_hub']['isNew'] = $isNew;
 }
 
 /**
