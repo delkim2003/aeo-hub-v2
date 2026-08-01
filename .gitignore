@@ -11,3 +11,4 @@ web/modules/contrib/
 *.sql
 *.sql.gz
 web/core/
+.opencode/reference-v1/
