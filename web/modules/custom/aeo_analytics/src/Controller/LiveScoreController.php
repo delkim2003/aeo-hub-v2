@@ -28,6 +28,11 @@ final class LiveScoreController extends ControllerBase {
   }
 
   public function analyze(Request $request): JsonResponse {
+    $token = $request->headers->get('X-CSRF-Token', '');
+    if (!$this->csrfToken()->validate($token)) {
+      return new JsonResponse(['error' => 'Invalid CSRF token'], 403);
+    }
+
     $data = json_decode($request->getContent(), TRUE);
     if (json_last_error() !== JSON_ERROR_NONE) {
       return new JsonResponse(['error' => 'Ungültiges JSON-Format.'], 400);

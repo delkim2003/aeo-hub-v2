@@ -14,6 +14,17 @@ use Symfony\Component\HttpFoundation\Request;
 final class AnswerController extends ControllerBase {
 
   /**
+   * Validates the X-CSRF-Token header from the request.
+   */
+  private function validateCsrf(Request $request): ?JsonResponse {
+    $token = $request->headers->get('X-CSRF-Token', '');
+    if (!$this->csrfToken()->validate($token)) {
+      return new JsonResponse(['error' => 'Invalid CSRF token'], 403);
+    }
+    return NULL;
+  }
+
+  /**
    * Generates an AI answer for a node without saving.
    *
    * @param \Symfony\Component\HttpFoundation\Request $request
@@ -25,6 +36,9 @@ final class AnswerController extends ControllerBase {
    *   JSON response with the answer or an error.
    */
   public function generate(Request $request, int $node): JsonResponse {
+    if ($err = $this->validateCsrf($request)) {
+      return $err;
+    }
     $nodeEntity = $this->entityTypeManager()->getStorage('node')->load($node);
     if (!$nodeEntity || !$nodeEntity->access('update')) {
       return new JsonResponse(['error' => 'Access denied'], 403);
@@ -49,6 +63,9 @@ final class AnswerController extends ControllerBase {
    *   JSON response with the answer or an error.
    */
   public function generateFromForm(Request $request): JsonResponse {
+    if ($err = $this->validateCsrf($request)) {
+      return $err;
+    }
     $content = json_decode($request->getContent(), TRUE);
     $title = (string) ($content['title'] ?? '');
     $body = (string) ($content['body'] ?? '');

@@ -6,6 +6,7 @@ namespace Drupal\aeo_hub\Service;
 
 use Drupal\aeo_multihub\Service\HubResolverInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Url;
 
 final class SitemapGenerator implements SitemapGeneratorInterface {
 
@@ -15,6 +16,24 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
   ) {}
 
   public function generate(): string {
+    $urls = [];
+
+    $urls[] = $this->buildOverviewUrl(
+      Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString(),
+      '1.0',
+      'daily'
+    );
+    $urls[] = $this->buildOverviewUrl(
+      Url::fromUserInput('/de/blog', ['absolute' => TRUE])->toString(),
+      '0.8',
+      'weekly'
+    );
+    $urls[] = $this->buildOverviewUrl(
+      Url::fromUserInput('/de/produkte', ['absolute' => TRUE])->toString(),
+      '0.8',
+      'weekly'
+    );
+
     $hubId = $this->hubResolver->getHubId();
 
     $query = $this->entityTypeManager->getStorage('node')->getQuery();
@@ -34,28 +53,52 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
 
     $nodes = $this->entityTypeManager->getStorage('node')->loadMultiple($nids);
 
-    $urls = [];
-
     foreach ($nodes as $node) {
       if (!$node->isPublished()) {
         continue;
       }
 
-      $url = $node->toUrl('canonical', ['absolute' => TRUE])->toString();
-      $lastmod = date('Y-m-d', (int) $node->getChangedTime());
-
+      $type = $node->bundle();
       $urls[] = '  <url>'
-        . '<loc>' . $url . '</loc>'
-        . '<lastmod>' . $lastmod . '</lastmod>'
+        . '<loc>' . $node->toUrl('canonical', ['absolute' => TRUE])->toString() . '</loc>'
+        . '<lastmod>' . date('Y-m-d', (int) $node->getChangedTime()) . '</lastmod>'
+        . '<changefreq>' . $this->getChangefreq($type) . '</changefreq>'
+        . '<priority>' . $this->getPriority($type) . '</priority>'
         . '</url>';
     }
 
-    $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+    return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
       . "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
       . implode("\n", $urls) . "\n"
       . "</urlset>\n";
+  }
 
-    return $xml;
+  private function buildOverviewUrl(string $loc, string $priority, string $changefreq): string {
+    return '  <url>'
+      . '<loc>' . $loc . '</loc>'
+      . '<lastmod>' . date('Y-m-d') . '</lastmod>'
+      . '<changefreq>' . $changefreq . '</changefreq>'
+      . '<priority>' . $priority . '</priority>'
+      . '</url>';
+  }
+
+  private function getPriority(string $type): string {
+    return match ($type) {
+      'product' => '1.0',
+      'blog', 'article' => '0.8',
+      'page' => '0.7',
+      'faq' => '0.6',
+      default => '0.5',
+    };
+  }
+
+  private function getChangefreq(string $type): string {
+    return match ($type) {
+      'blog', 'article' => 'weekly',
+      'product' => 'monthly',
+      'page' => 'yearly',
+      default => 'weekly',
+    };
   }
 
 }
