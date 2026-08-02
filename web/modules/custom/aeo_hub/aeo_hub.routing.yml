@@ -29,16 +29,6 @@ aeo_hub.llms_txt:
   options:
     no_cache: TRUE
 
-aeo_hub.api:
-  path: '/api/v1/{endpoint}'
-  defaults:
-    _controller: 'Drupal\aeo_hub\Controller\HubApiController::api'
-  requirements:
-    _access: 'TRUE'
-    endpoint: '.+'
-  options:
-    no_cache: TRUE
-
 aeo_hub.sitemap:
   path: '/sitemap.xml'
   defaults:

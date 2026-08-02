@@ -14,7 +14,6 @@ use Drupal\node\NodeInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 final class HubApiController extends ControllerBase {
@@ -140,10 +139,6 @@ final class HubApiController extends ControllerBase {
     ];
 
     return new Response(implode("\n", $lines), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
-  }
-
-  public function api(string $endpoint): never {
-    throw new HttpException(501, 'Not implemented');
   }
 
   /**
