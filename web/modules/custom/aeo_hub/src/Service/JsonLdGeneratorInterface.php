@@ -16,6 +16,8 @@ interface JsonLdGeneratorInterface {
 
   public function generateFaqPageJsonLd(NodeInterface $node): array;
 
+  public function generatePersonJsonLd(NodeInterface $node): array;
+
   public function generateBreadcrumbList(): array;
 
   public function generateForNode(NodeInterface $node): string;

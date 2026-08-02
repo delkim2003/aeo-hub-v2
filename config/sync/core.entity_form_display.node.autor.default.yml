@@ -4,6 +4,8 @@ status: true
 dependencies:
   config:
     - field.field.node.autor.field_aeo_answer
+    - field.field.node.autor.field_autor_bio
+    - field.field.node.autor.field_autor_image
     - field.field.node.autor.field_hub_reference
     - field.field.node.autor.field_og_image
     - image.style.thumbnail
@@ -11,6 +13,7 @@ dependencies:
   module:
     - image
     - path
+    - text
 id: node.autor.default
 targetEntityType: node
 bundle: autor
@@ -29,6 +32,22 @@ content:
     settings:
       rows: 5
       placeholder: ''
+    third_party_settings: {  }
+  field_autor_bio:
+    type: text_textarea
+    weight: 11
+    region: content
+    settings:
+      rows: 5
+      placeholder: ''
+    third_party_settings: {  }
+  field_autor_image:
+    type: image_image
+    weight: 10
+    region: content
+    settings:
+      progress_indicator: throbber
+      preview_image_style: thumbnail
     third_party_settings: {  }
   field_hub_reference:
     type: options_select

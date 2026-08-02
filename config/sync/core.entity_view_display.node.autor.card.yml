@@ -5,10 +5,13 @@ dependencies:
   config:
     - core.entity_view_mode.node.card
     - field.field.node.autor.field_aeo_answer
+    - field.field.node.autor.field_autor_bio
+    - field.field.node.autor.field_autor_image
     - field.field.node.autor.field_hub_reference
     - field.field.node.autor.field_og_image
     - node.type.autor
   module:
+    - image
     - user
 id: node.autor.card
 targetEntityType: node
@@ -22,15 +25,27 @@ content:
     third_party_settings: {  }
     weight: 1
     region: content
+  field_autor_image:
+    type: image
+    label: hidden
+    settings:
+      image_link: ''
+      image_style: large
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 0
+    region: content
   field_hub_reference:
     type: entity_reference_label
     label: above
     settings:
       link: true
     third_party_settings: {  }
-    weight: 0
+    weight: 2
     region: content
 hidden:
+  field_autor_bio: true
   field_og_image: true
   langcode: true
   links: true

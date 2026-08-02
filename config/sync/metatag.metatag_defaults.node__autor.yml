@@ -13,7 +13,7 @@ tags:
   robots: 'index, follow'
   og_title: '[node:title]'
   og_description: '[node:field_aeo_answer:value]'
-  og_type: article
+  og_type: profile
   og_url: '[current-page:url]'
   twitter_cards_type: summary_large_image
   twitter_cards_title: '[node:title]'

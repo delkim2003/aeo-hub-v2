@@ -1,0 +1,22 @@
+uuid: f58b4f9f-b6ef-40cb-8341-2f35d6c0d17a
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_autor_bio
+    - node.type.autor
+  module:
+    - text
+id: node.autor.field_autor_bio
+field_name: field_autor_bio
+entity_type: node
+bundle: autor
+label: Biografie
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats: {  }
+field_type: text_long

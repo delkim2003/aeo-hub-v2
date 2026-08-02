@@ -5,6 +5,8 @@ dependencies:
   config:
     - core.entity_view_mode.node.aeo_snippet
     - field.field.node.autor.field_aeo_answer
+    - field.field.node.autor.field_autor_bio
+    - field.field.node.autor.field_autor_image
     - field.field.node.autor.field_hub_reference
     - field.field.node.autor.field_og_image
     - node.type.autor
@@ -31,6 +33,8 @@ content:
     weight: 0
     region: content
 hidden:
+  field_autor_bio: true
+  field_autor_image: true
   field_og_image: true
   langcode: true
   links: true

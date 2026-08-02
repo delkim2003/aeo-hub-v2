@@ -4,10 +4,15 @@ status: true
 dependencies:
   config:
     - field.field.node.autor.field_aeo_answer
+    - field.field.node.autor.field_autor_bio
+    - field.field.node.autor.field_autor_image
     - field.field.node.autor.field_hub_reference
     - field.field.node.autor.field_og_image
+    - image.style.large
     - node.type.autor
   module:
+    - image
+    - text
     - user
 id: node.autor.default
 targetEntityType: node
@@ -21,13 +26,31 @@ content:
     third_party_settings: {  }
     weight: 1
     region: content
+  field_autor_bio:
+    type: text_default
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  field_autor_image:
+    type: image
+    label: hidden
+    settings:
+      image_link: ''
+      image_style: large
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 0
+    region: content
   field_hub_reference:
     type: entity_reference_label
     label: above
     settings:
       link: true
     third_party_settings: {  }
-    weight: 0
+    weight: 3
     region: content
 hidden:
   field_og_image: true

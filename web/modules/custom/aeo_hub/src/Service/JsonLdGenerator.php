@@ -208,13 +208,75 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     }
   }
 
+  public function generatePersonJsonLd(NodeInterface $node): array {
+    if ($node->bundle() !== 'autor') {
+      return [];
+    }
+
+    try {
+      $canonicalUrl = $this->getNodeUrl($node);
+
+      $description = '';
+      if ($node->hasField('field_autor_bio') && !$node->get('field_autor_bio')->isEmpty()) {
+        $description = $node->get('field_autor_bio')->value;
+        $description = strip_tags($description);
+      }
+      elseif ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
+        $description = $node->get('field_aeo_answer')->value;
+      }
+
+      $imageUrl = '';
+      if ($node->hasField('field_autor_image') && !$node->get('field_autor_image')->isEmpty()) {
+        $media = $node->get('field_autor_image')->entity;
+        if ($media && $media->hasField('field_media_image') && !$media->get('field_media_image')->isEmpty()) {
+          $file = $media->get('field_media_image')->entity;
+          if ($file) {
+            $imageUrl = $this->fileUrlGenerator->generateAbsoluteString($file->getFileUri());
+          }
+        }
+      }
+      elseif ($node->hasField('field_og_image') && !$node->get('field_og_image')->isEmpty()) {
+        $media = $node->get('field_og_image')->entity;
+        if ($media && $media->hasField('field_media_image') && !$media->get('field_media_image')->isEmpty()) {
+          $file = $media->get('field_media_image')->entity;
+          if ($file) {
+            $imageUrl = $this->fileUrlGenerator->generateAbsoluteString($file->getFileUri());
+          }
+        }
+      }
+
+      $jsonLd = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Person',
+        'name' => $node->getTitle(),
+        'url' => $canonicalUrl,
+      ];
+
+      if ($description !== '') {
+        $jsonLd['description'] = mb_substr($description, 0, 300);
+      }
+
+      if ($imageUrl !== '') {
+        $jsonLd['image'] = $imageUrl;
+      }
+
+      return $jsonLd;
+    }
+    catch (\Throwable $e) {
+      $this->loggerFactory->get('aeo_hub')->error('JSON-LD Person generation failed for node @nid: @message', [
+        '@nid' => $node->id(),
+        '@message' => $e->getMessage(),
+      ]);
+      return [];
+    }
+  }
+
   public function generateArticleJsonLd(NodeInterface $node): array {
     $bundle = $node->bundle();
 
     $schemaTypes = [
       'blog' => 'BlogPosting',
       'article' => 'Article',
-      'autor' => 'Person',
       'event' => 'Event',
       'howto' => 'HowTo',
       'localbusiness' => 'LocalBusiness',
@@ -386,7 +448,8 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         'product' => $this->generateProductJsonLd($node),
         'blog' => $this->generateBlogJsonLd($node),
         'faq' => $this->generateFaqPageJsonLd($node),
-        'article', 'autor', 'event', 'howto', 'localbusiness', 'page' => $this->generateArticleJsonLd($node),
+        'autor' => $this->generatePersonJsonLd($node),
+        'article', 'event', 'howto', 'localbusiness', 'page' => $this->generateArticleJsonLd($node),
         'video' => $this->generateBlogJsonLd($node),
         default => $this->generateArticleJsonLd($node),
       };

@@ -1,3 +1,4 @@
+uuid: fa26cefb-b866-4639-8be1-3647f46ad9f1
 langcode: en
 status: true
 dependencies:
@@ -774,7 +775,6 @@ display:
         - user
         - user.permissions
       tags: {  }
-  # @todo Lock down access in https://www.drupal.org/node/2983179
   widget:
     id: widget
     display_title: Widget
