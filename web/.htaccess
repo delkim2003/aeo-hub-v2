@@ -209,4 +209,7 @@ AddType image/webp .webp
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # P9.20: CSP Phase A — Report-Only (beobachten, blockiert nicht)
+  # Nach sauberer Beobachtungsphase auf Content-Security-Policy (ohne -Report-Only) umstellen.
+  Header always set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 </IfModule>
