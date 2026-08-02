@@ -228,6 +228,31 @@
             el.appendChild(checksSection);
           }
 
+          if (Array.isArray(data.tips) && data.tips.length > 0) {
+            const tipsSection = document.createElement('div');
+            tipsSection.className = 'aeo-live-score-tips';
+
+            const tipsTitle = document.createElement('h4');
+            tipsTitle.textContent = 'Optimierungs-Tipps';
+            tipsSection.appendChild(tipsTitle);
+
+            data.tips.forEach(tipGroup => {
+              const factorLabel = document.createElement('p');
+              factorLabel.className = 'aeo-live-score-tips__factor';
+              factorLabel.textContent = tipGroup.factor || '';
+              tipsSection.appendChild(factorLabel);
+
+              (tipGroup.messages || []).forEach(message => {
+                const item = document.createElement('p');
+                item.className = 'aeo-live-score-tips__item';
+                item.textContent = message;
+                tipsSection.appendChild(item);
+              });
+            });
+
+            el.appendChild(tipsSection);
+          }
+
           if (Array.isArray(data.suggestions) && data.suggestions.length > 0) {
             const sugSection = document.createElement('div');
             sugSection.className = 'aeo-live-score-suggestions';
