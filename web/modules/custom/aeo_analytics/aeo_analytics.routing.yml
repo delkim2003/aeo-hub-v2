@@ -4,7 +4,7 @@ aeo_analytics.live_score:
     _controller: '\Drupal\aeo_analytics\Controller\LiveScoreController::analyze'
     _title: 'Live AEO Score'
   requirements:
-    _permission: 'create blog content'
+    _permission: 'use aeo live score'
     _method: POST
   options:
     no_cache: TRUE

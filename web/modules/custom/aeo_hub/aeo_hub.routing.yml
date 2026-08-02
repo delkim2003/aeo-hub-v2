@@ -70,7 +70,7 @@ aeo_hub.generate_answer:
   defaults:
     _controller: '\Drupal\aeo_hub\Controller\AnswerController::generate'
   requirements:
-    _permission: 'create blog content'
+    _permission: 'use aeo answer generator'
     node: '\d+'
   methods: [POST]
   options:
@@ -81,7 +81,7 @@ aeo_hub.generate_answer_from_form:
   defaults:
     _controller: '\Drupal\aeo_hub\Controller\AnswerController::generateFromForm'
   requirements:
-    _permission: 'create blog content'
+    _permission: 'use aeo answer generator'
   methods: [POST]
   options:
     no_cache: TRUE
