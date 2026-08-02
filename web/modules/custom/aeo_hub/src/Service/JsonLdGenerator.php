@@ -11,6 +11,7 @@ use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
 use Drupal\paragraphs\ParagraphInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 final class JsonLdGenerator implements JsonLdGeneratorInterface {
 
@@ -19,6 +20,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     private readonly HubResolverInterface $hubResolver,
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly FileUrlGeneratorInterface $fileUrlGenerator,
+    private readonly RequestStack $requestStack,
   ) {}
 
   public function generateProductJsonLd(NodeInterface $node): array {
@@ -86,18 +88,6 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
           'name' => $vendor,
         ];
       }
-
-      if ($node->hasField('field_aggregate_rating') && !$node->get('field_aggregate_rating')->isEmpty()) {
-        $jsonLd['aggregateRating'] = [
-          '@type' => 'AggregateRating',
-          '@note' => 'STUB – field exists, value pending review',
-        ];
-      }
-
-      $jsonLd['shippingDetails'] = [
-        '@type' => 'OfferShippingDetails',
-        '@note' => 'STUB – shipping details pending',
-      ];
 
       return $jsonLd;
     }
@@ -407,8 +397,8 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         ],
       ];
 
-      if (method_exists(\Drupal::class, 'request')) {
-        $request = \Drupal::request();
+      $request = $this->requestStack->getCurrentRequest();
+      if ($request !== NULL) {
         $currentUri = $request->getRequestUri();
 
         if ($currentUri && $currentUri !== '/') {

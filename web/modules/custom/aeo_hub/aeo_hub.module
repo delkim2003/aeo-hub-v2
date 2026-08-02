@@ -15,7 +15,7 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
   }
 
   $bundle = $node->bundle();
-  if (!in_array($bundle, ['blog', 'article', 'video', 'autor'], TRUE)) {
+  if (!in_array($bundle, ['blog', 'article', 'video', 'autor', 'faq', 'howto'], TRUE)) {
     return;
   }
 
