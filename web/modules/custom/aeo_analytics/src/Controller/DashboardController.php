@@ -228,7 +228,12 @@ final class DashboardController extends ControllerBase {
         ['data' => $sitemapCell],
       ];
 
-      if ($node['moderationState'] === 'needs_review') {
+      $canPublish = ($node['moderationState'] === 'needs_review'
+          && $this->currentUser()->hasPermission('use editorial transition needs_review_published'))
+        || ($node['moderationState'] === 'draft'
+          && $this->currentUser()->hasPermission('use editorial transition draft_published'));
+
+      if ($canPublish) {
         $row[] = [
           'data' => [
             '#type' => 'link',

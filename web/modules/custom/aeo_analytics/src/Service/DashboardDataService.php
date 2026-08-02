@@ -110,7 +110,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
         $bundle = $node->bundle();
         $nid = (int) $node->id();
         $perContentType[$bundle]['total']++;
-        $state = $cmsMap[$nid] ?? 'draft';
+        $state = $cmsMap[(int) $nid] ?? 'unmoderated';
         if ($state === 'published') {
           $perContentType[$bundle]['published']++;
         }
@@ -374,7 +374,8 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     if ($node->hasField('moderation_state') && !$node->get('moderation_state')->isEmpty()) {
       return (string) $node->get('moderation_state')->value;
     }
-    return $node->isPublished() ? 'published' : 'draft';
+    // Not part of the editorial workflow (e.g. product/page CTs).
+    return 'unmoderated';
   }
 
   private function scoreOf(NodeInterface $node): int {

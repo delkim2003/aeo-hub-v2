@@ -77,18 +77,19 @@ final class PublishNodeForm extends FormBase {
       return;
     }
 
-    // Guard: nur needs_review -> published (draft -> published existiert NICHT).
-    if (!$node->hasField('moderation_state') || (string) $node->moderation_state->value !== 'needs_review') {
-      $this->messenger()->addError(
-        $this->t('Nur Inhalte im Status "Needs Review" können veröffentlicht werden.')
-      );
-      $form_state->setRedirect('aeo_analytics.dashboard');
-      return;
-    }
+    // Guard: needs_review -> published ODER draft -> published (Admin).
+    // Die jeweilige Transition-Permission wird als Defense-in-Depth geprüft
+    // (die Route prüft ebenfalls).
+    $state = $node->hasField('moderation_state') ? (string) $node->moderation_state->value : '';
+    $canPublish = ($state === 'needs_review'
+        && $this->currentUser()->hasPermission('use editorial transition needs_review_published'))
+      || ($state === 'draft'
+        && $this->currentUser()->hasPermission('use editorial transition draft_published'));
 
-    // Guard: Permission (Defense-in-Depth, Route prüft bereits).
-    if (!$this->currentUser()->hasPermission('use editorial transition needs_review_published')) {
-      $this->messenger()->addError($this->t('Keine Berechtigung zum Veröffentlichen.'));
+    if (!$canPublish) {
+      $this->messenger()->addError(
+        $this->t('Nur Inhalte im Status "Needs Review" oder "Draft" können mit der passenden Berechtigung veröffentlicht werden.')
+      );
       $form_state->setRedirect('aeo_analytics.dashboard');
       return;
     }

@@ -57,6 +57,12 @@ type_settings:
         - published
       to: needs_review
       weight: 4
+    draft_published:
+      label: 'Draft → Published'
+      from:
+        - draft
+      to: published
+      weight: 5
   entity_types:
     node:
       - blog

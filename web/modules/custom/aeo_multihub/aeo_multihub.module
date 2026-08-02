@@ -395,6 +395,30 @@ function aeo_multihub_preprocess_page(array &$variables): void {
  */
 function aeo_multihub_form_node_form_alter(array &$form, FormStateInterface $form_state, string $form_id): void {
   $form['actions']['preview']['#submit'][] = '_aeo_multihub_preview_cache_form';
+
+  // Fix (03.08.): Moderation-State des AKTUELLEN Zustands als Option ergänzen.
+  // Das Core-Widget (ModerationStateWidget::formElement) zeigt nur
+  // Transition-Ziele — für einen published Node fehlt dadurch "Published" als
+  // Option, und der Browser sendet beim Submit den ersten Optionswert (draft),
+  // wodurch der Node unveröffentlicht wird. Durch die self-Option bleibt der
+  // aktuelle State beim Speichern erhalten.
+  if (!empty($form['moderation_state']['widget'][0]['state'])
+      && ($node = $form_state->getFormObject()->getEntity())
+      && !$node->isNew()) {
+    $stateEl = &$form['moderation_state']['widget'][0]['state'];
+    $currentId = (string) ($node->get('moderation_state')->value ?? '');
+    if ($currentId !== '' && !isset($stateEl['#options'][$currentId])) {
+      try {
+        $workflow = \Drupal::entityTypeManager()->getStorage('workflow')->load('editorial');
+        $label = $workflow->getTypePlugin()->getState($currentId)->label();
+      }
+      catch (\Throwable) {
+        $label = ucfirst(str_replace('_', ' ', $currentId));
+      }
+      $stateEl['#options'] = [$currentId => $label] + $stateEl['#options'];
+      $stateEl['#default_value'] = $currentId;
+    }
+  }
 }
 
 /**
