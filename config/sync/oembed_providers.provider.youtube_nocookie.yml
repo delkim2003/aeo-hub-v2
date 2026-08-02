@@ -1,0 +1,16 @@
+uuid: 9c2c4e2a-1b6f-4d8a-9e1e-3f4a5b6c7d8e
+langcode: de
+status: true
+dependencies: {  }
+id: youtube_nocookie
+label: 'YouTube nocookie'
+provider_url: 'https://www.youtube-nocookie.com/'
+endpoints:
+  -
+    schemes:
+      - 'https://www.youtube-nocookie.com/watch?v=*'
+    url: 'https://www.youtube-nocookie.com/oembed'
+    discovery: false
+    formats:
+      json: true
+      xml: false

@@ -6,10 +6,12 @@ dependencies:
     - field.field.node.video.field_aeo_answer
     - field.field.node.video.field_hub_reference
     - field.field.node.video.field_og_image
+    - field.field.node.video.field_video_media
     - image.style.thumbnail
     - node.type.video
   module:
     - image
+    - media_library
     - path
 id: node.video.default
 targetEntityType: node
@@ -43,6 +45,13 @@ content:
     settings:
       progress_indicator: throbber
       preview_image_style: thumbnail
+    third_party_settings: {  }
+  field_video_media:
+    type: media_library_widget
+    weight: 8
+    region: content
+    settings:
+      media_types: {  }
     third_party_settings: {  }
   langcode:
     type: language_select

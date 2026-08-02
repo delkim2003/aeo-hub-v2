@@ -6,8 +6,10 @@ dependencies:
     - field.field.node.video.field_aeo_answer
     - field.field.node.video.field_hub_reference
     - field.field.node.video.field_og_image
+    - field.field.node.video.field_video_media
     - node.type.video
   module:
+    - media
     - user
 id: node.video.default
 targetEntityType: node
@@ -28,6 +30,17 @@ content:
       link: true
     third_party_settings: {  }
     weight: 0
+    region: content
+  field_video_media:
+    type: oembed
+    label: hidden
+    settings:
+      max_width: 0
+      max_height: 0
+      loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: -1
     region: content
 hidden:
   field_og_image: true

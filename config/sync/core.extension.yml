@@ -34,6 +34,7 @@ module:
   link: 0
   locale: 0
   media: 0
+  media_library: 0
   menu_link_content: 0
   menu_ui: 0
   metatag: 0
@@ -43,6 +44,7 @@ module:
   mysql: 0
   navigation: 0
   node: 0
+  oembed_providers: 0
   options: 0
   page_cache: 0
   path: 0

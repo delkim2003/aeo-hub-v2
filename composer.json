@@ -26,6 +26,7 @@
         "drupal/honeypot": "^2.2",
         "drupal/hreflang": "^1.16",
         "drupal/metatag": "^2.2",
+        "drupal/oembed_providers": "^3.0",
         "drupal/paragraphs": "^1.18",
         "drupal/pathauto": "^1.15",
         "drupal/redirect": "^1.13",
