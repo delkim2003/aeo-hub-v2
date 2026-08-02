@@ -1,0 +1,14 @@
+uuid: ecd4f4ea-0bc6-4b17-a3fe-f2931f4e4c0e
+langcode: de
+status: true
+dependencies:
+  config:
+    - user.role.influencer
+  module:
+    - user
+id: user_remove_role_action.influencer
+label: 'Den ausgewählten Benutzern die Rolle Influencer entziehen'
+type: user
+plugin: user_remove_role_action
+configuration:
+  rid: influencer

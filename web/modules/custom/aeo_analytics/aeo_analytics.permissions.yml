@@ -1,3 +1,7 @@
 'use aeo live score':
   title: 'Use AEO live score'
   description: 'Allow users to analyze content via the live AEO score API.'
+
+'access teamer dashboard':
+  title: 'Access Teamer Dashboard'
+  description: 'Allow users to access their own teamer dashboard.'

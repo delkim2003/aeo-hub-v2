@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\aeo_analytics\EventSubscriber;
+
+use Drupal\aeo_multihub\Service\HubResolverInterface;
+use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\KernelEvents;
+
+/**
+ * Redirects Teamer users to their dashboard after login.
+ *
+ * Session keys are namespaced per hub to prevent session leaks
+ * between hubs that share the same cookie domain.
+ */
+final class TeamerLoginRedirect implements EventSubscriberInterface {
+
+  public function __construct(
+    private readonly HubResolverInterface $hubResolver,
+  ) {}
+
+  public function onKernelRequest(RequestEvent $event): void {
+    if (!$event->isMainRequest()) {
+      return;
+    }
+
+    $session = $event->getRequest()->getSession();
+    if (!$session) {
+      return;
+    }
+
+    $sessionKey = $this->getSessionKey();
+    if (!$session->has($sessionKey)) {
+      return;
+    }
+
+    $path = $event->getRequest()->getPathInfo();
+    if ($path === '/admin/teamer') {
+      $session->remove($sessionKey);
+      return;
+    }
+
+    $url = $session->get($sessionKey);
+    $session->remove($sessionKey);
+    $event->setResponse(new RedirectResponse($url));
+  }
+
+  public static function getSubscribedEvents(): array {
+    return [KernelEvents::REQUEST => ['onKernelRequest', 100]];
+  }
+
+  private function getSessionKey(): string {
+    return 'aeo_teamer_redirect:' . $this->hubResolver->getHubId();
+  }
+
+}

@@ -29,3 +29,13 @@ aeo_analytics.dashboard_publish:
     parameters:
       node:
         type: entity:node
+
+aeo_analytics.teamer_dashboard:
+  path: '/admin/teamer'
+  defaults:
+    _controller: 'Drupal\aeo_analytics\Controller\TeamerDashboardController::dashboard'
+    _title: 'Mein Dashboard'
+  requirements:
+    _permission: 'access teamer dashboard'
+  options:
+    _admin_route: TRUE

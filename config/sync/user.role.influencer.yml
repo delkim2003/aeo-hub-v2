@@ -1,0 +1,35 @@
+uuid: 743c7fb7-7345-4b7b-b134-2ff81ce57231
+langcode: de
+status: true
+dependencies:
+  config:
+    - filter.format.basic_html
+    - node.type.blog
+    - node.type.faq
+    - workflows.workflow.editorial
+  module:
+    - aeo_analytics
+    - aeo_hub
+    - content_moderation
+    - filter
+    - node
+    - system
+id: influencer
+label: Influencer
+weight: 4
+is_admin: false
+permissions:
+  - 'access content'
+  - 'access teamer dashboard'
+  - 'create blog content'
+  - 'create faq content'
+  - 'delete own blog content'
+  - 'delete own faq content'
+  - 'edit own blog content'
+  - 'edit own faq content'
+  - 'use aeo answer generator'
+  - 'use aeo live score'
+  - 'use editorial transition draft_needs_review'
+  - 'use editorial transition needs_review_draft'
+  - 'use text format basic_html'
+  - 'view own unpublished content'

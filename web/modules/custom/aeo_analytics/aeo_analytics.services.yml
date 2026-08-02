@@ -22,3 +22,9 @@ services:
       - '@aeo_hub.llms_txt_generator'
       - '@aeo_hub.sitemap_generator'
       - '@cache.default'
+
+  aeo_analytics.teamer_login_redirect:
+    class: Drupal\aeo_analytics\EventSubscriber\TeamerLoginRedirect
+    arguments: ['@aeo_multihub.hub_resolver']
+    tags:
+      - { name: event_subscriber }
