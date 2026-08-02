@@ -49,6 +49,7 @@ final class DashboardController extends ControllerBase {
         'table' => $this->buildLatestTable($data['latestNodes']),
       ],
       '#cache' => [
+        'contexts' => ['session'],
         'tags' => array_merge(
           ['node_list'],
           array_map(fn($b) => "node_list:$b", array_keys($data['contentTypes'])),
