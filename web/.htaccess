@@ -116,6 +116,9 @@ AddType image/webp .webp
   # uncomment the following line:
   # RewriteBase /
 
+  # Block access to install.php — site is already installed (P9.15)
+  RewriteRule ^core/install\.php$ - [F,L]
+
   # Redirect common PHP files to their new locations.
   RewriteCond %{REQUEST_URI} ^(.*)?/(install\.php) [OR]
   RewriteCond %{REQUEST_URI} ^(.*)?/(rebuild\.php)
