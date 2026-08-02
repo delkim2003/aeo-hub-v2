@@ -680,3 +680,26 @@ function aeo_multihub_update_8011(&$sandbox): void {
   }
   $frontConfig->set('tags', $tags)->save();
 }
+
+/**
+ * P9.16: Register shopify_api_secret in last-installed schema.
+ *
+ * update_8001 added the database column manually via schema()->addField(),
+ * but EntityDefinitionUpdateManager was never called. Drupal's internal
+ * storage schema-mapping does not know about the column, so the entity
+ * storage layer silently drops shopify_api_secret on every save.
+ */
+function aeo_multihub_update_8012(&$sandbox): void {
+  $definitions = \Drupal::service('entity_field.manager')
+    ->getFieldStorageDefinitions('aeo_hub');
+
+  if (isset($definitions['shopify_api_secret'])) {
+    \Drupal::service('entity.last_installed_schema.repository')
+      ->setLastInstalledFieldStorageDefinition($definitions['shopify_api_secret']);
+  }
+
+  // Clear all cached field + entity definitions so the storage layer
+  // picks up the updated mapping on the next bootstrap.
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+}
