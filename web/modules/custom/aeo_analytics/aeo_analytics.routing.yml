@@ -8,3 +8,26 @@ aeo_analytics.live_score:
     _method: POST
   options:
     no_cache: TRUE
+
+aeo_analytics.dashboard:
+  path: '/admin/aeo/dashboard'
+  defaults:
+    _controller: '\Drupal\aeo_analytics\Controller\DashboardController::dashboard'
+    _title: 'AEO Dashboard'
+  requirements:
+    _permission: 'view aeo dashboard'
+
+aeo_analytics.dashboard_publish:
+  path: '/admin/aeo/dashboard/publish/{node}'
+  defaults:
+    _controller: '\Drupal\aeo_analytics\Controller\DashboardController::publish'
+    _title: 'Veröffentlichen'
+  requirements:
+    _permission: 'use editorial transition needs_review_published'
+    node: '\d+'
+  methods:
+    - POST
+  options:
+    parameters:
+      node:
+        type: entity:node

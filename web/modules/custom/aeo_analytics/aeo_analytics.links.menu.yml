@@ -1,0 +1,6 @@
+aeo_analytics.dashboard:
+  title: 'AEO Dashboard'
+  description: 'AEO- und Content-Übersicht'
+  route_name: aeo_analytics.dashboard
+  parent: system.admin
+  weight: -10

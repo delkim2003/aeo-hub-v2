@@ -10,3 +10,7 @@ services:
   aeo_analytics.live_score_controller:
     class: Drupal\aeo_analytics\Controller\LiveScoreController
     arguments: ['@aeo_analytics.score_calculator', '@entity_type.manager']
+
+  aeo_analytics.dashboard_data:
+    class: Drupal\aeo_analytics\Service\DashboardDataService
+    arguments: ['@entity_type.manager', '@entity.repository', '@date.formatter']
