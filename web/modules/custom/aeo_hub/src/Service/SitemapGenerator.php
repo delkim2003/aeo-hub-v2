@@ -39,6 +39,8 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
     $query = $this->entityTypeManager->getStorage('node')->getQuery();
     $query->condition('status', 1)
       ->sort('changed', 'DESC')
+      // Public sitemap endpoint: list all published nodes regardless of the
+      // current user's permissions (crawlers/anonymous users must see them).
       ->accessCheck(FALSE);
 
     if ($hubId !== 'default') {

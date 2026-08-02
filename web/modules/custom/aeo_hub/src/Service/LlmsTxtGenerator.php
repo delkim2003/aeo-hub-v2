@@ -100,6 +100,8 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
         ->condition('status', 1)
         ->sort('created', 'DESC')
         ->range(0, 10)
+        // Public llms.txt endpoint: list published nodes regardless of the
+        // current user's permissions (AI crawlers must see all content).
         ->accessCheck(FALSE);
 
       if ($hubId !== 'default') {
