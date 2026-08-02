@@ -1,0 +1,101 @@
+/**
+ * AEO Hub Kontaktformular — Styling.
+ */
+
+.aeo-contact-form {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.aeo-contact-form .form-item {
+  margin-bottom: 1.25rem;
+}
+
+.aeo-contact-form .form-text,
+.aeo-contact-form .form-email,
+.aeo-contact-form .form-textarea,
+.aeo-contact-form .form-textfield,
+.aeo-contact-form input[type="text"],
+.aeo-contact-form input[type="email"],
+.aeo-contact-form textarea {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  line-height: 1.4;
+  background-color: #fff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.aeo-contact-form input:focus,
+.aeo-contact-form textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+}
+
+.aeo-contact-form label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.aeo-contact-form .aeo-contact-form__submit,
+.aeo-contact-form .button--primary {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+  padding: 0.625rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.aeo-contact-form .aeo-contact-form__submit:hover,
+.aeo-contact-form .button--primary:hover {
+  background-color: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+/* DSGVO-Checkbox */
+.aeo-contact-form .aeo-contact-form__dsgvo {
+  margin: 0 0.375rem 0 0;
+  transform: translateY(0.15rem);
+  width: 1rem;
+  height: 1rem;
+  accent-color: #2563eb;
+}
+
+.aeo-contact-form .form-item-dsgvo label {
+  position: relative;
+  padding-left: 0;
+  font-weight: 400;
+  color: #334155;
+}
+
+.aeo-contact-form .form-item-dsgvo a {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.aeo-contact-form .form-item-dsgvo .description {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  color: #64748b;
+}
+
+/* Honeypot-Feld: für echte Nutzer unsichtbar */
+.aeo-contact-form__honeypot-wrapper,
+.aeo-contact-form__honeypot {
+  position: absolute !important;
+  left: -9999px !important;
+  top: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

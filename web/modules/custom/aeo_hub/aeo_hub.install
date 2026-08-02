@@ -55,6 +55,47 @@ function aeo_hub_schema(): array {
     'primary key' => ['id'],
   ];
 
+  $schema['aeo_hub_contact_submission'] = [
+    'description' => 'Persisted contact form submissions.',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'not null' => TRUE,
+        'description' => 'Primary key.',
+      ],
+      'name' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'Submitter name.',
+      ],
+      'email' => [
+        'type' => 'varchar',
+        'length' => 254,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'Submitter email.',
+      ],
+      'message' => [
+        'type' => 'text',
+        'size' => 'big',
+        'not null' => TRUE,
+        'description' => 'Submitted message body.',
+      ],
+      'created_at' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Unix timestamp of submission.',
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'created_at' => ['created_at'],
+    ],
+  ];
+
   return $schema;
 }
 
@@ -108,5 +149,55 @@ function aeo_hub_update_8001(): void {
       'primary key' => ['id'],
     ];
     $schema->createTable('aeo_llm_tracker', $spec);
+  }
+}
+
+/**
+ * Creates the aeo_hub_contact_submission table.
+ */
+function aeo_hub_update_8002(): void {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('aeo_hub_contact_submission')) {
+    $spec = [
+      'description' => 'Persisted contact form submissions.',
+      'fields' => [
+        'id' => [
+          'type' => 'serial',
+          'not null' => TRUE,
+          'description' => 'Primary key.',
+        ],
+        'name' => [
+          'type' => 'varchar',
+          'length' => 255,
+          'not null' => TRUE,
+          'default' => '',
+          'description' => 'Submitter name.',
+        ],
+        'email' => [
+          'type' => 'varchar',
+          'length' => 254,
+          'not null' => TRUE,
+          'default' => '',
+          'description' => 'Submitter email.',
+        ],
+        'message' => [
+          'type' => 'text',
+          'size' => 'big',
+          'not null' => TRUE,
+          'description' => 'Submitted message body.',
+        ],
+        'created_at' => [
+          'type' => 'int',
+          'not null' => TRUE,
+          'default' => 0,
+          'description' => 'Unix timestamp of submission.',
+        ],
+      ],
+      'primary key' => ['id'],
+      'indexes' => [
+        'created_at' => ['created_at'],
+      ],
+    ];
+    $schema->createTable('aeo_hub_contact_submission', $spec);
   }
 }

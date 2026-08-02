@@ -78,3 +78,18 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
 function _aeo_hub_generate_answer_callback(array &$form, FormStateInterface $form_state): array {
   return $form['aeo_generate_answer']['answer_container'];
 }
+
+/**
+ * Implements hook_mail().
+ *
+ * Handles contact form emails.
+ */
+function aeo_hub_mail($key, &$message, $params): void {
+  switch ($key) {
+    case 'contact_form':
+      $message['subject'] = $params['subject'] ?? t('Kontaktanfrage von @site', ['@site' => \Drupal::config('system.site')->get('name')]);
+      $message['body'][] = $params['body'] ?? '';
+      $message['headers']['Reply-To'] = $params['reply_to'] ?? '';
+      break;
+  }
+}

@@ -93,3 +93,11 @@ aeo_hub.crawler_report:
     _title: 'AEO Crawler Report'
   requirements:
     _permission: 'view aeo dashboard'
+
+aeo_hub.contact:
+  path: '/kontakt'
+  defaults:
+    _form: '\Drupal\aeo_hub\Form\ContactForm'
+    _title: 'Kontakt'
+  requirements:
+    _access: 'TRUE'

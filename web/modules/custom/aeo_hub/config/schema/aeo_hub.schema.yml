@@ -17,3 +17,6 @@ aeo_hub.settings:
     score_threshold_yellow:
       type: integer
       label: 'Score-Schwelle Gelb'
+    contact_email:
+      type: string
+      label: 'Contact email recipient'
