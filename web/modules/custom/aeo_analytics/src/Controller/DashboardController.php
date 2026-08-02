@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_analytics\Controller;
 
+use Drupal\aeo_analytics\Form\PublishNodeForm;
 use Drupal\aeo_analytics\Service\DashboardDataServiceInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Url;
-use Drupal\node\NodeInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class DashboardController extends ControllerBase {
 
@@ -59,29 +57,6 @@ final class DashboardController extends ControllerBase {
     ];
 
     return $build;
-  }
-
-  public function publish(NodeInterface $node): RedirectResponse {
-    if (!$this->currentUser()->hasPermission('use editorial transition needs_review_published')) {
-      throw new AccessDeniedHttpException();
-    }
-
-    if (!$node->hasField('moderation_state')
-        || (string) $node->moderation_state->value !== 'needs_review') {
-      $this->messenger()->addError(
-        $this->t('Nur Inhalte im Status "Needs Review" können veröffentlicht werden.')
-      );
-      return new RedirectResponse(Url::fromRoute('aeo_analytics.dashboard')->toString());
-    }
-
-    $node->set('moderation_state', 'published');
-    $node->save();
-
-    $this->messenger()->addStatus(
-      $this->t('Inhalt "@title" veröffentlicht.', ['@title' => $node->label()])
-    );
-
-    return new RedirectResponse(Url::fromRoute('aeo_analytics.dashboard')->toString());
   }
 
   private function buildStatsTable(array $stats): array {
@@ -159,22 +134,16 @@ final class DashboardController extends ControllerBase {
       ];
 
       if ($node['moderationState'] === 'needs_review') {
-        $publishUrl = Url::fromRoute('aeo_analytics.dashboard_publish', [
-          'node' => $node['nid'],
-        ], [
-          'query' => ['token' => \Drupal::csrfToken()->get('aeo_analytics.dashboard_publish')],
-        ]);
-        $publishForm = [
-          '#type' => 'form',
-          '#action' => $publishUrl->toString(),
-          '#method' => 'post',
-          'submit' => [
-            '#type' => 'submit',
-            '#value' => $this->t('Veröffentlichen'),
-            '#attributes' => ['class' => ['button', 'button--small']],
+        $row[] = [
+          'data' => [
+            '#type' => 'container',
+            '#attributes' => ['class' => ['aeo-publish-form']],
+            'form' => $this->formBuilder()->getForm(
+              PublishNodeForm::class,
+              $this->entityTypeManager()->getStorage('node')->load($node['nid']),
+            ),
           ],
         ];
-        $row[] = ['data' => $publishForm];
       }
       else {
         $row[] = ['data' => ''];
