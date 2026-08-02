@@ -1,0 +1,7 @@
+label: Editorial
+type_settings:
+  states:
+    draft:
+      label: Draft
+    published:
+      label: Published

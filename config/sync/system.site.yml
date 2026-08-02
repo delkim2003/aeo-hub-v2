@@ -3,7 +3,7 @@ _core:
 langcode: de
 uuid: 7cbe2982-7a07-47f3-9eb1-8fc27eff3600
 name: 'AEO Hub'
-mail: admin@example.com
+mail: info@einfach-online.dev
 slogan: ''
 page:
   403: ''
