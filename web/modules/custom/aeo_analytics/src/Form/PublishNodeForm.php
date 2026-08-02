@@ -16,21 +16,33 @@ final class PublishNodeForm extends FormBase {
   }
 
   public function buildForm(array $form, FormStateInterface $form_state, ?NodeInterface $node = NULL): array {
+    $form['intro'] = [
+      '#markup' => $this->t('Diesen Inhalt wirklich veröffentlichen?'),
+    ];
+
+    if ($node instanceof NodeInterface) {
+      $form['title'] = [
+        '#markup' => '<p><strong>' . $this->t('@title', ['@title' => $node->label()]) . '</strong></p>',
+      ];
+    }
+
     $form['node_id'] = [
       '#type' => 'value',
       '#value' => $node?->id(),
     ];
-
-    $form['#action'] = Url::fromRoute('aeo_analytics.dashboard_publish', [
-      'node' => $node?->id(),
-    ])->toString();
 
     $form['actions'] = [
       '#type' => 'actions',
       'submit' => [
         '#type' => 'submit',
         '#value' => $this->t('Veröffentlichen'),
-        '#attributes' => ['class' => ['button', 'button--small']],
+        '#attributes' => ['class' => ['button', 'button--primary']],
+      ],
+      'cancel' => [
+        '#type' => 'link',
+        '#title' => $this->t('Abbrechen'),
+        '#url' => Url::fromRoute('aeo_analytics.dashboard'),
+        '#attributes' => ['class' => ['button']],
       ],
     ];
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_analytics\Controller;
 
-use Drupal\aeo_analytics\Form\PublishNodeForm;
 use Drupal\aeo_analytics\Service\DashboardDataServiceInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Url;
@@ -136,12 +135,12 @@ final class DashboardController extends ControllerBase {
       if ($node['moderationState'] === 'needs_review') {
         $row[] = [
           'data' => [
-            '#type' => 'container',
-            '#attributes' => ['class' => ['aeo-publish-form']],
-            'form' => $this->formBuilder()->getForm(
-              PublishNodeForm::class,
-              $this->entityTypeManager()->getStorage('node')->load($node['nid']),
-            ),
+            '#type' => 'link',
+            '#title' => $this->t('Veröffentlichen'),
+            '#url' => Url::fromRoute('aeo_analytics.dashboard_publish', [
+              'node' => $node['nid'],
+            ]),
+            '#attributes' => ['class' => ['button', 'button--small']],
           ],
         ];
       }
