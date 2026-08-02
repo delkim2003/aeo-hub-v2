@@ -298,9 +298,8 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       }
     }
 
-    if ($internalCount < 2 && $node->hasField('field_faq_reference') && !$node->get('field_faq_reference')->isEmpty()) {
-      $internalCount++;
-    }
+    // field_faq_reference existiert nicht mehr (FAQ-Umbau auf Inline-Paragraphs, 5.25b).
+    // Der alte Check war toter Code — hasField() lieferte immer false.
 
     if ($internalCount >= 2) {
       return 7;

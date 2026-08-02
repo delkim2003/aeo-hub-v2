@@ -181,6 +181,7 @@ display:
       max-age: -1
       contexts:
         - 'languages:language_interface'
+        - url.query_args
         - 'user.node_grants:view'
         - user.permissions
       tags: {  }
@@ -197,7 +198,7 @@ display:
             description: 'Blog — AEO Hub: Beiträge über KI-Sichtbarkeit, Answer Engine Optimization (AEO) und Generative Engine Optimization (GEO).'
       path: /blog
       menu:
-        type: normal
+        type: none
         title: Blog
         menu_name: main
     cache_metadata:
