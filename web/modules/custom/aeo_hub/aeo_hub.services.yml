@@ -1,8 +1,4 @@
 services:
-  logger.channel.aeo_hub:
-    parent: logger.channel_base
-    arguments: ['aeo_hub']
-
   aeo_hub.shopify_lock:
     class: Drupal\aeo_hub\Service\ShopifyLockService
     arguments: ['@lock']

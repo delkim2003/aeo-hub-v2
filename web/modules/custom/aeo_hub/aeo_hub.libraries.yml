@@ -5,8 +5,3 @@ answer_generator:
     - core/drupal
     - core/drupal.ajax
     - core/once
-
-contact_form:
-  css:
-    theme:
-      assets/css/contact-form.css: {}

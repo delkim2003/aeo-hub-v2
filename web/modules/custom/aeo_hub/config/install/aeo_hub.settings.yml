@@ -3,4 +3,3 @@ system_prompt: 'Schreibe AEO-Kurzantwort (max 300 Zeichen) für: [node:title]. I
 livescore_prompt: 'Analysiere Content SEO/GEO: Antwort in JSON {score:int, level:green|yellow|red, strengths:[...], improvements:[...]}'
 score_threshold_green: 70
 score_threshold_yellow: 40
-contact_email: 'info@einfach-online.dev'
