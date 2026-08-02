@@ -346,7 +346,16 @@ function aeo_multihub_theme($existing, $type, $theme, $path): array {
 function aeo_multihub_preprocess_page(array &$variables): void {
   try {
     $hubResolver = \Drupal::service('aeo_multihub.hub_resolver');
-    $hub = $hubResolver->getHubEntity();
+    $hubId = $hubResolver->getHubId();
+  }
+  catch (\Exception) {
+    return;
+  }
+
+  try {
+    $storage = \Drupal::entityTypeManager()->getStorage('aeo_hub');
+    $hubs = $storage->loadByProperties(['hub_id' => $hubId]);
+    $hub = !empty($hubs) ? reset($hubs) : NULL;
   }
   catch (\Exception) {
     return;
@@ -367,7 +376,7 @@ function aeo_multihub_preprocess_page(array &$variables): void {
     '#attached' => ['library' => ['aeo_multihub/aeo-social']],
   ];
 
-  $variables['#cache']['tags'][] = $hubResolver->getCacheTag();
+  $variables['#cache']['tags'][] = 'hub:' . $hubId;
 }
 
 /**
