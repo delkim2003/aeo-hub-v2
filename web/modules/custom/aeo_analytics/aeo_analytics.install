@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+use Drupal\node\NodeInterface;
+
+/**
+ * Populates field_aeo_score for existing blog/article/video/faq nodes
+ * and migrates moderation_state for blog/article/video nodes.
+ */
+function aeo_analytics_update_8001(&$sandbox): void {
+  if (!isset($sandbox['total'])) {
+    $count_query = \Drupal::entityQuery('node')
+      ->accessCheck(FALSE)
+      ->condition('type', ['blog', 'article', 'video', 'faq'], 'IN');
+    $sandbox['total'] = (int) $count_query->count()->execute();
+
+    $id_query = \Drupal::entityQuery('node')
+      ->accessCheck(FALSE)
+      ->condition('type', ['blog', 'article', 'video', 'faq'], 'IN');
+    $sandbox['nids'] = array_values($id_query->execute());
+
+    $sandbox['current'] = 0;
+    if ($sandbox['total'] === 0) {
+      $sandbox['#finished'] = 1;
+      return;
+    }
+  }
+
+  $ids = array_slice($sandbox['nids'], $sandbox['current'], 25);
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $nodes = $storage->loadMultiple($ids);
+
+  foreach ($nodes as $node) {
+    if (!$node instanceof NodeInterface) {
+      continue;
+    }
+
+    if (in_array($node->bundle(), ['blog', 'article', 'video', 'faq'], TRUE)
+      && $node->hasField('field_aeo_score')) {
+      try {
+        $scoreData = \Drupal::service('aeo_analytics.score_calculator')
+          ->calculateNodeScore($node);
+        $node->set('field_aeo_score', (int) $scoreData['score']);
+      }
+      catch (\Throwable $e) {
+        \Drupal::logger('aeo_analytics')->warning(
+          'Update 8001: Score calc failed for node @nid: @msg',
+          ['@nid' => $node->id(), '@msg' => $e->getMessage()]
+        );
+      }
+    }
+
+    if (in_array($node->bundle(), ['blog', 'article', 'video'], TRUE)
+      && $node->hasField('moderation_state')) {
+      if ($node->isPublished()) {
+        $node->set('moderation_state', 'published');
+      }
+      else {
+        $node->set('moderation_state', 'draft');
+      }
+    }
+
+    $node->save();
+    $sandbox['current']++;
+  }
+
+  $sandbox['#finished'] = ($sandbox['total'] > 0)
+    ? $sandbox['current'] / $sandbox['total']
+    : 1;
+}
