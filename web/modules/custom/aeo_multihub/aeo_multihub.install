@@ -649,3 +649,34 @@ function aeo_multihub_update_8010(&$sandbox): void {
     $pattern->save();
   }
 }
+
+/**
+ * P9.13: Site-Name + Homepage-Title + Meta-Description (Branding/SEO).
+ *
+ * - Setzt system.site name auf "AEO Hub" (war "Drush Site-Install").
+ *   Der preprocess_html setzt den <title> dynamisch auf den Hub-Namen;
+ *   system.site.name dient als Fallback und wird via [site:name]-Token
+ *   im Frontpage-Metatag-Title genutzt.
+ * - Ergänzt metatag.metatag_defaults.front um title: [site:name] und
+ *   eine statische Meta-Description für die Homepage.
+ *   Content-Seiten (Blog, FAQ etc.) behalten ihre dynamische Description
+ *   aus field_aeo_answer (via hook_page_attachments).
+ */
+function aeo_multihub_update_8011(&$sandbox): void {
+  $configFactory = \Drupal::service('config.factory');
+
+  $siteConfig = $configFactory->getEditable('system.site');
+  if ($siteConfig->get('name') === 'Drush Site-Install') {
+    $siteConfig->set('name', 'AEO Hub')->save();
+  }
+
+  $frontConfig = $configFactory->getEditable('metatag.metatag_defaults.front');
+  $tags = $frontConfig->get('tags') ?? [];
+  if (!isset($tags['title'])) {
+    $tags['title'] = '[site:name]';
+  }
+  if (!isset($tags['description'])) {
+    $tags['description'] = 'AEO Hub — Kommandozentrale für KI-Sichtbarkeit. Blog, FAQ, Produkte und strukturierte Daten für Answer Engine Optimization und Generative Engine Optimization.';
+  }
+  $frontConfig->set('tags', $tags)->save();
+}
