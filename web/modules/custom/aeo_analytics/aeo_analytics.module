@@ -40,6 +40,7 @@ function aeo_analytics_form_alter(&$form, FormStateInterface $form_state, $form_
         'liveScoreEndpoint' => '/aeo-api/live-score',
         'debounceMs' => 500,
         'contentType' => $type,
+        'csrfToken' => \Drupal::csrfToken()->get(),
       ],
     ],
   ];
