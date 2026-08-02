@@ -67,6 +67,19 @@ final class HubApiController extends ControllerBase {
     $host = \Drupal::request()->getSchemeAndHttpHost();
     $sitemapUrl = $host . '/sitemap.xml';
 
+    $hubId = $this->hubResolver->getHubId();
+    $hub = $this->hubResolver->getHubEntity();
+    if (!$hub) {
+      $hubs = $this->entityTypeManager()->getStorage('aeo_hub')->loadByProperties(['hub_id' => $hubId]);
+      $hub = !empty($hubs) ? reset($hubs) : NULL;
+    }
+
+    if ($hub && $hub->hasField('robots_txt') && !$hub->get('robots_txt')->isEmpty()) {
+      $hubRobots = trim((string) $hub->get('robots_txt')->value);
+      $content = $hubRobots . "\n\nSitemap: " . $sitemapUrl;
+      return new Response($content, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
     $lines = [
       '#',
       '# robots.txt',

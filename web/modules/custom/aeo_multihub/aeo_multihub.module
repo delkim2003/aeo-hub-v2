@@ -170,6 +170,12 @@ function aeo_multihub_page_attachments(array &$attachments): void {
     ];
   }
 
+  $hubResolver = \Drupal::service('aeo_multihub.hub_resolver');
+  $hubId = $hubResolver->getHubId();
+  if ($hubId !== 'default') {
+    $attachments['#cache']['tags'][] = 'aeo_hub:' . $hubId;
+  }
+
   // JSON-LD Embedding (P5.18)
   try {
     $jsonLd = \Drupal::service('aeo_hub.jsonld_generator')->generateForNode($node);
