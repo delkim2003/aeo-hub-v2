@@ -8,7 +8,11 @@ declare(strict_types=1);
  */
 
 use Drupal\aeo_multihub\Entity\Hub;
+use Drupal\field\Entity\FieldConfig;
+use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\node\Entity\NodeType;
+use Drupal\paragraphs\Entity\Paragraph;
+use Drupal\paragraphs\Entity\ParagraphsType;
 
 /**
  * Implements hook_install().
@@ -355,5 +359,190 @@ function aeo_multihub_update_8007(&$sandbox): void {
   if ($display) {
     $display->removeComponent('field_faq_reference');
     $display->save();
+  }
+}
+
+/**
+ * 5.25b: FAQ-Umbau Pool→Inline — Paragraphs faq_item mit Frage+Antwort.
+ */
+function aeo_multihub_update_8008(&$sandbox): void {
+  $etm = \Drupal::entityTypeManager();
+
+  // ── 1. Paragraph type faq_item ──
+  $paragraph_type_storage = $etm->getStorage('paragraphs_type');
+  if ($paragraph_type_storage->load('faq_item') === NULL) {
+    ParagraphsType::create([
+      'id' => 'faq_item',
+      'label' => 'FAQ Item',
+      'description' => 'Einzelner FAQ-Eintrag mit Frage und Antwort.',
+    ])->save();
+  }
+
+  $fs_storage = $etm->getStorage('field_storage_config');
+  $fc_storage = $etm->getStorage('field_config');
+
+  // ── 2. field_question (string) on paragraph ──
+  if ($fs_storage->load('paragraph.field_question') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_question',
+      'entity_type' => 'paragraph',
+      'type' => 'string',
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if ($fc_storage->load('paragraph.faq_item.field_question') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('paragraph.field_question'),
+      'bundle' => 'faq_item',
+      'label' => 'Frage',
+      'required' => TRUE,
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── 3. field_answer (string_long) on paragraph ──
+  if ($fs_storage->load('paragraph.field_answer') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_answer',
+      'entity_type' => 'paragraph',
+      'type' => 'string_long',
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if ($fc_storage->load('paragraph.faq_item.field_answer') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('paragraph.field_answer'),
+      'bundle' => 'faq_item',
+      'label' => 'Antwort',
+      'required' => TRUE,
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── 4. field_faq_items (entity_reference_revisions → paragraph) on node ──
+  if ($fs_storage->load('node.field_faq_items') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_faq_items',
+      'entity_type' => 'node',
+      'type' => 'entity_reference_revisions',
+      'cardinality' => -1,
+      'settings' => [
+        'target_type' => 'paragraph',
+      ],
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if ($fc_storage->load('node.blog.field_faq_items') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('node.field_faq_items'),
+      'bundle' => 'blog',
+      'label' => 'FAQs',
+      'settings' => [
+        'handler' => 'default:paragraph',
+        'handler_settings' => [
+          'target_bundles' => [
+            'faq_item' => 'faq_item',
+          ],
+          'target_bundles_drag_drop' => [
+            'faq_item' => [
+              'enabled' => TRUE,
+              'weight' => 0,
+            ],
+          ],
+        ],
+      ],
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── 5. Form display: add field_faq_items, remove field_faq_reference ──
+  $fd = $etm->getStorage('entity_form_display')->load('node.blog.default');
+  if ($fd) {
+    $fd->setComponent('field_faq_items', [
+      'type' => 'paragraphs',
+      'weight' => 1.2,
+      'region' => 'content',
+      'settings' => [
+        'title' => 'FAQ',
+        'title_plural' => 'FAQs',
+        'edit_mode' => 'open',
+        'closed_mode' => 'summary',
+        'autocollapse' => 'none',
+        'add_mode' => 'button',
+        'form_display_mode' => 'default',
+        'default_paragraph_type' => 'faq_item',
+      ],
+    ]);
+    $fd->removeComponent('field_faq_reference');
+    $fd->save();
+  }
+
+  // ── 6. View display: field_faq_items hidden (preprocess builds accordion) ──
+  $vd = $etm->getStorage('entity_view_display')->load('node.blog.default');
+  if ($vd) {
+    $vd->removeComponent('field_faq_items');
+    $vd->save();
+  }
+
+  // ── 7. Migration: nid 18 gets 1 inline faq_item ──
+  $node_storage = $etm->getStorage('node');
+  $blog = $node_storage->load(18);
+  if ($blog instanceof \Drupal\node\NodeInterface && $blog->bundle() === 'blog') {
+    $faq_refs = $blog->get('field_faq_reference')->referencedEntities();
+    $faqNode = !empty($faq_refs) ? reset($faq_refs) : NULL;
+
+    $question = 'CT Test faq 1785567476';
+    $answer = 'Das ist die Antwort auf die Test-FAQ.';
+
+    if ($faqNode instanceof \Drupal\node\NodeInterface && $faqNode->bundle() === 'faq') {
+      $question = $faqNode->getTitle();
+
+      $answer = '';
+      if ($faqNode->hasField('field_aeo_answer') && !$faqNode->get('field_aeo_answer')->isEmpty()) {
+        $answer = $faqNode->get('field_aeo_answer')->value;
+      }
+      elseif ($faqNode->hasField('body') && !$faqNode->get('body')->isEmpty()) {
+        $bodyValue = $faqNode->get('body')->getValue();
+        $answer = strip_tags($bodyValue[0]['value'] ?? '');
+      }
+      if ($answer === '') {
+        $answer = 'Das ist die Antwort auf die Test-FAQ.';
+      }
+    }
+
+    $paragraph = Paragraph::create([
+      'type' => 'faq_item',
+      'field_question' => $question,
+      'field_answer' => $answer,
+    ]);
+    $paragraph->save();
+
+    $blog->get('field_faq_items')->appendItem($paragraph);
+    $blog->set('field_faq_reference', []);
+    $blog->save();
+  }
+
+  // ── 8. Remove field_faq_reference config + storage (if no other bundle uses it) ──
+  $other_fields = $fc_storage->loadByProperties(['field_name' => 'field_faq_reference']);
+  $other_field_ids = array_keys($other_fields);
+  $only_blog = count($other_field_ids) === 1 && $other_field_ids[0] === 'node.blog.field_faq_reference';
+
+  if ($only_blog) {
+    $field_config = $fc_storage->load('node.blog.field_faq_reference');
+    if ($field_config) {
+      $field_config->delete();
+    }
+    $field_storage_entity = $fs_storage->load('node.field_faq_reference');
+    if ($field_storage_entity) {
+      $field_storage_entity->delete();
+    }
+  }
+  else {
+    $field_config = $fc_storage->load('node.blog.field_faq_reference');
+    if ($field_config) {
+      $field_config->delete();
+    }
   }
 }

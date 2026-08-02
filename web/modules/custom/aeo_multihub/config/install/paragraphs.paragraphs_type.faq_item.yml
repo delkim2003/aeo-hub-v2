@@ -1,0 +1,6 @@
+langcode: de
+status: true
+dependencies: {  }
+id: faq_item
+label: 'FAQ Item'
+description: 'Einzelner FAQ-Eintrag mit Frage und Antwort.'

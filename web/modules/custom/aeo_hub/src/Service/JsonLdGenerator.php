@@ -10,6 +10,7 @@ use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
+use Drupal\paragraphs\ParagraphInterface;
 
 final class JsonLdGenerator implements JsonLdGeneratorInterface {
 
@@ -426,29 +427,34 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
   }
 
   private function buildFaqPageFromReferences(NodeInterface $node): array {
-    if (!$node->hasField('field_faq_reference') || $node->get('field_faq_reference')->isEmpty()) {
+    if (!$node->hasField('field_faq_items') || $node->get('field_faq_items')->isEmpty()) {
       return [];
     }
 
     try {
       $questions = [];
-      foreach ($node->get('field_faq_reference')->referencedEntities() as $faqNode) {
-        if (!($faqNode instanceof NodeInterface) || $faqNode->bundle() !== 'faq') {
+      foreach ($node->get('field_faq_items')->referencedEntities() as $faqItem) {
+        if (!($faqItem instanceof ParagraphInterface) || $faqItem->bundle() !== 'faq_item') {
           continue;
         }
 
-        $answer = '';
-        if ($faqNode->hasField('field_aeo_answer') && !$faqNode->get('field_aeo_answer')->isEmpty()) {
-          $answer = $faqNode->get('field_aeo_answer')->value;
+        $question = '';
+        if ($faqItem->hasField('field_question') && !$faqItem->get('field_question')->isEmpty()) {
+          $question = $faqItem->get('field_question')->value;
         }
-        elseif ($faqNode->hasField('body') && !$faqNode->get('body')->isEmpty()) {
-          $bodyValue = $faqNode->get('body')->getValue();
-          $answer = strip_tags($bodyValue[0]['value'] ?? '');
+
+        $answer = '';
+        if ($faqItem->hasField('field_answer') && !$faqItem->get('field_answer')->isEmpty()) {
+          $answer = $faqItem->get('field_answer')->value;
+        }
+
+        if ($question === '') {
+          continue;
         }
 
         $questions[] = [
           '@type' => 'Question',
-          'name' => $faqNode->getTitle(),
+          'name' => $question,
           'acceptedAnswer' => [
             '@type' => 'Answer',
             'text' => $answer,

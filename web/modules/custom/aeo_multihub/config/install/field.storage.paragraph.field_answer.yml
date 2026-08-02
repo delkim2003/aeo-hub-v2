@@ -2,16 +2,16 @@ langcode: de
 status: true
 dependencies:
   module:
-    - node
-id: node.field_faq_reference
-field_name: field_faq_reference
-entity_type: node
-type: entity_reference
+    - paragraphs
+id: paragraph.field_answer
+field_name: field_answer
+entity_type: paragraph
+type: string_long
 settings:
-  target_type: node
+  case_sensitive: false
 module: core
 locked: false
-cardinality: -1
+cardinality: 1
 translatable: true
 indexes: {  }
 persist_with_no_fields: false
