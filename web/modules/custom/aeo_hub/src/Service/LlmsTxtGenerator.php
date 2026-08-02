@@ -25,6 +25,7 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
       $hubName = ($hub && $hub->hasField('hub_name')) ? ($hub->get('hub_name')->value ?: $hubName) : $hubName;
     }
 
+    $lines = [];
     $lines[] = '# ' . $hubName . ' — llms.txt';
     $lines[] = '> AI-ready index for ' . $hubName;
     $lines[] = '';

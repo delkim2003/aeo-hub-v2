@@ -478,11 +478,4 @@ final class Hub extends ContentEntityBase {
     }
   }
 
-  /**
-   * Hub settings — to be extended later.
-   */
-  public static function getSettings(): array {
-    return [];
-  }
-
 }

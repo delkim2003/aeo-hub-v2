@@ -98,7 +98,7 @@ final class LlmTracker implements LlmTrackerInterface {
     }
 
     $ip = $this->requestStack->getCurrentRequest()?->getClientIp() ?? 'unknown';
-    $floodKey = 'aeo_hub_crawler_' . md5($ip . $endpoint);
+    $floodKey = 'aeo_hub_crawler_' . $ip . '_' . $endpoint;
     if (!$this->flood->isAllowed($floodKey, 1, 3600)) {
       return;
     }

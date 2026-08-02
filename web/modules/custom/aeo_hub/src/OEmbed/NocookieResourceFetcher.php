@@ -7,7 +7,7 @@ namespace Drupal\aeo_hub\OEmbed;
 use Drupal\media\OEmbed\Resource;
 use Drupal\media\OEmbed\ResourceFetcherInterface;
 
-class NocookieResourceFetcher implements ResourceFetcherInterface {
+final class NocookieResourceFetcher implements ResourceFetcherInterface {
 
   public function __construct(
     protected readonly ResourceFetcherInterface $inner,
