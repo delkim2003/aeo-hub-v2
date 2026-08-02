@@ -236,20 +236,38 @@
             tipsTitle.textContent = 'Optimierungs-Tipps';
             tipsSection.appendChild(tipsTitle);
 
-            data.tips.forEach(tipGroup => {
-              const factorLabel = document.createElement('p');
-              factorLabel.className = 'aeo-live-score-tips__factor';
-              factorLabel.textContent = tipGroup.factor || '';
-              tipsSection.appendChild(factorLabel);
+            const table = document.createElement('table');
+            table.className = 'aeo-live-score-tips__table';
 
-              (tipGroup.messages || []).forEach(message => {
-                const item = document.createElement('p');
-                item.className = 'aeo-live-score-tips__item';
-                item.textContent = message;
-                tipsSection.appendChild(item);
+            const thead = document.createElement('thead');
+            const headRow = document.createElement('tr');
+            ['Faktor', 'Tipp'].forEach(text => {
+              const th = document.createElement('th');
+              th.textContent = text;
+              headRow.appendChild(th);
+            });
+            thead.appendChild(headRow);
+            table.appendChild(thead);
+
+            const tbody = document.createElement('tbody');
+            data.tips.forEach(tipGroup => {
+              const messages = Array.isArray(tipGroup.messages) ? tipGroup.messages : [];
+              messages.forEach(message => {
+                const row = document.createElement('tr');
+                const factorCell = document.createElement('td');
+                factorCell.className = 'aeo-live-score-tips__factor';
+                factorCell.textContent = tipGroup.factor || '';
+                const msgCell = document.createElement('td');
+                msgCell.className = 'aeo-live-score-tips__message';
+                msgCell.textContent = message;
+                row.appendChild(factorCell);
+                row.appendChild(msgCell);
+                tbody.appendChild(row);
               });
             });
+            table.appendChild(tbody);
 
+            tipsSection.appendChild(table);
             el.appendChild(tipsSection);
           }
 
