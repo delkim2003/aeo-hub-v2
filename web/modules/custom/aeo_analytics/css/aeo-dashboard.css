@@ -9,7 +9,7 @@
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
 }
 .aeo-dashboard details > summary {
-  padding: 0.875rem 1.125rem;
+  padding: 0.875rem 1.125rem 0.875rem 2.5rem;
   font-weight: 600;
   font-size: 1rem;
   color: #1a1a1a;
