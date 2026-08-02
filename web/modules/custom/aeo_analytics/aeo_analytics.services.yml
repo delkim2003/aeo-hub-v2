@@ -21,3 +21,4 @@ services:
       - '@aeo_hub.jsonld_generator'
       - '@aeo_hub.llms_txt_generator'
       - '@aeo_hub.sitemap_generator'
+      - '@cache.default'

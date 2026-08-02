@@ -8,6 +8,8 @@ use Drupal\aeo_hub\Service\JsonLdGeneratorInterface;
 use Drupal\aeo_hub\Service\LlmTrackerInterface;
 use Drupal\aeo_hub\Service\LlmsTxtGeneratorInterface;
 use Drupal\aeo_hub\Service\SitemapGeneratorInterface;
+use Drupal\Core\Cache\Cache;
+use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityRepositoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -29,6 +31,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     private readonly JsonLdGeneratorInterface $jsonLdGenerator,
     private readonly LlmsTxtGeneratorInterface $llmsTxtGenerator,
     private readonly SitemapGeneratorInterface $sitemapGenerator,
+    private readonly CacheBackendInterface $cacheBackend,
   ) {}
 
   public function buildDashboardData(): array {
@@ -85,20 +88,29 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     $perContentType = [];
     $bundles = array_keys($this->entityTypeManager->getStorage('node_type')->loadMultiple());
     foreach ($bundles as $bundle) {
-      $bundleNids = $nodeStorage->getQuery()
-        ->accessCheck(TRUE)
-        ->condition('type', $bundle)
-        ->execute();
-
       $perContentType[$bundle] = [
-        'total' => count($bundleNids),
+        'total' => 0,
         'published' => 0,
         'needs_review' => 0,
         'draft' => 0,
       ];
+    }
 
-      foreach ($bundleNids as $nid) {
-        $state = $cmsMap[(int) $nid] ?? 'draft';
+    $allNidsByType = $nodeStorage->getQuery()
+      ->accessCheck(TRUE)
+      ->condition('type', $bundles, 'IN')
+      ->execute();
+
+    if (!empty($allNidsByType)) {
+      $allNodes = $nodeStorage->loadMultiple($allNidsByType);
+      foreach ($allNodes as $node) {
+        if (!$node instanceof NodeInterface) {
+          continue;
+        }
+        $bundle = $node->bundle();
+        $nid = (int) $node->id();
+        $perContentType[$bundle]['total']++;
+        $state = $cmsMap[$nid] ?? 'draft';
         if ($state === 'published') {
           $perContentType[$bundle]['published']++;
         }
@@ -196,8 +208,8 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       ->range(0, $limit)
       ->execute();
 
-    $this->sitemapCache ??= $this->sitemapGenerator->generate();
-    $this->llmsTxtCache ??= $this->llmsTxtGenerator->generate();
+    $this->sitemapCache = $this->getSitemapCached();
+    $this->llmsTxtCache = $this->getLlmsTxtCached();
 
     $latest = [];
     if (!empty($nids)) {
@@ -295,10 +307,11 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     }
 
     $hubStorage = $this->entityTypeManager->getStorage('aeo_hub');
+    $hubs = !empty($hubData) ? $hubStorage->loadMultiple(array_keys($hubData)) : [];
 
     $result = [];
     foreach ($hubData as $hubId => $data) {
-      $hub = $hubStorage->load($hubId);
+      $hub = $hubs[$hubId] ?? NULL;
       $label = $hub ? (string) $hub->label() : (string) $hubId;
 
       $result[] = [
@@ -311,6 +324,40 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     }
 
     return $result;
+  }
+
+  private function getSitemapCached(): string {
+    if ($this->sitemapCache !== NULL) {
+      return $this->sitemapCache;
+    }
+
+    $cid = 'aeo_dashboard:sitemap';
+    $cached = $this->cacheBackend->get($cid);
+    if ($cached !== FALSE) {
+      $this->sitemapCache = $cached->data;
+      return $this->sitemapCache;
+    }
+
+    $this->sitemapCache = $this->sitemapGenerator->generate();
+    $this->cacheBackend->set($cid, $this->sitemapCache, Cache::PERMANENT, ['node_list']);
+    return $this->sitemapCache;
+  }
+
+  private function getLlmsTxtCached(): string {
+    if ($this->llmsTxtCache !== NULL) {
+      return $this->llmsTxtCache;
+    }
+
+    $cid = 'aeo_dashboard:llms_txt';
+    $cached = $this->cacheBackend->get($cid);
+    if ($cached !== FALSE) {
+      $this->llmsTxtCache = $cached->data;
+      return $this->llmsTxtCache;
+    }
+
+    $this->llmsTxtCache = $this->llmsTxtGenerator->generate();
+    $this->cacheBackend->set($cid, $this->llmsTxtCache, Cache::PERMANENT, ['node_list']);
+    return $this->llmsTxtCache;
   }
 
   private function checkJsonLd(NodeInterface $node): bool {
