@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\aeo_hub\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Access\CsrfTokenGenerator;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -13,12 +15,23 @@ use Symfony\Component\HttpFoundation\Request;
  */
 final class AnswerController extends ControllerBase {
 
+  public function __construct(
+    private readonly CsrfTokenGenerator $csrfTokenGenerator,
+  ) {
+  }
+
+  public static function create(ContainerInterface $container): static {
+    return new static(
+      $container->get('csrf_token'),
+    );
+  }
+
   /**
    * Validates the X-CSRF-Token header from the request.
    */
   private function validateCsrf(Request $request): ?JsonResponse {
     $token = $request->headers->get('X-CSRF-Token', '');
-    if (!$this->csrfToken()->validate($token)) {
+    if (!$this->csrfTokenGenerator->validate($token)) {
       return new JsonResponse(['error' => 'Invalid CSRF token'], 403);
     }
     return NULL;

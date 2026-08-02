@@ -7,6 +7,7 @@ namespace Drupal\aeo_analytics\Controller;
 use Drupal\aeo_analytics\Service\ScoreCalculatorInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Access\CsrfTokenGenerator;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -16,6 +17,7 @@ final class LiveScoreController extends ControllerBase {
   public function __construct(
     private readonly ScoreCalculatorInterface $scoreCalculator,
     EntityTypeManagerInterface $entityTypeManager,
+    private readonly CsrfTokenGenerator $csrfTokenGenerator,
   ) {
     $this->entityTypeManager = $entityTypeManager;
   }
@@ -24,12 +26,13 @@ final class LiveScoreController extends ControllerBase {
     return new static(
       $container->get('aeo_analytics.score_calculator'),
       $container->get('entity_type.manager'),
+      $container->get('csrf_token'),
     );
   }
 
   public function analyze(Request $request): JsonResponse {
     $token = $request->headers->get('X-CSRF-Token', '');
-    if (!$this->csrfToken()->validate($token)) {
+    if (!$this->csrfTokenGenerator->validate($token)) {
       return new JsonResponse(['error' => 'Invalid CSRF token'], 403);
     }
 
