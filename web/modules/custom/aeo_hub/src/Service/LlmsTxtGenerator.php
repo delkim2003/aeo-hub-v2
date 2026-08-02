@@ -74,7 +74,7 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
       ['title' => 'Blog', 'path' => '/blog'],
       ['title' => 'Produkte', 'path' => '/produkte'],
       ['title' => 'FAQ', 'path' => '/faq'],
-      ['title' => 'Kontakt', 'path' => '/kontakt'],
+      ['title' => 'Kontakt', 'path' => '/contact'],
     ];
 
     foreach ($corePaths as $page) {
