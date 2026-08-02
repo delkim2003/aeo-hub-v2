@@ -64,26 +64,82 @@ final class HubApiController extends ControllerBase {
   }
 
   public function robotsTxt(): Response {
-    $hubId = $this->hubResolver->getHubId();
+    $host = \Drupal::request()->getSchemeAndHttpHost();
+    $sitemapUrl = $host . '/sitemap.xml';
 
-    // Load hub-specific robots.txt content from the Hub entity.
-    $content = '';
-    $hub = $this->hubResolver->getHubEntity();
-    if ($hub !== NULL && $hub->hasField('robots_txt')) {
-      $content = $hub->get('robots_txt')->value ?? '';
-    }
+    $lines = [
+      '#',
+      '# robots.txt',
+      '#',
+      'User-agent: *',
+      'Allow: /',
+      '# CSS, JS, Images',
+      'Allow: /core/*.css$',
+      'Allow: /core/*.css?',
+      'Allow: /core/*.js$',
+      'Allow: /core/*.js?',
+      'Allow: /core/*.avif',
+      'Allow: /core/*.gif',
+      'Allow: /core/*.jpg',
+      'Allow: /core/*.jpeg',
+      'Allow: /core/*.png',
+      'Allow: /core/*.svg',
+      'Allow: /core/*.webp',
+      'Allow: /profiles/*.css$',
+      'Allow: /profiles/*.css?',
+      'Allow: /profiles/*.js$',
+      'Allow: /profiles/*.js?',
+      'Allow: /profiles/*.avif',
+      'Allow: /profiles/*.gif',
+      'Allow: /profiles/*.jpg',
+      'Allow: /profiles/*.jpeg',
+      'Allow: /profiles/*.png',
+      'Allow: /profiles/*.svg',
+      'Allow: /profiles/*.webp',
+      '# Directories',
+      'Disallow: /core/',
+      'Disallow: /profiles/',
+      '# Files',
+      'Disallow: /README.md',
+      'Disallow: /composer/Metapackage/README.txt',
+      'Disallow: /composer/Plugin/ProjectMessage/README.md',
+      'Disallow: /composer/Plugin/Scaffold/README.md',
+      'Disallow: /composer/Plugin/VendorHardening/README.txt',
+      'Disallow: /composer/Template/README.txt',
+      'Disallow: /modules/README.txt',
+      'Disallow: /sites/README.txt',
+      'Disallow: /themes/README.txt',
+      '# Paths (clean URLs)',
+      'Disallow: /admin/',
+      'Disallow: /comment/reply/',
+      'Disallow: /filter/tips',
+      'Disallow: /node/add/',
+      'Disallow: /search/',
+      'Disallow: /search?',
+      'Disallow: /user/register',
+      'Disallow: /user/password',
+      'Disallow: /user/login',
+      'Disallow: /user/logout',
+      'Disallow: /media/oembed',
+      'Disallow: /*/media/oembed',
+      '# Paths (no clean URLs)',
+      'Disallow: /index.php/admin/',
+      'Disallow: /index.php/comment/reply/',
+      'Disallow: /index.php/filter/tips',
+      'Disallow: /index.php/node/add/',
+      'Disallow: /index.php/search/',
+      'Disallow: /index.php/search?',
+      'Disallow: /index.php/user/password',
+      'Disallow: /index.php/user/register',
+      'Disallow: /index.php/user/login',
+      'Disallow: /index.php/user/logout',
+      'Disallow: /index.php/media/oembed',
+      'Disallow: /index.php/*/media/oembed',
+      '',
+      'Sitemap: ' . $sitemapUrl,
+    ];
 
-    // Append Sitemap URL dynamically.
-    $domain = $hubId === 'default' ? 'aeo-hub.de' : $hubId . '.aeo-hub.de';
-    $sitemapUrl = 'https://' . $domain . '/sitemap.xml';
-
-    $content = trim($content);
-    if ($content !== '') {
-      $content .= "\n\n";
-    }
-    $content .= 'Sitemap: ' . $sitemapUrl;
-
-    return new Response($content, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    return new Response(implode("\n", $lines), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
   }
 
   public function api(string $endpoint): never {
