@@ -113,6 +113,7 @@ function aeo_multihub_entity_query_alter(QueryInterface $query): void {
   }
 
   $path = $request->getPathInfo();
+  $path = preg_replace('#^/[a-z]{2}/#', '/', $path);
   $whitelist = [
     '/node/', '/blog/', '/produkte/', '/produkt/', '/faq/',
     '/autor/', '/event/', '/video/', '/howto/', '/localbusiness/',
