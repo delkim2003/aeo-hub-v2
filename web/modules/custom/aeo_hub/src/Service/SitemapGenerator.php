@@ -24,12 +24,12 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
       'daily'
     );
     $urls[] = $this->buildOverviewUrl(
-      Url::fromUserInput('/de/blog', ['absolute' => TRUE])->toString(),
+      Url::fromUserInput('/blog', ['absolute' => TRUE])->toString(),
       '0.8',
       'weekly'
     );
     $urls[] = $this->buildOverviewUrl(
-      Url::fromUserInput('/de/produkte', ['absolute' => TRUE])->toString(),
+      Url::fromUserInput('/produkte', ['absolute' => TRUE])->toString(),
       '0.8',
       'weekly'
     );
