@@ -56,4 +56,7 @@ type_settings:
       - blog
       - article
       - video
+      - faq
+      - howto
+      - event
   default_moderation_state: draft
