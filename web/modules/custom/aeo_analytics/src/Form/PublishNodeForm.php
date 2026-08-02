@@ -6,6 +6,7 @@ namespace Drupal\aeo_analytics\Form;
 
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
 
 final class PublishNodeForm extends FormBase {
@@ -19,6 +20,10 @@ final class PublishNodeForm extends FormBase {
       '#type' => 'value',
       '#value' => $node?->id(),
     ];
+
+    $form['#action'] = Url::fromRoute('aeo_analytics.dashboard_publish', [
+      'node' => $node?->id(),
+    ])->toString();
 
     $form['actions'] = [
       '#type' => 'actions',
