@@ -27,6 +27,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'score' => $answerScore,
       'max' => 15,
       'weight' => 15,
+      'tips' => $this->buildTips('answer_first', $answerScore, 15),
     ];
 
     $jsonLdScore = $this->evaluateJsonLd($node);
@@ -37,6 +38,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'score' => $jsonLdScore,
       'max' => 15,
       'weight' => 15,
+      'tips' => $this->buildTips('jsonld', $jsonLdScore, 15),
     ];
 
     $titleScore = $this->evaluateTitle($node);
@@ -47,6 +49,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'score' => $titleScore,
       'max' => 12,
       'weight' => 12,
+      'tips' => $this->buildTips('title', $titleScore, 12),
     ];
 
     $metaScore = $this->evaluateMetaDescription($node);
@@ -57,6 +60,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'score' => $metaScore,
       'max' => 10,
       'weight' => 10,
+      'tips' => $this->buildTips('meta', $metaScore, 10),
     ];
 
     $headingsScore = $this->evaluateHeadings($node);
@@ -67,6 +71,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'score' => $headingsScore,
       'max' => 10,
       'weight' => 10,
+      'tips' => $this->buildTips('headings', $headingsScore, 10),
     ];
 
     $contentScore = $this->evaluateContentDepth($node);
@@ -77,6 +82,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'score' => $contentScore,
       'max' => 10,
       'weight' => 10,
+      'tips' => $this->buildTips('content', $contentScore, 10),
     ];
 
     $keywordScore = $this->evaluateKeywordRelevance($node);
@@ -87,6 +93,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'score' => $keywordScore,
       'max' => 8,
       'weight' => 8,
+      'tips' => $this->buildTips('keyword', $keywordScore, 8),
     ];
 
     $imagesScore = $this->evaluateImages($node);
@@ -97,6 +104,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'score' => $imagesScore,
       'max' => 7,
       'weight' => 7,
+      'tips' => $this->buildTips('images', $imagesScore, 7),
     ];
 
     $linksScore = $this->evaluateLinks($node);
@@ -107,16 +115,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'score' => $linksScore,
       'max' => 7,
       'weight' => 7,
-    ];
-
-    $structureScore = $this->evaluateStructure($node);
-    $score += $structureScore;
-    $factors[] = [
-      'name' => 'structure',
-      'label' => 'Published',
-      'score' => $structureScore,
-      'max' => 6,
-      'weight' => 6,
+      'tips' => $this->buildTips('links', $linksScore, 7),
     ];
 
     $config = $this->configFactory->get('aeo_hub.settings');
@@ -223,18 +222,44 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
   }
 
   private function evaluateContentDepth(NodeInterface $node): int {
-    $bodyText = $this->getBodyText($node);
-    if ($bodyText === NULL) {
+    $bodyHtml = $this->getBodyHtml($node);
+    if ($bodyHtml === NULL) {
       return 0;
     }
+    $bodyText = strip_tags($bodyHtml);
     $wordCount = str_word_count($bodyText);
-    if ($wordCount >= 800) {
-      return 10;
+    $score = 0;
+
+    if ($wordCount >= 1000) {
+      $score += 4;
     }
-    if ($wordCount >= 400) {
-      return 5;
+    elseif ($wordCount >= 600) {
+      $score += 2;
     }
-    return 0;
+
+    $pCount = preg_match_all('/<p[>\s]/i', $bodyHtml);
+    if ($pCount >= 4) {
+      $score += 2;
+    }
+    elseif ($pCount >= 2) {
+      $score += 1;
+    }
+
+    $listCount = preg_match_all('/<(ul|ol)[>\s]/i', $bodyHtml);
+    if ($listCount >= 1) {
+      $score += 2;
+    }
+
+    $boldCount = preg_match_all('/<(strong|b)[>\s]/i', $bodyHtml);
+    if ($boldCount >= 2) {
+      $score += 1;
+    }
+
+    if (preg_match('/<p[>\s][^>]*>(.{80,})<\/p>/is', $bodyHtml)) {
+      $score += 1;
+    }
+
+    return $score;
   }
 
   private function evaluateKeywordRelevance(NodeInterface $node): int {
@@ -310,11 +335,91 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     return 0;
   }
 
-  private function evaluateStructure(NodeInterface $node): int {
-    if ($node->isNew()) {
-      return 0;
-    }
-    return $node->isPublished() ? 6 : 0;
+  private function buildTips(string $name, int $score, int $max): array {
+    return match (TRUE) {
+      $name === 'answer_first' && $score === 0 => [
+        '⚠️ Das AEO Answer-Feld ist leer. Trage eine prägnante Antwort ein (50–300 Zeichen), die die Hauptfrage direkt beantwortet. Dies ist der wichtigste Faktor für die Sichtbarkeit in KI-Antworten wie ChatGPT, Perplexity und Google AI Overviews.',
+      ],
+      $name === 'answer_first' && $score < 8 => [
+        '📝 Deine AEO Answer ist zu kurz (unter 50 Zeichen). Erweitere sie auf 2–3 vollständige Sätze, die die Kernfrage des Beitrags direkt beantworten. KI-Modelle bevorzugen Antworten, die eigenständig verständlich sind.',
+      ],
+      $name === 'answer_first' && $score === 15 => [
+        '✅ Perfekt! Deine AEO Answer hat die optimale Länge (50–300 Zeichen) und liefert KI-Assistenten eine klare, eigenständige Antwort.',
+      ],
+
+      $name === 'jsonld' && $score === 0 => [
+        '⚠️ Kein JSON-LD Schema vorhanden. Strukturierte Daten sind essenziell für Rich Results in Google und helfen KI-Assistenten, deinen Beitrag korrekt zu interpretieren. Stelle sicher, dass der Beitrag einen aussagekräftigen Titel hat und der JSON-LD Generator aktiv ist.',
+      ],
+      $name === 'jsonld' && $score === 15 => [
+        '✅ JSON-LD Schema erfolgreich generiert — dein Beitrag ist optimal für Rich Results und KI-Assistenten strukturiert.',
+      ],
+
+      $name === 'title' && $score === 0 => [
+        '⚠️ Dein Beitrag hat keinen Titel. Vergib einen aussagekräftigen SEO-Titel mit 30–65 Zeichen, der das Hauptkeyword enthält und Neugier weckt.',
+      ],
+      $name === 'title' && $score < 6 => [
+        '📝 Dein Titel ist zu kurz (unter 30 Zeichen) oder endet mit einem Punkt. Optimal: 30–65 Zeichen, kein Punkt am Ende, Hauptkeyword möglichst am Anfang.',
+      ],
+      $name === 'title' && $score === 12 => [
+        '✅ Dein Titel hat die optimale Länge (30–65 Zeichen) und ist suchmaschinenfreundlich formatiert.',
+      ],
+
+      $name === 'meta' && $score === 0 => [
+        '⚠️ Das AEO Answer-Feld ist leer — es dient gleichzeitig als Meta-Description. Trage einen beschreibenden Text mit mindestens 120 Zeichen ein. Eine gute Meta-Description verbessert die Klickrate (CTR) in Google und dient KI-Assistenten als Zusammenfassung.',
+      ],
+      $name === 'meta' && $score === 10 => [
+        '✅ Deine Meta-Description hat die optimale Länge und wurde aus deiner AEO Answer abgeleitet.',
+      ],
+
+      $name === 'headings' && $score === 0 => [
+        '⚠️ Kein Body-Text vorhanden. Füge Inhalte mit einer klaren Überschriftenstruktur hinzu: mindestens 2 H2-Überschriften für Hauptabschnitte und 1 H3 für Unterpunkte.',
+      ],
+      $name === 'headings' && $score < 5 => [
+        '📝 Deine Überschriftenstruktur ist unzureichend. Verwende mindestens 2 H2-Überschriften für Hauptabschnitte und mindestens 1 H3 für Unterpunkte. Überschriften gliedern deinen Text, verbessern die Lesbarkeit und erhöhen die Chance auf Featured Snippets.',
+      ],
+      $name === 'headings' && $score === 10 => [
+        '✅ Perfekte Überschriftenstruktur: 2+ H2-Überschriften mit H3-Unterpunkten.',
+      ],
+
+      $name === 'content' && $score === 0 => [
+        '⚠️ Dein Text hat weniger als 400 Wörter. Ein guter Blog-Beitrag im AEO-Kontext sollte mindestens 800–1.000 Wörter umfassen, um als umfassende Ressource zu gelten.',
+      ],
+      $name === 'content' && $score < 5 => [
+        '📝 Dein Text hat 400–799 Wörter — das ist ein guter Anfang, aber erweitere auf mindestens 800 Wörter. Füge konkrete Beispiele, Daten und Erklärungen hinzu.',
+      ],
+      $name === 'content' && $score === 10 => [
+        '✅ Dein Beitrag hat mit 800+ Wörtern eine sehr gute Content-Tiefe.',
+      ],
+
+      $name === 'keyword' && $score === 0 => [
+        '⚠️ Kein Titel-Keyword im Body-Text gefunden. Verwende die wichtigsten Begriffe aus deinem Titel auch mehrfach im Fließtext.',
+      ],
+      $name === 'keyword' && $score === 8 => [
+        '✅ Keyword-Relevanz gegeben: Wichtige Begriffe aus deinem Titel erscheinen auch im Body-Text.',
+      ],
+
+      $name === 'images' && $score === 0 => [
+        '⚠️ Keine Bilder im Beitrag. Füge mindestens ein relevantes Bild mit Alt-Text ein. Alt-Texte verbessern die Barrierefreiheit, das Google-Bildersuche-Ranking und helfen KI-Modellen, den Bildinhalt zu verstehen.',
+      ],
+      $name === 'images' && $score === 3 => [
+        '📝 Deine Bilder haben keine Alt-Texte. Ergänze für jedes Bild einen beschreibenden Alternativtext (5–10 Wörter).',
+      ],
+      $name === 'images' && $score === 7 => [
+        '✅ Alle Bilder haben Alt-Texte — optimal für SEO, Barrierefreiheit und KI-Verständnis.',
+      ],
+
+      $name === 'links' && $score === 0 => [
+        '⚠️ Keine internen Links vorhanden. Verlinke mindestens 2 thematisch verwandte Beiträge deiner Website.',
+      ],
+      $name === 'links' && $score === 4 => [
+        '📝 Nur ein interner Link gefunden. Füge mindestens einen weiteren Link zu einem thematisch verwandten Beitrag hinzu.',
+      ],
+      $name === 'links' && $score === 7 => [
+        '✅ Mehrere interne Links vorhanden — deine Seitenarchitektur profitiert von einer starken internen Vernetzung.',
+      ],
+
+      default => [],
+    };
   }
 
   private function getBodyHtml(NodeInterface $node): ?string {

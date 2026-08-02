@@ -62,11 +62,19 @@ final class LiveScoreController extends ControllerBase {
     $checks = $this->buildChecks($result['factors'] ?? []);
     $suggestions = $this->buildSuggestions($checks, $title, $body, $answer);
 
+    $tips = [];
+    foreach ($result['factors'] ?? [] as $f) {
+      if (!empty($f['tips'])) {
+        $tips[] = ['factor' => $f['label'], 'messages' => $f['tips']];
+      }
+    }
+
     return new JsonResponse([
       'score' => $result['score'],
       'status' => $result['level'] ?? 'red',
       'checks' => $checks,
       'suggestions' => $suggestions,
+      'tips' => $tips,
       'timestamp' => time(),
     ]);
   }
@@ -133,9 +141,6 @@ final class LiveScoreController extends ControllerBase {
 
       $key === 'content length' =>
         sprintf('Dein Text ist zu kurz (%d Wörter). Erzähle mehr Details, füge Erklärungen und konkrete Beispiele hinzu.', $wordCount),
-
-      $key === 'published' =>
-        'Der "Published"-Check greift erst nach dem Speichern und Veröffentlichen. Verfasse erst den Inhalt mit Titeln, Absätzen und Zwischenüberschriften.',
 
       default => NULL,
     };
