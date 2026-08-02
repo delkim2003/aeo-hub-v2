@@ -5,7 +5,7 @@ aeo_analytics.live_score:
     _title: 'Live AEO Score'
   requirements:
     _permission: 'use aeo live score'
-    _method: POST
+  methods: [POST]
   options:
     no_cache: TRUE
 

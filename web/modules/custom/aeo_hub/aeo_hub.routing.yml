@@ -53,7 +53,7 @@ aeo_hub.shopify_webhook:
     _controller: 'Drupal\aeo_hub\Controller\ShopifyWebhookController::receive'
   requirements:
     _access: 'TRUE'
-    _method: POST
+  methods: [POST]
   options:
     no_cache: TRUE
 
