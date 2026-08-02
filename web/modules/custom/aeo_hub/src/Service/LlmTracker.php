@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_hub\Service;
 
+use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Flood\FloodInterface;
@@ -17,22 +18,23 @@ final class LlmTracker implements LlmTrackerInterface {
     private readonly StateInterface $state,
     private readonly RequestStack $requestStack,
     private readonly FloodInterface $flood,
+    private readonly TimeInterface $time,
   ) {}
 
   public function track(string $model, string $endpoint, float $duration, int $tokens): void {
-    \Drupal::database()->insert('aeo_llm_tracker')
+    $this->database->insert('aeo_llm_tracker')
       ->fields([
         'model' => $model,
         'endpoint' => $endpoint,
         'duration' => $duration,
         'tokens' => $tokens,
-        'created' => \Drupal::time()->getRequestTime(),
+        'created' => $this->time->getRequestTime(),
       ])
       ->execute();
   }
 
   public function getStats(): array {
-    $db = \Drupal::database();
+    $db = $this->database;
 
     $row = $db->query(
       'SELECT COUNT(*) AS total_calls, COALESCE(SUM(tokens), 0) AS total_tokens, COALESCE(AVG(duration), 0) AS avg_duration FROM {aeo_llm_tracker}'
@@ -54,7 +56,7 @@ final class LlmTracker implements LlmTrackerInterface {
   }
 
   public function getRecords(): array {
-    return \Drupal::database()
+    return $this->database
       ->select('aeo_llm_tracker', 't')
       ->fields('t', ['model', 'endpoint', 'duration', 'tokens', 'created'])
       ->orderBy('created', 'DESC')

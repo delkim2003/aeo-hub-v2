@@ -10,7 +10,7 @@ use Drupal\Core\Form\FormStateInterface;
 function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $form_id): void {
   /** @var \Drupal\node\NodeInterface|null $node */
   $node = $form_state->getFormObject()->getEntity();
-  if (!$node || !$node->getEntityTypeId() === 'node') {
+  if (!$node || $node->getEntityTypeId() !== 'node') {
     return;
   }
 

@@ -25,7 +25,7 @@ services:
 
   aeo_hub.llm_tracker:
     class: Drupal\aeo_hub\Service\LlmTracker
-    arguments: ['@database', '@state', '@request_stack', '@flood']
+    arguments: ['@database', '@state', '@request_stack', '@flood', '@datetime.time']
 
   media.oembed.resource_fetcher.nocookie:
     class: Drupal\aeo_hub\OEmbed\NocookieResourceFetcher

@@ -3,3 +3,5 @@ type: module
 description: 'Core module for AEO Hub — provides shared services and infrastructure.'
 core_version_requirement: ^11
 package: AEO
+dependencies:
+  - aeo_multihub:aeo_multihub
