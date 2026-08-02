@@ -160,6 +160,8 @@ final class DashboardController extends ControllerBase {
       if ($node['moderationState'] === 'needs_review') {
         $publishUrl = Url::fromRoute('aeo_analytics.dashboard_publish', [
           'node' => $node['nid'],
+        ], [
+          'query' => ['token' => \Drupal::csrfToken()->get('aeo_analytics.dashboard_publish')],
         ]);
         $publishForm = [
           '#type' => 'form',
