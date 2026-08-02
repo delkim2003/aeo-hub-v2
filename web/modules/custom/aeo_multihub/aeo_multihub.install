@@ -10,6 +10,7 @@ declare(strict_types=1);
 use Drupal\aeo_multihub\Entity\Hub;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\menu_link_content\Entity\MenuLinkContent;
 use Drupal\node\Entity\NodeType;
 use Drupal\paragraphs\Entity\Paragraph;
 use Drupal\paragraphs\Entity\ParagraphsType;
@@ -793,6 +794,139 @@ function aeo_multihub_update_8013(&$sandbox): void {
         $vd->removeComponent('field_og_image');
         $vd->save();
       }
+    }
+  }
+}
+
+/**
+ * GATE2-fix: Hauptmenü-Links + Kontakt-Seite + View-Metatags (Blog/FAQ/Produkte).
+ */
+function aeo_multihub_update_8014(&$sandbox): void {
+  $etm = \Drupal::entityTypeManager();
+  $configFactory = \Drupal::service('config.factory');
+
+  // ── 1. Add body field to page content type ──
+  $body_storage = $etm->getStorage('field_storage_config')->load('node.body');
+  if ($body_storage && $etm->getStorage('field_config')->load('node.page.body') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $body_storage,
+      'bundle' => 'page',
+      'label' => 'Body',
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── 2. Create Kontakt page node ──
+  $node_storage = $etm->getStorage('node');
+  $existing = $node_storage->loadByProperties(['title' => 'Kontakt', 'type' => 'page']);
+  $contact_nid = NULL;
+
+  if (empty($existing)) {
+    $node = $node_storage->create([
+      'type' => 'page',
+      'title' => 'Kontakt',
+      'body' => [
+        'value' => '<p>Haben Sie Fragen zur KI-Sichtbarkeit, Answer Engine Optimization (AEO) oder Generative Engine Optimization (GEO)? Kontaktieren Sie uns — wir helfen Ihnen gerne weiter.</p><p>E-Mail: info@aeo-hub.de</p>',
+        'format' => 'basic_html',
+      ],
+      'status' => 1,
+    ]);
+    $node->save();
+    $contact_nid = $node->id();
+  }
+  else {
+    $contact_nid = reset($existing)->id();
+  }
+
+  // Ensure /kontakt alias exists
+  $alias_storage = $etm->getStorage('path_alias');
+  $existing_alias = $alias_storage->loadByProperties(['alias' => '/kontakt']);
+  if (empty($existing_alias) && $contact_nid !== NULL) {
+    $alias_storage->create([
+      'path' => '/node/' . $contact_nid,
+      'alias' => '/kontakt',
+      'langcode' => 'de',
+    ])->save();
+  }
+
+  // ── 3. Create main menu links ──
+  $menu_links = [
+    ['title' => 'Home', 'uri' => 'internal:/', 'menu' => 'main', 'weight' => -50],
+    ['title' => 'Blog', 'uri' => 'internal:/blog', 'menu' => 'main', 'weight' => -49],
+    ['title' => 'Produkte', 'uri' => 'internal:/produkte', 'menu' => 'main', 'weight' => -48],
+    ['title' => 'FAQ', 'uri' => 'internal:/faq', 'menu' => 'main', 'weight' => -47],
+    ['title' => 'Kontakt', 'uri' => 'internal:/kontakt', 'menu' => 'main', 'weight' => -46],
+  ];
+
+  $mlc_storage = $etm->getStorage('menu_link_content');
+  foreach ($menu_links as $data) {
+    $existing_links = $mlc_storage->loadByProperties(['title' => $data['title'], 'menu_name' => $data['menu']]);
+    if (empty($existing_links)) {
+      MenuLinkContent::create([
+        'title' => $data['title'],
+        'link' => ['uri' => $data['uri']],
+        'menu_name' => $data['menu'],
+        'weight' => $data['weight'],
+        'expanded' => FALSE,
+        'enabled' => TRUE,
+      ])->save();
+    }
+  }
+
+  // ── 4. Metatag defaults for views ──
+  $view_metatags = [
+    'view_frontpage_blogs' => [
+      'title' => 'Blog | [site:name]',
+      'description' => 'Blog — AEO Hub: Beiträge über KI-Sichtbarkeit, Answer Engine Optimization (AEO), Generative Engine Optimization (GEO) und strukturierte Daten.',
+      'abstract' => 'Blog — AEO Hub: Beiträge über KI-Sichtbarkeit, AEO, GEO und strukturierte Daten.',
+      'keywords' => 'AEO, Answer Engine Optimization, GEO, Generative Engine Optimization, KI-Sichtbarkeit, Blog',
+      'canonical_url' => '[current-page:url]',
+      'robots' => 'index, follow',
+      'og_title' => 'Blog | [site:name]',
+      'og_description' => 'Blog — AEO Hub: Beiträge über KI-Sichtbarkeit, AEO, GEO und strukturierte Daten.',
+      'og_type' => 'website',
+      'og_url' => '[current-page:url]',
+      'twitter_cards_type' => 'summary_large_image',
+      'twitter_cards_title' => 'Blog | [site:name]',
+      'twitter_cards_description' => 'Blog — AEO Hub: Beiträge über KI-Sichtbarkeit, AEO, GEO und strukturierte Daten.',
+    ],
+    'view_frontpage_products' => [
+      'title' => 'Produkte | [site:name]',
+      'description' => 'Produkte — AEO Hub: AEO-optimierte Produktbeschreibungen mit Schema.org-Integration für bessere KI-Sichtbarkeit.',
+      'abstract' => 'Produkte — AEO Hub: AEO-optimierte Produktbeschreibungen mit Schema.org-Integration.',
+      'keywords' => 'AEO, Produkte, Schema.org, KI-Sichtbarkeit, Product Markup',
+      'canonical_url' => '[current-page:url]',
+      'robots' => 'index, follow',
+      'og_title' => 'Produkte | [site:name]',
+      'og_description' => 'AEO-optimierte Produktbeschreibungen mit Schema.org-Integration für bessere KI-Sichtbarkeit.',
+      'og_type' => 'website',
+      'og_url' => '[current-page:url]',
+      'twitter_cards_type' => 'summary_large_image',
+      'twitter_cards_title' => 'Produkte | [site:name]',
+      'twitter_cards_description' => 'AEO-optimierte Produktbeschreibungen mit Schema.org-Integration.',
+    ],
+    'view_faq_overview' => [
+      'title' => 'FAQ | [site:name]',
+      'description' => 'FAQ — AEO Hub: Häufig gestellte Fragen zur KI-Sichtbarkeit, Answer Engine Optimization und Generative Engine Optimization.',
+      'abstract' => 'FAQ — AEO Hub: Häufig gestellte Fragen zu AEO und GEO.',
+      'keywords' => 'FAQ, AEO, GEO, KI-Sichtbarkeit, Fragen, Antworten',
+      'canonical_url' => '[current-page:url]',
+      'robots' => 'index, follow',
+      'og_title' => 'FAQ | [site:name]',
+      'og_description' => 'Häufig gestellte Fragen zur KI-Sichtbarkeit, AEO und GEO.',
+      'og_type' => 'website',
+      'og_url' => '[current-page:url]',
+      'twitter_cards_type' => 'summary_large_image',
+      'twitter_cards_title' => 'FAQ | [site:name]',
+      'twitter_cards_description' => 'Häufig gestellte Fragen zur KI-Sichtbarkeit, AEO und GEO.',
+    ],
+  ];
+
+  foreach ($view_metatags as $id => $tags) {
+    $config = $configFactory->getEditable("metatag.metatag_defaults.{$id}");
+    $existing_tags = $config->get('tags');
+    if (empty($existing_tags)) {
+      $config->set('tags', $tags)->save();
     }
   }
 }
