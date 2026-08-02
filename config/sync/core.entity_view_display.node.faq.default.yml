@@ -15,15 +15,6 @@ targetEntityType: node
 bundle: faq
 mode: default
 content:
-  field_aeo_score:
-    type: number_integer
-    label: above
-    settings:
-      thousand_separator: ''
-      prefix_suffix: true
-    third_party_settings: {  }
-    weight: -1
-    region: content
   field_hub_reference:
     type: entity_reference_label
     label: above
@@ -34,6 +25,7 @@ content:
     region: content
 hidden:
   field_aeo_answer: true
+  field_aeo_score: true
   field_og_image: true
   langcode: true
   links: true

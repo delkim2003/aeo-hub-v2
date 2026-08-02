@@ -34,15 +34,6 @@ content:
     third_party_settings: {  }
     weight: -20
     region: content
-  field_aeo_score:
-    type: number_integer
-    label: above
-    settings:
-      thousand_separator: ''
-      prefix_suffix: true
-    third_party_settings: {  }
-    weight: 0
-    region: content
   field_image:
     type: image
     label: hidden
@@ -64,6 +55,7 @@ content:
     region: content
 hidden:
   field_aeo_answer: true
+  field_aeo_score: true
   field_faq_items: true
   field_hub_reference: true
   field_og_image: true
