@@ -305,11 +305,17 @@ function aeo_multihub_preprocess_node(array &$variables): void {
     ]);
   }
 
+  $query_options = ['query' => ['uuid' => $node->uuid()]];
+  $request = \Drupal::request();
+  if ($request->query->has('destination')) {
+    $query_options['query']['destination'] = $request->query->get('destination');
+  }
+
   $variables['content']['aeo_preview_backlink'] = [
     '#type' => 'link',
     '#title' => t('← Zurück zur Bearbeitung'),
     '#url' => $editUrl,
-    '#options' => [
+    '#options' => $query_options + [
       'attributes' => ['class' => ['aeo-preview-backlink']],
     ],
     '#weight' => -50,
