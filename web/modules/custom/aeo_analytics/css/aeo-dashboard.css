@@ -1,0 +1,93 @@
+/* AEO Dashboard — Claro-konsistent */
+
+/* ── Panels (details) ── */
+.aeo-dashboard details {
+  border: 1px solid #d4d4d8;
+  border-radius: 2px;
+  margin: 0 0 1.25rem;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+}
+.aeo-dashboard details > summary {
+  padding: 0.875rem 1.125rem;
+  font-weight: 600;
+  font-size: 1rem;
+  color: #1a1a1a;
+  cursor: pointer;
+  border-bottom: 1px solid #ececec;
+}
+.aeo-dashboard details[open] > summary {
+  border-bottom-color: #d4d4d8;
+}
+
+/* ── Tabellen ── */
+.aeo-dashboard table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.aeo-dashboard thead th {
+  background: #f3f4f6;
+  color: #374151;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.625rem 0.875rem;
+  border-bottom: 2px solid #003ecc;
+  white-space: nowrap;
+}
+.aeo-dashboard tbody td {
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid #ececec;
+  vertical-align: middle;
+}
+/* KEIN Zebra — bewusst! */
+.aeo-dashboard tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* ── Neueste-Inhalte-Tabelle: 11 Spalten → horizontal scrollbar ── */
+.aeo-dashboard .aeo-latest-table-wrap {
+  overflow-x: auto;
+}
+.aeo-dashboard .aeo-latest-table {
+  min-width: 900px;
+}
+
+/* ── Check-Spalten (✅/❌/—) ── */
+.aeo-check {
+  display: inline-block;
+  font-size: 1rem;
+  line-height: 1;
+  text-align: center;
+}
+.aeo-check-ok {
+  color: #15803d;   /* grün */
+}
+.aeo-check-fail {
+  color: #b91c1c;   /* rot */
+}
+.aeo-check-na {
+  color: #9ca3af;   /* grau */
+}
+
+/* ── Score-Ampel ── */
+.aeo-score-green { color: #15803d; font-weight: 600; }
+.aeo-score-yellow { color: #a16207; font-weight: 600; }
+.aeo-score-red { color: #b91c1c; font-weight: 600; }
+
+/* ── Crawler-Breakdown-Liste ── */
+.aeo-dashboard .aeo-crawler-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+}
+.aeo-dashboard .aeo-crawler-list li {
+  margin-bottom: 0.25rem;
+}
+
+/* ── Stat-Werte ── */
+.aeo-stat-value,
+.aeo-score-value {
+  font-weight: 600;
+  color: #1a1a1a;
+}

@@ -8,3 +8,11 @@ live_score:
     - core/drupal
     - core/drupalSettings
     - core/once
+
+aeo_dashboard:
+  version: 1.x
+  css:
+    theme:
+      css/aeo-dashboard.css: {}
+  dependencies:
+    - claro/global-styling

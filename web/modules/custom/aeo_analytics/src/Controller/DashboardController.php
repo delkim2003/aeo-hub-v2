@@ -66,6 +66,9 @@ final class DashboardController extends ControllerBase {
         ),
         'max-age' => 300,
       ],
+      '#attached' => [
+        'library' => ['aeo_analytics/aeo_dashboard'],
+      ],
     ];
 
     return $build;
@@ -263,6 +266,8 @@ final class DashboardController extends ControllerBase {
       '#header' => $header,
       '#rows' => $rows,
       '#attributes' => ['class' => ['aeo-latest-table']],
+      '#prefix' => '<div class="aeo-latest-table-wrap">',
+      '#suffix' => '</div>',
     ];
   }
 
