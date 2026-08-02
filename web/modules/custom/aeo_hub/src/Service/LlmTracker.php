@@ -4,7 +4,20 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_hub\Service;
 
+use Drupal\Core\Cache\Cache;
+use Drupal\Core\Database\Connection;
+use Drupal\Core\Flood\FloodInterface;
+use Drupal\Core\State\StateInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
+
 final class LlmTracker implements LlmTrackerInterface {
+
+  public function __construct(
+    private readonly Connection $database,
+    private readonly StateInterface $state,
+    private readonly RequestStack $requestStack,
+    private readonly FloodInterface $flood,
+  ) {}
 
   public function track(string $model, string $endpoint, float $duration, int $tokens): void {
     \Drupal::database()->insert('aeo_llm_tracker')
@@ -48,6 +61,145 @@ final class LlmTracker implements LlmTrackerInterface {
       ->range(0, 100)
       ->execute()
       ->fetchAll(\PDO::FETCH_ASSOC);
+  }
+
+  public function detectCrawler(?string $userAgent = NULL): array {
+    $ua = $userAgent ?? ($this->requestStack->getCurrentRequest()?->headers->get('User-Agent') ?? '');
+    $uaLower = mb_strtolower($ua);
+    $crawlers = [
+      'GPTBot' => 'gptbot',
+      'ClaudeBot' => 'claudebot',
+      'Anthropic' => 'anthropic',
+      'PerplexityBot' => 'perplexitybot',
+      'Google-Extended' => 'google-extended',
+      'Gemini' => 'gemini',
+      'Cohere' => 'cohere',
+      'Applebot' => 'applebot',
+      'Bytespider' => 'bytespider',
+      'Amazonbot' => 'amazonbot',
+    ];
+    foreach ($crawlers as $name => $pattern) {
+      if (str_contains($uaLower, $pattern)) {
+        return ['name' => $name, 'detected' => TRUE, 'original_ua' => mb_substr($ua, 0, 200)];
+      }
+    }
+    return ['name' => 'unknown', 'detected' => FALSE, 'original_ua' => mb_substr($ua, 0, 200)];
+  }
+
+  public function trackRequest(string $endpoint, ?array $crawlerInfo = NULL): void {
+    $crawlerInfo ??= $this->detectCrawler();
+    if (!$crawlerInfo['detected']) {
+      return;
+    }
+    if ($this->isPrivateIp()) {
+      return;
+    }
+
+    $ip = $this->requestStack->getCurrentRequest()?->getClientIp() ?? 'unknown';
+    $floodKey = 'aeo_hub_crawler_' . md5($ip . $endpoint);
+    if (!$this->flood->isAllowed($floodKey, 1, 3600)) {
+      return;
+    }
+    $this->flood->register($floodKey, 3600);
+
+    $key = 'aeo_hub.llm_stats';
+    $stats = $this->state->get($key, []);
+    $today = date('Y-m-d');
+    if (!isset($stats[$today])) {
+      $stats[$today] = ['total' => 0, 'jsonld' => 0, 'llmstxt' => 0, 'sitemap' => 0, 'crawlers' => []];
+    }
+    $stats[$today]['total']++;
+    if (str_contains($endpoint, 'jsonld')) {
+      $stats[$today]['jsonld']++;
+    }
+    if (str_contains($endpoint, 'llms')) {
+      $stats[$today]['llmstxt']++;
+    }
+    if (str_contains($endpoint, 'sitemap')) {
+      $stats[$today]['sitemap']++;
+    }
+    $crawlerName = $crawlerInfo['name'];
+    $stats[$today]['crawlers'][$crawlerName] = ($stats[$today]['crawlers'][$crawlerName] ?? 0) + 1;
+    $this->prune($stats);
+    $this->state->set($key, $stats);
+    Cache::invalidateTags(['aeo_hub_crawler_stats']);
+  }
+
+  public function getCrawlerStats(): array {
+    $stats = $this->state->get('aeo_hub.llm_stats', []);
+    $this->prune($stats);
+    $this->state->set('aeo_hub.llm_stats', $stats);
+    $total = $jsonld = $llmstxt = $sitemap = 0;
+    $crawlerTotals = [];
+    foreach ($stats as $day) {
+      $total += $day['total'] ?? 0;
+      $jsonld += $day['jsonld'] ?? 0;
+      $llmstxt += $day['llmstxt'] ?? 0;
+      $sitemap += $day['sitemap'] ?? 0;
+      foreach (($day['crawlers'] ?? []) as $name => $count) {
+        $crawlerTotals[$name] = ($crawlerTotals[$name] ?? 0) + $count;
+      }
+    }
+    arsort($crawlerTotals);
+    $days = count($stats);
+    return [
+      'total_requests' => $total,
+      'total_jsonld' => $jsonld,
+      'total_llmstxt' => $llmstxt,
+      'total_sitemap' => $sitemap,
+      'tracked_days' => $days,
+      'daily_average' => $days > 0 ? round($total / $days, 1) : 0,
+      'crawler_breakdown' => $crawlerTotals,
+      'last_7_days' => array_slice($stats, -7, 7, TRUE),
+    ];
+  }
+
+  public function getLatestCrawls(int $limit = 10): array {
+    $stats = $this->state->get('aeo_hub.llm_stats', []);
+    $this->prune($stats);
+    $entries = [];
+    krsort($stats);
+    foreach ($stats as $date => $day) {
+      foreach (($day['crawlers'] ?? []) as $crawlerName => $count) {
+        for ($i = 0; $i < $count; $i++) {
+          $entries[] = [
+            'date' => $date,
+            'endpoint' => 'tracked',
+            'crawler' => $crawlerName,
+          ];
+          if (count($entries) >= $limit) {
+            return $entries;
+          }
+        }
+      }
+    }
+    return $entries;
+  }
+
+  public function getHubCrawlerStats(): array {
+    return $this->state->get('aeo_hub.crawler_hub_stats', []);
+  }
+
+  private function isPrivateIp(): bool {
+    $ip = $this->requestStack->getCurrentRequest()?->getClientIp() ?? '';
+    if ($ip === '127.0.0.1' || $ip === '::1') {
+      return TRUE;
+    }
+    $long = ip2long($ip);
+    if ($long === FALSE) {
+      return FALSE;
+    }
+    return ($long >= ip2long('10.0.0.0') && $long <= ip2long('10.255.255.255'))
+      || ($long >= ip2long('172.16.0.0') && $long <= ip2long('172.31.255.255'))
+      || ($long >= ip2long('192.168.0.0') && $long <= ip2long('192.168.255.255'));
+  }
+
+  private function prune(array &$stats): void {
+    $dates = array_keys($stats);
+    sort($dates);
+    while (count($dates) > 30) {
+      unset($stats[array_shift($dates)]);
+    }
   }
 
 }

@@ -13,4 +13,11 @@ services:
 
   aeo_analytics.dashboard_data:
     class: Drupal\aeo_analytics\Service\DashboardDataService
-    arguments: ['@entity_type.manager', '@entity.repository', '@date.formatter']
+    arguments:
+      - '@entity_type.manager'
+      - '@entity.repository'
+      - '@date.formatter'
+      - '@aeo_hub.llm_tracker'
+      - '@aeo_hub.jsonld_generator'
+      - '@aeo_hub.llms_txt_generator'
+      - '@aeo_hub.sitemap_generator'

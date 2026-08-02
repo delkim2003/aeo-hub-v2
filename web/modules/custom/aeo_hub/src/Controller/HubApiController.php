@@ -7,6 +7,7 @@ namespace Drupal\aeo_hub\Controller;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Url;
 use Drupal\aeo_hub\Service\JsonLdGeneratorInterface;
+use Drupal\aeo_hub\Service\LlmTrackerInterface;
 use Drupal\aeo_hub\Service\LlmsTxtGeneratorInterface;
 use Drupal\aeo_hub\Service\SitemapGeneratorInterface;
 use Drupal\aeo_multihub\Service\HubResolverInterface;
@@ -23,6 +24,7 @@ final class HubApiController extends ControllerBase {
     private readonly LlmsTxtGeneratorInterface $llmsTxtGenerator,
     private readonly SitemapGeneratorInterface $sitemapGenerator,
     private readonly HubResolverInterface $hubResolver,
+    private readonly LlmTrackerInterface $llmTracker,
   ) {}
 
   public static function create(ContainerInterface $container): static {
@@ -31,14 +33,17 @@ final class HubApiController extends ControllerBase {
       $container->get('aeo_hub.llms_txt_generator'),
       $container->get('aeo_hub.sitemap_generator'),
       $container->get('aeo_multihub.hub_resolver'),
+      $container->get('aeo_hub.llm_tracker'),
     );
   }
 
   public function jsonld(): JsonResponse {
+    $this->llmTracker->trackRequest('/jsonld');
     return new JsonResponse($this->jsonLdGenerator->generateSiteJsonLd());
   }
 
   public function node(NodeInterface $node): Response {
+    $this->llmTracker->trackRequest('/node/jsonld');
     if (!$node->isPublished()) {
       throw new NotFoundHttpException();
     }
@@ -50,10 +55,12 @@ final class HubApiController extends ControllerBase {
   }
 
   public function llmsTxt(): Response {
+    $this->llmTracker->trackRequest('/llms.txt');
     return new Response($this->llmsTxtGenerator->generate(), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
   }
 
   public function sitemapXml(): Response {
+    $this->llmTracker->trackRequest('/sitemap.xml');
     $urls = $this->buildSitemapUrls();
     $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
       . "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"

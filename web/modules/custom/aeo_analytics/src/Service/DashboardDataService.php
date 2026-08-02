@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_analytics\Service;
 
+use Drupal\aeo_hub\Service\JsonLdGeneratorInterface;
+use Drupal\aeo_hub\Service\LlmTrackerInterface;
+use Drupal\aeo_hub\Service\LlmsTxtGeneratorInterface;
+use Drupal\aeo_hub\Service\SitemapGeneratorInterface;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityRepositoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -14,10 +18,17 @@ final class DashboardDataService implements DashboardDataServiceInterface {
 
   use StringTranslationTrait;
 
+  private ?string $sitemapCache = NULL;
+  private ?string $llmsTxtCache = NULL;
+
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly EntityRepositoryInterface $entityRepository,
     private readonly DateFormatterInterface $dateFormatter,
+    private readonly LlmTrackerInterface $llmTracker,
+    private readonly JsonLdGeneratorInterface $jsonLdGenerator,
+    private readonly LlmsTxtGeneratorInterface $llmsTxtGenerator,
+    private readonly SitemapGeneratorInterface $sitemapGenerator,
   ) {}
 
   public function buildDashboardData(): array {
@@ -27,6 +38,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       'latestNodes' => $this->getLatestNodes(),
       'contentTypes' => $this->getContentTypes(),
       'hubs' => $this->getHubs(),
+      'crawlerStats' => $this->getCrawlerStats(),
     ];
   }
 
@@ -172,6 +184,10 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     ];
   }
 
+  public function getCrawlerStats(): array {
+    return $this->llmTracker->getCrawlerStats();
+  }
+
   public function getLatestNodes(int $limit = 10): array {
     $nodeStorage = $this->entityTypeManager->getStorage('node');
     $nids = $nodeStorage->getQuery()
@@ -179,6 +195,9 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       ->sort('changed', 'DESC')
       ->range(0, $limit)
       ->execute();
+
+    $this->sitemapCache ??= $this->sitemapGenerator->generate();
+    $this->llmsTxtCache ??= $this->llmsTxtGenerator->generate();
 
     $latest = [];
     if (!empty($nids)) {
@@ -190,6 +209,8 @@ final class DashboardDataService implements DashboardDataServiceInterface {
         $translated = $this->entityRepository->getTranslationFromContext($node);
         $owner = $translated->getOwner();
         $authorName = $owner ? $owner->getDisplayName() : $this->t('Unbekannt');
+        $isBlogOrProduct = in_array($translated->bundle(), ['blog', 'product'], TRUE);
+        $url = $translated->toUrl('canonical', ['absolute' => TRUE])->toString();
 
         $latest[] = [
           'nid' => $translated->id(),
@@ -201,6 +222,10 @@ final class DashboardDataService implements DashboardDataServiceInterface {
           'author' => $authorName,
           'editUrl' => $translated->toUrl('edit-form')->toString(),
           'moderationState' => $this->moderationStateOf($translated),
+          'checkJsonLd' => $this->checkJsonLd($translated),
+          'checkAnswer' => $translated->hasField('field_aeo_answer') && !$translated->get('field_aeo_answer')->isEmpty(),
+          'checkLlmsTxt' => $isBlogOrProduct ? str_contains($this->llmsTxtCache, $url) : NULL,
+          'checkSitemap' => str_contains($this->sitemapCache, $url),
         ];
       }
     }
@@ -238,7 +263,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       ->condition('field_hub_reference', NULL, 'IS NOT NULL')
       ->execute();
 
-    $hubCounts = [];
+    $hubData = [];
     if (!empty($nids)) {
       $nodes = $nodeStorage->loadMultiple($nids);
       foreach ($nodes as $node) {
@@ -250,7 +275,21 @@ final class DashboardDataService implements DashboardDataServiceInterface {
           if ($hubId === NULL) {
             continue;
           }
-          $hubCounts[$hubId] = ($hubCounts[$hubId] ?? 0) + 1;
+          if (!isset($hubData[$hubId])) {
+            $hubData[$hubId] = ['total' => 0, 'published' => 0, 'latest' => NULL, 'latestChanged' => 0];
+          }
+          $hubData[$hubId]['total']++;
+          if ($node->isPublished()) {
+            $hubData[$hubId]['published']++;
+            $changed = (int) $node->getChangedTime();
+            if ($changed > $hubData[$hubId]['latestChanged']) {
+              $hubData[$hubId]['latestChanged'] = $changed;
+              $hubData[$hubId]['latest'] = [
+                'title' => $node->label(),
+                'url' => $node->toUrl('canonical', ['absolute' => TRUE])->toString(),
+              ];
+            }
+          }
         }
       }
     }
@@ -258,18 +297,30 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     $hubStorage = $this->entityTypeManager->getStorage('aeo_hub');
 
     $result = [];
-    foreach ($hubCounts as $hubId => $count) {
+    foreach ($hubData as $hubId => $data) {
       $hub = $hubStorage->load($hubId);
       $label = $hub ? (string) $hub->label() : (string) $hubId;
 
       $result[] = [
         'hubId' => $hubId,
         'label' => $label,
-        'nodeCount' => $count,
+        'nodeCount' => $data['total'],
+        'publishedCount' => $data['published'],
+        'latestNode' => $data['latest'],
       ];
     }
 
     return $result;
+  }
+
+  private function checkJsonLd(NodeInterface $node): bool {
+    try {
+      $json = $this->jsonLdGenerator->generateForNode($node);
+      return $json !== '' && json_decode($json) !== NULL;
+    }
+    catch (\Throwable) {
+      return FALSE;
+    }
   }
 
   private function moderationStateOf(NodeInterface $node): string {
