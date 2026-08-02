@@ -12,3 +12,6 @@ web/modules/contrib/
 *.sql.gz
 web/core/
 .opencode/reference-v1/
+
+# PHPUnit cache
+.phpunit.cache/
