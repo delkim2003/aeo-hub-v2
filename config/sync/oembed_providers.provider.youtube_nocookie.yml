@@ -3,12 +3,14 @@ langcode: de
 status: true
 dependencies: {  }
 id: youtube_nocookie
-label: 'YouTube nocookie'
+label: 'YouTub'
 provider_url: 'https://www.youtube-nocookie.com/'
 endpoints:
   -
     schemes:
-      - 'https://www.youtube-nocookie.com/watch?v=*'
+      - 'https://www.youtube.com/watch?v=*'
+      - 'https://www.youtube.com/v/*'
+      - 'https://youtu.be/*'
     url: 'https://www.youtube-nocookie.com/oembed'
     discovery: false
     formats:

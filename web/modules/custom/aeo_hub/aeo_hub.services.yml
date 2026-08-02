@@ -25,3 +25,8 @@ services:
 
   aeo_hub.llm_tracker:
     class: Drupal\aeo_hub\Service\LlmTracker
+
+  media.oembed.resource_fetcher.nocookie:
+    class: Drupal\aeo_hub\OEmbed\NocookieResourceFetcher
+    decorates: media.oembed.resource_fetcher
+    arguments: ['@.inner']
