@@ -5,8 +5,8 @@ dependencies: {  }
 _core:
   default_config_hash: NsVkvD5RbJS6kL-3uUgn718RpXYxCy8_-mQoS9jUU1U
 id: remote_video
-label: 'Remote video'
-description: 'A video hosted on an external site (for example, YouTube or Vimeo).'
+label: 'Extern gehostetes Video'
+description: 'Ein Video, das auf einer externen Website gehostet wird (z. B. YouTube oder Vimeo).'
 source: 'oembed:video'
 queue_thumbnail_downloads: false
 new_revision: true

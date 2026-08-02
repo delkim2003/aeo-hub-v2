@@ -12,7 +12,7 @@ type: content_moderation
 type_settings:
   states:
     draft:
-      label: Draft
+      label: Entwurf
       weight: 0
       published: false
       default_revision: true
@@ -22,7 +22,7 @@ type_settings:
       published: false
       default_revision: true
     published:
-      label: Published
+      label: Veröffentlicht
       weight: 2
       published: true
       default_revision: true
