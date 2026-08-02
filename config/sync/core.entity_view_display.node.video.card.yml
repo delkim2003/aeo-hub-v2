@@ -4,9 +4,13 @@ status: true
 dependencies:
   config:
     - core.entity_view_mode.node.card
+    - field.field.node.video.body
     - field.field.node.video.field_aeo_answer
+    - field.field.node.video.field_faq_items
     - field.field.node.video.field_hub_reference
+    - field.field.node.video.field_image
     - field.field.node.video.field_og_image
+    - field.field.node.video.field_tags
     - field.field.node.video.field_video_media
     - node.type.video
   module:
@@ -44,6 +48,10 @@ content:
     weight: -1
     region: content
 hidden:
+  body: true
+  field_faq_items: true
+  field_image: true
   field_og_image: true
+  field_tags: true
   langcode: true
   links: true

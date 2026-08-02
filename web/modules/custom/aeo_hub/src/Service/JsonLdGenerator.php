@@ -386,7 +386,8 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         'product' => $this->generateProductJsonLd($node),
         'blog' => $this->generateBlogJsonLd($node),
         'faq' => $this->generateFaqPageJsonLd($node),
-        'article', 'autor', 'event', 'howto', 'localbusiness', 'page', 'video' => $this->generateArticleJsonLd($node),
+        'article', 'autor', 'event', 'howto', 'localbusiness', 'page' => $this->generateArticleJsonLd($node),
+        'video' => $this->generateBlogJsonLd($node),
         default => $this->generateArticleJsonLd($node),
       };
 

@@ -1,0 +1,30 @@
+uuid: 267d9ef3-8160-4970-bde5-0f1a5027fe19
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_faq_items
+    - node.type.video
+    - paragraphs.paragraphs_type.faq_item
+  module:
+    - entity_reference_revisions
+id: node.video.field_faq_items
+field_name: field_faq_items
+entity_type: node
+bundle: video
+label: FAQs
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:paragraph'
+  handler_settings:
+    target_bundles:
+      faq_item: faq_item
+    target_bundles_drag_drop:
+      faq_item:
+        weight: 0
+        enabled: true
+field_type: entity_reference_revisions
