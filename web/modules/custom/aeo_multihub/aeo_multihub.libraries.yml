@@ -3,5 +3,9 @@ aeo-faq:
   css:
     theme:
       css/aeo-faq.css: {}
+  js:
+    js/aeo-preview-backlink.js: {}
   dependencies:
     - core/drupal
+    - core/jquery
+    - core/once
