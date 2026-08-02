@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 use Drupal\aeo_multihub\Entity\Hub;
 use Drupal\Core\Entity\Query\QueryInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
 
 /**
@@ -270,10 +272,68 @@ function aeo_multihub_preprocess_node__blog(array &$variables): void {
       'items' => $items,
     ],
     '#attributes' => ['class' => ['aeo-faq-block']],
+    '#weight' => 10,
     '#cache' => [
       'tags' => array_unique($cacheTags),
     ],
   ];
 
   $variables['content']['faq_block'] = $block;
+  $variables['#attached']['library'][] = 'aeo_multihub/aeo-faq';
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for node.
+ *
+ * Adds a prominent back-to-edit link on node preview pages. Drupal Core
+ * provides one inside .node-preview-container, but it is nearly invisible
+ * in Olivero/Claro preview context. We add a fallback inside the content
+ * area, rendered above everything else.
+ */
+function aeo_multihub_preprocess_node(array &$variables): void {
+  $node = $variables['node'] ?? NULL;
+  if (!$node instanceof NodeInterface || empty($node->in_preview)) {
+    return;
+  }
+
+  if (!$node->isNew() && $node->hasLinkTemplate('edit-form')) {
+    $editUrl = $node->toUrl('edit-form');
+  }
+  else {
+    $editUrl = Url::fromRoute('entity.node.add_form', [
+      'node_type' => $node->bundle(),
+    ]);
+  }
+
+  $variables['content']['aeo_preview_backlink'] = [
+    '#type' => 'link',
+    '#title' => t('← Zurück zur Bearbeitung'),
+    '#url' => $editUrl,
+    '#options' => [
+      'attributes' => ['class' => ['aeo-preview-backlink']],
+    ],
+    '#weight' => -50,
+    '#prefix' => '<div class="aeo-preview-backlink-wrapper">',
+    '#suffix' => '</div>',
+  ];
+
+  $variables['#attached']['library'][] = 'aeo_multihub/aeo-faq';
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for node forms.
+ *
+ * Persists the form state in the form cache when the user submits the
+ * preview action. This lets the browser back button reconstruct the
+ * unsaved content instead of showing an empty form.
+ */
+function aeo_multihub_form_node_form_alter(array &$form, FormStateInterface $form_state, string $form_id): void {
+  $form['actions']['preview']['#submit'][] = '_aeo_multihub_preview_cache_form';
+}
+
+/**
+ * Submit callback: cache the form state before redirecting to preview.
+ */
+function _aeo_multihub_preview_cache_form(array &$form, FormStateInterface $form_state): void {
+  $form_state->setCached(TRUE);
 }

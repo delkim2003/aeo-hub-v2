@@ -1,0 +1,7 @@
+aeo-faq:
+  version: 1.x
+  css:
+    theme:
+      css/aeo-faq.css: {}
+  dependencies:
+    - core/drupal
