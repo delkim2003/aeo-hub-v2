@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\aeo_hub\Service;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use Drupal\Core\State\StateInterface;
 use Drupal\aeo_multihub\Service\HubResolverInterface;
 
 final class ShopifyImportService implements ShopifyImportServiceInterface {
@@ -13,13 +15,15 @@ final class ShopifyImportService implements ShopifyImportServiceInterface {
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly ShopifyLockServiceInterface $shopifyLock,
     private readonly HubResolverInterface $hubResolver,
+    private readonly LoggerChannelFactoryInterface $loggerFactory,
+    private readonly StateInterface $state,
   ) {}
 
   public function importProduct(array $data, string $hubId): int {
     $shopifyId = (string) $data['id'];
 
     if (strtolower($data['status'] ?? '') !== 'active') {
-      \Drupal::logger('aeo_hub')->notice('Skipping non-active product @shopify_id (status: @status)', [
+      $this->loggerFactory->get('aeo_hub')->notice('Skipping non-active product @shopify_id (status: @status)', [
         '@shopify_id' => $shopifyId,
         '@status' => $data['status'] ?? 'unknown',
       ]);
@@ -70,7 +74,7 @@ final class ShopifyImportService implements ShopifyImportServiceInterface {
 
       $node->save();
 
-      \Drupal::state()->set('aeo_hub.last_sync', time());
+      $this->state->set('aeo_hub.last_sync', time());
 
       return (int) $node->id();
     }

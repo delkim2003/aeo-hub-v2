@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_hub\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Queue\QueueFactory;
 use Drupal\aeo_hub\Service\ShopifyImportServiceInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -14,31 +15,35 @@ final class ShopifyWebhookController extends ControllerBase {
 
   public function __construct(
     private readonly ShopifyImportServiceInterface $shopifyImport,
+    private readonly QueueFactory $queueFactory,
   ) {}
 
   public static function create(ContainerInterface $container): static {
-    return new static(
+    $instance = new static(
       $container->get('aeo_hub.shopify_import'),
+      $container->get('queue'),
     );
+    $instance->setLoggerFactory($container->get('logger.factory'));
+    return $instance;
   }
 
   public function receive(Request $request): JsonResponse {
     $domain = $request->headers->get('X-Shopify-Shop-Domain');
     if (!$domain) {
-      \Drupal::logger('aeo_hub')->warning('Webhook received without X-Shopify-Shop-Domain header');
+      $this->getLogger('aeo_hub')->warning('Webhook received without X-Shopify-Shop-Domain header');
       return new JsonResponse(['error' => 'Missing X-Shopify-Shop-Domain header'], 400);
     }
 
-    $hubs = \Drupal::entityTypeManager()->getStorage('aeo_hub')->loadByProperties(['shopify_domain' => $domain]);
+    $hubs = $this->entityTypeManager->getStorage('aeo_hub')->loadByProperties(['shopify_domain' => $domain]);
     if (empty($hubs)) {
-      \Drupal::logger('aeo_hub')->warning('No hub found for Shopify domain @domain', ['@domain' => $domain]);
+      $this->getLogger('aeo_hub')->warning('No hub found for Shopify domain @domain', ['@domain' => $domain]);
       return new JsonResponse(['error' => 'Hub not found'], 404);
     }
     $hub = reset($hubs);
 
     $secret = $hub->get('shopify_api_secret')->value ?? '';
     if (!$secret) {
-      \Drupal::logger('aeo_hub')->warning('Hub @id has no Shopify API secret configured', ['@id' => $hub->id()]);
+      $this->getLogger('aeo_hub')->warning('Hub @id has no Shopify API secret configured', ['@id' => $hub->id()]);
       return new JsonResponse(['error' => 'Webhook not configured'], 500);
     }
 
@@ -46,19 +51,19 @@ final class ShopifyWebhookController extends ControllerBase {
 
     $hmacHeader = $request->headers->get('X-Shopify-Hmac-Sha256');
     if (!$hmacHeader) {
-      \Drupal::logger('aeo_hub')->warning('Webhook received without HMAC header for domain @domain', ['@domain' => $domain]);
+      $this->getLogger('aeo_hub')->warning('Webhook received without HMAC header for domain @domain', ['@domain' => $domain]);
       return new JsonResponse(['error' => 'Missing HMAC header'], 401);
     }
 
     $calculated = base64_encode(hash_hmac('sha256', $payload, $secret, true));
     if (!hash_equals($calculated, $hmacHeader)) {
-      \Drupal::logger('aeo_hub')->warning('HMAC mismatch for Shopify domain @domain', ['@domain' => $domain]);
+      $this->getLogger('aeo_hub')->warning('HMAC mismatch for Shopify domain @domain', ['@domain' => $domain]);
       return new JsonResponse(['error' => 'HMAC validation failed'], 401);
     }
 
     $topic = $request->headers->get('X-Shopify-Topic', '');
     if (!str_starts_with($topic, 'products/')) {
-      \Drupal::logger('aeo_hub')->info('Ignored webhook topic @topic', ['@topic' => $topic]);
+      $this->getLogger('aeo_hub')->info('Ignored webhook topic @topic', ['@topic' => $topic]);
       return new JsonResponse(['status' => 'received'], 202);
     }
 
@@ -69,18 +74,18 @@ final class ShopifyWebhookController extends ControllerBase {
     }
 
     if ($topic === 'products/create' || $topic === 'products/update') {
-      \Drupal::queue('aeo_hub_shopify_import')->createItem([
+      $this->queueFactory->get('aeo_hub_shopify_import')->createItem([
         'product' => $data,
         'hub_id' => $hub->id(),
       ]);
-      \Drupal::logger('aeo_hub')->info('Enqueued Shopify product @shopify_id for import', [
+      $this->getLogger('aeo_hub')->info('Enqueued Shopify product @shopify_id for import', [
         '@shopify_id' => $shopifyId,
       ]);
     }
 
     if ($topic === 'products/delete') {
       $this->shopifyImport->deleteProduct((int) $shopifyId);
-      \Drupal::logger('aeo_hub')->info('Deleted Shopify product @shopify_id', [
+      $this->getLogger('aeo_hub')->info('Deleted Shopify product @shopify_id', [
         '@shopify_id' => $shopifyId,
       ]);
     }

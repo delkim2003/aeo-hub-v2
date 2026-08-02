@@ -5,7 +5,7 @@ services:
 
   aeo_hub.shopify_import:
     class: Drupal\aeo_hub\Service\ShopifyImportService
-    arguments: ['@entity_type.manager', '@aeo_hub.shopify_lock', '@aeo_multihub.hub_resolver']
+    arguments: ['@entity_type.manager', '@aeo_hub.shopify_lock', '@aeo_multihub.hub_resolver', '@logger.factory', '@state']
 
   aeo_hub.jsonld_generator:
     class: Drupal\aeo_hub\Service\JsonLdGenerator

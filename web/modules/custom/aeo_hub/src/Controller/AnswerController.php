@@ -6,6 +6,7 @@ namespace Drupal\aeo_hub\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Access\CsrfTokenGenerator;
+use Drupal\aeo_hub\Service\AnswerGeneratorInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,12 +18,14 @@ final class AnswerController extends ControllerBase {
 
   public function __construct(
     private readonly CsrfTokenGenerator $csrfTokenGenerator,
+    private readonly AnswerGeneratorInterface $answerGenerator,
   ) {
   }
 
   public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('csrf_token'),
+      $container->get('aeo_hub.answer_generator'),
     );
   }
 
@@ -57,8 +60,7 @@ final class AnswerController extends ControllerBase {
       return new JsonResponse(['error' => 'Access denied'], 403);
     }
     try {
-      $generator = \Drupal::service('aeo_hub.answer_generator');
-      $answer = $generator->generateWithoutSave($nodeEntity);
+      $answer = $this->answerGenerator->generateWithoutSave($nodeEntity);
       return new JsonResponse(['answer' => $answer]);
     }
     catch (\Exception $e) {
@@ -84,8 +86,7 @@ final class AnswerController extends ControllerBase {
     $body = (string) ($content['body'] ?? '');
 
     try {
-      $generator = \Drupal::service('aeo_hub.answer_generator');
-      $answer = $generator->generateFromData($title, $body);
+      $answer = $this->answerGenerator->generateFromData($title, $body);
       return new JsonResponse(['answer' => $answer]);
     }
     catch (\Exception $e) {
