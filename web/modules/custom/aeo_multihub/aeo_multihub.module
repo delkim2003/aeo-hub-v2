@@ -18,11 +18,14 @@ use Drupal\node\NodeInterface;
 /**
  * Implements hook_preprocess_html().
  *
- * Injects site_name→<title>, favicon_path→<link rel="icon">,
- * and accent_color→<meta name="theme-color"> from the active Hub entity.
+ * Injects Hub-branding meta tags from the active Hub entity:
+ *  - <meta name="theme-color">  from accent_color
+ *  - <meta property="og:site_name">  from hub_name
+ *  - <link rel="icon">  from logo_path (Media entity → field_media_image)
  *
- * Uses hook_preprocess_html() instead of hook_page_attachments() to avoid
- * collisions with the existing F1 (aeo-answer + JSON-LD) implementation.
+ * Added in addition to—not instead of—Drupal's default favicon.
+ *
+ * Uses hub_resolver with a loadByProperties fallback for robustness.
  */
 function aeo_multihub_preprocess_html(array &$variables): void {
   if (PHP_SAPI === 'cli') {
@@ -32,62 +35,88 @@ function aeo_multihub_preprocess_html(array &$variables): void {
   try {
     $hubResolver = \Drupal::service('aeo_multihub.hub_resolver');
     $hub = $hubResolver->getHubEntity();
+    $hubId = $hubResolver->getHubId();
   }
   catch (\Exception) {
     return;
   }
 
   if (!$hub instanceof Hub) {
-    return;
-  }
-
-  $hubId = $hub->id();
-  $cacheTag = 'hub:' . $hubId;
-
-  // 1. site_name → <title>
-  if ($hub->hasField('hub_name') && !$hub->get('hub_name')->isEmpty()) {
-    $variables['head_title']['title'] = $hub->get('hub_name')->value;
-  }
-
-  // 2. favicon_path → <link rel="icon">
-  if ($hub->hasField('favicon_path') && !$hub->get('favicon_path')->isEmpty()) {
-    $mediaEntity = $hub->get('favicon_path')->entity;
-    if ($mediaEntity !== NULL && $mediaEntity->hasField('field_media_image')) {
-      $file = $mediaEntity->get('field_media_image')->entity;
-      if ($file !== NULL) {
-        $faviconUrl = \Drupal::service('file_url_generator')
-          ->generateAbsoluteString($file->getFileUri());
-
-        $variables['#attached']['html_head'][] = [
-          [
-            '#tag' => 'link',
-            '#attributes' => [
-              'rel' => 'icon',
-              'href' => $faviconUrl,
-            ],
-          ],
-          'aeo_favicon',
-        ];
-        $variables['#cache']['tags'][] = $cacheTag;
-      }
+    try {
+      $hubs = \Drupal::entityTypeManager()->getStorage('aeo_hub')
+        ->loadByProperties(['hub_id' => $hubId]);
+      $hub = !empty($hubs) ? reset($hubs) : NULL;
+    }
+    catch (\Exception) {
+      return;
     }
   }
 
-  // 3. accent_color → <meta name="theme-color">
-  if ($hub->hasField('accent_color') && !$hub->get('accent_color')->isEmpty()) {
-    $accent = $hub->get('accent_color')->value;
+  if (!$hub instanceof Hub) {
+    return;
+  }
 
-    $variables['#attached']['html_head'][] = [
+  $cacheTag = 'hub:' . $hub->id();
+
+  // 1. theme-color from accent_color
+  if ($hub->hasField('accent_color') && !$hub->get('accent_color')->isEmpty()) {
+    $variables['page']['#attached']['html_head'][] = [
       [
         '#tag' => 'meta',
         '#attributes' => [
           'name' => 'theme-color',
-          'content' => $accent,
+          'content' => $hub->get('accent_color')->value,
         ],
       ],
       'aeo_theme_color',
     ];
-    $variables['#cache']['tags'][] = $cacheTag;
+    $variables['page']['#cache']['tags'][] = $cacheTag;
+  }
+
+  // 2. og:site_name from hub_name
+  if ($hub->hasField('hub_name') && !$hub->get('hub_name')->isEmpty()) {
+    $variables['page']['#attached']['html_head'][] = [
+      [
+        '#tag' => 'meta',
+        '#attributes' => [
+          'property' => 'og:site_name',
+          'content' => $hub->get('hub_name')->value,
+        ],
+      ],
+      'aeo_og_site_name',
+    ];
+    $variables['page']['#cache']['tags'][] = $cacheTag;
+  }
+
+  // 3. Favicon from logo_path (Media → field_media_image)
+  if ($hub->hasField('logo_path') && !$hub->get('logo_path')->isEmpty()) {
+    try {
+      $media = $hub->get('logo_path')->entity;
+      if ($media !== NULL
+          && $media->hasField('field_media_image')
+          && !$media->get('field_media_image')->isEmpty()) {
+        $file = $media->get('field_media_image')->entity;
+        if ($file !== NULL) {
+          $url = \Drupal::service('file_url_generator')
+            ->generateAbsoluteString($file->getFileUri());
+          $variables['page']['#attached']['html_head'][] = [
+            [
+              '#tag' => 'link',
+              '#attributes' => [
+                'rel' => 'icon',
+                'type' => 'image/x-icon',
+                'href' => $url,
+              ],
+            ],
+            'aeo_favicon',
+          ];
+          $variables['page']['#cache']['tags'][] = $cacheTag;
+        }
+      }
+    }
+    catch (\Exception) {
+      // Silently skip on error — Drupal's own favicon remains.
+    }
   }
 }
 
