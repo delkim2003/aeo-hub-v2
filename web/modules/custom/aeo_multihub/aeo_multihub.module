@@ -327,6 +327,50 @@ function aeo_multihub_preprocess_node(array &$variables): void {
 }
 
 /**
+ * Implements hook_theme().
+ */
+function aeo_multihub_theme($existing, $type, $theme, $path): array {
+  return [
+    'aeo_social_links' => [
+      'variables' => ['social_links' => []],
+      'template' => 'aeo-social-links',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for page.
+ *
+ * Injects the active hub's social profile links into the footer region.
+ */
+function aeo_multihub_preprocess_page(array &$variables): void {
+  try {
+    $hubResolver = \Drupal::service('aeo_multihub.hub_resolver');
+    $hub = $hubResolver->getHubEntity();
+  }
+  catch (\Exception) {
+    return;
+  }
+
+  if (!$hub instanceof Hub) {
+    return;
+  }
+
+  $links = \Drupal::service('aeo_multihub.social_links')->getSocialLinks($hub);
+  if (empty($links)) {
+    return;
+  }
+
+  $variables['page']['footer_bottom']['aeo_social'] = [
+    '#theme' => 'aeo_social_links',
+    '#social_links' => $links,
+    '#attached' => ['library' => ['aeo_multihub/aeo-social']],
+  ];
+
+  $variables['#cache']['tags'][] = $hubResolver->getCacheTag();
+}
+
+/**
  * Implements hook_form_FORM_ID_alter() for node forms.
  *
  * Persists the form state in the form cache when the user submits the

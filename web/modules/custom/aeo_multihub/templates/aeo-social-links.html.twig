@@ -1,0 +1,21 @@
+{#
+/**
+ * @file
+ * Social profile links for the active hub.
+ */
+#}
+{% if social_links is not empty %}
+  <div class="aeo-social-links" role="list">
+    {% for link in social_links %}
+      <a class="aeo-social-link aeo-social-link--{{ link.platform }}"
+         href="{{ link.url }}"
+         target="_blank"
+         rel="noopener noreferrer"
+         aria-label="{{ 'Besuchen Sie uns auf @platform'|t({'@platform': link.label}) }}"
+         title="{{ link.label }}"
+         role="listitem">
+        {{ link.icon|raw }}
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}

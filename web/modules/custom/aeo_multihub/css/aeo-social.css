@@ -1,0 +1,31 @@
+/* AEO Social Links — Footer */
+.aeo-social-links {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: flex-start;
+  margin: 0.5rem 0;
+}
+
+.aeo-social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 2px;
+  background: #f3f4f6;
+  color: #374151;
+  transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
+}
+
+.aeo-social-link:hover,
+.aeo-social-link:focus {
+  background: #003ecc;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.aeo-social-link svg {
+  display: block;
+}

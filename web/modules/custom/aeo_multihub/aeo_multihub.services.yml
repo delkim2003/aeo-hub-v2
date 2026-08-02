@@ -14,3 +14,6 @@ services:
     arguments: ['@aeo_multihub.hub_resolver']
     tags:
       - { name: cache.context }
+
+  aeo_multihub.social_links:
+    class: Drupal\aeo_multihub\Service\AeoSocialLinksService

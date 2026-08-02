@@ -9,3 +9,11 @@ aeo-faq:
     - core/drupal
     - core/jquery
     - core/once
+
+aeo-social:
+  version: 1.x
+  css:
+    theme:
+      css/aeo-social.css: {}
+  dependencies:
+    - core/drupal
