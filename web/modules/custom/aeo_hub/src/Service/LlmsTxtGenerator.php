@@ -70,7 +70,7 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
     $pages = [];
 
     $corePaths = [
-      ['title' => 'Home', 'path' => '/node/1'],
+      ['title' => 'Home', 'path' => '/'],
       ['title' => 'Blog', 'path' => '/blog'],
       ['title' => 'Produkte', 'path' => '/produkte'],
       ['title' => 'FAQ', 'path' => '/faq'],
