@@ -11,6 +11,8 @@ module:
   breakpoint: 0
   ckeditor5: 0
   config: 0
+  contact: 0
+  contact_storage: 0
   contextual: 0
   datetime: 0
   dblog: 0
@@ -23,6 +25,7 @@ module:
   file: 0
   filter: 0
   help: 0
+  honeypot: 0
   hreflang: 0
   image: 0
   language: 0

@@ -1,0 +1,12 @@
+uuid: c9750b2e-3cee-43cf-8213-9c3fc65f02a4
+langcode: de
+status: true
+dependencies: {  }
+id: feedback
+label: Kontakt
+recipients:
+  - info@einfach-online.dev
+reply: 'Vielen Dank für Ihre Nachricht. Wir werden uns schnellstmöglich bei Ihnen melden.'
+weight: 0
+message: ''
+redirect: ''

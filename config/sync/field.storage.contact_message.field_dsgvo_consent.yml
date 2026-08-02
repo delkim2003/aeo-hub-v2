@@ -1,0 +1,18 @@
+uuid: dee61297-697d-4648-83c0-c17fa3b5919e
+langcode: de
+status: true
+dependencies:
+  module:
+    - contact
+id: contact_message.field_dsgvo_consent
+field_name: field_dsgvo_consent
+entity_type: contact_message
+type: boolean
+settings: {  }
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

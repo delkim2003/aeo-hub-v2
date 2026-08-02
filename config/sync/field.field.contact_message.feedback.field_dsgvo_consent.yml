@@ -1,0 +1,21 @@
+uuid: adc4112d-8342-4eb5-84e8-a3aa4636e208
+langcode: de
+status: true
+dependencies:
+  config:
+    - contact.form.feedback
+    - field.storage.contact_message.field_dsgvo_consent
+id: contact_message.feedback.field_dsgvo_consent
+field_name: field_dsgvo_consent
+entity_type: contact_message
+bundle: feedback
+label: DSGVO-Einverständnis
+description: 'Ich stimme der Verarbeitung meiner Daten gemäß der <a href="/datenschutz">Datenschutzerklärung</a> zu.'
+required: true
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  on_label: 'Ja, ich stimme zu'
+  off_label: 'Off'
+field_type: boolean
