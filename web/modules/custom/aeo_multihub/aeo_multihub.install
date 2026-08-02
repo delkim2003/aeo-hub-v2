@@ -546,3 +546,64 @@ function aeo_multihub_update_8008(&$sandbox): void {
     }
   }
 }
+
+/**
+ * 5.25b-fix: Anlegen Form-/View-Display für Paragraph faq_item
+ *           + AEO-Answer auf FAQ-Seite unsichtbar (nur KI-lesbar).
+ */
+function aeo_multihub_update_8009(&$sandbox): void {
+  $etm = \Drupal::entityTypeManager();
+
+  // ── (A) Form-Display für faq_item ──
+  $fd_storage = $etm->getStorage('entity_form_display');
+  if ($fd_storage->load('paragraph.faq_item.default') === NULL) {
+    $fd = $fd_storage->create([
+      'targetEntityType' => 'paragraph',
+      'bundle' => 'faq_item',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+    $fd->setComponent('field_question', [
+      'type' => 'string_textfield',
+      'weight' => 0,
+      'region' => 'content',
+    ]);
+    $fd->setComponent('field_answer', [
+      'type' => 'string_textarea',
+      'weight' => 1,
+      'region' => 'content',
+    ]);
+    $fd->save();
+  }
+
+  // ── (A) View-Display für faq_item ──
+  $vd_storage = $etm->getStorage('entity_view_display');
+  if ($vd_storage->load('paragraph.faq_item.default') === NULL) {
+    $vd = $vd_storage->create([
+      'targetEntityType' => 'paragraph',
+      'bundle' => 'faq_item',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+    $vd->setComponent('field_question', [
+      'type' => 'string',
+      'weight' => 0,
+      'label' => 'hidden',
+      'region' => 'content',
+    ]);
+    $vd->setComponent('field_answer', [
+      'type' => 'basic_string',
+      'weight' => 1,
+      'label' => 'hidden',
+      'region' => 'content',
+    ]);
+    $vd->save();
+  }
+
+  // ── (B) FAQ-View-Display: field_aeo_answer aus Content → hidden ──
+  $faq_vd = $vd_storage->load('node.faq.default');
+  if ($faq_vd) {
+    $faq_vd->removeComponent('field_aeo_answer');
+    $faq_vd->save();
+  }
+}
