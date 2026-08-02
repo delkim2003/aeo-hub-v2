@@ -703,3 +703,96 @@ function aeo_multihub_update_8012(&$sandbox): void {
   \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
   \Drupal::entityTypeManager()->clearCachedDefinitions();
 }
+
+/**
+ * P9.17: Add field_og_image (image) to all 10 content types for Social-Share meta tags.
+ */
+function aeo_multihub_update_8013(&$sandbox): void {
+  $bundles = ['article', 'autor', 'blog', 'event', 'faq', 'howto', 'localbusiness', 'page', 'product', 'video'];
+  $etm = \Drupal::entityTypeManager();
+  $fs_storage = $etm->getStorage('field_storage_config');
+  $fc_storage = $etm->getStorage('field_config');
+
+  if ($fs_storage->load('node.field_og_image') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_og_image',
+      'entity_type' => 'node',
+      'type' => 'image',
+      'cardinality' => 1,
+      'settings' => [
+        'target_type' => 'file',
+        'uri_scheme' => 'public',
+        'default_image' => [
+          'uuid' => NULL,
+          'alt' => '',
+          'title' => '',
+          'width' => NULL,
+          'height' => NULL,
+        ],
+      ],
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  $fs = $fs_storage->load('node.field_og_image');
+
+  foreach ($bundles as $bundle) {
+    if ($fc_storage->load("node.{$bundle}.field_og_image") === NULL) {
+      FieldConfig::create([
+        'field_storage' => $fs,
+        'bundle' => $bundle,
+        'label' => 'OG Image',
+        'required' => FALSE,
+        'settings' => [
+          'file_directory' => 'og-images',
+          'file_extensions' => 'png jpg jpeg webp',
+          'max_filesize' => '',
+          'max_resolution' => '',
+          'min_resolution' => '',
+          'alt_field' => TRUE,
+          'alt_field_required' => FALSE,
+          'title_field' => FALSE,
+          'title_field_required' => FALSE,
+          'default_image' => [
+            'uuid' => NULL,
+            'alt' => '',
+            'title' => '',
+            'width' => NULL,
+            'height' => NULL,
+          ],
+          'handler' => 'default:file',
+          'handler_settings' => [],
+        ],
+        'translatable' => TRUE,
+      ])->save();
+    }
+  }
+
+  $fd_storage = $etm->getStorage('entity_form_display');
+  foreach ($bundles as $bundle) {
+    $fd = $fd_storage->load("node.{$bundle}.default");
+    if ($fd) {
+      $fd->setComponent('field_og_image', [
+        'type' => 'image_image',
+        'weight' => 20,
+        'region' => 'content',
+        'settings' => [
+          'preview_image_style' => 'thumbnail',
+          'progress_indicator' => 'throbber',
+        ],
+      ]);
+      $fd->save();
+    }
+  }
+
+  $vd_storage = $etm->getStorage('entity_view_display');
+  foreach ($bundles as $bundle) {
+    foreach (['default', 'teaser', 'card', 'aeo_snippet'] as $mode) {
+      $vd = $vd_storage->load("node.{$bundle}.{$mode}");
+      if ($vd) {
+        $vd->removeComponent('field_og_image');
+        $vd->save();
+      }
+    }
+  }
+}
