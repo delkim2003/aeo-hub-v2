@@ -1,0 +1,1 @@
+pattern: '/blog/[node:title]'

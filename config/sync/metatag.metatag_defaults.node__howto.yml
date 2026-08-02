@@ -1,3 +1,9 @@
+uuid: d043371a-cc45-4917-a633-c4a7870d7488
+langcode: de
+status: true
+dependencies: {  }
+id: node__howto
+label: HowTo
 tags:
   title: '[node:title] | [site:name]'
   description: '[node:field_aeo_answer:value]'
@@ -12,3 +18,5 @@ tags:
   twitter_cards_type: summary_large_image
   twitter_cards_title: '[node:title]'
   twitter_cards_description: '[node:field_aeo_answer:value]'
+  og_image: '[node:field_og_image:entity:url]'
+  twitter_cards_image: '[node:field_og_image:entity:url]'

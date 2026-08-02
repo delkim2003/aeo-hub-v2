@@ -1,0 +1,23 @@
+uuid: 58cdd736-8ac1-4f27-9f7f-e04c30bb6c6d
+langcode: de
+status: true
+dependencies:
+  config:
+    - node.type.howto
+  module:
+    - node
+id: howto
+label: HowTo
+type: 'canonical_entities:node'
+pattern: '/howto/[node:title]'
+selection_criteria:
+  611a8649-9056-4ad4-be36-7073d06e87ae:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      howto: howto
+selection_logic: and
+weight: 0
+relationships: {  }

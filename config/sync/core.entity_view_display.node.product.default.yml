@@ -5,6 +5,7 @@ dependencies:
   config:
     - field.field.node.product.field_aeo_answer
     - field.field.node.product.field_hub_reference
+    - field.field.node.product.field_og_image
     - field.field.node.product.field_shopify_body_html
     - field.field.node.product.field_shopify_compare_at_price
     - field.field.node.product.field_shopify_handle
@@ -56,6 +57,7 @@ content:
     weight: 2
     region: content
 hidden:
+  field_og_image: true
   field_shopify_body_html: true
   field_shopify_compare_at_price: true
   field_shopify_handle: true

@@ -4,8 +4,13 @@ status: true
 dependencies:
   config:
     - core.entity_view_mode.node.teaser
+    - field.field.node.blog.body
     - field.field.node.blog.field_aeo_answer
+    - field.field.node.blog.field_faq_items
     - field.field.node.blog.field_hub_reference
+    - field.field.node.blog.field_image
+    - field.field.node.blog.field_og_image
+    - field.field.node.blog.field_tags
     - node.type.blog
   module:
     - user
@@ -13,22 +18,14 @@ id: node.blog.teaser
 targetEntityType: node
 bundle: blog
 mode: teaser
-content:
-  field_aeo_answer:
-    type: basic_string
-    label: above
-    settings: {  }
-    third_party_settings: {  }
-    weight: 1
-    region: content
-  field_hub_reference:
-    type: entity_reference_label
-    label: above
-    settings:
-      link: true
-    third_party_settings: {  }
-    weight: 0
-    region: content
+content: {  }
 hidden:
+  body: true
+  field_aeo_answer: true
+  field_faq_items: true
+  field_hub_reference: true
+  field_image: true
+  field_og_image: true
+  field_tags: true
   langcode: true
   links: true

@@ -1,0 +1,23 @@
+uuid: d55a11ee-eabd-4991-88f3-79c9644651ef
+langcode: de
+status: true
+dependencies:
+  config:
+    - node.type.product
+  module:
+    - node
+id: product
+label: Produkt
+type: 'canonical_entities:node'
+pattern: '/produkte/[node:title]'
+selection_criteria:
+  9c3bbcbd-0627-41fa-be71-bc5668046bda:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      product: product
+selection_logic: and
+weight: 0
+relationships: {  }

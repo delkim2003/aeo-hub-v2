@@ -190,7 +190,11 @@ display:
     display_plugin: page
     position: 1
     display_options:
-      display_extenders: {  }
+      display_extenders:
+        metatag_display_extender:
+          metatags:
+            title: 'Blog | [site:name]'
+            description: 'Blog — AEO Hub: Beiträge über KI-Sichtbarkeit, Answer Engine Optimization (AEO) und Generative Engine Optimization (GEO).'
       path: /blog
       menu:
         type: normal

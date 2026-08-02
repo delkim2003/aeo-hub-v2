@@ -4,8 +4,10 @@ status: true
 dependencies:
   config:
     - core.entity_view_mode.node.teaser
+    - field.field.node.page.body
     - field.field.node.page.field_aeo_answer
     - field.field.node.page.field_hub_reference
+    - field.field.node.page.field_og_image
     - node.type.page
   module:
     - user
@@ -30,5 +32,7 @@ content:
     weight: 0
     region: content
 hidden:
+  body: true
+  field_og_image: true
   langcode: true
   links: true

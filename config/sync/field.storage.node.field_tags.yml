@@ -1,15 +1,16 @@
-uuid: f01b4d74-1eaa-4eed-b36e-fbb9c28772e9
+uuid: a651839e-9aef-4653-91cf-9b05df7747d0
 langcode: de
 status: true
 dependencies:
   module:
     - node
-id: node.field_faq_reference
-field_name: field_faq_reference
+    - taxonomy
+id: node.field_tags
+field_name: field_tags
 entity_type: node
 type: entity_reference
 settings:
-  target_type: node
+  target_type: taxonomy_term
 module: core
 locked: false
 cardinality: -1

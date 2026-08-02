@@ -9,3 +9,5 @@ label: 'Front page'
 tags:
   canonical_url: '[site:url]'
   shortlink: '[site:url]'
+  title: '[site:name]'
+  description: 'AEO Hub — Kommandozentrale für KI-Sichtbarkeit. Blog, FAQ, Produkte und strukturierte Daten für Answer Engine Optimization und Generative Engine Optimization.'

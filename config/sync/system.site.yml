@@ -2,7 +2,7 @@ _core:
   default_config_hash: ijfbzDTN4CbE7Sr-6ubWzy_t1vH4OtU1doNCLssVz-4
 langcode: de
 uuid: 7cbe2982-7a07-47f3-9eb1-8fc27eff3600
-name: 'Drush Site-Install'
+name: 'AEO Hub'
 mail: admin@example.com
 slogan: ''
 page:

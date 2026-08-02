@@ -175,7 +175,11 @@ display:
     display_plugin: page
     position: 1
     display_options:
-      display_extenders: {  }
+      display_extenders:
+        metatag_display_extender:
+          metatags:
+            title: 'FAQ | [site:name]'
+            description: 'FAQ — AEO Hub: Häufig gestellte Fragen zur KI-Sichtbarkeit, Answer Engine Optimization und Generative Engine Optimization.'
       path: /faq
       menu:
         type: normal

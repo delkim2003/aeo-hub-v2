@@ -1,3 +1,9 @@
+uuid: 7089ee8e-84a8-42d7-ba7e-491c76975047
+langcode: de
+status: true
+dependencies: {  }
+id: node__page
+label: Page
 tags:
   title: '[node:title] | [site:name]'
   description: '[node:field_aeo_answer:value]'
@@ -12,3 +18,5 @@ tags:
   twitter_cards_type: summary_large_image
   twitter_cards_title: '[node:title]'
   twitter_cards_description: '[node:field_aeo_answer:value]'
+  og_image: '[node:field_og_image:entity:url]'
+  twitter_cards_image: '[node:field_og_image:entity:url]'

@@ -3,10 +3,14 @@ langcode: de
 status: true
 dependencies:
   config:
+    - field.field.node.page.body
     - field.field.node.page.field_aeo_answer
     - field.field.node.page.field_hub_reference
+    - field.field.node.page.field_og_image
+    - image.style.thumbnail
     - node.type.page
   module:
+    - image
     - path
 id: node.page.default
 targetEntityType: node
@@ -32,6 +36,14 @@ content:
     weight: 1
     region: content
     settings: {  }
+    third_party_settings: {  }
+  field_og_image:
+    type: image_image
+    weight: 20
+    region: content
+    settings:
+      progress_indicator: throbber
+      preview_image_style: thumbnail
     third_party_settings: {  }
   langcode:
     type: language_select
@@ -71,6 +83,12 @@ content:
       size: 60
       placeholder: ''
     third_party_settings: {  }
+  url_redirects:
+    weight: 50
+    region: content
+    settings: {  }
+    third_party_settings: {  }
 hidden:
+  body: true
   promote: true
   sticky: true

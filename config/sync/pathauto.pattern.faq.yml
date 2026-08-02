@@ -1,0 +1,23 @@
+uuid: a75e6208-093c-46dd-ae6a-416501e5b036
+langcode: de
+status: true
+dependencies:
+  config:
+    - node.type.faq
+  module:
+    - node
+id: faq
+label: FAQ
+type: 'canonical_entities:node'
+pattern: '/faq/[node:title]'
+selection_criteria:
+  25fc3223-5391-4ac5-8c06-29561ae50cee:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      faq: faq
+selection_logic: and
+weight: 0
+relationships: {  }

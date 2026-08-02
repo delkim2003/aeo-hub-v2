@@ -5,8 +5,11 @@ dependencies:
   config:
     - field.field.node.event.field_aeo_answer
     - field.field.node.event.field_hub_reference
+    - field.field.node.event.field_og_image
+    - image.style.thumbnail
     - node.type.event
   module:
+    - image
     - path
 id: node.event.default
 targetEntityType: node
@@ -32,6 +35,14 @@ content:
     weight: 1
     region: content
     settings: {  }
+    third_party_settings: {  }
+  field_og_image:
+    type: image_image
+    weight: 20
+    region: content
+    settings:
+      progress_indicator: throbber
+      preview_image_style: thumbnail
     third_party_settings: {  }
   langcode:
     type: language_select
@@ -70,6 +81,11 @@ content:
       match_limit: 10
       size: 60
       placeholder: ''
+    third_party_settings: {  }
+  url_redirects:
+    weight: 50
+    region: content
+    settings: {  }
     third_party_settings: {  }
 hidden:
   promote: true

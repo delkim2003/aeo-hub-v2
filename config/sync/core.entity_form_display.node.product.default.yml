@@ -5,6 +5,7 @@ dependencies:
   config:
     - field.field.node.product.field_aeo_answer
     - field.field.node.product.field_hub_reference
+    - field.field.node.product.field_og_image
     - field.field.node.product.field_shopify_body_html
     - field.field.node.product.field_shopify_compare_at_price
     - field.field.node.product.field_shopify_handle
@@ -18,8 +19,10 @@ dependencies:
     - field.field.node.product.field_shopify_updated_at
     - field.field.node.product.field_shopify_variants_json
     - field.field.node.product.field_shopify_vendor
+    - image.style.thumbnail
     - node.type.product
   module:
+    - image
     - path
 id: node.product.default
 targetEntityType: node
@@ -45,6 +48,14 @@ content:
     weight: 1
     region: content
     settings: {  }
+    third_party_settings: {  }
+  field_og_image:
+    type: image_image
+    weight: 20
+    region: content
+    settings:
+      progress_indicator: throbber
+      preview_image_style: thumbnail
     third_party_settings: {  }
   langcode:
     type: language_select
@@ -83,6 +94,11 @@ content:
       match_limit: 10
       size: 60
       placeholder: ''
+    third_party_settings: {  }
+  url_redirects:
+    weight: 50
+    region: content
+    settings: {  }
     third_party_settings: {  }
 hidden:
   field_shopify_body_html: true

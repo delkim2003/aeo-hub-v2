@@ -5,6 +5,7 @@ dependencies:
   config:
     - field.field.node.event.field_aeo_answer
     - field.field.node.event.field_hub_reference
+    - field.field.node.event.field_og_image
     - node.type.event
   module:
     - user
@@ -29,5 +30,6 @@ content:
     weight: 0
     region: content
 hidden:
+  field_og_image: true
   langcode: true
   links: true

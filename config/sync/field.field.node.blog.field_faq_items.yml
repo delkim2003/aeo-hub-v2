@@ -1,0 +1,30 @@
+uuid: c814b438-53ab-459d-a618-14e2b1910b9e
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_faq_items
+    - node.type.blog
+    - paragraphs.paragraphs_type.faq_item
+  module:
+    - entity_reference_revisions
+id: node.blog.field_faq_items
+field_name: field_faq_items
+entity_type: node
+bundle: blog
+label: FAQs
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:paragraph'
+  handler_settings:
+    target_bundles:
+      faq_item: faq_item
+    target_bundles_drag_drop:
+      faq_item:
+        weight: 0
+        enabled: true
+field_type: entity_reference_revisions

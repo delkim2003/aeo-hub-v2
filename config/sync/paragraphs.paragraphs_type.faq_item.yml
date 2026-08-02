@@ -1,0 +1,10 @@
+uuid: 4b421a5f-2fa6-409e-b819-7b553f52654d
+langcode: de
+status: true
+dependencies: {  }
+id: faq_item
+label: 'FAQ Item'
+icon_uuid: null
+icon_default: null
+description: 'Einzelner FAQ-Eintrag mit Frage und Antwort.'
+behavior_plugins: {  }

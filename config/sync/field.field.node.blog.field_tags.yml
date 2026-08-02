@@ -1,28 +1,28 @@
-uuid: 7bf88894-06ef-401b-bf9a-e6a752d639c8
+uuid: cd119de6-e70a-487a-95b5-4df9cf3262e9
 langcode: de
 status: true
 dependencies:
   config:
-    - field.storage.node.field_faq_reference
+    - field.storage.node.field_tags
     - node.type.blog
-id: node.blog.field_faq_reference
-field_name: field_faq_reference
+    - taxonomy.vocabulary.tags
+id: node.blog.field_tags
+field_name: field_tags
 entity_type: node
 bundle: blog
-label: 'Verknüpfte FAQs'
+label: Tags
 description: ''
 required: false
 translatable: true
 default_value: {  }
 default_value_callback: ''
 settings:
-  handler: 'default:node'
+  handler: 'default:taxonomy_term'
   handler_settings:
     target_bundles:
-      faq: faq
+      tags: tags
     sort:
-      field: _none
-      direction: ASC
+      field: name
+      direction: asc
     auto_create: false
-    auto_create_bundle: ''
 field_type: entity_reference

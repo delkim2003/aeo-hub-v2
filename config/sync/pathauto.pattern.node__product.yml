@@ -1,0 +1,1 @@
+pattern: '/product/[node:title]'

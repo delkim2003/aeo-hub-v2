@@ -1,3 +1,9 @@
+uuid: 85fde72a-2b05-424a-a847-bd2f8d9dbdda
+langcode: de
+status: true
+dependencies: {  }
+id: node__autor
+label: Autor
 tags:
   title: '[node:title] | [site:name]'
   description: '[node:field_aeo_answer:value]'
@@ -12,3 +18,5 @@ tags:
   twitter_cards_type: summary_large_image
   twitter_cards_title: '[node:title]'
   twitter_cards_description: '[node:field_aeo_answer:value]'
+  og_image: '[node:field_og_image:entity:url]'
+  twitter_cards_image: '[node:field_og_image:entity:url]'

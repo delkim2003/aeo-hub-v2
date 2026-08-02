@@ -3,31 +3,54 @@ langcode: de
 status: true
 dependencies:
   config:
+    - field.field.node.blog.body
     - field.field.node.blog.field_aeo_answer
+    - field.field.node.blog.field_faq_items
     - field.field.node.blog.field_hub_reference
+    - field.field.node.blog.field_image
+    - field.field.node.blog.field_og_image
+    - field.field.node.blog.field_tags
+    - image.style.large
     - node.type.blog
   module:
+    - image
+    - text
     - user
 id: node.blog.default
 targetEntityType: node
 bundle: blog
 mode: default
 content:
-  field_aeo_answer:
-    type: basic_string
-    label: above
+  body:
+    type: text_default
+    label: hidden
     settings: {  }
     third_party_settings: {  }
     weight: 1
     region: content
-  field_hub_reference:
+  field_image:
+    type: image
+    label: hidden
+    settings:
+      image_link: ''
+      image_style: large
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  field_tags:
     type: entity_reference_label
-    label: above
+    label: inline
     settings:
       link: true
     third_party_settings: {  }
-    weight: 0
+    weight: 3
     region: content
 hidden:
+  field_aeo_answer: true
+  field_faq_items: true
+  field_hub_reference: true
+  field_og_image: true
   langcode: true
   links: true

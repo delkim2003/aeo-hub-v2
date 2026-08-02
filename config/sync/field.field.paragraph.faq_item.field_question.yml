@@ -1,0 +1,19 @@
+uuid: 53529115-a8a6-40ca-a656-a05ee8a0c16b
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_question
+    - paragraphs.paragraphs_type.faq_item
+id: paragraph.faq_item.field_question
+field_name: field_question
+entity_type: paragraph
+bundle: faq_item
+label: Frage
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

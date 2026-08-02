@@ -1,0 +1,38 @@
+uuid: 50f10a4f-d24a-4023-b28d-6d795cd66898
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_og_image
+    - node.type.page
+  module:
+    - image
+id: node.page.field_og_image
+field_name: field_og_image
+entity_type: node
+bundle: page
+label: 'OG Image'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:file'
+  handler_settings: {  }
+  file_directory: og-images
+  file_extensions: 'png jpg jpeg webp'
+  max_filesize: ''
+  max_resolution: ''
+  min_resolution: ''
+  alt_field: true
+  alt_field_required: false
+  title_field: false
+  title_field_required: false
+  default_image:
+    uuid: null
+    alt: ''
+    title: ''
+    width: null
+    height: null
+field_type: image
