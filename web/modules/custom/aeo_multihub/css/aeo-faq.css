@@ -53,3 +53,9 @@
   color: #ffffff;
   text-decoration: underline;
 }
+
+/* Preview: Olivero-Core gibt .node--unpublished einen rosa Hintergrund
+   (#fff4f4) — im Preview unerwünscht. Neutralisieren. */
+.node--unpublished {
+  background-color: transparent;
+}
