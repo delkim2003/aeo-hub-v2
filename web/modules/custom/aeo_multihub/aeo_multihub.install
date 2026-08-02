@@ -13,6 +13,7 @@ use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\node\Entity\NodeType;
 use Drupal\paragraphs\Entity\Paragraph;
 use Drupal\paragraphs\Entity\ParagraphsType;
+use Drupal\pathauto\Entity\PathautoPattern;
 
 /**
  * Implements hook_install().
@@ -605,5 +606,46 @@ function aeo_multihub_update_8009(&$sandbox): void {
   if ($faq_vd) {
     $faq_vd->removeComponent('field_aeo_answer');
     $faq_vd->save();
+  }
+}
+
+/**
+ * P9.12: Pathauto-Patterns für alle CTs — sprechende URLs.
+ */
+function aeo_multihub_update_8010(&$sandbox): void {
+  $patterns = [
+    'blog'          => ['label' => 'Blog',          'pattern' => '/blog/[node:title]'],
+    'faq'           => ['label' => 'FAQ',           'pattern' => '/faq/[node:title]'],
+    'product'       => ['label' => 'Produkt',       'pattern' => '/produkte/[node:title]'],
+    'autor'         => ['label' => 'Autor',         'pattern' => '/autor/[node:title]'],
+    'event'         => ['label' => 'Event',         'pattern' => '/event/[node:title]'],
+    'howto'         => ['label' => 'HowTo',         'pattern' => '/howto/[node:title]'],
+    'localbusiness' => ['label' => 'LocalBusiness', 'pattern' => '/localbusiness/[node:title]'],
+    'page'          => ['label' => 'Page',          'pattern' => '/page/[node:title]'],
+    'video'         => ['label' => 'Video',         'pattern' => '/video/[node:title]'],
+    'article'       => ['label' => 'Artikel',       'pattern' => '/article/[node:title]'],
+  ];
+
+  $storage = \Drupal::entityTypeManager()->getStorage('pathauto_pattern');
+
+  foreach ($patterns as $id => $info) {
+    if ($storage->load($id) !== NULL) {
+      continue;
+    }
+
+    $pattern = PathautoPattern::create([
+      'id' => $id,
+      'label' => $info['label'],
+      'type' => 'canonical_entities:node',
+      'pattern' => $info['pattern'],
+      'weight' => 0,
+    ]);
+    $pattern->addSelectionCondition([
+      'id' => 'entity_bundle:node',
+      'bundles' => [$id => $id],
+      'negate' => FALSE,
+      'context_mapping' => ['node' => 'node'],
+    ]);
+    $pattern->save();
   }
 }
