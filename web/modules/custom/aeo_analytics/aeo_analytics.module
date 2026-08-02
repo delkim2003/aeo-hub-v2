@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\node\NodeInterface;
 
 /**
  * Implements hook_form_alter().
@@ -63,7 +65,35 @@ function aeo_analytics_teamer_blog_submit($form, FormStateInterface $form_state)
 function aeo_analytics_user_login($account) {
   if ($account->hasRole('influencer') && !$account->hasRole('administrator') && !$account->hasRole('content_editor')) {
     \Drupal::messenger()->addStatus(t('Willkommen, @name! Dein Teamer-Dashboard ist bereit.', ['@name' => $account->getDisplayName()]));
-    $hubId = \Drupal::service('aeo_multihub.hub_context')->getHubId();
+    $hubId = \Drupal::service('aeo_multihub.hub_resolver')->getHubId();
     \Drupal::request()->getSession()->set('aeo_teamer_redirect:' . $hubId, '/admin/teamer');
+  }
+}
+
+/**
+ * Implements hook_entity_presave().
+ *
+ * Persists AEO score on node save for dashboard performance.
+ */
+function aeo_analytics_entity_presave(EntityInterface $entity): void {
+  if (!$entity instanceof NodeInterface) {
+    return;
+  }
+  if (!in_array($entity->bundle(), ['blog', 'article', 'video', 'faq'], TRUE)) {
+    return;
+  }
+  if (!$entity->hasField('field_aeo_score')) {
+    return;
+  }
+  try {
+    $scoreData = \Drupal::service('aeo_analytics.score_calculator')
+      ->calculateNodeScore($entity);
+    $entity->set('field_aeo_score', (int) $scoreData['score']);
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_analytics')->warning(
+      'Score calculation failed for node @nid: @msg',
+      ['@nid' => $entity->id(), '@msg' => $e->getMessage()]
+    );
   }
 }

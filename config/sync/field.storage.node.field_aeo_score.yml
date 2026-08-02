@@ -1,0 +1,22 @@
+uuid: e62a7e21-56cf-3a1c-ab10-a382479ed64d
+langcode: de
+status: true
+dependencies:
+  module:
+    - node
+_core:
+  default_config_hash: generated
+id: node.field_aeo_score
+field_name: field_aeo_score
+entity_type: node
+type: integer
+settings:
+  unsigned: false
+  size: normal
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

@@ -4,6 +4,7 @@ status: true
 dependencies:
   config:
     - field.field.node.article.field_aeo_answer
+    - field.field.node.article.field_aeo_score
     - field.field.node.article.field_hub_reference
     - field.field.node.article.field_og_image
     - node.type.article
@@ -14,12 +15,26 @@ targetEntityType: node
 bundle: article
 mode: default
 content:
+  content_moderation_control:
+    settings: {  }
+    third_party_settings: {  }
+    weight: -20
+    region: content
   field_aeo_answer:
     type: basic_string
     label: above
     settings: {  }
     third_party_settings: {  }
     weight: 1
+    region: content
+  field_aeo_score:
+    type: number_integer
+    label: above
+    settings:
+      thousand_separator: ''
+      prefix_suffix: true
+    third_party_settings: {  }
+    weight: -1
     region: content
   field_hub_reference:
     type: entity_reference_label

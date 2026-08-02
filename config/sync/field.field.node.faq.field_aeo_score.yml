@@ -1,0 +1,27 @@
+uuid: 49ddd550-877a-30aa-9ba4-79870de68e9a
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_aeo_score
+    - node.type.faq
+_core:
+  default_config_hash: generated
+id: node.faq.field_aeo_score
+field_name: field_aeo_score
+entity_type: node
+bundle: faq
+label: AEO-Score
+description: ''
+required: false
+translatable: false
+default_value:
+  -
+    value: 0
+default_value_callback: ''
+settings:
+  min: 0
+  max: 100
+  prefix: ''
+  suffix: ''
+field_type: integer

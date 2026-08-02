@@ -5,6 +5,7 @@ dependencies:
   config:
     - taxonomy.vocabulary.tags
   module:
+    - content_moderation
     - contextual
     - file
     - navigation
@@ -49,6 +50,10 @@ permissions:
   - 'edit own video content'
   - 'edit terms in tags'
   - 'revert all revisions'
+  - 'use editorial transition draft'
+  - 'use editorial transition needs_review'
   - 'view all revisions'
+  - 'view any unpublished content'
+  - 'view latest version'
   - 'view own unpublished content'
   - 'view the administration theme'

@@ -1,0 +1,22 @@
+uuid: 1a70d605-5582-3dd3-9ea2-073442174146
+langcode: de
+status: true
+dependencies:
+  config:
+    - node.type.blog
+_core:
+  default_config_hash: generated
+id: node.blog.moderation_state
+field_name: moderation_state
+entity_type: node
+bundle: blog
+label: 'Moderation state'
+description: 'The moderation state of this content item.'
+required: false
+translatable: true
+default_value:
+  -
+    value: draft
+default_value_callback: ''
+settings: {  }
+field_type: string

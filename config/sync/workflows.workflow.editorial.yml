@@ -1,0 +1,59 @@
+uuid: 404db166-4188-3c6c-968b-fda618a586ba
+langcode: de
+status: true
+dependencies:
+  module:
+    - content_moderation
+_core:
+  default_config_hash: 308ce26623b5613c750a12ab43b0d0e089bf41a1332
+id: editorial
+label: Editorial
+type: content_moderation
+type_settings:
+  states:
+    draft:
+      label: Draft
+      weight: 0
+      published: false
+      default_revision: true
+    needs_review:
+      label: 'Needs Review'
+      weight: 1
+      published: false
+      default_revision: true
+    published:
+      label: Published
+      weight: 2
+      published: true
+      default_revision: true
+  transitions:
+    draft_needs_review:
+      label: 'Draft → Needs Review'
+      from:
+        - draft
+      to: needs_review
+      weight: 0
+    needs_review_draft:
+      label: 'Needs Review → Draft'
+      from:
+        - needs_review
+      to: draft
+      weight: 2
+    needs_review_published:
+      label: 'Needs Review → Published'
+      from:
+        - needs_review
+      to: published
+      weight: 1
+    published_draft:
+      label: 'Published → Draft'
+      from:
+        - published
+      to: draft
+      weight: 3
+  entity_types:
+    node:
+      - blog
+      - article
+      - video
+  default_moderation_state: draft
