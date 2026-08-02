@@ -420,6 +420,8 @@ final class Hub extends ContentEntityBase {
         'weight' => 32,
       ]);
 
+    // The form widget is 'string_textfield' here; the actual password-style
+    // rendering (#type password, autocomplete off) is applied in HubForm::form().
     $fields['shopify_api_secret'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Shopify API Secret'))
       ->setDescription(t('HMAC secret for Shopify webhook validation.'))
@@ -461,6 +463,12 @@ final class Hub extends ContentEntityBase {
    * {@inheritdoc}
    */
   public function preSave(EntityStorageInterface $storage): void {
+    // Guard: if shopify_api_secret is empty on an existing entity, restore the
+    // original value so a blank password field does not wipe the stored secret.
+    if ($this->get('shopify_api_secret')->isEmpty() && isset($this->original)) {
+      $this->set('shopify_api_secret', $this->original->get('shopify_api_secret')->value);
+    }
+
     parent::preSave($storage);
     $violations = $this->validate();
     if ($violations->count() > 0) {
