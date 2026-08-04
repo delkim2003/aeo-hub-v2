@@ -33,7 +33,6 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
           'content' => 'Generiere nur die Kurzantwort, kein JSON, kein Markup.',
         ],
       ], [
-        'model' => 'deepseek-chat',
         'temperature' => 0.5,
         'max_tokens' => 150,
       ]);
@@ -72,7 +71,6 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
           'content' => 'Generiere nur die Kurzantwort, kein JSON, kein Markup.',
         ],
       ], [
-        'model' => 'deepseek-chat',
         'temperature' => 0.5,
         'max_tokens' => 150,
       ]);
@@ -99,7 +97,6 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
           'content' => 'Generiere nur die Kurzantwort, kein JSON, kein Markup.',
         ],
       ], [
-        'model' => 'deepseek-chat',
         'temperature' => 0.5,
         'max_tokens' => 150,
       ]);

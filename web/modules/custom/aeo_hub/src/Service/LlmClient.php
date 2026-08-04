@@ -26,6 +26,9 @@ final class LlmClient implements LlmClientInterface {
     } else {
       $apiKey = getenv('OPENROUTER_API_KEY');
       if (empty($apiKey)) {
+        $apiKey = getenv('DEEPSEEK_API_KEY');
+      }
+      if (empty($apiKey)) {
         $apiKey = $config->get('deepseek_api_key');
       }
     }
