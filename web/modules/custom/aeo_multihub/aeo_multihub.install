@@ -23,7 +23,8 @@ function aeo_multihub_install(): void {
   $hub = Hub::create([
     'type' => 'aeo_hub',
     'hub_id' => 'default',
-    'hub_name' => 'Default Hub',
+    'hub_name' => 'Watercraft',
+    'accent_color' => '#26CE20',
   ]);
   $hub->save();
 
