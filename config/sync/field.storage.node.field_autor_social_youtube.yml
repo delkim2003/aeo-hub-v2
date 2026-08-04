@@ -1,0 +1,23 @@
+uuid: 6f360855-6f15-4401-853e-4822b3ee7c23
+langcode: de
+status: true
+dependencies:
+  module:
+    - link
+    - node
+_core:
+  default_config_hash: 0zuWEz1rlxCfvORrTGFXGCtS_IVp6XNKoC_snm_gXDc
+id: node.field_autor_social_youtube
+field_name: field_autor_social_youtube
+entity_type: node
+type: link
+settings:
+  link_type: 16
+  title: 0
+module: link
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

@@ -1,0 +1,23 @@
+uuid: 2a34d13a-58cf-453b-a05e-03ef06597b23
+langcode: de
+status: true
+dependencies:
+  module:
+    - link
+    - node
+_core:
+  default_config_hash: K1vwlfR-3wZ2kcG76-s6kwNAM93LV4QaH8JDiSXbgBE
+id: node.field_autor_social_linkedin
+field_name: field_autor_social_linkedin
+entity_type: node
+type: link
+settings:
+  link_type: 16
+  title: 0
+module: link
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

@@ -1,0 +1,23 @@
+uuid: eafeb870-49e5-4659-85a1-9d1cfa7724b9
+langcode: de
+status: true
+dependencies:
+  module:
+    - link
+    - node
+_core:
+  default_config_hash: 1KFNmCFD8x5r7ah5zi2nTQjXV_F38DUgSn8DhpnI9Yc
+id: node.field_autor_social_instagram
+field_name: field_autor_social_instagram
+entity_type: node
+type: link
+settings:
+  link_type: 16
+  title: 0
+module: link
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

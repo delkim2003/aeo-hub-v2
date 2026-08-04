@@ -1,0 +1,23 @@
+uuid: 7664e47e-e349-4a1d-b0af-c38810fe0383
+langcode: de
+status: true
+dependencies:
+  module:
+    - link
+    - node
+_core:
+  default_config_hash: EOSfkcxbJm6RmgxI4Gi5Rd1HJ_Ss46MoEHuaWdoU1Ec
+id: node.field_autor_social_twitter
+field_name: field_autor_social_twitter
+entity_type: node
+type: link
+settings:
+  link_type: 16
+  title: 0
+module: link
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

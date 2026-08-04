@@ -6,12 +6,19 @@ dependencies:
     - field.field.node.autor.field_aeo_answer
     - field.field.node.autor.field_autor_bio
     - field.field.node.autor.field_autor_image
+    - field.field.node.autor.field_autor_social_facebook
+    - field.field.node.autor.field_autor_social_instagram
+    - field.field.node.autor.field_autor_social_linkedin
+    - field.field.node.autor.field_autor_social_tiktok
+    - field.field.node.autor.field_autor_social_twitter
+    - field.field.node.autor.field_autor_social_youtube
     - field.field.node.autor.field_hub_reference
     - field.field.node.autor.field_og_image
     - image.style.thumbnail
     - node.type.autor
   module:
     - image
+    - link
     - path
     - text
 id: node.autor.default
@@ -48,6 +55,54 @@ content:
     settings:
       progress_indicator: throbber
       preview_image_style: thumbnail
+    third_party_settings: {  }
+  field_autor_social_facebook:
+    type: link_default
+    weight: 12
+    region: content
+    settings:
+      placeholder_url: ''
+      placeholder_title: ''
+    third_party_settings: {  }
+  field_autor_social_instagram:
+    type: link_default
+    weight: 13
+    region: content
+    settings:
+      placeholder_url: ''
+      placeholder_title: ''
+    third_party_settings: {  }
+  field_autor_social_linkedin:
+    type: link_default
+    weight: 14
+    region: content
+    settings:
+      placeholder_url: ''
+      placeholder_title: ''
+    third_party_settings: {  }
+  field_autor_social_tiktok:
+    type: link_default
+    weight: 15
+    region: content
+    settings:
+      placeholder_url: ''
+      placeholder_title: ''
+    third_party_settings: {  }
+  field_autor_social_twitter:
+    type: link_default
+    weight: 16
+    region: content
+    settings:
+      placeholder_url: ''
+      placeholder_title: ''
+    third_party_settings: {  }
+  field_autor_social_youtube:
+    type: link_default
+    weight: 17
+    region: content
+    settings:
+      placeholder_url: ''
+      placeholder_title: ''
     third_party_settings: {  }
   field_hub_reference:
     type: options_select

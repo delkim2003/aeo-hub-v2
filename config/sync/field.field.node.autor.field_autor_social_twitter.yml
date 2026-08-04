@@ -1,0 +1,25 @@
+uuid: 5aad7ddd-04c6-4d5e-9182-75ede5b51ddb
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_autor_social_twitter
+    - node.type.autor
+  module:
+    - link
+_core:
+  default_config_hash: inZZ1_Dc_HSRheg-L5sackQ2KF-_fI_mN6Kb33NVYrM
+id: node.autor.field_autor_social_twitter
+field_name: field_autor_social_twitter
+entity_type: node
+bundle: autor
+label: 'X (Twitter)'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  title: 0
+  link_type: 16
+field_type: link

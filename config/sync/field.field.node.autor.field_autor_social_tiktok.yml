@@ -1,0 +1,25 @@
+uuid: 3d8f66e3-7c26-4362-9905-f85c4373379d
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_autor_social_tiktok
+    - node.type.autor
+  module:
+    - link
+_core:
+  default_config_hash: BIpk4jbkDtScJSqS3b4XoFuiUSHliKzNgAewqmY9UMY
+id: node.autor.field_autor_social_tiktok
+field_name: field_autor_social_tiktok
+entity_type: node
+bundle: autor
+label: TikTok
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  title: 0
+  link_type: 16
+field_type: link

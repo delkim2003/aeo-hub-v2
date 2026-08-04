@@ -1,0 +1,25 @@
+uuid: 08e58125-407e-42ff-a9de-050e16cefac0
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_autor_social_linkedin
+    - node.type.autor
+  module:
+    - link
+_core:
+  default_config_hash: 5AlmPvJX_YC9tVDShxpKSMvO_Ypl-BJVDdeXLFxWoWs
+id: node.autor.field_autor_social_linkedin
+field_name: field_autor_social_linkedin
+entity_type: node
+bundle: autor
+label: LinkedIn
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  title: 0
+  link_type: 16
+field_type: link
