@@ -75,6 +75,20 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
 /**
  * Ajax callback for the generate answer button.
  */
-function _aeo_hub_generate_answer_callback(array &$form, FormStateInterface $form_state): array {
-  return $form['aeo_generate_answer']['answer_container'];
+/**
+ * Implements hook_form_alter().
+ *
+ * Erzwingt das 200-Zeichen-Limit für field_aeo_answer (Präsentation 2.1).
+ */
+function aeo_hub_form_alter(&$form, FormStateInterface $form_state, $form_id): void {
+  if (!isset($form['field_aeo_answer'])) {
+    return;
+  }
+  $form['field_aeo_answer']['widget']['#maxlength'] = 200;
+  if (isset($form['field_aeo_answer']['widget']['#description'])) {
+    $form['field_aeo_answer']['widget']['#description'] .= ' (max. 200 Zeichen)';
+  }
+  else {
+    $form['field_aeo_answer']['widget']['#description'] = 'Maximal 200 Zeichen — die Kurzantwort für KI-Systeme.';
+  }
 }
