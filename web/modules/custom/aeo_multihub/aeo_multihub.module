@@ -180,47 +180,65 @@ function aeo_multihub_page_attachments(array &$attachments): void {
   }
 
   $node = \Drupal::routeMatch()->getParameter('node');
-  if (!$node instanceof \Drupal\node\NodeInterface) {
-    return;
-  }
+  if ($node instanceof \Drupal\node\NodeInterface) {
 
-  if ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
-    $value = strip_tags($node->get('field_aeo_answer')->value);
+    if ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
+      $value = strip_tags($node->get('field_aeo_answer')->value);
 
-    $attachments['#attached']['html_head'][] = [
-      [
-        '#tag' => 'meta',
-        '#attributes' => [
-          'name' => 'aeo-answer',
-          'content' => $value,
-        ],
-      ],
-      'aeo_answer',
-    ];
-  }
-
-  $hubResolver = \Drupal::service('aeo_multihub.hub_resolver');
-  $hubId = $hubResolver->getHubId();
-  if ($hubId !== 'default') {
-    $attachments['#cache']['tags'][] = 'aeo_hub:' . $hubId;
-  }
-
-  // JSON-LD Embedding (P5.18)
-  try {
-    $jsonLd = \Drupal::service('aeo_hub.jsonld_generator')->generateForNode($node);
-    if ($jsonLd) {
       $attachments['#attached']['html_head'][] = [
         [
-          '#tag' => 'script',
-          '#attributes' => ['type' => 'application/ld+json'],
-          '#value' => $jsonLd,
+          '#tag' => 'meta',
+          '#attributes' => [
+            'name' => 'aeo-answer',
+            'content' => $value,
+          ],
         ],
-        'aeo_jsonld_' . $node->id(),
+        'aeo_answer',
       ];
     }
+
+    $hubResolver = \Drupal::service('aeo_multihub.hub_resolver');
+    $hubId = $hubResolver->getHubId();
+    if ($hubId !== 'default') {
+      $attachments['#cache']['tags'][] = 'aeo_hub:' . $hubId;
+    }
+
+    // JSON-LD Embedding (P5.18)
+    try {
+      $jsonLd = \Drupal::service('aeo_hub.jsonld_generator')->generateForNode($node);
+      if ($jsonLd) {
+        $attachments['#attached']['html_head'][] = [
+          [
+            '#tag' => 'script',
+            '#attributes' => ['type' => 'application/ld+json'],
+            '#value' => $jsonLd,
+          ],
+          'aeo_jsonld_' . $node->id(),
+        ];
+      }
+    }
+    catch (\Exception $e) {
+      // Silently skip if JSON-LD generation fails
+    }
   }
-  catch (\Exception $e) {
-    // Silently skip if JSON-LD generation fails
+  else {
+    // Site-level JSON-LD for non-node pages (Home, Views, 404, etc.)
+    try {
+      $siteJsonLd = \Drupal::service('aeo_hub.jsonld_generator')->generateSiteJsonLd();
+      if (!empty($siteJsonLd['@graph'])) {
+        $attachments['#attached']['html_head'][] = [
+          [
+            '#tag' => 'script',
+            '#attributes' => ['type' => 'application/ld+json'],
+            '#value' => json_encode($siteJsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+          ],
+          'aeo_jsonld_site',
+        ];
+      }
+    }
+    catch (\Exception $e) {
+      // Silently skip if JSON-LD generation fails
+    }
   }
 }
 
