@@ -474,3 +474,26 @@ function aeo_multihub_form_node_form_alter(array &$form, FormStateInterface $for
 function _aeo_multihub_preview_cache_form(array &$form, FormStateInterface $form_state): void {
   $form_state->setCached(TRUE);
 }
+
+/**
+ * Implements hook_page_attachments_alter().
+ *
+ * Entfernt das Drupal-Generator-Meta-Tag (Info-Disclosure).
+ * page_attachments_alter laeuft NACH allen page_attachments-Hooks,
+ * also auch nach system_page_attachments.
+ */
+function aeo_multihub_page_attachments_alter(array &$attachments): void {
+  if (PHP_SAPI === 'cli') {
+    return;
+  }
+  $head = &$attachments['#attached']['html_head'];
+  if (empty($head)) {
+    return;
+  }
+  foreach ($head as $key => $item) {
+    if (isset($item[0]['#tag']) && $item[0]['#tag'] === 'meta'
+        && ($item[0]['#attributes']['name'] ?? '') === 'Generator') {
+      unset($head[$key]);
+    }
+  }
+}
