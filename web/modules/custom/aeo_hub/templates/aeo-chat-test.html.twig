@@ -1,11 +1,11 @@
 <h2>KI-Chat Test</h2>
-<div id="aeo-chat-test">
-  <label><input type="checkbox" id="aeo-consent"> Ich bin einverstanden, dass meine Anfrage an einen KI-Dienst (OpenRouter/Mistral, EU) gesendet wird.</label>
-  <br><br>
-  <textarea id="aeo-question" rows="3" cols="60" placeholder="Stelle eine Frage, z.B.: Welcher Köder für 12mm Boilies?"></textarea>
-  <br>
-  <button id="aeo-send">Senden</button>
-  <div id="aeo-status" style="margin-top:10px;font-weight:bold;"></div>
-  <div id="aeo-answer" style="margin-top:10px;white-space:pre-wrap;"></div>
-  <div id="aeo-sources" style="margin-top:10px;"></div>
+<div id="aeo-chat-conversation" style="border:1px solid #ccc;padding:10px;min-height:200px;max-height:400px;overflow-y:auto;margin-bottom:10px;white-space:pre-wrap;font-family:monospace;">
+  <!-- Hier erscheinen die Nachrichten -->
 </div>
+<label><input type="checkbox" id="aeo-consent"> Ich bin einverstanden, dass meine Anfrage an einen KI-Dienst (OpenRouter/Mistral, EU) gesendet wird.</label>
+<br><br>
+<textarea id="aeo-question" rows="2" cols="60" placeholder="Stelle eine Frage, z.B.: Welche Boilies sind am besten für Karpfen?"></textarea>
+<br>
+<button id="aeo-send">Senden</button>
+<div id="aeo-status" style="margin-top:8px;color:#888;"></div>
+<div id="aeo-sources" style="margin-top:8px;"></div>

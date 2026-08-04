@@ -1,17 +1,31 @@
 (function (Drupal) {
   document.addEventListener('DOMContentLoaded', function () {
+    var conversation = document.getElementById('aeo-chat-conversation');
     var consent = document.getElementById('aeo-consent');
     var question = document.getElementById('aeo-question');
     var send = document.getElementById('aeo-send');
     var status = document.getElementById('aeo-status');
-    var answer = document.getElementById('aeo-answer');
     var sources = document.getElementById('aeo-sources');
-    if (!send) return;
+    if (!send || !conversation) return;
 
-    send.addEventListener('click', async function () {
-      status.textContent = '';
-      answer.textContent = '';
-      sources.innerHTML = '';
+    function appendMessage(role, text) {
+      var line = document.createElement('div');
+      line.style.marginBottom = '6px';
+      line.innerHTML = '<b>' + (role === 'user' ? 'Du:' : 'Bot:') + '</b> ' + text.replace(/</g, '&lt;');
+      conversation.appendChild(line);
+      conversation.scrollTop = conversation.scrollHeight;
+    }
+
+    send.addEventListener('click', doSend);
+    question.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        doSend();
+      }
+    });
+
+    async function doSend() {
+      sources.textContent = '';
       if (!consent.checked) {
         status.textContent = 'Bitte zuerst der Datenschutz-Erklärung zustimmen.';
         return;
@@ -19,7 +33,11 @@
       var q = question.value.trim();
       if (!q) { status.textContent = 'Bitte eine Frage eingeben.'; return; }
 
+      appendMessage('user', q);
+      question.value = '';
+      question.focus();
       status.textContent = '…';
+
       try {
         await fetch('/aeo-api/chat-consent', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
         var res = await fetch('/aeo-api/chat', {
@@ -29,25 +47,21 @@
         });
         var data = await res.json();
         if (!res.ok) {
-          status.textContent = 'Fehler (HTTP ' + res.status + '): ' + (data.error || 'unbekannt');
+          appendMessage('bot', 'Fehler (HTTP ' + res.status + '): ' + (data.error || 'unbekannt'));
+          status.textContent = '';
           return;
         }
-        status.textContent = '✅';
-        answer.textContent = data.answer || '';
+        appendMessage('bot', data.answer || '');
+        status.textContent = '';
         if (data.sources && data.sources.length) {
-          var html = '<b>Quellen:</b><br>';
-          for (var i = 0; i < data.sources.length; i++) {
-            var s = data.sources[i];
-            var url = s.url || '';
-            if (url && (url.indexOf('http://') === 0 || url.indexOf('https://') === 0)) {
-              html += '<a href="' + url + '" target="_blank" rel="noopener">' + (s.title || url) + '</a><br>';
-            }
-          }
-          sources.innerHTML = html;
+          sources.innerHTML = '<b>Quellen:</b><br>' + data.sources.map(function (s) {
+            return '<a href="' + s.url + '" target="_blank" rel="noopener">' + s.title + '</a>';
+          }).join('<br>');
         }
       } catch (e) {
-        status.textContent = 'Netzwerkfehler: ' + e.message;
+        appendMessage('bot', 'Netzwerkfehler: ' + e.message);
+        status.textContent = '';
       }
-    });
+    }
   });
 })(Drupal);
