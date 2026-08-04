@@ -7,6 +7,7 @@ namespace Drupal\aeo_hub\Form;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\aeo_hub\Service\ChatBudgetServiceInterface;
+use Drupal\aeo_hub\Service\LlmClientInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -16,6 +17,7 @@ final class ChatSettingsForm extends ConfigFormBase {
 
   public function __construct(
     private readonly ChatBudgetServiceInterface $chatBudget,
+    private readonly LlmClientInterface $llmClient,
   ) {}
 
   /**
@@ -23,7 +25,8 @@ final class ChatSettingsForm extends ConfigFormBase {
    */
   public static function create(ContainerInterface $container): static {
     return new static(
-      $container->get('aeo_hub.chat_budget')
+      $container->get('aeo_hub.chat_budget'),
+      $container->get('aeo_hub.llm_client')
     );
   }
 
@@ -69,6 +72,35 @@ final class ChatSettingsForm extends ConfigFormBase {
       '#default_value' => $config->get('chat_base_url') ?: 'https://openrouter.ai/api/v1',
       '#description' => $this->t('Die API-Adresse des KI-Anbieters. Standard ist OpenRouter. Nur ändern, wenn du einen anderen Anbieter direkt anbinden willst — dann muss auch der API-Key passen.'),
       '#config_target' => 'aeo_hub.settings:chat_base_url',
+    ];
+
+    $form['chat_api_key'] = [
+      '#type' => 'password',
+      '#title' => $this->t('API-Key (Override)'),
+      '#default_value' => '',
+      '#description' => $this->t('Der API-Key wird nicht in der Konfiguration gespeichert, sondern sicher aus der .env-Datei gelesen (OPENROUTER_API_KEY). Dieses Feld dient nur als temporärer Override für den Verbindungstest — leere Eingabe = .env-Key wird verwendet.'),
+    ];
+
+    $keyConfigured = !empty(getenv('OPENROUTER_API_KEY')) || !empty(\Drupal::config('aeo_hub.settings')->get('deepseek_api_key'));
+    $form['chat_api_key_status'] = [
+      '#type' => 'item',
+      '#title' => $this->t('API-Key Status'),
+      '#markup' => $keyConfigured
+        ? '<span style="color:#2e7d32;font-weight:bold;">✅ API-Key ist konfiguriert</span>'
+        : '<span style="color:#c62828;font-weight:bold;">❌ API-Key ist NICHT konfiguriert</span>',
+    ];
+
+    $form['test_connection'] = [
+      '#type' => 'submit',
+      '#value' => $this->t('🔌 Verbindung zum Modell testen'),
+      '#submit' => ['::testConnection'],
+      '#weight' => 99,
+    ];
+    $form['test_result'] = [
+      '#type' => 'item',
+      '#title' => $this->t('Verbindungs-Status'),
+      '#markup' => '<span id="chat-test-result">Noch nicht getestet.</span>',
+      '#weight' => 100,
     ];
 
     $form['chat_temperature'] = [
@@ -198,8 +230,37 @@ final class ChatSettingsForm extends ConfigFormBase {
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
+    $form_state->unsetValue('chat_api_key');
     parent::submitForm($form, $form_state);
     \Drupal::messenger()->addStatus($this->t('KI-Chat Einstellungen gespeichert.'));
+  }
+
+  public function testConnection(array &$form, FormStateInterface $form_state): void {
+    $overrideKey = trim((string) $form_state->getValue('chat_api_key'));
+    $model = $form_state->getValue('chat_model') ?: 'mistralai/mistral-small-3.2-24b-instruct';
+    try {
+      $options = ['json_mode' => FALSE, 'max_tokens' => 40, 'model' => $model];
+      if ($overrideKey !== '') {
+        $options['api_key'] = $overrideKey;
+      }
+      $result = $this->llmClient->chat(
+        [
+          ['role' => 'system', 'content' => 'Antworte mit genau einem Wort: OK'],
+          ['role' => 'user', 'content' => 'Test'],
+        ],
+        $options
+      );
+      \Drupal::messenger()->addStatus($this->t('✅ Verbindung zu @model steht. Antwort: @answer', [
+        '@model' => $model,
+        '@answer' => mb_substr($result['content'], 0, 80),
+      ]));
+      $form['test_result']['#markup'] = '<span style="color:#2e7d32;font-weight:bold;">✅ Verbindung zum Modell erfolgreich.</span>';
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('aeo_hub')->error('Chat connection test failed: @code', ['@code' => method_exists($e, 'getStatusCode') ? $e->getStatusCode() : $e->getCode()]);
+      \Drupal::messenger()->addError($this->t('❌ Verbindung fehlgeschlagen. Bitte API-Key und Modell prüfen.'));
+      $form['test_result']['#markup'] = '<span style="color:#c62828;font-weight:bold;">❌ Verbindung fehlgeschlagen.</span>';
+    }
   }
 
 }

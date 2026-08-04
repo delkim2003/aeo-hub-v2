@@ -21,9 +21,13 @@ final class LlmClient implements LlmClientInterface {
     $config = $this->configFactory->get('aeo_hub.settings');
     $baseUrl = $config->get('chat_base_url') ?: 'https://openrouter.ai/api/v1';
 
-    $apiKey = getenv('OPENROUTER_API_KEY');
-    if (empty($apiKey)) {
-      $apiKey = $config->get('deepseek_api_key');
+    if (!empty($options['api_key'])) {
+      $apiKey = $options['api_key'];
+    } else {
+      $apiKey = getenv('OPENROUTER_API_KEY');
+      if (empty($apiKey)) {
+        $apiKey = $config->get('deepseek_api_key');
+      }
     }
     if (empty($apiKey)) {
       throw new LlmException('No API key configured for LLM service.', 503);
