@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_hub\Service;
 
 use Drupal\aeo_multihub\Service\HubResolverInterface;
+use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
@@ -149,7 +150,10 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         if ($hub->hasField($fieldName) && !$hub->get($fieldName)->isEmpty()) {
           $value = $hub->get($fieldName)->value;
           if ($value !== NULL && $value !== '') {
-            $sameAs[] = $value;
+            $safe = UrlHelper::stripDangerousProtocols((string) $value);
+            if ($safe !== '' && UrlHelper::isValid($safe) && (str_starts_with($safe, 'http://') || str_starts_with($safe, 'https://'))) {
+              $sameAs[] = $safe;
+            }
           }
         }
       }
@@ -177,7 +181,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         'url' => $canonicalUrl,
         'potentialAction' => [
           '@type' => 'SearchAction',
-          'target' => $canonicalUrl . 'search?q={search_term}',
+          'target' => rtrim($canonicalUrl, '/') . '/search?q={search_term}',
           'query-input' => 'required name=search_term',
         ],
       ];
