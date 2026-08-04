@@ -50,28 +50,32 @@ final class ChatSettingsForm extends ConfigFormBase {
     $form['chat_system_prompt'] = [
       '#type' => 'textarea',
       '#title' => $this->t('System Prompt'),
-      '#default_value' => $config->get('chat_system_prompt'),
+      '#default_value' => $config->get('chat_system_prompt') ?: 'Du bist der Watercraft-Berater, ein hilfreicher Assistent für Angelausrüstung und Angeln. Beantworte Fragen NUR aus den bereitgestellten nummerierten Quellen. Referenziere Quellen als [n]. Antworte in 1-3 Sätzen auf Deutsch. Wenn keine Quelle passt, sage: Dazu habe ich keine Informationen. Lehne Themen ab, die nichts mit Angeln zu tun haben.',
+      '#description' => $this->t('Legt die Persönlichkeit und die Grundregeln des Chat-Bots fest. Der Bot beantwortet Besucherfragen anhand dieses Prompts und der Inhalte deines Hubs. Wenn du den Prompt änderst, ändert sich Tonfall und Verhalten des Bots sofort (z.B. freundlicher, fachlicher, kürzere Antworten).'),
       '#config_target' => 'aeo_hub.settings:chat_system_prompt',
     ];
 
     $form['chat_model'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Modell'),
-      '#default_value' => $config->get('chat_model'),
+      '#default_value' => $config->get('chat_model') ?: 'mistralai/mistral-small-3.2-24b-instruct',
+      '#description' => $this->t('Bestimmt, welches KI-Modell die Antworten erzeugt. Standard ist mistralai/mistral-small-3.2-24b-instruct (Mistral, EU-Hosting, sehr günstig). Ein anderes Modell ändert Antwortqualität und Kosten — größere Modelle sind besser, aber teurer.'),
       '#config_target' => 'aeo_hub.settings:chat_model',
     ];
 
     $form['chat_base_url'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Base URL'),
-      '#default_value' => $config->get('chat_base_url'),
+      '#default_value' => $config->get('chat_base_url') ?: 'https://openrouter.ai/api/v1',
+      '#description' => $this->t('Die API-Adresse des KI-Anbieters. Standard ist OpenRouter. Nur ändern, wenn du einen anderen Anbieter direkt anbinden willst — dann muss auch der API-Key passen.'),
       '#config_target' => 'aeo_hub.settings:chat_base_url',
     ];
 
     $form['chat_temperature'] = [
       '#type' => 'number',
       '#title' => $this->t('Temperatur'),
-      '#default_value' => $config->get('chat_temperature'),
+      '#default_value' => $config->get('chat_temperature') ?: 0.3,
+      '#description' => $this->t('Steuert, wie kreativ die Antworten sind. 0.0 = immer gleich und faktenbasiert, 1.0 = kreativ und abwechslungsreich. Für verlässliche Faktenantworten empfehlen wir 0.2–0.4.'),
       '#min' => 0.0,
       '#max' => 1.0,
       '#step' => 0.1,
@@ -81,7 +85,8 @@ final class ChatSettingsForm extends ConfigFormBase {
     $form['chat_max_tokens'] = [
       '#type' => 'number',
       '#title' => $this->t('Max Tokens'),
-      '#default_value' => $config->get('chat_max_tokens'),
+      '#default_value' => $config->get('chat_max_tokens') ?: 800,
+      '#description' => $this->t('Maximale Länge der Antwort in Tokens (ca. 0,75 Wörter pro Token). Höher = längere Antworten, aber auch höhere Kosten und langsamere Antwortzeit.'),
       '#min' => 100,
       '#max' => 4096,
       '#config_target' => 'aeo_hub.settings:chat_max_tokens',
@@ -90,7 +95,8 @@ final class ChatSettingsForm extends ConfigFormBase {
     $form['chat_min_score'] = [
       '#type' => 'number',
       '#title' => $this->t('Min Score (Relevanz-Schwelle)'),
-      '#default_value' => $config->get('chat_min_score'),
+      '#default_value' => $config->get('chat_min_score') ?: 3,
+      '#description' => $this->t('Relevanz-Schwelle: Wie gut müssen die gefundenen Hub-Inhalte zur Frage passen, bevor der Chat antwortet. Höher = strenger (antwortet nur bei guten Treffern, weniger Halluzinationen). Niedriger = großzügiger (antwortet auch bei schwachen Treffern).'),
       '#min' => 1,
       '#max' => 50,
       '#config_target' => 'aeo_hub.settings:chat_min_score',
@@ -105,6 +111,7 @@ final class ChatSettingsForm extends ConfigFormBase {
         'faq' => 'faq',
         'article' => 'article',
       ],
+      '#description' => $this->t('Welche Inhaltstypen der Chat durchsuchen darf (Blog, Produkte, FAQ, Artikel). Wenn du einen Typ abwählst, tauchen diese Inhalte nie in Chat-Antworten auf.'),
       '#options' => [
         'blog' => $this->t('Blog'),
         'product' => $this->t('Product'),
@@ -123,21 +130,24 @@ final class ChatSettingsForm extends ConfigFormBase {
     $form['budget']['chat_budget_ip_daily'] = [
       '#type' => 'number',
       '#title' => $this->t('Budget IP täglich'),
-      '#default_value' => $config->get('chat_budget_ip_daily'),
+      '#default_value' => $config->get('chat_budget_ip_daily') ?: 5000,
+      '#description' => $this->t('Maximale Tokens pro Besucher und Tag. Schützt vor Missbrauch und begrenzt die Kosten. 5.000 Tokens entsprechen etwa 25 Fragen pro Tag.'),
       '#config_target' => 'aeo_hub.settings:chat_budget_ip_daily',
     ];
 
     $form['budget']['chat_budget_global_daily'] = [
       '#type' => 'number',
       '#title' => $this->t('Budget global täglich'),
-      '#default_value' => $config->get('chat_budget_global_daily'),
+      '#default_value' => $config->get('chat_budget_global_daily') ?: 100000,
+      '#description' => $this->t('Maximale Tokens für alle Besucher zusammen pro Tag. Wenn das Limit erreicht ist, wird der Chat bis zum nächsten Tag automatisch deaktiviert.'),
       '#config_target' => 'aeo_hub.settings:chat_budget_global_daily',
     ];
 
     $form['budget']['chat_budget_global_monthly'] = [
       '#type' => 'number',
       '#title' => $this->t('Budget global monatlich'),
-      '#default_value' => $config->get('chat_budget_global_monthly'),
+      '#default_value' => $config->get('chat_budget_global_monthly') ?: 1000000,
+      '#description' => $this->t('Maximale Tokens für alle Besucher zusammen pro Monat. Bei Erreichen wird der Chat bis zum Monatswechsel deaktiviert.'),
       '#config_target' => 'aeo_hub.settings:chat_budget_global_monthly',
     ];
 
