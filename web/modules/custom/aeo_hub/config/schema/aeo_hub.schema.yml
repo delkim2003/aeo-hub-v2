@@ -17,3 +17,35 @@ aeo_hub.settings:
     score_threshold_yellow:
       type: integer
       label: 'Score-Schwelle Gelb'
+    chat_system_prompt:
+      type: text
+      label: 'Chat System Prompt'
+    chat_model:
+      type: string
+      label: 'Chat Modell'
+    chat_base_url:
+      type: string
+      label: 'Chat Base URL'
+    chat_temperature:
+      type: float
+      label: 'Chat Temperatur'
+    chat_max_tokens:
+      type: integer
+      label: 'Chat Max Tokens'
+    chat_min_score:
+      type: integer
+      label: 'Chat Min Score'
+    chat_content_types:
+      type: sequence
+      label: 'Chat Content Types'
+      sequence:
+        type: string
+    chat_budget_ip_daily:
+      type: integer
+      label: 'Budget IP taeglich'
+    chat_budget_global_daily:
+      type: integer
+      label: 'Budget global taeglich'
+    chat_budget_global_monthly:
+      type: integer
+      label: 'Budget global monatlich'

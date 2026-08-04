@@ -76,6 +76,14 @@ aeo_hub.settings:
   requirements:
     _permission: 'administer site configuration'
 
+aeo_hub.chat_settings:
+  path: '/admin/config/aeo-hub/chat'
+  defaults:
+    _form: '\Drupal\aeo_hub\Form\ChatSettingsForm'
+    _title: 'KI-Chat Einstellungen'
+  requirements:
+    _permission: 'administer site configuration'
+
 aeo_hub.generate_answer:
   path: '/aeo-api/generate-answer/{node}'
   defaults:

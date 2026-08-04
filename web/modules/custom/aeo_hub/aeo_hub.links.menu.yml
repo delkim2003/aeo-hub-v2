@@ -2,3 +2,8 @@ aeo_hub.settings:
   title: 'AEO Hub'
   parent: system.admin_config
   route_name: aeo_hub.settings
+
+aeo_hub.chat_settings:
+  title: 'KI-Chat Einstellungen'
+  parent: aeo_hub.settings
+  route_name: aeo_hub.chat_settings
