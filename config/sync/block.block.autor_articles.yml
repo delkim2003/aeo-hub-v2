@@ -1,0 +1,28 @@
+uuid: 603ae6ca-decb-4c41-9018-199cdb97fbe7
+langcode: de
+status: true
+dependencies:
+  module:
+    - views
+  theme:
+    - olivero
+_core:
+  default_config_hash: s6AtCA8wBIGWYnyQ2seBBi4U6rRJEUeoXyOcE0Cfr_E
+id: autor_articles
+theme: olivero
+region: content
+weight: -10
+provider: null
+plugin: 'views_block:autor_articles-block_1'
+settings:
+  id: 'views_block:autor_articles-block_1'
+  label: 'Artikel des Autors'
+  label_display: visible
+  provider: views
+  views_label: ''
+  items_per_page: none
+visibility:
+  request_path:
+    id: request_path
+    negate: false
+    pages: '/autor/*'
