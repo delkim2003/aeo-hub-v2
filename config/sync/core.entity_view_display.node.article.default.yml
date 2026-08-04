@@ -22,6 +22,13 @@ content:
     third_party_settings: {  }
     weight: -20
     region: content
+  field_aeo_answer:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
   field_autor_reference:
     type: entity_reference_label
     label: inline
@@ -29,13 +36,6 @@ content:
       link: true
     third_party_settings: {  }
     weight: -1
-    region: content
-  field_aeo_answer:
-    type: basic_string
-    label: above
-    settings: {  }
-    third_party_settings: {  }
-    weight: 1
     region: content
   field_hub_reference:
     type: entity_reference_label

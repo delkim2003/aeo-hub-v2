@@ -16,6 +16,11 @@ targetEntityType: node
 bundle: article
 mode: aeo_snippet
 content:
+  content_moderation_control:
+    settings: {  }
+    third_party_settings: {  }
+    weight: -20
+    region: content
   field_aeo_answer:
     type: basic_string
     label: above
@@ -32,6 +37,7 @@ content:
     weight: 0
     region: content
 hidden:
+  field_aeo_score: true
   field_autor_reference: true
   field_og_image: true
   langcode: true

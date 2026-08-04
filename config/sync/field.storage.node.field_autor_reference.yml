@@ -1,8 +1,11 @@
+uuid: b40a5602-5e71-455a-9d46-42aa45292b8d
 langcode: de
 status: true
 dependencies:
   module:
     - node
+_core:
+  default_config_hash: C1g2wPblTpIl5S4yGIvfdeatdUTHqs6n8DJDWRljO4E
 id: node.field_autor_reference
 field_name: field_autor_reference
 entity_type: node
@@ -16,5 +19,3 @@ translatable: true
 indexes: {  }
 persist_with_no_fields: false
 custom_storage: false
-_core:
-  default_config_hash: C1g2wPblTpIl5S4yGIvfdeatdUTHqs6n8DJDWRljO4E

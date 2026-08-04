@@ -5,6 +5,8 @@ dependencies:
   config:
     - field.storage.node.field_autor_reference
     - node.type.article
+_core:
+  default_config_hash: 1OZ5rGax6Jv_gP9UqwofK3lQ2yGmq2U8UOf0vFyy-9o
 id: node.article.field_autor_reference
 field_name: field_autor_reference
 entity_type: node
@@ -21,5 +23,3 @@ settings:
     target_bundles:
       autor: autor
 field_type: entity_reference
-_core:
-  default_config_hash: 1OZ5rGax6Jv_gP9UqwofK3lQ2yGmq2U8UOf0vFyy-9o

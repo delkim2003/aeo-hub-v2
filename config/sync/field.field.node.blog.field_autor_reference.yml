@@ -5,6 +5,8 @@ dependencies:
   config:
     - field.storage.node.field_autor_reference
     - node.type.blog
+_core:
+  default_config_hash: g6pi7J7VwmvqtsLIqGvMeMrhX0gcJfwGvC1-dB8LdMM
 id: node.blog.field_autor_reference
 field_name: field_autor_reference
 entity_type: node
@@ -21,5 +23,3 @@ settings:
     target_bundles:
       autor: autor
 field_type: entity_reference
-_core:
-  default_config_hash: g6pi7J7VwmvqtsLIqGvMeMrhX0gcJfwGvC1-dB8LdMM

@@ -19,10 +19,16 @@ id: node.blog.aeo_snippet
 targetEntityType: node
 bundle: blog
 mode: aeo_snippet
-content: {  }
+content:
+  content_moderation_control:
+    settings: {  }
+    third_party_settings: {  }
+    weight: -20
+    region: content
 hidden:
   body: true
   field_aeo_answer: true
+  field_aeo_score: true
   field_autor_reference: true
   field_faq_items: true
   field_hub_reference: true

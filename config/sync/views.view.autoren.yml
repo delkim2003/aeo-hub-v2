@@ -164,10 +164,10 @@ display:
           total_pages: 0
           id: 0
           tags:
-            next: '›'
-            previous: '‹'
-            first: '«'
-            last: '»'
+            next: ›
+            previous: ‹
+            first: «
+            last: »
           expose:
             items_per_page: false
             items_per_page_label: 'Elemente pro Seite'
