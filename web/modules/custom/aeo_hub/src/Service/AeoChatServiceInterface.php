@@ -24,4 +24,6 @@ interface AeoChatServiceInterface {
   public function generateAnswer(string $question, array $contexts, array $history): array;
 
   public function isGreeting(string $question): bool;
+
+  public function isCapabilityQuestion(string $question): bool;
 }
