@@ -28,3 +28,9 @@ services:
     arguments: ['@aeo_multihub.hub_resolver']
     tags:
       - { name: event_subscriber }
+
+  aeo_analytics.chat_logger:
+    class: Drupal\aeo_analytics\Service\ChatLoggerService
+    arguments: ['@database']
+
+  Drupal\aeo_analytics\Service\ChatLoggerServiceInterface: '@aeo_analytics.chat_logger'

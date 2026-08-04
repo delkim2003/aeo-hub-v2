@@ -4,6 +4,34 @@ declare(strict_types=1);
 
 use Drupal\node\NodeInterface;
 
+function aeo_analytics_schema() {
+  $schema['aeo_chat_log'] = [
+    'description' => 'Chat-Konversations-Log fuer KI-Chat-Analytics.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'not null' => TRUE],
+      'timestamp' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      'question' => ['type' => 'text', 'not null' => TRUE],
+      'question_stem' => ['type' => 'varchar', 'length' => 100, 'not null' => TRUE, 'default' => ''],
+      'answer' => ['type' => 'text', 'not null' => TRUE],
+      'sources' => ['type' => 'text', 'not null' => TRUE],
+      'answered_ok' => ['type' => 'int', 'size' => 'tiny', 'not null' => TRUE, 'default' => 0],
+      'tokens' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      'hub' => ['type' => 'varchar', 'length' => 32, 'not null' => TRUE, 'default' => 'default'],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'timestamp' => ['timestamp'],
+      'hub_timestamp' => ['hub', 'timestamp'],
+    ],
+  ];
+  return $schema;
+}
+
+function aeo_analytics_update_8002(): void {
+  $schema = aeo_analytics_schema();
+  \Drupal::database()->schema()->createTable('aeo_chat_log', $schema['aeo_chat_log']);
+}
+
 /**
  * Populates field_aeo_score for existing blog/article/video/faq nodes
  * and migrates moderation_state for blog/article/video nodes.

@@ -92,6 +92,16 @@ final class ChatApiController extends ControllerBase {
     $contexts = $this->aeoChat->retrieve($question, 5);
 
     if (count($contexts) === 0) {
+      try {
+        \Drupal::service('aeo_analytics.chat_logger')->log(
+          $question,
+          'Zu diesem Thema habe ich leider keine Informationen. Versuche eine andere Formulierung.',
+          [],
+          FALSE,
+          0,
+        );
+      }
+      catch (\Throwable) {}
       return new JsonResponse([
         'answer' => 'Zu diesem Thema habe ich leider keine Informationen. Versuche eine andere Formulierung.',
         'sources' => [],
@@ -100,6 +110,16 @@ final class ChatApiController extends ControllerBase {
 
     $maxScore = max(array_column($contexts, 'score'));
     if ($maxScore < 3) {
+      try {
+        \Drupal::service('aeo_analytics.chat_logger')->log(
+          $question,
+          'Zu diesem Thema habe ich leider keine Informationen. Versuche eine andere Formulierung.',
+          [],
+          FALSE,
+          0,
+        );
+      }
+      catch (\Throwable) {}
       return new JsonResponse([
         'answer' => 'Zu diesem Thema habe ich leider keine Informationen. Versuche eine andere Formulierung.',
         'sources' => [],
@@ -125,6 +145,17 @@ final class ChatApiController extends ControllerBase {
 
     $tokens = max(1, (int) (mb_strlen($question) / 4));
     $this->budget->increment($clientKey, $tokens);
+
+    try {
+      \Drupal::service('aeo_analytics.chat_logger')->log(
+        $question,
+        $result['answer'],
+        $result['sources'] ?? [],
+        TRUE,
+        $tokens,
+      );
+    }
+    catch (\Throwable) {}
 
     $history[] = ['role' => 'user', 'content' => $question];
     $history[] = ['role' => 'assistant', 'content' => $result['answer']];

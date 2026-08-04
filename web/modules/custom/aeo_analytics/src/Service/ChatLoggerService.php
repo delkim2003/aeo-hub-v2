@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\aeo_analytics\Service;
+
+use Drupal\Core\Database\Connection;
+
+final class ChatLoggerService implements ChatLoggerServiceInterface {
+
+  private const RETENTION_SECONDS = 30 * 86400;
+
+  public function __construct(
+    private readonly Connection $database,
+  ) {}
+
+  public function log(string $question, string $answer, array $sources, bool $answeredOk, int $tokens, string $hub = 'default'): void {
+    $question = $this->anonymizePii($question);
+    $answer = $this->anonymizePii($answer);
+
+    $questionStem = $this->buildQuestionStem($question);
+
+    $fields = [
+      'timestamp' => \time(),
+      'question' => $question,
+      'question_stem' => $questionStem,
+      'answer' => $answer,
+      'sources' => json_encode($sources, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+      'answered_ok' => (int) $answeredOk,
+      'tokens' => $tokens,
+      'hub' => $hub,
+    ];
+
+    $this->database->insert('aeo_chat_log')
+      ->fields($fields)
+      ->execute();
+
+    $cutoff = \time() - self::RETENTION_SECONDS;
+    $this->database->delete('aeo_chat_log')
+      ->condition('timestamp', $cutoff, '<')
+      ->execute();
+  }
+
+  private function anonymizePii(string $text): string {
+    $text = preg_replace('/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i', '[email]', $text);
+    $text = preg_replace('/(\+?\d[\d\s\-\.]{7,})/', '[tel]', $text);
+    return $text;
+  }
+
+  private function buildQuestionStem(string $question): string {
+    $stem = mb_strtolower($question);
+    $stem = preg_replace('/[^a-z0-9\s]/u', ' ', $stem);
+    $stem = trim(preg_replace('/\s+/u', ' ', $stem));
+    return mb_substr($stem, 0, 100);
+  }
+
+}
