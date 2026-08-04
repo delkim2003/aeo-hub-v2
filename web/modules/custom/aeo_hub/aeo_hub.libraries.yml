@@ -5,3 +5,10 @@ answer_generator:
     - core/drupal
     - core/drupal.ajax
     - core/once
+
+aeo_chat_test:
+  version: 1.x
+  js:
+    js/aeo-chat-test.js: {}
+  dependencies:
+    - core/drupal

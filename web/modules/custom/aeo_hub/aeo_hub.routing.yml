@@ -68,6 +68,25 @@ aeo_hub.chat_api:
   options:
     no_cache: TRUE
 
+aeo_hub.chat_consent:
+  path: '/aeo-api/chat-consent'
+  defaults:
+    _controller: '\Drupal\aeo_hub\Controller\ChatApiController::consent'
+    _title: 'Chat Consent'
+  requirements:
+    _access: 'TRUE'
+    _method: 'POST'
+  options:
+    no_cache: TRUE
+
+aeo_hub.chat_test:
+  path: '/aeo/chat-test'
+  defaults:
+    _controller: '\Drupal\aeo_hub\Controller\ChatTestController::page'
+    _title: 'KI-Chat Test'
+  requirements:
+    _access: 'TRUE'
+
 aeo_hub.settings:
   path: '/admin/config/aeo-hub'
   defaults:

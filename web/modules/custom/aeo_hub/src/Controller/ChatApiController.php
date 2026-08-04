@@ -32,6 +32,11 @@ final class ChatApiController extends ControllerBase {
     );
   }
 
+  public function consent(Request $request): JsonResponse {
+    $request->getSession()->set('aeo_chat_consent', TRUE);
+    return new JsonResponse(['status' => 'ok']);
+  }
+
   public function handle(Request $request): JsonResponse {
     if (!$request->getSession()->get('aeo_chat_consent')) {
       return new JsonResponse(['error' => 'consent_required'], 403);
