@@ -3,5 +3,7 @@ type: module
 description: 'Multi-hub federation and management for AEO Hub.'
 core_version_requirement: ^11
 package: AEO
-dependencies:
-  - aeo_hub:aeo_hub
+# Keine Dependency auf aeo_hub: aeo_hub haengt von aeo_multihub ab (HubResolver etc.).
+# Eine umgekehrte Dependency wuerde einen zirkulaeren Graphen erzeugen. Der
+# jsonld_generator-Service (aeo_hub) wird hier nur zur Laufzeit genutzt und ist
+# durch aeo_hub->aeo_multihub-Dependency immer vorhanden, wenn aeo_hub aktiv ist.
