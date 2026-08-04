@@ -37,7 +37,7 @@ final class SettingsForm extends ConfigFormBase {
 
     $form['deepseek_api_key'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('DeepSeek API Key'),
+      '#title' => $this->t('API-Key (LLM-Override)'),
       '#default_value' => $key,
       '#config_target' => 'aeo_hub.settings:deepseek_api_key',
       '#description' => $keyStatus,
@@ -120,33 +120,17 @@ final class SettingsForm extends ConfigFormBase {
    *   A render array for the field description.
    */
   private function buildKeyStatus(?string $key): array {
-    $last4 = '';
-    if ($key !== null && $key !== '') {
-      $last4 = (strlen($key) > 4) ? mb_substr($key, -4) : $key;
-    }
+    $hasOpenRouter = !empty(getenv('OPENROUTER_API_KEY'));
+    $hasDeepSeekEnv = !empty(getenv('DEEPSEEK_API_KEY'));
+    $hasConfigKey = !empty($key);
 
-    if (empty($key)) {
-      return ['#markup' => '<span style="color:#888;">' . $this->t('Kein Key hinterlegt.') . '</span>'];
+    if ($hasOpenRouter) {
+      return ['#markup' => '<span style="color:#2e7d32;font-weight:bold;">✅ API-Key konfiguriert (OPENROUTER_API_KEY aus .env — OpenRouter/Mistral, EU)</span><br><span style="color:#666;">Answer-Generierung und KI-Chat laufen über OpenRouter. Dieser Key wird NICHT in der Config gespeichert.</span>'];
     }
-
-    try {
-      $result = $this->validateDeepSeekKey($key);
+    if ($hasDeepSeekEnv || $hasConfigKey) {
+      return ['#markup' => '<span style="color:#2e7d32;">✅ API-Key konfiguriert (DEEPSEEK_API_KEY aus .env)</span><br><span style="color:#666;">Fallback-Key. Für Answer-Generierung wird OpenRouter/Mistral bevorzugt.</span>'];
     }
-    catch (\Exception $e) {
-      return ['#markup' => '<span style="color:#e67300;">⚠ ' . $this->t('Key gespeichert, aber API nicht erreichbar') . ' — ...' . $last4 . '</span>'];
-    }
-
-    switch ($result['status']) {
-      case 'ok':
-        return ['#markup' => '<span style="color:#008000;">✓ ' . $this->t('DeepSeek-API-Verbindung OK') . ' — ...' . $last4 . '</span>'];
-
-      case 'invalid':
-        return ['#markup' => '<span style="color:#cc0000;">✗ ' . $this->t('Key ungültig — API lehnt ab (401)') . ' — ...' . $last4 . '</span>'];
-
-      case 'unreachable':
-      default:
-        return ['#markup' => '<span style="color:#e67300;">⚠ ' . $this->t('Key gespeichert, aber API nicht erreichbar') . ' — ...' . $last4 . '</span>'];
-    }
+    return ['#markup' => '<span style="color:#c62828;font-weight:bold;">❌ Kein API-Key konfiguriert</span><br><span style="color:#666;">Answer-Generierung und KI-Chat sind ohne Key nicht nutzbar. Key in web/sites/default/.env hinterlegen (OPENROUTER_API_KEY).</span>'];
   }
 
   /**
