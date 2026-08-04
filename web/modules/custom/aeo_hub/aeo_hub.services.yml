@@ -15,9 +15,15 @@ services:
     class: Drupal\aeo_hub\Service\LlmsTxtGenerator
     arguments: ['@entity_type.manager', '@aeo_multihub.hub_resolver']
 
+  aeo_hub.llm_client:
+    class: Drupal\aeo_hub\Service\LlmClient
+    arguments: ['@http_client', '@config.factory']
+
+  Drupal\aeo_hub\Service\LlmClientInterface: '@aeo_hub.llm_client'
+
   aeo_hub.answer_generator:
     class: Drupal\aeo_hub\Service\AnswerGenerator
-    arguments: ['@http_client', '@config.factory']
+    arguments: ['@aeo_hub.llm_client']
 
   aeo_hub.sitemap_generator:
     class: Drupal\aeo_hub\Service\SitemapGenerator
