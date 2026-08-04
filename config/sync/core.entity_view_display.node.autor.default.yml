@@ -58,7 +58,7 @@ content:
       trim_length: 80
       url_only: false
       url_plain: false
-      rel: 'noopener'
+      rel: noopener
       target: _blank
     third_party_settings: {  }
     weight: 6
@@ -70,7 +70,7 @@ content:
       trim_length: 80
       url_only: false
       url_plain: false
-      rel: 'noopener'
+      rel: noopener
       target: _blank
     third_party_settings: {  }
     weight: 7
@@ -82,7 +82,7 @@ content:
       trim_length: 80
       url_only: false
       url_plain: false
-      rel: 'noopener'
+      rel: noopener
       target: _blank
     third_party_settings: {  }
     weight: 8
@@ -94,7 +94,7 @@ content:
       trim_length: 80
       url_only: false
       url_plain: false
-      rel: 'noopener'
+      rel: noopener
       target: _blank
     third_party_settings: {  }
     weight: 9
@@ -106,7 +106,7 @@ content:
       trim_length: 80
       url_only: false
       url_plain: false
-      rel: 'noopener'
+      rel: noopener
       target: _blank
     third_party_settings: {  }
     weight: 10
@@ -118,7 +118,7 @@ content:
       trim_length: 80
       url_only: false
       url_plain: false
-      rel: 'noopener'
+      rel: noopener
       target: _blank
     third_party_settings: {  }
     weight: 11

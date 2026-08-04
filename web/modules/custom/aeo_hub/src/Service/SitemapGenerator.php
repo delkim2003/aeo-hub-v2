@@ -23,11 +23,8 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
       '1.0',
       'daily'
     );
-    $urls[] = $this->buildOverviewUrl(
-      Url::fromUserInput('/blog', ['absolute' => TRUE])->toString(),
-      '0.8',
-      'weekly'
-    );
+    // Blog-Übersicht ist die Frontpage (system.site page.front = /blog) und wird
+    // bereits als <front>-URL gelistet. /de/blog redirectet auf /de — kein eigener Eintrag.
     $urls[] = $this->buildOverviewUrl(
       Url::fromUserInput('/produkte', ['absolute' => TRUE])->toString(),
       '0.8',
