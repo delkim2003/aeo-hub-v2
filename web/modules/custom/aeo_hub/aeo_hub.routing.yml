@@ -57,6 +57,17 @@ aeo_hub.shopify_webhook:
   options:
     no_cache: TRUE
 
+aeo_hub.chat_api:
+  path: '/aeo-api/chat'
+  defaults:
+    _controller: '\Drupal\aeo_hub\Controller\ChatApiController::handle'
+    _title: 'Chat API'
+  requirements:
+    _access: 'TRUE'
+    _method: 'POST'
+  options:
+    no_cache: TRUE
+
 aeo_hub.settings:
   path: '/admin/config/aeo-hub'
   defaults:

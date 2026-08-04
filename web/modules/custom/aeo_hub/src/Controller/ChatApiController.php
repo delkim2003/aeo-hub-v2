@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\aeo_hub\Controller;
+
+use Drupal\aeo_hub\Exception\LlmException;
+use Drupal\aeo_hub\Service\AeoChatServiceInterface;
+use Drupal\aeo_hub\Service\ChatBudgetServiceInterface;
+use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Flood\FloodInterface;
+use Drupal\Core\State\StateInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+
+final class ChatApiController extends ControllerBase {
+
+  public function __construct(
+    private readonly FloodInterface $flood,
+    private readonly AeoChatServiceInterface $aeoChat,
+    private readonly ChatBudgetServiceInterface $budget,
+    private readonly StateInterface $state,
+  ) {}
+
+  public static function create(ContainerInterface $container): static {
+    return new static(
+      $container->get('flood'),
+      $container->get('aeo_hub.aeo_chat'),
+      $container->get('aeo_hub.chat_budget'),
+      $container->get('state'),
+    );
+  }
+
+  public function handle(Request $request): JsonResponse {
+    if (!$request->getSession()->get('aeo_chat_consent')) {
+      return new JsonResponse(['error' => 'consent_required'], 403);
+    }
+
+    $body = json_decode($request->getContent(), TRUE);
+    $question = strip_tags(trim((string) ($body['question'] ?? '')));
+    if ($question === '' || mb_strlen($question) > 300) {
+      return new JsonResponse(['error' => 'Invalid question'], 400);
+    }
+
+    $ip = $request->getClientIp() ?? 'unknown';
+    $clientKey = $this->aggregateIpv6($ip);
+
+    $floodKey = 'aeo_chat_' . $clientKey;
+    if (!$this->flood->isAllowed($floodKey, 3, 30)) {
+      return new JsonResponse(['error' => 'Too many requests'], 429);
+    }
+    $this->flood->register($floodKey, 30);
+
+    $minuteKey = 'aeo_chat_global_minute_' . date('YmdHi');
+    $minuteCount = (int) $this->state->get($minuteKey, 0);
+    if ($minuteCount > 50) {
+      return new JsonResponse(['error' => 'Too many requests'], 429);
+    }
+    $this->state->set($minuteKey, $minuteCount + 1);
+
+    if (!$this->budget->isAllowed($clientKey)) {
+      return new JsonResponse([
+        'answer' => 'Das Tageslimit für den Chat ist erreicht. Bitte versuche es morgen wieder.',
+        'sources' => [],
+      ], 503);
+    }
+
+    $contexts = $this->aeoChat->retrieve($question, 5);
+
+    if (count($contexts) === 0) {
+      return new JsonResponse([
+        'answer' => 'Zu diesem Thema habe ich leider keine Informationen. Versuche eine andere Formulierung.',
+        'sources' => [],
+      ]);
+    }
+
+    $maxScore = max(array_column($contexts, 'score'));
+    if ($maxScore < 3) {
+      return new JsonResponse([
+        'answer' => 'Zu diesem Thema habe ich leider keine Informationen. Versuche eine andere Formulierung.',
+        'sources' => [],
+      ]);
+    }
+
+    try {
+      $result = $this->aeoChat->generateAnswer($question, $contexts);
+    }
+    catch (LlmException) {
+      return new JsonResponse(['error' => 'LLM service unavailable, please try again later.'], 503);
+    }
+    catch (\Throwable) {
+      return new JsonResponse(['error' => 'An internal error occurred.'], 500);
+    }
+
+    $tokens = max(1, (int) (mb_strlen($question) / 4));
+    $this->budget->increment($clientKey, $tokens);
+
+    $response = new JsonResponse($result);
+    $response->headers->set('X-Content-Type-Options', 'nosniff');
+    return $response;
+  }
+
+  private function aggregateIpv6(string $ip): string {
+    if (str_contains($ip, ':')) {
+      $parts = explode(':', $ip);
+      if (count($parts) >= 4) {
+        return $parts[0] . ':' . $parts[1] . ':' . $parts[2] . ':' . $parts[3];
+      }
+    }
+    return $ip;
+  }
+
+}

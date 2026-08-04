@@ -31,6 +31,12 @@ services:
 
   Drupal\aeo_hub\Service\AeoChatServiceInterface: '@aeo_hub.aeo_chat'
 
+  aeo_hub.chat_budget:
+    class: Drupal\aeo_hub\Service\ChatBudgetService
+    arguments: ['@state', '@config.factory']
+
+  Drupal\aeo_hub\Service\ChatBudgetServiceInterface: '@aeo_hub.chat_budget'
+
   aeo_hub.sitemap_generator:
     class: Drupal\aeo_hub\Service\SitemapGenerator
     arguments: ['@entity_type.manager', '@aeo_multihub.hub_resolver']
