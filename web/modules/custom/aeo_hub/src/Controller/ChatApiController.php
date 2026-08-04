@@ -89,7 +89,14 @@ final class ChatApiController extends ControllerBase {
     }
 
     try {
-      $result = $this->aeoChat->generateAnswer($question, $contexts);
+      $session = $request->getSession();
+      $history = $session->get('aeo_chat_history', []);
+      if (!is_array($history)) {
+        $history = [];
+      }
+      $history = array_slice($history, -6);
+
+      $result = $this->aeoChat->generateAnswer($question, $contexts, $history);
     }
     catch (LlmException) {
       return new JsonResponse(['error' => 'LLM service unavailable, please try again later.'], 503);
@@ -100,6 +107,11 @@ final class ChatApiController extends ControllerBase {
 
     $tokens = max(1, (int) (mb_strlen($question) / 4));
     $this->budget->increment($clientKey, $tokens);
+
+    $history[] = ['role' => 'user', 'content' => $question];
+    $history[] = ['role' => 'assistant', 'content' => $result['answer']];
+    $history = array_slice($history, -6);
+    $request->getSession()->set('aeo_chat_history', $history);
 
     $response = new JsonResponse($result);
     $response->headers->set('X-Content-Type-Options', 'nosniff');

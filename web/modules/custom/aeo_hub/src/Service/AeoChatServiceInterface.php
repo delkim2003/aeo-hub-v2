@@ -17,9 +17,10 @@ interface AeoChatServiceInterface {
   /**
    * @param string $question
    * @param list<array{id: string, title: string, url: string, excerpt: string, score: int}> $contexts
+   * @param list<array{role: string, content: string}> $history
    *
    * @return array{answer: string, sources: list<array{title: string, url: string}>}
    */
-  public function generateAnswer(string $question, array $contexts): array;
+  public function generateAnswer(string $question, array $contexts, array $history): array;
 
 }
