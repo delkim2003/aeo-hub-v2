@@ -5,6 +5,7 @@ dependencies:
   config:
     - core.entity_view_mode.node.teaser
     - field.field.node.article.field_aeo_answer
+    - field.field.node.article.field_autor_reference
     - field.field.node.article.field_hub_reference
     - field.field.node.article.field_og_image
     - node.type.article
@@ -31,6 +32,7 @@ content:
     weight: 0
     region: content
 hidden:
+  field_autor_reference: true
   field_og_image: true
   langcode: true
   links: true

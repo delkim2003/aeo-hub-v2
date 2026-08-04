@@ -5,6 +5,7 @@ dependencies:
   config:
     - field.field.node.article.field_aeo_answer
     - field.field.node.article.field_aeo_score
+    - field.field.node.article.field_autor_reference
     - field.field.node.article.field_hub_reference
     - field.field.node.article.field_og_image
     - image.style.thumbnail
@@ -13,6 +14,7 @@ dependencies:
   module:
     - content_moderation
     - image
+    - node
     - path
 id: node.article.default
 targetEntityType: node
@@ -31,6 +33,15 @@ content:
     region: content
     settings:
       rows: 5
+      placeholder: ''
+    third_party_settings: {  }
+  field_autor_reference:
+    type: entity_reference_autocomplete
+    weight: 4
+    region: content
+    settings:
+      match_operator: CONTAINS
+      size: 60
       placeholder: ''
     third_party_settings: {  }
   field_hub_reference:

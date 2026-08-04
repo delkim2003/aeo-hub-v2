@@ -5,10 +5,12 @@ dependencies:
   config:
     - field.field.node.article.field_aeo_answer
     - field.field.node.article.field_aeo_score
+    - field.field.node.article.field_autor_reference
     - field.field.node.article.field_hub_reference
     - field.field.node.article.field_og_image
     - node.type.article
   module:
+    - node
     - user
 id: node.article.default
 targetEntityType: node
@@ -19,6 +21,14 @@ content:
     settings: {  }
     third_party_settings: {  }
     weight: -20
+    region: content
+  field_autor_reference:
+    type: entity_reference_label
+    label: inline
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: -1
     region: content
   field_aeo_answer:
     type: basic_string

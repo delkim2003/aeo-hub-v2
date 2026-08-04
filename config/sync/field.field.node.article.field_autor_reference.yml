@@ -1,0 +1,25 @@
+uuid: fd6aa8f3-b56e-40ee-aa97-1355d77df102
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_autor_reference
+    - node.type.article
+id: node.article.field_autor_reference
+field_name: field_autor_reference
+entity_type: node
+bundle: article
+label: Autor
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      autor: autor
+field_type: entity_reference
+_core:
+  default_config_hash: 1OZ5rGax6Jv_gP9UqwofK3lQ2yGmq2U8UOf0vFyy-9o

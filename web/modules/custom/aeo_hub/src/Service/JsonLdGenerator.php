@@ -303,20 +303,36 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         }
       }
 
-      $authorName = 'AEO Hub';
-      $owner = $node->getOwner();
-      if ($owner && !$owner->isAnonymous()) {
-        $authorName = $owner->getDisplayName() ?: $owner->getAccountName();
+      $authorData = null;
+      if ($node->hasField('field_autor_reference') && !$node->get('field_autor_reference')->isEmpty()) {
+        $autorNodes = $node->get('field_autor_reference')->referencedEntities();
+        $autorNode = reset($autorNodes);
+        if ($autorNode instanceof NodeInterface) {
+          $authorData = [
+            '@type' => 'Person',
+            'name' => $autorNode->getTitle(),
+            'url' => $autorNode->toUrl('canonical', ['absolute' => TRUE])->toString(),
+          ];
+        }
+      }
+
+      if (!$authorData) {
+        $authorName = 'AEO Hub';
+        $owner = $node->getOwner();
+        if ($owner && !$owner->isAnonymous()) {
+          $authorName = $owner->getDisplayName() ?: $owner->getAccountName();
+        }
+        $authorData = [
+          '@type' => 'Person',
+          'name' => $authorName,
+        ];
       }
 
       $jsonLd = [
         '@context' => 'https://schema.org',
         '@type' => $schemaType,
         'headline' => $node->getTitle(),
-        'author' => [
-          '@type' => 'Person',
-          'name' => $authorName,
-        ],
+        'author' => $authorData,
         'datePublished' => date('c', (int) $node->getCreatedTime()),
         'dateModified' => date('c', (int) $node->getChangedTime()),
         'url' => $canonicalUrl,
