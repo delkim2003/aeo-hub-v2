@@ -25,6 +25,12 @@ services:
     class: Drupal\aeo_hub\Service\AnswerGenerator
     arguments: ['@aeo_hub.llm_client']
 
+  aeo_hub.aeo_chat:
+    class: Drupal\aeo_hub\Service\AeoChatService
+    arguments: ['@entity_type.manager', '@aeo_multihub.hub_resolver', '@aeo_hub.llm_client', '@config.factory', '@url_generator']
+
+  Drupal\aeo_hub\Service\AeoChatServiceInterface: '@aeo_hub.aeo_chat'
+
   aeo_hub.sitemap_generator:
     class: Drupal\aeo_hub\Service\SitemapGenerator
     arguments: ['@entity_type.manager', '@aeo_multihub.hub_resolver']
