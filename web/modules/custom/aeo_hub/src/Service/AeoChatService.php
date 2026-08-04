@@ -93,11 +93,12 @@ final class AeoChatService implements AeoChatServiceInterface {
       $body = mb_strtolower($bodyRaw);
 
       $score = 0;
-      foreach ($tokens as $token) {
-        $score += mb_substr_count($title, $token) * 3;
-        $score += mb_substr_count($aeoAnswer, $token) * 2;
-        $score += mb_substr_count($body, $token) * 1;
-      }
+      $titleStems = $this->stemText($title);
+      $aeoAnswerStems = $this->stemText($aeoAnswer);
+      $bodyStems = $this->stemText($body);
+      $score += count(array_intersect($tokens, $titleStems)) * 3;
+      $score += count(array_intersect($tokens, $aeoAnswerStems)) * 2;
+      $score += count(array_intersect($tokens, $bodyStems)) * 1;
 
       if ($score <= 0) {
         continue;
@@ -203,6 +204,22 @@ final class AeoChatService implements AeoChatServiceInterface {
     return $this->parseResponse($response, $validContexts, $systemPrompt);
   }
 
+  public function isGreeting(string $question): bool {
+    $q = mb_strtolower(trim($question));
+    $q = preg_replace('/[^a-zäöüß\s]/u', ' ', $q);
+    $tokens = array_values(array_filter(explode(' ', $q)));
+    if (count($tokens) === 0 || count($tokens) > 4) {
+      return FALSE;
+    }
+    $greetings = ['hi', 'hallo', 'hey', 'moin', 'servus', 'guten', 'tag', 'morgen', 'abend', 'na', 'jo', 'tach', 'grueß', 'gruess', 'hallo', 'hiya'];
+    foreach ($tokens as $t) {
+      if (!in_array($t, $greetings, TRUE)) {
+        return FALSE;
+      }
+    }
+    return TRUE;
+  }
+
   private function tokenizeQuery(string $query): array {
     $normalized = mb_strtolower($query);
     $normalized = preg_replace('/[^a-zäöüß0-9\s]/u', ' ', $normalized);
@@ -215,20 +232,36 @@ final class AeoChatService implements AeoChatServiceInterface {
     $tokens = array_filter($tokens, fn(string $t) => !in_array($t, self::STOPWORDS, TRUE));
     $tokens = array_values($tokens);
 
-    $tokens = array_map(function (string $t): string {
-      if (mb_strlen($t) > 5) {
-        $suffixes = ['ung', 'en', 'er', 'ns', 'es', 'n', 'e', 's'];
-        foreach ($suffixes as $suffix) {
-          $suffixLen = mb_strlen($suffix);
-          if (mb_substr($t, -$suffixLen) === $suffix) {
-            return mb_substr($t, 0, -$suffixLen);
-          }
-        }
-      }
-      return $t;
-    }, $tokens);
+    $tokens = array_map(fn(string $t): string => $this->stemWord($t), $tokens);
 
     return array_values(array_unique($tokens));
+  }
+
+  private function stemText(string $text): array {
+    $lower = mb_strtolower($text);
+    $words = preg_split('/[^a-zäöüß0-9]+/u', $lower);
+    $words = array_values(array_filter($words, fn(string $w) => $w !== ''));
+    $stems = [];
+    foreach ($words as $w) {
+      if (in_array($w, self::STOPWORDS, TRUE)) {
+        continue;
+      }
+      $stems[] = $this->stemWord($w);
+    }
+    return array_values(array_unique($stems));
+  }
+
+  private function stemWord(string $word): string {
+    if (mb_strlen($word) > 5) {
+      $suffixes = ['ung', 'en', 'er', 'ns', 'es', 'n', 'e', 's'];
+      foreach ($suffixes as $suffix) {
+        $suffixLen = mb_strlen($suffix);
+        if (mb_substr($word, -$suffixLen) === $suffix) {
+          return mb_substr($word, 0, -$suffixLen);
+        }
+      }
+    }
+    return $word;
   }
 
   /**

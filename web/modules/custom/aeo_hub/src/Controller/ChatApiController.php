@@ -71,6 +71,15 @@ final class ChatApiController extends ControllerBase {
       ], 503);
     }
 
+    if ($this->aeoChat->isGreeting($question)) {
+      $response = new JsonResponse([
+        'answer' => 'Hallo! Ich bin der Watercraft-Berater. 👋 Ich beantworte Fragen rund ums Karpfenangeln, Köder, Montagen, Gewässer und das Watercraft-Sortiment. Womit kann ich dir helfen?',
+        'sources' => [],
+      ]);
+      $response->headers->set('X-Content-Type-Options', 'nosniff');
+      return $response;
+    }
+
     $contexts = $this->aeoChat->retrieve($question, 5);
 
     if (count($contexts) === 0) {
