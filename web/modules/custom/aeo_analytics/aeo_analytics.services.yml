@@ -33,4 +33,9 @@ services:
     class: Drupal\aeo_analytics\Service\ChatLoggerService
     arguments: ['@database']
 
+  aeo_analytics.chat_analytics:
+    class: Drupal\aeo_analytics\Service\ChatAnalyticsService
+    arguments: ['@database', '@aeo_hub.llm_client', '@state', '@config.factory']
+
   Drupal\aeo_analytics\Service\ChatLoggerServiceInterface: '@aeo_analytics.chat_logger'
+  Drupal\aeo_analytics\Service\ChatAnalyticsServiceInterface: '@aeo_analytics.chat_analytics'
