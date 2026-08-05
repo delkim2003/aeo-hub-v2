@@ -1,0 +1,51 @@
+{#
+  Navbar (Watercraft Editorial System — Stitch).
+  Fixierte Top-Navigation: Brand, Desktop-Links, CTA-Button und Mobile-Hamburger-Panel.
+  Alle Werte sind Props — keine fest codierten Inhalte.
+#}
+<nav class="navbar" {{ attributes }}>
+  <div class="navbar__container">
+    <a class="navbar__brand" href="/">
+      {% if brand_logo_url|default('') %}
+        <img class="navbar__logo" src="{{ brand_logo_url }}" alt="{{ brand_name|default('') }}" />
+      {% endif %}
+      <span class="navbar__brand-name">{{ brand_name|default('') }}</span>
+    </a>
+
+    <ul class="navbar__links">
+      {% for item in items|default([]) %}
+        <li class="navbar__link-item">
+          <a class="navbar__link{{ item.active ? ' navbar__link--active' : '' }}" href="{{ item.url|default('#') }}">{{ item.label|default('') }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <div class="navbar__actions">
+      {% if cta_label|default('') %}
+        <div class="navbar__cta">
+          {% include 'aeo_theme:button' with { label: cta_label, url: cta_url|default('#'), variant: 'primary' } only %}
+        </div>
+      {% endif %}
+      <button class="navbar__hamburger" type="button" aria-expanded="false" aria-controls="navbar-panel" aria-label="Menü öffnen">
+        <span class="navbar__hamburger-bar"></span>
+        <span class="navbar__hamburger-bar"></span>
+        <span class="navbar__hamburger-bar"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="navbar__panel" id="navbar-panel">
+    <ul class="navbar__panel-links">
+      {% for item in items|default([]) %}
+        <li class="navbar__panel-item">
+          <a class="navbar__panel-link{{ item.active ? ' navbar__panel-link--active' : '' }}" href="{{ item.url|default('#') }}">{{ item.label|default('') }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+    {% if cta_label|default('') %}
+      <div class="navbar__panel-cta">
+        {% include 'aeo_theme:button' with { label: cta_label, url: cta_url|default('#'), variant: 'primary' } only %}
+      </div>
+    {% endif %}
+  </div>
+</nav>

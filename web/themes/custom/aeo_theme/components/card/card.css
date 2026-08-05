@@ -1,0 +1,98 @@
+/* Card — Produkt-Karte (Stitch Design). Kein Grid hier — Grid macht die Section. */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--aeo-surface-container-lowest, #ffffff);
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(192, 202, 180, 0.1);
+  box-shadow: 0 1px 2px rgba(24, 29, 20, 0.04);
+  transition: box-shadow 300ms ease;
+}
+.card:hover {
+  box-shadow: var(--aeo-hover-shadow, 0 4px 16px rgba(24, 29, 20, 0.05));
+}
+.card__media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--aeo-radius, 8px);
+  background: var(--aeo-surface, #f7fbec);
+  margin-bottom: 24px;
+}
+.card__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 500ms ease;
+}
+.card:hover .card__image {
+  transform: scale(1.05);
+}
+.card__badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  font-family: var(--hub-body-font);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--aeo-on-primary, #ffffff);
+  background: var(--aeo-primary-container, #66b032);
+  padding: 4px 8px;
+  border-radius: var(--aeo-radius-sm, 4px);
+}
+.card__badge--bestseller {
+  left: auto;
+  right: 12px;
+  background: var(--aeo-on-surface, #181d14);
+}
+.card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.card__title {
+  font-family: var(--hub-headline-font);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+  margin: 0 0 4px;
+}
+.card__price {
+  font-family: var(--hub-body-font);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  color: var(--aeo-on-surface-variant, #414939);
+  margin: 0 0 16px;
+}
+.card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  font-family: var(--hub-body-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--aeo-primary, #316b00);
+  text-decoration: none;
+  transition: gap 200ms ease;
+}
+.card__link:hover {
+  gap: 16px;
+}
+.card__link-arrow {
+  font-size: 14px;
+  line-height: 1;
+}

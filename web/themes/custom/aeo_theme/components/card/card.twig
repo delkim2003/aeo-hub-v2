@@ -1,0 +1,22 @@
+{#
+  Card — Produkt-Karte (Stitch Design).
+  Alle Werte sind Props — keine fest codierten Inhalte.
+  badge_variant: new | bestseller
+#}
+<article class="card" {{ attributes }}>
+  <div class="card__media">
+    {% if image_url %}
+      <img class="card__image" src="{{ image_url }}" alt="{{ image_alt|default('') }}" loading="lazy">
+    {% endif %}
+    {% if badge %}
+      <span class="card__badge card__badge--{{ badge_variant|default('new') }}">{{ badge }}</span>
+    {% endif %}
+  </div>
+  <div class="card__body">
+    <h3 class="card__title">{{ title }}</h3>
+    {% if price %}
+      <p class="card__price">{{ price }}</p>
+    {% endif %}
+    <a class="card__link" href="{{ link_url|default('#') }}">{{ link_label|default('DETAILS') }} <span class="card__link-arrow">→</span></a>
+  </div>
+</article>

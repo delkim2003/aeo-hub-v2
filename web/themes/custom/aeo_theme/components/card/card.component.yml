@@ -1,0 +1,45 @@
+name: Card
+status: stable
+props:
+  type: object
+  required:
+    - title
+  properties:
+    image_url:
+      type: string
+      title: Bild-URL
+      description: URL des Produktbilds (z.B. /themes/custom/aeo_theme/ref/products/boilies-mix.jpg)
+    image_alt:
+      type: string
+      title: Alt-Text
+      description: Alternativtext für das Produktbild
+    badge:
+      type: string
+      title: Badge-Text
+      description: Optionaler Badge (z.B. NEU, BESTSELLER)
+    badge_variant:
+      type: string
+      title: Badge-Variante
+      description: Bestimmt Position und Farbe des Badges
+      enum:
+        - new
+        - bestseller
+      default: new
+    title:
+      type: string
+      title: Titel
+      description: Produktname (Bebas-Neue Headline)
+    price:
+      type: string
+      title: Preis
+      description: Preis inkl. Währung (z.B. 19,90 €)
+    link_url:
+      type: string
+      title: Link-Ziel
+      description: URL des DETAILS-Links
+      default: '#'
+    link_label:
+      type: string
+      title: Link-Label
+      description: Text des DETAILS-Links
+      default: 'DETAILS'

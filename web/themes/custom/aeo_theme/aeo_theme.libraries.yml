@@ -3,3 +3,13 @@ global-styling:
   css:
     theme:
       css/dist/style.css: {}
+
+navbar:
+  version: 1.x
+  css:
+    component:
+      components/navbar/navbar.css: {}
+  js:
+    components/navbar/navbar.js: {}
+  dependencies:
+    - core/drupal

@@ -1,0 +1,62 @@
+name: Product Section
+status: stable
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Überschrift
+      description: Sektionsüberschrift (z.B. Unsere Produkte)
+    link_label:
+      type: string
+      title: Link-Text
+      description: Optionaler Text des Header-Links (z.B. ALLES ANSEHEN)
+    link_url:
+      type: string
+      title: Link-Ziel
+      description: URL des Header-Links
+      default: '#'
+    items:
+      type: array
+      title: Produkte
+      description: Liste von Card-Props-Objekten (image_url, image_alt, badge, badge_variant, title, price, link_url, link_label)
+      items:
+        type: object
+        properties:
+          image_url:
+            type: string
+            title: Bild-URL
+            description: URL des Produktbilds
+          image_alt:
+            type: string
+            title: Alt-Text
+            description: Alternativtext für das Produktbild
+          badge:
+            type: string
+            title: Badge-Text
+            description: Optionaler Badge (z.B. NEU, BESTSELLER)
+          badge_variant:
+            type: string
+            title: Badge-Variante
+            description: new oder bestseller
+            default: new
+          title:
+            type: string
+            title: Titel
+            description: Produktname
+          price:
+            type: string
+            title: Preis
+            description: Preis inkl. Währung
+          link_url:
+            type: string
+            title: Link-Ziel
+            description: URL des DETAILS-Links
+            default: '#'
+          link_label:
+            type: string
+            title: Link-Label
+            description: Text des DETAILS-Links
+            default: 'DETAILS'

@@ -34,3 +34,41 @@ function aeo_theme_preprocess_node__blog(array &$variables): void {
     ? (string) $node->get('field_aeo_answer')->value
     : '';
 }
+
+/**
+ * Liefert die Links des Main-Menüs als Navbar-Items (SDC-Props).
+ *
+ * @return array<int, array{label: string, url: string, active: bool}>
+ */
+function aeo_theme_get_main_menu_items(): array {
+  $menu_tree = \Drupal::menuTree();
+  $parameters = $menu_tree->getCurrentRouteMenuTreeParameters('main');
+  $tree = $menu_tree->load('main', $parameters);
+  $items = [];
+  foreach ($tree as $element) {
+    $link = $element->link;
+    $url = $link->getUrlObject();
+    if ($url->access()) {
+      $items[] = [
+        'label' => $link->getTitle(),
+        'url' => $url->toString(),
+        'active' => $link->isExpanded() ? FALSE : ($url->isRouted() && \Drupal::routeMatch()->getRouteName() === $url->getRouteName()),
+      ];
+    }
+  }
+  return $items;
+}
+
+/**
+ * Navbar-SDC: Main-Menü als Items-Prop bereitstellen.
+ */
+function aeo_theme_preprocess_navbar(array &$variables): void {
+  $variables['items'] = aeo_theme_get_main_menu_items();
+}
+
+/**
+ * Page: Main-Menü für den Navbar-Include (page.html.twig) bereitstellen.
+ */
+function aeo_theme_preprocess_page(array &$variables): void {
+  $variables['items'] = aeo_theme_get_main_menu_items();
+}

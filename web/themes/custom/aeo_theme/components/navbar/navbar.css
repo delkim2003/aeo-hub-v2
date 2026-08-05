@@ -1,0 +1,269 @@
+/*
+  Navbar (Watercraft Editorial System — Stitch).
+  Mobile-first: Breakpoints 560 / 851 / 1280.
+  Hairlines statt Schatten, 8px Radius, Label-Caps, Primary nur für CTA/aktive Zustände.
+*/
+
+/* Base: fixierte Leiste */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: rgba(247, 251, 236, 0.95);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: var(--aeo-hairline);
+}
+
+.navbar__container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--aeo-gutter);
+  height: 64px;
+  max-width: var(--aeo-container-max);
+  margin: 0 auto;
+  padding: 0 var(--aeo-margin-mobile);
+}
+
+/* Brand */
+.navbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex-shrink: 0;
+  color: var(--aeo-on-surface);
+  text-decoration: none;
+}
+
+.navbar__logo {
+  display: block;
+  height: 28px;
+  width: auto;
+  object-fit: contain;
+}
+
+.navbar__brand-name {
+  font-family: var(--hub-headline-font);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+/* Desktop-Nav: erst ab 851px sichtbar */
+.navbar__links {
+  display: none;
+  align-items: center;
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navbar__link-item {
+  margin: 0;
+  padding: 0;
+}
+
+.navbar__link {
+  display: inline-block;
+  padding: 4px 0 10px;
+  border-bottom: 2px solid transparent;
+  color: var(--aeo-on-surface-variant);
+  text-decoration: none;
+  transition: color 0.2s ease, border-color 0.2s ease;
+  font-family: var(--hub-body-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.navbar__link:hover {
+  color: var(--aeo-primary);
+}
+
+.navbar__link--active {
+  color: var(--aeo-primary);
+  border-bottom-color: var(--aeo-primary);
+}
+
+/* Rechte Aktionen */
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.navbar__cta {
+  display: none;
+}
+
+.navbar__cta .button {
+  margin: 0;
+}
+
+/* Hamburger (Mobile) */
+.navbar__hamburger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--aeo-radius);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.navbar__hamburger:hover {
+  background: var(--aeo-surface-container);
+}
+
+.navbar__hamburger-bar {
+  display: block;
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--aeo-on-surface);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.navbar.is-open .navbar__hamburger-bar:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.navbar.is-open .navbar__hamburger-bar:nth-child(2) {
+  opacity: 0;
+}
+
+.navbar.is-open .navbar__hamburger-bar:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* Mobile-Panel */
+.navbar__panel {
+  display: none;
+  position: absolute;
+  top: 64px;
+  left: 0;
+  right: 0;
+  z-index: 49;
+  padding: 8px var(--aeo-margin-mobile) 24px;
+  background: var(--aeo-surface);
+  border-bottom: var(--aeo-hairline);
+}
+
+.navbar.is-open .navbar__panel {
+  display: block;
+}
+
+.navbar__panel-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navbar__panel-item {
+  margin: 0;
+  padding: 0;
+  border-bottom: var(--aeo-hairline);
+}
+
+.navbar__panel-item:last-child {
+  border-bottom: 0;
+}
+
+.navbar__panel-link {
+  display: block;
+  padding: 16px 0;
+  color: var(--aeo-on-surface-variant);
+  text-decoration: none;
+  transition: color 0.2s ease;
+  font-family: var(--hub-body-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.navbar__panel-link:hover {
+  color: var(--aeo-primary);
+}
+
+.navbar__panel-link--active {
+  color: var(--aeo-primary);
+}
+
+.navbar__panel-cta {
+  margin-top: 24px;
+}
+
+.navbar__panel-cta .button {
+  width: 100%;
+  text-align: center;
+}
+
+/* ≥ 560px */
+@media (min-width: 560px) {
+  .navbar__logo {
+    height: 36px;
+  }
+
+  .navbar__brand-name {
+    font-size: 28px;
+  }
+}
+
+/* ≥ 851px: Desktop-Layout */
+@media (min-width: 851px) {
+  .navbar__container {
+    height: 80px;
+    padding: 0 var(--aeo-margin-desktop);
+  }
+
+  .navbar__links {
+    display: flex;
+  }
+
+  .navbar__hamburger {
+    display: none;
+  }
+
+  .navbar__cta {
+    display: block;
+  }
+
+  .navbar__panel {
+    display: none;
+  }
+
+  .navbar__logo {
+    height: 44px;
+  }
+
+  .navbar__actions {
+    gap: 24px;
+  }
+}
+
+/* ≥ 1280px */
+@media (min-width: 1280px) {
+  .navbar__brand-name {
+    font-size: 32px;
+  }
+}

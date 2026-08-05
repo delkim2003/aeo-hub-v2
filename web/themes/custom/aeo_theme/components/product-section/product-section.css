@@ -1,0 +1,68 @@
+/* Product Section — Produkte-Sektion (Stitch Design). */
+.product-section {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--aeo-container-max, 1280px);
+  margin: 0 auto;
+  padding: 64px var(--aeo-margin-mobile, 16px);
+}
+.product-section__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 48px;
+}
+.product-section__title {
+  font-family: var(--hub-headline-font);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.0;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+  margin: 0 0 8px;
+}
+.product-section__rule {
+  width: 96px;
+  height: 1px;
+  background: var(--aeo-primary-container, #66b032);
+}
+.product-section__all {
+  font-family: var(--hub-body-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--aeo-primary, #316b00);
+  text-decoration: none;
+  margin-bottom: 4px;
+  transition: text-decoration-color 200ms ease;
+  white-space: nowrap;
+}
+.product-section__all:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.product-section__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--aeo-gutter, 24px);
+}
+@media (min-width: 851px) {
+  .product-section {
+    padding: 96px var(--aeo-margin-desktop, 48px);
+  }
+  .product-section__title {
+    font-size: 48px;
+  }
+  .product-section__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1280px) {
+  .product-section__grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

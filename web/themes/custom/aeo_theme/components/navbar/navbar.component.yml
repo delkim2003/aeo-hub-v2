@@ -1,0 +1,40 @@
+name: Navbar
+status: stable
+props:
+  type: object
+  properties:
+    brand_name:
+      type: string
+      title: Markenname
+      description: Name der Marke (z.B. WATERCRAFT)
+    brand_logo_url:
+      type: string
+      title: Logo-URL
+      description: URL des Logo-Bilds (optional)
+    items:
+      type: array
+      title: Menü-Einträge
+      description: Links des Hauptmenüs (label, url, active)
+      items:
+        type: object
+        properties:
+          label:
+            type: string
+            title: Label
+            description: Anzeigename des Links
+          url:
+            type: string
+            title: URL
+            description: Ziel-URL des Links
+          active:
+            type: boolean
+            title: Aktiv
+            description: Markiert den aktiven Menüpunkt (Primary + Border)
+    cta_label:
+      type: string
+      title: CTA-Label
+      description: Text des Primary-Buttons (z.B. SHOP NOW)
+    cta_url:
+      type: string
+      title: CTA-URL
+      description: Ziel des Primary-Buttons (z.B. /produkte)

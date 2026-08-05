@@ -7,7 +7,12 @@
   <a id="main-content" tabindex="-1"></a>
   <header class="page__header">
     {{ page.header }}
-    {{ page.primary_menu }}
+    {% include 'aeo_theme:navbar' with {
+      brand_name: 'WATERCRAFT',
+      items: items|default([]),
+      cta_label: 'SHOP NOW',
+      cta_url: '/produkte',
+    } only %}
   </header>
   <main role="main" class="page__main">
     {{ page.content }}
