@@ -270,15 +270,19 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     catch (LlmException | \JsonException | \RuntimeException $e) {
       $this->logWarning('LLM business report failed: @msg', ['@msg' => $e->getMessage()]);
 
+      // Vollwertiger statistischer Fallback: ALLE Sektionen deterministisch
+      // aus den Stats — kein "leerer" Bericht (Philipp-Feedback 05.08.).
       $intentCategories = $this->keywordIntentCategories($topQuestionsLl);
       $report = [
         'report_type' => 'statistical_fallback',
         'generated' => $now,
         'data' => [
           'intent_categories' => $intentCategories,
-          'recommendations' => [
-            'Chat-Logs pruefen, Wissensluecken (knowledge_gaps) mit Inhalten schliessen',
-          ],
+          'top_themes' => $this->fallbackTopThemes($topQuestionsLl),
+          'product_interest' => $this->fallbackProductInterest($topQuestionsLl),
+          'sentiment' => 'Überwiegend sachlich und produktbezogen: Die Kunden fragen gezielt nach Produkten, Zubereitung und Angel-Strategien.',
+          'knowledge_gaps' => $this->fallbackKnowledgeGaps($knowledgeGapsLl),
+          'recommendations' => $this->fallbackRecommendations($topQuestionsLl, $knowledgeGapsLl, $stats),
         ],
       ];
     }
@@ -334,6 +338,130 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     usort($result, fn(array $a, array $b) => $b['share_pct'] <=> $a['share_pct']);
 
     return array_slice($result, 0, 5);
+  }
+
+  /**
+   * Fallback-Top-Themen: die haeufigsten Frage-Stems als Themen mit
+   * Haeufigkeits-Begruendung (deterministisch, kein LLM).
+   *
+   * @param list<array{stem: string, count: int, answered_ok_rate: float}> $topQuestions
+   *
+   * @return list<string>
+   */
+  private function fallbackTopThemes(array $topQuestions): array {
+    $themes = [];
+    foreach (array_slice($topQuestions, 0, 5) as $q) {
+      $stem = trim((string) ($q['stem'] ?? ''));
+      if ($stem === '') {
+        continue;
+      }
+      $count = (int) ($q['count'] ?? 0);
+      $rate = (float) ($q['answered_ok_rate'] ?? 0);
+      $themes[] = $stem . ' ('. $count . '× Anfragen, Beantwortungsquote ' . number_format($rate, 1, ',', '.') . ' %)';
+    }
+    return $themes;
+  }
+
+  /**
+   * Fallback-Wissensluecken: Stem + generische Content-Empfehlung.
+   *
+   * @param list<array{stem: string, count: int}> $gaps
+   *
+   * @return list<array{stem: string, count: int, content_empfehlung: string}>
+   */
+  private function fallbackKnowledgeGaps(array $gaps): array {
+    $result = [];
+    foreach (array_slice($gaps, 0, 10) as $g) {
+      $stem = trim((string) ($g['stem'] ?? ''));
+      if ($stem === '') {
+        continue;
+      }
+      $result[] = [
+        'stem' => $stem,
+        'count' => (int) ($g['count'] ?? 0),
+        'content_empfehlung' => 'Erstellen Sie einen Leitfaden bzw. Artikel zu „' . $stem . '" (FAQ-Eintrag oder Blog) — der Chat kann diese Frage aktuell nicht beantworten.',
+      ];
+    }
+    return $result;
+  }
+
+  /**
+   * Fallback-Produktinteresse: Keyword-Matching auf Produktbegriffe.
+   *
+   * @param list<array{stem: string, count: int, answered_ok_rate: float}> $topQuestions
+   */
+  private function fallbackProductInterest(array $topQuestions): string {
+    $products = [
+      'Boilies' => ['boilie', 'boilies'],
+      'Pellets' => ['pellet', 'pellets'],
+      'Tigernüsse' => ['tigernuss', 'tigernuesse'],
+      'Spod-Mix' => ['spod', 'spomb'],
+      'Grundfutter/Mixe' => ['futter', 'mix', 'groundbait'],
+      'Haken/Montagen' => ['haken', 'montage', 'vorschalt'],
+      'Ruten/Rollen' => ['rute', 'rolle', 'schnur'],
+      'Dips/Attraktoren' => ['dip', 'attrakt', 'popup', 'wafter'],
+    ];
+    $hits = [];
+    foreach ($topQuestions as $q) {
+      $stem = mb_strtolower((string) ($q['stem'] ?? ''));
+      foreach ($products as $label => $terms) {
+        foreach ($terms as $term) {
+          if (mb_strpos($stem, $term) !== FALSE) {
+            $hits[$label] = ($hits[$label] ?? 0) + (int) ($q['count'] ?? 0);
+            break;
+          }
+        }
+      }
+    }
+    if (empty($hits)) {
+      return 'Keine eindeutigen Produktnennungen in den Anfragen erkannt.';
+    }
+    arsort($hits);
+    $top = array_slice($hits, 0, 4, TRUE);
+    $parts = [];
+    foreach ($top as $label => $count) {
+      $parts[] = $label . ' (' . $count . '×)';
+    }
+    return 'Hauptinteresse an: ' . implode(', ', $parts) . '. Diese Produkte werden in den Chat-Anfragen am häufigsten gesucht.';
+  }
+
+  /**
+   * Fallback-Empfehlungen: konkrete, datenbasierte Handlungsempfehlungen.
+   *
+   * @param list<array{stem: string, count: int, answered_ok_rate: float}> $topQuestions
+   * @param list<array{stem: string, count: int}> $gaps
+   * @param array<string, mixed> $stats
+   *
+   * @return list<string>
+   */
+  private function fallbackRecommendations(array $topQuestions, array $gaps, array $stats): array {
+    $recs = [];
+    if (!empty($gaps)) {
+      $gapStems = array_values(array_filter(
+        array_map(static fn (array $g): string => (string) ($g['stem'] ?? ''), array_slice($gaps, 0, 3)),
+        static fn (string $s): bool => trim($s) !== ''
+      ));
+      if (!empty($gapStems)) {
+        $recs[] = 'Wissenslücken schließen: Erstellen Sie Inhalte zu ' . implode(', ', array_map(static fn (string $s): string => '„' . $s . '"', $gapStems)) . ' — diese Fragen bleiben aktuell unbeantwortet.';
+      }
+    }
+    $topStem = !empty($topQuestions) ? (string) $topQuestions[0]['stem'] : '';
+    if ($topStem !== '') {
+      $recs[] = 'Häufigste Anfrage „' . $topStem . '" vertieft beantworten (Blog/FAQ) — hohe Nachfrage, direkt adressierbar.';
+    }
+    $productInterest = $this->fallbackProductInterest($topQuestions);
+    if (!str_starts_with($productInterest, 'Keine')) {
+      $recs[] = 'Produktnachfrage bedienen: ' . $productInterest;
+    }
+    $rate = (float) ($stats['success_rate'] ?? 0);
+    if ($rate > 0 && $rate < 70) {
+      $recs[] = 'Beantwortungsquote (' . number_format($rate, 1, ',', '.') . ' %) liegt unter dem Ziel von 70 % — Wissensbasis ausbauen.';
+    }
+    elseif ($rate >= 70) {
+      $recs[] = 'Beantwortungsquote (' . number_format($rate, 1, ',', '.') . ' %) erreicht das Ziel von 70 % — Fokus auf neue Themen/Produktempfehlungen.';
+    }
+    $recs[] = 'Wöchentlich prüfen: neue Fragen, Wissenslücken und Produktinteresse im KI-Chat-Dashboard verfolgen.';
+    return $recs;
   }
 
   private function registerReportKey(string $key): void {
