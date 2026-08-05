@@ -26,7 +26,15 @@ final class AeoChatWidgetBlock extends BlockBase {
   public function build(): array {
     return [
       '#theme' => 'aeo_chat_widget',
-      '#attached' => ['library' => ['aeo_hub/aeo_chat_widget']],
+      '#attached' => [
+        'library' => ['aeo_hub/aeo_chat_widget'],
+        // CSRF-Token fuer die geschuetzten Chat-Routen (Audit S-P0.3).
+        'drupalSettings' => [
+          'aeo_chat_widget' => [
+            'csrfToken' => \Drupal::csrfToken()->get(),
+          ],
+        ],
+      ],
       // Session/Consent-abhängig (chat-consent setzt ein Session-Flag).
       '#cache' => ['max-age' => 0],
     ];

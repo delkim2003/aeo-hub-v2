@@ -18,6 +18,11 @@
     var thinkingText = widget.querySelector('.aeo-chat-widget-thinking-text');
     var clear = widget.querySelector('.aeo-chat-widget-clear');
 
+    // CSRF-Token aus drupalSettings (Routen seit Audit S-P0.3 geschuetzt).
+    var csrfToken = (window.drupalSettings && window.drupalSettings.aeo_chat_widget)
+      ? window.drupalSettings.aeo_chat_widget.csrfToken
+      : '';
+
     // Chat-Verlauf in localStorage persistieren (pro Domain getrennt —
     // passt zur Hub-Isolation: watercraft.aeo-hub.local ≠ carp24.aeo-hub.local).
     var STORAGE_KEY = 'aeo_chat_history';
@@ -175,6 +180,9 @@
       startThinking();
 
       var headers = { 'Content-Type': 'application/json' };
+      if (csrfToken) {
+        headers['X-CSRF-Token'] = csrfToken;
+      }
 
       fetch('/aeo-api/chat-consent', { method: 'POST', headers: headers })
         .then(function () {
