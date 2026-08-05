@@ -153,11 +153,16 @@ function aeo_multihub_entity_query_alter(QueryInterface $query): void {
     '/autor/', '/event/', '/video/', '/howto/', '/localbusiness/',
     '/page/', '/article/',
   ];
-  $found = FALSE;
-  foreach ($whitelist as $prefix) {
-    if (\str_starts_with($path, $prefix)) {
-      $found = TRUE;
-      break;
+  // Frontpage (Blog-Liste) explizit aufnehmen — NICHT als '/' in die Liste
+  // (das würde ALLE Pfade matchen), sondern als exakter Pfad-Vergleich.
+  // Befund Hub-Test B: Frontpage zeigte Blogs anderer Hubs.
+  $found = ($path === '/' || $path === '');
+  if (!$found) {
+    foreach ($whitelist as $prefix) {
+      if (\str_starts_with($path, $prefix)) {
+        $found = TRUE;
+        break;
+      }
     }
   }
   if (!$found) {
