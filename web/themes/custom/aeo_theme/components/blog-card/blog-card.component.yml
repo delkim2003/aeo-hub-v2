@@ -1,0 +1,37 @@
+name: Blog Card
+status: stable
+props:
+  type: object
+  required:
+    - title
+  properties:
+    image_url:
+      type: string
+      title: Bild-URL
+      description: URL des Beitragsbilds (im Preprocess via file_url_generator auflösen)
+    image_alt:
+      type: string
+      title: Alt-Text
+      description: Alternativtext für das Beitragsbild
+    date:
+      type: string
+      title: Datum
+      description: Veröffentlichungsdatum (z.B. 14. Oktober 2023)
+    title:
+      type: string
+      title: Titel
+      description: Beitragstitel (Bebas-Neue Headline)
+    excerpt:
+      type: string
+      title: Auszug
+      description: Kurzer Teasertext (max. 3 Zeilen via CSS-Clamp)
+    link_url:
+      type: string
+      title: Link-Ziel
+      description: URL des WEITERLESEN-Links
+      default: '#'
+    link_label:
+      type: string
+      title: Link-Label
+      description: Text des WEITERLESEN-Links
+      default: 'WEITERLESEN'

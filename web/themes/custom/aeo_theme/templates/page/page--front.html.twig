@@ -34,6 +34,11 @@
   ],
 } only %}
 
+{% include 'aeo_theme:blog-section' with {
+  title: 'Neueste Beiträge',
+  items: blog_items|default([]),
+} only %}
+
 <div class="page__content">
   {{ page.content }}
 </div>

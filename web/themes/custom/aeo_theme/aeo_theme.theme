@@ -12,6 +12,7 @@ declare(strict_types=1);
  * twig_tweak nicht).
  */
 
+use Drupal\Component\Utility\Unicode;
 use Drupal\node\NodeInterface;
 
 /**
@@ -71,4 +72,65 @@ function aeo_theme_preprocess_navbar(array &$variables): void {
  */
 function aeo_theme_preprocess_page(array &$variables): void {
   $variables['items'] = aeo_theme_get_main_menu_items();
+}
+
+/**
+ * Liefert die neuesten publizierten Blog-Nodes als Blog-Card-Props.
+ *
+ * @return array<int, array{image_url: string, image_alt: string, date: string, title: string, excerpt: string, link_url: string}>
+ */
+function aeo_theme_get_blog_items(int $limit = 3): array {
+  $nids = \Drupal::entityQuery('node')
+    ->condition('type', 'blog')
+    ->condition('status', 1)
+    ->sort('created', 'DESC')
+    ->range(0, $limit)
+    ->accessCheck(TRUE)
+    ->execute();
+  if (empty($nids)) {
+    return [];
+  }
+  $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple($nids);
+  $file_url_generator = \Drupal::service('file_url_generator');
+  $date_formatter = \Drupal::service('date.formatter');
+  $items = [];
+  foreach ($nodes as $node) {
+    if (!$node instanceof NodeInterface) {
+      continue;
+    }
+    $image_url = '';
+    $image_alt = '';
+    if ($node->hasField('field_image') && !$node->get('field_image')->isEmpty()) {
+      $image_alt = (string) ($node->get('field_image')->alt ?? '');
+      $fid = $node->get('field_image')->target_id;
+      if ($fid) {
+        $file = \Drupal\file\Entity\File::load($fid);
+        if ($file !== NULL && $file->getFileUri()) {
+          $image_url = $file_url_generator->generateAbsoluteString($file->getFileUri());
+        }
+      }
+    }
+    $excerpt = $node->hasField('field_aeo_answer')
+      ? trim(preg_replace('/\s+/', ' ', strip_tags((string) $node->get('field_aeo_answer')->value)))
+      : '';
+    if ($excerpt === '' && $node->hasField('body') && !$node->get('body')->isEmpty()) {
+      $excerpt = trim(preg_replace('/\s+/', ' ', strip_tags((string) $node->get('body')->value)));
+    }
+    $items[] = [
+      'image_url' => $image_url,
+      'image_alt' => $image_alt,
+      'date' => $date_formatter->format($node->getCreatedTime(), 'custom', 'd. F Y'),
+      'title' => $node->label(),
+      'excerpt' => Unicode::truncate($excerpt, 140, TRUE, TRUE),
+      'link_url' => $node->toUrl()->toString(),
+    ];
+  }
+  return $items;
+}
+
+/**
+ * Page (Front): 3 neueste Blog-Nodes für die Blog-Sektion bereitstellen.
+ */
+function aeo_theme_preprocess_page__front(array &$variables): void {
+  $variables['blog_items'] = aeo_theme_get_blog_items(3);
 }

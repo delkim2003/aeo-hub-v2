@@ -1,0 +1,47 @@
+/* Blog Section — Neueste Beiträge (Stitch Design). Full-Bleed Hintergrund + Hairline-Border. */
+.blog-section {
+  box-sizing: border-box;
+  width: 100%;
+  background: var(--aeo-surface-container-low, #f1f5e6);
+  border-top: var(--aeo-hairline, 1px solid rgba(24, 29, 20, 0.12));
+  border-bottom: var(--aeo-hairline, 1px solid rgba(24, 29, 20, 0.12));
+  padding: 64px var(--aeo-margin-mobile, 16px);
+}
+.blog-section__inner {
+  max-width: var(--aeo-container-max, 1280px);
+  margin: 0 auto;
+}
+.blog-section__header {
+  margin-bottom: 48px;
+}
+.blog-section__title {
+  font-family: var(--hub-headline-font);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.0;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+  margin: 0 0 8px;
+}
+.blog-section__rule {
+  width: 96px;
+  height: 1px;
+  background: var(--aeo-primary-container, #66b032);
+}
+.blog-section__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--aeo-gutter, 24px);
+}
+@media (min-width: 851px) {
+  .blog-section {
+    padding: 96px var(--aeo-margin-desktop, 48px);
+  }
+  .blog-section__title {
+    font-size: 48px;
+  }
+  .blog-section__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

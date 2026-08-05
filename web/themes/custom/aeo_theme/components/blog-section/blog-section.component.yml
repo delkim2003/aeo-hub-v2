@@ -1,0 +1,48 @@
+name: Blog Section
+status: stable
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Überschrift
+      description: Sektionsüberschrift (z.B. Neueste Beiträge)
+    items:
+      type: array
+      title: Beiträge
+      description: Liste von Blog-Card-Props-Objekten (image_url, image_alt, date, title, excerpt, link_url, link_label)
+      items:
+        type: object
+        properties:
+          image_url:
+            type: string
+            title: Bild-URL
+            description: URL des Beitragsbilds
+          image_alt:
+            type: string
+            title: Alt-Text
+            description: Alternativtext für das Beitragsbild
+          date:
+            type: string
+            title: Datum
+            description: Veröffentlichungsdatum
+          title:
+            type: string
+            title: Titel
+            description: Beitragstitel
+          excerpt:
+            type: string
+            title: Auszug
+            description: Kurzer Teasertext
+          link_url:
+            type: string
+            title: Link-Ziel
+            description: URL des WEITERLESEN-Links
+            default: '#'
+          link_label:
+            type: string
+            title: Link-Label
+            description: Text des WEITERLESEN-Links
+            default: 'WEITERLESEN'

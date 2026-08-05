@@ -1,0 +1,26 @@
+{#
+  Blog Section — Neueste Beiträge (Stitch Design).
+  Alle Werte sind Props — keine fest codierten Inhalte.
+  items = Liste von Blog-Card-Props-Objekten.
+#}
+<section class="blog-section" {{ attributes }}>
+  <div class="blog-section__inner">
+    <div class="blog-section__header">
+      <h2 class="blog-section__title">{{ title }}</h2>
+      <div class="blog-section__rule"></div>
+    </div>
+    <div class="blog-section__grid">
+      {% for item in items %}
+        {% include 'aeo_theme:blog-card' with {
+          image_url: item.image_url|default(''),
+          image_alt: item.image_alt|default(''),
+          date: item.date|default(''),
+          title: item.title|default(''),
+          excerpt: item.excerpt|default(''),
+          link_url: item.link_url|default('#'),
+          link_label: item.link_label|default('WEITERLESEN'),
+        } only %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
