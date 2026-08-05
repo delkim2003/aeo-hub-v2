@@ -1,0 +1,40 @@
+name: Instagram Section
+status: stable
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Überschrift
+      description: Sektionsüberschrift (z.B. Folge uns @watercraft)
+    subtitle:
+      type: string
+      title: Untertitel
+      description: Kurzer Community-Subtext unter der Überschrift
+    handle_url:
+      type: string
+      title: Instagram-Handle-URL
+      description: Ziel des Links im Überschrift-Text
+      default: '#'
+    items:
+      type: array
+      title: Instagram-Bilder
+      description: Liste von Instagram-Item-Props-Objekten (image_url, alt, link_url)
+      items:
+        type: object
+        properties:
+          image_url:
+            type: string
+            title: Bild-URL
+            description: URL des Instagram-Bilds
+          alt:
+            type: string
+            title: Alt-Text
+            description: Alternativtext für das Instagram-Bild
+          link_url:
+            type: string
+            title: Link-Ziel
+            description: URL, auf die das Bild verlinkt
+            default: '#'

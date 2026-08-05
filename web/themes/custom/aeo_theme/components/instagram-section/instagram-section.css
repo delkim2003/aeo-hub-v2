@@ -1,0 +1,77 @@
+/* Instagram Section — Folge uns @watercraft (Stitch Design). Mint-Hintergrund, Full-Bleed Grid. */
+.instagram-section {
+  box-sizing: border-box;
+  width: 100%;
+  background: #E8F5E9;
+  padding: 64px 0;
+  overflow: hidden;
+}
+.instagram-section__header {
+  max-width: var(--aeo-container-max, 1280px);
+  margin: 0 auto 40px;
+  padding: 0 var(--aeo-margin-mobile, 16px);
+  text-align: center;
+}
+.instagram-section__title {
+  font-family: var(--hub-headline-font);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.0;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+  margin: 0 0 12px;
+}
+.instagram-section__handle {
+  color: inherit;
+  text-decoration: none;
+}
+.instagram-section__handle:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.instagram-section__rule {
+  width: 96px;
+  height: 2px;
+  background: var(--aeo-primary-container, #66b032);
+  margin: 0 auto 12px;
+}
+.instagram-section__subtitle {
+  font-family: var(--hub-body-font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: rgba(24, 29, 20, 0.7);
+  margin: 0;
+}
+.instagram-section__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  width: 100%;
+}
+.instagram-section__item {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  transition: opacity 0.3s ease;
+}
+.instagram-section__item:hover {
+  opacity: 0.9;
+}
+.instagram-section__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (min-width: 851px) {
+  .instagram-section__header {
+    padding: 0 var(--aeo-margin-desktop, 48px);
+  }
+  .instagram-section__title {
+    font-size: 48px;
+  }
+  .instagram-section__grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}

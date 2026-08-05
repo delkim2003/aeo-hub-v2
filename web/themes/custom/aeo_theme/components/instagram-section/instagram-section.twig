@@ -1,0 +1,27 @@
+{#
+  Instagram Section — Folge uns @watercraft (Stitch Design).
+  Alle Werte sind Props — keine fest codierten Inhalte.
+  items = Liste von Instagram-Item-Props-Objekten.
+#}
+<section class="instagram-section" {{ attributes }}>
+  <div class="instagram-section__header">
+    <h2 class="instagram-section__title">
+      {% if handle_url %}
+        <a class="instagram-section__handle" href="{{ handle_url }}">{{ title }}</a>
+      {% else %}
+        {{ title }}
+      {% endif %}
+    </h2>
+    <div class="instagram-section__rule"></div>
+    {% if subtitle %}
+      <p class="instagram-section__subtitle">{{ subtitle }}</p>
+    {% endif %}
+  </div>
+  <div class="instagram-section__grid">
+    {% for item in items %}
+      <a class="instagram-section__item" href="{{ item.link_url|default('#') }}">
+        <img class="instagram-section__image" src="{{ item.image_url|default('') }}" alt="{{ item.alt|default('') }}">
+      </a>
+    {% endfor %}
+  </div>
+</section>
