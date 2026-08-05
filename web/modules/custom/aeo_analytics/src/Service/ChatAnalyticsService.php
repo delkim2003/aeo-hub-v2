@@ -21,10 +21,27 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
 
   public function getStats(int $days = 30): array {
     $start = \time() - ($days * 86400);
+    return $this->queryStats($start, \time(), $days);
+  }
 
+  /**
+   * Statistiken fuer einen beliebigen Datumsbereich (PDF-Export,
+   * Audit-P0-1). $from/$to als Y-m-d (inklusive).
+   */
+  public function getStatsForRange(string $from, string $to): array {
+    $start = strtotime($from . ' 00:00:00');
+    $end = strtotime($to . ' 23:59:59');
+    if ($start === FALSE || $end === FALSE || $end < $start) {
+      return [];
+    }
+    $days = (int) ceil(($end - $start + 1) / 86400);
+    return $this->queryStats($start, $end, $days);
+  }
+
+  private function queryStats(int $start, int $end, int $days): array {
     $totals = $this->database->query(
-      'SELECT COUNT(*) AS total, SUM(CASE WHEN answered_ok = 1 THEN 1 ELSE 0 END) AS answered, AVG(LENGTH(answer)) AS avg_len FROM {aeo_chat_log} WHERE timestamp >= :start',
-      [':start' => $start]
+      'SELECT COUNT(*) AS total, SUM(CASE WHEN answered_ok = 1 THEN 1 ELSE 0 END) AS answered, AVG(LENGTH(answer)) AS avg_len, SUM(tokens) AS total_tokens FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end',
+      [':start' => $start, ':end' => $end]
     )->fetchAssoc();
 
     $totalQuestions = (int) ($totals['total'] ?? 0);
@@ -33,21 +50,33 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       ? round(($answeredCount / $totalQuestions) * 100, 1)
       : 0.0;
     $avgAnswerLength = (int) round((float) ($totals['avg_len'] ?? 0));
+    $totalTokens = (int) ($totals['total_tokens'] ?? 0);
+    // Geschaetzte Kosten (Mistral/OpenRouter, ~0,5 EUR je 1M Token; Default).
+    $cost = round($totalTokens / 1000000 * 0.5, 2);
 
     $dailyRaw = $this->database->query(
-      "SELECT FROM_UNIXTIME(timestamp, '%Y-%m-%d') AS date, COUNT(*) AS cnt FROM {aeo_chat_log} WHERE timestamp >= :start GROUP BY date ORDER BY date ASC",
-      [':start' => $start]
+      "SELECT FROM_UNIXTIME(timestamp, '%Y-%m-%d') AS date, COUNT(*) AS cnt FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end GROUP BY date ORDER BY date ASC",
+      [':start' => $start, ':end' => $end]
     )->fetchAllAssoc('date', \PDO::FETCH_ASSOC);
 
     $daily = [];
     for ($i = $days - 1; $i >= 0; $i--) {
-      $d = date('Y-m-d', \time() - ($i * 86400));
+      $d = date('Y-m-d', $end - ($i * 86400));
       $daily[] = ['date' => $d, 'count' => (int) ($dailyRaw[$d]['cnt'] ?? 0)];
     }
 
+    $hourlyRaw = $this->database->query(
+      "SELECT FROM_UNIXTIME(timestamp, '%H') AS hour, COUNT(*) AS cnt FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end GROUP BY hour ORDER BY hour ASC",
+      [':start' => $start, ':end' => $end]
+    )->fetchAll(\PDO::FETCH_ASSOC);
+    $hourly = [];
+    foreach ($hourlyRaw as $h) {
+      $hourly[] = ['hour' => (int) $h['hour'], 'count' => (int) $h['cnt']];
+    }
+
     $topQuestionsRaw = $this->database->query(
-      'SELECT question_stem AS stem, COUNT(*) AS cnt, SUM(CASE WHEN answered_ok = 1 THEN 1 ELSE 0 END) AS ok_count FROM {aeo_chat_log} WHERE timestamp >= :start GROUP BY stem ORDER BY cnt DESC, stem ASC LIMIT 10',
-      [':start' => $start]
+      'SELECT question_stem AS stem, COUNT(*) AS cnt, SUM(CASE WHEN answered_ok = 1 THEN 1 ELSE 0 END) AS ok_count FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end GROUP BY stem ORDER BY cnt DESC, stem ASC LIMIT 10',
+      [':start' => $start, ':end' => $end]
     )->fetchAll(\PDO::FETCH_ASSOC);
 
     $topQuestions = [];
@@ -62,8 +91,8 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     }
 
     $knowledgeGapsRaw = $this->database->query(
-      'SELECT question_stem AS stem, COUNT(*) AS cnt FROM {aeo_chat_log} WHERE timestamp >= :start AND answered_ok = 0 GROUP BY stem ORDER BY cnt DESC, stem ASC LIMIT 10',
-      [':start' => $start]
+      'SELECT question_stem AS stem, COUNT(*) AS cnt FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end AND answered_ok = 0 GROUP BY stem ORDER BY cnt DESC, stem ASC LIMIT 10',
+      [':start' => $start, ':end' => $end]
     )->fetchAll(\PDO::FETCH_ASSOC);
 
     $knowledgeGaps = [];
@@ -75,8 +104,8 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     }
 
     $sourceRows = $this->database->query(
-      'SELECT sources FROM {aeo_chat_log} WHERE timestamp >= :start',
-      [':start' => $start]
+      'SELECT sources FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end LIMIT 5000',
+      [':start' => $start, ':end' => $end]
     )->fetchCol();
 
     $sourceTitles = [];
@@ -112,19 +141,21 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       }
     }
 
-    $now = \time();
-    $currentEnd = $now;
-    $currentStart = $now - (7 * 86400);
-    $previousEnd = $currentStart;
-    $previousStart = $previousEnd - (7 * 86400);
+    // Trend: aktuelle vs vorherige Woche relativ zum BEREICH (falls Bereich
+    // >= 7 Tage), sonst relativ zu now (Kurzzeitbereiche).
+    $rangeDays = (int) round(($end - $start) / 86400);
+    $currentEnd = $end;
+    $currentStart = $start;
+    $previousEnd = $start;
+    $previousStart = $start - ($rangeDays + 1) * 86400;
 
     $trendCurrent = (int) $this->database->query(
-      'SELECT COUNT(*) FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp < :end',
+      'SELECT COUNT(*) FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end',
       [':start' => $currentStart, ':end' => $currentEnd]
     )->fetchField();
 
     $trendPrevious = (int) $this->database->query(
-      'SELECT COUNT(*) FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp < :end',
+      'SELECT COUNT(*) FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end',
       [':start' => $previousStart, ':end' => $previousEnd]
     )->fetchField();
 
@@ -133,7 +164,10 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       'answered_count' => $answeredCount,
       'success_rate' => $successRate,
       'avg_answer_length' => $avgAnswerLength,
+      'total_tokens' => $totalTokens,
+      'cost_estimate' => $cost,
       'daily' => $daily,
+      'hourly' => $hourly,
       'top_questions' => $topQuestions,
       'knowledge_gaps' => $knowledgeGaps,
       'top_sources' => $topSources,
@@ -143,6 +177,21 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
 
   public function generateBusinessReport(int $days = 30, bool $force = FALSE): array {
     $cacheKey = 'aeo_chat_report_' . date('Ymd') . '_' . $days . 'd';
+    $stats = $this->getStats($days);
+    return $this->generateReport($stats, $cacheKey, $force);
+  }
+
+  /**
+   * Business-Report fuer einen Datumsbereich (PDF-Export, Audit-P0-1).
+   * Cache-Key aeo_chat_report_<from>_<to> (Cleanup in cleanupOldReportKeys).
+   */
+  public function generateBusinessReportForRange(string $from, string $to, bool $force = FALSE): array {
+    $cacheKey = 'aeo_chat_report_' . $from . '_' . $to;
+    $stats = $this->getStatsForRange($from, $to);
+    return $this->generateReport($stats, $cacheKey, $force);
+  }
+
+  private function generateReport(array $stats, string $cacheKey, bool $force): array {
     if (!$force) {
       $cached = $this->state->get($cacheKey);
       if ($cached !== NULL) {
@@ -150,10 +199,8 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       }
     }
 
-    $stats = $this->getStats($days);
-
-    $topQuestionsLl = array_slice($stats['top_questions'], 0, 30);
-    $knowledgeGapsLl = array_slice($stats['knowledge_gaps'], 0, 20);
+    $topQuestionsLl = array_slice($stats['top_questions'] ?? [], 0, 30);
+    $knowledgeGapsLl = array_slice($stats['knowledge_gaps'] ?? [], 0, 20);
 
     // Stems vor dem LLM-Prompt maskieren: lange Zahlenfolgen (IDs,
     // Bestellnummern) duerfen nicht an den US-Dienstleister (Audit S-P0.4).
@@ -167,20 +214,26 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       return $g;
     }, $knowledgeGapsLl);
 
+    $daily = $stats['daily'] ?? [];
+    $periodStart = !empty($daily) ? $daily[0]['date'] : date('Y-m-d');
+    $periodEnd = !empty($daily) ? $daily[count($daily) - 1]['date'] : date('Y-m-d');
+
     $now = \time();
     $input = [
       'period' => [
-        'start' => date('Y-m-d', $now - ($days * 86400)),
-        'end' => date('Y-m-d', $now),
+        'start' => $periodStart,
+        'end' => $periodEnd,
       ],
-      'total_questions' => $stats['total_questions'],
-      'success_rate' => $stats['success_rate'],
-      'trend' => $stats['trend'],
-      'avg_answer_length' => $stats['avg_answer_length'],
-      'daily_trend' => array_slice($stats['daily'], -7),
+      'total_questions' => $stats['total_questions'] ?? 0,
+      'success_rate' => $stats['success_rate'] ?? 0,
+      'trend' => $stats['trend'] ?? ['current' => 0, 'previous' => 0],
+      'avg_answer_length' => $stats['avg_answer_length'] ?? 0,
+      'total_tokens' => $stats['total_tokens'] ?? 0,
+      'cost_estimate' => $stats['cost_estimate'] ?? 0,
+      'daily_trend' => array_slice($daily, -7),
       'top_questions' => $topQuestionsLl,
       'knowledge_gaps' => $knowledgeGapsLl,
-      'top_sources' => array_slice($stats['top_sources'], 0, 10),
+      'top_sources' => array_slice($stats['top_sources'] ?? [], 0, 10),
     ];
 
     $config = $this->configFactory->get('aeo_hub.settings');
@@ -193,7 +246,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       ],
       [
         'role' => 'user',
-        'content' => json_encode($input, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n\nAnalysiere die Daten. Beruecksichtige auch den Trend (current vs previous), die taegliche Verteilung der letzten 7 Tage und die durchschnittliche Antwortlaenge bei deinen Empfehlungen. Antworte NUR als JSON-Objekt mit:\n- intent_categories: Top-5 Kategorien mit anteil % (z.B. Produkt, Zubereitung, Strategie, Preis, Sonstiges)\n- top_themes: Top-5 Kundenthemen mit begruendung\n- knowledge_gaps: Top-5 Wissensluecken mit content_empfehlung\n- product_interest: Welche Produkte werden gesucht, verkaufschance\n- sentiment: ueberwiegende Stimmung aus Fragen\n- recommendations: 3-5 konkrete Handlungsempfehlungen",
+        'content' => json_encode($input, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n\nAnalysiere die Daten. Beruecksichtige auch den Trend (current vs previous), die taegliche Verteilung der letzten 7 Tage und die durchschnittliche Antwortlaenge bei deinen Empfehlungen. Antworte NUR als JSON-Objekt mit:\n- intent_categories: EXAKT 5 Kategorien mit anteil % — verwende NUR diese feste Liste: Produkt, Zubereitung, Strategie, Preis, Sonstiges (jede mit share_pct, Summe ~100)\n- top_themes: Top-5 Kundenthemen mit begruendung\n- knowledge_gaps: Top-5 Wissensluecken mit content_empfehlung\n- product_interest: Welche Produkte werden gesucht, verkaufschance\n- sentiment: ueberwiegende Stimmung aus Fragen\n- recommendations: 3-5 konkrete Handlungsempfehlungen",
       ],
     ];
 
