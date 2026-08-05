@@ -22,6 +22,7 @@ function aeo_analytics_schema() {
     'indexes' => [
       'timestamp' => ['timestamp'],
       'hub_timestamp' => ['hub', 'timestamp'],
+      'answered_ts' => ['answered_ok', 'timestamp'],
     ],
   ];
   return $schema;
@@ -30,6 +31,21 @@ function aeo_analytics_schema() {
 function aeo_analytics_update_8002(): void {
   $schema = aeo_analytics_schema();
   \Drupal::database()->schema()->createTable('aeo_chat_log', $schema['aeo_chat_log']);
+}
+
+/**
+ * Composite-Index fuer answered_ok+timestamp (Wissensluecken-Queries,
+ * Audit A-P1-2).
+ */
+function aeo_analytics_update_8003(): void {
+  $schema = \Drupal::database()->schema();
+  if ($schema->tableExists('aeo_chat_log')) {
+    // Schema-API-Normalisierung blockt hier (spec-Problem) — direkt per SQL.
+    $db = \Drupal::database();
+    if (!$db->schema()->indexExists('aeo_chat_log', 'answered_ts')) {
+      $db->query('ALTER TABLE {aeo_chat_log} ADD INDEX answered_ts (answered_ok, timestamp)');
+    }
+  }
 }
 
 /**
