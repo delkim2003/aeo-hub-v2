@@ -98,48 +98,33 @@ final class DashboardController extends ControllerBase {
 
     $successRate = (float) ($chatData['success_rate'] ?? 0);
     $avgLen = (int) ($chatData['avg_answer_length'] ?? 0);
-    $topTheme = !empty($chatData['top_questions']) ? $chatData['top_questions'][0]['stem'] : '—';
+    $totalTokens = (int) ($chatData['total_tokens'] ?? 0);
+    $costEstimate = (float) ($chatData['cost_estimate'] ?? 0);
 
     $kpiCards = [
       '#type' => 'container',
       '#attributes' => ['class' => ['aeo-chat-kpi-grid']],
       0 => $this->buildChatKpiCard($this->t('Anfragen gesamt'), (string) $total),
-      1 => $this->buildChatKpiCard($this->t('Erfolgsquote'), $successRate . '%'),
+      1 => $this->buildRateCard($successRate, $chatData['trend'] ?? []),
       2 => $this->buildChatKpiCard($this->t('Ø Antwortlänge'), $avgLen . ' Zeichen'),
-      3 => $this->buildChatKpiCard($this->t('Top-Thema'), $topTheme),
+      3 => $this->buildChatKpiCard(
+        $this->t('Token / geschätzte Kosten'),
+        number_format($totalTokens, 0, ',', '.') . ' · ' . number_format($costEstimate, 2, ',', '.') . ' €'
+      ),
     ];
 
     $daily = $chatData['daily'] ?? [];
-    $maxDaily = 1;
-    foreach ($daily as $d) {
-      $maxDaily = max($maxDaily, (int) $d['count']);
-    }
-
-    $chartBars = [];
-    foreach ($daily as $d) {
-      $count = (int) $d['count'];
-      $pct = round(($count / $maxDaily) * 100, 1);
-      $chartBars[] = [
-        '#type' => 'container',
-        '#attributes' => ['class' => ['aeo-chat-bar-row']],
-        'label' => [
-          '#markup' => '<span class="aeo-chat-bar-label">' . substr($d['date'] ?? '', 5) . '</span>',
-        ],
-        'bar' => [
-          '#markup' => '<span class="aeo-chat-bar" style="width:' . $pct . '%">' . ($count > 0 ? $count : '') . '</span>',
-        ],
-      ];
-    }
+    $hourly = $chatData['hourly'] ?? [];
 
     $chart = [
       '#type' => 'details',
-      '#title' => $this->t('Tägliche Anfragen'),
+      '#title' => $this->t('Tägliche Anfragen (30 Tage)'),
       '#open' => FALSE,
-      'bars' => [
-        '#type' => 'container',
-        '#attributes' => ['class' => ['aeo-chat-chart']],
-        'items' => $chartBars,
+      'line' => $this->buildSvgLineChart($daily),
+      'hourly_heading' => [
+        '#markup' => '<h4>' . $this->t('Anfragen nach Uhrzeit (wann fragen Kunden?)') . '</h4>',
       ],
+      'hourly' => $this->buildHourlyChart($hourly),
     ];
 
     $topQuestionRows = [];
@@ -242,6 +227,167 @@ final class DashboardController extends ControllerBase {
     ];
   }
 
+  /**
+   * Beantwortungsquote-Karte: Fortschrittsbalken mit Zielmarke 70% +
+   * Trendpfeil (UX-Audit 1.1/1.2/1.7). 0 Fragen -> "—".
+   */
+  private function buildRateCard(float $rate, array $trend): array {
+    $rateDisplay = $rate > 0 ? number_format($rate, 1, ',', '.') . ' %' : '—';
+    $pct = min(100, max(0, $rate));
+    $trendArrow = '';
+    if (!empty($trend['current']) && !empty($trend['previous']) && (int) $trend['previous'] > 0) {
+      $delta = (int) $trend['current'] - (int) $trend['previous'];
+      $trendArrow = $delta >= 0 ? '▲ ' . abs($delta) : '▼ ' . abs($delta);
+    }
+    $barColor = $rate >= 70 ? 'aeo-rate-ok' : ($rate >= 40 ? 'aeo-rate-mid' : 'aeo-rate-low');
+    $badge = $rate >= 100 ? '<span class="aeo-rate-badge">alle beantwortet</span>' : '';
+    return [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['aeo-chat-kpi-card', 'aeo-rate-card']],
+      'value' => [
+        '#markup' => '<span class="aeo-chat-kpi-value">' . $rateDisplay . '</span>'
+          . ($trendArrow !== '' ? ' <span class="aeo-rate-trend">' . $trendArrow . '</span>' : '')
+          . $badge,
+      ],
+      'bar' => [
+        '#markup' => '<div class="aeo-rate-bar"><div class="aeo-rate-fill ' . $barColor . '" style="width:' . $pct . '%"></div><span class="aeo-rate-target"></span></div>',
+      ],
+      'label' => [
+        '#markup' => '<span class="aeo-chat-kpi-label">Beantwortungsquote</span>'
+          . '<span class="aeo-rate-subline">Anteil der Fragen, die der Chat mit passenden Inhalten beantworten konnte (Ziel: 70 %)</span>',
+      ],
+    ];
+  }
+
+  /**
+   * SVG-Liniendiagramm der taeglichen Anfragen + 7-Tage-Mittel
+   * (Atlassian: Zeitreihe -> Linie; UX-Audit 1.3: nicht ueberladen).
+   * Alle Werte htmlspecialchars() (Audit P2-5).
+   */
+  private function buildSvgLineChart(array $daily): array {
+    if (empty($daily)) {
+      return ['#markup' => '<p>' . $this->t('Keine Daten im Zeitraum.') . '</p>'];
+    }
+    $counts = array_map(static fn (array $d): int => (int) ($d['count'] ?? 0), $daily);
+    $max = max(1, max($counts));
+    $n = count($counts);
+    $w = 720;
+    $h = 180;
+    $pad = 28;
+    $stepX = $n > 1 ? ($w - 2 * $pad) / ($n - 1) : 0;
+
+    $pts = [];
+    foreach ($counts as $i => $c) {
+      $pts[] = [
+        'x' => round($pad + $i * $stepX, 1),
+        'y' => round($h - $pad - ($c / $max) * ($h - 2 * $pad), 1),
+        'c' => $c,
+        'date' => (string) ($daily[$i]['date'] ?? ''),
+      ];
+    }
+    $line = implode(' ', array_map(static fn (array $p): string => $p['x'] . ',' . $p['y'], $pts));
+
+    $ma = [];
+    foreach ($counts as $i => $c) {
+      $s = 0;
+      $k = 0;
+      for ($j = max(0, $i - 6); $j <= $i; $j++) {
+        $s += $counts[$j];
+        $k++;
+      }
+      $ma[] = round($s / max(1, $k), 1);
+    }
+    $maPts = [];
+    foreach ($ma as $i => $v) {
+      $maPts[] = round($pad + $i * $stepX, 1) . ',' . round($h - $pad - ($v / $max) * ($h - 2 * $pad), 1);
+    }
+
+    $dots = '';
+    foreach ($pts as $p) {
+      $dots .= '<circle cx="' . $p['x'] . '" cy="' . $p['y'] . '" r="2.5" fill="#003ecc"><title>'
+        . htmlspecialchars($p['date']) . ': ' . $p['c'] . ' Anfragen</title></circle>';
+    }
+    $labels = '';
+    $labelIdx = array_unique([0, (int) ($n / 2), $n - 1]);
+    foreach ($labelIdx as $li) {
+      if (isset($pts[$li])) {
+        $labels .= '<text x="' . $pts[$li]['x'] . '" y="' . ($h - 8) . '" font-size="10" fill="#888" text-anchor="middle">'
+          . htmlspecialchars(substr($pts[$li]['date'], 5)) . '</text>';
+      }
+    }
+
+    $svg = '<svg class="aeo-chat-svg" viewBox="0 0 ' . $w . ' ' . $h . '" role="img" aria-label="Tägliche Anfragen">'
+      . '<polyline points="' . $line . '" fill="none" stroke="#003ecc" stroke-width="2"/>'
+      . '<polyline points="' . implode(' ', $maPts) . '" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 3"/>'
+      . $dots . $labels . '</svg>';
+
+    return [
+      // Markup::create = SafeMarkup: Drupal's XSS-Filter wuerde sonst
+      // SVG-Tags aus #markup entfernen (nur Text bliebe). Alle dynamischen
+      // Werte sind bereits htmlspecialchars()-escaped.
+      '#markup' => \Drupal\Core\Render\Markup::create($svg
+        . '<p class="aeo-chart-legend"><span class="legend-line legend-blue"></span> Anfragen je Tag'
+        . ' <span class="legend-line legend-gray"></span> 7-Tage-Mittel</p>'),
+    ];
+  }
+
+  /**
+   * Stunden-Verteilung (Best Practice Tidio: wann brauchen Kunden Hilfe).
+   */
+  private function buildHourlyChart(array $hourly): array {
+    if (empty($hourly)) {
+      return ['#markup' => '<p>' . $this->t('Keine Daten im Zeitraum.') . '</p>'];
+    }
+    $max = max(1, max(array_map(static fn (array $h): int => (int) ($h['count'] ?? 0), $hourly)));
+    $rows = [];
+    foreach ($hourly as $h) {
+      $count = (int) ($h['count'] ?? 0);
+      $pct = round(($count / $max) * 100, 1);
+      $rows[] = '<div class="aeo-hour-row"><span class="aeo-hour-label">'
+        . str_pad((string) ($h['hour'] ?? 0), 2, '0', STR_PAD_LEFT) . 'h</span>'
+        . '<span class="aeo-hour-bar" style="width:' . $pct . '%">' . ($count > 0 ? $count : '') . '</span></div>';
+    }
+    return ['#markup' => '<div class="aeo-hour-chart">' . implode('', $rows) . '</div>'];
+  }
+
+  /**
+   * Donut via CSS conic-gradient (Anteile am Ganzen — Atlassian).
+   * Nur fuer Statistik-Arrays {category, share_pct}.
+   */
+  private function buildDonut(array $categories): string {
+    if (empty($categories)) {
+      return '';
+    }
+    $colors = ['#003ecc', '#26ce20', '#f59e0b', '#ef4444', '#94a3b8', '#64748b'];
+    $total = 0.0;
+    foreach ($categories as $c) {
+      $total += (float) ($c['share_pct'] ?? 0);
+    }
+    if ($total <= 0) {
+      return '';
+    }
+    $stops = [];
+    $start = 0.0;
+    $i = 0;
+    foreach ($categories as $c) {
+      $pct = (float) ($c['share_pct'] ?? 0);
+      $end = $start + $pct * 3.6;
+      $stops[] = $colors[$i % count($colors)] . ' ' . round($start, 1) . 'deg ' . round($end, 1) . 'deg';
+      $start = $end;
+      $i++;
+    }
+    $legend = '';
+    foreach ($categories as $j => $c) {
+      $legend .= '<span class="aeo-donut-legend-item"><span class="aeo-donut-dot" style="background:'
+        . $colors[$j % count($colors)] . '"></span>'
+        . htmlspecialchars((string) ($c['category'] ?? '')) . ' '
+        . htmlspecialchars((string) ($c['share_pct'] ?? 0)) . '%</span>';
+    }
+    return '<div class="aeo-donut-wrap"><div class="aeo-donut" style="background:conic-gradient('
+      . implode(',', $stops) . ')"></div></div>'
+      . '<div class="aeo-donut-legend">' . $legend . '</div>';
+  }
+
   private function buildBusinessReportContent(array $report): array {
     $data = $report['data'] ?? [];
 
@@ -275,11 +421,9 @@ final class DashboardController extends ControllerBase {
       $content = '';
       if (is_array($value)) {
         if ($key === 'intent_categories' && isset($value[0]['category'])) {
-          $items = [];
-          foreach ($value as $item) {
-            $items[] = $item['category'] . ': ' . $item['share_pct'] . '%';
-          }
-          $content = implode(', ', $items);
+          // Grafischer Donut (Anteile am Ganzen) + Legende.
+          $donut = $this->buildDonut($value);
+          $content = $donut !== '' ? $donut : implode(', ', array_map(static fn (array $i): string => ($i['category'] ?? '') . ': ' . ($i['share_pct'] ?? 0) . '%', $value));
         }
         elseif ($key === 'knowledge_gaps' && isset($value[0])) {
           $items = [];
@@ -297,7 +441,7 @@ final class DashboardController extends ControllerBase {
               $items[] = implode(': ', $parts);
             }
           }
-          $content = '<ul><li>' . implode('</li><li>', array_map('htmlspecialchars', $items)) . '</li></ul>';
+          $content = '<ul class="aeo-chat-checklist"><li>' . implode('</li><li>', array_map('htmlspecialchars', $items)) . '</li></ul>';
         }
         elseif ($key === 'recommendations' && isset($value[0])) {
           $items = [];
@@ -315,7 +459,7 @@ final class DashboardController extends ControllerBase {
               $items[] = implode(': ', $parts);
             }
           }
-          $content = '<ul><li>' . implode('</li><li>', array_map('htmlspecialchars', $items)) . '</li></ul>';
+          $content = '<ul class="aeo-chat-checklist"><li>' . implode('</li><li>', array_map('htmlspecialchars', $items)) . '</li></ul>';
         }
         elseif ($key === 'top_themes' && isset($value[0])) {
           $items = [];
@@ -333,7 +477,7 @@ final class DashboardController extends ControllerBase {
               $items[] = implode(': ', $parts);
             }
           }
-          $content = '<ul><li>' . implode('</li><li>', array_map('htmlspecialchars', $items)) . '</li></ul>';
+          $content = '<ul class="aeo-chat-checklist"><li>' . implode('</li><li>', array_map('htmlspecialchars', $items)) . '</li></ul>';
         }
         else {
           $content = htmlspecialchars(json_encode($value, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
@@ -351,7 +495,10 @@ final class DashboardController extends ControllerBase {
             '#markup' => '<h4>' . $label . '</h4>',
           ],
           'body' => [
-            '#markup' => '<div>' . $content . '</div>',
+            // SafeMarkup: alle dynamischen Werte sind bereits
+            // htmlspecialchars()-escaped; ohne Markup::create wuerde der
+            // XSS-Filter style-Attribute (Donut) entfernen.
+            '#markup' => \Drupal\Core\Render\Markup::create('<div>' . $content . '</div>'),
           ],
         ];
       }

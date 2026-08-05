@@ -124,34 +124,159 @@
   letter-spacing: 0.05em;
 }
 
-/* Bar Chart */
-.aeo-chat-chart {
-  margin: 0.5rem 0;
+/* Rate Card (Beantwortungsquote) */
+.aeo-rate-card .aeo-chat-kpi-value {
+  font-size: 1.25rem;
 }
-.aeo-chat-bar-row {
+.aeo-rate-trend {
+  font-size: 0.85rem;
+  color: #16a34a;
+  font-weight: 600;
+}
+.aeo-rate-badge {
+  display: inline-block;
+  background: #16a34a;
+  color: #fff;
+  font-size: 0.65rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 2px;
+  margin-left: 0.35rem;
+  vertical-align: middle;
+}
+.aeo-rate-bar {
+  position: relative;
+  height: 10px;
+  background: #e5e7eb;
+  border-radius: 2px;
+  margin: 0.5rem 0 0.25rem;
+  overflow: visible;
+}
+.aeo-rate-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+.aeo-rate-ok { background: #16a34a; }
+.aeo-rate-mid { background: #f59e0b; }
+.aeo-rate-low { background: #ef4444; }
+.aeo-rate-target {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 70%;
+  width: 2px;
+  background: #003ecc;
+}
+.aeo-rate-subline {
+  display: block;
+  font-size: 0.65rem;
+  color: #6b7280;
+  margin-top: 0.25rem;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* SVG Line Chart */
+.aeo-chat-svg {
+  width: 100%;
+  height: auto;
+  max-width: 720px;
+}
+.aeo-chart-legend {
+  font-size: 0.7rem;
+  color: #6b7280;
+  margin-top: 0.25rem;
+}
+.legend-line {
+  display: inline-block;
+  width: 18px;
+  height: 3px;
+  vertical-align: middle;
+  margin: 0 0.25rem 0 0.75rem;
+}
+.legend-blue { background: #003ecc; }
+.legend-gray { background: #888; }
+
+/* Hourly Chart */
+.aeo-hour-chart {
+  margin: 0.5rem 0;
+  max-width: 480px;
+}
+.aeo-hour-row {
   display: flex;
   align-items: center;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.2rem;
   font-size: 0.75rem;
 }
-.aeo-chat-bar-label {
-  width: 3.5rem;
+.aeo-hour-label {
+  width: 2.5rem;
   flex-shrink: 0;
   color: #6b7280;
   text-align: right;
   padding-right: 0.5rem;
 }
-.aeo-chat-bar {
+.aeo-hour-bar {
   display: inline-block;
   background: #003ecc;
-  color: #ffffff;
-  padding: 0.25rem 0.5rem;
+  color: #fff;
+  padding: 0.2rem 0.4rem;
   border-radius: 0 2px 2px 0;
-  min-width: 0;
   white-space: nowrap;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   line-height: 1;
-  transition: width 0.3s ease;
+  min-width: 1rem;
+}
+
+/* Donut (Business-Report) */
+.aeo-donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 0;
+}
+.aeo-donut {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.aeo-donut-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  color: #374151;
+}
+.aeo-donut-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.aeo-donut-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* Checklist (Empfehlungen/Wissenslücken) */
+.aeo-chat-checklist {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+}
+.aeo-chat-checklist li {
+  padding: 0.35rem 0 0.35rem 1.6rem;
+  position: relative;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 0.85rem;
+}
+.aeo-chat-checklist li::before {
+  content: "☑";
+  position: absolute;
+  left: 0;
+  color: #16a34a;
 }
 
 /* Chat Tables */
