@@ -152,6 +152,51 @@
   cursor: pointer;
 }
 
+.aeo-chat-widget-thinking {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #666;
+  padding: 2px 0;
+}
+
+.aeo-chat-widget-thinking.is-visible {
+  display: flex;
+}
+
+.aeo-chat-widget-thinking-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.aeo-chat-widget-thinking-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #003ecc;
+  animation: aeo-chat-bounce 1.2s infinite ease-in-out;
+}
+
+.aeo-chat-widget-thinking-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.aeo-chat-widget-thinking-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes aeo-chat-bounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
 .aeo-chat-widget-status {
   font-size: 12px;
   color: #888;

@@ -14,6 +14,39 @@
     var input = widget.querySelector('.aeo-chat-widget-input');
     var status = widget.querySelector('.aeo-chat-widget-status');
     var sources = widget.querySelector('.aeo-chat-widget-sources');
+    var thinking = widget.querySelector('.aeo-chat-widget-thinking');
+    var thinkingText = widget.querySelector('.aeo-chat-widget-thinking-text');
+
+    // Karpfenangler-witzige Denk-Sprüche (Feedback 05.08.).
+    var THINKING_PHRASES = [
+      'Angeln nach der Antwort… 🎣',
+      'Köder wird ausgeworfen…',
+      'Der Karpfen denkt nach…',
+      'Boilies werden gemischt…',
+      'Rute ist eingestellt… Moment',
+      'Der große Fisch kommt gleich…',
+      'Anschlag! … nein, nur die KI…',
+    ];
+    var thinkingTimer = null;
+    var phraseIdx = 0;
+
+    function startThinking() {
+      phraseIdx = 0;
+      thinkingText.textContent = THINKING_PHRASES[0];
+      thinking.classList.add('is-visible');
+      thinkingTimer = setInterval(function () {
+        phraseIdx = (phraseIdx + 1) % THINKING_PHRASES.length;
+        thinkingText.textContent = THINKING_PHRASES[phraseIdx];
+      }, 2500);
+    }
+
+    function stopThinking() {
+      thinking.classList.remove('is-visible');
+      if (thinkingTimer) {
+        clearInterval(thinkingTimer);
+        thinkingTimer = null;
+      }
+    }
 
     // Aus dem Footer-Kontext lösen: Im body liegt das fixed-Widget im
     // Wurzel-Stacking-Kontext und ist über dem Content klickbar
@@ -82,7 +115,8 @@
 
       appendMessage('user', q);
       input.value = '';
-      status.textContent = '…';
+      status.textContent = '';
+      startThinking();
 
       var headers = { 'Content-Type': 'application/json' };
 
@@ -101,6 +135,7 @@
         })
         .then(function (r) {
           status.textContent = '';
+          stopThinking();
           if (!r.ok) {
             appendMessage('bot', 'Fehler (HTTP ' + r.status + '): ' + (r.data.error || 'unbekannt'));
             return;
@@ -112,6 +147,7 @@
         })
         .catch(function (err) {
           status.textContent = '';
+          stopThinking();
           appendMessage('bot', 'Netzwerkfehler: ' + err.message);
         });
     });
