@@ -15,6 +15,7 @@ use Drupal\Core\Entity\EntityRepositoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\node\NodeInterface;
+use Drupal\aeo_analytics\Service\ChatAnalyticsServiceInterface;
 
 final class DashboardDataService implements DashboardDataServiceInterface {
 
@@ -32,6 +33,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     private readonly LlmsTxtGeneratorInterface $llmsTxtGenerator,
     private readonly SitemapGeneratorInterface $sitemapGenerator,
     private readonly CacheBackendInterface $cacheBackend,
+    private readonly ChatAnalyticsServiceInterface $chatAnalytics,
   ) {}
 
   public function buildDashboardData(): array {
@@ -42,6 +44,8 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       'contentTypes' => $this->getContentTypes(),
       'hubs' => $this->getHubs(),
       'crawlerStats' => $this->getCrawlerStats(),
+      'chatAnalytics' => $this->getChatAnalytics(),
+      'chatBusinessReport' => $this->getChatBusinessReport(),
     ];
   }
 
@@ -383,6 +387,24 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       return 0;
     }
     return (int) $node->get('field_aeo_score')->value;
+  }
+
+  private function getChatAnalytics(): array {
+    try {
+      return $this->chatAnalytics->getStats(30);
+    }
+    catch (\Throwable) {
+      return [];
+    }
+  }
+
+  private function getChatBusinessReport(): array {
+    try {
+      return $this->chatAnalytics->generateBusinessReport(30);
+    }
+    catch (\Throwable) {
+      return [];
+    }
   }
 
 }

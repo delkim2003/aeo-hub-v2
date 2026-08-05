@@ -91,3 +91,164 @@
   font-weight: 600;
   color: #1a1a1a;
 }
+
+/* ── Chat Analytics ── */
+
+/* KPI Cards Grid */
+.aeo-chat-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.aeo-chat-kpi-card {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 2px;
+  padding: 1rem;
+  text-align: center;
+}
+.aeo-chat-kpi-value {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #003ecc;
+  word-break: break-word;
+}
+.aeo-chat-kpi-label {
+  display: block;
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin-top: 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Bar Chart */
+.aeo-chat-chart {
+  margin: 0.5rem 0;
+}
+.aeo-chat-bar-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+}
+.aeo-chat-bar-label {
+  width: 3.5rem;
+  flex-shrink: 0;
+  color: #6b7280;
+  text-align: right;
+  padding-right: 0.5rem;
+}
+.aeo-chat-bar {
+  display: inline-block;
+  background: #003ecc;
+  color: #ffffff;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0 2px 2px 0;
+  min-width: 0;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  line-height: 1;
+  transition: width 0.3s ease;
+}
+
+/* Chat Tables */
+.aeo-chat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.aeo-chat-table thead th {
+  background: #f3f4f6;
+  color: #374151;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 2px solid #003ecc;
+}
+.aeo-chat-table tbody td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #ececec;
+}
+
+/* Hint text */
+.aeo-chat-hint {
+  font-size: 0.875rem;
+  color: #b91c1c;
+  margin: 0.5rem 0 0;
+  padding: 0.5rem;
+  background: #fef2f2;
+  border-left: 3px solid #b91c1c;
+}
+
+/* Business Report */
+.aeo-chat-report {
+  max-width: 900px;
+}
+.aeo-chat-section {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 2px;
+}
+.aeo-chat-section h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9375rem;
+  color: #1a1a1a;
+}
+.aeo-chat-section ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+}
+.aeo-chat-section li {
+  margin-bottom: 0.25rem;
+}
+
+/* Report Badge */
+.aeo-chat-report-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 2px;
+  margin-left: 0.5rem;
+  vertical-align: middle;
+}
+.aeo-chat-report-badge--llm {
+  background: #dbeafe;
+  color: #1e40af;
+}
+.aeo-chat-report-badge--statistical_fallback {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* Report Timestamp */
+.aeo-chat-report-timestamp {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  margin: 0.5rem 0 0;
+}
+
+/* Refresh Button */
+.aeo-chat-refresh {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #ececec;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .aeo-chat-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .aeo-chat-report {
+    max-width: 100%;
+  }
+  .aeo-chat-bar-label {
+    width: 2.75rem;
+  }
+}
