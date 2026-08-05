@@ -8,3 +8,8 @@ props:
     url:
       type: string
       title: URL
+    variant:
+      type: string
+      title: Variante
+      description: primary oder ghost
+      default: primary

@@ -16,10 +16,10 @@
       {% if cta_label or cta_secondary_label %}
         <div class="hero__actions">
           {% if cta_label %}
-            <a class="button button--primary" href="{{ cta_url|default('#') }}">{{ cta_label }}</a>
+            {% include 'aeo_theme:button' with { label: cta_label, url: cta_url|default('#'), variant: 'primary' } only %}
           {% endif %}
           {% if cta_secondary_label %}
-            <a class="button button--ghost" href="{{ cta_secondary_url|default('#') }}">{{ cta_secondary_label }}</a>
+            {% include 'aeo_theme:button' with { label: cta_secondary_label, url: cta_secondary_url|default('#'), variant: 'ghost' } only %}
           {% endif %}
         </div>
       {% endif %}

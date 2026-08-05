@@ -1,31 +1,33 @@
 .button {
   display: inline-block;
   padding: 0.75rem 1.5rem;
-  background: var(--aeo-primary-container, var(--hub-accent-color));
-  color: var(--aeo-on-surface, #181d14);
-  border-radius: var(--aeo-radius, 8px);
+  background: var(--aeo-primary-container);
+  color: var(--aeo-on-surface);
+  border: 1px solid transparent;
+  border-radius: var(--aeo-radius);
   text-decoration: none;
   font-weight: 700;
-  /* Hover-Transition (Stitch: hover:brightness-110 + transition-all) */
-  transition: filter 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.2s ease;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+  cursor: pointer;
 }
 .button:hover {
-  filter: brightness(1.1);
   box-shadow: var(--aeo-hover-shadow);
+  filter: brightness(1.05);
 }
-.button:active {
-  transform: translateY(1px);
-}
-
-/* Ghost-Button (Design-System: 1px Border, transparent) */
+.button:active { transform: translateY(1px); }
 .button--ghost {
   background: transparent;
-  border: 2px solid #ffffff;
-  color: #ffffff;
-  backdrop-filter: blur(4px);
+  border: 1px solid var(--aeo-outline, #717a67);
+  color: var(--aeo-on-surface, #181d14);
 }
 .button--ghost:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(24, 29, 20, 0.05);
   filter: none;
-  box-shadow: none;
+}
+/* Mobile (bis 640): volle Breite, größere Tap-Fläche */
+@media (max-width: 640px) {
+  .button { width: 100%; text-align: center; }
 }
