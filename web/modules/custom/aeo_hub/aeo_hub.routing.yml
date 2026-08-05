@@ -65,7 +65,7 @@ aeo_hub.chat_api:
   requirements:
     _access: 'TRUE'
     _method: 'POST'
-    _csrf_token: 'TRUE'
+    _custom_access: '\Drupal\aeo_hub\Controller\ChatApiController::csrfOrAnonymousAccess'
   options:
     no_cache: TRUE
 
@@ -77,7 +77,7 @@ aeo_hub.chat_consent:
   requirements:
     _access: 'TRUE'
     _method: 'POST'
-    _csrf_token: 'TRUE'
+    _custom_access: '\Drupal\aeo_hub\Controller\ChatApiController::csrfOrAnonymousAccess'
   options:
     no_cache: TRUE
 

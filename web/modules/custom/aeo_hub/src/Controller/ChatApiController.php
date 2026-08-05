@@ -8,6 +8,8 @@ use Drupal\aeo_hub\Exception\LlmException;
 use Drupal\aeo_hub\Service\AeoChatServiceInterface;
 use Drupal\aeo_hub\Service\ChatBudgetServiceInterface;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Flood\FloodInterface;
 use Drupal\Core\State\StateInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -30,6 +32,26 @@ final class ChatApiController extends ControllerBase {
       $container->get('aeo_hub.chat_budget'),
       $container->get('state'),
     );
+  }
+
+  /**
+   * CSRF-Schutz fuer EINGELOGGTE Sessions, anon bleibt frei.
+   *
+   * Der Audit-Fund S-P0.3 betraf externe Formulare gegen eingeloggte Admins.
+   * Bei anon-Kunden gibt es kein CSRF-Risiko (keine privilegierte Aktion);
+   * zudem scheitert der Drupal-CSRF-Token bei anon + gecachten Seiten (kein
+   * Session-Cookie) — Rate-Limit + Budget schuetzen den Chat weiterhin.
+   */
+  public function csrfOrAnonymousAccess(): AccessResultInterface {
+    $account = $this->currentUser();
+    if ($account->isAnonymous()) {
+      return AccessResult::allowed();
+    }
+    $token = (string) \Drupal::requestStack()->getCurrentRequest()->headers->get('X-CSRF-Token', '');
+    if ($token !== '' && \Drupal::csrfToken()->validate($token)) {
+      return AccessResult::allowed();
+    }
+    return AccessResult::forbidden();
   }
 
   public function consent(Request $request): JsonResponse {
