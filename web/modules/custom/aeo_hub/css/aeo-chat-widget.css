@@ -59,6 +59,26 @@
   border-bottom: 1px solid #eee;
 }
 
+.aeo-chat-widget-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.aeo-chat-widget-clear {
+  border: 0;
+  background: none;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+  opacity: 0.6;
+}
+
+.aeo-chat-widget-clear:hover {
+  opacity: 1;
+}
+
 .aeo-chat-widget-title {
   font-weight: 700;
 }

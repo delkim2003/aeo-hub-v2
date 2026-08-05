@@ -16,6 +16,77 @@
     var sources = widget.querySelector('.aeo-chat-widget-sources');
     var thinking = widget.querySelector('.aeo-chat-widget-thinking');
     var thinkingText = widget.querySelector('.aeo-chat-widget-thinking-text');
+    var clear = widget.querySelector('.aeo-chat-widget-clear');
+
+    // Chat-Verlauf in localStorage persistieren (pro Domain getrennt —
+    // passt zur Hub-Isolation: watercraft.aeo-hub.local ≠ carp24.aeo-hub.local).
+    var STORAGE_KEY = 'aeo_chat_history';
+    var MAX_HISTORY = 50;
+    var history = loadHistory();
+
+    function loadHistory() {
+      try {
+        var raw = window.localStorage.getItem(STORAGE_KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      }
+      catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistory() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+      }
+      catch (e) {
+        // Private-Modus / Quota — Verlauf bleibt dann nur in dieser Session.
+      }
+    }
+
+    function pushHistory(role, text) {
+      history.push({ role: role, text: text });
+      if (history.length > MAX_HISTORY) {
+        history = history.slice(-MAX_HISTORY);
+      }
+      saveHistory();
+    }
+
+    function renderMessage(role, text) {
+      var line = document.createElement('div');
+      line.className = 'aeo-chat-widget-msg ' + (role === 'user' ? 'is-user' : 'is-bot');
+      var label = document.createElement('div');
+      label.className = 'aeo-chat-widget-msg-label';
+      label.textContent = role === 'user' ? 'Du' : 'Watercraft Berater';
+      var body = document.createElement('div');
+      body.className = 'aeo-chat-widget-msg-body';
+      body.textContent = text;
+      line.appendChild(label);
+      line.appendChild(body);
+      messages.appendChild(line);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function appendMessage(role, text) {
+      renderMessage(role, text);
+      pushHistory(role, text);
+    }
+
+    // Verlauf nach Reload wiederherstellen (Feedback 05.08.).
+    history.forEach(function (m) {
+      if (m && m.role && typeof m.text === 'string') {
+        renderMessage(m.role, m.text);
+      }
+    });
+
+    if (clear) {
+      clear.addEventListener('click', function () {
+        history = [];
+        saveHistory();
+        messages.textContent = '';
+        sources.textContent = '';
+      });
+    }
 
     // Karpfenangler-witzige Denk-Sprüche (Feedback 05.08.).
     var THINKING_PHRASES = [
@@ -70,21 +141,6 @@
       if (panel.classList.contains('is-open')) { closeWidget(); } else { open(); }
     });
     close.addEventListener('click', closeWidget);
-
-    function appendMessage(role, text) {
-      var line = document.createElement('div');
-      line.className = 'aeo-chat-widget-msg ' + (role === 'user' ? 'is-user' : 'is-bot');
-      var label = document.createElement('div');
-      label.className = 'aeo-chat-widget-msg-label';
-      label.textContent = role === 'user' ? 'Du' : 'Watercraft Berater';
-      var body = document.createElement('div');
-      body.className = 'aeo-chat-widget-msg-body';
-      body.textContent = text;
-      line.appendChild(label);
-      line.appendChild(body);
-      messages.appendChild(line);
-      messages.scrollTop = messages.scrollHeight;
-    }
 
     function renderSources(list) {
       sources.textContent = '';
