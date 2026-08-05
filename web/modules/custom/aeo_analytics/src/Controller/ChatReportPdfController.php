@@ -75,21 +75,84 @@ final class ChatReportPdfController extends ControllerBase {
     $tokens = (int) ($stats['total_tokens'] ?? 0);
     $cost = (float) ($stats['cost_estimate'] ?? 0);
     $trend = $stats['trend'] ?? [];
+    $gaps = $stats['knowledge_gaps'] ?? [];
+    $daily = array_slice($stats['daily'] ?? [], -14);
 
     $data = $report['data'] ?? [];
+    $reportType = ($report['report_type'] ?? '') === 'llm' ? 'LLM-Bericht' : 'Statistische Zusammenfassung';
+    $now = date('d.m.Y H:i');
 
-    // Intent-Kategorien als horizontale Balken (dompdf-freundlich, kein SVG).
+    // ── Executive Summary (deterministisch aus Stats + LLM) ──
+    $trendText = '—';
+    if (!empty($trend['previous']) && (int) $trend['previous'] > 0) {
+      $delta = (int) ($trend['current'] ?? 0) - (int) $trend['previous'];
+      $trendText = ($delta >= 0 ? '+' : '') . $delta . ' Anfragen vs. Vorperiode';
+    }
+    $topStem = !empty($stats['top_questions']) ? (string) $stats['top_questions'][0]['stem'] : '—';
+    $sentimentText = '';
+    if (isset($data['sentiment'])) {
+      $sentimentText = ' Stimmung: ' . $this->llmValueToString($data['sentiment']) . '.';
+    }
+    $summary = 'Im Zeitraum ' . $from . ' bis ' . $to . ' wurden ' . $total . ' Chat-Anfragen gestellt. '
+      . ($total > 0 ? number_format($rate, 1, ',', '.') . ' % konnten direkt beantwortet werden (Containment), '
+        . count($gaps) . ' wiederkehrende Wissenslücken wurden erkannt. ' : '')
+      . 'Häufigstes Thema: „' . $topStem . '". '
+      . ($trendText !== '—' ? 'Trend: ' . $trendText . '.' : '')
+      . $sentimentText;
+
+    // ── Intent-Kategorien: horizontale Balken mit Farben (dompdf-freundlich) ──
     $intentBars = '';
+    $colors = ['#003ecc', '#16a34a', '#f59e0b', '#ef4444', '#94a3b8', '#64748b'];
     if (!empty($data['intent_categories'])) {
+      $i = 0;
       foreach ($data['intent_categories'] as $cat) {
         $pct = (float) ($cat['share_pct'] ?? 0);
         $name = htmlspecialchars((string) ($cat['category'] ?? ''));
-        $intentBars .= '<div style="margin:4px 0;"><span style="font-size:11px;">' . $name . ' — ' . number_format($pct, 1, ',', '.') . '%</span>'
-          . '<div style="background:#eee;height:8px;width:100%;"><div style="background:#003ecc;height:8px;width:' . min(100, $pct) . '%;"></div></div></div>';
+        $color = $colors[$i % count($colors)];
+        $intentBars .= '<div style="margin:5px 0;">'
+          . '<div style="font-size:11px;margin-bottom:2px;"><strong>' . $name . '</strong> — ' . number_format($pct, 1, ',', '.') . '%</div>'
+          . '<div style="background:#e5e7eb;height:12px;width:100%;"><div style="background:' . $color . ';height:12px;width:' . min(100, $pct) . '%;display:block;"></div></div>'
+          . '</div>';
+        $i++;
       }
     }
 
-    // Top-Fragen Tabelle.
+    // ── Top-Themen (LLM) ──
+    $themesHtml = '';
+    if (!empty($data['top_themes'])) {
+      $items = $this->llmListItems($data['top_themes']);
+      $themesHtml = '<h2>Top-Themen</h2><ul>' . $items . '</ul>';
+    }
+
+    // ── Produktinteresse (LLM) ──
+    $productHtml = '';
+    if (isset($data['product_interest']) && $data['product_interest'] !== '') {
+      $productHtml = '<h2>Produktinteresse</h2><div class="box">' . $this->llmValueToString($data['product_interest']) . '</div>';
+    }
+
+    // ── Sentiment (LLM) ──
+    $sentimentHtml = '';
+    if (isset($data['sentiment']) && $data['sentiment'] !== '') {
+      $sentimentHtml = '<h2>Stimmung</h2><div class="box">' . $this->llmValueToString($data['sentiment']) . '</div>';
+    }
+
+    // ── Tägliche Anfragen: Balken-Chart (letzte 14 Tage) ──
+    $dailyChart = '';
+    if (!empty($daily)) {
+      $maxDaily = max(1, max(array_map(static fn (array $d): int => (int) ($d['count'] ?? 0), $daily)));
+      $rows = [];
+      foreach ($daily as $d) {
+        $c = (int) ($d['count'] ?? 0);
+        $pct = round(($c / $maxDaily) * 100, 1);
+        $rows[] = '<div style="margin:2px 0;font-size:9px;">'
+          . '<span style="display:inline-block;width:52px;">' . htmlspecialchars(substr((string) ($d['date'] ?? ''), 5)) . '</span>'
+          . '<span style="display:inline-block;background:#003ecc;height:10px;width:' . max(2, $pct) . '%;"></span>'
+          . '<span style="margin-left:4px;">' . $c . '</span></div>';
+      }
+      $dailyChart = '<h2>Tägliche Anfragen (letzte 14 Tage)</h2>' . implode('', $rows);
+    }
+
+    // ── Top-Fragen Tabelle ──
     $topRows = '';
     foreach (array_slice($stats['top_questions'] ?? [], 0, 10) as $q) {
       $topRows .= '<tr><td>' . htmlspecialchars((string) ($q['stem'] ?? '')) . '</td>'
@@ -97,58 +160,127 @@ final class ChatReportPdfController extends ControllerBase {
         . '<td style="text-align:right;">' . number_format((float) ($q['answered_ok_rate'] ?? 0), 1, ',', '.') . ' %</td></tr>';
     }
 
-    // Wissenslücken.
+    // ── Wissenslücken (LLM mit content_empfehlung, sonst Stats) ──
     $gapItems = '';
-    foreach (array_slice($stats['knowledge_gaps'] ?? [], 0, 10) as $g) {
-      $gapItems .= '<li>' . htmlspecialchars((string) ($g['stem'] ?? '')) . ' (' . (int) ($g['count'] ?? 0) . '×)</li>';
+    if (!empty($data['knowledge_gaps'])) {
+      foreach (array_slice($data['knowledge_gaps'], 0, 10) as $g) {
+        if (is_array($g)) {
+          $stem = (string) ($g['gap'] ?? $g['stem'] ?? $g['question'] ?? '');
+          $rec = (string) ($g['content_empfehlung'] ?? $g['empfehlung'] ?? '');
+          $gapItems .= '<li><strong>' . htmlspecialchars($stem !== '' ? $stem : json_encode($g)) . '</strong>'
+            . ($rec !== '' ? ' — Empfehlung: ' . htmlspecialchars($rec) : '') . '</li>';
+        }
+        else {
+          $gapItems .= '<li>' . htmlspecialchars((string) $g) . '</li>';
+        }
+      }
     }
-
-    // Empfehlungen.
-    $recItems = '';
-    foreach (($data['recommendations'] ?? []) as $rec) {
-      $text = is_string($rec) ? $rec : (is_array($rec) ? implode(': ', array_filter(array_map('strval', $rec))) : '');
-      if ($text !== '') {
-        $recItems .= '<li>' . htmlspecialchars($text) . '</li>';
+    elseif (!empty($gaps)) {
+      foreach (array_slice($gaps, 0, 10) as $g) {
+        $gapItems .= '<li>' . htmlspecialchars((string) ($g['stem'] ?? '')) . ' (' . (int) ($g['count'] ?? 0) . '×)</li>';
       }
     }
 
-    $trendText = '—';
-    if (!empty($trend['previous']) && (int) $trend['previous'] > 0) {
-      $delta = (int) ($trend['current'] ?? 0) - (int) $trend['previous'];
-      $trendText = ($delta >= 0 ? '+' : '') . $delta . ' vs. Vorperiode';
+    // ── Handlungsempfehlungen (LLM) ──
+    $recItems = '';
+    if (!empty($data['recommendations'])) {
+      $recItems = $this->llmListItems($data['recommendations']);
     }
 
-    $now = date('d.m.Y H:i');
-    $reportType = ($report['report_type'] ?? '') === 'llm' ? 'LLM-Bericht' : 'Statistische Zusammenfassung';
-
     return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>'
-      . 'body{font-family:DejaVu Sans,sans-serif;font-size:12px;color:#1f2937;margin:24px;}'
+      . 'body{font-family:DejaVu Sans,sans-serif;font-size:12px;color:#1f2937;margin:28px;}'
       . 'h1{color:#003ecc;font-size:20px;margin-bottom:2px;}'
-      . 'h2{color:#003ecc;font-size:15px;border-bottom:2px solid #003ecc;padding-bottom:4px;margin-top:20px;}'
-      . 'h3{font-size:12px;margin:12px 0 4px;}'
+      . 'h2{color:#003ecc;font-size:14px;border-bottom:2px solid #003ecc;padding-bottom:4px;margin-top:18px;}'
       . 'table{width:100%;border-collapse:collapse;margin:8px 0;}'
       . 'th,td{border:1px solid #d1d5db;padding:6px 8px;text-align:left;font-size:11px;}'
       . 'th{background:#f3f4f6;}'
-      . '.kpi td{font-size:13px;font-weight:bold;text-align:center;padding:10px;background:#f8fafc;}'
-      . '.footer{margin-top:28px;font-size:9px;color:#9ca3af;border-top:1px solid #e5e7eb;padding-top:6px;}'
+      . '.kpi td{font-size:12px;font-weight:bold;text-align:center;padding:10px;background:#f8fafc;border:1px solid #d1d5db;}'
+      . '.summary{background:#f0f5ff;border-left:4px solid #003ecc;padding:10px 12px;font-size:11px;margin:10px 0;}'
+      . '.box{background:#f9fafb;border:1px solid #e5e7eb;padding:8px 10px;font-size:11px;margin:6px 0;}'
       . 'ul{margin:6px 0 6px 18px;padding:0;}li{margin-bottom:4px;font-size:11px;}'
+      . '.footer{margin-top:28px;font-size:9px;color:#9ca3af;border-top:1px solid #e5e7eb;padding-top:6px;}'
       . '</style></head><body>'
       . '<h1>KI-Chat Business-Bericht</h1>'
-      . '<div style="color:#6b7280;font-size:11px;">Watercraft Baits · Zeitraum ' . htmlspecialchars($from) . ' bis ' . htmlspecialchars($to) . ' · Generiert ' . $now . ' · ' . $reportType . '</div>'
+      . '<div style="color:#6b7280;font-size:11px;">Watercraft Baits · ' . $reportType . ' · Zeitraum ' . htmlspecialchars($from) . ' bis ' . htmlspecialchars($to) . ' · Generiert ' . $now . '</div>'
+      . '<div class="summary"><strong>Executive Summary:</strong> ' . htmlspecialchars($summary) . '</div>'
       . '<table class="kpi"><tr>'
       . '<td>Anfragen<br>' . $total . '</td>'
       . '<td>Beantwortungsquote<br>' . ($total > 0 ? number_format($rate, 1, ',', '.') . ' %' : '—') . '</td>'
-      . '<td>Trend<br>' . $trendText . '</td>'
+      . '<td>Trend<br>' . htmlspecialchars($trendText) . '</td>'
       . '<td>Ø Antwortlänge<br>' . $avgLen . ' Zeichen</td>'
       . '<td>Token / Kosten<br>' . number_format($tokens, 0, ',', '.') . ' / ' . number_format($cost, 2, ',', '.') . ' €</td>'
       . '</tr></table>'
-      . ($intentBars !== '' ? '<h2>Intent-Kategorien</h2>' . $intentBars : '')
+      . ($intentBars !== '' ? '<h2>Intent-Kategorien (Kundenabsichten)</h2>' . $intentBars : '')
+      . $themesHtml
+      . $productHtml
+      . $sentimentHtml
+      . $dailyChart
       . '<h2>Top-Fragen</h2><table><tr><th>Frage</th><th>Anzahl</th><th>Beantwortungsquote</th></tr>' . ($topRows ?: '<tr><td colspan="3">Keine Daten</td></tr>') . '</table>'
       . '<h2>Wissenslücken</h2>' . ($gapItems !== '' ? '<ul>' . $gapItems . '</ul>' : '<p>Keine Wissenslücken — alle Fragen beantwortet.</p>')
       . ($recItems !== '' ? '<h2>Handlungsempfehlungen</h2><ul>' . $recItems . '</ul>' : '')
       . '<div class="footer">Anonymisierte aggregierte Kennzahlen — keine personenbezogenen Daten. '
       . 'Chat-Anfragen werden ohne Personenbezug gespeichert und nach 30 Tagen automatisch gelöscht.</div>'
       . '</body></html>';
+  }
+
+  /**
+   * Konvertiert LLM-Werte (String oder Array von Strings/Arrays) in
+   * eine HTML-Liste. Alle Werte htmlspecialchars().
+   *
+   * @param mixed $value
+   */
+  private function llmListItems(mixed $value): string {
+    $items = [];
+    $flat = is_array($value) ? $value : [$value];
+    foreach ($flat as $item) {
+      if (is_array($item)) {
+        $parts = [];
+        foreach ($item as $k => $v) {
+          if (is_string($v) || is_int($v) || is_float($v)) {
+            $parts[] = (string) $v;
+          }
+        }
+        $text = implode(': ', $parts);
+      }
+      else {
+        $text = (string) $item;
+      }
+      if ($text !== '') {
+        $items[] = htmlspecialchars($text);
+      }
+    }
+    return '<li>' . implode('</li><li>', $items) . '</li>';
+  }
+
+  /**
+   * LLM-Wert als lesbarer String (String direkt, Array als Listen-Text).
+   *
+   * @param mixed $value
+   */
+  private function llmValueToString(mixed $value): string {
+    if (is_string($value)) {
+      return htmlspecialchars($value);
+    }
+    if (is_array($value)) {
+      $items = [];
+      foreach ($value as $item) {
+        if (is_string($item)) {
+          $items[] = htmlspecialchars($item);
+        }
+        elseif (is_array($item)) {
+          $parts = [];
+          foreach ($item as $k => $v) {
+            if (is_string($v)) {
+              // Numerische Array-Keys (0,1,2) nicht mit ausgeben.
+              $parts[] = is_int($k) ? htmlspecialchars($v) : $k . ': ' . htmlspecialchars($v);
+            }
+          }
+          $items[] = implode('; ', $parts);
+        }
+      }
+      return implode('. ', $items);
+    }
+    return '';
   }
 
 }
