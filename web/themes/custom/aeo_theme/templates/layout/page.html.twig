@@ -1,0 +1,18 @@
+{#
+  Minimales Barebones-Layout (Sprint 7).
+  NUR Layout-Wrapper + Regionen — KEINE fest codierten Inhalte (Audit P1-1).
+  Accessibility-Anker #main-content ist Pflicht (Skip-Link).
+#}
+<div class="page">
+  <a id="main-content" tabindex="-1"></a>
+  <header class="page__header">
+    {{ page.header }}
+    {{ page.primary_menu }}
+  </header>
+  <main role="main" class="page__main">
+    {{ page.content }}
+  </main>
+  <footer class="page__footer">
+    {{ page.footer }}
+  </footer>
+</div>

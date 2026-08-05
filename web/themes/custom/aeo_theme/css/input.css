@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Design-Tokens AEO Hub / Watercraft (Sprint 7).
+  Helle Theme — große Logos (450px+), scharfe Border-Beams, KEINE weichen Glows, KEIN Dark Mode.
+  Hub-Branding kommt vom HubResolver (aeo_multihub) als CSS-Variablen — hier nur Fallbacks.
+*/
+:root {
+  --hub-accent-color: #26ce20; /* Fallback Watercraft */
+  --hub-headline-font: 'Inter', sans-serif;
+  --hub-body-font: 'Inter', sans-serif;
+  --hub-mono-font: 'JetBrains Mono', monospace;
+  --aeo-radius: 2px;
+  --aeo-border-beam: 0 0 0 1px #e5e7eb;
+}

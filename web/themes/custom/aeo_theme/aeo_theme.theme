@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @file
+ * AEO Theme — Preprocess-Hooks für SDC-Data-Mapping (Sprint 7).
+ *
+ * Regel (Skill stitch-to-drupal-sdc-workflow, Experten-Audit):
+ * Komplexe Werte (Bilder, Links, Media) IMMER hier auflösen und als
+ * Props an die SDCs übergeben — NICHT im Twig (file_url() gibt es ohne
+ * twig_tweak nicht).
+ */
+
+use Drupal\node\NodeInterface;
+
+/**
+ * Beispiel: Blog-Teaser-Bild als Prop aufbereiten.
+ */
+function aeo_theme_preprocess_node__blog(array &$variables): void {
+  $node = $variables['node'] ?? NULL;
+  if (!$node instanceof NodeInterface) {
+    return;
+  }
+  if ($node->hasField('field_image') && !$node->get('field_image')->isEmpty()) {
+    $fid = $node->get('field_image')->target_id;
+    $file = \Drupal\file\Entity\File::load($fid);
+    if ($file !== NULL) {
+      $variables['hero_image'] = \Drupal::service('file_url_generator')
+        ->generateAbsoluteString($file->getFileUri());
+    }
+  }
+  $variables['answer_text'] = $node->hasField('field_aeo_answer')
+    ? (string) $node->get('field_aeo_answer')->value
+    : '';
+}

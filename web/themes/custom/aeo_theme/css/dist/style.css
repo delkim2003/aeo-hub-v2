@@ -1,0 +1,46 @@
+/*
+  Kompilierte Baseline für den Barebones-Start (Sprint 7).
+  Wird später durch den Tailwind-Build (dist/style.css) ersetzt.
+*/
+:root {
+  --hub-accent-color: #26ce20;
+  --hub-headline-font: 'Inter', sans-serif;
+  --hub-body-font: 'Inter', sans-serif;
+  --hub-mono-font: 'JetBrains Mono', monospace;
+}
+
+body {
+  margin: 0;
+  font-family: var(--hub-body-font);
+  background: #ffffff;
+  color: #1f2937;
+  line-height: 1.5;
+}
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.page__header {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.page__main {
+  flex: 1;
+  padding: 1rem;
+  max-width: 1200px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto;
+}
+
+.page__footer {
+  border-top: 1px solid #e5e7eb;
+  padding: 1rem;
+}
+
+a {
+  color: #003ecc;
+}

@@ -1,0 +1,18 @@
+aeo_theme.small:
+  label: Small
+  mediaQuery: 'all and (min-width: 560px)'
+  weight: 0
+  multipliers:
+    - 1x
+aeo_theme.medium:
+  label: Medium
+  mediaQuery: 'all and (min-width: 851px)'
+  weight: 1
+  multipliers:
+    - 1x
+aeo_theme.large:
+  label: Large
+  mediaQuery: 'all and (min-width: 1280px)'
+  weight: 2
+  multipliers:
+    - 1x
