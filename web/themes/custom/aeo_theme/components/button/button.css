@@ -10,3 +10,15 @@
 .button:hover {
   box-shadow: var(--aeo-hover-shadow);
 }
+
+/* Ghost-Button (Design-System: 1px Border, transparent) */
+.button--ghost {
+  background: transparent;
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  backdrop-filter: blur(4px);
+}
+.button--ghost:hover {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+}
