@@ -29,12 +29,15 @@
 }
 
 .aeo-chat-widget-panel {
+  /* Standard geschlossen — NIE display:flex direkt setzen, sonst wird das
+     [hidden]-Attribut (bzw. die fehlende is-open-Klasse) überschrieben und
+     das Panel ist immer sichtbar (Bug 05.08.). */
+  display: none;
   position: absolute;
   bottom: 52px;
   right: 0;
   width: 360px;
   max-width: calc(100vw - 32px);
-  display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 12px;
@@ -42,6 +45,10 @@
   border: 1px solid #ddd;
   border-radius: 10px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.aeo-chat-widget-panel.is-open {
+  display: flex;
 }
 
 .aeo-chat-widget-header {

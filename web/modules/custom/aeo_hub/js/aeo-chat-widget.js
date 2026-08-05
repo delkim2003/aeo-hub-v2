@@ -15,19 +15,26 @@
     var status = widget.querySelector('.aeo-chat-widget-status');
     var sources = widget.querySelector('.aeo-chat-widget-sources');
 
+    // Aus dem Footer-Kontext lösen: Im body liegt das fixed-Widget im
+    // Wurzel-Stacking-Kontext und ist über dem Content klickbar
+    // (Bug 05.08.: site-footer hat z-index:1 < layout-main-wrapper z:2).
+    if (widget.parentElement !== document.body) {
+      document.body.appendChild(widget);
+    }
+
     function open() {
-      panel.hidden = false;
+      panel.classList.add('is-open');
       toggle.setAttribute('aria-expanded', 'true');
       input.focus();
     }
 
     function closeWidget() {
-      panel.hidden = true;
+      panel.classList.remove('is-open');
       toggle.setAttribute('aria-expanded', 'false');
     }
 
     toggle.addEventListener('click', function () {
-      if (panel.hidden) { open(); } else { closeWidget(); }
+      if (panel.classList.contains('is-open')) { closeWidget(); } else { open(); }
     });
     close.addEventListener('click', closeWidget);
 
