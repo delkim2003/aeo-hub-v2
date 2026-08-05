@@ -211,6 +211,11 @@ final class DashboardController extends ControllerBase {
           '#attributes' => ['class' => ['button', 'aeo-chat-refresh-btn']],
         ],
       ],
+      'pdf_form' => [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['aeo-chat-pdf-form']],
+        'form' => $this->formBuilder()->getForm(\Drupal\aeo_analytics\Form\ChatReportPdfForm::class),
+      ],
     ];
   }
 

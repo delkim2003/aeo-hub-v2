@@ -17,6 +17,22 @@ aeo_analytics.dashboard:
   requirements:
     _permission: 'view aeo dashboard'
 
+aeo_analytics.chat_report_pdf_form:
+  path: '/admin/aeo/chat-report/pdf-form'
+  defaults:
+    _form: '\Drupal\aeo_analytics\Form\ChatReportPdfForm'
+    _title: 'Chat-Report PDF'
+  requirements:
+    _permission: 'view aeo dashboard'
+
+aeo_analytics.chat_report_pdf:
+  path: '/admin/aeo/chat-report/pdf'
+  defaults:
+    _controller: '\Drupal\aeo_analytics\Controller\ChatReportPdfController::generate'
+    _title: 'Chat-Report PDF Download'
+  requirements:
+    _permission: 'view aeo dashboard'
+
 aeo_analytics.dashboard_publish:
   path: '/admin/aeo/dashboard/publish/{node}'
   defaults:
