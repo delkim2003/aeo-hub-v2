@@ -159,8 +159,10 @@ function aeo_multihub_entity_query_alter(QueryInterface $query): void {
   ];
   // Frontpage (Blog-Liste) explizit aufnehmen — NICHT als '/' in die Liste
   // (das würde ALLE Pfade matchen), sondern als exakter Pfad-Vergleich.
+  // Auch den Sprach-Root '/de' (ohne trailing slash) berücksichtigen:
+  // nach dem Redirect '/' → '/de' ist PathInfo '/de', nicht '/'.
   // Befund Hub-Test B: Frontpage zeigte Blogs anderer Hubs.
-  $found = ($path === '/' || $path === '');
+  $found = ($path === '/' || $path === '' || preg_match('#^/[a-z]{2}$#', $path));
   if (!$found) {
     foreach ($whitelist as $prefix) {
       if (\str_starts_with($path, $prefix)) {
@@ -551,7 +553,11 @@ function aeo_multihub_entity_access(EntityInterface $entity, string $operation, 
     return AccessResult::neutral();
   }
 
-  $ref = $entity->get('field_hub_reference')->value;
+  // field_hub_reference ist ein entity_reference-Feld → Wert liegt in
+  // ->target_id (nicht ->value, das ist bei entity_reference immer NULL).
+  $item = $entity->get('field_hub_reference');
+  $ref = $item->target_id ?? NULL;
+
   try {
     $hubId = \Drupal::service('aeo_multihub.hub_resolver')->getHubId();
   }
