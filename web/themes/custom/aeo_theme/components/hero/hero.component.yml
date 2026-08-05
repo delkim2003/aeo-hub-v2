@@ -25,6 +25,10 @@ props:
       type: string
       title: Sekundär-CTA
       description: Ghost-Button (weiß, Border)
+    cta_secondary_url:
+      type: string
+      title: Sekundär-CTA-Ziel
+      description: Link-Ziel des Ghost-Buttons
     image_url:
       type: string
       title: Hintergrundbild

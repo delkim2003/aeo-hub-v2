@@ -19,7 +19,7 @@
             <a class="button button--primary" href="{{ cta_url|default('#') }}">{{ cta_label }}</a>
           {% endif %}
           {% if cta_secondary_label %}
-            <a class="button button--ghost" href="#">{{ cta_secondary_label }}</a>
+            <a class="button button--ghost" href="{{ cta_secondary_url|default('#') }}">{{ cta_secondary_label }}</a>
           {% endif %}
         </div>
       {% endif %}
