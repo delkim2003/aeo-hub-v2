@@ -6,9 +6,15 @@
   border-radius: var(--aeo-radius, 8px);
   text-decoration: none;
   font-weight: 700;
+  /* Hover-Transition (Stitch: hover:brightness-110 + transition-all) */
+  transition: filter 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.2s ease;
 }
 .button:hover {
+  filter: brightness(1.1);
   box-shadow: var(--aeo-hover-shadow);
+}
+.button:active {
+  transform: translateY(1px);
 }
 
 /* Ghost-Button (Design-System: 1px Border, transparent) */
@@ -20,5 +26,6 @@
 }
 .button--ghost:hover {
   background: rgba(255, 255, 255, 0.1);
+  filter: none;
   box-shadow: none;
 }
