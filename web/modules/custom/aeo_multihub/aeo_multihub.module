@@ -10,8 +10,12 @@ declare(strict_types=1);
  */
 
 use Drupal\aeo_multihub\Entity\Hub;
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\Query\QueryInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
 
@@ -521,4 +525,50 @@ function aeo_multihub_page_attachments_alter(array &$attachments): void {
       unset($head[$key]);
     }
   }
+}
+
+/**
+ * Implements hook_entity_access().
+ *
+ * Hub-Isolation für Node-DETAIL-Seiten: Ein Node ist nur auf dem Host seines
+ * Hubs sichtbar (field_hub_reference vs. aktiver Hub). Der
+ * entity_query_alter filtert nur Listen-Queries — Einzel-Nodes werden direkt
+ * via Node::load() geladen und brauchen diesen Access-Check (Befund
+ * Hub-Test C: carp24 zeigte /node/43 und watercraft /de/blog/carp24-...).
+ */
+function aeo_multihub_entity_access(EntityInterface $entity, string $operation, AccountInterface $account): AccessResultInterface {
+  if ($operation !== 'view' || !$entity instanceof NodeInterface) {
+    return AccessResult::neutral();
+  }
+  if (PHP_SAPI === 'cli') {
+    return AccessResult::neutral();
+  }
+  // Admins und Content-Manager verwalten alle Hubs → sehen alles.
+  if ($account->id() === 1 || $account->hasPermission('administer nodes')) {
+    return AccessResult::neutral();
+  }
+  if (!$entity->hasField('field_hub_reference')) {
+    return AccessResult::neutral();
+  }
+
+  $ref = $entity->get('field_hub_reference')->value;
+  try {
+    $hubId = \Drupal::service('aeo_multihub.hub_resolver')->getHubId();
+  }
+  catch (\Exception) {
+    return AccessResult::neutral();
+  }
+
+  if ($hubId === 'default') {
+    // Default-Hub: nur hub-lose oder 'default'-Nodes sichtbar.
+    if ($ref === NULL || $ref === '' || $ref === 'default') {
+      return AccessResult::neutral();
+    }
+    return AccessResult::forbidden();
+  }
+
+  if ($ref === $hubId) {
+    return AccessResult::neutral();
+  }
+  return AccessResult::forbidden();
 }
