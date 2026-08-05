@@ -3,10 +3,10 @@
   bottom: 16px;
   right: 16px;
   z-index: 1000;
-  font-family: inherit;
+  font-family: var(--hub-body-font, 'Inter', sans-serif);
   font-size: 14px;
   line-height: 1.45;
-  color: #1b1b1b;
+  color: var(--aeo-on-surface, #181d14);
 }
 
 .aeo-chat-widget-toggle {
@@ -16,8 +16,8 @@
   padding: 12px 18px;
   border: 0;
   border-radius: 999px;
-  background: #003ecc;
-  color: #fff;
+  background: var(--aeo-primary-container, #66b032);
+  color: var(--aeo-on-surface, #181d14);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -25,7 +25,7 @@
 }
 
 .aeo-chat-widget-toggle:hover {
-  background: #002fa3;
+  background: #5b982b;
 }
 
 .aeo-chat-widget-panel {
@@ -41,9 +41,9 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px;
-  background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 10px;
+  background: var(--aeo-surface, #f7fbec);
+  border: 1px solid var(--aeo-outline-variant, #c0cab4);
+  border-radius: var(--aeo-radius, 8px);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
 }
 
@@ -55,8 +55,25 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #eee;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--aeo-on-surface, #181d14);
+  color: #fff;
+  border-radius: var(--aeo-radius, 8px);
+}
+
+.aeo-chat-widget-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.aeo-chat-widget-logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 4px;
 }
 
 .aeo-chat-widget-header-actions {
@@ -80,7 +97,10 @@
 }
 
 .aeo-chat-widget-title {
-  font-weight: 700;
+  font-family: var(--hub-headline-font, 'Bebas Neue', sans-serif);
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: 0.05em;
 }
 
 .aeo-chat-widget-close {
@@ -103,22 +123,28 @@
 
 .aeo-chat-widget-msg {
   padding: 8px 10px;
-  border-radius: 8px;
-  background: #f3f4f6;
+  border-radius: var(--aeo-radius, 8px);
+  background: var(--aeo-surface-container-lowest, #ffffff);
+  color: var(--aeo-on-surface, #181d14);
   max-width: 90%;
 }
 
 .aeo-chat-widget-msg.is-user {
   align-self: flex-end;
-  background: #e8efff;
+  background: var(--aeo-primary-container, #66b032);
+  color: var(--aeo-on-surface, #181d14);
 }
 
 .aeo-chat-widget-msg-label {
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  color: #666;
+  color: var(--aeo-on-surface-variant, #414939);
   margin-bottom: 2px;
+}
+
+.aeo-chat-widget-msg.is-user .aeo-chat-widget-msg-label {
+  color: rgba(24, 29, 20, 0.7);
 }
 
 .aeo-chat-widget-msg-body {
@@ -131,7 +157,7 @@
   gap: 8px;
   align-items: flex-start;
   font-size: 12px;
-  color: #555;
+  color: var(--aeo-on-surface-variant, #414939);
 }
 
 /* Checkbox explizit als Viereck — Olivero/globales Form-CSS setzt
@@ -146,7 +172,7 @@
   padding: 0;
   border-radius: 2px;
   flex-shrink: 0;
-  accent-color: #003ecc;
+  accent-color: var(--aeo-primary-container, #66b032);
 }
 
 .aeo-chat-widget-form {
@@ -157,17 +183,24 @@
 .aeo-chat-widget-input {
   flex: 1;
   padding: 8px 10px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
+  border: 1px solid var(--aeo-outline-variant, #c0cab4);
+  border-radius: var(--aeo-radius, 8px);
+  font-family: var(--hub-body-font, 'Inter', sans-serif);
   font-size: 14px;
+  background: #ffffff;
+}
+
+.aeo-chat-widget-input:focus {
+  outline: none;
+  border-color: var(--aeo-primary-container, #66b032);
 }
 
 .aeo-chat-widget-send {
   padding: 8px 14px;
   border: 0;
-  border-radius: 6px;
-  background: #003ecc;
-  color: #fff;
+  border-radius: var(--aeo-radius, 8px);
+  background: var(--aeo-primary-container, #66b032);
+  color: var(--aeo-on-surface, #181d14);
   font-weight: 600;
   cursor: pointer;
 }
@@ -177,7 +210,7 @@
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: #666;
+  color: var(--aeo-on-surface-variant, #414939);
   padding: 2px 0;
 }
 
@@ -194,7 +227,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #003ecc;
+  background: var(--aeo-primary-container, #66b032);
   animation: aeo-chat-bounce 1.2s infinite ease-in-out;
 }
 
@@ -219,17 +252,17 @@
 
 .aeo-chat-widget-status {
   font-size: 12px;
-  color: #888;
+  color: var(--aeo-on-surface-variant, #414939);
   min-height: 14px;
 }
 
 .aeo-chat-widget-sources {
   font-size: 12px;
-  color: #444;
+  color: var(--aeo-on-surface-variant, #414939);
 }
 
 .aeo-chat-widget-sources a {
-  color: #003ecc;
+  color: var(--aeo-primary-container, #66b032);
 }
 
 @media (max-width: 480px) {
