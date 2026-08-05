@@ -1,19 +1,33 @@
 /*
-  Kompilierte Baseline für den Barebones-Start (Sprint 7).
-  Wird später durch den Tailwind-Build (dist/style.css) ersetzt.
+  Kompilierte Baseline — Watercraft Editorial System Tokens (Sprint 7, Phase 1).
+  Wird durch den Tailwind-Build (dist/style.css) ersetzt, sobald die Pipeline steht.
 */
+
 :root {
-  --hub-accent-color: #26ce20;
-  --hub-headline-font: 'Inter', sans-serif;
+  --hub-accent-color: #66b032;
+  --hub-headline-font: 'Bebas Neue', sans-serif;
   --hub-body-font: 'Inter', sans-serif;
   --hub-mono-font: 'JetBrains Mono', monospace;
+  --aeo-surface: #f7fbec;
+  --aeo-surface-container: #ebf0e1;
+  --aeo-on-surface: #181d14;
+  --aeo-primary: #316b00;
+  --aeo-primary-container: #66b032;
+  --aeo-secondary-container: #fdcd74;
+  --aeo-outline: #717a67;
+  --aeo-radius: 8px;
+  --aeo-radius-sm: 4px;
+  --aeo-container-max: 1280px;
+  --aeo-gutter: 24px;
+  --aeo-hairline: 1px solid rgba(24, 29, 20, 0.12);
+  --aeo-hover-shadow: 0 4px 16px rgba(24, 29, 20, 0.05);
 }
 
 body {
   margin: 0;
   font-family: var(--hub-body-font);
-  background: #ffffff;
-  color: #1f2937;
+  background: var(--aeo-surface);
+  color: var(--aeo-on-surface);
   line-height: 1.5;
 }
 
@@ -24,23 +38,43 @@ body {
 }
 
 .page__header {
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: var(--aeo-hairline);
 }
 
 .page__main {
   flex: 1;
-  padding: 1rem;
-  max-width: 1200px;
   width: 100%;
-  box-sizing: border-box;
+  max-width: var(--aeo-container-max);
   margin: 0 auto;
+  padding: var(--aeo-gutter);
+  box-sizing: border-box;
 }
 
 .page__footer {
-  border-top: 1px solid #e5e7eb;
-  padding: 1rem;
+  border-top: var(--aeo-hairline);
+  padding: var(--aeo-gutter);
 }
 
 a {
-  color: #003ecc;
+  color: var(--aeo-primary);
+}
+
+h1, h2, h3 {
+  font-family: var(--hub-headline-font);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+/* Buttons nach Design-System: Primary Neon-Green */
+.button {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  background: var(--aeo-primary-container);
+  color: var(--aeo-on-surface);
+  border-radius: var(--aeo-radius);
+  text-decoration: none;
+  font-weight: 700;
+}
+.button:hover {
+  box-shadow: var(--aeo-hover-shadow);
 }

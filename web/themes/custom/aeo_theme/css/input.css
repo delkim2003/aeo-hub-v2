@@ -3,15 +3,79 @@
 @tailwind utilities;
 
 /*
-  Design-Tokens AEO Hub / Watercraft (Sprint 7).
-  Helle Theme — große Logos (450px+), scharfe Border-Beams, KEINE weichen Glows, KEIN Dark Mode.
-  Hub-Branding kommt vom HubResolver (aeo_multihub) als CSS-Variablen — hier nur Fallbacks.
+  Design-Tokens — Watercraft Editorial System (Stitch-Projekt 16842567795337446767).
+  Phase 1 Token-Synchronisation (Skill stitch-to-drupal-sdc-workflow).
+  Helle Theme: Cream-Surface, Neon-Green Primary, Sand Secondary, Anthracite Neutral.
+  KEINE schweren Schatten — Tonal Layers + Hairline Borders.
+  Hub-Branding (--hub-accent-color) kommt vom HubResolver (aeo_multihub) — Fallback hier.
 */
+
 :root {
-  --hub-accent-color: #26ce20; /* Fallback Watercraft */
-  --hub-headline-font: 'Inter', sans-serif;
+  /* Hub-Fallbacks */
+  --hub-accent-color: #66b032;        /* Watercraft Neon-Green (Stitch) */
+  --hub-headline-font: 'Bebas Neue', sans-serif;
   --hub-body-font: 'Inter', sans-serif;
   --hub-mono-font: 'JetBrains Mono', monospace;
-  --aeo-radius: 2px;
-  --aeo-border-beam: 0 0 0 1px #e5e7eb;
+
+  /* Stitch Design Tokens */
+  --aeo-surface: #f7fbec;
+  --aeo-surface-container: #ebf0e1;
+  --aeo-surface-container-low: #f1f5e6;
+  --aeo-surface-container-high: #e5eadb;
+  --aeo-surface-container-highest: #e0e4d6;
+  --aeo-on-surface: #181d14;
+  --aeo-on-surface-variant: #414939;
+  --aeo-primary: #316b00;
+  --aeo-primary-container: #66b032;
+  --aeo-on-primary: #ffffff;
+  --aeo-secondary: #7b5804;
+  --aeo-secondary-container: #fdcd74;
+  --aeo-outline: #717a67;
+  --aeo-outline-variant: #c0cab4;
+
+  /* Radius (ROUND_EIGHT) */
+  --aeo-radius: 8px;
+  --aeo-radius-sm: 4px;
+
+  /* Spacing (8px scale) */
+  --aeo-space-unit: 8px;
+  --aeo-container-max: 1280px;
+  --aeo-gutter: 24px;
+  --aeo-margin-mobile: 16px;
+  --aeo-margin-desktop: 48px;
+
+  /* Elevation: Hairlines statt Schatten */
+  --aeo-hairline: 1px solid rgba(24, 29, 20, 0.12);
+  --aeo-hover-shadow: 0 4px 16px rgba(24, 29, 20, 0.05);
+}
+
+/* Typografie (Bebas Neue Headlines / Inter Body) */
+.aeo-display-hero {
+  font-family: var(--hub-headline-font);
+  font-size: clamp(64px, 8vw, 80px);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+.aeo-headline-section {
+  font-family: var(--hub-headline-font);
+  font-size: clamp(36px, 5vw, 48px);
+  font-weight: 400;
+  line-height: 1.0;
+  letter-spacing: 0.01em;
+}
+.aeo-headline-sm {
+  font-family: var(--hub-headline-font);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+}
+.aeo-label-caps {
+  font-family: var(--hub-body-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
