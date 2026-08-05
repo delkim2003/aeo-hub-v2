@@ -58,6 +58,11 @@ function aeo_multihub_preprocess_html(array &$variables): void {
 
   $cacheTag = 'hub:' . $hub->id();
 
+  // Cache pro Subdomain trennen (Multi-Hub): Branding-Meta-Tags sind
+  // hub-abhängig — ohne url.site-Kontext liefert der Page-Cache das
+  // Branding des ERSTEN Hosts an alle Subdomains (Befund Hub-Test A).
+  $variables['page']['#cache']['contexts'][] = 'url.site';
+
   // 1. theme-color from accent_color
   if ($hub->hasField('accent_color') && !$hub->get('accent_color')->isEmpty()) {
     $variables['page']['#attached']['html_head'][] = [
@@ -178,6 +183,10 @@ function aeo_multihub_page_attachments(array &$attachments): void {
   if (PHP_SAPI === 'cli') {
     return;
   }
+
+  // JSON-LD (site-level und node-level) ist hub-abhängig → pro Subdomain
+  // cachen (Befund Hub-Test A: carp24 zeigte "name":"Watercraft").
+  $attachments['#cache']['contexts'][] = 'url.site';
 
   $node = \Drupal::routeMatch()->getParameter('node');
   if ($node instanceof \Drupal\node\NodeInterface) {
@@ -418,6 +427,9 @@ function aeo_multihub_preprocess_page(array &$variables): void {
   if (!$hub instanceof Hub) {
     return;
   }
+
+  // Footer-Social-Links sind hub-abhängig → pro Subdomain cachen.
+  $variables['#cache']['contexts'][] = 'url.site';
 
   $links = \Drupal::service('aeo_multihub.social_links')->getSocialLinks($hub);
   if (empty($links)) {
