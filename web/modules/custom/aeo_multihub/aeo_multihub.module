@@ -18,6 +18,9 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
+use Drupal\views\Plugin\views\query\QueryPluginBase;
+use Drupal\views\ViewExecutable;
+use Drupal\views\Views;
 
 /**
  * Implements hook_preprocess_html().
@@ -526,6 +529,73 @@ function aeo_multihub_page_attachments_alter(array &$attachments): void {
         && ($item[0]['#attributes']['name'] ?? '') === 'Generator') {
       unset($head[$key]);
     }
+  }
+}
+
+/**
+ * Implements hook_views_query_alter().
+ *
+ * Hub-Isolation für Views-Listen (Frontpage/Blog, FAQ, Produkte, Videos,
+ * Autoren...). hook_entity_query_alter (F1) filtert NUR EntityQueries —
+ * Views bauen ihre SQL direkt und brauchen diesen JOIN+WHERE-Filter
+ * (Befund Hub-Test B: Frontpage zeigte Blogs anderer Hubs).
+ */
+function aeo_multihub_views_query_alter(ViewExecutable $view, QueryPluginBase $query): void {
+  if (PHP_SAPI === 'cli') {
+    return;
+  }
+  $baseEntityType = $view->getBaseEntityType();
+  if ($baseEntityType === NULL || $baseEntityType->id() !== 'node') {
+    return;
+  }
+
+  $request = \Drupal::requestStack()->getCurrentRequest();
+  if ($request === NULL) {
+    return;
+  }
+  $path = $request->getPathInfo();
+  $path = preg_replace('#^/[a-z]{2}/#', '/', $path);
+  // Admin-Bereich nicht filtern (Content-Listen, Views-Admin etc.).
+  if ($path === '/admin' || str_starts_with($path, '/admin/')) {
+    return;
+  }
+
+  try {
+    $hubId = \Drupal::service('aeo_multihub.hub_resolver')->getHubId();
+  }
+  catch (\Exception) {
+    return;
+  }
+
+  $alias = 'aeo_hub_ref';
+  if (!isset($query->tables[$query->base_table][$alias])) {
+    try {
+      $join = Views::pluginManager('join')->createInstance('standard', [
+        'table' => 'node__field_hub_reference',
+        'field' => 'entity_id',
+        'left_table' => $query->base_table,
+        'left_field' => 'nid',
+        'type' => 'LEFT',
+      ]);
+      $query->addRelationship($alias, $join, 'node__field_hub_reference');
+    }
+    catch (\Exception) {
+      return;
+    }
+  }
+
+  $field = $alias . '.field_hub_reference_target_id';
+  if ($hubId === 'default') {
+    // Default-Hub: hub-lose Nodes ODER explizit 'default' zugeordnete —
+    // beide Bedingungen in EINER OR-Gruppe, die per AND an die übrigen
+    // View-Bedingungen (published etc.) gehängt wird.
+    $query->setWhereGroup('OR', 'aeo_hub_default');
+    $query->addWhere('aeo_hub_default', $field, 'default', '=');
+    $query->addWhere('aeo_hub_default', $field, NULL, 'IS NULL');
+    $query->setWhereGroup('AND', 0);
+  }
+  else {
+    $query->addWhere(0, $field, $hubId, '=');
   }
 }
 
