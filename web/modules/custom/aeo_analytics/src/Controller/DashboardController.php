@@ -229,7 +229,7 @@ final class DashboardController extends ControllerBase {
     ];
   }
 
-  private function buildChatKpiCard(string $label, string $value): array {
+  private function buildChatKpiCard(string|\Drupal\Core\StringTranslation\TranslatableMarkup $label, string $value): array {
     return [
       '#type' => 'container',
       '#attributes' => ['class' => ['aeo-chat-kpi-card']],

@@ -163,6 +163,9 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       ],
       'total_questions' => $stats['total_questions'],
       'success_rate' => $stats['success_rate'],
+      'trend' => $stats['trend'],
+      'avg_answer_length' => $stats['avg_answer_length'],
+      'daily_trend' => array_slice($stats['daily'], -7),
       'top_questions' => $topQuestionsLl,
       'knowledge_gaps' => $knowledgeGapsLl,
       'top_sources' => array_slice($stats['top_sources'], 0, 10),
@@ -178,7 +181,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       ],
       [
         'role' => 'user',
-        'content' => json_encode($input, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n\nAnalysiere die Daten. Antworte NUR als JSON-Objekt mit:\n- intent_categories: Top-5 Kategorien mit anteil % (z.B. Produkt, Zubereitung, Strategie, Preis, Sonstiges)\n- top_themes: Top-5 Kundenthemen mit begruendung\n- knowledge_gaps: Top-5 Wissensluecken mit content_empfehlung\n- product_interest: Welche Produkte werden gesucht, verkaufschance\n- sentiment: ueberwiegende Stimmung aus Fragen\n- recommendations: 3-5 konkrete Handlungsempfehlungen",
+        'content' => json_encode($input, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n\nAnalysiere die Daten. Beruecksichtige auch den Trend (current vs previous), die taegliche Verteilung der letzten 7 Tage und die durchschnittliche Antwortlaenge bei deinen Empfehlungen. Antworte NUR als JSON-Objekt mit:\n- intent_categories: Top-5 Kategorien mit anteil % (z.B. Produkt, Zubereitung, Strategie, Preis, Sonstiges)\n- top_themes: Top-5 Kundenthemen mit begruendung\n- knowledge_gaps: Top-5 Wissensluecken mit content_empfehlung\n- product_interest: Welche Produkte werden gesucht, verkaufschance\n- sentiment: ueberwiegende Stimmung aus Fragen\n- recommendations: 3-5 konkrete Handlungsempfehlungen",
       ],
     ];
 
@@ -216,6 +219,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     }
 
     $this->state->set($cacheKey, $report);
+    $this->registerReportKey($cacheKey);
     $this->cleanupOldReportKeys();
 
     return $report;
@@ -267,18 +271,36 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     return array_slice($result, 0, 5);
   }
 
+  private function registerReportKey(string $key): void {
+    $keys = $this->state->get('aeo_chat_report_keys', []);
+    if (!is_array($keys)) {
+      $keys = [];
+    }
+    $keys[] = $key;
+    $this->state->set('aeo_chat_report_keys', array_unique($keys));
+  }
+
   private function cleanupOldReportKeys(): void {
     $cutoff = date('Ymd', \time() - (7 * 86400));
-    $all = $this->state->getMultiple([]);
-    foreach ($all as $key => $value) {
+    $keys = $this->state->get('aeo_chat_report_keys', []);
+    if (!is_array($keys)) {
+      return;
+    }
+    $remainingKeys = [];
+    foreach ($keys as $key) {
       if (!str_starts_with($key, 'aeo_chat_report_')) {
+        $remainingKeys[] = $key;
         continue;
       }
       $datePart = substr($key, strlen('aeo_chat_report_'));
       if (preg_match('/^\d{8}$/', $datePart) && $datePart < $cutoff) {
         $this->state->delete($key);
       }
+      else {
+        $remainingKeys[] = $key;
+      }
     }
+    $this->state->set('aeo_chat_report_keys', $remainingKeys);
   }
 
   private function logWarning(string $message, array $context = []): void {

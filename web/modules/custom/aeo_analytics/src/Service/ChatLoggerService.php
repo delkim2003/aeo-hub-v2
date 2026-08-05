@@ -43,13 +43,13 @@ final class ChatLoggerService implements ChatLoggerServiceInterface {
 
   private function anonymizePii(string $text): string {
     $text = preg_replace('/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i', '[email]', $text);
-    $text = preg_replace('/(\+?\d[\d\s\-\.]{7,})/', '[tel]', $text);
+    $text = preg_replace('/(\+?\d[\d\-\.]{7,})/', '[tel]', $text);
     return $text;
   }
 
   private function buildQuestionStem(string $question): string {
     $stem = mb_strtolower($question);
-    $stem = preg_replace('/[^a-z0-9\s]/u', ' ', $stem);
+    $stem = preg_replace('/[^a-zäöüß0-9\s]/u', ' ', $stem);
     $stem = trim(preg_replace('/\s+/u', ' ', $stem));
     return mb_substr($stem, 0, 100);
   }
