@@ -1,0 +1,73 @@
+name: Footer
+status: stable
+props:
+  type: object
+  properties:
+    nav_title:
+      type: string
+      title: Navigations-Überschrift
+      description: Überschrift der Footer-Navigation (z.B. NAVIGATION)
+    nav_links:
+      type: array
+      title: Navigationslinks
+      description: Liste von Link-Objekten (label, url)
+      items:
+        type: object
+        properties:
+          label:
+            type: string
+            title: Link-Label
+            description: Text des Links
+          url:
+            type: string
+            title: Link-Ziel
+            description: URL des Links
+            default: '#'
+    legal_title:
+      type: string
+      title: Rechtliches-Überschrift
+      description: Überschrift der Legal-Spalte (z.B. RECHTLICHES)
+    legal_links:
+      type: array
+      title: Rechtslinks
+      description: Liste von Link-Objekten (label, url)
+      items:
+        type: object
+        properties:
+          label:
+            type: string
+            title: Link-Label
+            description: Text des Links
+          url:
+            type: string
+            title: Link-Ziel
+            description: URL des Links
+            default: '#'
+    newsletter_title:
+      type: string
+      title: Newsletter-Überschrift
+      description: Überschrift der Newsletter-Spalte (z.B. BLEIB AM HAKEN)
+    newsletter_text:
+      type: string
+      title: Newsletter-Text
+      description: Begleittext unter der Newsletter-Überschrift
+    copyright:
+      type: string
+      title: Copyright-Zeile
+      description: Copyright-Text in der unteren Leiste
+    social:
+      type: array
+      title: Social-Links
+      description: Liste von Social-Link-Objekten (label, url)
+      items:
+        type: object
+        properties:
+          label:
+            type: string
+            title: Link-Label
+            description: Name des Netzwerks (z.B. Facebook)
+          url:
+            type: string
+            title: Link-Ziel
+            description: URL des Profils
+            default: '#'

@@ -1,0 +1,158 @@
+/*
+  Footer (Watercraft Editorial System — Stitch).
+  Mobile-first: Breakpoint 851. Dunkle Fläche (#181d14), Headings in
+  NeonGreen (#66b032), Hairlines in white/10.
+*/
+
+/* Base: dunkle Fläche */
+.footer {
+  background: var(--aeo-on-surface); /* #181d14 */
+  color: #ffffff;
+  padding: 96px 0 48px;
+}
+
+/* Grid: 1 Spalte (mobile) → 3 Spalten (≥851px) */
+.footer__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--aeo-gutter); /* 24px */
+  max-width: var(--aeo-container-max); /* 1280px */
+  margin: 0 auto;
+  padding: 0 var(--aeo-margin-mobile) 64px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Spalten-Heading: Bebas 24px NeonGreen */
+.footer__heading {
+  margin: 0 0 24px;
+  color: var(--aeo-primary-container); /* #66b032 */
+  font-family: var(--hub-headline-font);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Linkliste */
+.footer__links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer__link-item {
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.footer__link {
+  color: rgba(255, 255, 255, 0.6);
+  text-decoration: none;
+  transition: color 0.2s ease;
+  font-family: var(--hub-body-font);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.footer__link:hover {
+  color: #ffffff;
+}
+
+/* Newsletter */
+.footer__newsletter-text {
+  margin: 0 0 24px;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: var(--hub-body-font);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.footer__newsletter-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.footer__newsletter-input {
+  flex-grow: 1;
+  min-width: 0;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--aeo-radius); /* 8px */
+  color: #ffffff;
+  font-family: var(--hub-body-font);
+  font-size: 14px;
+  line-height: 20px;
+  transition: border-color 0.2s ease;
+}
+
+.footer__newsletter-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.footer__newsletter-input:focus {
+  outline: none;
+  border-color: var(--aeo-primary-container); /* #66b032 */
+}
+
+.footer__newsletter-form .button {
+  margin: 0;
+}
+
+/* Untere Leiste: Copyright + Social */
+.footer__bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  max-width: var(--aeo-container-max); /* 1280px */
+  margin: 0 auto;
+  padding: 32px var(--aeo-margin-mobile) 0;
+}
+
+.footer__copyright {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.4);
+  font-family: var(--hub-body-font);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.footer__social {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.footer__social-link {
+  color: rgba(255, 255, 255, 0.4);
+  text-decoration: none;
+  transition: color 0.2s ease;
+  font-family: var(--hub-body-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.footer__social-link:hover {
+  color: var(--aeo-primary-container); /* #66b032 */
+}
+
+/* ≥ 851px: Desktop-Layout */
+@media (min-width: 851px) {
+  .footer__grid {
+    grid-template-columns: repeat(3, 1fr);
+    padding: 0 var(--aeo-margin-desktop) 64px;
+  }
+
+  .footer__bottom {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 32px var(--aeo-margin-desktop) 0;
+  }
+}

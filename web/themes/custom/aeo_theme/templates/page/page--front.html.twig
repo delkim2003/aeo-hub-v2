@@ -42,3 +42,18 @@
 <div class="page__content">
   {{ page.content }}
 </div>
+
+{% include 'aeo_theme:footer' with {
+  nav_title: 'Navigation',
+  nav_links: footer_nav_links|default([]),
+  legal_title: 'Rechtliches',
+  legal_links: footer_legal_links|default([]),
+  newsletter_title: 'Bleib am Haken',
+  newsletter_text: 'Melde dich für unseren Newsletter an und erhalte exklusive Angebote und Tipps.',
+  copyright: '© 2026 WATERCRAFT. Alle Rechte vorbehalten.',
+  social: [
+    { label: 'Facebook', url: 'https://www.facebook.com/watercraft' },
+    { label: 'Instagram', url: 'https://www.instagram.com/watercraft' },
+    { label: 'YouTube', url: '#' },
+  ],
+} only %}

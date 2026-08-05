@@ -1,0 +1,48 @@
+{#
+  Footer (Watercraft Editorial System — Stitch).
+  3 Spalten: Navigation, Rechtliches, Newsletter. Unten: Copyright + Social.
+  Alle Werte sind Props — keine fest codierten Inhalte.
+#}
+<footer class="footer" {{ attributes }}>
+  <div class="footer__grid">
+    <div class="footer__col">
+      <h4 class="footer__heading">{{ nav_title|default('') }}</h4>
+      <ul class="footer__links">
+        {% for item in nav_links|default([]) %}
+          <li class="footer__link-item">
+            <a class="footer__link" href="{{ item.url|default('#') }}">{{ item.label|default('') }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="footer__col">
+      <h4 class="footer__heading">{{ legal_title|default('') }}</h4>
+      <ul class="footer__links">
+        {% for item in legal_links|default([]) %}
+          <li class="footer__link-item">
+            <a class="footer__link" href="{{ item.url|default('#') }}">{{ item.label|default('') }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="footer__col footer__col--newsletter">
+      <h4 class="footer__heading">{{ newsletter_title|default('') }}</h4>
+      <p class="footer__newsletter-text">{{ newsletter_text|default('') }}</p>
+      <form class="footer__newsletter-form" action="#" method="post">
+        <input class="footer__newsletter-input" type="email" name="email" placeholder="Deine E-Mail Adresse" required />
+        {% include 'aeo_theme:button' with { label: 'ABONNIEREN', url: '#', variant: 'primary' } only %}
+      </form>
+    </div>
+  </div>
+
+  <div class="footer__bottom">
+    <p class="footer__copyright">{{ copyright|default('') }}</p>
+    <div class="footer__social">
+      {% for item in social|default([]) %}
+        <a class="footer__social-link" href="{{ item.url|default('#') }}">{{ item.label|default('') }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</footer>

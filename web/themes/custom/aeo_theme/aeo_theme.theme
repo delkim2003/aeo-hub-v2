@@ -72,6 +72,8 @@ function aeo_theme_preprocess_navbar(array &$variables): void {
  */
 function aeo_theme_preprocess_page(array &$variables): void {
   $variables['items'] = aeo_theme_get_main_menu_items();
+  $variables['footer_nav_links'] = aeo_theme_get_main_footer_links();
+  $variables['footer_legal_links'] = aeo_theme_get_legal_footer_links();
 }
 
 /**
@@ -133,4 +135,34 @@ function aeo_theme_get_blog_items(int $limit = 3): array {
  */
 function aeo_theme_preprocess_page__front(array &$variables): void {
   $variables['blog_items'] = aeo_theme_get_blog_items(3);
+}
+
+/**
+ * Liefert die Navigationslinks des Footers als SDC-Props.
+ *
+ * @return array<int, array{label: string, url: string}>
+ */
+function aeo_theme_get_main_footer_links(): array {
+  return [
+    ['label' => 'Über uns', 'url' => '/ueber-uns'],
+    ['label' => 'Unsere Köder', 'url' => '/produkte'],
+    ['label' => 'Tackle Guide', 'url' => '/blog'],
+    ['label' => 'Team Watercraft', 'url' => '/autoren'],
+    ['label' => 'Händlersuche', 'url' => '/kontakt'],
+  ];
+}
+
+/**
+ * Liefert die Rechtslinks des Footers als SDC-Props.
+ *
+ * @return array<int, array{label: string, url: string}>
+ */
+function aeo_theme_get_legal_footer_links(): array {
+  return [
+    ['label' => 'Impressum', 'url' => '/impressum'],
+    ['label' => 'Datenschutz', 'url' => '/datenschutz'],
+    ['label' => 'AGB', 'url' => '/agb'],
+    ['label' => 'Versand & Retoure', 'url' => '/versand-retoure'],
+    ['label' => 'Widerruf', 'url' => '/widerruf'],
+  ];
 }
