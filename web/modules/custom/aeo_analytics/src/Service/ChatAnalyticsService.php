@@ -142,7 +142,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   }
 
   public function generateBusinessReport(int $days = 30, bool $force = FALSE): array {
-    $cacheKey = 'aeo_chat_report_' . date('Ymd');
+    $cacheKey = 'aeo_chat_report_' . date('Ymd') . '_' . $days . 'd';
     if (!$force) {
       $cached = $this->state->get($cacheKey);
       if ($cached !== NULL) {
@@ -154,6 +154,18 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
 
     $topQuestionsLl = array_slice($stats['top_questions'], 0, 30);
     $knowledgeGapsLl = array_slice($stats['knowledge_gaps'], 0, 20);
+
+    // Stems vor dem LLM-Prompt maskieren: lange Zahlenfolgen (IDs,
+    // Bestellnummern) duerfen nicht an den US-Dienstleister (Audit S-P0.4).
+    $maskIds = static fn (string $s): string => (string) preg_replace('/\b\d{4,}\b/', '[id]', $s);
+    $topQuestionsLl = array_map(static function (array $q) use ($maskIds): array {
+      $q['stem'] = $maskIds((string) ($q['stem'] ?? ''));
+      return $q;
+    }, $topQuestionsLl);
+    $knowledgeGapsLl = array_map(static function (array $g) use ($maskIds): array {
+      $g['stem'] = $maskIds((string) ($g['stem'] ?? ''));
+      return $g;
+    }, $knowledgeGapsLl);
 
     $now = \time();
     $input = [
@@ -293,12 +305,29 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
         continue;
       }
       $datePart = substr($key, strlen('aeo_chat_report_'));
-      if (preg_match('/^\d{8}$/', $datePart) && $datePart < $cutoff) {
-        $this->state->delete($key);
+      // Tages-Key: aeo_chat_report_YYYYMMDD_<days>d
+      if (preg_match('/^\d{8}_\d{1,3}d$/', $datePart)) {
+        $dateOnly = substr($datePart, 0, 8);
+        if ($dateOnly < $cutoff) {
+          $this->state->delete($key);
+        }
+        else {
+          $remainingKeys[] = $key;
+        }
+        continue;
       }
-      else {
-        $remainingKeys[] = $key;
+      // Range-Key: aeo_chat_report_YYYY-MM-DD_YYYY-MM-DD (PDF-Export)
+      if (preg_match('/^(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})$/', $datePart, $m)) {
+        $toDate = str_replace('-', '', $m[2]);
+        if ($toDate < $cutoff) {
+          $this->state->delete($key);
+        }
+        else {
+          $remainingKeys[] = $key;
+        }
+        continue;
       }
+      $remainingKeys[] = $key;
     }
     $this->state->set('aeo_chat_report_keys', $remainingKeys);
   }
