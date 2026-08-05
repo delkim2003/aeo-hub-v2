@@ -5,6 +5,7 @@ dependencies:
   config:
     - core.entity_view_mode.node.teaser
   module:
+    - aeo_multihub
     - node
     - user
 _core:
@@ -59,8 +60,10 @@ display:
         options:
           perm: 'access content'
       cache:
-        type: tag
-        options: {  }
+        type: aeo_hub_hub_tag
+        options:
+          contexts:
+            - url.site
       empty: {  }
       sorts:
         created:
@@ -184,6 +187,7 @@ display:
         - 'languages:language_interface'
         - url
         - url.query_args
+        - url.site
         - 'user.node_grants:view'
         - user.permissions
       tags: {  }
@@ -223,6 +227,7 @@ display:
         - 'languages:language_interface'
         - url
         - url.query_args
+        - url.site
         - 'user.node_grants:view'
         - user.permissions
       tags: {  }
@@ -243,6 +248,7 @@ display:
         - 'languages:language_interface'
         - url
         - url.query_args
+        - url.site
         - 'user.node_grants:view'
         - user.permissions
       tags: {  }

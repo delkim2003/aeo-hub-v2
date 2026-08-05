@@ -3,6 +3,7 @@ langcode: de
 status: true
 dependencies:
   module:
+    - aeo_multihub
     - node
     - user
 _core:
@@ -143,8 +144,10 @@ display:
         options:
           perm: 'access content'
       cache:
-        type: tag
-        options: {  }
+        type: aeo_hub_hub_tag
+        options:
+          contexts:
+            - url.site
       empty:
         area_text_custom:
           id: area_text_custom
@@ -301,6 +304,7 @@ display:
       contexts:
         - 'languages:language_content'
         - 'languages:language_interface'
+        - url.site
         - user
         - 'user.node_grants:view'
         - user.permissions
@@ -317,6 +321,7 @@ display:
       contexts:
         - 'languages:language_content'
         - 'languages:language_interface'
+        - url.site
         - user
         - 'user.node_grants:view'
         - user.permissions

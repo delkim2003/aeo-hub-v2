@@ -5,6 +5,7 @@ dependencies:
   config:
     - system.menu.main
   module:
+    - aeo_multihub
     - node
     - user
 _core:
@@ -226,8 +227,10 @@ display:
         options:
           perm: 'access content'
       cache:
-        type: tag
-        options: {  }
+        type: aeo_hub_hub_tag
+        options:
+          contexts:
+            - url.site
       empty: {  }
       sorts: {  }
       arguments:
@@ -383,6 +386,7 @@ display:
         - 'languages:language_interface'
         - url
         - url.query_args
+        - url.site
         - 'user.node_grants:view'
         - user.permissions
       tags: {  }
@@ -450,6 +454,7 @@ display:
         - 'languages:language_interface'
         - url
         - url.query_args
+        - url.site
         - 'user.node_grants:view'
         - user.permissions
       tags: {  }
@@ -477,6 +482,7 @@ display:
         - 'languages:language_interface'
         - url
         - url.query_args
+        - url.site
         - 'user.node_grants:view'
         - user.permissions
       tags: {  }

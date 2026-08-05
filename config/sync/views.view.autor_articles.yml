@@ -3,8 +3,11 @@ langcode: de
 status: true
 dependencies:
   config:
-    - field.storage.node.field_autor_reference
+    - field.storage.node.field_aeo_score
+    - node.type.article
+    - node.type.blog
   module:
+    - aeo_multihub
     - node
     - user
 _core:
@@ -191,8 +194,10 @@ display:
         options:
           perm: 'access content'
       cache:
-        type: tag
-        options: {  }
+        type: aeo_hub_hub_tag
+        options:
+          contexts:
+            - url.site
       empty:
         area_text_custom:
           id: area_text_custom
@@ -343,12 +348,15 @@ display:
     cache_metadata:
       max-age: -1
       contexts:
+        - 'languages:language_content'
         - 'languages:language_interface'
         - url
         - url.query_args
+        - url.site
         - 'user.node_grants:view'
         - user.permissions
-      tags: {  }
+      tags:
+        - 'config:field.storage.node.field_aeo_score'
   block_1:
     id: block_1
     display_title: Block
@@ -360,9 +368,12 @@ display:
     cache_metadata:
       max-age: -1
       contexts:
+        - 'languages:language_content'
         - 'languages:language_interface'
         - url
         - url.query_args
+        - url.site
         - 'user.node_grants:view'
         - user.permissions
-      tags: {  }
+      tags:
+        - 'config:field.storage.node.field_aeo_score'

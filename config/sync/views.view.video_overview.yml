@@ -5,7 +5,9 @@ dependencies:
   config:
     - core.entity_view_mode.node.card
     - node.type.video
+    - system.menu.main
   module:
+    - aeo_multihub
     - node
     - user
 id: video_overview
@@ -61,8 +63,10 @@ display:
         options:
           perm: 'access content'
       cache:
-        type: tag
-        options: {  }
+        type: aeo_hub_hub_tag
+        options:
+          contexts:
+            - url.site
       empty: {  }
       sorts:
         created:
@@ -166,6 +170,7 @@ display:
       contexts:
         - 'languages:language_interface'
         - url.query_args
+        - url.site
         - 'user.node_grants:view'
         - user.permissions
       tags: {  }
@@ -182,6 +187,7 @@ display:
       contexts:
         - 'languages:language_interface'
         - url.query_args
+        - url.site
         - 'user.node_grants:view'
         - user.permissions
       tags: {  }
@@ -206,6 +212,7 @@ display:
       contexts:
         - 'languages:language_interface'
         - url.query_args
+        - url.site
         - 'user.node_grants:view'
         - user.permissions
       tags: {  }
