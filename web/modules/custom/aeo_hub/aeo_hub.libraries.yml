@@ -12,3 +12,13 @@ aeo_chat_test:
     js/aeo-chat-test.js: {}
   dependencies:
     - core/drupal
+
+aeo_chat_widget:
+  version: 1.x
+  css:
+    theme:
+      css/aeo-chat-widget.css: {}
+  js:
+    js/aeo-chat-widget.js: {}
+  dependencies:
+    - core/drupal

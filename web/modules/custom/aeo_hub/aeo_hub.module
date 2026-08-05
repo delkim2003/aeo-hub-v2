@@ -10,7 +10,26 @@ use Drupal\Core\Form\FormStateInterface;
 function aeo_hub_theme($existing, $type, $theme, $path) {
   return [
     'aeo_chat_test' => ['variables' => []],
+    'aeo_chat_widget' => ['variables' => []],
   ];
+}
+
+/**
+ * Implements hook_page_attachments().
+ *
+ * Lädt die Chat-Widget-Assets auf allen Frontend-Seiten (außer der nackten
+ * Testseite /aeo/chat-test). Der Block liefert das HTML; die Library wird
+ * hier global attached, damit die Assets garantiert im Page-Output landen.
+ */
+function aeo_hub_page_attachments(array &$attachments): void {
+  if (PHP_SAPI === 'cli') {
+    return;
+  }
+  $path = \Drupal::requestStack()->getCurrentRequest()->getPathInfo();
+  if (str_contains($path, '/aeo/chat-test')) {
+    return;
+  }
+  $attachments['#attached']['library'][] = 'aeo_hub/aeo_chat_widget';
 }
 
 /**

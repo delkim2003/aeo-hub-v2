@@ -1,0 +1,162 @@
+.aeo-chat-widget {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 1000;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #1b1b1b;
+}
+
+.aeo-chat-widget-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #003ecc;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.aeo-chat-widget-toggle:hover {
+  background: #002fa3;
+}
+
+.aeo-chat-widget-panel {
+  position: absolute;
+  bottom: 52px;
+  right: 0;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.aeo-chat-widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eee;
+}
+
+.aeo-chat-widget-title {
+  font-weight: 700;
+}
+
+.aeo-chat-widget-close {
+  border: 0;
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.aeo-chat-widget-messages {
+  min-height: 120px;
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.aeo-chat-widget-msg {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f3f4f6;
+  max-width: 90%;
+}
+
+.aeo-chat-widget-msg.is-user {
+  align-self: flex-end;
+  background: #e8efff;
+}
+
+.aeo-chat-widget-msg-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #666;
+  margin-bottom: 2px;
+}
+
+.aeo-chat-widget-msg-body {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.aeo-chat-widget-consent {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: 12px;
+  color: #555;
+}
+
+.aeo-chat-widget-consent input {
+  margin-top: 2px;
+}
+
+.aeo-chat-widget-form {
+  display: flex;
+  gap: 6px;
+}
+
+.aeo-chat-widget-input {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.aeo-chat-widget-send {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #003ecc;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.aeo-chat-widget-status {
+  font-size: 12px;
+  color: #888;
+  min-height: 14px;
+}
+
+.aeo-chat-widget-sources {
+  font-size: 12px;
+  color: #444;
+}
+
+.aeo-chat-widget-sources a {
+  color: #003ecc;
+}
+
+@media (max-width: 480px) {
+  .aeo-chat-widget {
+    bottom: 8px;
+    right: 8px;
+  }
+
+  .aeo-chat-widget-panel {
+    width: calc(100vw - 16px);
+    bottom: 46px;
+  }
+}

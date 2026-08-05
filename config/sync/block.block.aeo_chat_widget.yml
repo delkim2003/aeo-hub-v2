@@ -1,0 +1,24 @@
+uuid: 3cd57bf7-3c88-4f19-8813-b741d25ec23e
+langcode: de
+status: true
+dependencies:
+  module:
+    - system
+  theme:
+    - olivero
+id: aeo_chat_widget
+theme: olivero
+region: footer_bottom
+weight: 50
+provider: null
+plugin: aeo_chat_widget
+settings:
+  id: aeo_chat_widget
+  label: 'KI-Chat Widget'
+  label_display: '0'
+  provider: aeo_hub
+visibility:
+  request_path:
+    id: request_path
+    negate: true
+    pages: /aeo/chat-test
