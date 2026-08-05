@@ -42,7 +42,7 @@
 
 .navbar__logo {
   display: block;
-  height: 28px;
+  height: 44px;
   width: auto;
   object-fit: contain;
 }
@@ -221,7 +221,7 @@
 /* ≥ 560px */
 @media (min-width: 560px) {
   .navbar__logo {
-    height: 36px;
+    height: 52px;
   }
 
   .navbar__brand-name {
@@ -253,7 +253,7 @@
   }
 
   .navbar__logo {
-    height: 44px;
+    height: 56px;
   }
 
   .navbar__actions {

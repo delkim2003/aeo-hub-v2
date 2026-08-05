@@ -51,6 +51,10 @@ props:
       type: string
       title: Newsletter-Text
       description: Begleittext unter der Newsletter-Überschrift
+    brand_logo_url:
+      type: string
+      title: Logo-URL
+      description: URL des Watercraft-Logos in der unteren Leiste
     copyright:
       type: string
       title: Copyright-Zeile

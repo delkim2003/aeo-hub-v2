@@ -112,6 +112,14 @@
   padding: 32px var(--aeo-margin-mobile) 0;
 }
 
+.footer__logo {
+  display: block;
+  height: 56px;
+  width: auto;
+  object-fit: contain;
+  margin-bottom: 16px;
+}
+
 .footer__copyright {
   margin: 0;
   color: rgba(255, 255, 255, 0.4);

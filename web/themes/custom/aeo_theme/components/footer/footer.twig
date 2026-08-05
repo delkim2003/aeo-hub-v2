@@ -38,6 +38,7 @@
   </div>
 
   <div class="footer__bottom">
+    {% if brand_logo_url|default('') %}<img class="footer__logo" src="{{ brand_logo_url }}" alt="Watercraft" />{% endif %}
     <p class="footer__copyright">{{ copyright|default('') }}</p>
     <div class="footer__social">
       {% for item in social|default([]) %}
