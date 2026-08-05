@@ -171,7 +171,15 @@ function aeo_multihub_entity_query_alter(QueryInterface $query): void {
 
   $hubResolver = \Drupal::service('aeo_multihub.hub_resolver');
   $hubId = $hubResolver->getHubId();
+
   if ($hubId === 'default') {
+    // Default-Hub (Plattform/Watercraft): nur hub-lose Nodes und Nodes mit
+    // expliziter 'default'-Zuordnung — KEINE Inhalte anderer Hubs.
+    // Befund Hub-Test D: carp24-Artikel erschien auf Watercraft.
+    $or = $query->orConditionGroup()
+      ->condition('field_hub_reference', 'default')
+      ->condition('field_hub_reference', NULL, 'IS NULL');
+    $query->condition($or);
     return;
   }
 
