@@ -1,0 +1,17 @@
+{#
+  Frontpage — Pilot (Sprint 7, Phase 2).
+  Hero-SDC aus dem Stitch-Design + darunter der Content (Blog-Liste).
+  Weitere Sektionen (Produkte/Feature/CTA) folgen.
+#}
+{% include 'aeo_theme:hero' with {
+  title: 'WATER CRAFT',
+  subtitle: 'Premium Köder & Tackle für Karpfenangler. Entwickelt von Profis für maximale Fangerfolge in jedem Gewässer.',
+  cta_label: 'JETZT ENTDECKEN',
+  cta_url: '#produkte',
+  cta_secondary_label: 'MEHR ERFAHREN',
+  image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCmrzJTGk6dfCeTjgJMBhs5l_0RVE9mmhPXAmaDsoi-1xjm5lK5JzvMCdTZmLxmHyu8jK7lQiqyF1FzJqw6Eye6f0RiOHf5wxgRhsTdSY8R_ggVI3m4DoWjuDdzlI7McSzMbYBfpgam_Bve4oiBtyBb8dsxNj398p04lqExaSowU2Sx01gCFNR-8z1kU3t65r3ywvuqju60MigvKyxUkA79BfGtJdyN7l7yNImciEsFq-62nLIkIOl_mYwlQw9qTkmAUsl67V2ofQf2',
+} only %}
+
+<div class="page__content">
+  {{ page.content }}
+</div>

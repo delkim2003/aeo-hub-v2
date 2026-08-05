@@ -1,0 +1,31 @@
+name: Hero
+status: stable
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Überschrift
+      description: Große Bebas-Neue-Überschrift (z.B. WATER CRAFT)
+    subtitle:
+      type: string
+      title: Untertitel
+      description: Beschreibender Text unter der Überschrift
+    cta_label:
+      type: string
+      title: CTA-Text
+      description: Primärer Button (Neon-Green)
+    cta_url:
+      type: string
+      title: CTA-Ziel
+      description: Link-Ziel des primären Buttons
+    cta_secondary_label:
+      type: string
+      title: Sekundär-CTA
+      description: Ghost-Button (weiß, Border)
+    image_url:
+      type: string
+      title: Hintergrundbild
+      description: URL des Hero-Hintergrundbilds

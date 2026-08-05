@@ -1,0 +1,28 @@
+{#
+  Hero-Sektion (Watercraft Editorial System).
+  Alle Werte sind Props — keine fest codierten Inhalte.
+#}
+<section class="hero" {{ attributes }}>
+  {% if image_url %}
+    <div class="hero__bg" style="background-image: url('{{ image_url }}')"></div>
+    <div class="hero__gradient"></div>
+  {% endif %}
+  <div class="hero__content">
+    <div class="hero__inner">
+      <h1 class="hero__title">{{ title }}</h1>
+      {% if subtitle %}
+        <p class="hero__subtitle">{{ subtitle }}</p>
+      {% endif %}
+      {% if cta_label or cta_secondary_label %}
+        <div class="hero__actions">
+          {% if cta_label %}
+            <a class="button button--primary" href="{{ cta_url|default('#') }}">{{ cta_label }}</a>
+          {% endif %}
+          {% if cta_secondary_label %}
+            <a class="button button--ghost" href="#">{{ cta_secondary_label }}</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
