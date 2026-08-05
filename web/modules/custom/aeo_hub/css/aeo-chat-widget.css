@@ -108,14 +108,25 @@
 
 .aeo-chat-widget-consent {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   align-items: flex-start;
   font-size: 12px;
   color: #555;
 }
 
-.aeo-chat-widget-consent input {
-  margin-top: 2px;
+/* Checkbox explizit als Viereck — Olivero/globales Form-CSS setzt
+   appearance:none (rund/leer), daher hier zurücksetzen (Feedback 05.08.). */
+.aeo-chat-widget-consent input[type="checkbox"] {
+  -webkit-appearance: checkbox;
+  appearance: auto;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  margin: 1px 0 0 0;
+  padding: 0;
+  border-radius: 2px;
+  flex-shrink: 0;
+  accent-color: #003ecc;
 }
 
 .aeo-chat-widget-form {
