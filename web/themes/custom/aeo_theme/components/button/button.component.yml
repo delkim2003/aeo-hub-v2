@@ -1,0 +1,10 @@
+name: Button
+props:
+  type: object
+  properties:
+    label:
+      type: string
+      title: Label
+    url:
+      type: string
+      title: URL
