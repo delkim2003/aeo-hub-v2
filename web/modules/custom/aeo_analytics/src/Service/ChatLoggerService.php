@@ -42,8 +42,16 @@ final class ChatLoggerService implements ChatLoggerServiceInterface {
   }
 
   private function anonymizePii(string $text): string {
+    // Reihenfolge wichtig: E-Mail → IBAN → Kreditkarte → Telefon → lange Zahlen.
     $text = preg_replace('/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i', '[email]', $text);
-    $text = preg_replace('/(\+?\d[\d\-\.]{7,})/', '[tel]', $text);
+    // IBAN (DE/AT/CH/NL/BE/FR/ES/IT/LU + 20-22 Stellen, optional gruppiert).
+    $text = preg_replace('/\b(?:DE|AT|CH|NL|BE|FR|ES|IT|LU)\d{2}(?: ?\d{4}){3,5}(?: ?\d{1,4})?\b/', '[iban]', $text);
+    // Kreditkarten / lange Ziffernfolgen (13-19 Stellen, optional 4er-Gruppen).
+    $text = preg_replace('/(?:\d[ -]?){13,19}/', '[card]', $text);
+    // Telefon (optional +, 7-15 Ziffern mit Trennzeichen).
+    $text = preg_replace('/(\+?\d[\d\-\s\.]{7,})/', '[tel]', $text);
+    // Lange Zahlenfolgen (IDs, Bestellnummern ab 4 Ziffern).
+    $text = preg_replace('/\b\d{4,}\b/', '[id]', $text);
     return $text;
   }
 
