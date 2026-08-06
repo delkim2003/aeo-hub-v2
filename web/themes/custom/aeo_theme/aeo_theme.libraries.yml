@@ -23,6 +23,14 @@ blog-overview:
   dependencies:
     - core/drupal
 
+frontpage-products:
+  version: 1.x
+  css:
+    component:
+      css/frontpage-products.css: {}
+  dependencies:
+    - core/drupal
+
 aeo-animations:
   version: 1.x
   css:

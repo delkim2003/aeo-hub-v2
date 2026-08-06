@@ -1,0 +1,17 @@
+{#
+  Produkte-Übersicht (Views-Seite /produkte) — NUR page_1-Display.
+  Header (blog-header-SDC, OHNE categories) + Grid + Pager.
+#}
+{{ attach_library('aeo_theme/frontpage-products') }}
+
+<div class="products-overview" {{ attributes }}>
+  {% include 'aeo_theme:blog-header' with {
+    title: 'PRODUKTE',
+  } only %}
+  <main class="products-overview__main">
+    <div class="products-overview__grid">
+      {{ rows }}
+    </div>
+  </main>
+  {{ pager }}
+</div>
