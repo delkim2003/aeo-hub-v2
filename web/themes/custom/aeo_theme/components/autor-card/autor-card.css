@@ -1,0 +1,87 @@
+/* Autor Card — Autoren-Karte (Stitch Design). Kein Grid hier — Grid macht die Section. */
+.autor-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--aeo-surface, #f7fbec);
+  box-shadow: 0 1px 2px rgba(24, 29, 20, 0.05);
+  transition: all 300ms ease;
+}
+.autor-card:hover {
+  box-shadow: 0 4px 12px rgba(24, 29, 20, 0.08);
+}
+.autor-card__media {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--aeo-surface-container, #ebf0e1);
+}
+.autor-card__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms ease;
+}
+.autor-card:hover .autor-card__image {
+  transform: scale(1.05);
+}
+.autor-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 24px;
+}
+.autor-card__name {
+  font-family: var(--hub-headline-font);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+  margin: 0 0 12px;
+  transition: color 300ms ease;
+}
+.autor-card:hover .autor-card__name {
+  color: var(--aeo-primary, #316b00);
+}
+.autor-card__bio {
+  font-family: var(--hub-body-font);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--aeo-on-surface-variant, #414939);
+  margin: 0 0 24px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+.autor-card__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aeo-space-unit, 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.autor-card__social-link {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  background: var(--aeo-surface-container, #ebf0e1);
+  font-family: var(--hub-body-font);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface-variant, #414939);
+  text-decoration: none;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.autor-card__social-link:hover {
+  background: var(--aeo-primary-container, #66b032);
+  color: var(--aeo-on-primary-fixed, #0a2000);
+}

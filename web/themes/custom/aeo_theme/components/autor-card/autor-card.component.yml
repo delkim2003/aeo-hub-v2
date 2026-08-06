@@ -1,0 +1,38 @@
+name: Autor Card
+status: stable
+props:
+  type: object
+  required:
+    - name
+  properties:
+    image_url:
+      type: string
+      title: Bild-URL
+      description: URL des Autor-Bilds (field_autor_image, im Preprocess via file_url_generator auflösen)
+    image_alt:
+      type: string
+      title: Alt-Text
+      description: Alternativtext für das Autor-Bild
+    name:
+      type: string
+      title: Name
+      description: Autor-Name (Node-Titel, Bebas-Neue Headline)
+    bio:
+      type: string
+      title: Bio
+      description: Kurzer Bio-Text (field_autor_bio, getrimmt)
+    social_links:
+      type: array
+      title: Social-Links
+      description: Optionale Liste von Social-Links ({label, url})
+      items:
+        type: object
+        properties:
+          label:
+            type: string
+            title: Label
+            description: Plattform-Label (z.B. Facebook, Instagram)
+          url:
+            type: string
+            title: URL
+            description: Profil-URL

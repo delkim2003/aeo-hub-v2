@@ -805,3 +805,89 @@ function aeo_theme_preprocess_page__contact(array &$variables): void {
     ['label' => 'YouTube', 'url' => 'https://www.youtube.com/@watercraft', 'icon' => 'YT'],
   ];
 }
+
+/**
+ * Baut aus einem Autor-Node ein Autor-Card-Props-Array (SDC-Props).
+ *
+ * @param \Drupal\node\NodeInterface $node
+ *   Der publizierte Autor-Node.
+ *
+ * @return array{image_url: string, image_alt: string, name: string, bio: string, social_links: array<int, array{label: string, url: string}>}
+ *   Autor-Card-Props.
+ */
+function aeo_theme_build_autor_item(NodeInterface $node): array {
+  $file_url_generator = \Drupal::service('file_url_generator');
+
+  $image_url = '';
+  $image_alt = '';
+  if ($node->hasField('field_autor_image') && !$node->get('field_autor_image')->isEmpty()) {
+    $image_alt = (string) ($node->get('field_autor_image')->alt ?? '');
+    $fid = $node->get('field_autor_image')->target_id;
+    if ($fid) {
+      $file = \Drupal\file\Entity\File::load($fid);
+      if ($file !== NULL && $file->getFileUri()) {
+        $image_url = $file_url_generator->generateString($file->getFileUri());
+      }
+    }
+  }
+
+  $bio = '';
+  if ($node->hasField('field_autor_bio') && !$node->get('field_autor_bio')->isEmpty()) {
+    $bio = trim(preg_replace('/\s+/', ' ', strip_tags((string) $node->get('field_autor_bio')->value)));
+    $bio = mb_strimwidth($bio, 0, 200, '…');
+  }
+
+  $social_fields = [
+    'field_autor_social_facebook' => 'Facebook',
+    'field_autor_social_instagram' => 'Instagram',
+    'field_autor_social_linkedin' => 'LinkedIn',
+    'field_autor_social_tiktok' => 'TikTok',
+    'field_autor_social_twitter' => 'Twitter',
+    'field_autor_social_youtube' => 'YouTube',
+  ];
+  $social_links = [];
+  foreach ($social_fields as $field_name => $label) {
+    if (!$node->hasField($field_name) || $node->get($field_name)->isEmpty()) {
+      continue;
+    }
+    $uri = (string) ($node->get($field_name)->uri ?? '');
+    if ($uri === '') {
+      continue;
+    }
+    $url = \Drupal\Core\Url::fromUri($uri)->toString();
+    if ($url !== '') {
+      $social_links[] = ['label' => $label, 'url' => $url];
+    }
+  }
+
+  return [
+    'image_url' => $image_url,
+    'image_alt' => $image_alt,
+    'name' => $node->label(),
+    'bio' => $bio,
+    'social_links' => $social_links,
+  ];
+}
+
+/**
+ * Views-Zeilen (autoren) in Autor-Card-Props für die autor-card-SDC auflösen.
+ *
+ * Wird von views-view-unformatted--autoren.html.twig genutzt.
+ * Die View nutzt row: type: fields, aber die Basis-Tabelle ist node_field_data,
+ * daher ist $row->_entity der Autor-Node (alle Felder inkl. Bild/Social verfügbar).
+ * Reihenfolge = Views-Ergebnis (title ASC), inkl. Pager-Offset.
+ */
+function aeo_theme_preprocess_views_view_unformatted__autoren(array &$variables): void {
+  $view = $variables['view'] ?? NULL;
+  if (!$view instanceof \Drupal\views\ViewExecutable || empty($view->result)) {
+    return;
+  }
+  $items = [];
+  foreach ($view->result as $row) {
+    $node = $row->_entity ?? NULL;
+    if ($node instanceof NodeInterface) {
+      $items[] = aeo_theme_build_autor_item($node);
+    }
+  }
+  $variables['items'] = $items;
+}

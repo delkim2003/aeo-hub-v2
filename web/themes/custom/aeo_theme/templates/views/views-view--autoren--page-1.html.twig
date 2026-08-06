@@ -1,0 +1,17 @@
+{#
+  Autoren-Übersicht (Views-Seite /autoren) — NUR page_1-Display.
+  Header (blog-header-SDC) + Grid + Pager.
+#}
+{{ attach_library('aeo_theme/autoren') }}
+
+<div class="autoren-overview" {{ attributes }}>
+  {% include 'aeo_theme:blog-header' with {
+    title: 'AUTOREN'|t,
+  } only %}
+  <main class="autoren-overview__main">
+    <div class="autoren-overview__grid">
+      {{ rows }}
+    </div>
+  </main>
+  {{ pager }}
+</div>

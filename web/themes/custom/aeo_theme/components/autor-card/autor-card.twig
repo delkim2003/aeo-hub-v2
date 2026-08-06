@@ -1,0 +1,26 @@
+{#
+  Autor Card — Autoren-Karte (Stitch Design).
+  Alle Werte sind Props — keine fest codierten Inhalte.
+#}
+<article class="autor-card" {{ attributes }}>
+  <div class="autor-card__media">
+    {% if image_url %}
+      <img class="autor-card__image" src="{{ image_url }}" alt="{{ image_alt|default('') }}" loading="lazy">
+    {% endif %}
+  </div>
+  <div class="autor-card__body">
+    <h3 class="autor-card__name">{{ name }}</h3>
+    {% if bio %}
+      <p class="autor-card__bio">{{ bio }}</p>
+    {% endif %}
+    {% if social_links %}
+      <ul class="autor-card__social">
+        {% for link in social_links %}
+          <li class="autor-card__social-item">
+            <a class="autor-card__social-link" href="{{ link.url|default('#') }}" target="_blank" rel="noopener noreferrer">{{ link.label|default('') }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</article>
