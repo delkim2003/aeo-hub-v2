@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+
+<html lang="de"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Watercraft - Blog</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-tint": "#316b00",
+                        "surface-container": "#ebf0e1",
+                        "outline-variant": "#c0cab4",
+                        "on-tertiary-container": "#6b004b",
+                        "on-primary-fixed": "#0a2000",
+                        "secondary": "#7b5804",
+                        "on-surface-variant": "#414939",
+                        "surface-dim": "#d7dccd",
+                        "outline": "#717a67",
+                        "primary-fixed-dim": "#8dda58",
+                        "on-error": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "tertiary-fixed": "#ffd8e9",
+                        "secondary-fixed-dim": "#eec068",
+                        "on-tertiary-fixed": "#3c0029",
+                        "primary-container": "#66b032",
+                        "on-primary-fixed-variant": "#245100",
+                        "tertiary-container": "#f46fbd",
+                        "secondary-fixed": "#ffdea6",
+                        "primary": "#316b00",
+                        "on-tertiary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "secondary-container": "#fdcd74",
+                        "tertiary": "#a52d7a",
+                        "surface-variant": "#e0e4d6",
+                        "on-secondary-fixed-variant": "#5d4200",
+                        "error": "#ba1a1a",
+                        "background": "#f7fbec",
+                        "on-secondary-fixed": "#271900",
+                        "on-secondary-container": "#785601",
+                        "on-error-container": "#93000a",
+                        "inverse-primary": "#8dda58",
+                        "surface-container-high": "#e5eadb",
+                        "surface-container-highest": "#e0e4d6",
+                        "on-primary-container": "#193d00",
+                        "tertiary-fixed-dim": "#ffafd8",
+                        "surface": "#f7fbec",
+                        "on-primary": "#ffffff",
+                        "inverse-on-surface": "#eef3e4",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-bright": "#f7fbec",
+                        "primary-fixed": "#a8f771",
+                        "on-background": "#181d14",
+                        "on-surface": "#181d14",
+                        "surface-container-low": "#f1f5e6",
+                        "on-tertiary-fixed-variant": "#860e60",
+                        "inverse-surface": "#2d3228"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "gutter": "24px",
+                        "unit": "8px",
+                        "container-max": "1280px",
+                        "margin-desktop": "48px"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["Inter"],
+                        "display-hero": ["Bebas Neue"],
+                        "body-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-sm": ["Bebas Neue"],
+                        "headline-section": ["Bebas Neue"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "display-hero": ["80px", { "lineHeight": "0.9", "letterSpacing": "-0.02em", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-sm": ["24px", { "lineHeight": "1.1", "letterSpacing": "0.05em", "fontWeight": "400" }],
+                        "headline-section": ["48px", { "lineHeight": "1.0", "letterSpacing": "0.01em", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased pt-20">
+<!-- TopNavBar -->
+<nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-20 bg-background border-b border-outline/10">
+<a class="flex items-center gap-2" href="#">
+<img alt="Watercraft Logo" class="h-10 w-10 object-contain rounded-full border border-outline/10" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVSKGSWN6RCY7PncMukh863dQGjxWsms3AXcaecvJGwbW1lRWvtDGkGG1zbiBM0CrYPX0UWcxqUax7iw7KVgCUjetipZwugn-97dRxTccG3EcewwMk7ayk51UPXD81dQVU4XNzeqkJQj-hrQYqBTj8CRCZLGHCdOm3ogfqqKJPhdzxGsLEk8vZJP76HWK0htvWT70H2RRfun_BBhE2Bo-yoTY2jM6jHBUA-OL7wLLPLbm9zIk38UZ3XEj4K1MWSBZtA7jnErEynuAg"/>
+<span class="font-display-hero text-headline-sm text-primary tracking-tighter">Watercraft</span>
+</a>
+<div class="hidden md:flex items-center gap-6">
+<a class="text-on-background hover:text-primary font-label-caps text-label-caps transition-colors" href="#">Startseite</a>
+<a class="text-primary font-bold border-b-2 border-primary font-label-caps text-label-caps py-1" href="#">Blog</a>
+<a class="text-on-background hover:text-primary font-label-caps text-label-caps transition-colors" href="#">Produkte</a>
+<a class="text-on-background hover:text-primary font-label-caps text-label-caps transition-colors" href="#">FAQ</a>
+<a class="text-on-background hover:text-primary font-label-caps text-label-caps transition-colors" href="#">Kontakt</a>
+</div>
+<button class="hidden md:block bg-primary-container text-on-primary-fixed font-label-caps text-label-caps px-6 py-2 rounded-lg hover:bg-surface-tint hover:text-on-primary transition-colors">SHOP NOW</button>
+<button class="md:hidden text-on-background">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</nav>
+<!-- Header Section -->
+<header class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-16 pb-8">
+<h1 class="font-display-hero text-display-hero text-on-background uppercase mb-2">BLOG</h1>
+<div class="w-16 h-1 bg-primary-container mb-8"></div>
+<!-- Categories -->
+<div class="flex flex-wrap gap-2">
+<button class="bg-surface-container text-on-surface-variant font-label-caps text-label-caps px-4 py-2 rounded-full border border-outline-variant/30 hover:border-primary-container transition-colors">Angeltipps</button>
+<button class="bg-surface-container text-on-surface-variant font-label-caps text-label-caps px-4 py-2 rounded-full border border-outline-variant/30 hover:border-primary-container transition-colors">Köder</button>
+<button class="bg-surface-container text-on-surface-variant font-label-caps text-label-caps px-4 py-2 rounded-full border border-outline-variant/30 hover:border-primary-container transition-colors">Tackle</button>
+<button class="bg-surface-container text-on-surface-variant font-label-caps text-label-caps px-4 py-2 rounded-full border border-outline-variant/30 hover:border-primary-container transition-colors">Technik</button>
+</div>
+</header>
+<!-- Blog Grid -->
+<main class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-8">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+<!-- Blog Card 1 -->
+<article class="bg-surface-container-lowest rounded-lg border border-outline/10 overflow-hidden hover:shadow-[0_4px_20px_-4px_rgba(24,29,20,0.05)] transition-shadow duration-300 flex flex-col">
+<img class="w-full aspect-video object-cover" data-alt="A serene morning view of a calm lake surrounded by lush green trees, mist rising from the water, soft golden hour lighting, premium outdoor lifestyle aesthetic, high contrast between dark foliage and bright mist." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZYXD0xKyRjOxZSQpXjlJ0c8KJGDaFzfhs1nw21Vb2Uux_20lsRy92xNqGLvB4U3Lyj2VvY-V6WlvRbLKy570GUe2XBZ39nnwWQpNLA0QRiKvAt0jx6DcJZ3k7rcxvwWCevJCKUPJ8-U6z9IoMaxMkudDQvIDETpx0uVrVWrVNtCqgYWI3OnCmjfBFZTKKNmqiJO3MWHxeGYermw0ISkuFfJ1rgtshKjUxo2EMuM9X5L1sMdOSppsjIeItilBkTT7SACw0mG5Z4qkE"/>
+<div class="p-6 flex flex-col flex-grow">
+<span class="font-label-caps text-[10px] text-primary-container uppercase mb-3">14. OKTOBER 2023</span>
+<h2 class="font-headline-section text-headline-sm text-on-background uppercase mb-3 hover:text-primary-container transition-colors cursor-pointer line-clamp-2">Die perfekte Montage für den Herbst</h2>
+<p class="font-body-md text-body-md text-on-surface-variant clamp-3 mb-6 flex-grow">Wenn die Temperaturen fallen und das Wasser klarer wird, müssen wir unsere Taktik anpassen. Erfahre, welche Rigs in der kalten Jahreszeit am besten funktionieren und wie du sie bindest.</p>
+<a class="font-label-caps text-label-caps text-primary-container hover:text-surface-tint transition-colors flex items-center gap-1 mt-auto" href="#">WEITERLESEN <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+</div>
+</article>
+<!-- Blog Card 2 -->
+<article class="bg-surface-container-lowest rounded-lg border border-outline/10 overflow-hidden hover:shadow-[0_4px_20px_-4px_rgba(24,29,20,0.05)] transition-shadow duration-300 flex flex-col">
+<img class="w-full aspect-video object-cover" data-alt="Close up shot of high quality fishing tackle laid out neatly on a clean wooden workbench, shallow depth of field focusing on a sleek carbon fiber rod and brass reel, minimalist and professional aesthetic, soft diffused lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQWjEwY8p685abYJ1vmKhpy-3QF1QZQVyOxStuoIcU-ZQ2ODgbfVGir-BIFQZ1IKyW9rPSzlcTbD1xFbJPlWaCdQPysT5uALgJeR1C_AdoWdp2dRGT28iOUmCVPTpbepI-bPfJ74Waj_r7ImkwKW6mrYQzQfdwrcjdZXp-xoAycxrgdtH2zHHD3-r0B2JqZKuRamVhBdyvS9rZcNaUxHXc5JctJBnqlkbFKu4r-ri0qn73Qn9TnA5uC0ERaJbhjpj8qaHzC37zN-rz"/>
+<div class="p-6 flex flex-col flex-grow">
+<span class="font-label-caps text-[10px] text-primary-container uppercase mb-3">02. OKTOBER 2023</span>
+<h2 class="font-headline-section text-headline-sm text-on-background uppercase mb-3 hover:text-primary-container transition-colors cursor-pointer line-clamp-2">Tackle Review: Die neuen Horizon X3 Ruten</h2>
+<p class="font-body-md text-body-md text-on-surface-variant clamp-3 mb-6 flex-grow">Wir haben die neueste Rutengeneration auf Herz und Nieren geprüft. Ob sie den Hype wert sind und wie sie sich im Wurf und Drill verhalten, liest du in unserem ausführlichen Testbericht.</p>
+<a class="font-label-caps text-label-caps text-primary-container hover:text-surface-tint transition-colors flex items-center gap-1 mt-auto" href="#">WEITERLESEN <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+</div>
+</article>
+<!-- Blog Card 3 -->
+<article class="bg-surface-container-lowest rounded-lg border border-outline/10 overflow-hidden hover:shadow-[0_4px_20px_-4px_rgba(24,29,20,0.05)] transition-shadow duration-300 flex flex-col">
+<img class="w-full aspect-video object-cover" data-alt="A handful of premium, perfectly round fishing boilies resting on a natural mossy surface, extreme close up showing texture and dark earthy colors with subtle green flecks, high contrast lighting emphasizing the quality of the bait." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKbY8gXt5raJ0YUml7ZR9gCsMDAFc0MFmuRUydsGIZhgw8mQ0GyRELDlb1lKkHMYl9BLRgDg57f87SQpIlpyFtazMeIt1tlqKKucATEGQv-LjVZn1_NgQ3c-rwp-YVNPxk8rZNpbOV_02syG4rniyKFlOWu11R91HZ0lVIwcqYHCrwra4RhXp39coFVJGEuANM8UxZEJy_kpMFIudP4J4tH6nzQdvFN-dgsyXh0LiE5x_siqDz8pmIXbI2Y3d6gYPg1mkKsziQ310l"/>
+<div class="p-6 flex flex-col flex-grow">
+<span class="font-label-caps text-[10px] text-primary-container uppercase mb-3">28. SEPTEMBER 2023</span>
+<h2 class="font-headline-section text-headline-sm text-on-background uppercase mb-3 hover:text-primary-container transition-colors cursor-pointer line-clamp-2">Bait-Talk: Proteine vs. Kohlenhydrate</h2>
+<p class="font-body-md text-body-md text-on-surface-variant clamp-3 mb-6 flex-grow">Welche Nährstoffe brauchen Karpfen zu welcher Jahreszeit? Ein tiefer Einblick in die Wissenschaft der Köderwahl und wie du deine Boilies optimal auf die Wassertemperatur abstimmst.</p>
+<a class="font-label-caps text-label-caps text-primary-container hover:text-surface-tint transition-colors flex items-center gap-1 mt-auto" href="#">WEITERLESEN <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+</div>
+</article>
+<!-- Blog Card 4 -->
+<article class="bg-surface-container-lowest rounded-lg border border-outline/10 overflow-hidden hover:shadow-[0_4px_20px_-4px_rgba(24,29,20,0.05)] transition-shadow duration-300 flex flex-col">
+<img class="w-full aspect-video object-cover" data-alt="A fisherman silhouetted against a vibrant sunset sky, holding a fishing rod out over a calm river, reflections in the water, premium lifestyle aesthetic, dramatic and quiet mood, high contrast." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfcblrFT5FdPM4g0T5UMPWOqaqIIvGl7X2f8qNbxck5vJz_SzZMtc9INwM3Bmfc9ngFmZZC5H7irrpdi7K1rRyJT5J3EpjJT5lbf4rzNL-mZ6DgwoFW303ffnhk6B1mgZYuX-eVB7XkzPmSS3jj_vVF1KIVSxdxqycjtaavmZMtvuAGyuiJK-aM1O74vtz-HJCWKjKV3zdsu4Dhq9E2b0NI72xI73Mx1N31MsEwUQgAy_HS4DqvECSOKExOwes7f5tfm133wtTuv54"/>
+<div class="p-6 flex flex-col flex-grow">
+<span class="font-label-caps text-[10px] text-primary-container uppercase mb-3">15. SEPTEMBER 2023</span>
+<h2 class="font-headline-section text-headline-sm text-on-background uppercase mb-3 hover:text-primary-container transition-colors cursor-pointer line-clamp-2">Location, Location, Location</h2>
+<p class="font-body-md text-body-md text-on-surface-variant clamp-3 mb-6 flex-grow">Das beste Tackle nützt nichts, wenn man am falschen Platz sitzt. Lerne, wie du Gewässer richtig liest, Hotspots identifizierst und deine Chancen auf einen Fang drastisch erhöhst.</p>
+<a class="font-label-caps text-label-caps text-primary-container hover:text-surface-tint transition-colors flex items-center gap-1 mt-auto" href="#">WEITERLESEN <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+</div>
+</article>
+</div>
+<!-- Pagination -->
+<div class="flex justify-center items-center gap-4 mt-16 font-label-caps text-label-caps text-on-surface-variant">
+<span class="w-8 h-8 flex items-center justify-center bg-primary-container text-on-primary-fixed rounded-full cursor-pointer">1</span>
+<a class="w-8 h-8 flex items-center justify-center hover:bg-surface-container rounded-full cursor-pointer transition-colors" href="#">2</a>
+<a class="w-8 h-8 flex items-center justify-center hover:bg-surface-container rounded-full cursor-pointer transition-colors" href="#">3</a>
+<span class="w-8 h-8 flex items-center justify-center">...</span>
+<a class="w-8 h-8 flex items-center justify-center hover:bg-surface-container rounded-full cursor-pointer transition-colors" href="#"><span class="material-symbols-outlined text-sm">chevron_right</span></a>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-inverse-surface w-full py-16 px-margin-mobile md:px-margin-desktop mt-20">
+<div class="max-w-container-max mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 border-t border-outline-variant/10 pt-16">
+<div class="flex flex-col gap-4">
+<span class="font-display-hero text-headline-sm text-primary-container tracking-tighter mb-4">Watercraft</span>
+<a class="font-label-caps text-label-caps text-surface-variant/70 hover:text-primary-container transition-colors" href="#">Impressum</a>
+<a class="font-label-caps text-label-caps text-surface-variant/70 hover:text-primary-container transition-colors" href="#">Datenschutz</a>
+<a class="font-label-caps text-label-caps text-surface-variant/70 hover:text-primary-container transition-colors" href="#">Kontakt</a>
+<p class="font-label-caps text-label-caps text-surface-variant/50 mt-8">© 2024 WATERCRAFT. ALL RIGHTS RESERVED.</p>
+</div>
+<div class="flex flex-col gap-4">
+<h3 class="font-headline-section text-headline-sm text-surface-container-lowest uppercase mb-2">Bleib am Haken</h3>
+<p class="font-body-md text-body-md text-surface-variant/70 mb-4">Abonniere unseren Newsletter für die neuesten Tipps, Tricks und Produkt-Releases.</p>
+<div class="flex">
+<input class="bg-background/5 border-outline/30 text-surface-container-lowest font-label-caps text-label-caps px-4 py-3 rounded-l-lg focus:ring-2 focus:ring-primary-container focus:border-transparent flex-grow placeholder:text-surface-variant/30" placeholder="DEINE E-MAIL ADRESSE" type="email"/>
+<button class="bg-primary-container text-on-primary-fixed font-label-caps text-label-caps px-6 py-3 rounded-r-lg hover:bg-surface-tint hover:text-on-primary transition-colors">ABONNIEREN</button>
+</div>
+</div>
+<div class="flex flex-col gap-4 md:items-end">
+<h3 class="font-headline-section text-headline-sm text-surface-container-lowest uppercase mb-2">Folge uns</h3>
+<div class="flex gap-4">
+<a class="text-surface-variant/70 hover:text-primary-container transition-colors" href="#"><span class="material-symbols-outlined">camera_alt</span></a>
+<a class="text-surface-variant/70 hover:text-primary-container transition-colors" href="#"><span class="material-symbols-outlined">play_circle</span></a>
+<a class="text-surface-variant/70 hover:text-primary-container transition-colors" href="#"><span class="material-symbols-outlined">share</span></a>
+</div>
+</div>
+</div>
+</footer>
+</body></html>
