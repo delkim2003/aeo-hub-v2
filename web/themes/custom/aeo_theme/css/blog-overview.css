@@ -1,0 +1,89 @@
+/*
+  Blog-Übersicht (Views-Seite /blog) — äußeres Layout + Drupal-Pager (Stitch Design).
+  Wird nur über attach_library('aeo_theme/blog-overview') auf der Views-Seite geladen.
+*/
+
+/* Grid: 1 / 2 / 3 Spalten (Breakpoints 560 / 851 / 1280), Gap von der Stitch-Skala. */
+.blog-overview {
+  box-sizing: border-box;
+  width: 100%;
+}
+.blog-overview__main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--aeo-container-max, 1280px);
+  margin: 0 auto;
+  padding: 0 var(--aeo-margin-mobile, 16px) 64px;
+}
+.blog-overview__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--aeo-gutter, 24px);
+}
+@media (min-width: 560px) {
+  .blog-overview__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 851px) {
+  .blog-overview__main {
+    padding: 0 var(--aeo-margin-desktop, 48px) 96px;
+  }
+  .blog-overview__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (min-width: 1280px) {
+  .blog-overview__grid {
+    gap: 32px;
+  }
+}
+
+/* Drupal-Pager (full) — zentrierte runde Kreise, aktive Seite primary-container. */
+.pager {
+  margin: 0 auto;
+  padding: 0 var(--aeo-margin-mobile, 16px) 64px;
+}
+.pager__items {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--aeo-space-unit, 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pager__item {
+  font-family: var(--hub-body-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.pager__item > a,
+.pager__item.is-active > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  color: var(--aeo-on-surface-variant, #414939);
+  text-decoration: none;
+  transition: background-color 200ms ease;
+}
+.pager__item > a:hover {
+  background: var(--aeo-surface-container, #ebf0e1);
+}
+.pager__item.is-active > a {
+  background: var(--aeo-primary-container, #66b032);
+  color: var(--aeo-on-primary-fixed, #0a2000);
+  font-weight: 700;
+}
+@media (min-width: 851px) {
+  .pager {
+    padding-bottom: 96px;
+  }
+}

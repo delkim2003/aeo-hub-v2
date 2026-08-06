@@ -1,0 +1,17 @@
+name: Blog Header
+status: stable
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Titel
+      description: Seitentitel der Blog-Übersicht (z.B. BLOG)
+    categories:
+      type: array
+      title: Kategorien
+      description: Liste von Kategorie-Namen als Filter-Chips
+      items:
+        type: string

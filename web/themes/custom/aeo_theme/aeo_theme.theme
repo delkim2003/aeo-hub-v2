@@ -77,6 +77,47 @@ function aeo_theme_preprocess_page(array &$variables): void {
 }
 
 /**
+ * Baut aus einem Blog-Node ein Blog-Card-Props-Array (SDC-Props).
+ *
+ * @param \Drupal\node\NodeInterface $node
+ *   Der publizierte Blog-Node.
+ *
+ * @return array{image_url: string, image_alt: string, date: string, title: string, excerpt: string, link_url: string}
+ *   Blog-Card-Props.
+ */
+function aeo_theme_build_blog_item(NodeInterface $node): array {
+  $file_url_generator = \Drupal::service('file_url_generator');
+  $date_formatter = \Drupal::service('date.formatter');
+
+  $image_url = '';
+  $image_alt = '';
+  if ($node->hasField('field_image') && !$node->get('field_image')->isEmpty()) {
+    $image_alt = (string) ($node->get('field_image')->alt ?? '');
+    $fid = $node->get('field_image')->target_id;
+    if ($fid) {
+      $file = \Drupal\file\Entity\File::load($fid);
+      if ($file !== NULL && $file->getFileUri()) {
+        $image_url = $file_url_generator->generateString($file->getFileUri());
+      }
+    }
+  }
+  $excerpt = $node->hasField('field_aeo_answer')
+    ? trim(preg_replace('/\s+/', ' ', strip_tags((string) $node->get('field_aeo_answer')->value)))
+    : '';
+  if ($excerpt === '' && $node->hasField('body') && !$node->get('body')->isEmpty()) {
+    $excerpt = trim(preg_replace('/\s+/', ' ', strip_tags((string) $node->get('body')->value)));
+  }
+  return [
+    'image_url' => $image_url,
+    'image_alt' => $image_alt,
+    'date' => $date_formatter->format($node->getCreatedTime(), 'custom', 'd. F Y'),
+    'title' => $node->label(),
+    'excerpt' => mb_strimwidth($excerpt, 0, 140, '…'),
+    'link_url' => $node->toUrl()->toString(),
+  ];
+}
+
+/**
  * Liefert die neuesten publizierten Blog-Nodes als Blog-Card-Props.
  *
  * @return array<int, array{image_url: string, image_alt: string, date: string, title: string, excerpt: string, link_url: string}>
@@ -93,41 +134,35 @@ function aeo_theme_get_blog_items(int $limit = 3): array {
     return [];
   }
   $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple($nids);
-  $file_url_generator = \Drupal::service('file_url_generator');
-  $date_formatter = \Drupal::service('date.formatter');
   $items = [];
   foreach ($nodes as $node) {
-    if (!$node instanceof NodeInterface) {
-      continue;
+    if ($node instanceof NodeInterface) {
+      $items[] = aeo_theme_build_blog_item($node);
     }
-    $image_url = '';
-    $image_alt = '';
-    if ($node->hasField('field_image') && !$node->get('field_image')->isEmpty()) {
-      $image_alt = (string) ($node->get('field_image')->alt ?? '');
-      $fid = $node->get('field_image')->target_id;
-      if ($fid) {
-        $file = \Drupal\file\Entity\File::load($fid);
-        if ($file !== NULL && $file->getFileUri()) {
-          $image_url = $file_url_generator->generateString($file->getFileUri());
-        }
-      }
-    }
-    $excerpt = $node->hasField('field_aeo_answer')
-      ? trim(preg_replace('/\s+/', ' ', strip_tags((string) $node->get('field_aeo_answer')->value)))
-      : '';
-    if ($excerpt === '' && $node->hasField('body') && !$node->get('body')->isEmpty()) {
-      $excerpt = trim(preg_replace('/\s+/', ' ', strip_tags((string) $node->get('body')->value)));
-    }
-    $items[] = [
-      'image_url' => $image_url,
-      'image_alt' => $image_alt,
-      'date' => $date_formatter->format($node->getCreatedTime(), 'custom', 'd. F Y'),
-      'title' => $node->label(),
-      'excerpt' => mb_strimwidth($excerpt, 0, 140, '…'),
-      'link_url' => $node->toUrl()->toString(),
-    ];
   }
   return $items;
+}
+
+/**
+ * Views-Zeilen (frontpage_blogs) in Blog-Card-Props für die blog-card-SDC auflösen.
+ *
+ * Wird von views-view-unformatted--frontpage-blogs.html.twig genutzt.
+ * Reihenfolge = Views-Ergebnis (created DESC), inkl. Pager-Offset.
+ */
+function aeo_theme_preprocess_views_view_unformatted__frontpage_blogs(array &$variables): void {
+  $view = $variables['view'] ?? NULL;
+  if (!$view instanceof \Drupal\views\ViewExecutable || empty($view->result)) {
+    return;
+  }
+  $items = [];
+  foreach ($view->result as $row) {
+    // Views-Ergebnis: Node über _entity (Entity-API), NICHT row->nid->value (nicht verfügbar)
+    $node = $row->_entity ?? NULL;
+    if ($node instanceof NodeInterface) {
+      $items[] = aeo_theme_build_blog_item($node);
+    }
+  }
+  $variables['items'] = $items;
 }
 
 /**

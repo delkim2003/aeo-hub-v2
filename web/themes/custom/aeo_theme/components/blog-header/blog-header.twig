@@ -1,0 +1,15 @@
+{#
+  Blog Header — Seiten-Header der Blog-Übersicht (Stitch Design).
+  Alle Werte sind Props — keine fest codierten Inhalte.
+#}
+<header class="blog-header" {{ attributes }}>
+  <h1 class="blog-header__title">{{ title }}</h1>
+  <div class="blog-header__rule"></div>
+  {% if categories %}
+    <div class="blog-header__chips">
+      {% for category in categories %}
+        <button class="blog-header__chip" type="button">{{ category }}</button>
+      {% endfor %}
+    </div>
+  {% endif %}
+</header>

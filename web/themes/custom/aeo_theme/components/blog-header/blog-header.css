@@ -1,0 +1,52 @@
+/* Blog Header — Seiten-Header der Blog-Übersicht (Stitch Design). Mobile-first, BEM. */
+.blog-header {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--aeo-container-max, 1280px);
+  margin: 0 auto;
+  padding: 64px var(--aeo-margin-mobile, 16px) 32px;
+}
+.blog-header__title {
+  font-family: var(--hub-headline-font);
+  font-size: clamp(64px, 8vw, 80px);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+  margin: 0 0 8px;
+}
+.blog-header__rule {
+  width: 64px;
+  height: 4px;
+  background: var(--aeo-primary-container, #66b032);
+  margin-bottom: 32px;
+}
+.blog-header__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aeo-space-unit, 8px);
+}
+.blog-header__chip {
+  font-family: var(--hub-body-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface-variant, #414939);
+  background: var(--aeo-surface-container, #ebf0e1);
+  border: 1px solid rgba(192, 202, 180, 0.3);
+  border-radius: 9999px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: border-color 200ms ease;
+}
+.blog-header__chip:hover {
+  border-color: var(--aeo-primary-container, #66b032);
+}
+@media (min-width: 851px) {
+  .blog-header {
+    padding: 64px var(--aeo-margin-desktop, 48px) 48px;
+  }
+}
