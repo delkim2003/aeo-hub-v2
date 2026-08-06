@@ -3,6 +3,7 @@ global-styling:
   css:
     theme:
       css/dist/style.css: {}
+      css/quickfix.css: {}
   dependencies:
     - core/drupal
 
