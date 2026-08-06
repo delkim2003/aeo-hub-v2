@@ -15,9 +15,9 @@
 }
 .button:hover {
   box-shadow: var(--aeo-hover-shadow);
-  filter: brightness(1.05);
+  filter: brightness(1.1);
 }
-.button:active { transform: translateY(1px); }
+.button:active { transform: scale(0.95); }
 .button--ghost {
   background: transparent;
   border: 1px solid var(--aeo-outline, #717a67);
@@ -27,7 +27,27 @@
   background: rgba(24, 29, 20, 0.05);
   filter: none;
 }
-/* Mobile (bis 640): volle Breite, größere Tap-Fläche */
-@media (max-width: 640px) {
-  .button { width: 100%; text-align: center; }
+/* Mobile-first: volle Breite, größere Tap-Fläche */
+.button {
+  width: 100%;
+  text-align: center;
+}
+@media (min-width: 560px) {
+  .button { width: auto; text-align: inherit; }
+}
+
+.button--ghost-on-dark {
+  background: transparent;
+  border: 1px solid #ffffff;
+  color: #ffffff;
+}
+.button--ghost-on-dark:hover {
+  background: rgba(255,255,255,0.1);
+  filter: none;
+  box-shadow: none;
+}
+
+/* Hero-CTA: größere Buttons (Stitch px-10 py-4) */
+.hero .button {
+  padding: 16px 40px;
 }

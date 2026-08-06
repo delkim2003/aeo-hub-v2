@@ -50,6 +50,11 @@
   grid-template-columns: 1fr;
   gap: var(--aeo-gutter, 24px);
 }
+@media (min-width: 560px) {
+  .product-section__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 @media (min-width: 851px) {
   .product-section {
     padding: 96px var(--aeo-margin-desktop, 48px);
@@ -58,7 +63,7 @@
     font-size: 48px;
   }
   .product-section__grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 @media (min-width: 1280px) {

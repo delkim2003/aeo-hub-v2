@@ -1,14 +1,13 @@
 .hero {
   position: relative;
-  min-height: 480px;
-  height: 80vh;
-  max-height: 900px;
+  min-height: 600px;
+  height: 85vh;
   display: flex;
   align-items: center;
   overflow: hidden;
 }
 .hero__bg { position: absolute; inset: 0; z-index: 0; background-size: cover; background-position: center; }
-.hero__gradient { position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgba(24,29,20,0.35) 0%, rgba(24,29,20,0.55) 100%); }
+.hero__gradient { position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgba(24,29,20,0.55) 0%, rgba(24,29,20,0.35) 100%); }
 .hero__content { position: relative; z-index: 10; width: 100%; max-width: var(--aeo-container-max, 1280px); margin: 0 auto; padding: 0 var(--aeo-margin-mobile, 16px); box-sizing: border-box; }
 .hero__inner { max-width: 42rem; }
 .hero__title {
@@ -33,9 +32,6 @@
   text-shadow: 0 2px 12px rgba(0,0,0,0.3);
 }
 .hero__actions { display: flex; flex-direction: column; gap: 0.75rem; max-width: 320px; }
-/* Hero-Overlay: Ghost-Button weiß/transparent (einzige Ausnahme, design.md-konform im Kontext) */
-.hero .button--ghost { border-color: #ffffff; color: #ffffff; }
-.hero .button--ghost:hover { background: rgba(255,255,255,0.1); }
 @media (min-width: 851px) {
   .hero__title { font-size: 80px; }
   .hero__subtitle { font-size: 18px; line-height: 28px; }

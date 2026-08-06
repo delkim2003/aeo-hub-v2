@@ -19,7 +19,7 @@
             {% include 'aeo_theme:button' with { label: cta_label, url: cta_url|default('#'), variant: 'primary' } only %}
           {% endif %}
           {% if cta_secondary_label %}
-            {% include 'aeo_theme:button' with { label: cta_secondary_label, url: cta_secondary_url|default('#'), variant: 'ghost' } only %}
+            {% include 'aeo_theme:button' with { label: cta_secondary_label, url: cta_secondary_url|default('#'), variant: 'ghost-on-dark' } only %}
           {% endif %}
         </div>
       {% endif %}
