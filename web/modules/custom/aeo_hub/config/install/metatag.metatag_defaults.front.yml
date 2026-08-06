@@ -1,12 +1,15 @@
+uuid: bc7babb0-544d-458e-9d62-c615b13307e2
 langcode: de
 status: true
 dependencies: {  }
+_core:
+  default_config_hash: 1noCXlegCr5HFehQRF1ViXy1jhU1jZ_sNN99a8Sj5jo
 id: front
 label: Startseite
 tags:
   canonical_url: '[site:url]'
   shortlink: '[site:url]'
-  title: '[site:name]'
+  title: 'WATERCRAFT | [site:name]'
   description: 'AEO Hub — Kommandozentrale für KI-Sichtbarkeit. Blog, FAQ, Produkte und strukturierte Daten für Answer Engine Optimization und Generative Engine Optimization.'
   og_title: '[site:name] — Premium Köder & Tackle'
   og_description: '[current-page:metatag:description]'
