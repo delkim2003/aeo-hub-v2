@@ -119,6 +119,7 @@ function aeo_multihub_preprocess_html(array &$variables): void {
                 'type' => 'image/x-icon',
                 'href' => $url,
               ],
+              '#weight' => -100,
             ],
             'aeo_favicon',
           ];
@@ -129,6 +130,61 @@ function aeo_multihub_preprocess_html(array &$variables): void {
     catch (\Exception) {
       // Silently skip on error — Drupal's own favicon remains.
     }
+  }
+
+  // Favicon-Fallback: Falls kein Hub-Logo existiert, Watercraft-Logo verwenden.
+  if (!isset($variables['page']['#attached']['html_head'])
+      || !array_filter($variables['page']['#attached']['html_head'], fn ($h) => ($h[1] ?? '') === 'aeo_favicon')) {
+    $variables['page']['#attached']['html_head'][] = [
+      [
+        '#tag' => 'link',
+        '#attributes' => [
+          'rel' => 'icon',
+          'type' => 'image/webp',
+          'href' => '/themes/custom/aeo_theme/ref/logo-transparent.webp',
+        ],
+        '#weight' => -100,
+      ],
+      'aeo_favicon_fallback',
+    ];
+  }
+
+  // 4. llms.txt-Link (GEO/AEO)
+  try {
+    $lang = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    $variables['page']['#attached']['html_head'][] = [
+      [
+        '#tag' => 'link',
+        '#attributes' => [
+          'rel' => 'llms.txt',
+          'href' => '/' . $lang . '/llms.txt',
+        ],
+      ],
+      'aeo_llms_txt',
+    ];
+  }
+  catch (\Throwable) {
+    // Ignorieren.
+  }
+
+  // 5. Frontpage-Titel hub-spezifisch (überschreibt generischen Site-Namen)
+  try {
+    if (\Drupal::service('path.matcher')->isFrontPage() && $hub->hasField('hub_name') && !$hub->get('hub_name')->isEmpty()) {
+      $hubName = $hub->get('hub_name')->value;
+      $variables['page']['#attached']['html_head'][] = [
+        [
+          '#tag' => 'meta',
+          '#attributes' => [
+            'name' => 'title',
+            'content' => $hubName . ' | Premium Köder & Tackle',
+          ],
+        ],
+        'aeo_front_title',
+      ];
+    }
+  }
+  catch (\Throwable) {
+    // Ignorieren.
   }
 }
 
