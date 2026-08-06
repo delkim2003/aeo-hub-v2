@@ -6,6 +6,14 @@ global-styling:
   dependencies:
     - core/drupal
 
+feature-section:
+  version: 1.x
+  css:
+    component:
+      components/feature-section/feature-section.css: {}
+  dependencies:
+    - core/drupal
+
 blog-overview:
   version: 1.x
   css:

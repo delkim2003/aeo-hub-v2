@@ -4,6 +4,7 @@
   Weitere Sektionen (Produkte/Feature/CTA) folgen.
 #}
 {{ attach_library('aeo_theme/aeo-animations') }}
+{{ attach_library('aeo_theme/feature-section') }}
 
 <header class="page__header">
   {% include 'aeo_theme:navbar' with {
@@ -41,9 +42,9 @@
   title: 'Warum Watercraft?',
   subtitle: 'Entwickelt von Profis — getestet von Karpfenanglern in ganz Europa.',
   features: [
-    { icon: '🎣', title: 'Profi-Entwicklung', text: 'Jeder Köder wird von erfahrenen Karpfenanglern entwickelt und unter realen Bedingungen getestet.' },
-    { icon: '🧪', title: 'Labor-Qualität', text: 'Höchste Reinheit und Konsistenz durch kontrollierte Produktion in kleinen Chargen.' },
-    { icon: '🚚', title: 'Schnelle Lieferung', text: 'Versand innerhalb von 24h — damit du am Wochenende am Wasser bist.' },
+    { icon: 'profi', title: 'Profi-Entwicklung', text: 'Jeder Köder wird von erfahrenen Karpfenanglern entwickelt und unter realen Bedingungen getestet.' },
+    { icon: 'labor', title: 'Labor-Qualität', text: 'Höchste Reinheit und Konsistenz durch kontrollierte Produktion in kleinen Chargen.' },
+    { icon: 'versand', title: 'Schnelle Lieferung', text: 'Versand innerhalb von 24h — damit du am Wochenende am Wasser bist.' },
   ],
   cta_label: 'ZUM SHOP',
   cta_url: '/produkte',
