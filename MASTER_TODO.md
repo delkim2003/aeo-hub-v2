@@ -1,5 +1,5 @@
 # MASTER_TODO — Watercraft (aeo-hub-v2)
-> Stand: 06.08.2026 | Session: Komplett-Audit, Routing-Fix, Workflow-Update + Broken-Seiten-Bereinigung
+> Stand: 06.08.2026 | Session: Komplett-Audit, Routing-Fix, Workflow-Update + Broken-Seiten-Bereinigung + Re-Audit
 
 ## 🔴 P0 — KRITISCH
 | # | Was | Status |
@@ -22,24 +22,33 @@
 | 7 | Instagram-Section hartcodiert → Drupal-Backend | ⬜ |
 | 8 | Blog-Detail kein og:image (fehlt field_og_image) | ⬜ |
 | 9 | Impressum: Platzhalter "[FIRMENNAME EINTRAGEN]" | ⬜ |
-| 10 | Footer-Props 3× dupliziert (page, 404, front) → DRY | ⬜ |
-| 11 | |t-Filter fehlt in mehreren Templates (translatable) | ⬜ |
+| 10 | ~~Footer-Props 3× dupliziert (page, 404, front) → DRY~~ | ⬜ offen (Re-Audit nicht als Blocker) |
+| 11 | ~~|t-Filter fehlt in mehreren Templates~~ → C1-C4 gefixt | ✅ |
 | 12 | aeo_theme_preprocess_navbar() Dead Code | ⬜ |
-| 13 | Dormant Variablen: blog_items, og_image_url, element (0 Treffer in Templates) | ⬜ |
+| 13 | Dormant Variablen: blog_items, og_image_url, element | ⬜ |
 
 ## 🔧 SPRINT: Müll-Seiten nach 4-Phasen-Workflow nachziehen (Diagnose 06.08.)
-> Architektur-Problem: Seiten gegen den Skill gebaut. Jede Seite: Phase 1-4 + Browser-Screenshot + Vision vs. Stitch. Fixes via OpenCode GLM 5.2 (Apollo), sequentiell, ein Fix = ein Commit.
+> Alle Seiten via OpenCode GLM 5.2 (Apollo), sequentiell, ein Fix = ein Commit. Re-Audit (3 Subagenten) → 0 Regressionen, Funde gefixt.
 
 | # | Was | Status |
 |---|-----|--------|
 | L1 | ~~Login: extends-Block-Fix~~ → Wrapper + login-page.css + Library | ✅ |
-| L2 | ~~FAQ: faq-item-SDC + Header + View-Templates~~ → 9/9 Checks, Vision-OK | ✅ |
-| L3 | ~~Videos: video-card-SDC + Header + View-Templates~~ → Checks, Vision-OK | ✅ |
-| L4 | ~~Autoren: autor-card-SDC + Header + View-Templates~~ (row:fields→_entity) → Checks, Vision-OK | ✅ |
-| L5 | ~~404: button-SDC + BEM-CSS + main/Anchor~~ → Checks, Vision-OK | ✅ |
-| L6 | ~~Produkte-Header: H1 + Grid-Wrapper~~ → Checks, Vision-OK | ✅ |
-| L7 | ~~Hub-Template: toter Code~~ → gelöscht (kein View-Mode 'hub', /de/hub 404) | ✅ |
+| L2 | ~~FAQ: faq-item-SDC + Header + View-Templates~~ | ✅ |
+| L3 | ~~Videos: video-card-SDC + Header + View-Templates~~ | ✅ |
+| L4 | ~~Autoren: autor-card-SDC + Header + View-Templates~~ (row:fields→_entity) | ✅ |
+| L5 | ~~404: button-SDC + BEM-CSS + main/Anchor~~ | ✅ |
+| L6 | ~~Produkte-Header: H1 + Grid-Wrapper~~ | ✅ |
+| L7 | ~~Hub-Template: toter Code~~ → gelöscht (kein View-Mode 'hub') | ✅ |
 | L8 | ~~Produkt-Detail: watercraft.myshopify hartcodiert~~ → shopify_domain aus Hub | ✅ |
+
+## 🔁 RE-AUDIT (06.08., 3 Subagenten) — Funde + Fixes
+| # | Fund | Schwere | Fix | Status |
+|---|------|---------|-----|--------|
+| R1 | 8 Strings ohne \|t (Videos/Produkte-Titel, 404-Footer ×5, Produkt-Detail ×4) | CRITICAL | \|t-Filter ergänzt | ✅ |
+| R2 | node--video \|striptags\|raw | MEDIUM | Markup::create(strip_tags()) im Preprocess | ✅ |
+| R3 | :focus-visible 0× im Theme (WCAG 2.4.7) | HIGH | css/focus-visible.css global + Library | ✅ |
+| R4 | aria-hidden fehlt (Pfeil-Icons card/video-card, Hamburger-Bars) | LOW | aria-hidden ergänzt | ✅ |
+| R5 | image_alt-Fallback leer (video/autor) | MEDIUM | Fallback auf Node-Label | ✅ |
 
 ## ✅ ERLEDIGT (Session 06.08.)
 | # | Was |
@@ -57,3 +66,4 @@
 | ✅ | Produkt: node--product--card/full + aeo_theme_preprocess_node__product (Shopify-Mapping) |
 | ✅ | Login: Wrapper statt extends, login-page.css, Library, Preprocess 0 (14/14 + Vision) |
 | ✅ | FAQ/Videos/Autoren/404/Produkte-Header/Hub/Shopify: Broken-Seiten-Bereinigung via OpenCode GLM 5.2 |
+| ✅ | Re-Audit: 3 Subagenten (Theme-Standard/Security+A11y/Live-Regression) → 0 Regressionen, R1-R5 gefixt |
