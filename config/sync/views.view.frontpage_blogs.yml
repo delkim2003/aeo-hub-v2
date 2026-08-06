@@ -199,8 +199,8 @@ display:
       display_extenders:
         metatag_display_extender:
           metatags:
-            title: 'Watercraft | Premium Köder & Tackle'
-            description: 'Watercraft — Premium Köder & Tackle für Karpfenangler. Entwickelt von Profis für maximale Fangerfolge in jedem Gewässer.'
+            title: 'Blog | [site:name]'
+            description: 'Watercraft Blog — Angeltipps, Köder-Guides und Tackle-Tests von Profis für Karpfenangler.'
       path: /blog
       menu:
         type: none
