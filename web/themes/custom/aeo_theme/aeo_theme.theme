@@ -443,6 +443,30 @@ function aeo_theme_preprocess_node__product(array &$variables): void {
   if ($node->hasField('field_shopify_handle') && !$node->get('field_shopify_handle')->isEmpty()) {
     $variables['handle'] = (string) $node->get('field_shopify_handle')->value;
   }
+
+  // Shopify-Domain aus aktivem Hub (Feld shopify_domain der aeo_hub-Entity).
+  // Hinweis: getActiveHub() liefert NULL für den Default-Hub (siehe HubResolver),
+  // daher wird bei Default der Hub direkt geladen. Fallback: leerer String.
+  $shopify_domain = '';
+  try {
+    $hubResolver = \Drupal::service('aeo_multihub.hub_resolver');
+    $activeHub = $hubResolver->getActiveHub();
+    if (is_array($activeHub) && !empty($activeHub['shopify_domain'])) {
+      $shopify_domain = (string) $activeHub['shopify_domain'];
+    }
+    elseif ($hubResolver->getHubId() === 'default') {
+      $storage = \Drupal::entityTypeManager()->getStorage('aeo_hub');
+      $hubs = $storage->loadByProperties(['hub_id' => 'default']);
+      $hub = !empty($hubs) ? reset($hubs) : NULL;
+      if ($hub !== NULL && $hub->hasField('shopify_domain') && !$hub->get('shopify_domain')->isEmpty()) {
+        $shopify_domain = (string) $hub->get('shopify_domain')->value;
+      }
+    }
+  }
+  catch (\Exception) {
+    // Service/DB nicht verfügbar → leerer String (kein kaputter Link).
+  }
+  $variables['shopify_domain'] = $shopify_domain;
 }
 
 /**

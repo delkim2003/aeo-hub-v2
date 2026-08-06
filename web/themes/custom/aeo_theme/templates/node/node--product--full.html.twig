@@ -3,6 +3,12 @@
   Kein Warenkorb. CTA = JETZT KAUFEN → Shopify.
   Preprocess: aeo_theme_preprocess_node__product setzt ALLE Variablen.
 #}
+{% set cta_url = '' %}
+{% set cta_label = '' %}
+{% if shopify_domain %}
+  {% set cta_url = 'https://' ~ (shopify_domain|default('')) ~ '/products/' ~ handle|default('') %}
+  {% set cta_label = 'JETZT KAUFEN' %}
+{% endif %}
 {% include 'aeo_theme:article' with {
   breadcrumb: 'Startseite / Produkte' ~ (product_type ? ' / ' ~ product_type : '') ~ ' / ' ~ title,
   title: title|default(''),
@@ -10,7 +16,7 @@
   image_alt: image_alt|default(''),
   body: body|default(''),
   category: product_type|default(''),
-  cta_label: 'JETZT KAUFEN',
-  cta_url: 'https://watercraft.myshopify.com/products/' ~ handle|default(''),
+  cta_label: cta_label,
+  cta_url: cta_url,
   cta_title: price_raw ? price_raw ~ ' €' : '',
 } only %}
