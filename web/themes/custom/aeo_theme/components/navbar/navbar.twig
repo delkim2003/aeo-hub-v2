@@ -5,7 +5,7 @@
 #}
 <nav class="navbar" {{ attributes }}>
   <div class="navbar__container">
-    <a class="navbar__brand" href="/">
+    <a class="navbar__brand" href="{{ brand_url|default('/') }}">
       {% if brand_logo_url|default('') %}
         <img class="navbar__logo" src="{{ brand_logo_url }}" alt="{{ brand_name|default('Watercraft') }}" />
       {% endif %}

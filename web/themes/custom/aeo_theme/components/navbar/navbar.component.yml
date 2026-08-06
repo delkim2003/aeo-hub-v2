@@ -11,6 +11,11 @@ props:
       type: string
       title: Logo-URL
       description: URL des Logo-Bilds (optional)
+    brand_url:
+      type: string
+      title: Marken-URL
+      description: Ziel-URL des Marken-Links
+      default: /
     items:
       type: array
       title: Menü-Einträge

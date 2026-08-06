@@ -12,7 +12,6 @@ declare(strict_types=1);
  * twig_tweak nicht).
  */
 
-use Drupal\Component\Utility\Unicode;
 use Drupal\node\NodeInterface;
 
 /**
@@ -28,7 +27,7 @@ function aeo_theme_preprocess_node__blog(array &$variables): void {
     $file = \Drupal\file\Entity\File::load($fid);
     if ($file !== NULL) {
       $variables['hero_image'] = \Drupal::service('file_url_generator')
-        ->generateAbsoluteString($file->getFileUri());
+        ->generateString($file->getFileUri());
     }
   }
   $variables['answer_text'] = $node->hasField('field_aeo_answer')
@@ -64,6 +63,7 @@ function aeo_theme_get_main_menu_items(): array {
  * Navbar-SDC: Main-Menü als Items-Prop bereitstellen.
  */
 function aeo_theme_preprocess_navbar(array &$variables): void {
+  // Wird nur wirksam, wenn Navbar ohne 'only' oder als Render-Array genutzt wird.
   $variables['items'] = aeo_theme_get_main_menu_items();
 }
 
@@ -108,7 +108,7 @@ function aeo_theme_get_blog_items(int $limit = 3): array {
       if ($fid) {
         $file = \Drupal\file\Entity\File::load($fid);
         if ($file !== NULL && $file->getFileUri()) {
-          $image_url = $file_url_generator->generateAbsoluteString($file->getFileUri());
+          $image_url = $file_url_generator->generateString($file->getFileUri());
         }
       }
     }
@@ -123,7 +123,7 @@ function aeo_theme_get_blog_items(int $limit = 3): array {
       'image_alt' => $image_alt,
       'date' => $date_formatter->format($node->getCreatedTime(), 'custom', 'd. F Y'),
       'title' => $node->label(),
-      'excerpt' => Unicode::truncate($excerpt, 140, TRUE, TRUE),
+      'excerpt' => mb_strimwidth($excerpt, 0, 140, '…'),
       'link_url' => $node->toUrl()->toString(),
     ];
   }

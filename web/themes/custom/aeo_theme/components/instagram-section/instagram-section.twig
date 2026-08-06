@@ -6,7 +6,7 @@
 <section class="instagram-section" {{ attributes }}>
   <div class="instagram-section__header">
     <h2 class="instagram-section__title">
-      {% if handle_url %}
+      {% if handle_url|default('') is not empty %}
         <a class="instagram-section__handle" href="{{ handle_url }}">{{ title }}</a>
       {% else %}
         {{ title }}

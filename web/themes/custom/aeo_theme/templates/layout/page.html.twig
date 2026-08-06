@@ -4,7 +4,6 @@
   Accessibility-Anker #main-content ist Pflicht (Skip-Link).
 #}
 <div class="page">
-  <a id="main-content" tabindex="-1"></a>
   <header class="page__header">
     {{ page.header }}
     {% include 'aeo_theme:navbar' with {
@@ -16,6 +15,7 @@
     } only %}
   </header>
   <main role="main" class="page__main">
+    <a id="main-content" tabindex="-1"></a>
     {{ page.content }}
   </main>
   {% include 'aeo_theme:footer' with {
