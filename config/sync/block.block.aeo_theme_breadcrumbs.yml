@@ -1,0 +1,22 @@
+uuid: 76272106-95c3-42c4-b411-858541e70f7e
+langcode: de
+status: true
+dependencies:
+  module:
+    - system
+  theme:
+    - aeo_theme
+_core:
+  default_config_hash: VhBzWb7lMRtIOg9G7VSw_0uopi-7zXeHq4vXqqV1HFE
+id: aeo_theme_breadcrumbs
+theme: aeo_theme
+region: header
+weight: 0
+provider: null
+plugin: system_breadcrumb_block
+settings:
+  id: system_breadcrumb_block
+  label: Pfadnavigation
+  label_display: '0'
+  provider: system
+visibility: {  }

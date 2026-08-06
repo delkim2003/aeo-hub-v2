@@ -149,8 +149,24 @@ final class HubResolver implements HubResolverInterface {
    * {@inheritdoc}
    */
   public function getHubName(): string {
+    // Für den Default-Hub direkt aus der DB laden (getTheme() liefert [] für default)
+    $hubId = $this->getHubId();
+    if ($hubId === 'default') {
+      try {
+        $storage = $this->entityTypeManager->getStorage('aeo_hub');
+        $entities = $storage->loadByProperties(['hub_id' => 'default']);
+        $hub = !empty($entities) ? reset($entities) : NULL;
+        if ($hub instanceof Hub && $hub->hasField('hub_name') && !$hub->get('hub_name')->isEmpty()) {
+          return $hub->get('hub_name')->value;
+        }
+      }
+      catch (\Exception) {
+        // Fallback
+      }
+      return 'Watercraft';
+    }
     $theme = $this->getTheme();
-    return $theme['hub_name'] ?? 'default';
+    return $theme['hub_name'] ?? 'Watercraft';
   }
 
   /**

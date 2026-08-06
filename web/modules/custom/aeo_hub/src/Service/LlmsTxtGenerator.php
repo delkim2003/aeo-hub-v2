@@ -107,6 +107,13 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
       if ($hubId !== 'default') {
         $query->condition('field_hub_reference', $hubId);
       }
+      else {
+        // Default-Hub: nur Nodes ohne Hub-Referenz ODER mit 'default'-Referenz
+        $or = $query->orConditionGroup();
+        $or->notExists('field_hub_reference');
+        $or->condition('field_hub_reference', 'default');
+        $query->condition($or);
+      }
 
       $nids = $query->execute();
 

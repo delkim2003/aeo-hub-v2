@@ -348,10 +348,13 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
       }
 
       if (!$authorData) {
-        $authorName = 'AEO Hub';
+        $hubName = $this->hubResolver->getHubName();
         $owner = $node->getOwner();
         if ($owner && !$owner->isAnonymous()) {
           $authorName = $owner->getDisplayName() ?: $owner->getAccountName();
+        }
+        else {
+          $authorName = $hubName ?: 'Watercraft';
         }
         $authorData = [
           '@type' => 'Person',

@@ -1,0 +1,22 @@
+uuid: 4c85f7a1-33db-42f0-bf2a-094170bb2d86
+langcode: de
+status: true
+dependencies:
+  theme:
+    - aeo_theme
+_core:
+  default_config_hash: nGE3EoPQQaQCuqTUtZgw0-KIzmrqdKDzdNQf2JyPUt4
+id: aeo_theme_primary_local_tasks
+theme: aeo_theme
+region: header
+weight: -4
+provider: null
+plugin: local_tasks_block
+settings:
+  id: local_tasks_block
+  label: 'Primäre Reiter'
+  label_display: '0'
+  provider: core
+  primary: true
+  secondary: false
+visibility: {  }

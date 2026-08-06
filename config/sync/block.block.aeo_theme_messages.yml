@@ -1,0 +1,22 @@
+uuid: ace4d977-ed56-4de0-aa09-da8bcfed5759
+langcode: de
+status: true
+dependencies:
+  module:
+    - system
+  theme:
+    - aeo_theme
+_core:
+  default_config_hash: BZ5tpW7H8X4PVGRm3MImTIHd2tN0eF7zOtp4SpRYUA0
+id: aeo_theme_messages
+theme: aeo_theme
+region: header
+weight: -5
+provider: null
+plugin: system_messages_block
+settings:
+  id: system_messages_block
+  label: Status-Nachrichten
+  label_display: '0'
+  provider: system
+visibility: {  }

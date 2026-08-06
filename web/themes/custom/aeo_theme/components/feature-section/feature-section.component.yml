@@ -1,0 +1,41 @@
+name: Feature Section
+status: stable
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Überschrift
+      description: Sektionsüberschrift (z.B. Warum Watercraft?)
+    subtitle:
+      type: string
+      title: Untertitel
+      description: Optionaler Untertitel
+    features:
+      type: array
+      title: Features
+      description: Liste von Feature-Objekten (icon, title, text)
+      items:
+        type: object
+        properties:
+          icon:
+            type: string
+            title: Icon
+            description: Emoji oder SVG-Text
+          title:
+            type: string
+            title: Feature-Titel
+          text:
+            type: string
+            title: Feature-Text
+    cta_label:
+      type: string
+      title: CTA-Text
+      description: Text des Call-to-Action-Buttons
+    cta_url:
+      type: string
+      title: CTA-Ziel
+      description: URL des CTA-Buttons
+      default: '#'

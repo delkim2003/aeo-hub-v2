@@ -1,0 +1,25 @@
+uuid: 11048438-d9bf-4b4d-9713-e3dd2eb673b0
+langcode: de
+status: true
+dependencies:
+  module:
+    - aeo_hub
+    - system
+  theme:
+    - aeo_theme
+id: aeo_theme_aeo_chat_widget
+theme: aeo_theme
+region: header
+weight: 50
+provider: null
+plugin: aeo_chat_widget
+settings:
+  id: aeo_chat_widget
+  label: 'KI-Chat Widget'
+  label_display: '0'
+  provider: aeo_hub
+visibility:
+  request_path:
+    id: request_path
+    negate: true
+    pages: /aeo/chat-test

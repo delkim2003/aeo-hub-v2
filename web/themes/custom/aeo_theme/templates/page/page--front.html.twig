@@ -37,9 +37,16 @@
 </div>
 
 <div class="js-fade-in">
-{% include 'aeo_theme:blog-section' with {
-  title: 'Neueste Beiträge',
-  items: blog_items|default([]),
+{% include 'aeo_theme:feature-section' with {
+  title: 'Warum Watercraft?',
+  subtitle: 'Entwickelt von Profis — getestet von Karpfenanglern in ganz Europa.',
+  features: [
+    { icon: '🎣', title: 'Profi-Entwicklung', text: 'Jeder Köder wird von erfahrenen Karpfenanglern entwickelt und unter realen Bedingungen getestet.' },
+    { icon: '🧪', title: 'Labor-Qualität', text: 'Höchste Reinheit und Konsistenz durch kontrollierte Produktion in kleinen Chargen.' },
+    { icon: '🚚', title: 'Schnelle Lieferung', text: 'Versand innerhalb von 24h — damit du am Wochenende am Wasser bist.' },
+  ],
+  cta_label: 'ZUM SHOP',
+  cta_url: '/produkte',
 } only %}
 </div>
 
@@ -77,7 +84,7 @@
   social: [
     { label: 'Facebook', url: 'https://www.facebook.com/watercraft' },
     { label: 'Instagram', url: 'https://www.instagram.com/watercraft' },
-    { label: 'YouTube', url: '#' },
+    { label: 'YouTube', url: 'https://www.youtube.com/@watercraft' },
   ],
 } only %}
 </div>

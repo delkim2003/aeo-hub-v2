@@ -1,0 +1,20 @@
+uuid: 121a8813-47ed-4f7a-a269-54ab688eeb5c
+langcode: de
+status: true
+dependencies:
+  theme:
+    - aeo_theme
+_core:
+  default_config_hash: Q9_2whdOj1YIomfvsIfopROW4FT_X5pY0DjdOiOaQ5U
+id: aeo_theme_primary_admin_actions
+theme: aeo_theme
+region: header
+weight: -5
+provider: null
+plugin: local_actions_block
+settings:
+  id: local_actions_block
+  label: 'Primäre Verwaltungsaktionen'
+  label_display: '0'
+  provider: core
+visibility: {  }

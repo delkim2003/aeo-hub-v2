@@ -199,8 +199,8 @@ display:
       display_extenders:
         metatag_display_extender:
           metatags:
-            title: 'Blog | [site:name]'
-            description: 'Blog — AEO Hub: Beiträge über KI-Sichtbarkeit, Answer Engine Optimization (AEO) und Generative Engine Optimization (GEO).'
+            title: 'Watercraft | Premium Köder & Tackle'
+            description: 'Watercraft — Premium Köder & Tackle für Karpfenangler. Entwickelt von Profis für maximale Fangerfolge in jedem Gewässer.'
       path: /blog
       menu:
         type: none

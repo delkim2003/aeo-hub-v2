@@ -1,0 +1,22 @@
+uuid: 77a3bcfa-1e2d-4b4e-ac9f-bf92173b57d3
+langcode: de
+status: true
+dependencies:
+  theme:
+    - aeo_theme
+_core:
+  default_config_hash: ydSxdq7R66I8UMC460rOzlfzvlUL4VRbdwc6z9DWaUI
+id: aeo_theme_secondary_local_tasks
+theme: aeo_theme
+region: header
+weight: -2
+provider: null
+plugin: local_tasks_block
+settings:
+  id: local_tasks_block
+  label: 'Sekundäre Reiter'
+  label_display: '0'
+  provider: core
+  primary: false
+  secondary: true
+visibility: {  }
