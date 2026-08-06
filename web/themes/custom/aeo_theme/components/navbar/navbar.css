@@ -111,6 +111,26 @@
   margin: 0;
 }
 
+/* Suche-Icon (Stitch Z.118) */
+.navbar__search {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--aeo-radius);
+  color: var(--aeo-on-surface-variant);
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.navbar__search:hover {
+  color: var(--aeo-primary);
+  background: var(--aeo-surface-container);
+}
+
 /* Hamburger (Mobile) */
 .navbar__hamburger {
   display: flex;

@@ -3,6 +3,8 @@
   Hero-SDC aus dem Stitch-Design + darunter der Content (Blog-Liste).
   Weitere Sektionen (Produkte/Feature/CTA) folgen.
 #}
+{{ attach_library('aeo_theme/aeo-animations') }}
+
 <header class="page__header">
   {% include 'aeo_theme:navbar' with {
     brand_name: 'WATERCRAFT',
@@ -13,6 +15,7 @@
   } only %}
 </header>
 
+<div class="js-fade-in">
 {% include 'aeo_theme:hero' with {
   title: 'WATERCRAFT',
   subtitle: 'Premium Köder & Tackle für Karpfenangler. Entwickelt von Profis für maximale Fangerfolge in jedem Gewässer.',
@@ -22,7 +25,9 @@
   cta_secondary_url: '/blog',
   image_url: '/themes/custom/aeo_theme/ref/hero-sunset.webp',
 } only %}
+</div>
 
+<div class="js-fade-in">
 {% include 'aeo_theme:product-section' with {
   title: 'Unsere Produkte',
   link_label: 'ALLES ANSEHEN',
@@ -34,12 +39,16 @@
     { title: 'Neon Pop-Up Selection', price: '8,95 €', badge: '', badge_variant: 'new', image_url: '/themes/custom/aeo_theme/ref/products/popup-selection.jpg', image_alt: 'Vibrant neon green and yellow pop-up baits for carp fishing', link_url: '/produkte', link_label: 'DETAILS' },
   ],
 } only %}
+</div>
 
+<div class="js-fade-in">
 {% include 'aeo_theme:blog-section' with {
   title: 'Neueste Beiträge',
   items: blog_items|default([]),
 } only %}
+</div>
 
+<div class="js-fade-in">
 {% include 'aeo_theme:instagram-section' with {
   title: 'Folge uns @watercraft',
   subtitle: 'Werde Teil unserer Community und teile deine größten Fänge.',
@@ -53,11 +62,13 @@
     {image_url: '/themes/custom/aeo_theme/ref/instagram/insta-6.jpg', alt: 'Detailaufnahme einer High-Tech-Rolle', link_url: 'https://www.instagram.com/watercraft'},
   ],
 } only %}
+</div>
 
 <div class="page__content">
   {{ page.content }}
 </div>
 
+<div class="js-fade-in">
 {% include 'aeo_theme:footer' with {
   nav_title: 'Navigation',
   nav_links: footer_nav_links|default([]),
@@ -73,3 +84,4 @@
     { label: 'YouTube', url: '#' },
   ],
 } only %}
+</div>

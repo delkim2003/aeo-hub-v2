@@ -13,3 +13,13 @@ navbar:
     components/navbar/navbar.js: {}
   dependencies:
     - core/drupal
+
+aeo-animations:
+  version: 1.x
+  css:
+    component:
+      components/animations/animations.css: {}
+  js:
+    components/animations/animations.js: {}
+  dependencies:
+    - core/drupal
