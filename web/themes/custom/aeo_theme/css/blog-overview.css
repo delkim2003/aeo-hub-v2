@@ -4,9 +4,17 @@
 */
 
 /* Grid: 1 / 2 / 3 Spalten (Breakpoints 560 / 851 / 1280), Gap von der Stitch-Skala. */
+/* Navbar ist position:fixed (64px Mobile / 80px Desktop) → Content braucht Top-Offset,
+   sonst klebt die BLOG-Überschrift direkt unter der Navbar (Philipp-Feedback 06.08.). */
 .blog-overview {
   box-sizing: border-box;
   width: 100%;
+  padding-top: 64px;
+}
+@media (min-width: 851px) {
+  .blog-overview {
+    padding-top: 80px;
+  }
 }
 .blog-overview__main {
   box-sizing: border-box;
