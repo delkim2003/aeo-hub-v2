@@ -32,12 +32,7 @@
   title: 'Unsere Produkte',
   link_label: 'ALLES ANSEHEN',
   link_url: '/produkte',
-  items: [
-    { title: 'Pro-Series Boilies Mix', price: '19,90 €', badge: 'NEU', badge_variant: 'new', image_url: '/themes/custom/aeo_theme/ref/products/boilies-mix.jpg', image_alt: 'Premium bag of high-protein carp fishing boilies', link_url: '/produkte', link_label: 'DETAILS' },
-    { title: 'Tungsten Hook Rig', price: '12,50 €', badge: '', badge_variant: 'new', image_url: '/themes/custom/aeo_theme/ref/products/tungsten-rig.jpg', image_alt: 'Technical carp fishing terminal tackle components', link_url: '/produkte', link_label: 'DETAILS' },
-    { title: 'Stealth Reel 6000', price: '149,00 €', badge: 'BESTSELLER', badge_variant: 'bestseller', image_url: '/themes/custom/aeo_theme/ref/products/stealth-reel.jpg', image_alt: 'Professional carp fishing reel made of matte black carbon fiber', link_url: '/produkte', link_label: 'DETAILS' },
-    { title: 'Neon Pop-Up Selection', price: '8,95 €', badge: '', badge_variant: 'new', image_url: '/themes/custom/aeo_theme/ref/products/popup-selection.jpg', image_alt: 'Vibrant neon green and yellow pop-up baits for carp fishing', link_url: '/produkte', link_label: 'DETAILS' },
-  ],
+  items: product_items|default([]),
 } only %}
 </div>
 

@@ -131,10 +131,49 @@ function aeo_theme_get_blog_items(int $limit = 3): array {
 }
 
 /**
- * Page (Front): 3 neueste Blog-Nodes für die Blog-Sektion bereitstellen.
+ * Liefert die neuesten publizierten Produkt-Nodes als Product-Card-Props.
+ *
+ * @return array<int, array{title: string, price: string, image_url: string, image_alt: string, link_url: string, badge: string, badge_variant: string, link_label: string}>
+ */
+function aeo_theme_get_product_items(int $limit = 4): array {
+  $nids = \Drupal::entityQuery('node')
+    ->condition('type', 'product')
+    ->condition('status', 1)
+    ->sort('created', 'DESC')
+    ->range(0, $limit)
+    ->accessCheck(FALSE)
+    ->execute();
+  if (empty($nids)) {
+    return [];
+  }
+  $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple($nids);
+  $items = [];
+  foreach ($nodes as $node) {
+    $price = (string) $node->get('field_shopify_price')->value ?? '';
+    $image_url = (string) $node->get('field_shopify_image_url')->value ?? '';
+    if ($price !== '' && strpos($price, '€') === FALSE) {
+      $price = $price . ' €';
+    }
+    $items[] = [
+      'title' => $node->label(),
+      'price' => $price,
+      'image_url' => $image_url,
+      'image_alt' => $node->label(),
+      'link_url' => $node->toUrl()->toString(),
+      'badge' => '',
+      'badge_variant' => 'new',
+      'link_label' => 'DETAILS',
+    ];
+  }
+  return $items;
+}
+
+/**
+ * Page (Front): 3 neueste Blog-Nodes + 4 neueste Produkt-Nodes für die Sektionen.
  */
 function aeo_theme_preprocess_page__front(array &$variables): void {
   $variables['blog_items'] = aeo_theme_get_blog_items(3);
+  $variables['product_items'] = aeo_theme_get_product_items(4);
 }
 
 /**
