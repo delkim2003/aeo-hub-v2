@@ -492,6 +492,9 @@ function aeo_theme_build_video_item(NodeInterface $node): array {
   $image_alt = '';
   if ($node->hasField('field_image') && !$node->get('field_image')->isEmpty()) {
     $image_alt = (string) ($node->get('field_image')->alt ?? '');
+    if ($image_alt === '') {
+      $image_alt = (string) $node->label();
+    }
     $fid = $node->get('field_image')->target_id;
     if ($fid) {
       $file = \Drupal\file\Entity\File::load($fid);
@@ -573,10 +576,13 @@ function aeo_theme_preprocess_node__video(array &$variables): void {
   $variables['link_label'] = $card['link_label'];
   $variables['tags'] = $card['tags'];
 
-  // Antwort (field_aeo_answer) — roher Wert, Twig striptags|raw.
+  // Antwort (field_aeo_answer) — als SafeMarkup: striptags im Preprocess,
+  // Markup::create markiert als sicher (Skill: kein |raw|striptags im Twig).
   $variables['answer'] = '';
   if ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
-    $variables['answer'] = (string) $node->get('field_aeo_answer')->value;
+    $variables['answer'] = \Drupal\Core\Render\Markup::create(
+      strip_tags((string) $node->get('field_aeo_answer')->value)
+    );
   }
 
   // Media-Embed (field_video_media) als Render-Array für die Vollansicht.
@@ -846,6 +852,9 @@ function aeo_theme_build_autor_item(NodeInterface $node): array {
   $image_alt = '';
   if ($node->hasField('field_autor_image') && !$node->get('field_autor_image')->isEmpty()) {
     $image_alt = (string) ($node->get('field_autor_image')->alt ?? '');
+    if ($image_alt === '') {
+      $image_alt = (string) $node->label();
+    }
     $fid = $node->get('field_autor_image')->target_id;
     if ($fid) {
       $file = \Drupal\file\Entity\File::load($fid);

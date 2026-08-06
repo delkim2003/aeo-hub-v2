@@ -7,10 +7,10 @@
 {% set cta_label = '' %}
 {% if shopify_domain %}
   {% set cta_url = 'https://' ~ (shopify_domain|default('')) ~ '/products/' ~ handle|default('') %}
-  {% set cta_label = 'JETZT KAUFEN' %}
+  {% set cta_label = 'JETZT KAUFEN'|t %}
 {% endif %}
 {% include 'aeo_theme:article' with {
-  breadcrumb: 'Startseite / Produkte' ~ (product_type ? ' / ' ~ product_type : '') ~ ' / ' ~ title,
+  breadcrumb: ('Startseite / Produkte'|t) ~ (product_type ? ' / ' ~ product_type : '') ~ ' / ' ~ title,
   title: title|default(''),
   image_url: node.field_shopify_image_url.value|default(''),
   image_alt: image_alt|default(''),
@@ -18,5 +18,5 @@
   category: product_type|default(''),
   cta_label: cta_label,
   cta_url: cta_url,
-  cta_title: price_raw ? price_raw ~ ' €' : '',
+  cta_title: price_raw ? price_raw ~ ' €'|t : '',
 } only %}

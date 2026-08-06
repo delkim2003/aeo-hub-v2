@@ -18,6 +18,6 @@
       </ul>
     {% endif %}
     <h3 class="video-card__title">{{ title }}</h3>
-    <a class="video-card__link" href="{{ link_url|default('#') }}">{{ link_label|default('ANSEHEN') }} <span class="video-card__link-arrow">→</span></a>
+    <a class="video-card__link" href="{{ link_url|default('#') }}">{{ link_label|default('ANSEHEN') }} <span class="video-card__link-arrow" aria-hidden="true">→</span></a>
   </div>
 </article>
