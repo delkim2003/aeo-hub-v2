@@ -50,3 +50,6 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+@media (min-width: 1280px) {
+  .blog-section__grid { gap: 32px; }
+}

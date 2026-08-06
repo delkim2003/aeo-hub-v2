@@ -7,7 +7,7 @@
   overflow: hidden;
 }
 .hero__bg { position: absolute; inset: 0; z-index: 0; background-size: cover; background-position: center; will-change: transform; }
-.hero__gradient { position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgba(24,29,20,0.55) 0%, rgba(24,29,20,0.35) 100%); }
+.hero__gradient { position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.1) 100%); }
 .hero__content { position: relative; z-index: 10; width: 100%; max-width: var(--aeo-container-max, 1280px); margin: 0 auto; padding: 0 var(--aeo-margin-mobile, 16px); box-sizing: border-box; }
 .hero__inner { max-width: 42rem; }
 .hero__title {
