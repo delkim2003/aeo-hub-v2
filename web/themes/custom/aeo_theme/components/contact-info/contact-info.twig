@@ -1,54 +1,58 @@
 {# ContactInfo — Stitch-Design Kontaktdaten (rechte Spalte). Props: email, phone, address_lines, social_links. #}
 <aside class="contact-info" {{ attributes }}>
-  <div class="flex flex-col gap-10">
 
-    {# GET IN TOUCH #}
-    <div>
-      <h3 class="font-label-caps text-label-caps text-on-surface-variant mb-4">GET IN TOUCH</h3>
-      <div class="flex flex-col gap-4 text-body-lg text-on-surface">
-        {% if email|default('') %}
-          <a class="flex items-center gap-3 hover:text-primary transition-colors" href="mailto:{{ email }}">
-            <span class="material-symbols-outlined text-primary" aria-hidden="true">mail</span>
-            {{ email }}
-          </a>
-        {% endif %}
-        {% if phone|default('') %}
-          <a class="flex items-center gap-3 hover:text-primary transition-colors" href="tel:{{ phone|replace({' ': ''}) }}">
-            <span class="material-symbols-outlined text-primary" aria-hidden="true">call</span>
-            {{ phone }}
-          </a>
-        {% endif %}
-      </div>
+  {# GET IN TOUCH #}
+  <section class="contact-info__section">
+    <h3 class="contact-info__heading">GET IN TOUCH</h3>
+    <div class="contact-info__list">
+      {% if email|default('') %}
+        <a class="contact-info__item" href="mailto:{{ email }}">
+          <span class="contact-info__icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          </span>
+          {{ email }}
+        </a>
+      {% endif %}
+      {% if phone|default('') %}
+        <a class="contact-info__item" href="tel:{{ phone|replace({' ': ''}) }}">
+          <span class="contact-info__icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          </span>
+          {{ phone }}
+        </a>
+      {% endif %}
     </div>
+  </section>
 
-    {# HEADQUARTERS #}
-    {% if address_lines|default([]) %}
-      <div>
-        <h3 class="font-label-caps text-label-caps text-on-surface-variant mb-4">HEADQUARTERS</h3>
-        <div class="flex items-start gap-3 text-body-lg text-on-surface">
-          <span class="material-symbols-outlined text-primary mt-1" aria-hidden="true">location_on</span>
-          <address class="not-italic">
-            {% for line in address_lines %}
-              {{ line }}{% if not loop.last %}<br/>{% endif %}
-            {% endfor %}
-          </address>
-        </div>
-      </div>
-    {% endif %}
-
-    {# SOCIAL #}
-    {% if social_links|default([]) %}
-      <div>
-        <h3 class="font-label-caps text-label-caps text-on-surface-variant mb-4">SOCIAL</h3>
-        <div class="flex gap-4">
-          {% for link in social_links %}
-            <a class="h-12 w-12 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface hover:bg-primary-container hover:text-on-primary transition-colors" href="{{ link.url }}" target="_blank" rel="noopener" aria-label="{{ link.label }}">
-              <span class="font-bold text-lg">{{ link.icon }}</span>
-            </a>
+  {# HEADQUARTERS #}
+  {% if address_lines|default([]) %}
+    <section class="contact-info__section">
+      <h3 class="contact-info__heading">HEADQUARTERS</h3>
+      <div class="contact-info__item contact-info__item--address">
+        <span class="contact-info__icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 8.99 5 13.77 12 22 12 22s7-9.23 7-13.01C19 5.13 15.87 2 12 2zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        </span>
+        <address class="contact-info__address">
+          {% for line in address_lines %}
+            {{ line }}{% if not loop.last %}<br/>{% endif %}
           {% endfor %}
-        </div>
+        </address>
       </div>
-    {% endif %}
+    </section>
+  {% endif %}
 
-  </div>
+  {# SOCIAL #}
+  {% if social_links|default([]) %}
+    <section class="contact-info__section">
+      <h3 class="contact-info__heading">SOCIAL</h3>
+      <div class="contact-info__social">
+        {% for link in social_links %}
+          <a class="contact-info__social-link" href="{{ link.url }}" target="_blank" rel="noopener" aria-label="{{ link.label }}">
+            <span class="contact-info__social-label">{{ link.icon }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
 </aside>

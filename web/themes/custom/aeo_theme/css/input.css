@@ -31,8 +31,18 @@
   --aeo-on-primary: #ffffff;
   --aeo-secondary: #7b5804;
   --aeo-secondary-container: #fdcd74;
+  --aeo-on-primary-container: #181d14;
+  --aeo-on-secondary: #ffffff;
+  --aeo-on-secondary-container: #785601;
   --aeo-outline: #717a67;
   --aeo-outline-variant: #c0cab4;
+  --aeo-error: #ba1a1a;
+  --aeo-on-error: #ffffff;
+
+  /* Form */
+  --aeo-input-bg: #fcfdfa;
+  --aeo-input-border: 1px solid rgba(113, 122, 103, 0.15);
+  --aeo-focus-ring: 0 0 0 2px var(--aeo-primary-container);
 
   /* Radius (ROUND_EIGHT) */
   --aeo-radius: 8px;
@@ -79,4 +89,19 @@
   line-height: 16px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+}
+.aeo-body-lg {
+  font-family: var(--hub-body-font);
+  font-size: 18px;
+  line-height: 28px;
+}
+.aeo-body-md {
+  font-family: var(--hub-body-font);
+  font-size: 16px;
+  line-height: 24px;
+}
+.aeo-body-sm {
+  font-family: var(--hub-body-font);
+  font-size: 14px;
+  line-height: 20px;
 }

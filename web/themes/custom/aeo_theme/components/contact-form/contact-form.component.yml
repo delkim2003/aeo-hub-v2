@@ -6,9 +6,9 @@ props:
     - form_content
   properties:
     form_content:
-      type: string
+      type: object
       title: Form Content
-      description: Rendered Drupal contact form HTML (SafeMarkup)
+      description: Drupal-Kontaktformular als Render-Array (wird vom Renderer im richtigen Kontext mit CSRF-Token gerendert)
     title:
       type: string
       title: Title

@@ -3,7 +3,9 @@
   <div class="map-section__container">
     {% if pin_label|default('') or pin_subtitle|default('') %}
       <div class="map-section__pin">
-        <span class="material-symbols-outlined map-section__pin-icon" aria-hidden="true" data-weight="fill">location_on</span>
+        <span class="map-section__pin-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 8.99 5 13.77 12 22 12 22s7-9.23 7-13.01C19 5.13 15.87 2 12 2zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        </span>
         <div>
           {% if pin_label|default('') %}
             <p class="map-section__pin-label">{{ pin_label }}</p>

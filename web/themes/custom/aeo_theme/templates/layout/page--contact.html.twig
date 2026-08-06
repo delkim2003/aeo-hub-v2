@@ -1,8 +1,9 @@
 {#
   Watercraft Kontakt — Stitch-Design via SDCs + BEM-CSS.
-  attach_library lädt contact-page.css (BEM + var(--aeo-*)).
+  Komponenten-Styles laden sich selbst via SDC (data-component-id).
+  Seiten-Layout (Grid/Container/Abstände) kommt aus css/dist/style.css (globale Baseline).
+  KEINE attach_library — die contact-page-Library existiert nicht mehr.
 #}
-{{ attach_library('aeo_theme/contact-page') }}
 
 <div class="page">
   <header class="page__header">
@@ -24,7 +25,7 @@
     </section>
 
     <section class="contact-page__grid">
-      {% include 'aeo_theme:contact-form' with { form_content: form_content|default('') } only %}
+      {% include 'aeo_theme:contact-form' with { form_content: form_content } only %}
       {% include 'aeo_theme:contact-info' with {
         email: contact_email|default(''),
         phone: contact_phone|default(''),

@@ -1,8 +1,8 @@
-{# ContactForm — Stitch-Design Form Card. Props: form_content (SafeMarkup), title (optional). #}
+{# ContactForm — Stitch-Design Form Card. Props: form_content (Drupal-Render-Array), title (optional). #}
 <article class="contact-form" {{ attributes }}>
   {% if title|default('') %}
-    <h2 class="font-headline-section text-headline-section mb-4">{{ title }}</h2>
-    <div class="w-full h-[2px] bg-primary-container max-w-[120px] mb-8"></div>
+    <h2 class="contact-form__title">{{ title }}</h2>
+    <div class="contact-form__divider"></div>
   {% endif %}
   <div class="contact-form__body">
     {{ form_content }}

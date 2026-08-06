@@ -720,39 +720,15 @@ function aeo_theme_theme_suggestions_form_alter(array &$suggestions, array $vari
 }
 
 /**
- * Form-Alter: Stitch-CSS-Klassen auf Contact-Form-Felder + Submit-Button.
+ * Form-Alter: Contact-Formular-Präparierung.
+ * Styling-Klassen (frühere Tailwind-Utilities) sind GELÖSCHT — das Styling
+ * der Felder/Buttons übernimmt die contact-form-SDC (contact-form.css) via
+ * nativer Drupal-Strukturklassen (.contact-form .form-item input etc.).
  */
 function aeo_theme_form_contact_message_feedback_form_alter(&$form, &$form_state, $form_id): void {
-  $input_classes = [
-    'class' => [
-      'bg-surface',
-      'border',
-      'border-outline/20',
-      'rounded-DEFAULT',
-      'px-4',
-      'py-3',
-      'focus:ring-2',
-      'focus:ring-primary-container',
-      'focus:border-transparent',
-      'outline-none',
-      'transition-all',
-      'text-body-md',
-      'text-on-surface',
-      'w-full',
-    ],
-  ];
-  $label_classes = [
-    'class' => [
-      'font-label-caps',
-      'text-label-caps',
-      'text-on-surface-variant',
-    ],
-  ];
-
-  // Text inputs
+  // Text inputs: Label-Caps (uppercase) als Anzeige.
   foreach (['name', 'mail'] as $key) {
     if (isset($form[$key])) {
-      $form[$key]['#attributes'] = $input_classes;
       $form[$key]['#title_display'] = 'before';
       $form[$key]['#title'] = strtoupper((string) $form[$key]['#title']);
     }
@@ -760,44 +736,32 @@ function aeo_theme_form_contact_message_feedback_form_alter(&$form, &$form_state
 
   // Subject
   if (isset($form['subject']['widget'][0]['value'])) {
-    $form['subject']['widget'][0]['value']['#attributes'] = $input_classes;
     $form['subject']['widget'][0]['value']['#title'] = 'SUBJECT';
   }
 
   // Message textarea
   if (isset($form['message']['widget'][0]['value'])) {
-    $form['message']['widget'][0]['value']['#attributes']['class'] = array_merge($input_classes['class'], ['resize-none']);
-    $form['message']['widget'][0]['value']['#attributes']['rows'] = 5;
     $form['message']['widget'][0]['value']['#title'] = 'MESSAGE';
+    $form['message']['widget'][0]['value']['#attributes']['rows'] = 5;
   }
 
-  // Submit-Button → Stitch Primary
+  // Submit-Button → Stitch Primary (Text gesetzt; Styling via contact-form.css)
   if (isset($form['actions']['submit'])) {
     $form['actions']['submit']['#value'] = t('SEND MESSAGE');
-    $form['actions']['submit']['#attributes']['class'] = [
-      'bg-primary-container',
-      'text-on-primary',
-      'font-label-caps',
-      'text-label-caps',
-      'py-4',
-      'px-8',
-      'rounded-DEFAULT',
-      'hover:bg-primary',
-      'transition-colors',
-      'shadow-sm',
-      'hover:shadow-md',
-      'cursor-pointer',
-      'border-0',
-    ];
   }
 
-  // DSGVO checkbox
+  // DSGVO checkbox: #title NUR setzen, wenn kein Default-Label existiert.
+  // Das Feld (contact_message.feedback.field_dsgvo_consent) trägt bereits ein
+  // Label UND eine Description mit dem Einwilligungstext. Wird #title hier
+  // blind überschrieben, erscheint der Text doppelt (Label + Description).
   if (isset($form['field_dsgvo_consent']['widget']['value'])) {
     $form['field_dsgvo_consent']['widget']['value']['#attributes']['class'][] = 'accent-primary-container';
-    $form['field_dsgvo_consent']['widget']['value']['#title'] = t(
-      'Ich stimme der Verarbeitung meiner Daten gemäß der <a href="@url">Datenschutzerklärung</a> zu.',
-      ['@url' => '/datenschutz']
-    );
+    if (empty($form['field_dsgvo_consent']['widget']['value']['#title'])) {
+      $form['field_dsgvo_consent']['widget']['value']['#title'] = t(
+        'Ich stimme der Verarbeitung meiner Daten gemäß der <a href="@url">Datenschutzerklärung</a> zu.',
+        ['@url' => '/datenschutz']
+      );
+    }
   }
 }
 
@@ -805,16 +769,19 @@ function aeo_theme_form_contact_message_feedback_form_alter(&$form, &$form_state
  * Page--Contact: Form-Rendering + Kontaktdaten für SDCs.
  */
 function aeo_theme_preprocess_page__contact(array &$variables): void {
-  // Kontaktformular rendern via Entity-Form-Builder.
-  $variables['form_content'] = '';
+  // Gerendertes Formular enthält ein CSRF-Token → KEIN Page-Cache erlaubt.
+  $variables['#cache']['max-age'] = 0;
+
+  // Formular als Render-Array übergeben (NICHT vorzeitig rendern — sonst
+  // fehlt form_token im Markup und der Submit schlägt in der CSRF-Prüfung fehl).
+  $variables['form_content'] = [];
   try {
     $contact_form = \Drupal::entityTypeManager()->getStorage('contact_form')->load('feedback');
     if ($contact_form) {
       $message = \Drupal::entityTypeManager()->getStorage('contact_message')->create([
         'contact_form' => $contact_form->id(),
       ]);
-      $form = \Drupal::service('entity.form_builder')->getForm($message, 'default');
-      $variables['form_content'] = \Drupal::service('renderer')->render($form);
+      $variables['form_content'] = \Drupal::service('entity.form_builder')->getForm($message, 'default');
     }
   }
   catch (\Exception $e) {
