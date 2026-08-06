@@ -1,0 +1,28 @@
+/*
+  Focus Visible — WCAG 2.4.7 (Focus Visible).
+  Globale, konsistente Tastatur-Fokus-Indikatoren für ALLE interaktiven Elemente.
+  Watercraft-Stil: grüne Akzentfarbe, 2px Outline, 2px Offset, 8px Radius.
+  :focus:not(:focus-visible) entfernt das Outline bei Mausklick (visuelles Rauschen),
+  behält es aber für Tastaturnavigation (:focus-visible).
+  Keine !important-Regeln, keine Inline-Styles — nur BEM-freie globale Selektoren + var(--aeo-*).
+*/
+
+/* Standard-Fokus-Indikator für Tastaturnavigation. */
+:where(a, button, input, textarea, select, summary, [tabindex], [contenteditable="true"]):focus-visible {
+  outline: 2px solid var(--aeo-primary, #316b00);
+  outline-offset: 2px;
+  border-radius: var(--aeo-radius, 8px);
+}
+
+/* Mausklick-Fokus ohne sichtbaren Indikator (Rauschen entfernen).
+   Tastatur-Fokus wird über :focus-visible weiterhin angezeigt. */
+:where(a, button, input, textarea, select, summary, [tabindex], [contenteditable="true"]):focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* reduced-motion: keine Transitionen auf Outline (Guard, falls komponenten-seitig ergänzt). */
+@media (prefers-reduced-motion: reduce) {
+  :where(a, button, input, textarea, select, summary, [tabindex], [contenteditable="true"]):focus-visible {
+    transition: none;
+  }
+}
