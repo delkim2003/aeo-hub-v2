@@ -186,6 +186,33 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         ],
       ];
 
+      // LocalBusiness (Hub-Kontext)
+      $graph[] = [
+        '@type' => 'LocalBusiness',
+        'name' => $hubName ?? 'Watercraft',
+        'url' => $canonicalUrl,
+        'priceRange' => '€€',
+      ];
+
+      // BreadcrumbList (falls Elemente vorhanden)
+      $breadcrumb = $this->generateBreadcrumbList();
+      if (!empty($breadcrumb['itemListElement'])) {
+        $graph[] = $breadcrumb;
+      }
+
+      // Product-List nur auf der Frontpage
+      try {
+        if (\Drupal::service('path.matcher')->isFrontPage()) {
+          $productList = $this->generateProductListJsonLd(4);
+          if (!empty($productList['itemListElement'])) {
+            $graph[] = $productList;
+          }
+        }
+      }
+      catch (\Throwable) {
+        // Frontpage-Check darf nie crashen.
+      }
+
       return [
         '@context' => 'https://schema.org',
         '@graph' => $graph,
@@ -559,6 +586,50 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
       return '';
     }
     return $node->toUrl('canonical', ['absolute' => TRUE])->toString();
+  }
+
+  /**
+   * ItemList-JSON-LD mit den neuesten Produkten (für die Startseite).
+   */
+  public function generateProductListJsonLd(int $limit = 4): array {
+    $nids = \Drupal::entityQuery('node')
+      ->condition('type', 'product')
+      ->condition('status', 1)
+      ->sort('created', 'DESC')
+      ->range(0, $limit)
+      ->accessCheck(FALSE)
+      ->execute();
+    if (empty($nids)) {
+      return [];
+    }
+    $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple($nids);
+    $items = [];
+    $index = 1;
+    foreach ($nodes as $node) {
+      $price = (string) $node->get('field_shopify_price')->value ?? '';
+      if ($price !== '' && strpos($price, '€') === FALSE) {
+        $price .= ' €';
+      }
+      $priceNumber = str_replace([' €', ','], ['', '.'], $price);
+      $items[] = [
+        '@type' => 'Product',
+        'name' => $node->label(),
+        'url' => $node->toUrl('canonical', ['absolute' => TRUE])->toString(),
+        'offers' => [
+          '@type' => 'Offer',
+          'price' => $priceNumber !== '' ? $priceNumber : '0',
+          'priceCurrency' => 'EUR',
+          'availability' => 'https://schema.org/InStock',
+        ],
+        'position' => $index,
+      ];
+      $index++;
+    }
+    return [
+      '@type' => 'ItemList',
+      'name' => 'Produkte',
+      'itemListElement' => $items,
+    ];
   }
 
 }
