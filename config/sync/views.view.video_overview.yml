@@ -202,6 +202,16 @@ display:
           metatags:
             title: 'Videos | [site:name]'
             description: 'Videos — AEO Hub: Video-Inhalte zu KI-Sichtbarkeit, Answer Engine Optimization (AEO) und Generative Engine Optimization (GEO).'
+            og_title: 'Videos | [site:name]'
+            og_description: 'Videos — AEO Hub: Video-Inhalte zu KI-Sichtbarkeit, Answer Engine Optimization (AEO) und Generative Engine Optimization (GEO).'
+            og_type: website
+            og_image: 'https://watercraft.aeo-hub.local/themes/custom/aeo_theme/ref/hero-sunset.webp'
+            og_image_width: '1200'
+            og_image_height: '630'
+            twitter_cards_type: summary_large_image
+            twitter_cards_title: 'Videos | [site:name]'
+            twitter_cards_description: 'Videos — AEO Hub: Video-Inhalte zu KI-Sichtbarkeit, Answer Engine Optimization (AEO) und Generative Engine Optimization (GEO).'
+            twitter_cards_image: 'https://watercraft.aeo-hub.local/themes/custom/aeo_theme/ref/hero-sunset.webp'
       path: /videos
       menu:
         type: normal

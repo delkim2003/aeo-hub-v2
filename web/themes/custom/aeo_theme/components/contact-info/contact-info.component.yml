@@ -1,0 +1,37 @@
+name: ContactInfo
+status: stable
+props:
+  type: object
+  required:
+    - email
+  properties:
+    email:
+      type: string
+      title: E-Mail
+      description: Kontakt-E-Mail-Adresse
+    phone:
+      type: string
+      title: Telefon
+      description: Telefonnummer (z.B. +43 123 456 789)
+      default: ''
+    address_lines:
+      type: array
+      title: Adresse
+      description: Adresszeilen als Array (z.B. ['Watercraft HQ', 'Seestraße 1', '1234 Wien, Österreich'])
+      items:
+        type: string
+      default: []
+    social_links:
+      type: array
+      title: Social Media
+      description: Social-Media-Links [{label, url, icon}]
+      items:
+        type: object
+        properties:
+          label:
+            type: string
+          url:
+            type: string
+          icon:
+            type: string
+      default: []

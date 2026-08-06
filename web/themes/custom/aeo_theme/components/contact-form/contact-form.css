@@ -1,0 +1,13 @@
+/* ContactForm — Stitch form card. */
+.contact-form {
+  background: var(--aeo-surface-container-low, #f1f5e6);
+  padding: 2rem;
+  border-radius: var(--aeo-radius, 8px);
+  border: 1px solid rgba(113, 122, 103, 0.1);
+}
+.contact-form__body form,
+.contact-form__body > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}

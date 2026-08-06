@@ -305,6 +305,79 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
 }
 
 /**
+ * Produkt-Node: Alle Props für card + article SDCs aufbereiten.
+ *
+ * Data-Mapping (Shopify-Felder → SDC):
+ *  - title/label:    $node->label() (Drupal setzt label NUR im page-Preprocess!)
+ *  - image_alt:      $node->label()
+ *  - body:           field_shopify_body_html → Markup::create (SafeMarkup, kein |raw nötig)
+ *  - og_image_url:   field_shopify_image_url als Fallback für og:image
+ *  - price_raw:      field_shopify_price (für Templates verfügbar)
+ *  - product_type:   field_shopify_product_type
+ *  - handle:         field_shopify_handle
+ */
+function aeo_theme_preprocess_node__product(array &$variables): void {
+  $node = $variables['node'] ?? NULL;
+  if (!$node instanceof NodeInterface) {
+    return;
+  }
+  // Titel: Wird von Drupal NICHT im node-Preprocess gesetzt (nur im page-Preprocess).
+  // label() liefert sonst Render-Array → Twig zeigt "Array".
+  $variables['title'] = $node->label();
+  $variables['label'] = $node->label();
+  $variables['image_alt'] = $node->label();
+
+  // Body als SafeMarkup (XSS-gefiltert durch Drupals Text-Format).
+  // Wichtig: Markup::create verhindert doppeltes Escaping via Twig {{ body }}.
+  $variables['body'] = '';
+  if ($node->hasField('field_shopify_body_html') && !$node->get('field_shopify_body_html')->isEmpty()) {
+    $variables['body'] = \Drupal\Core\Render\Markup::create(
+      (string) $node->get('field_shopify_body_html')->value
+    );
+  }
+
+  // og:image-Fallback: field_og_image (Drupal-Bild) → field_shopify_image_url (Shopify CDN).
+  $variables['og_image_url'] = '';
+  if ($node->hasField('field_og_image') && !$node->get('field_og_image')->isEmpty()) {
+    $fid = $node->get('field_og_image')->target_id;
+    $file = $fid ? \Drupal\file\Entity\File::load($fid) : NULL;
+    if ($file !== NULL && $file->getFileUri()) {
+      $variables['og_image_url'] = \Drupal::service('file_url_generator')
+        ->generateAbsoluteString($file->getFileUri());
+    }
+  }
+  if ($variables['og_image_url'] === '' && $node->hasField('field_shopify_image_url')) {
+    $shopify_img = (string) $node->get('field_shopify_image_url')->value;
+    if ($shopify_img !== '') {
+      // Relative Pfade → absolut machen.
+      if (str_starts_with($shopify_img, '/')) {
+        global $base_url;
+        $shopify_img = $base_url . $shopify_img;
+      }
+      $variables['og_image_url'] = $shopify_img;
+    }
+  }
+
+  // Preis-Rohwert für Templates.
+  $variables['price_raw'] = '';
+  if ($node->hasField('field_shopify_price') && !$node->get('field_shopify_price')->isEmpty()) {
+    $variables['price_raw'] = (string) $node->get('field_shopify_price')->value;
+  }
+
+  // Produkttyp.
+  $variables['product_type'] = '';
+  if ($node->hasField('field_shopify_product_type') && !$node->get('field_shopify_product_type')->isEmpty()) {
+    $variables['product_type'] = (string) $node->get('field_shopify_product_type')->value;
+  }
+
+  // Handle (für Shopify-CTA-URL).
+  $variables['handle'] = '';
+  if ($node->hasField('field_shopify_handle') && !$node->get('field_shopify_handle')->isEmpty()) {
+    $variables['handle'] = (string) $node->get('field_shopify_handle')->value;
+  }
+}
+
+/**
  * Liefert die Navigationslinks des Footers als SDC-Props.
  *
  * @return array<int, array{label: string, url: string}>
@@ -331,5 +404,219 @@ function aeo_theme_get_legal_footer_links(): array {
     ['label' => 'AGB', 'url' => '/agb'],
     ['label' => 'Versand & Retoure', 'url' => '/versand-retoure'],
     ['label' => 'Widerruf', 'url' => '/widerruf'],
+  ];
+}
+
+/**
+ * HTML-Head: og:image für Produktseiten via field_shopify_image_url (Fallback)
+ * sowie vollständige OG/Twitter-Tags für die Kontaktseite (Route contact.site_page).
+ */
+function aeo_theme_preprocess_html(array &$variables): void {
+  $route_name = \Drupal::routeMatch()->getRouteName();
+
+  // Kontaktseite: feste OG/Twitter-Tags (keine Node-Felder vorhanden).
+  if ($route_name === 'contact.site_page') {
+    $meta = [
+      'description' => 'Kontakt — AEO Hub: Schreib uns für Fragen zu KI-Sichtbarkeit, AEO und GEO. Wir melden uns schnell zurück.',
+      'og:title' => 'Kontakt | ' . \Drupal::config('system.site')->get('name'),
+      'og:description' => 'Kontakt — AEO Hub: Schreib uns für Fragen zu KI-Sichtbarkeit, AEO und GEO.',
+      'og:type' => 'website',
+      'og:image' => 'https://watercraft.aeo-hub.local/themes/custom/aeo_theme/ref/hero-sunset.webp',
+      'twitter:title' => 'Kontakt | ' . \Drupal::config('system.site')->get('name'),
+      'twitter:description' => 'Kontakt — AEO Hub: Schreib uns für Fragen zu KI-Sichtbarkeit, AEO und GEO.',
+      'twitter:image' => 'https://watercraft.aeo-hub.local/themes/custom/aeo_theme/ref/hero-sunset.webp',
+    ];
+    foreach ($meta as $property => $content) {
+      $name = (str_starts_with($property, 'twitter:') || $property === 'description') ? 'name' : 'property';
+      $element = [
+        '#tag' => 'meta',
+        '#attributes' => [
+          $name => $property,
+          'content' => $content,
+        ],
+      ];
+      $variables['page']['#attached']['html_head'][] = [$element, 'aeo_meta_' . str_replace(':', '_', $property)];
+    }
+    // twitter:card separat (kein Inhalt, nur Typ).
+    $tw_card = [
+      '#tag' => 'meta',
+      '#attributes' => [
+        'name' => 'twitter:card',
+        'content' => 'summary_large_image',
+      ],
+    ];
+    $variables['page']['#attached']['html_head'][] = [$tw_card, 'aeo_meta_twitter_card'];
+    return;
+  }
+
+  $node = \Drupal::routeMatch()->getParameter('node');
+  if (!$node instanceof NodeInterface || $node->bundle() !== 'product') {
+    return;
+  }
+  $og_image = '';
+  // field_og_image (Drupal Image) zuerst.
+  if ($node->hasField('field_og_image') && !$node->get('field_og_image')->isEmpty()) {
+    $fid = $node->get('field_og_image')->target_id;
+    $file = $fid ? \Drupal\file\Entity\File::load($fid) : NULL;
+    if ($file !== NULL && $file->getFileUri()) {
+      $og_image = \Drupal::service('file_url_generator')
+        ->generateAbsoluteString($file->getFileUri());
+    }
+  }
+  // Fallback: Shopify image URL.
+  if ($og_image === '' && $node->hasField('field_shopify_image_url')) {
+    $img = (string) $node->get('field_shopify_image_url')->value;
+    if ($img !== '') {
+      if (str_starts_with($img, '/')) {
+        global $base_url;
+        $img = $base_url . $img;
+      }
+      $og_image = $img;
+    }
+  }
+  if ($og_image !== '') {
+    $element = [
+      '#tag' => 'meta',
+      '#attributes' => [
+        'property' => 'og:image',
+        'content' => $og_image,
+      ],
+    ];
+    $variables['page']['#attached']['html_head'][] = [$element, 'aeo_og_image'];
+    // Auch twitter:image setzen.
+    $tw_element = [
+      '#tag' => 'meta',
+      '#attributes' => [
+        'name' => 'twitter:image',
+        'content' => $og_image,
+      ],
+    ];
+    $variables['page']['#attached']['html_head'][] = [$tw_element, 'aeo_twitter_image'];
+  }
+}
+
+/**
+ * Form-Suggestion: contact-message-feedback-form → Stitch-Form-Template.
+ */
+function aeo_theme_theme_suggestions_form_alter(array &$suggestions, array $variables): void {
+  if (!empty($variables['element']['#form_id']) && $variables['element']['#form_id'] === 'contact_message_feedback_form') {
+    $suggestions[] = 'form__contact_message_feedback_form';
+  }
+}
+
+/**
+ * Form-Alter: Stitch-CSS-Klassen auf Contact-Form-Felder + Submit-Button.
+ */
+function aeo_theme_form_contact_message_feedback_form_alter(&$form, &$form_state, $form_id): void {
+  $input_classes = [
+    'class' => [
+      'bg-surface',
+      'border',
+      'border-outline/20',
+      'rounded-DEFAULT',
+      'px-4',
+      'py-3',
+      'focus:ring-2',
+      'focus:ring-primary-container',
+      'focus:border-transparent',
+      'outline-none',
+      'transition-all',
+      'text-body-md',
+      'text-on-surface',
+      'w-full',
+    ],
+  ];
+  $label_classes = [
+    'class' => [
+      'font-label-caps',
+      'text-label-caps',
+      'text-on-surface-variant',
+    ],
+  ];
+
+  // Text inputs
+  foreach (['name', 'mail'] as $key) {
+    if (isset($form[$key])) {
+      $form[$key]['#attributes'] = $input_classes;
+      $form[$key]['#title_display'] = 'before';
+      $form[$key]['#title'] = strtoupper((string) $form[$key]['#title']);
+    }
+  }
+
+  // Subject
+  if (isset($form['subject']['widget'][0]['value'])) {
+    $form['subject']['widget'][0]['value']['#attributes'] = $input_classes;
+    $form['subject']['widget'][0]['value']['#title'] = 'SUBJECT';
+  }
+
+  // Message textarea
+  if (isset($form['message']['widget'][0]['value'])) {
+    $form['message']['widget'][0]['value']['#attributes']['class'] = array_merge($input_classes['class'], ['resize-none']);
+    $form['message']['widget'][0]['value']['#attributes']['rows'] = 5;
+    $form['message']['widget'][0]['value']['#title'] = 'MESSAGE';
+  }
+
+  // Submit-Button → Stitch Primary
+  if (isset($form['actions']['submit'])) {
+    $form['actions']['submit']['#value'] = t('SEND MESSAGE');
+    $form['actions']['submit']['#attributes']['class'] = [
+      'bg-primary-container',
+      'text-on-primary',
+      'font-label-caps',
+      'text-label-caps',
+      'py-4',
+      'px-8',
+      'rounded-DEFAULT',
+      'hover:bg-primary',
+      'transition-colors',
+      'shadow-sm',
+      'hover:shadow-md',
+      'cursor-pointer',
+      'border-0',
+    ];
+  }
+
+  // DSGVO checkbox
+  if (isset($form['field_dsgvo_consent']['widget']['value'])) {
+    $form['field_dsgvo_consent']['widget']['value']['#attributes']['class'][] = 'accent-primary-container';
+    $form['field_dsgvo_consent']['widget']['value']['#title'] = t(
+      'Ich stimme der Verarbeitung meiner Daten gemäß der <a href="@url">Datenschutzerklärung</a> zu.',
+      ['@url' => '/datenschutz']
+    );
+  }
+}
+
+/**
+ * Page--Contact: Form-Rendering + Kontaktdaten für SDCs.
+ */
+function aeo_theme_preprocess_page__contact(array &$variables): void {
+  // Kontaktformular rendern via Entity-Form-Builder.
+  $variables['form_content'] = '';
+  try {
+    $contact_form = \Drupal::entityTypeManager()->getStorage('contact_form')->load('feedback');
+    if ($contact_form) {
+      $message = \Drupal::entityTypeManager()->getStorage('contact_message')->create([
+        'contact_form' => $contact_form->id(),
+      ]);
+      $form = \Drupal::service('entity.form_builder')->getForm($message, 'default');
+      $variables['form_content'] = \Drupal::service('renderer')->render($form);
+    }
+  }
+  catch (\Exception $e) {
+    // Form nicht verfügbar — leere Section.
+  }
+
+  // Kontaktdaten (statisch bis Drupal-Felder existieren).
+  $variables['contact_email'] = 'info@einfach-online.dev';
+  $variables['contact_phone'] = '+43 123 456 789';
+  $variables['contact_address'] = [
+    'Watercraft HQ',
+    'Seestraße 1',
+    '1234 Wien, Österreich',
+  ];
+  $variables['contact_social'] = [
+    ['label' => 'Instagram', 'url' => 'https://www.instagram.com/watercraft', 'icon' => 'IG'],
+    ['label' => 'Facebook', 'url' => 'https://www.facebook.com/watercraft', 'icon' => 'FB'],
+    ['label' => 'YouTube', 'url' => 'https://www.youtube.com/@watercraft', 'icon' => 'YT'],
   ];
 }

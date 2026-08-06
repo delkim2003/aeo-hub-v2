@@ -1,11 +1,46 @@
-{# User Login — Zentrierte Box, kein Registrieren-Link. #}
-{% extends 'page.html.twig' %}
-{% block main %}
-  <div style="display:flex;align-items:center;justify-content:center;min-height:60vh;background:var(--aeo-surface,#f7fbec);padding:48px 16px">
-    <div style="max-width:400px;width:100%;text-align:center">
-      <h1 style="font-family:var(--hub-headline-font);font-size:36px;margin:0 0 32px">ANMELDEN</h1>
+{#
+  Watercraft Login — Wrapper statt extends-Block (Audit-Finding 1 Fix).
+  page.html.twig hat keinen main-Block → extends + block rendert NICHTS.
+  attach_library lädt login-page.css (BEM + var(--aeo-*)).
+  Keine Inline-Styles, kein Registrieren-Link (Design-Vorgabe).
+#}
+{{ attach_library('aeo_theme/login-page') }}
+
+<div class="page">
+  <header class="page__header">
+    {% include 'aeo_theme:navbar' with {
+      brand_name: 'WATERCRAFT',
+      brand_logo_url: '/themes/custom/aeo_theme/ref/logo-transparent.webp',
+      items: items|default([]),
+      cta_label: 'SHOP NOW',
+      cta_url: '/produkte',
+    } only %}
+  </header>
+
+  <main role="main" class="login-page">
+    <a id="main-content" tabindex="-1"></a>
+
+    <div class="login-page__box">
+      <h1 class="login-page__title">ANMELDEN</h1>
+      <div class="login-page__divider"></div>
       {{ page.content }}
-      <p style="margin-top:16px"><a href="/user/password" style="font-size:14px;color:var(--aeo-on-surface-variant,#414939)">Passwort vergessen?</a></p>
+      <a href="/user/password" class="login-page__link">Passwort vergessen?</a>
     </div>
-  </div>
-{% endblock %}
+  </main>
+
+  {% include 'aeo_theme:footer' with {
+    nav_title: 'Navigation',
+    nav_links: footer_nav_links|default([]),
+    legal_title: 'Rechtliches',
+    legal_links: footer_legal_links|default([]),
+    newsletter_title: 'Bleib am Haken',
+    newsletter_text: 'Melde dich für unseren Newsletter an und erhalte exklusive Angebote und Tipps.',
+    brand_logo_url: '/themes/custom/aeo_theme/ref/logo-light.webp',
+    copyright: '© 2026 WATERCRAFT. Alle Rechte vorbehalten.',
+    social: [
+      { label: 'Facebook', url: 'https://www.facebook.com/watercraft' },
+      { label: 'Instagram', url: 'https://www.instagram.com/watercraft' },
+      { label: 'YouTube', url: 'https://www.youtube.com/@watercraft' },
+    ],
+  } only %}
+</div>

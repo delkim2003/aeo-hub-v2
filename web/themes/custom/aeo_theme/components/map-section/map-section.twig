@@ -1,0 +1,18 @@
+{# MapSection — Stitch-Design Map mit Overlay-Pin. Props: pin_label, pin_subtitle. #}
+<section class="map-section" {{ attributes }}>
+  <div class="map-section__container">
+    {% if pin_label|default('') or pin_subtitle|default('') %}
+      <div class="map-section__pin">
+        <span class="material-symbols-outlined map-section__pin-icon" aria-hidden="true" data-weight="fill">location_on</span>
+        <div>
+          {% if pin_label|default('') %}
+            <p class="map-section__pin-label">{{ pin_label }}</p>
+          {% endif %}
+          {% if pin_subtitle|default('') %}
+            <p class="map-section__pin-subtitle">{{ pin_subtitle }}</p>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>

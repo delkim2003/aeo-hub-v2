@@ -32,3 +32,19 @@ aeo-animations:
     components/animations/animations.js: {}
   dependencies:
     - core/drupal
+
+contact-page:
+  version: 1.x
+  css:
+    component:
+      css/contact-page.css: {}
+  dependencies:
+    - core/drupal
+
+login-page:
+  version: 1.x
+  css:
+    component:
+      css/login-page.css: {}
+  dependencies:
+    - core/drupal

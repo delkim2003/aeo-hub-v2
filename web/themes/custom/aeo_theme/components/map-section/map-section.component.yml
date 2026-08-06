@@ -1,0 +1,16 @@
+name: MapSection
+status: stable
+props:
+  type: object
+  required: []
+  properties:
+    pin_label:
+      type: string
+      title: Pin Label
+      description: Label auf der Karten-Pin (z.B. WATERCRAFT HQ)
+      default: ''
+    pin_subtitle:
+      type: string
+      title: Pin Subtitle
+      description: Untertitel unter dem Pin-Label (z.B. Vienna, Austria)
+      default: ''

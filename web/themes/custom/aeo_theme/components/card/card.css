@@ -51,6 +51,10 @@
   right: 12px;
   background: var(--aeo-on-surface, #181d14);
 }
+.card__badge--tag {
+  color: var(--aeo-on-surface, #181d14);
+  background: rgba(212, 168, 83, 0.22);
+}
 .card__body {
   display: flex;
   flex-direction: column;

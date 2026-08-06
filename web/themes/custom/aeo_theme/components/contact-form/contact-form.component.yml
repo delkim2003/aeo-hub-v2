@@ -1,0 +1,16 @@
+name: ContactForm
+status: stable
+props:
+  type: object
+  required:
+    - form_content
+  properties:
+    form_content:
+      type: string
+      title: Form Content
+      description: Rendered Drupal contact form HTML (SafeMarkup)
+    title:
+      type: string
+      title: Title
+      description: Optional form title (z.B. KONTAKT)
+      default: ''
