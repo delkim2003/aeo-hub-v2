@@ -201,6 +201,16 @@ display:
           metatags:
             title: 'Blog | [site:name]'
             description: 'Watercraft Blog — Angeltipps, Köder-Guides und Tackle-Tests von Profis für Karpfenangler.'
+            og_title: 'Blog | [site:name]'
+            og_description: 'Watercraft Blog — Angeltipps, Köder-Guides und Tackle-Tests von Profis für Karpfenangler.'
+            og_type: website
+            og_image: 'https://watercraft.aeo-hub.local/themes/custom/aeo_theme/ref/hero-sunset.webp'
+            og_image_width: '1200'
+            og_image_height: '630'
+            twitter_cards_type: summary_large_image
+            twitter_cards_title: 'Blog | [site:name]'
+            twitter_cards_description: 'Watercraft Blog — Angeltipps, Köder-Guides und Tackle-Tests von Profis für Karpfenangler.'
+            twitter_cards_image: 'https://watercraft.aeo-hub.local/themes/custom/aeo_theme/ref/hero-sunset.webp'
       path: /blog
       menu:
         type: none
