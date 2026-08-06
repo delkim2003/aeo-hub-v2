@@ -1,0 +1,129 @@
+name: Article
+status: stable
+props:
+  type: object
+  required:
+    - title
+  properties:
+    breadcrumb:
+      type: string
+      title: Breadcrumb
+      description: Breadcrumb-Pfad (z.B. Startseite / Blog / Titel)
+      default: ''
+    category:
+      type: string
+      title: Kategorie
+      description: Kategorie-Chip (aus field_tags, erstes Tag, uppercase)
+      default: ''
+    date:
+      type: string
+      title: Datum
+      description: Veröffentlichungsdatum (z.B. 14. Oktober 2023)
+      default: ''
+    title:
+      type: string
+      title: Titel
+      description: Beitragstitel (Bebas-Neue Display-Headline, uppercase)
+    author_name:
+      type: string
+      title: Autor
+      description: Autorenname für den "Von [Name]"-Block
+      default: ''
+    author_image:
+      type: string
+      title: Autor-Bild
+      description: URL des Autoren-Avatars
+      default: ''
+    image_url:
+      type: string
+      title: Bild-URL
+      description: URL des Hero-Bilds (im Preprocess via file_url_generator auflösen)
+      default: ''
+    image_alt:
+      type: string
+      title: Bild-Alt-Text
+      description: Alternativtext für das Hero-Bild
+      default: ''
+    body:
+      type: Drupal\Component\Render\MarkupInterface
+      title: Inhalt
+      description: Formatierter Body-Inhalt als SafeMarkup (Markup::create) — NIE |raw
+      default: ''
+    pro_tip_title:
+      type: string
+      title: Pro-Tipp Titel
+      description: Label der Pro-Tipp-Box
+      default: 'Pro-Tipp'
+    pro_tip_text:
+      type: string
+      title: Pro-Tipp Text
+      description: Text der Pro-Tipp-Box (nur bei nicht-leerem Wert rendern)
+      default: ''
+    faq_title:
+      type: string
+      title: FAQ-Überschrift
+      description: Überschrift des FAQ-Bereichs
+      default: ''
+    faq_items:
+      type: array
+      title: FAQ-Einträge
+      description: Liste von {question, answer}-Objekten (field_faq_items Paragraphs)
+      items:
+        type: object
+        properties:
+          question:
+            type: string
+            title: Frage
+          answer:
+            type: string
+            title: Antwort
+    cta_title:
+      type: string
+      title: CTA-Überschrift
+      description: Überschrift der CTA-Box
+      default: ''
+    cta_label:
+      type: string
+      title: CTA-Button-Label
+      description: Label des CTA-Buttons (button-SDC)
+      default: ''
+    cta_url:
+      type: string
+      title: CTA-Button-URL
+      description: Ziel des CTA-Buttons
+      default: '#'
+    related_title:
+      type: string
+      title: Weitere-Beiträge-Überschrift
+      description: Überschrift des "Weitere Beiträge"-Bereichs
+      default: ''
+    related_items:
+      type: array
+      title: Weitere Beiträge
+      description: Liste von Blog-Card-Props-Objekten (image_url, image_alt, date, title, excerpt, link_url, link_label)
+      items:
+        type: object
+        properties:
+          image_url:
+            type: string
+            title: Bild-URL
+          image_alt:
+            type: string
+            title: Alt-Text
+          date:
+            type: string
+            title: Datum
+          title:
+            type: string
+            title: Titel
+          excerpt:
+            type: string
+            title: Auszug
+          link_url:
+            type: string
+            title: Link-Ziel
+            default: '#'
+          link_label:
+            type: string
+            title: Link-Label
+            default: 'WEITERLESEN'

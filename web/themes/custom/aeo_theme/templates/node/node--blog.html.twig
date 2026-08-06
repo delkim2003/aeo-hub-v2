@@ -1,0 +1,25 @@
+{#
+  Node — Blog-Detail (Wrapper).
+  Nur die article-SDC einbinden — Props kommen aus
+  aeo_theme_preprocess_node__blog (aeo_theme.theme).
+#}
+{% include 'aeo_theme:article' with {
+  breadcrumb: breadcrumb|default(''),
+  category: category|default(''),
+  date: date|default(''),
+  title: title|default(''),
+  author_name: author_name|default(''),
+  author_image: author_image|default(''),
+  image_url: image_url|default(''),
+  image_alt: image_alt|default(''),
+  body: body|default(''),
+  pro_tip_title: 'Pro-Tipp',
+  pro_tip_text: pro_tip_text|default(''),
+  faq_title: 'Häufige Fragen',
+  faq_items: faq_items|default([]),
+  cta_title: 'Bereit für den nächsten Fang?',
+  cta_label: 'JETZT ENTDECKEN',
+  cta_url: '/produkte',
+  related_title: 'Weitere Beiträge',
+  related_items: related_items|default([]),
+} only %}

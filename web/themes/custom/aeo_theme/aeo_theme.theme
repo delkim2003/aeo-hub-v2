@@ -15,24 +15,105 @@ declare(strict_types=1);
 use Drupal\node\NodeInterface;
 
 /**
- * Beispiel: Blog-Teaser-Bild als Prop aufbereiten.
+ * Blog-Detail: Alle Props für die article-SDC (node--blog.html.twig) aufbereiten.
+ *
+ * Data-Mapping:
+ *  - breadcrumb: 'Startseite / Blog / [Titel]' (einfacher String, kein System-Block)
+ *  - category:  erster field_tags-Term (Guard: leer → kein Chip)
+ *  - date:      created via date.formatter ('d. F Y')
+ *  - author:    field_autor_reference → Titel (Guard: leer → kein Autor-Block)
+ *  - image:     field_image via file_url_generator (Guard: target_id + fileuri)
+ *  - body:      field_body als SafeMarkup (Markup::create) — NIE |raw
+ *  - faq_items: field_faq_items (paragraph faq_item: field_question/field_answer)
+ *  - related:   aeo_theme_get_blog_items(3, exclude aktueller Node)
  */
 function aeo_theme_preprocess_node__blog(array &$variables): void {
   $node = $variables['node'] ?? NULL;
   if (!$node instanceof NodeInterface) {
     return;
   }
+  // Titel: Drupal setzt 'title' NUR im page-Preprocess, nicht im node-Preprocess.
+  $variables['title'] = $node->label();
+  $variables['breadcrumb'] = 'Startseite / Blog / ' . $node->label();
+
+  // Kategorie: erstes Tag aus field_tags (uppercase via CSS).
+  $variables['category'] = '';
+  if ($node->hasField('field_tags') && !$node->get('field_tags')->isEmpty()) {
+    $term = $node->get('field_tags')->first()?->entity ?? NULL;
+    if ($term !== NULL) {
+      $variables['category'] = (string) ($term->label() ?? '');
+    }
+  }
+
+  // Datum.
+  $date_formatter = \Drupal::service('date.formatter');
+  $variables['date'] = $date_formatter->format($node->getCreatedTime(), 'custom', 'd. F Y');
+
+  // Autor (Guard: leer → kein Autor-Block).
+  $variables['author_name'] = '';
+  $variables['author_image'] = '';
+  if ($node->hasField('field_autor_reference') && !$node->get('field_autor_reference')->isEmpty()) {
+    $author = $node->get('field_autor_reference')->entity ?? NULL;
+    if ($author instanceof NodeInterface) {
+      $variables['author_name'] = $author->label();
+      if ($author->hasField('field_autor_image') && !$author->get('field_autor_image')->isEmpty()) {
+        $fid = $author->get('field_autor_image')->target_id;
+        $file = $fid ? \Drupal\file\Entity\File::load($fid) : NULL;
+        if ($file !== NULL && $file->getFileUri()) {
+          $variables['author_image'] = \Drupal::service('file_url_generator')
+            ->generateString($file->getFileUri());
+        }
+      }
+    }
+  }
+
+  // Hero-Bild (Guard: target_id + fileuri, NIE file_url() im Twig).
+  $variables['image_url'] = '';
+  $variables['image_alt'] = '';
   if ($node->hasField('field_image') && !$node->get('field_image')->isEmpty()) {
+    $variables['image_alt'] = (string) ($node->get('field_image')->alt ?? '');
     $fid = $node->get('field_image')->target_id;
-    $file = \Drupal\file\Entity\File::load($fid);
-    if ($file !== NULL) {
-      $variables['hero_image'] = \Drupal::service('file_url_generator')
+    $file = $fid ? \Drupal\file\Entity\File::load($fid) : NULL;
+    if ($file !== NULL && $file->getFileUri()) {
+      $variables['image_url'] = \Drupal::service('file_url_generator')
         ->generateString($file->getFileUri());
     }
   }
-  $variables['answer_text'] = $node->hasField('field_aeo_answer')
-    ? (string) $node->get('field_aeo_answer')->value
-    : '';
+
+  // Body als SafeMarkup (XSS-gefiltert durch das Text-Format) — NIE |raw.
+  $variables['body'] = '';
+  if ($node->hasField('body') && !$node->get('body')->isEmpty()) {
+    $variables['body'] = \Drupal\Core\Render\Markup::create(
+      (string) $node->get('body')->value
+    );
+  }
+
+  // Pro-Tipp: kein eigenes Feld → leer lassen (kein Fake-Content, Box rendert dann nicht).
+  $variables['pro_tip_text'] = '';
+
+  // FAQ: field_faq_items (paragraph faq_item) in [{question, answer}].
+  $variables['faq_items'] = [];
+  if ($node->hasField('field_faq_items') && !$node->get('field_faq_items')->isEmpty()) {
+    foreach ($node->get('field_faq_items') as $item_ref) {
+      $paragraph = $item_ref->entity ?? NULL;
+      if ($paragraph === NULL
+        || !$paragraph->hasField('field_question')
+        || !$paragraph->hasField('field_answer')) {
+        continue;
+      }
+      $question = (string) ($paragraph->get('field_question')->value ?? '');
+      $answer = (string) ($paragraph->get('field_answer')->value ?? '');
+      if ($question !== '' || $answer !== '') {
+        $variables['faq_items'][] = [
+          'question' => $question,
+          'answer' => $answer,
+        ];
+      }
+    }
+  }
+
+  // Weitere Beiträge: neueste 3, ohne den aktuellen Node.
+  $variables['related_items'] = aeo_theme_get_blog_items(3, (int) $node->id());
 }
 
 /**
@@ -120,16 +201,28 @@ function aeo_theme_build_blog_item(NodeInterface $node): array {
 /**
  * Liefert die neuesten publizierten Blog-Nodes als Blog-Card-Props.
  *
+ * @param int $limit
+ *   Anzahl der Beiträge.
+ * @param int|null $exclude_nid
+ *   Optional: Node-ID, die ausgeschlossen wird (z.B. aktueller Blog auf der Detail-Seite).
+ *
  * @return array<int, array{image_url: string, image_alt: string, date: string, title: string, excerpt: string, link_url: string}>
  */
-function aeo_theme_get_blog_items(int $limit = 3): array {
-  $nids = \Drupal::entityQuery('node')
+function aeo_theme_get_blog_items(int $limit = 3, ?int $exclude_nid = NULL): array {
+  $query = \Drupal::entityQuery('node')
     ->condition('type', 'blog')
     ->condition('status', 1)
     ->sort('created', 'DESC')
-    ->range(0, $limit)
-    ->accessCheck(TRUE)
-    ->execute();
+    ->accessCheck(TRUE);
+  if ($exclude_nid !== NULL) {
+    $query->condition('nid', $exclude_nid, '<>');
+    // Einen Reserve-Slot mehr, damit nach Ausschluss trotzdem $limit Stück bleiben.
+    $query->range(0, $limit + 1);
+  }
+  else {
+    $query->range(0, $limit);
+  }
+  $nids = $query->execute();
   if (empty($nids)) {
     return [];
   }
@@ -140,7 +233,7 @@ function aeo_theme_get_blog_items(int $limit = 3): array {
       $items[] = aeo_theme_build_blog_item($node);
     }
   }
-  return $items;
+  return array_slice($items, 0, $limit);
 }
 
 /**

@@ -1,0 +1,351 @@
+/* Article — Blog-Detail-Artikel (Stitch Design). Mobile-first, BEM, Hairlines. */
+
+.article {
+  box-sizing: border-box;
+  width: 100%;
+  /* Navbar ist position:fixed (64px Mobile / 80px Desktop) → Content braucht Top-Offset */
+  padding-top: 64px;
+}
+@media (min-width: 851px) {
+  .article {
+    padding-top: 80px;
+  }
+}
+
+/* Breadcrumb: label-caps, on-surface @ 60 %, mb-32, uppercase */
+.article__breadcrumb {
+  font-family: var(--hub-body-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(24, 29, 20, 0.6);
+  margin: 0 0 32px;
+}
+
+/* Article Header: zentriert, max 760px */
+.article__header {
+  max-width: 760px;
+  margin: 0 auto 48px;
+  text-align: center;
+}
+.article__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.article__category {
+  background: rgba(215, 220, 205, 0.3);
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-family: var(--hub-body-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+}
+.article__date {
+  font-family: var(--hub-body-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--aeo-primary-container, #66b032);
+}
+.article__title {
+  font-family: var(--hub-headline-font);
+  font-size: clamp(48px, 9vw, 80px);
+  font-weight: 400;
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+  margin: 0 0 24px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.article__author {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.article__author-avatar {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: var(--aeo-surface-dim, #d7dccd);
+}
+.article__author-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.article__author-name {
+  font-family: var(--hub-body-font);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--aeo-on-surface-variant, #414939);
+}
+
+/* Hero-Bild: 16:9, rounded, Hairline */
+.article__hero {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(113, 122, 103, 0.1);
+  margin-bottom: 64px;
+}
+.article__hero-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Body: max 760, zentriert, Inter 18px */
+.article__body {
+  max-width: 760px;
+  margin: 0 auto;
+  color: var(--aeo-on-surface, #181d14);
+}
+.article__body p {
+  font-family: var(--hub-body-font);
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--aeo-on-surface, #181d14);
+  margin: 0 0 32px;
+}
+.article__body h2 {
+  font-family: var(--hub-headline-font);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+  margin: 48px 0 16px;
+}
+.article__body h3 {
+  font-family: var(--hub-headline-font);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+  margin: 40px 0 16px;
+}
+.article__body blockquote {
+  border-left: 4px solid var(--aeo-primary-container, #66b032);
+  padding-left: 24px;
+  margin: 32px 0;
+  font-style: italic;
+  color: var(--aeo-on-surface-variant, #414939);
+  font-family: var(--hub-body-font);
+}
+.article__body ul {
+  list-style: none;
+  margin: 0 0 32px;
+  padding: 0;
+  border-top: 1px solid rgba(113, 122, 103, 0.1);
+}
+.article__body ul li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(113, 122, 103, 0.1);
+}
+.article__body ul li::before {
+  content: "✓";
+  flex-shrink: 0;
+  color: var(--aeo-primary-container, #66b032);
+  font-weight: 700;
+  line-height: 1;
+}
+.article__body ol {
+  padding-left: 24px;
+}
+.article__body ol li {
+  margin: 8px 0;
+}
+.article__body a {
+  color: var(--aeo-primary, #316b00);
+}
+.article__body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.article__body strong {
+  font-weight: 700;
+}
+
+/* Pro-Tipp-Box: surface-container-low, border-l primary, rounded */
+.article__pro-tip {
+  max-width: 760px;
+  margin: 40px auto;
+  background: var(--aeo-surface-container-low, #f1f5e6);
+  border-left: 4px solid var(--aeo-primary-container, #66b032);
+  border-radius: 8px;
+  padding: 24px;
+}
+.article__pro-tip-label {
+  display: block;
+  font-family: var(--hub-body-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+  margin-bottom: 12px;
+}
+.article__pro-tip-text {
+  font-family: var(--hub-body-font);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--aeo-on-surface-variant, #414939);
+  margin: 0;
+}
+
+/* FAQ-Accordion: Frage Bebas, Antwort Inter, Chevron */
+.article__faq {
+  max-width: 760px;
+  margin: 0 auto 64px;
+}
+.article__faq-title {
+  font-family: var(--hub-headline-font);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.0;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+  margin: 0 0 24px;
+}
+.article__faq-item {
+  border-top: 1px solid rgba(113, 122, 103, 0.1);
+}
+.article__faq-item:last-child {
+  border-bottom: 1px solid rgba(113, 122, 103, 0.1);
+}
+.article__faq-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--hub-headline-font);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+}
+.article__faq-question::-webkit-details-marker {
+  display: none;
+}
+.article__faq-question-text {
+  font-family: inherit;
+}
+.article__faq-toggle {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-right: 2px solid var(--aeo-primary-container, #66b032);
+  border-bottom: 2px solid var(--aeo-primary-container, #66b032);
+  transform: rotate(-45deg);
+  transition: transform 200ms ease;
+}
+.article__faq-item[open] .article__faq-toggle {
+  transform: rotate(45deg);
+}
+.article__faq-answer {
+  font-family: var(--hub-body-font);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--aeo-on-surface-variant, #414939);
+  padding: 0 0 20px;
+}
+
+/* CTA-Box: bg primary-container, Bebas-Titel */
+.article__cta {
+  max-width: 760px;
+  margin: 0 auto;
+  background: var(--aeo-primary-container, #66b032);
+  border-radius: 12px;
+  padding: 48px 24px;
+  text-align: center;
+}
+.article__cta-title {
+  font-family: var(--hub-headline-font);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.0;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+  margin: 0 0 24px;
+}
+.article__cta .button {
+  background: var(--aeo-on-surface, #181d14);
+  color: var(--aeo-surface, #f7fbec);
+}
+
+/* Weitere Beiträge: Grid mit Blog-Cards */
+.article__related {
+  margin-top: 96px;
+}
+.article__related-title {
+  font-family: var(--hub-headline-font);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.0;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+  text-align: center;
+  margin: 0 0 48px;
+}
+.article__related-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media (min-width: 560px) {
+  .article__related-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 851px) {
+  .article__title {
+    font-size: 80px;
+  }
+  .article__faq-title,
+  .article__cta-title,
+  .article__related-title {
+    font-size: 48px;
+  }
+  .article__related-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+}

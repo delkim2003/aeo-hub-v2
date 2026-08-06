@@ -1,0 +1,93 @@
+{#
+  Article — Blog-Detail-Artikel (Stitch Design).
+  Struktur: Breadcrumb → Header → Hero-Bild → Body → Pro-Tipp → FAQ → CTA → Weitere Beiträge.
+  Alle Werte sind Props — keine fest codierten Inhalte.
+  body wird als SafeMarkup (Markup::create) übergeben — niemals über |raw.
+#}
+<article class="article" {{ attributes }}>
+  {% if breadcrumb|default('') %}
+    <div class="article__breadcrumb">{{ breadcrumb }}</div>
+  {% endif %}
+
+  <header class="article__header">
+    <div class="article__meta">
+      {% if category|default('') %}
+        <span class="article__category">{{ category }}</span>
+      {% endif %}
+      {% if date|default('') %}
+        <span class="article__date">{{ date }}</span>
+      {% endif %}
+    </div>
+    <h1 class="article__title">{{ title }}</h1>
+    {% if author_name|default('') %}
+      <div class="article__author">
+        {% if author_image|default('') %}
+          <div class="article__author-avatar">
+            <img class="article__author-img" src="{{ author_image }}" alt="{{ author_name }}" loading="lazy">
+          </div>
+        {% else %}
+          <div class="article__author-avatar" aria-hidden="true"></div>
+        {% endif %}
+        <span class="article__author-name">Von {{ author_name }}</span>
+      </div>
+    {% endif %}
+  </header>
+
+  {% if image_url|default('') %}
+    <div class="article__hero">
+      <img class="article__hero-img" src="{{ image_url }}" alt="{{ image_alt|default('') }}">
+    </div>
+  {% endif %}
+
+  {% if body|default('') %}
+    <div class="article__body">{{ body }}</div>
+  {% endif %}
+
+  {% if pro_tip_text|default('') %}
+    <aside class="article__pro-tip">
+      <span class="article__pro-tip-label">{{ pro_tip_title|default('Pro-Tipp') }}</span>
+      <p class="article__pro-tip-text">{{ pro_tip_text }}</p>
+    </aside>
+  {% endif %}
+
+  {% if faq_items|default([]) %}
+    <section class="article__faq" aria-label="{{ faq_title|default('Häufige Fragen') }}">
+      <h2 class="article__faq-title">{{ faq_title }}</h2>
+      {% for item in faq_items %}
+        <details class="article__faq-item">
+          <summary class="article__faq-question">
+            <span class="article__faq-question-text">{{ item.question|default('') }}</span>
+            <span class="article__faq-toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="article__faq-answer">{{ item.answer|default('') }}</div>
+        </details>
+      {% endfor %}
+    </section>
+  {% endif %}
+
+  {% if cta_label|default('') %}
+    <section class="article__cta">
+      <h2 class="article__cta-title">{{ cta_title|default('') }}</h2>
+      {% include 'aeo_theme:button' with { label: cta_label, url: cta_url|default('#'), variant: 'primary' } only %}
+    </section>
+  {% endif %}
+
+  {% if related_items|default([]) %}
+    <section class="article__related" aria-label="{{ related_title|default('Weitere Beiträge') }}">
+      <h2 class="article__related-title">{{ related_title }}</h2>
+      <div class="article__related-grid">
+        {% for item in related_items %}
+          {% include 'aeo_theme:blog-card' with {
+            image_url: item.image_url|default(''),
+            image_alt: item.image_alt|default(''),
+            date: item.date|default(''),
+            title: item.title|default(''),
+            excerpt: item.excerpt|default(''),
+            link_url: item.link_url|default('#'),
+            link_label: item.link_label|default('WEITERLESEN'),
+          } only %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</article>
