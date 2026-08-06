@@ -1,0 +1,14 @@
+{#
+  FAQ Item — Frage + Antwort als <details>/<summary>-Accordion (Stitch Design).
+  Alle Werte sind Props — keine fest codierten Inhalte, keine Inline-Styles.
+  Plus/Minus über CSS-Pseudoelement (kein Emoji, kein SVG).
+#}
+<details class="faq-item" {{ attributes }}>
+  <summary class="faq-item__question">
+    <span class="faq-item__question-text">{{ question }}</span>
+    <span class="faq-item__icon" aria-hidden="true"></span>
+  </summary>
+  <div class="faq-item__answer">
+    {{ answer|nl2br }}
+  </div>
+</details>

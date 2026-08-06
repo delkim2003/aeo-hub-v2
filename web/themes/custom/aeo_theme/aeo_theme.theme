@@ -117,6 +117,74 @@ function aeo_theme_preprocess_node__blog(array &$variables): void {
 }
 
 /**
+ * FAQ-Node: Frage + Antwort als Props für die faq-item-SDC aufbereiten.
+ *
+ * Data-Mapping:
+ *  - question: $node->label() (Titel = die Frage)
+ *  - answer:   field_aeo_answer (string_long) als roher Wert — Twig |nl2br
+ *              kümmert sich um Escaping + Zeilenumbrüche (KEIN |raw).
+ *
+ * Funktioniert unabhängig vom View-Mode (card / default / full), weil die
+ * Werte direkt vom Node geholt werden — nicht aus dem display-abhängigen
+ * content-Array.
+ */
+function aeo_theme_preprocess_node__faq(array &$variables): void {
+  $node = $variables['node'] ?? NULL;
+  if (!$node instanceof NodeInterface) {
+    return;
+  }
+  $variables['question'] = (string) $node->label();
+  $variables['label'] = (string) $node->label();
+
+  $variables['answer'] = '';
+  if ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
+    $variables['answer'] = (string) $node->get('field_aeo_answer')->value;
+  }
+}
+
+/**
+ * Baut aus einem FAQ-Node ein faq-item-Props-Array (question + answer).
+ *
+ * @param \Drupal\node\NodeInterface $node
+ *   Der publizierte FAQ-Node.
+ *
+ * @return array{question: string, answer: string}
+ *   FAQ-Item-Props.
+ */
+function aeo_theme_build_faq_item(NodeInterface $node): array {
+  $answer = '';
+  if ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
+    $answer = (string) $node->get('field_aeo_answer')->value;
+  }
+  return [
+    'question' => (string) $node->label(),
+    'answer' => $answer,
+  ];
+}
+
+/**
+ * Views-Zeilen (faq_overview) in faq-item-Props für die faq-item-SDC auflösen.
+ *
+ * Wird von views-view-unformatted--faq-overview.html.twig genutzt.
+ * Reihenfolge = Views-Ergebnis (created DESC), inkl. Pager-Offset.
+ */
+function aeo_theme_preprocess_views_view_unformatted__faq_overview(array &$variables): void {
+  $view = $variables['view'] ?? NULL;
+  if (!$view instanceof \Drupal\views\ViewExecutable || empty($view->result)) {
+    $variables['items'] = [];
+    return;
+  }
+  $items = [];
+  foreach ($view->result as $row) {
+    $node = $row->_entity ?? NULL;
+    if ($node instanceof NodeInterface) {
+      $items[] = aeo_theme_build_faq_item($node);
+    }
+  }
+  $variables['items'] = $items;
+}
+
+/**
  * Liefert die Links des Main-Menüs als Navbar-Items (SDC-Props).
  *
  * @return array<int, array{label: string, url: string, active: bool}>

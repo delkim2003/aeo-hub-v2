@@ -1,0 +1,17 @@
+name: FAQ Item
+status: stable
+props:
+  type: object
+  required:
+    - question
+    - answer
+  properties:
+    question:
+      type: string
+      title: Frage
+      description: FAQ-Frage (Titel des FAQ-Nodes), als Summary des Accordion.
+    answer:
+      type: string
+      title: Antwort
+      description: FAQ-Antwort (field_aeo_answer, string_long), unter der Summary.
+slots: {  }

@@ -1,0 +1,12 @@
+{#
+  FAQ-Übersicht: Zeilen der Views-Liste. Nutzt die faq-item-SDC.
+  Die Props (items) werden im Preprocess
+  aeo_theme_preprocess_views_view_unformatted__faq_overview aus den
+  Views-Ergebnissen gebaut (analog frontpage_blogs).
+#}
+{% for item in items %}
+  {% include 'aeo_theme:faq-item' with {
+    question: item.question|default(''),
+    answer: item.answer|default(''),
+  } only %}
+{% endfor %}

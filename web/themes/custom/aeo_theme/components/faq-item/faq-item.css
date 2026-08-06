@@ -1,0 +1,97 @@
+/* FAQ Item — Frage + Antwort als <details>/<summary>-Accordion (Stitch Design).
+   Mobile-first, BEM, Farben via var(--aeo-*). Plus/Minus via CSS-Pseudoelement. */
+
+.faq-item {
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--aeo-outline-variant, #c0cab4);
+  padding: 20px 0;
+  margin: 0;
+  background: transparent;
+}
+
+/* Summary: Standard-Marker entfernen, eigener Toggle über Pseudoelement. */
+.faq-item__question {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--aeo-space-unit, 8px);
+  padding: 0;
+  margin: 0;
+  font-family: var(--hub-headline-font);
+  font-size: 20px;
+  line-height: 1.3;
+  color: var(--aeo-on-surface, #181d14);
+}
+.faq-item__question::-webkit-details-marker,
+.faq-item__summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item__question::marker {
+  content: "";
+}
+
+.faq-item__question-text {
+  flex: 1 1 auto;
+}
+
+/* Plus/Minus-Icon: reine CSS-Form, kein Emoji, kein SVG. */
+.faq-item__icon {
+  position: relative;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  margin-left: var(--aeo-space-unit, 8px);
+  color: var(--aeo-primary, #316b00);
+}
+/* Vertikaler Strich (immer sichtbar → Plus). */
+.faq-item__icon::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 2px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+/* Horizontaler Strich (vertikal zentriert). */
+.faq-item__icon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 14px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+  transition: transform 200ms ease;
+}
+/* Geöffnet → horizontaler Strich wird weggeklappt → nur noch Minus. */
+.faq-item[open] .faq-item__icon::after {
+  transform: translate(-50%, -50%) scaleX(0);
+}
+
+/* Antwort-Bereich. */
+.faq-item__answer {
+  margin-top: 12px;
+  padding-right: 32px;
+  font-family: var(--hub-body-font);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--aeo-on-surface-variant, #414939);
+}
+
+@media (min-width: 851px) {
+  .faq-item {
+    padding: 28px 0;
+  }
+  .faq-item__question {
+    font-size: 24px;
+  }
+  .faq-item__answer {
+    font-size: 17px;
+    line-height: 1.65;
+  }
+}

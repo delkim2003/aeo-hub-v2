@@ -48,3 +48,11 @@ login-page:
       css/login-page.css: {}
   dependencies:
     - core/drupal
+
+faq-overview:
+  version: 1.x
+  css:
+    component:
+      css/faq-overview.css: {}
+  dependencies:
+    - core/drupal
