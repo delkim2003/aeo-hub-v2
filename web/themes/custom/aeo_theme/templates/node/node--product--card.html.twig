@@ -1,0 +1,18 @@
+{#
+  Product Card — Shopify-Felder → Card-SDC.
+  View-Mode: card (view: frontpage_products).
+#}
+{% set image = node.field_shopify_image_url.value|default('') %}
+{% set price_raw = node.field_shopify_price.value|default('') %}
+{% set product_type = node.field_shopify_product_type.value|default('') %}
+
+{% include 'aeo_theme:card' with {
+  image_url: image,
+  image_alt: label|default(''),
+  badge: product_type,
+  badge_variant: 'new',
+  title: label|default(''),
+  price: price_raw ? price_raw ~ ' €' : '',
+  link_url: url,
+  link_label: 'DETAILS',
+} only %}

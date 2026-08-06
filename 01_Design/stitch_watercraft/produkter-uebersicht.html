@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Unsere Produkte - Watercraft</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-primary-fixed-variant": "#245100",
+                      "surface-container-high": "#e5eadb",
+                      "on-tertiary-fixed-variant": "#860e60",
+                      "tertiary-container": "#f46fbd",
+                      "surface-container-highest": "#e0e4d6",
+                      "inverse-primary": "#8dda58",
+                      "surface-variant": "#e0e4d6",
+                      "surface-bright": "#f7fbec",
+                      "on-secondary-container": "#785601",
+                      "surface": "#f7fbec",
+                      "background": "#f7fbec",
+                      "on-primary": "#ffffff",
+                      "primary-fixed": "#a8f771",
+                      "on-secondary": "#ffffff",
+                      "surface-dim": "#d7dccd",
+                      "on-background": "#181d14",
+                      "on-error-container": "#93000a",
+                      "primary-fixed-dim": "#8dda58",
+                      "on-primary-fixed": "#0a2000",
+                      "secondary-container": "#fdcd74",
+                      "on-tertiary": "#ffffff",
+                      "tertiary-fixed": "#ffd8e9",
+                      "secondary-fixed-dim": "#eec068",
+                      "on-secondary-fixed-variant": "#5d4200",
+                      "error": "#ba1a1a",
+                      "secondary-fixed": "#ffdea6",
+                      "inverse-on-surface": "#eef3e4",
+                      "surface-tint": "#316b00",
+                      "surface-container-lowest": "#ffffff",
+                      "error-container": "#ffdad6",
+                      "inverse-surface": "#2d3228",
+                      "secondary": "#7b5804",
+                      "outline-variant": "#c0cab4",
+                      "on-tertiary-fixed": "#3c0029",
+                      "on-error": "#ffffff",
+                      "on-secondary-fixed": "#271900",
+                      "outline": "#717a67",
+                      "on-tertiary-container": "#6b004b",
+                      "surface-container": "#ebf0e1",
+                      "tertiary": "#a52d7a",
+                      "surface-container-low": "#f1f5e6",
+                      "primary": "#316b00",
+                      "primary-container": "#66b032",
+                      "on-primary-container": "#193d00",
+                      "on-surface": "#181d14",
+                      "tertiary-fixed-dim": "#ffafd8",
+                      "on-surface-variant": "#414939"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "margin-desktop": "48px",
+                      "unit": "8px",
+                      "container-max": "1280px",
+                      "margin-mobile": "16px",
+                      "gutter": "24px"
+              },
+              "fontFamily": {
+                      "body-md": [
+                              "Inter"
+                      ],
+                      "body-lg": [
+                              "Inter"
+                      ],
+                      "display-hero": [
+                              "Bebas Neue"
+                      ],
+                      "headline-section": [
+                              "Bebas Neue"
+                      ],
+                      "headline-sm": [
+                              "Bebas Neue"
+                      ],
+                      "label-caps": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "display-hero": [
+                              "80px",
+                              {
+                                      "lineHeight": "0.9",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-section": [
+                              "48px",
+                              {
+                                      "lineHeight": "1.0",
+                                      "letterSpacing": "0.01em",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-sm": [
+                              "24px",
+                              {
+                                      "lineHeight": "1.1",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-caps": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.1em",
+                                      "fontWeight": "700"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+        body {
+            background-color: theme('colors.background');
+            color: theme('colors.on-background');
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<nav class="w-full top-0 sticky bg-surface dark:bg-surface-dim border-b border-outline-variant/15 z-50">
+<div class="flex justify-between items-center px-margin-mobile md:px-margin-desktop py-4 max-w-container-max mx-auto">
+<div class="flex items-center gap-4">
+<a class="flex items-center gap-2" href="#">
+<img alt="Watercraft Logo" class="h-10 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDHGnAK9Ij5DN_qbt4Xmq5dP1-XNo-Gs0i2qSqL5fTUH4r8lM7x3rd6GiNtN52SqLUWPjcQUjneH56okdiJXP1fnf4Abee0XgF16qsABbgsGyWR27kEJp3WyyvLmhXQOdKiqCYJ-SJSdb2ToM_D17ob06cuYQimmZ9YtzYsH1xhRRB4XQESQtBcybCves2psUV0tZxxk1Qlg2HL5OibNsnF3__LKahAswmumrT-Y1Y8E0CNhlj3brS3CUcy1BWV1ZPazwlLjLZ8x3Cb"/>
+<span class="text-headline-sm font-headline-sm text-primary dark:text-primary-fixed-dim">Watercraft</span>
+</a>
+</div>
+<div class="hidden md:flex items-center gap-8">
+<a class="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors" href="#">Startseite</a>
+<a class="font-body-md text-body-md text-primary dark:text-primary-fixed-dim border-b-2 border-primary font-bold pb-1" href="#">Produkte</a>
+<a class="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors" href="#">Blog</a>
+<a class="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors" href="#">FAQ</a>
+<a class="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors" href="#">Autoren</a>
+<a class="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors" href="#">Kontakt</a>
+</div>
+<div class="flex items-center gap-4">
+<a class="hidden md:inline-block font-label-caps text-label-caps bg-primary-container text-on-primary-container px-6 py-3 rounded hover:opacity-90 transition-opacity scale-95 active:opacity-80" href="#">SHOP NOW</a>
+<button class="md:hidden text-on-surface">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+</div>
+</nav>
+<!-- Main Content -->
+<main class="flex-grow w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 md:py-24">
+<!-- Heading Section -->
+<div class="mb-12">
+<h1 class="font-headline-section text-headline-section text-on-background mb-4 uppercase">UNSERE PRODUKTE</h1>
+<div class="w-full h-[2px] bg-primary-container"></div>
+</div>
+<!-- Filter Chips -->
+<div class="flex flex-wrap gap-4 mb-12">
+<button class="font-label-caps text-label-caps bg-surface-container-high text-on-surface px-4 py-2 rounded-full border border-outline-variant/30 hover:bg-surface-container-highest transition-colors">Alle</button>
+<button class="font-label-caps text-label-caps bg-surface text-on-surface px-4 py-2 rounded-full border border-outline-variant/30 hover:bg-surface-container-highest transition-colors">Boilies</button>
+<button class="font-label-caps text-label-caps bg-surface text-on-surface px-4 py-2 rounded-full border border-outline-variant/30 hover:bg-surface-container-highest transition-colors">Rigs</button>
+<button class="font-label-caps text-label-caps bg-surface text-on-surface px-4 py-2 rounded-full border border-outline-variant/30 hover:bg-surface-container-highest transition-colors">Rollen</button>
+<button class="font-label-caps text-label-caps bg-surface text-on-surface px-4 py-2 rounded-full border border-outline-variant/30 hover:bg-surface-container-highest transition-colors">Pop-Ups</button>
+</div>
+<!-- Product Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<!-- Product Card 1 -->
+<div class="group flex flex-col bg-surface-container-lowest rounded-lg border border-outline-variant/15 overflow-hidden hover:shadow-lg transition-shadow duration-300">
+<div class="aspect-square relative overflow-hidden bg-surface-container-low p-4">
+<img class="w-full h-full object-cover rounded mix-blend-multiply group-hover:scale-105 transition-transform duration-500" data-alt="A detailed macro shot of dark, textured fishing boilies scattered on a rustic wooden surface, bright natural lighting, professional product photography style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAvR2ky4uobYjIOGneElU2QOZlfcX0exhoNVYs2YdEi2AvTkH4y9CuGaAgoJkZPjqXNM5jtSKItHEq7OwHHWeSWKoVUHoB6Qt22G_3dR7v7OEDIUTrW4SqM8teEI4JsH4rtdopHNUzDWd6npqC6jeFIE8aBb_swHf443qyFb4_H3XTO4X-MPeRV3VnNZcv3Lxe7CAq3brnNxrGr7sLhXHc-JxfGwRbGYniLfoN5aE25e-YF7uSQRpUFL7Tp5yXd5tDNp4deIY9KaLYF"/>
+</div>
+<div class="p-6 flex flex-col flex-grow">
+<span class="font-body-md text-[10px] uppercase tracking-widest text-secondary mb-2">BOILIES</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Signature Squid Boilies</h3>
+<div class="mt-auto flex items-center justify-between">
+<span class="font-body-lg text-body-lg font-bold text-primary-container">19,90 €</span>
+<a class="font-label-caps text-label-caps text-on-surface group-hover:text-primary transition-colors flex items-center gap-1" href="#">DETAILS <span class="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+</div>
+</div>
+</div>
+<!-- Product Card 2 -->
+<div class="group flex flex-col bg-surface-container-lowest rounded-lg border border-outline-variant/15 overflow-hidden hover:shadow-lg transition-shadow duration-300">
+<div class="aspect-square relative overflow-hidden bg-surface-container-low p-4">
+<img class="w-full h-full object-cover rounded mix-blend-multiply group-hover:scale-105 transition-transform duration-500" data-alt="A detailed shot of reddish-brown Krill active fishing boilies on a dark, slate background, cinematic studio lighting, premium product feel" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDphY3J6TG-AZhtFPNAG0AtlHieJ_Lc7mjzilw5wrrtQTfymDKD7uxaZ5HOavoTLuid1EGbLPGOQ2C_mLotvEVjLOSM3oSZkbbqCkyvFoKCGzRHEli_pE6poXUQ3GvjA57JPRyHK-EZeYcuycqTcAntJ4bpr90GDofYP0pwuzlAaGN-qaWQ6z4j-af-VRP_-EPgDeL4iIIerAscS8OQMkhnX9uqROq_ls1XNE0MrRIIk_ShIgA4vS7c4YvwW_bqGV3MLRQO0QCHOGBr"/>
+</div>
+<div class="p-6 flex flex-col flex-grow">
+<span class="font-body-md text-[10px] uppercase tracking-widest text-secondary mb-2">BOILIES</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Krill Active Boilies</h3>
+<div class="mt-auto flex items-center justify-between">
+<span class="font-body-lg text-body-lg font-bold text-primary-container">22,50 €</span>
+<a class="font-label-caps text-label-caps text-on-surface group-hover:text-primary transition-colors flex items-center gap-1" href="#">DETAILS <span class="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+</div>
+</div>
+</div>
+<!-- Product Card 3 -->
+<div class="group flex flex-col bg-surface-container-lowest rounded-lg border border-outline-variant/15 overflow-hidden hover:shadow-lg transition-shadow duration-300">
+<div class="aspect-square relative overflow-hidden bg-surface-container-low p-4">
+<img class="w-full h-full object-cover rounded mix-blend-multiply group-hover:scale-105 transition-transform duration-500" data-alt="Vibrant pink fishing pop-ups in a small clear tub on a clean white background, high-key lighting, sharp focus on texture" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDULdvZUBejNxBKkWUZguy11RCC4M7EQHCZreBnHSmfUoQrY4bk9fwt_7CamLsMmVYjkFt0j1RaHWmgGwNQ5yD9PKVSSdWh29YMDj3IKJRDp3UzCYP2rhkrsf-vxTDesSIxxOngM5-zc1HhqWxmngL4VB-Irt1CVKmzoeqgStNQv2bNii-Z17hTWByhImq5CQI8XOXCvD3Sct83RjxJl34ornLBOB6K9pFG2zvEZ55JZO6t9iRVCn6852X20m3nzSti7qVk5_MjUMDW"/>
+</div>
+<div class="p-6 flex flex-col flex-grow">
+<span class="font-body-md text-[10px] uppercase tracking-widest text-secondary mb-2">POP-UPS</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Citruz Pink Pop-Ups</h3>
+<div class="mt-auto flex items-center justify-between">
+<span class="font-body-lg text-body-lg font-bold text-primary-container">8,99 €</span>
+<a class="font-label-caps text-label-caps text-on-surface group-hover:text-primary transition-colors flex items-center gap-1" href="#">DETAILS <span class="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+</div>
+</div>
+</div>
+<!-- Product Card 4 -->
+<div class="group flex flex-col bg-surface-container-lowest rounded-lg border border-outline-variant/15 overflow-hidden hover:shadow-lg transition-shadow duration-300">
+<div class="aspect-square relative overflow-hidden bg-surface-container-low p-4">
+<img class="w-full h-full object-cover rounded mix-blend-multiply group-hover:scale-105 transition-transform duration-500" data-alt="A finely tied Ronnie Rig fishing setup lying on a technical grid mat, dramatic side lighting highlighting the metallic hook and components" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAeGTN13NbX1yacgteDRLUObHdKSRt0t2Q7_RLnPh4SHthQlOt-OS_KUBtuRj_CDJN40LZdv6g4VrmgDe-mtS2p1X1LNY_VTUuJF8zboB5W9x5n-enerKCGNze7JuQBL567gtpDoG6rrU67ie5RakG-FisBOu33PRS3cEcpAL1Qz__53PN3OQnmZUmYwEuFOK-rCPQ9LFTukvmrclXvH3EuSZa84tlUKe4BPrjQS_WybGv3HAeMtPJEeo3mJSXJfyrkttAI59m7vZpW"/>
+</div>
+<div class="p-6 flex flex-col flex-grow">
+<span class="font-body-md text-[10px] uppercase tracking-widest text-secondary mb-2">RIGS</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Ronnie Rig</h3>
+<div class="mt-auto flex items-center justify-between">
+<span class="font-body-lg text-body-lg font-bold text-primary-container">5,50 €</span>
+<a class="font-label-caps text-label-caps text-on-surface group-hover:text-primary transition-colors flex items-center gap-1" href="#">DETAILS <span class="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+</div>
+</div>
+</div>
+<!-- Product Card 5 -->
+<div class="group flex flex-col bg-surface-container-lowest rounded-lg border border-outline-variant/15 overflow-hidden hover:shadow-lg transition-shadow duration-300">
+<div class="aspect-square relative overflow-hidden bg-surface-container-low p-4">
+<img class="w-full h-full object-cover rounded mix-blend-multiply group-hover:scale-105 transition-transform duration-500" data-alt="A sleek black Ultegra XTD fishing reel angled dynamically against a stark white background, high contrast lighting emphasizing the mechanical details" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDCoUhFqKbSEBIkIaOhfe7_cZCN7ptXtwYctxuFvNmtPbtzxiA1UQuVNZLh8EqqiU83L_OUhSurbf2ubWMZyl3dtncbyTOlf-xb_pqMahLjraNygPRzzwOaBNTkQUIC83PBwzGfDSJ60d5mfknOm2GUJqwZJFZqbJrZJMWXXHUTUcVWtK7CjrHoQS_ZIMmk8hiCVtuAWPFfULl035h3hD6RzIFGDzcOxSKL6By9BRES51gXSRwztjqHi185gSVNyoZPNuczaoxSTI8y"/>
+</div>
+<div class="p-6 flex flex-col flex-grow">
+<span class="font-body-md text-[10px] uppercase tracking-widest text-secondary mb-2">ROLLEN</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Ultegra XTD Reel</h3>
+<div class="mt-auto flex items-center justify-between">
+<span class="font-body-lg text-body-lg font-bold text-primary-container">189,00 €</span>
+<a class="font-label-caps text-label-caps text-on-surface group-hover:text-primary transition-colors flex items-center gap-1" href="#">DETAILS <span class="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+</div>
+</div>
+</div>
+<!-- Product Card 6 -->
+<div class="group flex flex-col bg-surface-container-lowest rounded-lg border border-outline-variant/15 overflow-hidden hover:shadow-lg transition-shadow duration-300">
+<div class="aspect-square relative overflow-hidden bg-surface-container-low p-4">
+<img class="w-full h-full object-cover rounded mix-blend-multiply group-hover:scale-105 transition-transform duration-500" data-alt="Tiger Nut fishing boilies piled aesthetically on a piece of dark slate, warm directional lighting enhancing the natural tan colors and textures" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdnbqJmYXBpBUKbhItiSF-Wz6avhtVFCuQUGNAWA634hfEck138GjyjEigOhZPJDMzuoU1-L_cyhb5Hb9Ce_5EgThhwSFyXMSvCEcIkOOC2G7ztFXO_tAaiMws81S-AwEsE_1wd91eY0wDsrvj10WphGkSHe02HtSsBF33Xy4J2cr-9ywTKZn62mfLI8bApcSD1X5Fyqi3F6lz0m1ay4O28U-3qRA2r4cw5sEeYcubgPvVnfeyGcTP8NqS20FyUB66SVE1ihPSDqqO"/>
+</div>
+<div class="p-6 flex flex-col flex-grow">
+<span class="font-body-md text-[10px] uppercase tracking-widest text-secondary mb-2">BOILIES</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Tiger Nut Boilies</h3>
+<div class="mt-auto flex items-center justify-between">
+<span class="font-body-lg text-body-lg font-bold text-primary-container">18,50 €</span>
+<a class="font-label-caps text-label-caps text-on-surface group-hover:text-primary transition-colors flex items-center gap-1" href="#">DETAILS <span class="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full mt-auto bg-inverse-surface dark:bg-surface-container-lowest text-primary-fixed dark:text-primary pt-16 pb-8 border-t border-outline-variant/10">
+<div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-12">
+<!-- Brand Info -->
+<div class="flex flex-col gap-4">
+<a class="flex items-center gap-2 mb-2" href="#">
+<span class="text-headline-sm font-headline-sm text-primary-fixed dark:text-primary uppercase tracking-wider">Watercraft</span>
+</a>
+<p class="font-body-md text-body-md text-surface-variant/70 max-w-sm">
+                        Premium tackle and bait for the modern carp angler. Designed for performance, built for the elements.
+                    </p>
+</div>
+<!-- Newsletter -->
+<div class="flex flex-col gap-4">
+<h4 class="font-headline-sm text-headline-sm text-primary-fixed uppercase">Bleib am Haken</h4>
+<p class="font-body-md text-body-md text-surface-variant/70 mb-2">Abonniere unseren Newsletter für exklusive Angebote und Tipps.</p>
+<form class="flex gap-2">
+<input class="w-full bg-surface/10 border border-surface-variant/30 rounded px-4 py-2 text-surface focus:outline-none focus:border-primary-fixed transition-colors font-body-md placeholder-surface-variant/50" placeholder="Deine E-Mail Adresse" type="email"/>
+<button class="bg-primary-container text-on-primary-container px-6 py-2 rounded font-label-caps hover:bg-primary-container/90 transition-colors" type="submit">ABO</button>
+</form>
+</div>
+<!-- Links -->
+<div class="flex flex-col gap-4 md:items-end">
+<h4 class="font-headline-sm text-headline-sm text-primary-fixed uppercase md:text-right">Links</h4>
+<nav class="flex flex-col gap-2 md:items-end">
+<a class="font-body-md text-body-md text-surface-variant/70 hover:text-primary-fixed dark:hover:text-primary transition-colors opacity-80 hover:opacity-100" href="#">Impressum</a>
+<a class="font-body-md text-body-md text-surface-variant/70 hover:text-primary-fixed dark:hover:text-primary transition-colors opacity-80 hover:opacity-100" href="#">Datenschutz</a>
+<a class="font-body-md text-body-md text-surface-variant/70 hover:text-primary-fixed dark:hover:text-primary transition-colors opacity-80 hover:opacity-100" href="#">Kontakt</a>
+</nav>
+</div>
+</div>
+<div class="w-full h-px bg-surface-variant/10 mb-8"></div>
+<div class="flex flex-col md:flex-row justify-between items-center gap-4">
+<p class="font-body-md text-body-md text-surface-variant/50">© 2024 Watercraft. Alle Rechte vorbehalten.</p>
+<div class="flex gap-4 text-surface-variant/50">
+<!-- Social placeholders -->
+<a class="hover:text-primary-fixed transition-colors" href="#"><span class="material-symbols-outlined">share</span></a>
+</div>
+</div>
+</div>
+</footer>
+</body></html>

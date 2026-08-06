@@ -1,0 +1,21 @@
+{#
+  Product Detail (Full) — Shopify-Felder → Article-SDC.
+  Kein Warenkorb. CTA = JETZT KAUFEN → Shopify.
+#}
+{% set image = node.field_shopify_image_url.value|default('') %}
+{% set price_raw = node.field_shopify_price.value|default('') %}
+{% set product_type = node.field_shopify_product_type.value|default('') %}
+{% set body = node.field_shopify_body_html.value|default('') %}
+{% set handle = node.field_shopify_handle.value|default('') %}
+
+{% include 'aeo_theme:article' with {
+  breadcrumb: 'Startseite / Produkte' ~ (product_type ? ' / ' ~ product_type : '') ~ ' / ' ~ label,
+  title: label|default(''),
+  image_url: image,
+  image_alt: label|default(''),
+  body: body|raw,
+  category: product_type,
+  cta_label: 'JETZT KAUFEN',
+  cta_url: 'https://watercraft.myshopify.com/products/' ~ handle,
+  cta_title: price_raw ? price_raw ~ ' €' : '',
+} only %}

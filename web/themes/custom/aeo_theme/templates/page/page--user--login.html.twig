@@ -1,0 +1,11 @@
+{# User Login — Zentrierte Box, kein Registrieren-Link. #}
+{% extends 'page.html.twig' %}
+{% block main %}
+  <div style="display:flex;align-items:center;justify-content:center;min-height:60vh;background:var(--aeo-surface,#f7fbec);padding:48px 16px">
+    <div style="max-width:400px;width:100%;text-align:center">
+      <h1 style="font-family:var(--hub-headline-font);font-size:36px;margin:0 0 32px">ANMELDEN</h1>
+      {{ page.content }}
+      <p style="margin-top:16px"><a href="/user/password" style="font-size:14px;color:var(--aeo-on-surface-variant,#414939)">Passwort vergessen?</a></p>
+    </div>
+  </div>
+{% endblock %}

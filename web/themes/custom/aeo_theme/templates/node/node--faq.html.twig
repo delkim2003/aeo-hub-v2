@@ -1,0 +1,12 @@
+{# FAQ Node — Frage + Antwort, Accordion-fähig. #}
+<article class="article" data-component-id="aeo_theme:faq-node">
+  <details class="faq-item" style="border-bottom:1px solid var(--aeo-outline-variant,#c0cab4);padding:20px 0">
+    <summary style="font-family:var(--hub-headline-font);font-size:20px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center">
+      <span>{{ label }}</span>
+      <span aria-hidden="true" style="font-size:24px;color:var(--aeo-primary,#316b00)">+</span>
+    </summary>
+    <div style="margin-top:12px;font-size:16px;line-height:1.6;color:var(--aeo-on-surface-variant,#414939)">
+      {{ content.body|default(content.field_aeo_answer) }}
+    </div>
+  </details>
+</article>
