@@ -1,0 +1,21 @@
+{#
+  Video Node — Vollansicht (/videos/[nid]).
+  Rendert Titel (H1), Thumbnail, Media-Embed (field_video_media) und optional
+  Beschreibung (field_aeo_answer). Reine SDC-Prop-Übergabe, keine Inline-Styles,
+  kein {% extends %}. {{ attributes }} aufs Root-Element.
+#}
+<article {{ attributes.addClass('video-node') }}>
+  <header class="video-node__header">
+    <h1 class="video-node__title">{{ title|default(label|default('')) }}</h1>
+  </header>
+  {% if media_embed %}
+    <div class="video-node__media">{{ media_embed }}</div>
+  {% elseif image_url %}
+    <div class="video-node__media">
+      <img class="video-node__image" src="{{ image_url }}" alt="{{ image_alt|default('') }}" loading="eager">
+    </div>
+  {% endif %}
+  {% if answer %}
+    <div class="video-node__answer">{{ answer|striptags|raw }}</div>
+  {% endif %}
+</article>

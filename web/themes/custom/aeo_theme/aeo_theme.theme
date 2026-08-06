@@ -446,6 +446,123 @@ function aeo_theme_preprocess_node__product(array &$variables): void {
 }
 
 /**
+ * Baut aus einem Video-Node ein Video-Card-Props-Array (SDC-Props).
+ *
+ * Data-Mapping:
+ *  - image_url/alt:  field_image via file_url_generator (Guard: target_id + fileuri)
+ *  - title:          $node->label()
+ *  - link_url:       $node->toUrl()
+ *  - link_label:     'ANSEHEN'
+ *  - tags:           field_tags (entity_reference → Term-Label, max. 3)
+ *
+ * @param \Drupal\node\NodeInterface $node
+ *   Der publizierte Video-Node.
+ *
+ * @return array{image_url: string, image_alt: string, title: string, link_url: string, link_label: string, tags: array<int, string>}
+ *   Video-Card-Props.
+ */
+function aeo_theme_build_video_item(NodeInterface $node): array {
+  $file_url_generator = \Drupal::service('file_url_generator');
+
+  $image_url = '';
+  $image_alt = '';
+  if ($node->hasField('field_image') && !$node->get('field_image')->isEmpty()) {
+    $image_alt = (string) ($node->get('field_image')->alt ?? '');
+    $fid = $node->get('field_image')->target_id;
+    if ($fid) {
+      $file = \Drupal\file\Entity\File::load($fid);
+      if ($file !== NULL && $file->getFileUri()) {
+        $image_url = $file_url_generator->generateString($file->getFileUri());
+      }
+    }
+  }
+
+  $tags = [];
+  if ($node->hasField('field_tags') && !$node->get('field_tags')->isEmpty()) {
+    foreach ($node->get('field_tags') as $tag_ref) {
+      $term = $tag_ref->entity ?? NULL;
+      if ($term !== NULL) {
+        $tags[] = (string) ($term->label() ?? '');
+        if (count($tags) >= 3) {
+          break;
+        }
+      }
+    }
+  }
+
+  return [
+    'image_url' => $image_url,
+    'image_alt' => $image_alt,
+    'title' => (string) $node->label(),
+    'link_url' => $node->toUrl()->toString(),
+    'link_label' => 'ANSEHEN',
+    'tags' => $tags,
+  ];
+}
+
+/**
+ * Views-Zeilen (video_overview) in Video-Card-Props für die video-card-SDC auflösen.
+ *
+ * Wird von views-view-unformatted--video-overview.html.twig genutzt.
+ * Reihenfolge = Views-Ergebnis (created DESC), inkl. Pager-Offset.
+ */
+function aeo_theme_preprocess_views_view_unformatted__video_overview(array &$variables): void {
+  $view = $variables['view'] ?? NULL;
+  if (!$view instanceof \Drupal\views\ViewExecutable || empty($view->result)) {
+    $variables['items'] = [];
+    return;
+  }
+  $items = [];
+  foreach ($view->result as $row) {
+    $node = $row->_entity ?? NULL;
+    if ($node instanceof NodeInterface) {
+      $items[] = aeo_theme_build_video_item($node);
+    }
+  }
+  $variables['items'] = $items;
+}
+
+/**
+ * Video-Node: Props für card- und full-Vorlage aufbereiten.
+ *
+ * Data-Mapping:
+ *  - title/label:   $node->label() (Drupal setzt label NUR im page-Preprocess)
+ *  - image_url/alt: field_image via file_url_generator (Guard: target_id + fileuri)
+ *  - link_url:      $node->toUrl()
+ *  - link_label:    'ANSEHEN'
+ *  - tags:          field_tags (entity_reference → Term-Label, max. 3)
+ *  - answer:        field_aeo_answer (string_long) als roher Wert — Twig |striptags|raw
+ *  - media_embed:   field_video_media als Render-Array (Drupal Media-Embed)
+ */
+function aeo_theme_preprocess_node__video(array &$variables): void {
+  $node = $variables['node'] ?? NULL;
+  if (!$node instanceof NodeInterface) {
+    return;
+  }
+  $variables['title'] = (string) $node->label();
+  $variables['label'] = (string) $node->label();
+
+  $card = aeo_theme_build_video_item($node);
+  $variables['image_url'] = $card['image_url'];
+  $variables['image_alt'] = $card['image_alt'];
+  $variables['link_url'] = $card['link_url'];
+  $variables['link_label'] = $card['link_label'];
+  $variables['tags'] = $card['tags'];
+
+  // Antwort (field_aeo_answer) — roher Wert, Twig striptags|raw.
+  $variables['answer'] = '';
+  if ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
+    $variables['answer'] = (string) $node->get('field_aeo_answer')->value;
+  }
+
+  // Media-Embed (field_video_media) als Render-Array für die Vollansicht.
+  $variables['media_embed'] = [];
+  if ($node->hasField('field_video_media') && !$node->get('field_video_media')->isEmpty()) {
+    $variables['media_embed'] = $node->get('field_video_media')->view('default');
+  }
+}
+
+/**
  * Liefert die Navigationslinks des Footers als SDC-Props.
  *
  * @return array<int, array{label: string, url: string}>

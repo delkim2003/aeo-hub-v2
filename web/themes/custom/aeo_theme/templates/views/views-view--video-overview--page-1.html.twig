@@ -1,0 +1,17 @@
+{#
+  Video-Übersicht (Views-Seite /videos) — NUR page_1-Display.
+  Header (blog-header-SDC, OHNE categories) + Grid + Pager.
+#}
+{{ attach_library('aeo_theme/video-overview') }}
+
+<div class="video-overview" {{ attributes }}>
+  {% include 'aeo_theme:blog-header' with {
+    title: 'VIDEOS',
+  } only %}
+  <main class="video-overview__main">
+    <div class="video-overview__grid">
+      {{ rows }}
+    </div>
+  </main>
+  {{ pager }}
+</div>

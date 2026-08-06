@@ -1,0 +1,23 @@
+{#
+  Video Card — Video-Karte (Stitch Design).
+  Alle Werte sind Props — keine fest codierten Inhalte.
+#}
+<article class="video-card" {{ attributes }}>
+  <div class="video-card__media">
+    {% if image_url %}
+      <img class="video-card__image" src="{{ image_url }}" alt="{{ image_alt|default('') }}" loading="lazy">
+    {% endif %}
+    <span class="video-card__play" aria-hidden="true">▶</span>
+  </div>
+  <div class="video-card__body">
+    {% if tags %}
+      <ul class="video-card__tags">
+        {% for tag in tags %}
+          <li class="video-card__tag">{{ tag }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <h3 class="video-card__title">{{ title }}</h3>
+    <a class="video-card__link" href="{{ link_url|default('#') }}">{{ link_label|default('ANSEHEN') }} <span class="video-card__link-arrow">→</span></a>
+  </div>
+</article>

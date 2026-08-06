@@ -1,0 +1,19 @@
+{#
+  Video Card — Node im View-Mode card.
+  View: video_overview (page_1 /videos), row: entity:node, view_mode: card.
+  Preprocess: aeo_theme_preprocess_node__video setzt image_url, image_alt,
+  title, link_url, link_label, tags. Wird nur gerendert, falls die
+  Views-Zeile nicht über das views-view-unformatted--video-overview-Template
+  (items-basiert) läuft — dort ist dieses Template ein defensiver Fallback.
+  Keine Inline-Styles, kein {% extends %}. {{ attributes }} aufs Root-Element.
+#}
+<article {{ attributes.addClass('video-node-card') }}>
+  {% include 'aeo_theme:video-card' with {
+    image_url: image_url|default(''),
+    image_alt: image_alt|default(''),
+    title: title|default(label|default('')),
+    link_url: link_url|default(url|default('#')),
+    link_label: link_label|default('ANSEHEN'),
+    tags: tags|default([]),
+  } only %}
+</article>

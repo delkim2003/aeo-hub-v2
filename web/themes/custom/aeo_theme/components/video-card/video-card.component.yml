@@ -1,0 +1,35 @@
+name: Video Card
+status: stable
+props:
+  type: object
+  required:
+    - title
+  properties:
+    image_url:
+      type: string
+      title: Bild-URL
+      description: URL des Thumbnails (field_image, im Preprocess via file_url_generator aufgelöst)
+    image_alt:
+      type: string
+      title: Alt-Text
+      description: Alternativtext für das Thumbnail
+    title:
+      type: string
+      title: Titel
+      description: Videotitel (Bebas-Neue Headline)
+    link_url:
+      type: string
+      title: Link-Ziel
+      description: URL zum Video-Detail (Node-URL)
+      default: '#'
+    link_label:
+      type: string
+      title: Link-Label
+      description: Text des Weiter-Links
+      default: 'ANSEHEN'
+    tags:
+      type: array
+      title: Tags
+      description: Optionale Liste von Tag-Namen als Chips
+      items:
+        type: string

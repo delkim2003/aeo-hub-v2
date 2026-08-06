@@ -1,0 +1,16 @@
+{#
+  Video-Übersicht: Zeilen der Views-Liste.
+  Nutzt die video-card-SDC. Die Props (items) werden im Preprocess
+  aeo_theme_preprocess_views_view_unformatted__video_overview aus den
+  Views-Ergebnissen gebaut (analog dem blog-Pattern).
+#}
+{% for item in items %}
+  {% include 'aeo_theme:video-card' with {
+    image_url: item.image_url|default(''),
+    image_alt: item.image_alt|default(''),
+    title: item.title|default(''),
+    link_url: item.link_url|default('#'),
+    link_label: item.link_label|default('ANSEHEN'),
+    tags: item.tags|default([]),
+  } only %}
+{% endfor %}

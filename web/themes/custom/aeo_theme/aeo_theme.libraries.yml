@@ -56,3 +56,11 @@ faq-overview:
       css/faq-overview.css: {}
   dependencies:
     - core/drupal
+
+video-overview:
+  version: 1.x
+  css:
+    component:
+      css/video-overview.css: {}
+  dependencies:
+    - core/drupal
