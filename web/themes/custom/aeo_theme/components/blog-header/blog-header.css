@@ -8,9 +8,9 @@
 }
 .blog-header__title {
   font-family: var(--hub-headline-font);
-  font-size: clamp(64px, 8vw, 80px);
+  font-size: clamp(36px, 5vw, 48px);
   font-weight: 400;
-  line-height: 0.9;
+  line-height: 1.0;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   color: var(--aeo-on-surface, #181d14);

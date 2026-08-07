@@ -39,8 +39,8 @@
 
 .button--ghost-on-dark {
   background: transparent;
-  border: 1px solid #ffffff;
-  color: #ffffff;
+  border: 1px solid var(--aeo-on-primary, #ffffff);
+  color: var(--aeo-on-primary, #ffffff);
 }
 .button--ghost-on-dark:hover {
   background: rgba(255,255,255,0.1);
