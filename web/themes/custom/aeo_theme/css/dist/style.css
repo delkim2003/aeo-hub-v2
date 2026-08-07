@@ -301,3 +301,19 @@ h1, h2, h3 {
 
 .produktbereiche-overview__list { display: flex; flex-direction: column; gap: 48px; margin: 0; padding: 0; }
 @media (min-width: 851px) { .produktbereiche-overview__list { gap: 64px; } }
+
+/* === Video-Node: Klaro-Consent-Guard (YouTube-Embed) — globale Theme-Baseline === */
+.video-node__media-consent { position: relative; }
+.video-node__media-consent .video-node__media-embed { display: none; }
+.video-node__media-consent.is-consented .video-node__media-embed { display: block; }
+.video-node__media-consent.is-consented .video-node__media-fallback { display: none; }
+
+.video-node__media-fallback { position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--aeo-surface-container, #ebf0e1); overflow: hidden; }
+.video-node__media-fallback .video-node__image { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.video-node__media-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; background: rgba(0, 0, 0, 0.45); color: #fff; }
+
+.video-node__media-hint { margin: 0; font-family: var(--hub-body-font); font-size: 16px; line-height: 24px; }
+
+.video-node__media-trigger { display: inline-flex; align-items: center; justify-content: center; padding: 12px 24px; font-family: var(--hub-body-font); font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--aeo-on-primary, #ffffff); background: var(--aeo-primary, #316b00); border: 0; border-radius: var(--aeo-radius, 8px); cursor: pointer; transition: background 200ms ease; }
+.video-node__media-trigger:hover { background: var(--aeo-primary-container, #66b032); }
