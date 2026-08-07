@@ -6,6 +6,7 @@ base theme: false
 libraries:
   - aeo_theme/global-styling
 regions:
+  page_top: 'Page top'
   header: Header
   primary_menu: Primary menu
   content: Content

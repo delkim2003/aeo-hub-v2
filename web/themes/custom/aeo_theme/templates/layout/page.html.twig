@@ -3,6 +3,10 @@
   NUR Layout-Wrapper + Regionen — KEINE fest codierten Inhalte (Audit P1-1).
   Accessibility-Anker #main-content ist Pflicht (Skip-Link).
 #}
+{# Drupal-Toolbar (Admin) hängt an der page_top VARIABLE (hook_page_top) — nur für eingeloggte User. #}
+{% if page_top %}
+  {{ page_top }}
+{% endif %}
 <div class="page">
   <header class="page__header">
     {% include 'aeo_theme:navbar' with {
