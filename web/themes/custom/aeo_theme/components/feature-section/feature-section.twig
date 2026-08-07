@@ -48,7 +48,7 @@
 
     {% if cta_label and cta_url %}
     <div class="feature-section__cta">
-      <a class="button button--outline" href="{{ cta_url }}">{{ cta_label }}</a>
+      {% include 'aeo_theme:button' with { variant: 'ghost', url: cta_url, label: cta_label } only %}
     </div>
     {% endif %}
   </div>
