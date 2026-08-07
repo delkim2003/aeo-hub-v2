@@ -42,14 +42,6 @@ aeo-animations:
   dependencies:
     - core/drupal
 
-login-page:
-  version: 1.x
-  css:
-    component:
-      css/login-page.css: {}
-  dependencies:
-    - core/drupal
-
 404-page:
   version: 1.x
   css:

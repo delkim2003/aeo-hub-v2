@@ -1,11 +1,9 @@
 {#
   Watercraft Login — Wrapper statt extends-Block (Audit-Finding 1 Fix).
   page.html.twig hat keinen main-Block → extends + block rendert NICHTS.
-  attach_library lädt login-page.css (BEM + var(--aeo-*)).
+  Layout-Baseline (.login-page) kommt aus global-styling/dist/style.css.
   Keine Inline-Styles, kein Registrieren-Link (Design-Vorgabe).
 #}
-{{ attach_library('aeo_theme/login-page') }}
-
 <div class="page">
   <header class="page__header">
     {% include 'aeo_theme:navbar' with {
