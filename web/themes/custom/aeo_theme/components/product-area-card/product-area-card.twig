@@ -1,0 +1,26 @@
+{#
+  Product Area Card — Bereichs-Karte für die /produkte Übersicht (Stitch Design).
+  Alle Werte sind Props — keine fest codierten Inhalte.
+  reversed: true = Bild rechts auf Desktop.
+#}
+<article class="product-area-card{% if reversed %} product-area-card--reversed{% endif %}" {{ attributes }}>
+  <div class="product-area-card__media">
+    {% if image_url %}
+      <img class="product-area-card__image" src="{{ image_url }}" alt="{{ image_alt|default('') }}" loading="lazy">
+    {% endif %}
+  </div>
+  <div class="product-area-card__body">
+    <h2 class="product-area-card__title">{{ title|default('') }}</h2>
+    {% if description %}
+      <p class="product-area-card__desc">{{ description|default('') }}</p>
+    {% endif %}
+    {% if chips %}
+      <div class="product-area-card__chips">
+        {% for chip in chips|default([]) %}
+          <span class="product-area-card__chip">{{ chip }}</span>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <a class="product-area-card__link" href="{{ link_url|default('#') }}">{{ link_label|default('ZUM HUB') }} <span class="product-area-card__link-arrow" aria-hidden="true">→</span></a>
+  </div>
+</article>

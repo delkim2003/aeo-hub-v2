@@ -211,7 +211,7 @@ display:
             twitter_cards_title: 'Produkte | [site:name]'
             twitter_cards_description: 'Produkte — AEO Hub: AEO-optimierte Produktbeschreibungen mit Schema.org-Integration für bessere KI-Sichtbarkeit.'
             twitter_cards_image: 'https://watercraft.aeo-hub.local/themes/custom/aeo_theme/ref/hero-sunset.webp'
-      path: /produkte
+      path: /produkte/alle
       menu:
         type: none
         title: Produkte

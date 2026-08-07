@@ -13,6 +13,7 @@ FAIL=0
 ROUTES=(
   "/de"
   "/de/produkte"
+  "/de/produkte/alle"
   "/de/faq"
   "/de/videos"
   "/de/autoren"

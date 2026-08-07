@@ -280,3 +280,24 @@ h1, h2, h3 {
 .products-overview .pager__item > a:hover { background: var(--aeo-surface-container, #ebf0e1); }
 .products-overview .pager__item.is-active > a { background: var(--aeo-primary-container, #66b032); color: var(--aeo-on-primary-fixed, #0a2000); font-weight: 700; }
 @media (min-width: 851px) { .products-overview .pager { padding-bottom: 96px; } }
+
+/* === Seiten-Header (Breadcrumb / H1 / Divider / Subline) — globale Theme-Baseline === */
+.page-header { box-sizing: border-box; width: 100%; max-width: var(--aeo-container-max, 1280px); margin: 0 auto; padding: 64px var(--aeo-margin-mobile, 16px) 48px; }
+@media (min-width: 851px) { .page-header { padding: 80px var(--aeo-margin-desktop, 48px) 64px; } }
+.page-header__breadcrumb { font-family: var(--hub-body-font); font-size: 14px; line-height: 24px; color: var(--aeo-on-surface-variant, #414939); margin: 0 0 24px; }
+.page-header__breadcrumb a { color: var(--aeo-on-surface-variant, #414939); text-decoration: none; transition: color 200ms ease; }
+.page-header__breadcrumb a:hover { color: var(--aeo-primary, #316b00); }
+.page-header__title-wrap { display: inline-block; }
+.page-header__title { font-family: var(--hub-headline-font); font-size: clamp(36px, 5vw, 48px); font-weight: 400; line-height: 1.0; letter-spacing: 0.01em; text-transform: uppercase; margin: 0 0 16px; color: var(--aeo-on-surface, #181d14); }
+.page-header__divider { width: 96px; height: 4px; background: var(--aeo-primary, #316b00); border-radius: 9999px; margin: 0 0 24px; }
+.page-header__subline { font-family: var(--hub-body-font); font-size: 18px; line-height: 28px; color: var(--aeo-on-surface-variant, #414939); max-width: 640px; margin: 0; }
+
+/* === Produktbereiche-Übersicht (/produkte) — Layout-Baseline (BEM, globale Theme-Baseline) === */
+.produktbereiche-overview { box-sizing: border-box; width: 100%; padding-top: 64px; }
+@media (min-width: 851px) { .produktbereiche-overview { padding-top: 80px; } }
+
+.produktbereiche-overview__main { box-sizing: border-box; width: 100%; max-width: var(--aeo-container-max, 1280px); margin: 0 auto; padding: 0 var(--aeo-margin-mobile, 16px) 64px; }
+@media (min-width: 851px) { .produktbereiche-overview__main { padding: 0 var(--aeo-margin-desktop, 48px) 96px; } }
+
+.produktbereiche-overview__list { display: flex; flex-direction: column; gap: 48px; margin: 0; padding: 0; }
+@media (min-width: 851px) { .produktbereiche-overview__list { gap: 64px; } }

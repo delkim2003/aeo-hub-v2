@@ -1,0 +1,44 @@
+name: Product Area Card
+status: stable
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Bereichs-Titel
+      description: Titel des Bereichs (z.B. BOILIES & KÖDER)
+    description:
+      type: string
+      title: Beschreibung
+      description: Kurzbeschreibung des Bereichs
+    chips:
+      type: array
+      title: Kategorie-Chips
+      description: Liste der Kategorie-Chips des Bereichs
+      items:
+        type: string
+    image_url:
+      type: string
+      title: Bild-URL
+      description: URL des Bereichs-Bilds
+    image_alt:
+      type: string
+      title: Alt-Text
+      description: Alternativtext für das Bereichs-Bild
+    link_url:
+      type: string
+      title: Link-Ziel
+      description: URL des ZUM-HUB-Links
+      default: '#'
+    link_label:
+      type: string
+      title: Link-Label
+      description: Text des ZUM-HUB-Links
+      default: 'ZUM HUB'
+    reversed:
+      type: boolean
+      title: Bild rechts
+      description: true = Bild rechts auf Desktop (Optionen invertiert)
+      default: false

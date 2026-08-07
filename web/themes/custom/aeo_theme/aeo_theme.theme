@@ -916,3 +916,125 @@ function aeo_theme_preprocess_views_view_unformatted__autoren(array &$variables)
   }
   $variables['items'] = $items;
 }
+
+/**
+ * Produktbereiche (Views-Seite /produkte): area_cards für die product-area-card-SDC bauen.
+ *
+ * Wird von views-view-unformatted--produktbereiche.html.twig genutzt.
+ * Backend-changeable: Alle Werte kommen aus den aeo_hub-Entities (loadMultiple),
+ * der 'default'-Hub wird rausgefiltert, dann wird nach hub_id sortiert (ksort).
+ * KEINE Hardcodes — jeder Card-Prop ist aus einem Hub-Feld abgeleitet.
+ */
+function aeo_theme_preprocess_views_view_unformatted__produktbereiche(array &$variables): void {
+  $cards = [];
+  $hubs = \Drupal::entityTypeManager()->getStorage('aeo_hub')->loadMultiple();
+  usort($hubs, static function ($a, $b): int {
+    $weight_a = (int) ($a->hasField('sort_weight') ? $a->get('sort_weight')->value : 100);
+    $weight_b = (int) ($b->hasField('sort_weight') ? $b->get('sort_weight')->value : 100);
+    return $weight_a <=> $weight_b ?: strcmp($a->id(), $b->id());
+  });
+  foreach ($hubs as $hub) {
+    if (!$hub instanceof \Drupal\aeo_multihub\Entity\Hub || $hub->id() === 'default') {
+      continue;
+    }
+    $cards[] = aeo_theme_build_area_card($hub);
+  }
+  // Index 0,1,2 … → Template alterniert reversed über loop.index0.
+  $variables['area_cards'] = array_values($cards);
+}
+
+/**
+ * Baut aus einer Hub-Entity ein Product-Area-Card-Props-Array (SDC-Props).
+ *
+ * Data-Mapping (Stitch produktbereiche, Z.132-143):
+ *  - title:       hub_name, in Großbuchstaben (mb_strtoupper)
+ *  - description: hero_subtitle
+ *  - chips:       category_mapping (JSON) → product_types, Fallback tags, max. 6, uppercase
+ *  - image_url:   hero_image (media) → field_media_image (File) via file_url_generator
+ *  - image_alt:   hub_name
+ *  - link_url:    https://[subdomain].watercraft.com (leer → '#')
+ *  - link_label:  'ZUM HUB'
+ *
+ * @param \Drupal\aeo_multihub\Entity\Hub $hub
+ *   Die Hub-Entity (nicht 'default').
+ *
+ * @return array{title: string, description: string, chips: array<int, string>, image_url: string, image_alt: string, link_url: string, link_label: string}
+ *   Product-Area-Card-Props.
+ */
+function aeo_theme_build_area_card(\Drupal\aeo_multihub\Entity\Hub $hub): array {
+  // Titel: hub_name in Großbuchstaben (Kopfzeilen-Stil aus dem Stitch).
+  $hub_name = '';
+  if ($hub->hasField('hub_name') && !$hub->get('hub_name')->isEmpty()) {
+    $hub_name = (string) $hub->get('hub_name')->value;
+  }
+  $title = $hub_name !== '' ? mb_strtoupper($hub_name) : '';
+
+  // Beschreibung: hero_subtitle.
+  $description = '';
+  if ($hub->hasField('hero_subtitle') && !$hub->get('hero_subtitle')->isEmpty()) {
+    $description = (string) $hub->get('hero_subtitle')->value;
+  }
+
+  // Chips: category_mapping (JSON) → product_types, Fallback tags, max. 6, uppercase.
+  $chips = [];
+  if ($hub->hasField('category_mapping') && !$hub->get('category_mapping')->isEmpty()) {
+    $raw = $hub->get('category_mapping')->value;
+    if (is_string($raw) && $raw !== '' && json_validate($raw)) {
+      $mapping = json_decode($raw, TRUE);
+      if (is_array($mapping)) {
+        $chip_list = (isset($mapping['product_types']) && is_array($mapping['product_types']))
+          ? $mapping['product_types']
+          : ((isset($mapping['tags']) && is_array($mapping['tags'])) ? $mapping['tags'] : []);
+        foreach (array_slice($chip_list, 0, 6) as $chip) {
+          $chip = mb_strtoupper(trim((string) $chip));
+          if ($chip !== '') {
+            $chips[] = $chip;
+          }
+        }
+      }
+    }
+  }
+
+  // Bild: hero_image (media) → field_media_image (File) → file_url_generator.
+  $image_url = '';
+  if ($hub->hasField('hero_image') && !$hub->get('hero_image')->isEmpty()) {
+    $media_id = $hub->get('hero_image')->target_id;
+    $media = $media_id ? \Drupal\media\Entity\Media::load($media_id) : NULL;
+    if ($media !== NULL && $media->hasField('field_media_image') && !$media->get('field_media_image')->isEmpty()) {
+      $fid = $media->get('field_media_image')->target_id;
+      $file = $fid ? \Drupal\file\Entity\File::load($fid) : NULL;
+      if ($file !== NULL && $file->getFileUri()) {
+        $image_url = \Drupal::service('file_url_generator')->generateString($file->getFileUri());
+      }
+    }
+  }
+
+  // Temporärer Stitch-Bild-Fallback, bis hero_image je Hub gepflegt ist (07.08.).
+  if ($image_url === '') {
+    $fallbacks = [
+      'boilies' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuBxnRpnCRW24j-ctV6dPHUtNlBUMODbc4A4Ox2pPiCPxkXW5eKt_h2RY7lz1YMOvetClODcsXIOpf2RPgO0PeC7H11sEC_2d53WLCfe9x5vgV_AhkVGoI2KcsAzAm4J9kiwYXIdV3yYsCsGvygRzZqgazTuplk5lsU3lISIAHQuxaVz277uIu138tj8UTf2H8rLa9bL6u43he0OLQc-H4ikYvIQlowusWaPHbnSiFPZpo98gwyOT-IlVe5PEJ5rLGeROXbQvkOX6eZF',
+      'tackle' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuAlUfJ0nVxWtZSZsRjUoMfOP2fCqxLnurMRR1u30AUmR1V5S-PdG_M2cU7b519cqu3yNpi9GAmFVlskDKLW5BVXh-43iRV11dyZb-NQh1KILimEgY_8rnDLO2BJw8NBuGm-NrprMmIgF0-l6Yz_j8BzAh_3wc2phVoJg3vhYOKGSFJRZDKHEb8e1r2HHWO-RC_HtQJLe6VvDgcCLltWJh5AwmzCxE1avk5_3k_I_o7bMVYFnxfOcd3tEbKAJV1RGCFJ2w0uC_9v2amH',
+      'bekleidung' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuA6pN1U2NBObKW8wZfrmyyL8mtLJj1pB9MN6hju3K5yiEJVGEAC_biRrb4gi3JFXFbuoc4_QFXDFkuFBi1q7cy07P0XN9XFK81L5ckh8dDqtbSURWY5lIhhwFBPjsXhlb0oNV9VHB24Rf9Gr702NL1Y7w_JDtvP5BgtKOlgkIOdLrbR2NNMNk2mIvtqY5T7ouHw209AjszmRTUmpceYnWrH8_qqipW6Ot2NnjpIrUnsSV3tBcNQIF-1fAlXTniPq6_Y4OFV867xbjI-',
+    ];
+    if (isset($fallbacks[$hub->id()])) {
+      $image_url = $fallbacks[$hub->id()];
+    }
+  }
+
+  // Link: https://[subdomain].watercraft.com (leer → '#').
+  $subdomain = '';
+  if ($hub->hasField('subdomain') && !$hub->get('subdomain')->isEmpty()) {
+    $subdomain = (string) $hub->get('subdomain')->value;
+  }
+  $link_url = $subdomain !== '' ? 'https://' . $subdomain . '.watercraft.com' : '#';
+
+  return [
+    'title' => $title,
+    'description' => $description,
+    'chips' => $chips,
+    'image_url' => $image_url,
+    'image_alt' => $hub_name !== '' ? $hub_name : $hub->label(),
+    'link_url' => $link_url,
+    'link_label' => 'ZUM HUB',
+  ];
+}

@@ -439,6 +439,15 @@ final class Hub extends ContentEntityBase {
         'weight' => 32,
       ]);
 
+    $fields['sort_weight'] = BaseFieldDefinition::create('integer')
+      ->setLabel(t('Sort Weight'))
+      ->setDescription(t('Reihenfolge auf der /produkte-Seite (niedrig = zuerst).'))
+      ->setDefaultValue(100)
+      ->setDisplayOptions('form', [
+        'type' => 'number',
+        'weight' => 31,
+      ]);
+
     // ── SUBDOMAIN & META ────────────────────────────────────────
     $subdomain_pattern = '/^[a-z0-9]([a-z0-9\-]*[a-z0-9])?$/';
     $subdomain_message = 'The subdomain must contain only lowercase letters, numbers, and hyphens, and must start and end with a letter or number.';

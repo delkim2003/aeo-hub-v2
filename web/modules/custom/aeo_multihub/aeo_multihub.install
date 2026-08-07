@@ -765,10 +765,10 @@ function aeo_multihub_update_8013(&$sandbox): void {
           'handler' => 'default:file',
           'handler_settings' => [],
         ],
-        'translatable' => TRUE,
-      ])->save();
-    }
+'translatable' => TRUE,
+    ])->save();
   }
+}
 
   $fd_storage = $etm->getStorage('entity_form_display');
   foreach ($bundles as $bundle) {
@@ -976,4 +976,35 @@ function aeo_multihub_update_8016(&$sandbox): void {
       'translatable' => TRUE,
     ])->save();
   }
+}
+
+/**
+ * P9.20: Add sort_weight column to aeo_hub table.
+ *
+ * WICHTIG (07.08.): Neben der rohen Spalte muss auch die Field-Storage-Definition
+ * installiert werden (installFieldStorageDefinition), sonst kennt Drupals
+ * Storage-Layer die Spalte nicht und schreibt beim Save keinen Wert.
+ * Lektion aus B5c: reines schema()->addField reicht nicht.
+ */
+function aeo_multihub_update_8017(&$sandbox): void {
+  $database = \Drupal::database();
+  if (!$database->schema()->fieldExists('aeo_hub', 'sort_weight')) {
+    $database->schema()->addField('aeo_hub', 'sort_weight', [
+      'type' => 'int',
+      'size' => 'normal',
+      'not null' => FALSE,
+      'default' => 100,
+      'description' => 'Sort order for /produkte page (lower = first)',
+    ]);
+  }
+
+  $definitions = \Drupal::service('entity_field.manager')
+    ->getFieldStorageDefinitions('aeo_hub');
+  if (isset($definitions['sort_weight'])) {
+    \Drupal::service('entity.last_installed_schema.repository')
+      ->setLastInstalledFieldStorageDefinition($definitions['sort_weight']);
+  }
+
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
 }
