@@ -102,7 +102,7 @@ display:
             description: 'Produktbereiche — Watercraft: Boilies & Köder, Tackle, Bekleidung.'
       path: /produkte
       menu:
-        type: normal
+        type: none
         title: Produkte
         menu_name: main
         weight: 10
