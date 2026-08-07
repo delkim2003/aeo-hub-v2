@@ -21,7 +21,7 @@
 | # | Baustein | Status |
 |---|----------|--------|
 | 0 | services.yml social_links `arguments: []` + Basis für Mapper | ✅ `03c7626e` (Gate GRÜN) — **drush.services.yml erst in B3** (Klasse existiert noch nicht!) |
-| 1 | Hub-Entity `category_mapping` (JSON) + HubForm-Validator | ⬜ |
+| 1 | Hub-Entity `category_mapping` (JSON) + HubForm-Validator | ✅ `355585d9` (Feld+Validator+Browser-Test; update_8015 für Reproduzierbarkeit) |
 | 2 | ProductHubMapper + Interface (Boundary-Matching, Chip) | ⬜ |
 | 3 | Drush aeo:map-products (--force/--dry-run/--list-unmapped) + drush.services.yml | ⬜ |
 | 4 | ShopifyImportService-Integration | ⬜ |
