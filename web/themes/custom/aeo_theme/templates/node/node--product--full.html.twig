@@ -1,22 +1,27 @@
 {#
-  Product Detail (Full) — Shopify-Felder → Article-SDC.
+  Product Detail (Full) — Shopify-Felder → Product-Detail-SDC.
+  2-Spalten E-Commerce-Layout (Galerie / Info) nach Stitch-Design.
   Kein Warenkorb. CTA = JETZT KAUFEN → Shopify.
-  Preprocess: aeo_theme_preprocess_node__product setzt ALLE Variablen.
+  Preprocess: aeo_theme_preprocess_node__product setzt ALLE Variablen (inkl. specs aus options_json).
 #}
 {% set cta_url = '' %}
 {% set cta_label = '' %}
-{% if shopify_domain %}
-  {% set cta_url = 'https://' ~ (shopify_domain|default('')) ~ '/products/' ~ handle|default('') %}
+{% if shopify_domain and handle %}
+  {% set cta_url = 'https://' ~ shopify_domain ~ '/products/' ~ handle %}
   {% set cta_label = 'JETZT KAUFEN'|t %}
 {% endif %}
-{% include 'aeo_theme:article' with {
+{% include 'aeo_theme:product-detail' with {
   breadcrumb: ('Startseite / Produkte'|t) ~ (product_type ? ' / ' ~ product_type : '') ~ ' / ' ~ title,
+  category: product_type|default(''),
   title: title|default(''),
+  price: price_raw ? price_raw ~ ' €' : '',
+  price_note: 'inkl. MwSt. / pro kg'|t,
+  body: body|default(''),
   image_url: node.field_shopify_image_url.value|default(''),
   image_alt: image_alt|default(''),
-  body: body|default(''),
-  category: product_type|default(''),
-  cta_label: cta_label,
+  thumbnails: thumbnails|default([]),
   cta_url: cta_url,
-  cta_title: price_raw ? price_raw ~ ' €'|t : '',
+  cta_label: cta_label,
+  specs: specs|default([]),
+  trust: 'Schneller Versand. Sichere Zahlung.'|t,
 } only %}

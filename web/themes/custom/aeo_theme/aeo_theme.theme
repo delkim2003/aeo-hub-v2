@@ -373,7 +373,7 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
 }
 
 /**
- * Produkt-Node: Alle Props für card + article SDCs aufbereiten.
+ * Produkt-Node: Alle Props für card + product-detail SDCs aufbereiten.
  *
  * Data-Mapping (Shopify-Felder → SDC):
  *  - title/label:    $node->label() (Drupal setzt label NUR im page-Preprocess!)
@@ -383,6 +383,7 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
  *  - price_raw:      field_shopify_price (für Templates verfügbar)
  *  - product_type:   field_shopify_product_type
  *  - handle:         field_shopify_handle
+ *  - specs:          field_shopify_options_json → [{label, value}] ([] bei leerer/ungültiger JSON)
  */
 function aeo_theme_preprocess_node__product(array &$variables): void {
   $node = $variables['node'] ?? NULL;
@@ -442,6 +443,30 @@ function aeo_theme_preprocess_node__product(array &$variables): void {
   $variables['handle'] = '';
   if ($node->hasField('field_shopify_handle') && !$node->get('field_shopify_handle')->isEmpty()) {
     $variables['handle'] = (string) $node->get('field_shopify_handle')->value;
+  }
+
+  // Specs aus options_json (Shopify-Options) parsen → [{label, value}].
+  // Guard: nur bei valider, nicht-leerer JSON-Liste — sonst [] (Specs-Sektion wird ausgeblendet).
+  $variables['specs'] = [];
+  if ($node->hasField('field_shopify_options_json') && !$node->get('field_shopify_options_json')->isEmpty()) {
+    $options = json_decode((string) $node->get('field_shopify_options_json')->value, TRUE);
+    if (is_array($options) && !empty($options)) {
+      $specs = [];
+      foreach ($options as $option) {
+        if (!is_array($option) || empty($option['name'])) {
+          continue;
+        }
+        $label = (string) $option['name'];
+        $rawValues = $option['values'] ?? [];
+        $values = is_array($rawValues) ? array_map('strval', $rawValues) : [(string) $rawValues];
+        $value = implode(', ', array_filter($values, static fn ($v) => $v !== ''));
+        if ($label === '' || $value === '') {
+          continue;
+        }
+        $specs[] = ['label' => $label, 'value' => $value];
+      }
+      $variables['specs'] = $specs;
+    }
   }
 
   // Shopify-Domain aus aktivem Hub (Feld shopify_domain der aeo_hub-Entity).

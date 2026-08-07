@@ -1,0 +1,89 @@
+name: Product Detail
+status: stable
+props:
+  type: object
+  required:
+    - title
+  properties:
+    breadcrumb:
+      type: string
+      title: Breadcrumb
+      description: Breadcrumb-Pfad (z.B. Startseite / Produkte / Boilies / Titel)
+      default: ''
+    category:
+      type: string
+      title: Kategorie
+      description: Kategorie-Chip (field_shopify_product_type, label-caps uppercase)
+      default: ''
+    title:
+      type: string
+      title: Titel
+      description: Produktname (Bebas-Neue Display-Headline, uppercase)
+    price:
+      type: string
+      title: Preis
+      description: Formatierter Preis (z.B. 19,90 €) — nur bei nicht-leerem Feldwert
+      default: ''
+    price_note:
+      type: string
+      title: Preis-Hinweis
+      description: Statischer Hinweis unter dem Preis (inkl. MwSt. / pro kg)
+      default: ''
+    body:
+      type: Drupal\Component\Render\MarkupInterface
+      title: Beschreibung
+      description: Formatierter Body-Inhalt als SafeMarkup (Markup::create) — NIE |raw
+      default: ''
+    image_url:
+      type: string
+      title: Bild-URL
+      description: URL des Hauptbilds (field_shopify_image_url)
+      default: ''
+    image_alt:
+      type: string
+      title: Bild-Alt-Text
+      description: Alternativtext für das Hauptbild (Node-Label)
+      default: ''
+    thumbnails:
+      type: array
+      title: Zusätzliche Bilder
+      description: Liste von {src, alt}-Objekten — NUR bei echten Werten rendern (sonst ausgeblendet)
+      items:
+        type: object
+        properties:
+          src:
+            type: string
+            title: Bild-URL
+          alt:
+            type: string
+            title: Alt-Text
+      default: []
+    cta_url:
+      type: string
+      title: CTA-URL
+      description: Ziel des JETZT-KAUFEN-Links (Shopify-Produktseite) — nur bei Domain+Handle
+      default: ''
+    cta_label:
+      type: string
+      title: CTA-Label
+      description: Label des Kauf-Buttons (JETZT KAUFEN)
+      default: ''
+    specs:
+      type: array
+      title: Specs
+      description: Liste von {label, value}-Objekten aus field_shopify_options_json — NUR bei valider JSON rendern
+      items:
+        type: object
+        properties:
+          label:
+            type: string
+            title: Label
+          value:
+            type: string
+            title: Wert
+      default: []
+    trust:
+      type: string
+      title: Trust-Zeile
+      description: Statische Vertrauenszeile unter dem CTA (Schneller Versand. Sichere Zahlung.)
+      default: ''

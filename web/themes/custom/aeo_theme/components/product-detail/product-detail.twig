@@ -1,0 +1,84 @@
+{#
+  Product Detail — 2-Spalten E-Commerce-Layout (Stitch Design).
+  Links: Galerie (Hauptbild + Thumbnails), Rechts: Info (sticky).
+  Alle Werte sind Props — keine fest codierten Inhalte.
+  body wird als SafeMarkup (Markup::create) übergeben — niemals über |raw.
+  Thumbnails & Specs NUR rendern, wenn echte Werte existieren.
+#}
+<div class="product-detail" {{ attributes }}>
+  {% if breadcrumb|default('') %}
+    <nav class="product-detail__breadcrumb" aria-label="Breadcrumb">
+      {{ breadcrumb }}
+    </nav>
+  {% endif %}
+
+  <div class="product-detail__layout">
+    <div class="product-detail__gallery">
+      {% if image_url|default('') %}
+        <div class="product-detail__hero">
+          <img class="product-detail__hero-img" src="{{ image_url }}" alt="{{ image_alt|default('') }}">
+        </div>
+      {% endif %}
+
+      {% if thumbnails|default([]) %}
+        <div class="product-detail__thumbs">
+          {% for thumb in thumbnails %}
+            <button class="product-detail__thumb{% if loop.first %} product-detail__thumb--active{% endif %}" type="button" aria-label="{{ thumb.alt|default('') }}">
+              <img class="product-detail__thumb-img" src="{{ thumb.src|default('') }}" alt="{{ thumb.alt|default('') }}" loading="lazy">
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="product-detail__info">
+      <div class="product-detail__header">
+        {% if category|default('') %}
+          <span class="product-detail__badge">{{ category }}</span>
+        {% endif %}
+        <h1 class="product-detail__title">{{ title }}</h1>
+      </div>
+
+      {% if price|default('') or price_note|default('') %}
+        <div class="product-detail__price-row">
+          {% if price|default('') %}
+            <span class="product-detail__price">{{ price }}</span>
+          {% endif %}
+          <span class="product-detail__price-note">{{ price_note }}</span>
+        </div>
+      {% endif %}
+
+      {% if body|default('') %}
+        <div class="product-detail__body">{{ body }}</div>
+      {% endif %}
+
+      {% if specs|default([]) %}
+        <ul class="product-detail__specs">
+          {% for spec in specs %}
+            <li class="product-detail__spec">
+              <span class="product-detail__spec-label">{{ spec.label|default('') }}</span>
+              <span class="product-detail__spec-value">{{ spec.value|default('') }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if cta_url|default('') or trust|default('') %}
+        <div class="product-detail__cta">
+          {% if cta_url|default('') %}
+            <a class="product-detail__cta-link" href="{{ cta_url }}" rel="noopener noreferrer" target="_blank">
+              <span class="product-detail__cta-icon" aria-hidden="true">shopping_bag</span>
+              <span class="product-detail__cta-label">{{ cta_label }}</span>
+            </a>
+          {% endif %}
+          {% if trust|default('') %}
+            <p class="product-detail__trust">
+              <span class="product-detail__trust-icon" aria-hidden="true">local_shipping</span>
+              {{ trust }}
+            </p>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
