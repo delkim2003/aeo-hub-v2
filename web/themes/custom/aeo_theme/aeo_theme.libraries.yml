@@ -18,6 +18,9 @@ feature-section:
 
 aeo-animations:
   version: 1.x
+  # Utility-Ordner (KEINE SDC — bewusst kein .twig/.component.yml).
+  # Wird als Theme-Library über attach_library('aeo_theme/aeo-animations') geladen.
+  # Audit-Hinweis 07.08.: animations/ ist kein SDC-Verstoß, sondern Utility-Bundle.
   css:
     component:
       components/animations/animations.css: {}
