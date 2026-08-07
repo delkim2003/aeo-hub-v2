@@ -15,6 +15,22 @@
 
 ⚠️ ~~Offener Befund (07.08.):~~ `config:status` zeigte 6 Abweichungen — navigation.* verwaist (Modul gewollt deaktiviert), core.extension + content_editor Different. **GEFIXT (07.08.):** 3-Experten-Review (Config/Risiko/Operations) einstimmig → `drush cex` → 7 verwaiste navigation.*-Dateien gelöscht (in Git-Historie gesichert), toolbar aktiv, Gate wieder GRÜN (`ee2718de`).
 
+## 🟢 PHASE 2 — PRODUKT-KATEGORIE + AUTO-MAPPING (Plan v5 FINAL, 12 Experten, 4 Runden)
+> Plan: `01_Design/PHASE2_PLAN.md` (v5, Build-FREIGABE). Durchläuft Endspiel-Gates G0-G5.
+
+| # | Baustein | Status |
+|---|----------|--------|
+| 0 | services.yml social_links `arguments: []` + Basis für Mapper | ✅ `03c7626e` (Gate GRÜN) — **drush.services.yml erst in B3** (Klasse existiert noch nicht!) |
+| 1 | Hub-Entity `category_mapping` (JSON) + HubForm-Validator | ⬜ |
+| 2 | ProductHubMapper + Interface (Boundary-Matching, Chip) | ⬜ |
+| 3 | Drush aeo:map-products (--force/--dry-run/--list-unmapped) + drush.services.yml | ⬜ |
+| 4 | ShopifyImportService-Integration | ⬜ |
+| 4.5 | Migration Bestands-Produkte (min. 1 Produkt/Hub) | ⬜ |
+| 5 | /produkte Stitch-Bereichsübersicht + Chip-Filter + smoke-routes | ⬜ |
+| — | Admin-Handbuch ERSTELLEN + PHPUnit-Test + phpunit.xml | ⬜ |
+
+⚠️ **Wichtige Erkenntnis beim Bauen (B0):** `drush.services.yml` kann NICHT in Baustein 0 angelegt werden — die Commands-Klasse `AeoHubCommands` existiert erst in Baustein 3. Ansonsten würde Symfony DI auf eine nicht-existierende Klasse zeigen. Plan-Reihenfolge entsprechend: drush.services.yml wandert zu Baustein 3.
+
 ## 🔴 P0 — KRITISCH
 | # | Was | Status |
 |---|-----|--------|
