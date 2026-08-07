@@ -1,8 +1,26 @@
-# BESTANDSAUFNAHME — AEO Hub V2 Watercraft (Stand: 07.08.2026, V2 VOLLSTÄNDIG)
+# BESTANDSAUFNAHME — AEO Hub V2 Watercraft (Stand: 07.08.2026, V3 NACH ARCHITEKTUR-ABGLEICH)
 
-> Basis für das große Frontend-/Backend-Audit. V2 erfasst die GESAMTE Systemlandschaft
-> (nicht nur Module/Services, sondern auch Config, Felder, Views, Menüs, Rollen, Content, Hooks).
-> Jedes Feature wird mit Proof geprüft.
+> Basis für das große Frontend-/Backend-Audit. V3 = V2 + Korrekturen aus dem 3-Spezialisten-Abgleich
+> (Backend, Frontend/Theme, System/Integration). Ziel: „Core works as intended" beweisen.
+
+## 0. ABGLEICH-KORREKTUREN (V3, aus deleg_5875e48b)
+
+| # | Korrektur | Vorher | Nachher |
+|---|-----------|--------|---------|
+| K1 | Services-Zählung | 20 | **23 registriert** (3 fehlten: aeo_analytics.live_score_controller, +2) |
+| K2 | Drush-Commands | 3 | **2 aktiv** (aeo:sync, aeo:map-products) — aeo:score-bulk **fehlt in Registrierung** |
+| K3 | TeamerLoginRedirect | Controller | **EventSubscriber** (in aeo_analytics.services.yml) |
+| K4 | Hooks nicht gelistet | — | hook_install, hook_schema (aeo_llm_tracker, aeo_chat_log), **hook_entity_access (Hub-Isolation Node-Ebene!)**, hook_user_login, hook_entity_presave, hook_page_attachments_alter |
+| K5 | Config-Dateien | ≈400 | **452 YAML** |
+| K6 | CSS-Dateien | 24 | 25 (input.css war nicht gezählt) |
+| K7 | 🛑 **carp24 Phantom-Hub** | — | Node 47 (Blog) referenziert `carp24` — Hub-Entity existiert NICHT → Node unsichtbar (Datenkorruption) |
+| K8 | 🛑 **shopify_api_secrets NOT SET** | — | default hat Domain test-aeo.myshopify.com aber KEIN Secret; 3 Hubs weder Domain noch Secret → Webhook-HMAC würde 500 geben |
+| K9 | 🟡 Redis | Modul aktiv | redis-cli PONG, aber systemd-Service inactive |
+| K10 | 🟡 node--video.html.twig | — | SDC-los (Inline-Twig statt include) — einzige Inkonsistenz im 3-Schichten-Prinzip |
+| K11 | 🟡 feature-section.css doppelt geladen | — | SDC-Auto + attach_library redundant |
+| K12 | Queue-Klasse | ShopifyImportWorker | registriert ✅, Queue `aeo_hub_shopify_import` existiert, 0 Items |
+| K13 | SMTP | — | Zoho (smtp.zoho.eu:465/SSL), info@einfach-online.dev ✅ |
+| K14 | Cron | — | system.cron_last = heute 22:42 ✅ |
 
 ## 1. ARCHITEKTUR
 
