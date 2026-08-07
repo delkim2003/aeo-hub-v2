@@ -52,7 +52,7 @@
 | Blocker | Status |
 |---------|--------|
 | **B1: carp24 Phantom-Hub** — Node 47 (Blog „Carp24 Testartikel") referenzierte gelöschten Hub carp24 → Node unsichtbar | ✅ **GEFIXT** (07.08.): auf `default` umgehängt, HTTP 200, 0 Phantom-Refs, Gate GRÜN |
-| **B2: shopify_api_secrets NOT SET** — Webhook-HMAC würde 500 geben | ⬜ **OFFEN** — Secrets von Philipp nötig (default: test-aeo.myshopify.com) |
+| **B2: shopify_api_secrets NOT SET** — Webhook-HMAC würde 500 geben | ⏸️ **AUFGESCHOBEN** (07.08., Philipp-Entscheid): Webhook-E2E-Test erst auf öffentlichem Server im Wartungsmodus (letzte Abnahme, heute geplant). Lokal kein Funnel/kein öffentlicher Tunnel (gestoppt). Webhook-URL dann: `https://<domain>/aeo-api/shopify/webhook` |
 
 ## 🔴 P0 — KRITISCH
 | # | Was | Status |
