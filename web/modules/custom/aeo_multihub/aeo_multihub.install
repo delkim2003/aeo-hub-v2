@@ -946,3 +946,34 @@ function aeo_multihub_update_8015(&$sandbox): void {
     ]);
   }
 }
+
+/**
+ * P9.19: Add field_category_chip (string) to product content type.
+ */
+function aeo_multihub_update_8016(&$sandbox): void {
+  $fs_storage = \Drupal::entityTypeManager()->getStorage('field_storage_config');
+
+  if ($fs_storage->load('node.field_category_chip') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_category_chip',
+      'entity_type' => 'node',
+      'type' => 'string',
+      'settings' => [
+        'max_length' => 255,
+        'case_sensitive' => FALSE,
+        'is_ascii' => FALSE,
+      ],
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  if (\Drupal::entityTypeManager()->getStorage('field_config')->load('node.product.field_category_chip') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('node.field_category_chip'),
+      'bundle' => 'product',
+      'label' => 'Kategorie-Chip',
+      'translatable' => TRUE,
+    ])->save();
+  }
+}

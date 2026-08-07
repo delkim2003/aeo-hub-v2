@@ -8,6 +8,7 @@
     <testsuite name="AEO Hub Unit Tests">
       <directory>web/modules/custom/aeo_hub/tests/src/Unit</directory>
       <directory>web/modules/custom/aeo_analytics/tests/src/Unit</directory>
+      <directory>web/modules/custom/aeo_multihub/tests/src/Unit</directory>
     </testsuite>
   </testsuites>
   <php>

@@ -1,0 +1,18 @@
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_category_chip
+    - node.type.product
+id: node.product.field_category_chip
+field_name: field_category_chip
+entity_type: node
+bundle: product
+label: 'Kategorie-Chip'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

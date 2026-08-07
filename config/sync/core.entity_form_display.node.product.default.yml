@@ -4,6 +4,7 @@ status: true
 dependencies:
   config:
     - field.field.node.product.field_aeo_answer
+    - field.field.node.product.field_category_chip
     - field.field.node.product.field_hub_reference
     - field.field.node.product.field_og_image
     - field.field.node.product.field_shopify_body_html
@@ -21,7 +22,9 @@ dependencies:
     - field.field.node.product.field_shopify_vendor
     - image.style.thumbnail
     - node.type.product
+    - workflows.workflow.editorial
   module:
+    - content_moderation
     - image
     - path
 id: node.product.default
@@ -64,6 +67,12 @@ content:
     settings:
       include_locked: true
     third_party_settings: {  }
+  moderation_state:
+    type: moderation_state_default
+    weight: 100
+    region: content
+    settings: {  }
+    third_party_settings: {  }
   path:
     type: path
     weight: 30
@@ -101,6 +110,7 @@ content:
     settings: {  }
     third_party_settings: {  }
 hidden:
+  field_category_chip: true
   field_shopify_body_html: true
   field_shopify_compare_at_price: true
   field_shopify_handle: true
