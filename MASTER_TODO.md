@@ -24,7 +24,7 @@
 | 1 | Hub-Entity `category_mapping` (JSON) + HubForm-Validator | ✅ `355585d9` (Feld+Validator+Browser-Test; update_8015 für Reproduzierbarkeit) |
 | 2 | ProductHubMapper + Interface (Boundary-Matching, Chip) | ✅ `3ea4cc44` (7/7 Funktionstests + 6 PHPUnit, 13/13 grün, Gate GRÜN) |
 | 3 | Drush aeo:map-products (--force/--dry-run/--list-unmapped) + drush.services.yml | ✅ `0619cead` (4 Modi live getestet: dry-run/normal/list/force, Gate GRÜN) |
-| 4 | ShopifyImportService-Integration | ⬜ |
+| 4 | ShopifyImportService-Integration | ✅ `014c746e` (3 Fälle live: default→Mapper, Sub-Hub gewinnt, nomatch bleibt; Gate GRÜN) |
 | 4.5 | Migration Bestands-Produkte (min. 1 Produkt/Hub) | ⬜ |
 | 5 | /produkte Stitch-Bereichsübersicht + Chip-Filter + smoke-routes | ⬜ |
 | — | Admin-Handbuch ERSTELLEN + PHPUnit-Test + phpunit.xml | ⬜ |
