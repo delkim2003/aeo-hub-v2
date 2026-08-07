@@ -13,7 +13,7 @@
 | G4 | VISUAL: Playwright + vision_analyze (Design) | ⬜ bei Bedarf |
 | G5 | RE-AUDIT: 3 Subagenten (Meilensteine) | ⬜ bei Bedarf |
 
-⚠️ **Offener Befund (07.08.):** `config:status` zeigt 6 Abweichungen — `navigation.*` (4 Dateien) nur noch im Sync-Ordner (Modul gewollt deaktiviert), `core.extension` + `user.role.content_editor` Different. **Nicht blind cex** — Philipp entscheidet.
+⚠️ ~~Offener Befund (07.08.):~~ `config:status` zeigte 6 Abweichungen — navigation.* verwaist (Modul gewollt deaktiviert), core.extension + content_editor Different. **GEFIXT (07.08.):** 3-Experten-Review (Config/Risiko/Operations) einstimmig → `drush cex` → 7 verwaiste navigation.*-Dateien gelöscht (in Git-Historie gesichert), toolbar aktiv, Gate wieder GRÜN (`ee2718de`).
 
 ## 🔴 P0 — KRITISCH
 | # | Was | Status |
