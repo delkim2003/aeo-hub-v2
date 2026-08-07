@@ -16,14 +16,6 @@ feature-section:
   dependencies:
     - core/drupal
 
-blog-overview:
-  version: 1.x
-  css:
-    component:
-      css/blog-overview.css: {}
-  dependencies:
-    - core/drupal
-
 frontpage-products:
   version: 1.x
   css:
