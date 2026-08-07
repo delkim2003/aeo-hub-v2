@@ -58,14 +58,6 @@ login-page:
   dependencies:
     - core/drupal
 
-video-overview:
-  version: 1.x
-  css:
-    component:
-      css/video-overview.css: {}
-  dependencies:
-    - core/drupal
-
 autoren:
   version: 1.x
   css:
