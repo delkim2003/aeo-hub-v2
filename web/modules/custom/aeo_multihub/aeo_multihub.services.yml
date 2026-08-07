@@ -17,3 +17,4 @@ services:
 
   aeo_multihub.social_links:
     class: Drupal\aeo_multihub\Service\AeoSocialLinksService
+    arguments: []
