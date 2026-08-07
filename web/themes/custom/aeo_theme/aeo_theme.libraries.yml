@@ -41,11 +41,3 @@ aeo-animations:
     components/animations/animations.js: {}
   dependencies:
     - core/drupal
-
-404-page:
-  version: 1.x
-  css:
-    component:
-      css/404-page.css: {}
-  dependencies:
-    - core/drupal

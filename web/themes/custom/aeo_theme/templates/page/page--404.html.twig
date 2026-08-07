@@ -1,11 +1,9 @@
 {#
   Watercraft 404 — Wrapper statt Inline-Styles (Watercraft-SDC-Standard).
-  attach_library lädt 404-page.css (BEM + var(--aeo-*)).
+  Layout-Baseline (.page-404) kommt aus global-styling/dist/style.css.
   Button via button-SDC (data-component-id="aeo_theme:button").
   Keine Inline-Styles, kein {% extends %}.
 #}
-{{ attach_library('aeo_theme/404-page') }}
-
 <div class="page">
   <header class="page__header">
     {% include 'aeo_theme:navbar' with {

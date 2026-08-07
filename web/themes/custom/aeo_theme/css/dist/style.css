@@ -230,3 +230,13 @@ h1, h2, h3 {
   .login-page { padding: 48px var(--aeo-margin-mobile, 16px); }
   .login-page__box { padding: 40px 24px; }
 }
+
+/* === 404-Seite — Layout-Baseline (BEM, globale Theme-Baseline) === */
+.page-404 { flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; text-align: center; background: var(--aeo-surface, #f7fbec); padding: 120px var(--aeo-margin-desktop, 48px); }
+.page-404__section { display: flex; flex-direction: column; align-items: center; }
+.page-404__code { font-family: var(--hub-headline-font); font-size: clamp(80px, 15vw, 160px); font-weight: 400; line-height: 0.9; letter-spacing: 0.01em; margin: 0; color: var(--aeo-primary, #316b00); }
+.page-404__text { font-family: var(--hub-body-font); font-size: 18px; line-height: 1.5; margin: 24px 0 48px; color: var(--aeo-on-surface-variant, #414939); }
+
+@media (max-width: 767px) {
+  .page-404 { padding: 80px var(--aeo-margin-mobile, 16px); }
+}
