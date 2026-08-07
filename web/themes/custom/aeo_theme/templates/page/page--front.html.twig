@@ -28,14 +28,16 @@
 } only %}
 </div>
 
+{% if product_items|default([]) is not empty %}
 <div class="js-fade-in">
 {% include 'aeo_theme:product-section' with {
   title: 'Unsere Produkte',
   link_label: 'ALLES ANSEHEN',
   link_url: '/produkte',
-  items: product_items|default([]),
+  items: product_items,
 } only %}
 </div>
+{% endif %}
 
 <div class="js-fade-in">
 {% include 'aeo_theme:feature-section' with {

@@ -37,6 +37,7 @@
   .button { width: auto; text-align: inherit; }
 }
 
+/* ghost = Standard-Outline (dark border auf hell), ghost-on-dark = weisse Border fuer dunkle Flaeche — bewusst unterschiedlich */
 .button--ghost-on-dark {
   background: transparent;
   border: 1px solid var(--aeo-on-primary, #ffffff);
