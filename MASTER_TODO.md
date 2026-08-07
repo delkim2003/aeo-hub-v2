@@ -31,6 +31,21 @@
 
 ⚠️ **Wichtige Erkenntnis beim Bauen (B0):** `drush.services.yml` kann NICHT in Baustein 0 angelegt werden — die Commands-Klasse `AeoHubCommands` existiert erst in Baustein 3. Ansonsten würde Symfony DI auf eine nicht-existierende Klasse zeigen. Plan-Reihenfolge entsprechend: drush.services.yml wandert zu Baustein 3.
 
+## 🎨 AUDIT-ZYKLUS STITCH-ABGLEICH (07.08., 4 Runden) — ABGESCHLOSSEN
+> R1 (generisch, 35+ Funde, viele FP) → R2 (Drupal-Experten: 7 echte Funde) → R3 (Weitblick mit Base/Sub-Hub-Kontext: P0 Überschriftgrößen) → Fixes (6 Commits) → RE-Audit (3 neue Experten: Fixes OK, 1 Rest-Fund).
+
+**GEFIXT (Commits):**
+| Fix | Commit |
+|-----|--------|
+| on-primary-container #193d00 + Footer hell + Button-Tokens | `a010db89` |
+| Menü-Duplikat PRODUKTE (View-Menü type none) | `125aeafc` |
+| feature-section Button-SDC + Micro-Typo | `d4910a34` |
+| Startseite Blog-Section eingebunden | `ebb6240e` |
+| animations/ als Utility dokumentiert | `58089f3d` |
+| Option B: Produkt-Section nur mit Produkten + line-height 1.05 + Footer-h4 18px | `9035317d` |
+
+**Geklärt (keine Bugs):** Produkt-Detail 403 am Base-Hub = gewollte Hub-Isolation (Produkte nur auf Sub-Hubs). Produkt-Cards leer auf Startseite = Base-Hub hat 0 Produkte (jetzt ausgeblendet via Option B).
+
 ## 🔴 P0 — KRITISCH
 | # | Was | Status |
 |---|-----|--------|
