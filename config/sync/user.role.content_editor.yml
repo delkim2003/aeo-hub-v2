@@ -16,7 +16,6 @@ dependencies:
     - content_moderation
     - contextual
     - file
-    - navigation
     - node
     - path
     - system
@@ -32,7 +31,6 @@ permissions:
   - 'access content overview'
   - 'access contextual links'
   - 'access files overview'
-  - 'access navigation'
   - 'administer url aliases'
   - 'create article content'
   - 'create autor content'
