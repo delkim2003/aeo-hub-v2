@@ -105,13 +105,15 @@ drush aeo:map-products --list-unmapped   → Titel+ID aller hub-losen Produkte (
 
 ```
 drush aeo:map-products --dry-run          → Vorschau prüfen (keine False Positives!)
-drush aeo:map-products                    → echte Zuordnung
+drush aeo:map-products --force            → Migration (WICHTIG: --force nötig!)
 drush cr                                  → Caches leeren
 bash scripts/qa-gate.sh                   → G0-G3 grün
 drush aeo:map-products --list-unmapped    → Rest-Kontrolle
 ```
 
 **Abnahme-Kriterium:** Mindestens 1 gemapptes Produkt pro Hub. Sonst STOPP — Mapping-Regeln prüfen, nicht weiterbauen.
+
+⚠️ **Erkenntnis aus Migration (07.08.):** Bestands-Produkte vom Root-Import haben `field_hub_reference = default` — der Mapper-Guard behandelt das als „bereits zugeordnet" (nicht leer!). **Migration braucht deshalb `--force`**, sonst `Mapped: 0 | Skipped: N`. Vorschau (`--dry-run`) vorher Pflicht, da --force überschreibt.
 
 ## 🔧 BAUSTEIN 5: /produkte Build (Stitch produktbereiche)
 
