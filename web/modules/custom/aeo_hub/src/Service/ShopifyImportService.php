@@ -8,6 +8,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\State\StateInterface;
 use Drupal\aeo_multihub\Service\HubResolverInterface;
+use Drupal\aeo_multihub\Service\ProductHubMapperInterface;
 
 final class ShopifyImportService implements ShopifyImportServiceInterface {
 
@@ -17,6 +18,7 @@ final class ShopifyImportService implements ShopifyImportServiceInterface {
     private readonly HubResolverInterface $hubResolver,
     private readonly LoggerChannelFactoryInterface $loggerFactory,
     private readonly StateInterface $state,
+    private readonly ProductHubMapperInterface $productHubMapper,
   ) {}
 
   public function importProduct(array $data, string $hubId): int {
@@ -73,6 +75,15 @@ final class ShopifyImportService implements ShopifyImportServiceInterface {
       $node->set('field_hub_reference', $hubId);
 
       $node->save();
+
+      if ($hubId === 'default') {
+        $mappedHubId = $this->productHubMapper->mapProduct($node, TRUE);
+        if ($mappedHubId === NULL) {
+          $this->loggerFactory->get('aeo_hub')->notice('Product @id remains in default hub (no sub-hub match).', [
+            '@id' => $node->id(),
+          ]);
+        }
+      }
 
       $this->state->set('aeo_hub.last_sync', time());
 
