@@ -57,11 +57,3 @@ login-page:
       css/404-page.css: {}
   dependencies:
     - core/drupal
-
-autoren:
-  version: 1.x
-  css:
-    component:
-      css/autoren.css: {}
-  dependencies:
-    - core/drupal

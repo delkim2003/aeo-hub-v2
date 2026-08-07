@@ -1,9 +1,8 @@
 {#
   Autoren-Übersicht (Views-Seite /autoren) — NUR page_1-Display.
   Header (blog-header-SDC) + Grid + Pager.
+  Layout-Baseline (.autoren-overview) kommt aus global-styling/dist/style.css.
 #}
-{{ attach_library('aeo_theme/autoren') }}
-
 <div class="autoren-overview" {{ attributes }}>
   {% include 'aeo_theme:blog-header' with {
     title: 'AUTOREN'|t,
