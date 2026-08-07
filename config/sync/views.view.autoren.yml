@@ -339,9 +339,15 @@ display:
             twitter_cards_image: 'https://watercraft.aeo-hub.local/themes/custom/aeo_theme/ref/hero-sunset.webp'
       path: autoren
       menu:
-        type: none
-        title: Autoren
+        type: normal
+        title: Team
+        description: ''
+        weight: 0
+        enabled: true
+        expanded: false
         menu_name: main
+        parent: ''
+        context: '0'
     cache_metadata:
       max-age: -1
       contexts:
