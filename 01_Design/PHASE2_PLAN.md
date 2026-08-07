@@ -1,6 +1,6 @@
-# PHASE-2-PLAN v4 — Hub-Entity Produkt-Kategorie + Auto-Mapping (Watercraft)
+# PHASE-2-PLAN v5 (FINAL) — Hub-Entity Produkt-Kategorie + Auto-Mapping (Watercraft)
 
-> Stand: 07.08.2026 | Status: v4 NACH Re-Review Runde 3 (8 Funde eingearbeitet) — Re-Review Runde 4 ausstehend
+> Stand: 07.08.2026 | Status: v5 NACH Re-Review Runde 4 (finale Verifikation: 2× OK, 1× AENDERN mit Mini-Fixes) — Build-FREIGABE durch Experten
 
 ## 🎯 ZIEL
 
@@ -15,24 +15,23 @@ EBENE 2: SUB-HUB (Hub-Entity)     ← field_hub_reference (existiert)
 EBENE 3: ROOT /produkte           ← Bereichs-Übersicht (Stitch produktbereiche)
 ```
 
-## ✅ REVIEW-FIXES RUNDE 1-3 (alle eingearbeitet)
+## ✅ REVIEW-HISTORIE (12 Experten-Reviews, 4 Runden)
 
-### Runde 1 (→ v2): Boundary-Matching · Chip-Feld · product_type primär · deterministische Priorität · --force-Guard · Interface · JSON-Validierung · Batch-Processing
+| Runde | Perspektiven | Ergebnis |
+|-------|-------------|----------|
+| 1 | Backend-Architektur · Datenmodell · Risiko/Operations | 8 strukturelle Funde → v2 |
+| 2 | Form/Field-API · Shopify-Daten · Test/QA/Gate | 9 präzise Funde → v3 |
+| 3 | Security/Edge-Case · Admin-UX · Migration/Rollback | 8 Detail-Funde → v4 |
+| 4 | Backend-Korrektheit · Operations/Admin · QA/Gate | 2× OK, 1× AENDERN (Mini-Fixes) → v5 |
 
-### Runde 2 (→ v3): services.yml-Befund · drush.services.yml · Beispiel-Mappings 3 Hubs · unmappbare Produkte dokumentiert · PHPUnit-Test · Test-Matrix 13 Fälle · Smoke-Routen · MASTER_TODO vorab
-
-### Runde 3 (→ v4):
+## ✅ REVIEW-FIXES RUNDE 4 (→ v5)
 
 | # | Fix | Umsetzung |
 |---|-----|-----------|
-| 1 | **services.yml neu bewertet** | `social_links` ohne `arguments:` ist KEIN Blocker (kein Constructor → Symfony defaultet `[]`) — aber **kosmetisch fixen** + `product_hub_mapper` braucht `arguments` zwingend (Constructor Injection) |
-| 2 | **XSS-Hinweis** | `field_category_chip` NUR Standard-Drupal-Rendering (`{{ content.field_category_chip }}`), explizit KEIN `\|raw` — Autoescape bleibt aktiv |
-| 3 | **Unmapped-Reporting** | `drush aeo:map-products --list-unmapped` — zeigt Titel+ID aller Produkte ohne field_hub_reference |
-| 4 | **frontpage_products geklärt** | View bleibt AKTIV als Sub-Hub-Produktliste (filtert auf field_hub_reference); `/produkte`-Route wird durch Stitch-Bereichsübersicht ersetzt (neue View/Route), alte View wird NICHT gelöscht, nur deren Pfad wird umgehängt |
-| 5 | **Admin-Handbuch** | Phase-2-Abschnitt (Mapping pflegen, --list-unmapped, Batch) als Pflicht-Datei `AEO_HUB_ADMIN_HANDBUCH.md`-Update |
-| 6 | **Rollback pro Baustein** | siehe unten — jeder Baustein hat expliziten Rückweg inkl. DB-Schema-Cleanup |
-| 7 | **Migration-Timing** | expliziter Schritt zwischen Baustein 4→5 (dry-run → prüfen → map → cr → Gate) — mind. 1 Produkt pro Hub, sonst STOPP |
-| 8 | **Empty-Data-Guard** | Baustein 5 darf erst starten, wenn `aeo:map-products` >0 gemappte Produkte pro Hub meldet |
+| 17 | **Admin-Handbuch ERSTELLEN** (existiert nicht — verifiziert) | Neu anlegen `AEO_HUB_ADMIN_HANDBUCH.md` mit Phase-2-Abschnitt (Mapping pflegen, Batch, --list-unmapped) — nicht nur "updaten" |
+| 18 | **drush entity-updates korrigiert** | Existiert in Drupal 11 NICHT (verifiziert: nur `updatedb`). Rollback Baustein 1: `git revert + drush cr` (Spalte bleibt harmloses Orphan) oder `hook_update_N()` für Cleanup |
+| 19 | **Troubleshooting-Abschnitt** | Admin-Handbuch: Fehlerfall-Checkliste (0 Produkte pro Hub → Mapping prüfen; kaputtes JSON → Formular-Fehler; --list-unmapped Rest) |
+| 20 | **PHPUnit-Integration explizit** | `phpunit.xml` um `aeo_multihub`-Testsuite ergänzen + Hinweis: qa-gate.sh führt PHPUnit NICHT aus (Ausführungsdetail, beim Build in Gate-G2-Erweiterung optional) |
 
 ## 🔧 BAUSTEIN 0 (BESTANDS-FIXES, separater Commit)
 
@@ -71,7 +70,7 @@ Neues Base-Field `category_mapping` (string_long, JSON) an `aeo_hub` + HubForm-T
 - `product_types`: exakter CI-Match (PRIMÄR) · `tags`: Boundary-Regex (FALLBACK)
 - JSON-Validierung: HubForm-Validator (verständliche Fehlermeldung) + Mapper-Guard (`json_validate()`)
 - Formular-Hilfe: Syntax-Beispiel als `#description`
-- **Rollback:** `git revert` + **DB-Schema-Cleanup** (`drush entity-updates --entity-type=aeo_hub` nach Revert, Spalte entfernen)
+- **Rollback:** `git revert` + `drush cr` (Feld verschwindet aus Entity-Definition; DB-Spalte bleibt harmloses Orphan — Cleanup optional via `hook_update_N()` oder `drush sql:query`; `drush entity-updates` existiert in Drupal 11 NICHT)
 
 ## 🔧 BAUSTEIN 2: ProductHubMapper (aeo_multihub)
 
