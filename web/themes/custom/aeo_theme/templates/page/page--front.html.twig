@@ -52,6 +52,13 @@
 </div>
 
 <div class="js-fade-in">
+{% include 'aeo_theme:blog-section' with {
+  title: 'Neueste Beiträge',
+  items: blog_items|default([]),
+} only %}
+</div>
+
+<div class="js-fade-in">
 {% include 'aeo_theme:instagram-section' with {
   title: 'Folge uns @watercraft',
   subtitle: 'Werde Teil unserer Community und teile deine größten Fänge.',
