@@ -24,4 +24,23 @@ interface ProductHubMapperInterface {
    */
   public function mapProduct(NodeInterface $product, bool $force = FALSE): ?string;
 
+  /**
+   * Determiniert den Hub (hub_id) für ein Produkt anhand der Mapping-Regeln, OHNE zu speichern.
+   *
+   * @param \Drupal\node\NodeInterface $product
+   *   The product node to resolve.
+   *
+   * @return string|null
+   *   hub_id oder null.
+   */
+  public function resolveProduct(NodeInterface $product): ?string;
+
+  /**
+   * Gibt den Chip-Wert des letzten resolveProduct-Aufrufs zurück.
+   *
+   * @return string|null
+   *   Der gematchte Chip oder null.
+   */
+  public function getLastMatchedChip(): ?string;
+
 }

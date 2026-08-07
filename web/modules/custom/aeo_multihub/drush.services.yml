@@ -1,0 +1,6 @@
+services:
+  aeo_multihub.commands:
+    class: Drupal\aeo_multihub\Commands\MapProductsCommands
+    arguments: ['@entity_type.manager', '@aeo_multihub.product_hub_mapper']
+    tags:
+      - { name: drush.command }

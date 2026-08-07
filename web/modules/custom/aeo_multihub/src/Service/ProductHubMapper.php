@@ -21,11 +21,40 @@ final class ProductHubMapper implements ProductHubMapperInterface {
   /**
    * {@inheritdoc}
    */
+  public function getLastMatchedChip(): ?string {
+    return $this->matchedChip;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function mapProduct(NodeInterface $product, bool $force = FALSE): ?string {
     if (!$force && !$product->get('field_hub_reference')->isEmpty()) {
       return NULL;
     }
 
+    $hubId = $this->resolveProduct($product);
+
+    if ($hubId !== NULL) {
+      $product->set('field_hub_reference', $hubId);
+      $product->set('field_category_chip', $this->matchedChip ?? '');
+      $product->save();
+      return $hubId;
+    }
+
+    $this->loggerFactory->get('aeo_hub')->notice('No hub match for product @id', ['@id' => $product->id()]);
+    return NULL;
+  }
+
+  /**
+   * Temporärer Chip-Wert des letzten resolveProduct-Aufrufs.
+   */
+  private ?string $matchedChip = NULL;
+
+  /**
+   * {@inheritdoc}
+   */
+  public function resolveProduct(NodeInterface $product): ?string {
     $storage = $this->entityTypeManager->getStorage('aeo_hub');
     $hubs = $storage->loadMultiple();
 
@@ -77,9 +106,7 @@ final class ProductHubMapper implements ProductHubMapperInterface {
       if ($productType !== '') {
         foreach ($mappedProductTypes as $key) {
           if (\mb_strtolower((string) $key) === \mb_strtolower($productType)) {
-            $product->set('field_hub_reference', $hubId);
-            $product->set('field_category_chip', (string) $key);
-            $product->save();
+            $this->matchedChip = (string) $key;
             return $hubId;
           }
         }
@@ -89,9 +116,7 @@ final class ProductHubMapper implements ProductHubMapperInterface {
         foreach ($mappedTags as $key) {
           foreach ($productTags as $tag) {
             if (\preg_match('/\b' . \preg_quote((string) $key, '/') . '\b/i', $tag)) {
-              $product->set('field_hub_reference', $hubId);
-              $product->set('field_category_chip', (string) $key);
-              $product->save();
+              $this->matchedChip = (string) $key;
               return $hubId;
             }
           }
@@ -99,7 +124,7 @@ final class ProductHubMapper implements ProductHubMapperInterface {
       }
     }
 
-    $logger->notice('No hub match for product @id', ['@id' => $product->id()]);
+    $this->matchedChip = NULL;
     return NULL;
   }
 
