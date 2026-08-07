@@ -53,6 +53,7 @@
 |---------|--------|
 | **B1: carp24 Phantom-Hub** — Node 47 (Blog „Carp24 Testartikel") referenzierte gelöschten Hub carp24 → Node unsichtbar | ✅ **GEFIXT** (07.08.): auf `default` umgehängt, HTTP 200, 0 Phantom-Refs, Gate GRÜN |
 | **B2: shopify_api_secrets NOT SET** — Webhook-HMAC würde 500 geben | ⏸️ **AUFGESCHOBEN** (07.08., Philipp-Entscheid): Webhook-E2E-Test erst auf öffentlichem Server im Wartungsmodus (letzte Abnahme, heute geplant). Lokal kein Funnel/kein öffentlicher Tunnel (gestoppt). Webhook-URL dann: `https://<domain>/aeo-api/shopify/webhook` |
+| **DSGVO: Consent-Banner** | ✅ **GEBAUT** `e4253247` (07.08.): Klaro v0.7.21 selbst gehostet — YouTube-Embed nur nach Opt-in, Fallback-Thumbnail + Trigger, Ablehnen-Pflicht. KI-Chat-Consent unangetastet. **Präsentations-Versprechen „cookiefrei" angepasst: Consent via Klaro (kein Tracking), Plausible fehlt noch — klären ob nachrüsten.** |
 
 ## 🔴 P0 — KRITISCH
 | # | Was | Status |
