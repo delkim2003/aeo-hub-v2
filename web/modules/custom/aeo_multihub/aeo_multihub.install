@@ -931,3 +931,18 @@ function aeo_multihub_update_8014(&$sandbox): void {
     }
   }
 }
+
+/**
+ * P9.18: Add category_mapping column to aeo_hub table.
+ */
+function aeo_multihub_update_8015(&$sandbox): void {
+  $database = \Drupal::database();
+  if (!$database->schema()->fieldExists('aeo_hub', 'category_mapping')) {
+    $database->schema()->addField('aeo_hub', 'category_mapping', [
+      'type' => 'text',
+      'size' => 'big',
+      'not null' => FALSE,
+      'description' => 'JSON category mapping for product-hub assignment',
+    ]);
+  }
+}

@@ -22,6 +22,9 @@ final class HubForm extends ContentEntityForm {
       $form['shopify_api_secret']['widget'][0]['value']['#attributes']['autocomplete'] = 'off';
       $form['shopify_api_secret']['widget'][0]['value']['#description'] = $this->t('Leer lassen, um das bestehende Secret zu behalten.');
     }
+    if (isset($form['category_mapping']['widget'][0]['value'])) {
+      $form['category_mapping']['widget'][0]['value']['#description'] = $this->t('JSON-Mapping für die automatische Zuordnung von Shopify-Produkten zu diesem Hub. Beispiel: {"product_types": ["Boilie", "Pellets"], "tags": ["boilie", "pellets"]}');
+    }
     return $form;
   }
 
@@ -39,6 +42,23 @@ final class HubForm extends ContentEntityForm {
 
     $form_state->setRedirectUrl($entity->toUrl('collection'));
     return $status;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
+    parent::validateForm($form, $form_state);
+    $value = $form_state->getValue('category_mapping');
+    if ($value && is_array($value) && !empty($value[0]['value'])) {
+      $json = $value[0]['value'];
+      if ($json !== '' && !json_validate($json)) {
+        $error = json_last_error_msg();
+        $form_state->setErrorByName('category_mapping', $this->t('Ungültiges JSON im Category Mapping: @error', [
+          '@error' => $error,
+        ]));
+      }
+    }
   }
 
 }

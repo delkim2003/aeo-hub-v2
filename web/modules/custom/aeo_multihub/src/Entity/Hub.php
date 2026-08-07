@@ -431,6 +431,14 @@ final class Hub extends ContentEntityBase {
         'weight' => 33,
       ]);
 
+    $fields['category_mapping'] = BaseFieldDefinition::create('string_long')
+      ->setLabel(t('Category Mapping'))
+      ->setDescription(t('JSON-Mapping für die automatische Produkt-Hub-Zuordnung.'))
+      ->setDisplayOptions('form', [
+        'type' => 'string_textarea',
+        'weight' => 32,
+      ]);
+
     // ── SUBDOMAIN & META ────────────────────────────────────────
     $subdomain_pattern = '/^[a-z0-9]([a-z0-9\-]*[a-z0-9])?$/';
     $subdomain_message = 'The subdomain must contain only lowercase letters, numbers, and hyphens, and must start and end with a letter or number.';
