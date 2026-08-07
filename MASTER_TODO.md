@@ -46,6 +46,14 @@
 
 **Geklärt (keine Bugs):** Produkt-Detail 403 am Base-Hub = gewollte Hub-Isolation (Produkte nur auf Sub-Hubs). Produkt-Cards leer auf Startseite = Base-Hub hat 0 Produkte (jetzt ausgeblendet via Option B).
 
+## 🛑 GROSSES AUDIT — VORSTUFE BLOCKER (07.08.)
+> Audit-Plan: `01_Design/AUDIT_PLAN.md`. Ziel: „Core works as intended" beweisen.
+
+| Blocker | Status |
+|---------|--------|
+| **B1: carp24 Phantom-Hub** — Node 47 (Blog „Carp24 Testartikel") referenzierte gelöschten Hub carp24 → Node unsichtbar | ✅ **GEFIXT** (07.08.): auf `default` umgehängt, HTTP 200, 0 Phantom-Refs, Gate GRÜN |
+| **B2: shopify_api_secrets NOT SET** — Webhook-HMAC würde 500 geben | ⬜ **OFFEN** — Secrets von Philipp nötig (default: test-aeo.myshopify.com) |
+
 ## 🔴 P0 — KRITISCH
 | # | Was | Status |
 |---|-----|--------|
