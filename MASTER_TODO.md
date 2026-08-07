@@ -26,7 +26,7 @@
 | 3 | Drush aeo:map-products (--force/--dry-run/--list-unmapped) + drush.services.yml | ✅ `0619cead` (4 Modi live getestet: dry-run/normal/list/force, Gate GRÜN) |
 | 4 | ShopifyImportService-Integration | ✅ `014c746e` (3 Fälle live: default→Mapper, Sub-Hub gewinnt, nomatch bleibt; Gate GRÜN) |
 | 4.5 | Migration Bestands-Produkte (min. 1 Produkt/Hub) | ✅ **ERFOLGREICH** (07.08.): 4/4 Produkte gemappt (boilies 2, tackle 2) — Erkenntnis: Migration braucht `--force` (default ≠ leer) |
-| 5 | /produkte Stitch-Bereichsübersicht + Chip-Filter + smoke-routes | ⬜ |
+| 5 | /produkte Stitch-Bereichsübersicht + Chip-Filter + smoke-routes | ✅ `8da61058` (3 Karten nach Stitch, G4 Vision BESTANDEN, Gate GRÜN) |
 | — | Admin-Handbuch ERSTELLEN + PHPUnit-Test + phpunit.xml | ⬜ |
 
 ⚠️ **Wichtige Erkenntnis beim Bauen (B0):** `drush.services.yml` kann NICHT in Baustein 0 angelegt werden — die Commands-Klasse `AeoHubCommands` existiert erst in Baustein 3. Ansonsten würde Symfony DI auf eine nicht-existierende Klasse zeigen. Plan-Reihenfolge entsprechend: drush.services.yml wandert zu Baustein 3.
