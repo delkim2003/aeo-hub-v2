@@ -1,5 +1,19 @@
 # MASTER_TODO — Watercraft (aeo-hub-v2)
-> Stand: 06.08.2026 | Session: Komplett-Audit, Routing-Fix, Workflow-Update + Broken-Seiten-Bereinigung + Re-Audit
+> Stand: 07.08.2026 | Session: Endspiel-Pipeline eingeführt (G0-G5) — Skill `aeo-hub-endgame-pipeline`
+
+## 🏗️ ENDSPIEL-PIPELINE (ab 07.08.2026 verbindlich)
+> Jede Änderung durchläuft die Gates. Skripte: `scripts/qa-gate.sh` + `scripts/smoke-routes.sh`. Skill: `aeo-hub-endgame-pipeline`.
+
+| Gate | Was | Status |
+|------|-----|--------|
+| G0 | PRE-BUILD: Working Tree sauber + php -l | ✅ implementiert |
+| G1 | BUILD: 1 Fix = 1 Commit, cex nach cim | ✅ Regel |
+| G2 | POST-BUILD: drush cr + config:status | ✅ implementiert |
+| G3 | SMOKE: 8 Routen curl (kein 500) | ✅ implementiert |
+| G4 | VISUAL: Playwright + vision_analyze (Design) | ⬜ bei Bedarf |
+| G5 | RE-AUDIT: 3 Subagenten (Meilensteine) | ⬜ bei Bedarf |
+
+⚠️ **Offener Befund (07.08.):** `config:status` zeigt 6 Abweichungen — `navigation.*` (4 Dateien) nur noch im Sync-Ordner (Modul gewollt deaktiviert), `core.extension` + `user.role.content_editor` Different. **Nicht blind cex** — Philipp entscheidet.
 
 ## 🔴 P0 — KRITISCH
 | # | Was | Status |
