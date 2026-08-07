@@ -22,7 +22,7 @@
 |---|----------|--------|
 | 0 | services.yml social_links `arguments: []` + Basis für Mapper | ✅ `03c7626e` (Gate GRÜN) — **drush.services.yml erst in B3** (Klasse existiert noch nicht!) |
 | 1 | Hub-Entity `category_mapping` (JSON) + HubForm-Validator | ✅ `355585d9` (Feld+Validator+Browser-Test; update_8015 für Reproduzierbarkeit) |
-| 2 | ProductHubMapper + Interface (Boundary-Matching, Chip) | ⬜ |
+| 2 | ProductHubMapper + Interface (Boundary-Matching, Chip) | ✅ `3ea4cc44` (7/7 Funktionstests + 6 PHPUnit, 13/13 grün, Gate GRÜN) |
 | 3 | Drush aeo:map-products (--force/--dry-run/--list-unmapped) + drush.services.yml | ⬜ |
 | 4 | ShopifyImportService-Integration | ⬜ |
 | 4.5 | Migration Bestands-Produkte (min. 1 Produkt/Hub) | ⬜ |
