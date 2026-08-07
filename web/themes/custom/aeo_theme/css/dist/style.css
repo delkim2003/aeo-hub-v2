@@ -261,3 +261,22 @@ h1, h2, h3 {
 .blog-overview .pager__item > a:hover { background: var(--aeo-surface-container, #ebf0e1); }
 .blog-overview .pager__item.is-active > a { background: var(--aeo-primary-container, #66b032); color: var(--aeo-on-primary-fixed, #0a2000); font-weight: 700; }
 @media (min-width: 851px) { .blog-overview .pager { padding-bottom: 96px; } }
+
+/* === Produkte-Übersicht — Layout-Baseline (BEM, globale Theme-Baseline) === */
+.products-overview { box-sizing: border-box; width: 100%; padding-top: 64px; }
+@media (min-width: 851px) { .products-overview { padding-top: 80px; } }
+
+.products-overview__main { box-sizing: border-box; width: 100%; max-width: var(--aeo-container-max, 1280px); margin: 0 auto; padding: 0 var(--aeo-margin-mobile, 16px) 64px; }
+@media (min-width: 851px) { .products-overview__main { padding: 0 var(--aeo-margin-desktop, 48px) 96px; } }
+
+.products-overview__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--aeo-gutter, 24px); }
+@media (min-width: 851px) { .products-overview__grid { gap: 32px; } }
+
+.products-overview .pager { margin: 0 auto; padding: 0 var(--aeo-margin-mobile, 16px) 64px; }
+.products-overview .pager__items { display: flex; align-items: center; justify-content: center; gap: var(--aeo-space-unit, 8px); margin: 0; padding: 0; list-style: none; }
+.products-overview .pager__item { font-family: var(--hub-body-font); font-size: 12px; font-weight: 700; line-height: 16px; letter-spacing: 0.1em; text-transform: uppercase; }
+.products-overview .pager__item > a,
+.products-overview .pager__item.is-active > a { display: flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 4px; border-radius: 9999px; color: var(--aeo-on-surface-variant, #414939); text-decoration: none; transition: background-color 200ms ease; }
+.products-overview .pager__item > a:hover { background: var(--aeo-surface-container, #ebf0e1); }
+.products-overview .pager__item.is-active > a { background: var(--aeo-primary-container, #66b032); color: var(--aeo-on-primary-fixed, #0a2000); font-weight: 700; }
+@media (min-width: 851px) { .products-overview .pager { padding-bottom: 96px; } }

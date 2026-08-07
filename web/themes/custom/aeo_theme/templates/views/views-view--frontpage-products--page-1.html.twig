@@ -1,9 +1,8 @@
 {#
   Produkte-Übersicht (Views-Seite /produkte) — NUR page_1-Display.
   Header (blog-header-SDC, OHNE categories) + Grid + Pager.
+  Layout-Baseline (.products-overview) kommt aus global-styling/dist/style.css.
 #}
-{{ attach_library('aeo_theme/frontpage-products') }}
-
 <div class="products-overview" {{ attributes }}>
   {% include 'aeo_theme:blog-header' with {
     title: 'PRODUKTE'|t,
