@@ -2,9 +2,8 @@
   FAQ-Übersicht (Views-Seite /faq) — NUR page_1-Display.
   Header (blog-header-SDC mit title 'FAQ', OHNE categories) + Liste + Pager.
   Analog views-view--frontpage-blogs--page-1.html.twig.
+  Layout-Baseline (.faq-overview) kommt aus global-styling/dist/style.css.
 #}
-{{ attach_library('aeo_theme/faq-overview') }}
-
 <div class="faq-overview" {{ attributes }}>
   {% include 'aeo_theme:blog-header' with {
     title: 'FAQ'|t,

@@ -58,14 +58,6 @@ login-page:
   dependencies:
     - core/drupal
 
-faq-overview:
-  version: 1.x
-  css:
-    component:
-      css/faq-overview.css: {}
-  dependencies:
-    - core/drupal
-
 video-overview:
   version: 1.x
   css:
