@@ -55,6 +55,25 @@
 | **B2: shopify_api_secrets NOT SET** — Webhook-HMAC würde 500 geben | ⏸️ **AUFGESCHOBEN** (07.08., Philipp-Entscheid): Webhook-E2E-Test erst auf öffentlichem Server im Wartungsmodus (letzte Abnahme, heute geplant). Lokal kein Funnel/kein öffentlicher Tunnel (gestoppt). Webhook-URL dann: `https://<domain>/aeo-api/shopify/webhook` |
 | **DSGVO: Consent-Banner** | ✅ **GEBAUT** `e4253247` (07.08.): Klaro v0.7.21 selbst gehostet — YouTube-Embed nur nach Opt-in, Fallback-Thumbnail + Trigger, Ablehnen-Pflicht. KI-Chat-Consent unangetastet. **Präsentations-Versprechen „cookiefrei" angepasst: Consent via Klaro (kein Tracking), Plausible fehlt noch — klären ob nachrüsten.** |
 
+## ✅ DSGVO-KOMPLETT (08.08.) — Consent-Banner Stitch + Fonts + Matomo
+> Stand nach Session 08.08. — alles verifiziert (Proof) und committet.
+
+| Baustein | Commit | Status |
+|----------|--------|--------|
+| Consent-Banner + Modal nach Stitch-Design (Logo, Karten, Mobile) | `ffc3f22c` | ✅ G4 Vision + Mobile-Playwright bestanden |
+| Self-hosted Fonts (Bebas Neue + Inter, woff2) — 0 Google-Requests | `99f868ec` | ✅ 13/13 Checks, Fonts loaded |
+| Matomo Analytics: Modul 8.x-1.26 + Consent-Gating | `536218ca` | ✅ PROOF: ohne Consent requireConsent/kein setConsentGiven; Ablehnen nichts; Akzeptieren setConsentGiven |
+
+**DSGVO-Matrix (08.08., Browser-verifiziert):**
+- ✅ YouTube: geblockt bis Opt-in (kein Iframe, Fallback-Thumbnail)
+- ✅ Instagram-Section: Bilder lokal (ref/instagram/), kein Meta-Request
+- ✅ Google Fonts: self-hosted, 0 externe Requests
+- ✅ KI-Chat: eigener Consent (/aeo-api/chat-consent), nur interne Endpoints
+- ✅ Matomo: Modul + Klaro-Service „Statistik", requireConsent→setConsentGiven (on-Premise, URL `https://matomo.einfach-online.dev/` = **TODO: world4you-Deployment**)
+- ✅ Gesamt: 0 externe Drittanbieter-Requests ohne Consent
+
+**⚠️ TODO Matomo:** Matomo-Server muss auf world4you installiert werden (PHP+MySQL), danach URL in matomo.settings prüfen + Tracking-E2E.
+
 ## 🔴 P0 — KRITISCH
 | # | Was | Status |
 |---|-----|--------|
