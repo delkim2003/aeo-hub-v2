@@ -661,10 +661,10 @@ function aeo_theme_preprocess_html(array &$variables): void {
       'og:title' => 'Kontakt | ' . \Drupal::config('system.site')->get('name'),
       'og:description' => 'Kontakt — AEO Hub: Schreib uns für Fragen zu KI-Sichtbarkeit, AEO und GEO.',
       'og:type' => 'website',
-      'og:image' => 'https://watercraft.aeo-hub.local/themes/custom/aeo_theme/ref/hero-sunset.webp',
+      'og:image' => '/themes/custom/aeo_theme/ref/hero-sunset.webp',
       'twitter:title' => 'Kontakt | ' . \Drupal::config('system.site')->get('name'),
       'twitter:description' => 'Kontakt — AEO Hub: Schreib uns für Fragen zu KI-Sichtbarkeit, AEO und GEO.',
-      'twitter:image' => 'https://watercraft.aeo-hub.local/themes/custom/aeo_theme/ref/hero-sunset.webp',
+      'twitter:image' => '/themes/custom/aeo_theme/ref/hero-sunset.webp',
     ];
     foreach ($meta as $property => $content) {
       $name = (str_starts_with($property, 'twitter:') || $property === 'description') ? 'name' : 'property';

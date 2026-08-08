@@ -330,13 +330,13 @@ display:
             og_title: 'Autoren | [site:name]'
             og_description: 'Autoren — AEO Hub: Die Experten hinter unseren Inhalten. Angeltipps, Köder-Guides und Tackle-Tests für Karpfenangler.'
             og_type: website
-            og_image: 'https://watercraft.aeo-hub.local/themes/custom/aeo_theme/ref/hero-sunset.webp'
+            og_image: '/themes/custom/aeo_theme/ref/hero-sunset.webp'
             og_image_width: '1200'
             og_image_height: '630'
             twitter_cards_type: summary_large_image
             twitter_cards_title: 'Autoren | [site:name]'
             twitter_cards_description: 'Autoren — AEO Hub: Die Experten hinter unseren Inhalten.'
-            twitter_cards_image: 'https://watercraft.aeo-hub.local/themes/custom/aeo_theme/ref/hero-sunset.webp'
+            twitter_cards_image: '/themes/custom/aeo_theme/ref/hero-sunset.webp'
       path: autoren
       menu:
         type: normal
