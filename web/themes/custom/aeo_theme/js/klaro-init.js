@@ -23,17 +23,26 @@ window.klaroConfig = {
       service: { purposes: 'Zwecke', purpose: 'Zweck' },
       purposes: {
         functional: { title: 'Funktional', description: 'Diese Dienste sind für die Kernfunktion der Website nötig.' },
-        external: { title: 'Externe Medien', description: 'Dienste wie eingebettete Videos von externen Plattformen.' }
+        external: { title: 'Externe Medien', description: 'Dienste wie eingebettete Videos von externen Plattformen.' },
+        statistik: { title: 'Statistik', description: 'Anonyme Besucherstatistik (Matomo, on-Premise — keine Daten an Dritte).' }
       }
     }
   },
-  purposes: ['functional', 'external'],
+  purposes: ['functional', 'external', 'statistik'],
   services: [
     {
       name: 'youtube',
       title: 'YouTube-Videos',
       description: 'Eingebettete Videos von YouTube (Privacy-Enhanced Mode).',
       purposes: ['external'],
+      default: false,
+      required: false
+    },
+    {
+      name: 'matomo',
+      title: 'Matomo Analytics',
+      description: 'Anonyme Besucherstatistik auf eigenem Server.',
+      purposes: ['statistik'],
       default: false,
       required: false
     },
@@ -50,6 +59,7 @@ window.klaroConfig = {
   storageMethod: 'cookie',
   privacyPolicyUrl: '/datenschutz',
   styling: { theme: ['light'], background: '#f7fbec', text: '#181d14' },
+  acceptAll: true,
   hideDeclineAll: false,
   mustConsent: false
 };
@@ -57,6 +67,23 @@ window.klaroConfig = {
 (function (Drupal) {
   var klaro = null;
   var attached = false;
+
+  function syncMatomoConsent() {
+    if (!window._paq || !window.klaro) {
+      return;
+    }
+    var manager = window.klaro.getManager();
+    var matomoConsent = !!(manager && manager.consents && manager.consents.matomo);
+    if (matomoConsent === window.__matomoConsentSynced) {
+      return;
+    }
+    window.__matomoConsentSynced = matomoConsent;
+    if (matomoConsent) {
+      window._paq.push(['setConsentGiven']);
+    } else {
+      window._paq.push(['forgetConsentGiven']);
+    }
+  }
 
   function showYoutubeEmbeds() {
     var containers = document.querySelectorAll('[data-klaro-consent="youtube"]');
@@ -184,19 +211,24 @@ window.klaroConfig = {
       }
       card.appendChild(header);
 
-      if (!required && serviceLi) {
-        var body = document.createElement('div');
-        body.className = 'stitch-card-body';
-        var serviceInput = serviceLi.querySelector('input.cm-list-input');
-        var serviceLabel = serviceLi.querySelector('label.cm-list-label');
-        if (serviceInput) {
-          body.appendChild(serviceInput);
-        }
-        if (serviceLabel) {
-          body.appendChild(serviceLabel);
-        }
-        if (body.childNodes.length) {
-          card.appendChild(body);
+      if (!required) {
+        var services = li.querySelectorAll('.cm-services li.cm-service');
+        if (services.length) {
+          var body = document.createElement('div');
+          body.className = 'stitch-card-body';
+          for (var s = 0; s < services.length; s++) {
+            var serviceInput = services[s].querySelector('input.cm-list-input');
+            var serviceLabel = services[s].querySelector('label.cm-list-label');
+            if (serviceInput) {
+              body.appendChild(serviceInput);
+            }
+            if (serviceLabel) {
+              body.appendChild(serviceLabel);
+            }
+          }
+          if (body.childNodes.length) {
+            card.appendChild(body);
+          }
         }
       }
 
@@ -292,15 +324,33 @@ window.klaroConfig = {
         if (manager && manager.consents && manager.consents.youtube) {
           showYoutubeEmbeds();
         }
+        if (manager && manager.consents && manager.consents.matomo && window._paq) {
+          window._paq.push(['setConsentGiven']);
+        }
         if (manager && typeof manager.watch === 'function') {
           manager.watch({
             update: function (consents, changed) {
-              if (changed.indexOf('youtube') !== -1 && consents.youtube) {
+              if (consents.youtube) {
                 showYoutubeEmbeds();
+              }
+              if (window._paq) {
+                if (consents.matomo) {
+                  window._paq.push(['setConsentGiven']);
+                } else {
+                  window._paq.push(['forgetConsentGiven']);
+                }
               }
             }
           });
         }
+        var syncTicks = 0;
+        var syncTimer = window.setInterval(function () {
+          syncMatomoConsent();
+          syncTicks++;
+          if (syncTicks >= 20) {
+            window.clearInterval(syncTimer);
+          }
+        }, 500);
         document.addEventListener('click', function (e) {
           var trigger = e.target.closest('[data-klaro-consent-trigger]');
           if (trigger) {

@@ -25,6 +25,7 @@
         "drupal/entity_reference_revisions": "^1.14",
         "drupal/honeypot": "^2.2",
         "drupal/hreflang": "^1.16",
+        "drupal/matomo": "^1.26",
         "drupal/metatag": "^2.2",
         "drupal/oembed_providers": "^3.0",
         "drupal/paragraphs": "^1.18",
