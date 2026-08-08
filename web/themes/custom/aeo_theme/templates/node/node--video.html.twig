@@ -1,30 +1,14 @@
 {#
   Video Node — Vollansicht (/videos/[nid]).
-  Rendert Titel (H1), Consent-Guard für YouTube-Embed, Fallback-Thumbnail
-  mit Overlay und Beschreibung (field_aeo_answer). Reine SDC-Prop-Übergabe,
-  keine Inline-Styles, kein {% extends %}. {{ attributes }} aufs Root-Element.
+  3-Schichten-Prinzip: Template übergibt Props an die video-detail-SDC.
+  Preprocess (aeo_theme_preprocess_node__video) liefert title, image_url,
+  image_alt, media_embed (Render-Array), answer (SafeMarkup).
 #}
-<article {{ attributes.addClass('video-node') }}>
-  <header class="video-node__header">
-    <h1 class="video-node__title">{{ title|default(label|default('')) }}</h1>
-  </header>
-  {% if media_embed %}
-    <div data-klaro-consent="youtube" class="video-node__media-consent">
-      <div class="video-node__media-fallback">
-        <img class="video-node__image" src="{{ image_url }}" alt="{{ image_alt|default('') }}" loading="eager">
-        <div class="video-node__media-overlay">
-          <p class="video-node__media-hint">Video erst nach Einwilligung abspielen</p>
-          <button class="video-node__media-trigger" data-klaro-consent-trigger>Video laden</button>
-        </div>
-      </div>
-      <div class="video-node__media-embed">{{ media_embed }}</div>
-    </div>
-  {% elseif image_url %}
-    <div class="video-node__media">
-      <img class="video-node__image" src="{{ image_url }}" alt="{{ image_alt|default('') }}" loading="eager">
-    </div>
-  {% endif %}
-  {% if answer %}
-    <div class="video-node__answer">{{ answer }}</div>
-  {% endif %}
-</article>
+{% include 'aeo_theme:video-detail' with {
+  title: title|default(label|default('')),
+  image_url: image_url|default(''),
+  image_alt: image_alt|default(''),
+  media_embed: media_embed|default(null),
+  answer: answer|default(null),
+  attributes: attributes,
+} only %}

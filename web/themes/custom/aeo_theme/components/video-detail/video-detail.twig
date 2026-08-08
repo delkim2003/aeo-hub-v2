@@ -1,0 +1,31 @@
+{#
+  Video Detail — Vollansicht (/videos/[nid]).
+  Titel (H1), Consent-Guard für YouTube-Embed, Fallback-Thumbnail mit Overlay,
+  Beschreibung (field_aeo_answer). Alle Werte sind Props.
+#}
+<article {{ attributes.addClass('video-detail') }}>
+  <header class="video-detail__header">
+    <h1 class="video-detail__title">{{ title|default('') }}</h1>
+  </header>
+  {% if media_embed %}
+    <div data-klaro-consent="youtube" class="video-detail__media-consent">
+      <div class="video-detail__media-fallback">
+        {% if image_url %}
+          <img class="video-detail__image" src="{{ image_url }}" alt="{{ image_alt|default('') }}" loading="eager">
+        {% endif %}
+        <div class="video-detail__media-overlay">
+          <p class="video-detail__media-hint">Video erst nach Einwilligung abspielen</p>
+          <button class="video-detail__media-trigger" data-klaro-consent-trigger>Video laden</button>
+        </div>
+      </div>
+      <div class="video-detail__media-embed">{{ media_embed }}</div>
+    </div>
+  {% elseif image_url %}
+    <div class="video-detail__media">
+      <img class="video-detail__image" src="{{ image_url }}" alt="{{ image_alt|default('') }}" loading="eager">
+    </div>
+  {% endif %}
+  {% if answer %}
+    <div class="video-detail__answer">{{ answer|raw }}</div>
+  {% endif %}
+</article>

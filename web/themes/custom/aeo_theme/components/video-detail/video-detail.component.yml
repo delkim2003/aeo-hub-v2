@@ -1,0 +1,31 @@
+name: Video Detail
+status: stable
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Titel
+      description: Videotitel als H1 (Bebas-Neue Headline)
+    media_embed:
+      type: string
+      title: Media-Embed
+      description: YouTube-Embed-HTML (nur nach Consent sichtbar)
+    image_url:
+      type: string
+      title: Bild-URL
+      description: URL des Fallback-Thumbnails
+    image_alt:
+      type: string
+      title: Alt-Text
+      description: Alternativtext für das Thumbnail
+    answer:
+      type: string
+      title: Antwort
+      description: Beschreibung (field_aeo_answer) als HTML
+    attributes:
+      type: object
+      title: HTML-Attribute
+      description: Drupal-Attribute (class, id, data-*)
