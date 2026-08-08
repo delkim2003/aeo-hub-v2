@@ -1,6 +1,7 @@
 # AUDIT-PLAN — AEO Hub V2 Watercraft (GROSSES FRONTEND- + BACKEND-AUDIT)
 
-> Stand: 07.08.2026 | Basis: BESTANDSAUFNAHME V3 + 3-Spezialisten-Abgleich (deleg_5875e48b)
+> Stand: 08.08.2026 (aktualisiert nach 3-Experten-Verifikation — siehe `AUDIT_PLAN_VERIFIKATION_20260808.md`)
+> Basis: BESTANDSAUFNAHME V3 + 3-Spezialisten-Abgleich (deleg_5875e48b) + 3-Drupal-Experten-Check (deleg_18061b99)
 > Ziel: **„Core works as intended" BEWEISEN** — nicht nur Fehler finden, sondern für jedes
 > Systemteil den Nachweis liefern, dass es wie geplant funktioniert.
 
@@ -11,12 +12,35 @@ Jeder Prüfbereich bekommt:  IST-Zustand (gemessen) → SOLL (geplant) → BEWEI
 → Ergebnis: WORK AS INTENDED ✅ ODER DEFEKT 🔴 (mit Root-Cause)
 ```
 
+## ✅ VERIFIZIERTE ZAHLEN (08.08., 3 Drupal-Experten + Gegen-Check)
+
+| Bereich | Zahl | Verifiziert |
+|---------|------|-------------|
+| Services | **23** (+2 Drush) | ✅ 0 tote, 0 Zyklen |
+| Controller | **10** | ✅ exakt |
+| Hooks | 7 geplant + 12 weitere aktiv | ✅ alle existieren |
+| Routen | **21 Custom** + 9 Views + 4 System = **34 Zugriffs-Pfade** | ✅ (Plan: „34 Routen" = Summe) |
+| SDCs | **21** | ✅ |
+| Templates | 21 | ✅ |
+| CSS | **28** (nicht 24/25) | ✅ korrigiert |
+| JS | **5** (inkl. vendor/klaro) | ✅ korrigiert |
+| Module | **61** (nicht 56) | ✅ korrigiert (+matomo, redis, content_moderation, workflows, media_library, announcements_feed) |
+| Config-YAML | **579** (nicht 452) | ✅ korrigiert |
+
 ## 🛑 VORSTUFE: 2 BLOCKER FIXEN (bevor Proof-Tests starten)
 
 | Blocker | Befund | Fix |
 |---------|--------|-----|
-| **B1: carp24 Phantom-Hub** | Node 47 (Blog) referenziert Hub `carp24` der nicht existiert → Node unsichtbar | Node 47 auf `default` umhängen ODER carp24-Hub wieder anlegen → danach sichtbar |
-| **B2: shopify_api_secrets NOT SET** | default hat Domain aber kein Secret; 3 Hubs leer → Webhook-HMAC = 500 | Secrets setzen (von Philipp) ODER Webhook-Test nur mit Mock-Secret |
+| **B1: carp24 Phantom-Hub** | Node 47 (Blog) referenziert Hub `carp24` der nicht existiert → Node unsichtbar | ✅ **GEFIXT** (07.08.): auf `default` umgehängt |
+| **B2: shopify_api_secrets NOT SET** | default hat Domain aber kein Secret; 3 Hubs leer → Webhook-HMAC = 500 | ⏸️ Aufgeschoben (Webhook-E2E auf öffentlichem Server) |
+
+## ✅ VORBEREITETE FIXES (08.08., durch Gates)
+
+| Fix | Commit | Status |
+|-----|--------|--------|
+| K11: feature-section attach_library entfernt (Doppel-Loading) | `1c755a7f` | ✅ GATES GRÜN |
+| Redis Cache-Backend aktiviert (Predis) — war nur Modul ohne Backend | `b61fe485` | ✅ Cache-Backend=Redis, 297 Keys |
+| smoke-routes.sh curl -L (Redirect-Follow) — Routen liefern 301 → 200 | `1c755a7f` | ✅ 8/8 Routen OK |
 
 ## 📋 PHASE A — BACKEND-PROOF (3 Experten parallel)
 
@@ -91,12 +115,23 @@ Jeder Prüfbereich bekommt:  IST-Zustand (gemessen) → SOLL (geplant) → BEWEI
 
 | Output | Inhalt |
 |--------|--------|
-| Feature-Matrix | 20 Features: Feature → Beweis → Status (✅ WORK AS INTENDED / 🔴 DEFEKT) |
+| Feature-Matrix | 20+ Features: Feature → Beweis → Status (✅ WORK AS INTENDED / 🔴 DEFEKT) |
 | Service-Matrix | 23 Services: ladbar + Funktion |
-| Route-Matrix | 34 Routen: HTTP-Status |
+| Route-Matrix | 34 Zugriffs-Pfade (21 Custom + 9 Views + 4 System): HTTP-Status |
 | SDC-Matrix | 21 SDCs: includiert + visuell |
 | Blocker-Report | B1/B2 + Rest-Funde priorisiert |
 | **Abschluss-Statement** | „Core works as intended" mit Beweisliste ODER offene Punkte |
+
+### ZUSÄTZLICHE SYSTEME (08.08. — im Plan ergänzt, vorher fehlend)
+| System | Prüfung |
+|--------|---------|
+| **Content-Moderation/Workflows** | Editorial-Workflow pro CT verifizieren (content_moderation + workflows enabled) |
+| **Metatag-Vollständigkeit** | 17 metatag-Defaults: og:image-Fallback + Twitter-Cards auf allen 10 CTs |
+| **Hreflang/Language** | x-default, Per-Hub-Hreflang-Mappings (4 Sprach-Configs) |
+| **Pathauto/Redirect** | 18 Patterns (Redundanz article.yml vs node__article.yml), Redirect-Status |
+| **Simple Sitemap** | Modul enabled aber NULL Config-Dateien — Sitemap-Generierung prüfen |
+| **Matomo** | Modul neu (08.08.): Tracking-E2E auf Site 2 (consent=1, IP anonym) |
+| **Redis** | ✅ aktiviert (08.08.): Cache-Backend=Redis, Predis, 297 Keys |
 
 ## 🔁 RE-AUDIT-ZYKLUS (nach Fixes)
 - Jeder Fix → Gate G0-G5 → Re-Audit (andere Experten-Perspektiven) → bis 0 Funde
