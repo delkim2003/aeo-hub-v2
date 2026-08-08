@@ -125,7 +125,14 @@
 | P1.5 OG-Tags | ✅ alle Views + 0 Dev-URLs (`1ef564ee`) |
 
 **Fixes im Audit (14 Commits):** chat-consent 405, Redis, K11, K10 video-detail-SDC, OG-Tags, smoke-routes
-**Offen:** F20 Admin-Handbuch (Doku) · B2 shopify_secrets (Webhook-E2E, öffentl. Server) · Chat-Roundtrip E2E
+**Offen:** ~~F20 Admin-Handbuch~~ ✅ (08.08., `855d472b` — Admin + User + 22 Screenshots) · B2 shopify_secrets (Webhook-E2E, öffentl. Server) · Chat-Roundtrip E2E
+
+## ✅ F20 — HANDBÜCHER KOMPLETT (08.08.)
+- `01_Design/HANDBUCH/ADMIN_HANDBUCH.md` (296 Z.) — Login/Rollen, Dashboard, Content, Hubs, Chat, Crawler, PDF, Teamer, Settings, Fehlerbehebung
+- `01_Design/HANDBUCH/USER_HANDBUCH.md` (224 Z.) — Startseite, Navigation, Consent, Blog, Produkte, FAQ, Videos, Autoren, Kontakt, KI-Chat, Login
+- `01_Design/HANDBUCH/screens/` — 22 echte Playwright-Screenshots (Full-Page, Login via drush uli)
+- QA: Alle 22 Screenshot-Referenzen verifiziert existent · Blog-Detail + Admin-Dashboard visuell bestätigt
+- Commit `855d472b` · **Feature-Matrix jetzt 20/20 ✅**
 
 ## 🔴 P0 — KRITISCH
 | # | Was | Status |
