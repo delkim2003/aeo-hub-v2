@@ -1,0 +1,455 @@
+#klaro {
+  font-family: var(--hub-body-font, 'Inter', sans-serif);
+}
+
+#klaro .cookie-notice:not(.cookie-modal-notice) {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(24, 29, 20, 0.6);
+  z-index: 10000;
+  overflow-y: auto;
+}
+
+#klaro .cookie-notice:not(.cookie-modal-notice) .cn-body {
+  background: #f7fbec;
+  border: 1px solid rgba(24, 29, 20, 0.15);
+  border-radius: 8px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  padding: 32px;
+  margin: 0;
+  max-width: 560px;
+  width: 100%;
+  text-align: center;
+  color: #181d14;
+}
+
+#klaro .cookie-notice:not(.cookie-modal-notice) .cn-body::before {
+  content: '';
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1px solid rgba(24, 29, 20, 0.1);
+  margin: 0 auto 24px;
+  background-image: url('/themes/custom/aeo_theme/ref/logo-stitch.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+#klaro .cookie-notice .cn-body #id-cookie-title {
+  display: block;
+  font-family: var(--hub-headline-font, 'Bebas Neue', sans-serif);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  color: #181d14;
+  text-transform: uppercase;
+  text-align: center;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+#klaro .cookie-notice .cn-body #id-cookie-notice {
+  display: block;
+  font-size: 16px;
+  line-height: 24px;
+  color: #414939;
+  text-align: center;
+  text-decoration: none;
+  margin: 0 0 24px;
+}
+
+#klaro .cookie-notice .cn-body p,
+#klaro .cookie-notice .cn-body a {
+  color: #414939;
+}
+
+#klaro .cookie-notice:not(.cookie-modal-notice) .cn-body .cn-ok {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0;
+}
+
+#klaro .cookie-notice:not(.cookie-modal-notice) .cn-body .cn-ok a,
+#klaro .cookie-notice:not(.cookie-modal-notice) .cn-body .cn-ok div {
+  margin-top: 0;
+}
+
+#klaro .cookie-notice:not(.cookie-modal-notice) .cn-body .cn-buttons {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 12px;
+  width: 100%;
+  margin-top: 0;
+}
+
+#klaro .cookie-notice:not(.cookie-modal-notice) .cn-body .cn-buttons button.cm-btn {
+  margin-top: 0;
+  width: 100%;
+}
+
+#klaro .cookie-notice:not(.cookie-modal-notice) .cn-body .cn-learn-more {
+  display: inline-block;
+  margin-top: 20px;
+  color: #7b5804;
+  text-decoration: underline;
+  font-size: 16px;
+  flex-grow: 0;
+}
+
+#klaro .cookie-notice:not(.cookie-modal-notice) .cn-body .cn-learn-more:hover {
+  color: #316b00;
+}
+
+#klaro .cookie-notice .cm-btn,
+#klaro .cookie-modal .cm-btn {
+  border-radius: 8px;
+  font-weight: 700;
+  padding: 14px 24px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: inherit;
+}
+
+#klaro .cookie-notice .cm-btn.cm-btn-success,
+#klaro .cookie-modal .cm-btn.cm-btn-success {
+  background-color: #316b00;
+  color: #ffffff;
+  border: none;
+}
+
+#klaro .cookie-notice .cm-btn.cm-btn-success:hover,
+#klaro .cookie-modal .cm-btn.cm-btn-success:hover {
+  background-color: #245100;
+  color: #ffffff;
+}
+
+#klaro .cookie-notice .cm-btn.cm-btn-danger,
+#klaro .cookie-modal .cm-btn.cm-btn-danger {
+  background: transparent;
+  color: #181d14;
+  border: 1px solid #181d14;
+}
+
+#klaro .cookie-notice .cm-btn.cm-btn-danger:hover,
+#klaro .cookie-modal .cm-btn.cm-btn-danger:hover {
+  background-color: #f1f5e6;
+  color: #181d14;
+}
+
+#klaro .cookie-modal .cm-modal.cm-klaro {
+  background-color: #f7fbec;
+  color: #181d14;
+  border: 1px solid rgba(24, 29, 20, 0.15);
+  border-radius: 8px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  max-width: 480px;
+}
+
+@media (min-width: 660px) {
+  #klaro .cookie-modal .cm-modal.cm-klaro {
+    border-radius: 8px;
+    max-width: 480px;
+  }
+}
+
+#klaro .cookie-modal .cm-modal .cm-header {
+  border-bottom: none;
+  padding: 32px 32px 0;
+}
+
+/* Stitch: kein Beschreibungstext unter dem Modal-Titel (Klaro-Fallback ausblenden) */
+#klaro .cookie-modal .cm-modal .cm-header p {
+  display: none;
+}
+
+#klaro .cookie-modal .cm-modal .cm-header h1,
+#klaro .cookie-modal .cm-modal .cm-header h2 {
+  font-family: var(--hub-headline-font, 'Bebas Neue', sans-serif);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  color: #181d14;
+  text-transform: uppercase;
+  text-align: left;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(24, 29, 20, 0.1);
+  margin: 0 0 24px;
+}
+
+#klaro .cookie-modal .cm-modal .cm-body {
+  padding: 0 32px 24px;
+}
+
+#klaro .cookie-modal .cm-modal .cm-body p {
+  color: #414939;
+}
+
+#klaro .cookie-modal .cm-modal .cm-body ul.cm-services,
+#klaro .cookie-modal .cm-modal .cm-body ul.cm-purposes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+}
+
+#klaro .cookie-modal .cm-list-item,
+#klaro .cookie-modal ul.cm-services li.cm-purpose,
+#klaro .cookie-modal ul.cm-services li.cm-service,
+#klaro .cookie-modal ul.cm-purposes li.cm-purpose {
+  background: #ffffff;
+  border: 1px solid rgba(24, 29, 20, 0.1);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 0;
+  min-height: 40px;
+  line-height: 20px;
+}
+
+#klaro .cookie-modal .cm-list-item .cm-list-input,
+#klaro .cookie-modal ul.cm-services li .cm-list-input {
+  left: auto;
+  right: 0;
+}
+
+#klaro .cookie-modal .cm-list-label .cm-switch {
+  left: auto;
+  right: 16px;
+}
+
+#klaro .cookie-modal .cm-list-title {
+  font-weight: 700;
+  color: #181d14;
+}
+
+#klaro .cookie-modal .cm-list-description {
+  color: #414939;
+}
+
+#klaro .cookie-modal .cm-list-input:disabled + .cm-list-label {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+#klaro .cookie-modal .cm-list-input:checked + .cm-list-label .slider,
+#klaro .cookie-notice .cm-list-input:checked + .cm-list-label .slider {
+  background-color: #316b00;
+}
+
+#klaro .cookie-modal .cm-list-input:checked + .cm-list-label .slider::before,
+#klaro .cookie-notice .cm-list-input:checked + .cm-list-label .slider::before {
+  background-color: #ffffff;
+}
+
+#klaro .cookie-modal .cm-modal .cm-footer {
+  border-top: none;
+  padding: 24px 32px 32px;
+}
+
+#klaro .cookie-modal .cm-footer-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#klaro .cookie-modal .cm-footer-buttons .cm-btn {
+  width: 100%;
+}
+
+#klaro .cookie-modal .cm-footer-buttons .cm-btn.cm-btn-success,
+#klaro .cookie-modal .cm-footer-buttons .cm-btn.cm-btn-success:hover {
+  background-color: #316b00;
+  color: #ffffff;
+  border: none;
+}
+
+#klaro .cookie-modal .cm-footer-buttons .cm-btn.cm-btn-danger,
+#klaro .cookie-modal .cm-footer-buttons .cm-btn.cm-btn-danger:hover {
+  background-color: transparent;
+  color: #181d14;
+  border: 1px solid #181d14;
+}
+
+@media (min-width: 640px) {
+  #klaro .cookie-modal .cm-footer-buttons {
+    flex-direction: row;
+  }
+
+  #klaro .cookie-modal .cm-footer-buttons .cm-btn {
+    flex: 1 1 0%;
+    width: auto;
+  }
+}
+
+/* Mobile: Modal mit Seitenabstand + horizontal zentriert (fixed braucht left/transform) */
+@media (max-width: 639px) {
+  #klaro .cookie-modal .cm-modal.cm-klaro {
+    max-width: calc(100vw - 32px);
+    left: 50%;
+    -ms-transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%);
+  }
+
+  /* Mobile: Titel verkleinern + Umbruch erlauben (nicht abgeschnitten) */
+  #klaro .cookie-modal .cm-modal .cm-header h1,
+  #klaro .cookie-modal .cm-modal .cm-header h2,
+  #klaro .cookie-notice .cn-body #id-cookie-title {
+    font-size: 20px;
+    letter-spacing: 0.03em;
+    overflow-wrap: break-word;
+  }
+}
+
+#klaro .cookie-modal .cm-link,
+#klaro .cookie-modal .cm-footer a,
+#klaro .cookie-modal .cm-body a {
+  color: #414939;
+  text-decoration: underline;
+  text-align: center;
+}
+
+/* Stitch-Design: Klaro-powered-by ausblenden */
+.klaro .cm-powered-by { display: none !important; }
+
+/* ============================================================
+   Stitch-Design: Consent-Modal-Karten (Umbau via klaro-init.js)
+   Werte 1:1 aus code_v2.html
+   ============================================================ */
+
+#klaro .cookie-modal .cm-body ul.cm-purposes {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0;
+  margin: 0 0 32px;
+}
+
+#klaro .cookie-modal ul.cm-purposes li.cm-purpose.cm-stitch-done {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+}
+
+#klaro .cookie-modal ul.cm-purposes li.cm-purpose.cm-stitch-done > :not(.stitch-card) {
+  display: none !important;
+}
+
+#klaro .cookie-modal .stitch-card {
+  background: #ffffff;
+  border: 1px solid rgba(24, 29, 20, 0.1);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  line-height: 20px;
+  box-shadow: none;
+}
+
+#klaro .cookie-modal .stitch-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  color: #181d14;
+}
+
+#klaro .cookie-modal .stitch-card-header .stitch-card-title {
+  color: #181d14;
+}
+
+#klaro .cookie-modal .stitch-card-header svg {
+  color: #414939;
+  flex-shrink: 0;
+}
+
+#klaro .cookie-modal .stitch-card.stitch-required-card {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+#klaro .cookie-modal .stitch-card.stitch-required-card .stitch-card-header svg {
+  color: #316b00;
+}
+
+#klaro .cookie-modal .stitch-card-body {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(24, 29, 20, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #414939;
+  font-size: 14px;
+}
+
+#klaro .cookie-modal .stitch-card-body .cm-list-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+}
+
+#klaro .cookie-modal .stitch-card-body .cm-list-label .cm-list-title {
+  color: #414939;
+  font-size: 14px;
+}
+
+#klaro .cookie-modal .stitch-card-body .cm-list-label .cm-switch {
+  position: relative;
+  left: auto;
+  right: auto;
+  width: 44px;
+  height: 24px;
+  margin-left: 16px;
+}
+
+#klaro .cookie-modal .stitch-card-body .cm-list-label .slider {
+  width: 44px;
+  height: 24px;
+  background-color: #e0e4d6;
+}
+
+#klaro .cookie-modal .stitch-card-body .cm-list-label .slider::before {
+  width: 20px;
+  height: 20px;
+  left: 2px;
+  bottom: 2px;
+  background-color: #ffffff;
+}
+
+#klaro .cookie-modal .stitch-card-body .cm-list-input:checked + .cm-list-label .slider {
+  background-color: #316b00;
+}
+
+#klaro .cookie-modal .stitch-card-body .cm-list-input:checked + .cm-list-label .slider::before {
+  -ms-transform: translateX(20px);
+  transform: translateX(20px);
+  background-color: #ffffff;
+}
+
+#klaro .cookie-modal .cm-privacy-link {
+  display: block;
+  text-align: center;
+  margin-top: 16px;
+}

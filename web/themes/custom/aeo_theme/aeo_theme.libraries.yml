@@ -17,10 +17,11 @@ feature-section:
     - core/drupal
 
 klaro-consent:
-  version: 0.7.21
+  version: 0.7.40
   css:
     theme:
       js/vendor/klaro.css: {}
+      css/klaro-override.css: {}
   js:
     # WICHTIG: klaro-init.js (Config) MUSS VOR klaro.js laden — Klaro liest
     # window.klaroConfig beim Initialisieren. Sonst kein Banner.

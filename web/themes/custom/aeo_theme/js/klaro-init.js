@@ -1,61 +1,62 @@
 window.klaroConfig = {
+  showNoticeTitle: true,
   lang: 'de',
   translations: {
     de: {
       acceptAll: 'Alle akzeptieren',
       acceptSelected: 'Auswahl akzeptieren',
       decline: 'Nur notwendige',
+      privacyPolicy: { name: 'Datenschutzerklärung', text: 'Weitere Informationen finden Sie in unserer {privacyPolicy}.', privacyPolicyUrl: '/datenschutz', default: '/datenschutz' },
       consentModal: {
         title: 'Datenschutzeinstellungen',
-        description: 'Wir respektieren Ihre Privatsphäre. Dienste wie eingebettete YouTube-Videos werden erst nach Ihrer Einwilligung geladen. Ihre Daten bleiben in der EU (DSGVO).'
+        privacyPolicy: { name: 'Datenschutzerklärung', text: 'Bitte lesen Sie unsere {privacyPolicy}.', privacyPolicyUrl: '/datenschutz', default: '/datenschutz' },
+        learnMore: 'Lass mich wählen'
+      },
+      consentNotice: {
+        description: 'Wir nutzen Cookies, um dein Erlebnis auf Watercraft zu verbessern.',
+        title: 'COOKIE-EINSTELLUNGEN',
+        learnMore: 'Lass mich wählen',
+        changeDescription: 'Es gab Änderungen seit Ihrem letzten Besuch, bitte erneuern Sie Ihre Einwilligung.'
+      },
+      ok: 'Alle akzeptieren',
+      save: 'Speichern',
+      service: { purposes: 'Zwecke', purpose: 'Zweck' },
+      purposes: {
+        functional: { title: 'Funktional', description: 'Diese Dienste sind für die Kernfunktion der Website nötig.' },
+        external: { title: 'Externe Medien', description: 'Dienste wie eingebettete Videos von externen Plattformen.' }
       }
     }
   },
+  purposes: ['functional', 'external'],
   services: [
     {
       name: 'youtube',
       title: 'YouTube-Videos',
       description: 'Eingebettete Videos von YouTube (Privacy-Enhanced Mode).',
+      purposes: ['external'],
       default: false,
       required: false
+    },
+    {
+      name: 'notwendig',
+      title: 'Notwendig',
+      description: 'Notwendige Dienste fuer die Grundfunktion der Website.',
+      purposes: ['functional'],
+      required: true,
+      default: true
     }
   ],
   cookieName: 'klaro',
-  styling: {
-    theme: ['light'],
-    background: '#f7fbec',
-    text: '#181d14'
-  },
-  hideDeclineAll: false
+  storageMethod: 'cookie',
+  privacyPolicyUrl: '/datenschutz',
+  styling: { theme: ['light'], background: '#f7fbec', text: '#181d14' },
+  hideDeclineAll: false,
+  mustConsent: false
 };
 
-(function (Drupal, klaro) {
-  Drupal.behaviors.aeoKlaro = {
-    attach: function (context) {
-      if (context !== document) {
-        return;
-      }
-      klaro.getManager().then(function (manager) {
-        if (manager.consents && manager.consents.youtube) {
-          showYoutubeEmbeds();
-        }
-        manager.watch({
-          update: function (consents, changed) {
-            if (changed.indexOf('youtube') !== -1 && consents.youtube) {
-              showYoutubeEmbeds();
-            }
-          }
-        });
-      });
-      document.addEventListener('click', function (e) {
-        var trigger = e.target.closest('[data-klaro-consent-trigger]');
-        if (trigger) {
-          e.preventDefault();
-          klaro.show();
-        }
-      });
-    }
-  };
+(function (Drupal) {
+  var klaro = null;
+  var attached = false;
 
   function showYoutubeEmbeds() {
     var containers = document.querySelectorAll('[data-klaro-consent="youtube"]');
@@ -63,4 +64,271 @@ window.klaroConfig = {
       container.classList.add('is-consented');
     });
   }
-})(Drupal, klaro);
+
+  function insertModalPrivacyLink() {
+    var inserted = false;
+    var timer = null;
+    var hardTimer = null;
+    var observer = null;
+    var modalSelector = '.cookie-modal';
+
+    function addLink(modal) {
+      if (modal.querySelector('.cm-privacy-link')) {
+        return true;
+      }
+      var link = document.createElement('a');
+      link.setAttribute('href', '/datenschutz');
+      link.setAttribute('class', 'cm-link cm-privacy-link');
+      link.textContent = 'Datenschutzerklärung';
+      var footer = modal.querySelector('.cm-footer');
+      var target = footer || modal.querySelector('.cm-body');
+      if (!target) {
+        return false;
+      }
+      target.appendChild(link);
+      return true;
+    }
+
+    function tryInsert() {
+      if (inserted) {
+        return true;
+      }
+      var modal = document.querySelector(modalSelector);
+      if (!modal) {
+        return false;
+      }
+      if (addLink(modal)) {
+        inserted = true;
+        stopWatching();
+        return true;
+      }
+      return false;
+    }
+
+    function stopWatching() {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+      if (hardTimer) {
+        window.clearTimeout(hardTimer);
+        hardTimer = null;
+      }
+      if (observer) {
+        observer.disconnect();
+        observer = null;
+      }
+    }
+
+    if (tryInsert()) {
+      return;
+    }
+
+    timer = window.setInterval(function () {
+      tryInsert();
+    }, 200);
+
+    hardTimer = window.setTimeout(function () {
+      stopWatching();
+    }, 30000);
+
+    if (document.body) {
+      observer = new MutationObserver(function () {
+        tryInsert();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  function restructureConsentModal() {
+    var inserted = false;
+    var timer = null;
+    var hardTimer = null;
+    var observer = null;
+    var modalSelector = '.cookie-modal';
+
+    function svgIcon(svg) {
+      var el = document.createElement('span');
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = svg;
+      return el;
+    }
+
+    function titleFromLabel(labelEl) {
+      if (!labelEl) {
+        return '';
+      }
+      var t = labelEl.querySelector('.cm-list-title');
+      return t ? (t.textContent || '').trim() : '';
+    }
+
+    function buildCard(li, required) {
+      var card = document.createElement('div');
+      card.className = 'stitch-card' + (required ? ' stitch-required-card' : '');
+
+      var header = document.createElement('div');
+      header.className = 'stitch-card-header';
+      var title = document.createElement('span');
+      title.className = 'stitch-card-title';
+      var serviceLi = li.querySelector('.cm-services li.cm-service');
+
+      if (required) {
+        title.textContent = titleFromLabel(serviceLi) || 'Notwendig';
+        header.appendChild(title);
+        header.appendChild(svgIcon('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'));
+      } else {
+        var purposeLabel = li.querySelector(':scope > label.cm-list-label');
+        title.textContent = titleFromLabel(purposeLabel) || 'Externe Medien';
+        header.appendChild(title);
+        header.appendChild(svgIcon('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'));
+      }
+      card.appendChild(header);
+
+      if (!required && serviceLi) {
+        var body = document.createElement('div');
+        body.className = 'stitch-card-body';
+        var serviceInput = serviceLi.querySelector('input.cm-list-input');
+        var serviceLabel = serviceLi.querySelector('label.cm-list-label');
+        if (serviceInput) {
+          body.appendChild(serviceInput);
+        }
+        if (serviceLabel) {
+          body.appendChild(serviceLabel);
+        }
+        if (body.childNodes.length) {
+          card.appendChild(body);
+        }
+      }
+
+      if (required) {
+        li.classList.add('stitch-required');
+      }
+      li.appendChild(card);
+    }
+
+    function applyStructure() {
+      var ul = document.querySelector(modalSelector + ' ul.cm-purposes');
+      if (!ul) {
+        return false;
+      }
+      var lis = ul.querySelectorAll('li.cm-purpose');
+      var touched = 0;
+      for (var i = 0; i < lis.length; i++) {
+        var li = lis[i];
+        if (li.classList.contains('cm-toggle-all') || li.classList.contains('cm-stitch-done')) {
+          continue;
+        }
+        li.classList.add('cm-stitch-done');
+        var required = !!li.querySelector('input.cm-list-input.required');
+        buildCard(li, required);
+        touched++;
+      }
+      return touched > 0;
+    }
+
+    function tryRestructure() {
+      if (inserted) {
+        return true;
+      }
+      var modal = document.querySelector(modalSelector);
+      if (!modal) {
+        return false;
+      }
+      if (applyStructure()) {
+        inserted = true;
+        stopWatching();
+        return true;
+      }
+      return false;
+    }
+
+    function stopWatching() {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+      if (hardTimer) {
+        window.clearTimeout(hardTimer);
+        hardTimer = null;
+      }
+      if (observer) {
+        observer.disconnect();
+        observer = null;
+      }
+    }
+
+    if (tryRestructure()) {
+      return;
+    }
+
+    timer = window.setInterval(function () {
+      tryRestructure();
+    }, 200);
+
+    hardTimer = window.setTimeout(function () {
+      stopWatching();
+    }, 30000);
+
+    if (document.body) {
+      observer = new MutationObserver(function () {
+        tryRestructure();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  function registerBehavior() {
+    klaro = window.klaro;
+    if (!klaro) {
+      return false;
+    }
+    Drupal.behaviors.aeoKlaro = {
+      attach: function (context) {
+        if (context !== document || attached) {
+          return;
+        }
+        attached = true;
+        var manager = klaro.getManager();
+        if (manager && manager.consents && manager.consents.youtube) {
+          showYoutubeEmbeds();
+        }
+        if (manager && typeof manager.watch === 'function') {
+          manager.watch({
+            update: function (consents, changed) {
+              if (changed.indexOf('youtube') !== -1 && consents.youtube) {
+                showYoutubeEmbeds();
+              }
+            }
+          });
+        }
+        document.addEventListener('click', function (e) {
+          var trigger = e.target.closest('[data-klaro-consent-trigger]');
+          if (trigger) {
+            e.preventDefault();
+            klaro.show();
+          }
+        });
+        insertModalPrivacyLink();
+        restructureConsentModal();
+      }
+    };
+    return true;
+  }
+
+  function init(attempts) {
+    if (registerBehavior()) {
+      if (document.readyState === 'interactive' || document.readyState === 'complete') {
+        Drupal.behaviors.aeoKlaro.attach(document);
+      }
+      return;
+    }
+    if (attempts >= 100) {
+      return;
+    }
+    window.setTimeout(function () {
+      init(attempts + 1);
+    }, 100);
+  }
+
+  init(0);
+})(Drupal);
