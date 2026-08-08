@@ -74,6 +74,22 @@
 
 **⚠️ TODO Matomo:** Matomo-Server muss auf world4you installiert werden (PHP+MySQL), danach URL in matomo.settings prüfen + Tracking-E2E.
 
+## ✅ MATOMO INSTALLIERT + E2E-PROOF (08.08., IONOS-Agentur-Server)
+> Statt world4you: Matomo läuft ZENTRAL auf dem IONOS-Agentur-Server (Philipp-Entscheid).
+
+| Schritt | Status |
+|---------|--------|
+| Subdomain `matomo.einfach-online.dev` + SSL | ✅ Philipp (Panel) |
+| Matomo 5.12.0 entpackt + PHP 8.3.32 (Panel, .htaccess OHNE Handler!) | ✅ |
+| DB `dbs15986417` (db5021128729.hosting-data.io, MariaDB 10.11) | ✅ |
+| Installation (Superuser delkim2003 / Jangly6606$, Site 1 = einfach-online.dev Analytics) | ✅ |
+| Site 2 = Watercraft angelegt, `matomo.settings` site_id=2 | ✅ `ac604ec2` |
+| DSGVO-Härtung: `[Privacy] anonymize_ip=1, mask_length=2` in config.ini.php | ✅ |
+| **E2E-PROOF**: ohne Consent KEIN matomo.php-Request; mit Consent Request (idsite=2, consent=1); Visit in DB (location_country=xx = IP anonymisiert) | ✅ |
+
+**Zugänge:** Matomo-Admin `https://matomo.einfach-online.dev/` (delkim2003) · DB dbu101139 · SSH u45038924 (alle in Honcho).
+**TODO:** Watercraft-URL in Matomo-Site 2 (`https://watercraft.einfach-online.dev` = Platzhalter) auf echte Domain setzen; Datenschutzerklärung um Matomo ergänzen; Agentur-Seite (einfach-online.dev) Tracking-Code mit requireConsent + Consent-Banner einbauen.
+
 ## 🔴 P0 — KRITISCH
 | # | Was | Status |
 |---|-----|--------|
