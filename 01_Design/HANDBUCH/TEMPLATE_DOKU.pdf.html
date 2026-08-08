@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>TEMPLATE Handbuch — Watercraft</title>
+<style>/* Watercraft Handbuch PDF — Print-Stylesheet (A4) */
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm 16mm;
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 8pt;
+    color: #888;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 10pt;
+  line-height: 1.5;
+  color: #222;
+  margin: 0;
+}
+
+/* ── Cover ─────────────────────────────────────── */
+.cover {
+  page-break-after: always;
+  text-align: center;
+  padding-top: 120px;
+  height: 240mm;
+}
+.cover .logo {
+  font-family: 'Bebas Neue', 'Arial Black', sans-serif;
+  font-size: 42pt;
+  letter-spacing: 4px;
+  color: #316b00;
+  margin-bottom: 8px;
+}
+.cover .subtitle {
+  font-size: 16pt;
+  color: #555;
+  margin-bottom: 40px;
+}
+.cover .title {
+  font-size: 26pt;
+  font-weight: 700;
+  color: #181d14;
+  margin: 30px 0 10px;
+}
+.cover .meta {
+  font-size: 10pt;
+  color: #777;
+  line-height: 1.8;
+}
+.cover .badge {
+  display: inline-block;
+  margin-top: 30px;
+  padding: 8px 20px;
+  background: #66b032;
+  color: #fff;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 11pt;
+}
+
+/* ── Inhaltsverzeichnis ────────────────────────── */
+.toc { page-break-after: always; }
+.toc h2 {
+  font-size: 16pt;
+  color: #316b00;
+  border-bottom: 2px solid #316b00;
+  padding-bottom: 4px;
+}
+.toc ul { list-style: none; padding-left: 0; }
+.toc li { margin: 4px 0; }
+.toc a { color: #222; text-decoration: none; }
+
+/* ── Überschriften ─────────────────────────────── */
+h1 {
+  font-size: 20pt;
+  color: #181d14;
+  border-bottom: 3px solid #316b00;
+  padding-bottom: 6px;
+  page-break-before: always;
+  margin-top: 0;
+}
+h1:first-of-type { page-break-before: avoid; }
+h2 {
+  font-size: 14pt;
+  color: #316b00;
+  margin-top: 18px;
+  border-left: 4px solid #66b032;
+  padding-left: 8px;
+}
+h3 { font-size: 11.5pt; color: #181d14; margin-top: 14px; }
+h4 { font-size: 10.5pt; color: #444; }
+
+/* ── Tabellen ──────────────────────────────────── */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 9pt;
+}
+th {
+  background: #316b00;
+  color: #fff;
+  text-align: left;
+  padding: 6px 8px;
+}
+td {
+  border: 1px solid #ccc;
+  padding: 5px 8px;
+  vertical-align: top;
+}
+tr:nth-child(even) td { background: #f3f7ec; }
+
+/* ── Bilder / Screenshots ──────────────────────── */
+img {
+  display: block;
+  max-width: 100%;
+  max-height: 88mm;
+  width: auto;
+  margin: 8px auto;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+}
+figure {
+  margin: 10px 0;
+  page-break-inside: avoid;
+}
+figcaption {
+  font-size: 8pt;
+  color: #666;
+  text-align: center;
+  margin-top: 2px;
+}
+
+/* ── Code / Hinweise ───────────────────────────── */
+code {
+  background: #f0f4ea;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 8.5pt;
+  color: #2a5a00;
+}
+pre {
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+  padding: 8px;
+  border-radius: 4px;
+  font-size: 8pt;
+  overflow: hidden;
+  page-break-inside: avoid;
+}
+blockquote {
+  border-left: 4px solid #66b032;
+  background: #f7faef;
+  margin: 8px 0;
+  padding: 6px 12px;
+  color: #444;
+}
+
+/* ── Absätze & Listen ──────────────────────────── */
+p { margin: 6px 0; }
+ul, ol { margin: 6px 0; padding-left: 20px; }
+li { margin: 2px 0; }
+
+/* ── Footer-Note ───────────────────────────────── */
+.footer-note {
+  margin-top: 30px;
+  padding-top: 8px;
+  border-top: 1px solid #ccc;
+  font-size: 8pt;
+  color: #888;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="logo">WATERCRAFT</div>
+  <div class="subtitle">AEO Hub V2 Watercraft</div>
+  <div class="title">TEMPLATE-DOKU</div>
+  <div class="meta">
+    Alle Templates, SDC-Komponenten, Fields & Erweiterungsmöglichkeiten<br>
+    Version 1.0 · 08.08.2026<br>
+    Drupal 11 · AEO Hub V2 · Verifiziert im Großaudit 08.08.2026
+  </div>
+  <div class="badge">Für Entwickler & Theme-Arbeit</div>
+</div>
+<div class="toc">
+  <h2>Inhaltsverzeichnis</h2>
+  <ul><li>🧩
+TEMPLATE-DOKU — AEO Hub V2 Watercraft (Theme aeo_theme)</li>
+<li>  📑 INHALT</li>
+<li>  1. ARCHITEKTUR:
+3-SCHICHTEN-PRINZIP</li>
+<li>  2. DESIGN-TOKENS</li>
+<li>  3. TEMPLATE-DATEIEN
+(ÜBERSICHT — 21 Dateien)</li>
+<li>  4. LAYOUT-TEMPLATES</li>
+<li>  5. PAGE-TEMPLATES</li>
+<li>  6. NODE-TEMPLATES</li>
+<li>  7. VIEWS-TEMPLATES</li>
+<li>  8. SDC-KOMPONENTEN (ALLE 21)</li>
+<li>  9. CONTENT-TYPES &amp;amp;
+FIELD-MAPPING</li>
+<li>  10. PREPROCESS-LOGIK</li>
+<li>  11. CSS/JS-BESTAND</li>
+<li>  12. ERWEITERUNGEN: WAS IST
+MÖGLICH</li>
+<li>  13. CHECKLISTE: NEUE
+SEITE/SEKTION BAUEN</li></ul>
+</div>
+<h1 id="jigsaw-template-doku--aeo-hub-v2-watercraft-theme-aeo_theme">🧩
+TEMPLATE-DOKU — AEO Hub V2 Watercraft (Theme aeo_theme)</h1>
+<blockquote>
+<p><strong>Version:</strong> 1.0 (08.08.2026) · <strong>System:</strong>
+Drupal 11 · <strong>Theme:</strong> <code>aeo_theme</code>
+(SDC-Barebones, 3-Schichten-Prinzip) <strong>Grundlage:</strong> Live
+verifiziert (21 Templates, 21 SDCs, 28 CSS, Design-Tokens 100%
+Stitch-konform) <strong>Zweck:</strong> ALLE Template-Bereiche, alle
+Fields, alle SDCs — und was mit dem Template möglich ist.</p>
+</blockquote>
+<hr />
+<h2 id="bookmark_tabs-inhalt">📑 INHALT</h2>
+<ol type="1">
+<li><a href="#1-architektur-3-schichten-prinzip">Architektur:
+3-Schichten-Prinzip</a></li>
+<li><a href="#2-design-tokens">Design-Tokens</a></li>
+<li><a href="#3-template-dateien-übersicht">Template-Dateien
+(Übersicht)</a></li>
+<li><a href="#4-layout-templates">Layout-Templates</a></li>
+<li><a href="#5-page-templates">Page-Templates</a></li>
+<li><a href="#6-node-templates">Node-Templates</a></li>
+<li><a href="#7-views-templates">Views-Templates</a></li>
+<li><a href="#8-sdc-komponenten-alle-21">SDC-Komponenten (alle
+21)</a></li>
+<li><a href="#9-content-types--field-mapping">Content-Types &amp;
+Field-Mapping</a></li>
+<li><a href="#10-preprocess-logik">Preprocess-Logik</a></li>
+<li><a href="#11-cssjs-bestand">CSS/JS-Bestand</a></li>
+<li><a href="#12-erweiterungen-was-ist-möglich">Erweiterungen: Was ist
+möglich</a></li>
+<li><a href="#13-checkliste-neue-seitesektion-bauen">Checkliste: Neue
+Seite/Sektion bauen</a></li>
+</ol>
+<hr />
+<h2 id="1-architektur-3-schichten-prinzip">1. ARCHITEKTUR:
+3-SCHICHTEN-PRINZIP</h2>
+<pre><code>┌─────────────────────────────────────────────┐
+│  SCHICHT 3: TEMPLATES (Twig)                 │
+│  page--front, node--blog, views-view-...     │
+│  Nur Struktur + Props-Übergabe               │
+├─────────────────────────────────────────────┤
+│  SCHICHT 2: SDC-KOMPONENTEN (components/)    │
+│  hero, blog-card, footer, button ...         │
+│  component.yml (Props) + twig + css          │
+├─────────────────────────────────────────────┤
+│  SCHICHT 1: PREPROCESS (aeo_theme.theme)     │
+│  PHP: Felder → Props auflösen                │
+│  (image_url, title, price, ...)              │
+└─────────────────────────────────────────────┘</code></pre>
+<p><strong>Regeln:</strong></p>
+<ul>
+<li>Templates enthalten <strong>KEIN Inline-HTML-Markup</strong> für
+Inhalte — nur
+<code>{% include 'aeo_theme:&lt;komponente&gt;' with {...} only %}</code></li>
+<li>SDCs sind <strong>wiederverwendbar</strong> (gleiche Props = gleiche
+Optik)</li>
+<li>Preprocess liefert <strong>fertige Props</strong> (URLs aufgelöst,
+HTML bereinigt, Fallbacks gesetzt)</li>
+</ul>
+<p><strong>Vorteil:</strong> Backend-Felder ändern → Seite ändert sich.
+Kein HTML-Hand-Edit nötig.</p>
+<hr />
+<h2 id="2-design-tokens">2. DESIGN-TOKENS</h2>
+<p>Definiert in <code>css/design-tokens.css</code> (bzw.
+CSS-Variablen):</p>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Wert</th>
+<th>Verwendung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--aeo-bg</code></td>
+<td><code>#f7fbec</code></td>
+<td>Seitenhintergrund (Cream)</td>
+</tr>
+<tr>
+<td><code>--aeo-primary</code></td>
+<td><code>#316b00</code></td>
+<td>Primär (Buttons, Links, Headings)</td>
+</tr>
+<tr>
+<td><code>--aeo-primary-container</code></td>
+<td><code>#66b032</code></td>
+<td>Primär-Container (Hover, Akzente)</td>
+</tr>
+<tr>
+<td><code>--aeo-on-primary</code></td>
+<td><code>#ffffff</code></td>
+<td>Text auf Primär</td>
+</tr>
+<tr>
+<td><code>--aeo-on-primary-container</code></td>
+<td><code>#193d00</code></td>
+<td>Text auf Container</td>
+</tr>
+<tr>
+<td><code>--aeo-surface-container-low</code></td>
+<td><code>#f1f5e6</code></td>
+<td>Helle Flächen (Footer, Sektionen)</td>
+</tr>
+<tr>
+<td><code>--aeo-on-surface</code></td>
+<td><code>#181d14</code></td>
+<td>Text (anthrazit)</td>
+</tr>
+<tr>
+<td><code>--aeo-radius</code></td>
+<td><code>8px</code></td>
+<td>Rundung</td>
+</tr>
+<tr>
+<td><code>--hub-headline-font</code></td>
+<td>Bebas Neue</td>
+<td>Headlines</td>
+</tr>
+<tr>
+<td><code>--hub-body-font</code></td>
+<td>Inter</td>
+<td>Fließtext</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Pro-Hub-Override:</strong> Jeder Hub kann accent_color +
+Fonts überschreiben (Hub-Entity-Felder).</p>
+<hr />
+<h2 id="3-template-dateien-übersicht--21-dateien">3. TEMPLATE-DATEIEN
+(ÜBERSICHT — 21 Dateien)</h2>
+<h3 id="layout-1">Layout (1)</h3>
+<table>
+<thead>
+<tr>
+<th>Datei</th>
+<th>Zweck</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>layout/page.html.twig</code></td>
+<td>Basis-Layout: Navbar + Main + Footer</td>
+</tr>
+</tbody>
+</table>
+<h3 id="page-3">Page (3)</h3>
+<table>
+<thead>
+<tr>
+<th>Datei</th>
+<th>Zweck</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>page/page--front.html.twig</code></td>
+<td>Startseite (Hero, Feature, Blog, Instagram)</td>
+</tr>
+<tr>
+<td><code>page/page--404.html.twig</code></td>
+<td>404-Seite</td>
+</tr>
+<tr>
+<td><code>page/page--user--login.html.twig</code></td>
+<td>Login-Seite</td>
+</tr>
+<tr>
+<td>(<code>layout/page--contact.html.twig</code></td>
+<td>Kontakt-Layout)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="node-5">Node (5)</h3>
+<table>
+<thead>
+<tr>
+<th>Datei</th>
+<th>Zweck</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node/node--blog.html.twig</code></td>
+<td>Blog-Artikel (Detail)</td>
+</tr>
+<tr>
+<td><code>node/node--faq.html.twig</code></td>
+<td>FAQ-Eintrag</td>
+</tr>
+<tr>
+<td><code>node/node--product--card.html.twig</code></td>
+<td>Produkt-Karte (Listen)</td>
+</tr>
+<tr>
+<td><code>node/node--product--full.html.twig</code></td>
+<td>Produkt-Detail</td>
+</tr>
+<tr>
+<td><code>node/node--video.html.twig</code></td>
+<td>Video-Detail (Consent-Guard)</td>
+</tr>
+<tr>
+<td>(<code>node/node--video--card.html.twig</code></td>
+<td>Video-Karte)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="views-6">Views (6)</h3>
+<table>
+<thead>
+<tr>
+<th>Datei</th>
+<th>Zweck</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>views/views-view--frontpage-blogs--page-1.html.twig</code></td>
+<td>Blog-Liste (Startseite)</td>
+</tr>
+<tr>
+<td><code>views/views-view--frontpage-products--page-1.html.twig</code></td>
+<td>Produkt-Liste (Startseite)</td>
+</tr>
+<tr>
+<td><code>views/views-view--autoren--page-1.html.twig</code></td>
+<td>Autoren-Liste</td>
+</tr>
+<tr>
+<td><code>views/views-view--faq-overview--page-1.html.twig</code></td>
+<td>FAQ-Liste</td>
+</tr>
+<tr>
+<td><code>views/views-view--video-overview--page-1.html.twig</code></td>
+<td>Video-Liste</td>
+</tr>
+<tr>
+<td><code>views/views-view-unformatted--*.html.twig</code> (6)</td>
+<td>Row-Render (SDC-Karten)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-layout-templates">4. LAYOUT-TEMPLATES</h2>
+<h3 id="layoutpagehtmltwig"><code>layout/page.html.twig</code></h3>
+<p>Die Basis aller Seiten:</p>
+<pre><code>{% include &#39;aeo_theme:navbar&#39; with {...} %}
+&lt;main&gt; {{ page.content }} &lt;/main&gt;
+{% include &#39;aeo_theme:footer&#39; with {...} %}</code></pre>
+<p><strong>Bereiche (Drupal-Regionen):</strong>
+<code>page.content</code> (Hauptinhalt), Header/Navbar + Footer als
+SDC.</p>
+<hr />
+<h2 id="5-page-templates">5. PAGE-TEMPLATES</h2>
+<h3
+id="pagepage--fronthtmltwig-startseite"><code>page/page--front.html.twig</code>
+(Startseite)</h3>
+<p>Reihenfolge der Sektionen (verifiziert):</p>
+<pre><code>1. Hero (aeo_theme:hero) — WATERCRAFT + 2 CTAs
+2. Feature-Section (aeo_theme:feature-section) — „WARUM WATERCRAFT?&quot; 3 Karten
+3. Blog-Section (aeo_theme:blog-section) — „NEUESTE BEITRÄGE&quot;
+4. Instagram-Section (aeo_theme:instagram-section) — „FOLGE UNS @WATERCRAFT&quot;
+5. Footer (aeo_theme:footer)
++ Chat-Widget (Block, unten rechts)
++ Consent-Banner (Klaro)</code></pre>
+<p><strong>Props kommen aus:</strong>
+<code>aeo_theme_preprocess_page__front()</code> im Theme (liest Views +
+Config).</p>
+<h3
+id="pagepage--404htmltwig"><code>page/page--404.html.twig</code></h3>
+<p>Button-SDC + Hinweis, BEM-CSS, main/Anchor.</p>
+<h3
+id="pagepage--user--loginhtmltwig"><code>page/page--user--login.html.twig</code></h3>
+<p>Login-Formular in eigenem Wrapper (kein extends-Bug), login-page.css,
+Library.</p>
+<hr />
+<h2 id="6-node-templates">6. NODE-TEMPLATES</h2>
+<h3
+id="nodenode--bloghtmltwig"><code>node/node--blog.html.twig</code></h3>
+<pre><code>{% include &#39;aeo_theme:article&#39; with {
+  breadcrumb, category, date, title, author_name, image_url, image_alt, body, tags, ...
+} only %}</code></pre>
+<p><strong>Props aus:</strong>
+<code>aeo_theme_preprocess_node__blog()</code> — liest body,
+field_image, field_tags, field_autor_reference, field_aeo_answer.</p>
+<h3
+id="nodenode--faqhtmltwig"><code>node/node--faq.html.twig</code></h3>
+<pre><code>{% include &#39;aeo_theme:faq-item&#39; with { question, answer } only %}</code></pre>
+<p><strong>Props:</strong> title (Frage) + field_aeo_answer
+(Antwort).</p>
+<h3
+id="nodenode--product--cardhtmltwig-listen-karte"><code>node/node--product--card.html.twig</code>
+(Listen-Karte)</h3>
+<pre><code>{% include &#39;aeo_theme:card&#39; with { image_url, title, ... } %}</code></pre>
+<p>Oder product-area-card im Bereichs-Kontext.</p>
+<h3
+id="nodenode--product--fullhtmltwig-detail"><code>node/node--product--full.html.twig</code>
+(Detail)</h3>
+<pre><code>{% include &#39;aeo_theme:product-detail&#39; with {
+  breadcrumb, category, title, price, price_note, description, image_url, ...
+} only %}</code></pre>
+<p><strong>Props aus:</strong>
+<code>aeo_theme_preprocess_node__product()</code> — Shopify-Felder
+mappen (Preis, Bild, Tags).</p>
+<h3
+id="nodenode--videohtmltwig-detail-mit-consent"><code>node/node--video.html.twig</code>
+(Detail mit Consent)</h3>
+<pre><code>{% include &#39;aeo_theme:video-detail&#39; with {
+  title, media_embed, image_url, image_alt, answer
+} only %}</code></pre>
+<p><strong>Wichtig:</strong> <code>media_embed</code> = Render-Array
+(kein <code>|raw</code>). Consent-Guard: Video erst nach
+Klaro-Zustimmung.</p>
+<hr />
+<h2 id="7-views-templates">7. VIEWS-TEMPLATES</h2>
+<p>Jede View-Seite hat: <strong>Header-Template</strong> (page-1) +
+<strong>Row-Template</strong> (unformatted).</p>
+<h3
+id="views-view--frontpage-blogs--page-1htmltwig"><code>views-view--frontpage-blogs--page-1.html.twig</code></h3>
+<pre><code>{% include &#39;aeo_theme:blog-header&#39; with { title, categories } %}
+&lt;div class=&quot;blog-overview__grid&quot;&gt;
+  {{ rows }}  &lt;!-- jede Row = blog-card-SDC --&gt;
+&lt;/div&gt;
+{{ pager }}</code></pre>
+<h3
+id="views-view-unformatted--frontpage-blogshtmltwig-row"><code>views-view-unformatted--frontpage-blogs.html.twig</code>
+(Row)</h3>
+<pre><code>{% for row in rows %}
+  {% include &#39;aeo_theme:blog-card&#39; with {
+    image_url, image_alt, date, title, excerpt, link_url
+  } only %}
+{% endfor %}</code></pre>
+<p><strong>Gleiches Muster:</strong> autoren (autor-card), faq-overview
+(faq-item), video-overview (video-card), produktbereiche
+(product-area-card).</p>
+<hr />
+<h2 id="8-sdc-komponenten-alle-21">8. SDC-KOMPONENTEN (ALLE 21)</h2>
+<table>
+<thead>
+<tr>
+<th>SDC</th>
+<th>Props</th>
+<th>Verwendung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>navbar</strong></td>
+<td>brand_name, brand_logo_url, brand_url, items[], cta_label,
+cta_url</td>
+<td>Header auf allen Seiten</td>
+</tr>
+<tr>
+<td><strong>hero</strong></td>
+<td>title, subtitle, cta_label, cta_url, cta_secondary_label,
+cta_secondary_url</td>
+<td>Startseite</td>
+</tr>
+<tr>
+<td><strong>button</strong></td>
+<td>label, url, variant (primary/ghost)</td>
+<td>CTAs überall</td>
+</tr>
+<tr>
+<td><strong>feature-section</strong></td>
+<td>title, subtitle, features[], cta_label, cta_url</td>
+<td>Startseite „WARUM WATERCRAFT?"</td>
+</tr>
+<tr>
+<td><strong>blog-section</strong></td>
+<td>title, items[]</td>
+<td>Startseite Blog</td>
+</tr>
+<tr>
+<td><strong>blog-header</strong></td>
+<td>title, categories[]</td>
+<td>Blog-Übersicht</td>
+</tr>
+<tr>
+<td><strong>blog-card</strong></td>
+<td>image_url, image_alt, date, title, excerpt, link_url, tags[]</td>
+<td>Blog-Karten</td>
+</tr>
+<tr>
+<td><strong>article</strong></td>
+<td>breadcrumb, category, date, title, author_name, image_url, body,
+tags[]</td>
+<td>Blog-Detail</td>
+</tr>
+<tr>
+<td><strong>card</strong></td>
+<td>image_url, image_alt, badge, badge_variant, title, description,
+link_url</td>
+<td>Generische Karte (Produkt)</td>
+</tr>
+<tr>
+<td><strong>product-section</strong></td>
+<td>title, link_label, link_url, items[]</td>
+<td>Startseite Produkte</td>
+</tr>
+<tr>
+<td><strong>product-area-card</strong></td>
+<td>title, description, chips[], image_url, image_alt</td>
+<td>/produkte Bereichs-Karten</td>
+</tr>
+<tr>
+<td><strong>product-detail</strong></td>
+<td>breadcrumb, category, title, price, price_note, description,
+image_url, tags[]</td>
+<td>Produkt-Detail</td>
+</tr>
+<tr>
+<td><strong>faq-item</strong></td>
+<td>question, answer</td>
+<td>FAQ-Eintrag</td>
+</tr>
+<tr>
+<td><strong>video-card</strong></td>
+<td>image_url, image_alt, title, link_url, link_label, tags[]</td>
+<td>Video-Karten</td>
+</tr>
+<tr>
+<td><strong>video-detail</strong></td>
+<td>title, media_embed, image_url, image_alt, answer</td>
+<td>Video-Detail (Consent)</td>
+</tr>
+<tr>
+<td><strong>autor-card</strong></td>
+<td>image_url, image_alt, name, bio, social_links[]</td>
+<td>Autoren</td>
+</tr>
+<tr>
+<td><strong>instagram-section</strong></td>
+<td>title, subtitle, handle_url, items[]</td>
+<td>Startseite Instagram</td>
+</tr>
+<tr>
+<td><strong>contact-form</strong></td>
+<td>form_content, title</td>
+<td>Kontakt</td>
+</tr>
+<tr>
+<td><strong>contact-info</strong></td>
+<td>email, phone, address_lines, social_links[]</td>
+<td>Kontakt</td>
+</tr>
+<tr>
+<td><strong>map-section</strong></td>
+<td>pin_label, pin_subtitle</td>
+<td>Kontakt Karte</td>
+</tr>
+<tr>
+<td><strong>footer</strong></td>
+<td>nav_title, nav_links[], legal_title, legal_links[],
+newsletter_title, social_links[]</td>
+<td>Footer</td>
+</tr>
+<tr>
+<td><em>(animations</em></td>
+<td>Utility-Library, kein SDC</td>
+<td>Animationen)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Konventionen:</strong></p>
+<ul>
+<li>Jede SDC:
+<code>components/&lt;name&gt;/&lt;name&gt;.component.yml</code> +
+<code>.twig</code> + <code>.css</code></li>
+<li>Props via <code>with {...} only</code> — keine Leck-Variablen</li>
+<li>CSS-Klassen: BEM (<code>blog-card__title</code>), Präfix =
+SDC-Name</li>
+</ul>
+<hr />
+<h2 id="9-content-types--field-mapping">9. CONTENT-TYPES &amp;
+FIELD-MAPPING</h2>
+<h3 id="wie-fields--sdc-props-werden">Wie Fields → SDC-Props werden</h3>
+<pre><code>DB-Feld                    →  Preprocess               →  SDC-Prop
+─────────────────────────────────────────────────────────────────
+node.title                 →  $variables[&#39;title&#39;]     →  title
+node.field_image           →  file_url_generator       →  image_url + image_alt
+node.body                  →  check_markup()           →  body
+node.field_tags            →  Term-Label-Array         →  tags[]
+node.field_autor_reference →  Autor-Node laden         →  author_name, author_url
+node.field_hub_reference   →  Hub-Entity laden         →  hub_id (Filter)
+node.field_aeo_answer      →  strip_tags + Markup      →  answer
+product.field_shopify_*    →  Mapper                   →  price, description, image
+video.field_video_media    →  Render-Array             →  media_embed</code></pre>
+<h3 id="alle-felder-pro-typ-referenz">Alle Felder pro Typ
+(Referenz)</h3>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>blog</strong></td>
+<td>body, field_aeo_answer, field_aeo_score, field_autor_reference,
+field_faq_items, field_hub_reference, field_image, field_og_image,
+field_tags</td>
+</tr>
+<tr>
+<td><strong>product</strong></td>
+<td>field_aeo_answer, field_category_chip, field_hub_reference,
+field_og_image, field_shopify_* (13)</td>
+</tr>
+<tr>
+<td><strong>autor</strong></td>
+<td>field_aeo_answer, field_autor_bio, field_autor_image,
+field_autor_social_* (6), field_hub_reference, field_og_image</td>
+</tr>
+<tr>
+<td><strong>faq</strong></td>
+<td>field_aeo_answer, field_aeo_score, field_hub_reference,
+field_og_image</td>
+</tr>
+<tr>
+<td><strong>video</strong></td>
+<td>body, field_aeo_answer, field_aeo_score, field_faq_items,
+field_hub_reference, field_image, field_og_image, field_tags,
+field_video_media</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="10-preprocess-logik">10. PREPROCESS-LOGIK</h2>
+<p>Alle Preprocess-Funktionen in <code>aeo_theme.theme</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Funktion</th>
+<th>Liefert</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aeo_theme_preprocess_node__blog()</code></td>
+<td>article-Props</td>
+</tr>
+<tr>
+<td><code>aeo_theme_preprocess_node__faq()</code></td>
+<td>faq-item-Props</td>
+</tr>
+<tr>
+<td><code>aeo_theme_preprocess_node__product()</code></td>
+<td>card/product-detail-Props (Shopify-Mapping)</td>
+</tr>
+<tr>
+<td><code>aeo_theme_preprocess_node__video()</code></td>
+<td>video-detail-Props (media_embed)</td>
+</tr>
+<tr>
+<td><code>aeo_theme_preprocess_views_view_unformatted__*()</code></td>
+<td>Row-Props (Karten)</td>
+</tr>
+<tr>
+<td><code>aeo_theme_build_video_item()</code></td>
+<td>Video-Item-Helfer</td>
+</tr>
+<tr>
+<td><code>aeo_theme_build_blog_item()</code></td>
+<td>Blog-Item-Helfer</td>
+</tr>
+<tr>
+<td><code>aeo_theme_preprocess_page__front()</code></td>
+<td>Startseiten-Props (Views + Config)</td>
+</tr>
+<tr>
+<td><code>aeo_theme_preprocess_navbar()</code></td>
+<td>Navbar (Dead Code-Hinweis: prüfen!)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Regel:</strong> Preprocess bereinigt HTML (strip_tags,
+Markup::create) — nie <code>|raw|striptags</code> im Twig.</p>
+<hr />
+<h2 id="11-cssjs-bestand">11. CSS/JS-BESTAND</h2>
+<table>
+<thead>
+<tr>
+<th>Bereich</th>
+<th>Anzahl</th>
+<th>Zweck</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>css/</code> (komponenten-übergreifend)</td>
+<td>28 Dateien</td>
+<td>Global, Sektionen, quickfix</td>
+</tr>
+<tr>
+<td><code>components/*/*.css</code></td>
+<td>pro SDC</td>
+<td>Komponenten-Styling (auto-geladen)</td>
+</tr>
+<tr>
+<td><code>js/</code></td>
+<td>5 Dateien (inkl. vendor/klaro)</td>
+<td>Interaktionen, Consent, Chat</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Wichtig:</strong></p>
+<ul>
+<li>CSS-Aggregation deaktiviert (Dev) — in Produktion aktivieren für
+Performance</li>
+<li>Fonts <strong>self-hosted</strong> (Bebas Neue + Inter, woff2) — 0
+Google-Requests</li>
+<li><code>focus-visible.css</code> global (WCAG 2.4.7) — Tastatur-Fokus
+sichtbar</li>
+</ul>
+<hr />
+<h2 id="12-erweiterungen-was-ist-möglich">12. ERWEITERUNGEN: WAS IST
+MÖGLICH</h2>
+<h3 id="a-neue-sdc-komponente">A. Neue SDC-Komponente</h3>
+<ol type="1">
+<li>Ordner <code>components/&lt;name&gt;/</code> mit
+<code>&lt;name&gt;.component.yml</code> (Props) +
+<code>&lt;name&gt;.twig</code> + <code>&lt;name&gt;.css</code></li>
+<li>Im Template einbinden:
+<code>{% include 'aeo_theme:&lt;name&gt;' with {...} only %}</code></li>
+<li>Preprocess für Props ergänzen</li>
+<li>Gates G0-G3 (+ G4 bei Design) —
+<code>bash scripts/qa-gate.sh</code></li>
+</ol>
+<h3 id="b-neue-seite-views">B. Neue Seite (Views)</h3>
+<ol type="1">
+<li>View anlegen (Struktur → Views)</li>
+<li>Header-Template + Row-Template nach Muster (views-view--...)</li>
+<li>Menüpunkt (Struktur → Menü)</li>
+<li>Smoke-Routen-Liste erweitern
+(<code>scripts/smoke-routes.sh</code>)</li>
+</ol>
+<h3 id="c-neuer-content-typ">C. Neuer Content-Typ</h3>
+<ol type="1">
+<li>Typ + Felder anlegen (Struktur → Content-Typen)</li>
+<li>node--<type>.html.twig + SDC</li>
+<li>Preprocess-Funktion</li>
+<li>Metatag-Defaults (og:image!)</li>
+</ol>
+<h3 id="d-neuer-hub">D. Neuer Hub</h3>
+<ol type="1">
+<li>Hub-Entity anlegen (Struktur → Hub)</li>
+<li>Design-Tokens überschreiben (accent_color, Fonts)</li>
+<li>Inhalte zuordnen (field_hub_reference)</li>
+</ol>
+<h3 id="e-neue-design-änderung">E. Neue Design-Änderung</h3>
+<ol type="1">
+<li><strong>Stitch MCP</strong> → Screen generieren/ändern (Design =
+Quelle!)</li>
+<li>Philipp prüft Stitch-Screen VOR Build</li>
+<li>SDC-CSS nach Tokens umsetzen (nie hardcoded Farben)</li>
+<li>G4 Vision-Test gegen Stitch-Referenz</li>
+</ol>
+<hr />
+<h2 id="13-checkliste-neue-seitesektion-bauen">13. CHECKLISTE: NEUE
+SEITE/SEKTION BAUEN</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Stitch-Design vorhanden? Philipp hat
+freigegeben?</label></li>
+<li><label><input type="checkbox" />SDC angelegt (component.yml + twig +
+css) ODER bestehende genutzt</label></li>
+<li><label><input type="checkbox" />Preprocess-Funktion liefert
+Props</label></li>
+<li><label><input type="checkbox" />Template:
+<code>{% include 'aeo_theme:...' with {...} only %}</code>
+(3-Schichten!)</label></li>
+<li><label><input type="checkbox" />Keine Inline-Styles, keine
+hardcodierten Farben (nur Tokens)</label></li>
+<li><label><input type="checkbox" />Alt-Texte, aria-hidden,
+focus-visible beachtet</label></li>
+<li><label><input type="checkbox" />Hub-Isolation beachtet
+(field_hub_reference)</label></li>
+<li><label><input type="checkbox" />Metatag (og:image!)
+gesetzt</label></li>
+<li><label><input type="checkbox" /><code>drush cr</code> + Smoke-Test
+(<code>bash scripts/qa-gate.sh</code>)</label></li>
+<li><label><input type="checkbox" />G4 Vision gegen Stitch</label></li>
+<li><label><input type="checkbox" />Commit (1 Fix = 1 Commit) +
+MASTER_TODO-Update</label></li>
+</ul>
+<hr />
+<p><em>Template-Doku v1.0 · 08.08.2026 · 21 Templates + 21 SDCs + 28 CSS
+live verifiziert</em></p>
+
+<div class="footer-note">Watercraft · AEO Hub V2 · Handbuch v1.0 · 08.08.2026</div>
+</body>
+</html>

@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>ADMIN Handbuch — Watercraft</title>
+<style>/* Watercraft Handbuch PDF — Print-Stylesheet (A4) */
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm 16mm;
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 8pt;
+    color: #888;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 10pt;
+  line-height: 1.5;
+  color: #222;
+  margin: 0;
+}
+
+/* ── Cover ─────────────────────────────────────── */
+.cover {
+  page-break-after: always;
+  text-align: center;
+  padding-top: 120px;
+  height: 240mm;
+}
+.cover .logo {
+  font-family: 'Bebas Neue', 'Arial Black', sans-serif;
+  font-size: 42pt;
+  letter-spacing: 4px;
+  color: #316b00;
+  margin-bottom: 8px;
+}
+.cover .subtitle {
+  font-size: 16pt;
+  color: #555;
+  margin-bottom: 40px;
+}
+.cover .title {
+  font-size: 26pt;
+  font-weight: 700;
+  color: #181d14;
+  margin: 30px 0 10px;
+}
+.cover .meta {
+  font-size: 10pt;
+  color: #777;
+  line-height: 1.8;
+}
+.cover .badge {
+  display: inline-block;
+  margin-top: 30px;
+  padding: 8px 20px;
+  background: #66b032;
+  color: #fff;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 11pt;
+}
+
+/* ── Inhaltsverzeichnis ────────────────────────── */
+.toc { page-break-after: always; }
+.toc h2 {
+  font-size: 16pt;
+  color: #316b00;
+  border-bottom: 2px solid #316b00;
+  padding-bottom: 4px;
+}
+.toc ul { list-style: none; padding-left: 0; }
+.toc li { margin: 4px 0; }
+.toc a { color: #222; text-decoration: none; }
+
+/* ── Überschriften ─────────────────────────────── */
+h1 {
+  font-size: 20pt;
+  color: #181d14;
+  border-bottom: 3px solid #316b00;
+  padding-bottom: 6px;
+  page-break-before: always;
+  margin-top: 0;
+}
+h1:first-of-type { page-break-before: avoid; }
+h2 {
+  font-size: 14pt;
+  color: #316b00;
+  margin-top: 18px;
+  border-left: 4px solid #66b032;
+  padding-left: 8px;
+}
+h3 { font-size: 11.5pt; color: #181d14; margin-top: 14px; }
+h4 { font-size: 10.5pt; color: #444; }
+
+/* ── Tabellen ──────────────────────────────────── */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 9pt;
+}
+th {
+  background: #316b00;
+  color: #fff;
+  text-align: left;
+  padding: 6px 8px;
+}
+td {
+  border: 1px solid #ccc;
+  padding: 5px 8px;
+  vertical-align: top;
+}
+tr:nth-child(even) td { background: #f3f7ec; }
+
+/* ── Bilder / Screenshots ──────────────────────── */
+img {
+  display: block;
+  max-width: 100%;
+  max-height: 88mm;
+  width: auto;
+  margin: 8px auto;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+}
+figure {
+  margin: 10px 0;
+  page-break-inside: avoid;
+}
+figcaption {
+  font-size: 8pt;
+  color: #666;
+  text-align: center;
+  margin-top: 2px;
+}
+
+/* ── Code / Hinweise ───────────────────────────── */
+code {
+  background: #f0f4ea;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 8.5pt;
+  color: #2a5a00;
+}
+pre {
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+  padding: 8px;
+  border-radius: 4px;
+  font-size: 8pt;
+  overflow: hidden;
+  page-break-inside: avoid;
+}
+blockquote {
+  border-left: 4px solid #66b032;
+  background: #f7faef;
+  margin: 8px 0;
+  padding: 6px 12px;
+  color: #444;
+}
+
+/* ── Absätze & Listen ──────────────────────────── */
+p { margin: 6px 0; }
+ul, ol { margin: 6px 0; padding-left: 20px; }
+li { margin: 2px 0; }
+
+/* ── Footer-Note ───────────────────────────────── */
+.footer-note {
+  margin-top: 30px;
+  padding-top: 8px;
+  border-top: 1px solid #ccc;
+  font-size: 8pt;
+  color: #888;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="logo">WATERCRAFT</div>
+  <div class="subtitle">AEO Hub V2 Watercraft</div>
+  <div class="title">ADMIN-HANDBUCH</div>
+  <div class="meta">
+    Verwaltung, Inhalte, Hubs, KI-Chat, Crawler, Drupal-System (Watchdog, Cron, Cache, Rollen)<br>
+    Version 1.0 · 08.08.2026<br>
+    Drupal 11 · AEO Hub V2 · Verifiziert im Großaudit 08.08.2026
+  </div>
+  <div class="badge">Für Admin · Vollzugriff</div>
+</div>
+<div class="toc">
+  <h2>Inhaltsverzeichnis</h2>
+  <ul><li>🎛️
+ADMIN-HANDBUCH — AEO Hub V2 Watercraft (KOMPLETT)</li>
+<li>  📑 INHALT</li>
+<li>TEIL A — TÄGLICHE VERWALTUNG</li>
+<li>  1. LOGIN &amp;amp; ROLLEN</li>
+<li>  2. TOOLBAR &amp;amp; NAVIGATION</li>
+<li>  3. AEO DASHBOARD</li>
+<li>  4. INHALTE VERWALTEN (CONTENT)</li>
+<li>  5. INHALTE BEARBEITEN
+(NODE-EDIT)</li>
+<li>  6. WORKFLOW:
+ENTWURF → REVIEW → VERÖFFENTLICHEN</li>
+<li>  7. CONTENT-TYPEN &amp;amp;
+ALLE FELDER (verifiziert)</li>
+<li>TEIL B — STRUKTUR &amp;amp;
+KONFIGURATION</li>
+<li>  8. HUBS VERWALTEN (MULTI-HUB)</li>
+<li>  9. TAXONOMIE (KATEGORIEN/TAGS)</li>
+<li>  10. MENÜ VERWALTEN</li>
+<li>  11. VIEWS (LISTEN &amp;amp; FILTER)</li>
+<li>TEIL C — KI-CHAT &amp;amp;
+ANALYTICS</li>
+<li>  12. KI-CHAT-KONFIGURATION</li>
+<li>  13. CHAT-ANALYSE &amp;amp;
+PDF-REPORT</li>
+<li>  14. CRAWLER-REPORT</li>
+<li>TEIL D — DRUPAL-SYSTEM
+(WICHTIG!)</li>
+<li>  15. WATCHDOG (LOGS/FEHLER)</li>
+<li>  16. CRON (AUTOMATISCHE TASKS)</li>
+<li>  17. CACHE LEEREN</li>
+<li>  18. ROLLEN &amp;amp; BERECHTIGUNGEN</li>
+<li>  19. BENUTZER VERWALTEN</li>
+<li>  20. KONFIGURATION
+IMPORTIEREN/EXPORTIEREN</li>
+<li>  21. WARTUNGSMODUS</li>
+<li>  22. FEHLERBEHEBUNG</li>
+<li>  ✅
+ADMIN-CHECKLISTE (wöchentlich)</li></ul>
+</div>
+<h1 id="control_knobs-admin-handbuch--aeo-hub-v2-watercraft-komplett">🎛️
+ADMIN-HANDBUCH — AEO Hub V2 Watercraft (KOMPLETT)</h1>
+<blockquote>
+<p><strong>Version:</strong> 2.0 (08.08.2026) · <strong>System:</strong>
+Drupal 11 · <strong>URL:</strong> <a
+href="http://100.93.250.103">http://100.93.250.103</a> (Produktion:
+watercraft.einfach-online.dev) <strong>Zielgruppe:</strong>
+<strong>Administrator (Philipp)</strong> — alle Einstellungen, alle
+Bereiche, inkl. Drupal-Systemthemen (Watchdog, Cron, Cache, Rollen)
+<strong>Grundlage:</strong> Großes Audit Phase A+B+C (08.08.2026) — alle
+Funktionen live verifiziert · Systemdaten (Rollen, Permissions, Felder,
+Views, SDCs) direkt aus Drupal abgefragt</p>
+</blockquote>
+<hr />
+<h2 id="bookmark_tabs-inhalt">📑 INHALT</h2>
+<p><strong>Teil A — Tägliche Verwaltung</strong></p>
+<ol type="1">
+<li><a href="#1-login--rollen">Login &amp; Rollen</a></li>
+<li><a href="#2-toolbar--navigation">Toolbar &amp; Navigation</a></li>
+<li><a href="#3-aeo-dashboard">AEO Dashboard</a></li>
+<li><a href="#4-inhalte-verwalten-content">Inhalte verwalten
+(Content)</a></li>
+<li><a href="#5-inhalte-bearbeiten-node-edit">Inhalte bearbeiten
+(Node-Edit)</a></li>
+<li><a href="#6-workflow-entwurf--review--veröffentlichen">Workflow:
+Entwurf → Review → Veröffentlichen</a></li>
+<li><a href="#7-content-typen--alle-felder">Content-Typen &amp; alle
+Felder</a></li>
+</ol>
+<p><strong>Teil B — Struktur &amp; Konfiguration</strong> 8. <a
+href="#8-hubs-verwalten-multi-hub">Hubs verwalten (Multi-Hub)</a> 9. <a
+href="#9-taxonomie-kategorien-tags">Taxonomie (Kategorien/Tags)</a> 10.
+<a href="#10-menü-verwalten">Menü verwalten</a> 11. <a
+href="#11-views-listen--filter">Views (Listen &amp; Filter)</a></p>
+<p><strong>Teil C — KI-Chat &amp; Analytics</strong> 12. <a
+href="#12-ki-chat-konfiguration">KI-Chat-Konfiguration</a> 13. <a
+href="#13-chat-analyse--pdf-report">Chat-Analyse &amp; PDF-Report</a>
+14. <a href="#14-crawler-report">Crawler-Report</a></p>
+<p><strong>Teil D — Drupal-System (wichtig!)</strong> 15. <a
+href="#15-watchdog-logstfehler">Watchdog (Logs/Fehler)</a> 16. <a
+href="#16-cron-automatische-tasks">Cron (Automatische Tasks)</a> 17. <a
+href="#17-cache-leeren">Cache leeren</a> 18. <a
+href="#18-rollen--berechtigungen">Rollen &amp; Berechtigungen</a> 19. <a
+href="#19-benutzer-verwalten">Benutzer verwalten</a> 20. <a
+href="#20-konfiguration-importierenexportieren">Konfiguration
+importieren/exportieren</a> 21. <a
+href="#21-wartungsmodus">Wartungsmodus</a> 22. <a
+href="#22-fehlerbehebung">Fehlerbehebung</a></p>
+<hr />
+<h1 id="teil-a--tägliche-verwaltung">TEIL A — TÄGLICHE VERWALTUNG</h1>
+<h2 id="1-login--rollen">1. LOGIN &amp; ROLLEN</h2>
+<p><strong>Login:</strong> <code>/de/user/login</code> → Benutzername +
+Passwort → Anmelden.</p>
+<p><img src="file:///mnt/projekte/aeo-hub-v2/01_Design/HANDBUCH/screens/vp-login.png" alt="Login" /></p>
+<h3 id="rollen-aus-drupal-verifiziert">Rollen (aus Drupal
+verifiziert)</h3>
+<table>
+<thead>
+<tr>
+<th>Rolle</th>
+<th>ID</th>
+<th>Rechte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Administrator</strong></td>
+<td>administrator</td>
+<td>Alles: publish, Konfiguration, Benutzer, Module</td>
+</tr>
+<tr>
+<td><strong>Redakteur</strong></td>
+<td>content_editor</td>
+<td>Blog/FAQ/Videos/Autoren/Artikel anlegen + eigene bearbeiten, KEIN
+Publish</td>
+</tr>
+<tr>
+<td><strong>Influencer</strong></td>
+<td>influencer</td>
+<td>Blog + FAQ anlegen, eigene bearbeiten, KEIN Publish,
+Teamer-Dashboard</td>
+</tr>
+<tr>
+<td><strong>Angemeldeter Benutzer</strong></td>
+<td>authenticated</td>
+<td>Basis-Rechte</td>
+</tr>
+<tr>
+<td><strong>Gast</strong></td>
+<td>anonymous</td>
+<td>Nur Frontend lesen, Kontakt, Chat mit Consent</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rollen-permissions-detail--verifiziert">Rollen-Permissions
+(Detail — verifiziert)</h3>
+<table>
+<thead>
+<tr>
+<th>Berechtigung</th>
+<th>Redakteur</th>
+<th>Influencer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Blog anlegen</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>FAQ anlegen</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Video anlegen</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>Autor anlegen</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>Artikel anlegen</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>Eigene Blog/FAQ bearbeiten</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Eigene Blog/FAQ löschen</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Fremde Inhalte bearbeiten</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
+<td><strong>Veröffentlichen</strong></td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>Entwurf → „Zur Überprüfung"</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Ungedruckte Inhalte sehen</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Konsequenz:</strong> Nur der Admin veröffentlicht.
+Teammitglieder schicken zur Überprüfung.</p>
+<hr />
+<h2 id="2-toolbar--navigation">2. TOOLBAR &amp; NAVIGATION</h2>
+<p><img src="file:///mnt/projekte/aeo-hub-v2/01_Design/HANDBUCH/screens/vp-admin-toolbar.png" alt="Toolbar" /></p>
+<p>Nach Login als Admin erscheint die schwarze Toolbar:</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Funktion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Verwalten</strong></td>
+<td>Hauptmenü: Inhalt, Struktur, Design, Erweitern, Konfiguration,
+Benutzer, Berichte, Hilfe</td>
+</tr>
+<tr>
+<td><strong>Bearbeiten</strong></td>
+<td>Aktuelle Seite direkt editieren</td>
+</tr>
+<tr>
+<td><strong>Devel</strong></td>
+<td>Entwickler-Tools (PHP, Variablen, Router)</td>
+</tr>
+<tr>
+<td><strong>Ankündigungen</strong></td>
+<td>Drupal-Systemmeldungen</td>
+</tr>
+</tbody>
+</table>
+<h3 id="schnellzugriff-wichtige-pfade">Schnellzugriff (wichtige
+Pfade)</h3>
+<table>
+<thead>
+<tr>
+<th>Bereich</th>
+<th>Pfad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AEO Dashboard</strong></td>
+<td><code>/admin/aeo/dashboard</code></td>
+</tr>
+<tr>
+<td><strong>Inhalte (alle)</strong></td>
+<td><code>/admin/content</code></td>
+</tr>
+<tr>
+<td><strong>Neuer Inhalt</strong></td>
+<td><code>/node/add</code></td>
+</tr>
+<tr>
+<td><strong>Crawler-Report</strong></td>
+<td><code>/admin/reports/aeo-crawlers</code></td>
+</tr>
+<tr>
+<td><strong>AEO-Hub-Konfiguration</strong></td>
+<td><code>/admin/config/aeo-hub</code></td>
+</tr>
+<tr>
+<td><strong>Chat-Settings</strong></td>
+<td><code>/admin/config/aeo-hub/chat</code></td>
+</tr>
+<tr>
+<td><strong>Watchdog (Logs)</strong></td>
+<td><code>/admin/reports/dblog</code></td>
+</tr>
+<tr>
+<td><strong>Cron</strong></td>
+<td><code>/admin/config/system/cron</code></td>
+</tr>
+<tr>
+<td><strong>Cache leeren</strong></td>
+<td><code>/admin/config/development/performance</code></td>
+</tr>
+<tr>
+<td><strong>Rollen</strong></td>
+<td><code>/admin/people/roles</code></td>
+</tr>
+<tr>
+<td><strong>Benutzer</strong></td>
+<td><code>/admin/people</code></td>
+</tr>
+<tr>
+<td><strong>Struktur (Hubs, Taxonomie, Menü, Views)</strong></td>
+<td><code>/admin/structure</code></td>
+</tr>
+<tr>
+<td><strong>Konfiguration (Import/Export)</strong></td>
+<td><code>/admin/config/development/configuration</code></td>
+</tr>
+<tr>
+<td><strong>Teamer-Dashboard</strong></td>
+<td><code>/admin/teamer</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-aeo-dashboard">3. AEO DASHBOARD</h2>
+<p><strong>Pfad:</strong> <code>/admin/aeo/dashboard</code></p>
+<p><img src="file:///mnt/projekte/aeo-hub-v2/01_Design/HANDBUCH/screens/vp-admin-dashboard.png"
+alt="Admin Dashboard" /></p>
+<h3 id="31-übersicht-content-status">3.1 Übersicht (Content-Status)</h3>
+<table>
+<thead>
+<tr>
+<th>Kennzahl</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Total</td>
+<td>Gesamtzahl aller Inhalte (Nodes)</td>
+</tr>
+<tr>
+<td>Published</td>
+<td>Veröffentlicht</td>
+</tr>
+<tr>
+<td>Needs Review</td>
+<td>Wartet auf Freischaltung</td>
+</tr>
+<tr>
+<td>Draft</td>
+<td>Entwürfe</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-score-verteilung">3.2 Score-Verteilung</h3>
+<table>
+<thead>
+<tr>
+<th>Ampelfarbe</th>
+<th>Score</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🟢 Grün</td>
+<td>≥ 70</td>
+<td>Gut für KI-Suche optimiert</td>
+</tr>
+<tr>
+<td>🟡 Gelb</td>
+<td>40–69</td>
+<td>Verbesserbar</td>
+</tr>
+<tr>
+<td>🔴 Rot</td>
+<td>&lt; 40</td>
+<td>Handlungsbedarf</td>
+</tr>
+</tbody>
+</table>
+<p>Der <strong>Ø Score</strong> = Gesamtdurchschnitt (z.B. 50,7).</p>
+<h3 id="33-crawler-aktivität">3.3 Crawler-Aktivität</h3>
+<p>Requests von KI-Crawlern (GPTBot, PerplexityBot …): Total, JSON-LD,
+llms.txt, Sitemap, Days Tracked, Daily Average.</p>
+<h3 id="34-ki-chat-analyse-30-tage">3.4 KI-Chat-Analyse (30 Tage)</h3>
+<p>Total Requests · Response Rate · Ø Antwortlänge · Tokens/Kosten.
+Aufklappbar: Daily Requests, Top Questions, Knowledge Gaps, Business
+Report.</p>
+<h3 id="35-neueste-inhalte">3.5 Neueste Inhalte</h3>
+<p>Liste mit Readiness-Checks: ✅ JSON-LD · ✅ Answer · ✅ llms.txt · ✅
+Sitemap.</p>
+<hr />
+<h2 id="4-inhalte-verwalten-content">4. INHALTE VERWALTEN (CONTENT)</h2>
+<p><strong>Pfad:</strong> <code>/admin/content</code></p>
+<p><img src="file:///mnt/projekte/aeo-hub-v2/01_Design/HANDBUCH/screens/vp-admin-content.png"
+alt="Content-Übersicht" /></p>
+<h3 id="was-du-hier-siehst">Was du hier siehst</h3>
+<table>
+<thead>
+<tr>
+<th>Spalte</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Titel</td>
+<td>Inhalt + Typ-Icon</td>
+</tr>
+<tr>
+<td>Typ</td>
+<td>blog, product, autor, faq, video, page …</td>
+</tr>
+<tr>
+<td>Autor</td>
+<td>Wer hat erstellt</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Veröffentlicht / Entwurf / Zur Überprüfung</td>
+</tr>
+<tr>
+<td>Aktualisiert</td>
+<td>Letzte Änderung</td>
+</tr>
+<tr>
+<td>Aktionen</td>
+<td>Bearbeiten, Löschen (Dropdown)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="filter-nutzen">Filter nutzen</h3>
+<ol type="1">
+<li>Oben <strong>„Filter"</strong> aufklappen</li>
+<li>Nach <strong>Typ</strong> (z.B. Blog), <strong>Status</strong>
+(Veröffentlicht/Entwurf) oder <strong>Autor</strong> filtern</li>
+<li>„Anwenden" klicken</li>
+</ol>
+<h3 id="neuen-inhalt-anlegen">Neuen Inhalt anlegen</h3>
+<p><strong>„+ Inhalt hinzufügen"</strong> → Content-Typ wählen (Blog,
+FAQ, Video, Autor, Produkt …)</p>
+<h3 id="massenaktionen">Massenaktionen</h3>
+<p>Mit Checkboxen links mehrere Inhalte auswählen → unten
+<strong>„Aktion ausführen"</strong> → z.B. Veröffentlichen,
+Zurückziehen, Löschen.</p>
+<hr />
+<h2 id="5-inhalte-bearbeiten-node-edit">5. INHALTE BEARBEITEN
+(NODE-EDIT)</h2>
+<p><strong>Pfad:</strong> <code>/node/[id]/edit</code> (oder
+„Bearbeiten" in Toolbar/Content-Liste)</p>
+<p><img src="file:///mnt/projekte/aeo-hub-v2/01_Design/HANDBUCH/screens/vp-admin-node-edit.png" alt="Node-Edit" /></p>
+<h3 id="blog-formular-alle-felder-verifiziert">Blog-Formular (alle
+Felder, verifiziert)</h3>
+<table>
+<thead>
+<tr>
+<th>Feld</th>
+<th>Typ</th>
+<th>Erklärung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Titel</strong></td>
+<td>text</td>
+<td>Überschrift → H1 + SEO-Titel</td>
+</tr>
+<tr>
+<td><strong>Kurze Antwort (field_aeo_answer)</strong></td>
+<td>string_long</td>
+<td>1-3 Sätze, Antwort zuerst — <strong>wichtig für
+KI-Suche</strong></td>
+</tr>
+<tr>
+<td><strong>Text (body)</strong></td>
+<td>text_with_summary</td>
+<td>Artikel-Inhalt (WYSIWYG mit Zusammenfassung)</td>
+</tr>
+<tr>
+<td><strong>FAQ-Elemente (field_faq_items)</strong></td>
+<td>Paragraphs</td>
+<td>Zusatz-Fragen/Antworten zum Artikel</td>
+</tr>
+<tr>
+<td><strong>Bild (field_image)</strong></td>
+<td>image</td>
+<td>Titelbild</td>
+</tr>
+<tr>
+<td><strong>Kategorien (field_tags)</strong></td>
+<td>entity_reference</td>
+<td>Tags → Chips (ANGELTIPPS, KÖDER, TACKLE, TECHNIK)</td>
+</tr>
+<tr>
+<td><strong>Autor (field_autor_reference)</strong></td>
+<td>entity_reference</td>
+<td>Autor-Node</td>
+</tr>
+<tr>
+<td><strong>Hub (field_hub_reference)</strong></td>
+<td>entity_reference</td>
+<td>default/boilies/tackle/bekleidung</td>
+</tr>
+<tr>
+<td><strong>Social-Bild (field_og_image)</strong></td>
+<td>image</td>
+<td>Social-Share-Bild</td>
+</tr>
+<tr>
+<td><strong>Path-Alias</strong></td>
+<td>path</td>
+<td>URL (z.B. /blog/tigernuesse-richtig-kochen)</td>
+</tr>
+<tr>
+<td><strong>Moderation</strong></td>
+<td>moderation_state</td>
+<td>Entwurf / Zur Überprüfung / Veröffentlicht</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>boolean</td>
+<td>Veröffentlicht ja/nein</td>
+</tr>
+</tbody>
+</table>
+<h3 id="produkt-formular-shopify-synchronisiert">Produkt-Formular
+(Shopify-synchronisiert)</h3>
+<p>Felder sind <strong>feld_shopify_</strong>* (Auto-Sync vom
+Shopify-Import):</p>
+<ul>
+<li>field_shopify_id, handle, price, compare_at_price, image_url,
+body_html, vendor, product_type, tags, status, updated_at, options_json,
+variants_json</li>
+</ul>
+<p><strong>Nicht manuell pflegen</strong> — diese kommen vom
+Shopify-Import. Nur <strong>field_category_chip</strong> +
+<strong>field_hub_reference</strong> sind manuell.</p>
+<h3 id="speichern">Speichern</h3>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Wirkung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Speichern</strong></td>
+<td>Änderung übernehmen (bleibt im aktuellen Moderation-Status)</td>
+</tr>
+<tr>
+<td><strong>Speichern und veröffentlichen</strong></td>
+<td>Sofort live (nur Admin)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-workflow-entwurf--review--veröffentlichen">6. WORKFLOW:
+ENTWURF → REVIEW → VERÖFFENTLICHEN</h2>
+<p><strong>Der redaktionelle Workflow</strong> (Content-Moderation):</p>
+<pre><code>┌────────────┐     ┌─────────────────┐     ┌──────────────┐
+│  ENTWURF   │ ──► │ ZUR ÜBERPRÜFUNG │ ──► │ VERÖFFENTLICHT│
+│ (Teammit-  │     │ (Teammitglied    │     │ (Admin)       │
+│  glied)    │     │  schickt los)    │     │               │
+└────────────┘     └─────────────────┘     └──────────────┘</code></pre>
+<p><strong>Als Admin:</strong></p>
+<ol type="1">
+<li><strong>Verwalten → Inhalt</strong></li>
+<li>Filter: Status <strong>„Zur Überprüfung"</strong></li>
+<li>Beitrag öffnen → <strong>Bearbeiten</strong></li>
+<li>Moderation auf <strong>„Veröffentlicht"</strong> stellen</li>
+<li><strong>„Speichern und veröffentlichen"</strong></li>
+</ol>
+<p><strong>Tipp:</strong> So bleibt die Qualitätskontrolle bei dir —
+nichts geht ungeprüft live.</p>
+<hr />
+<h2 id="7-content-typen--alle-felder-verifiziert">7. CONTENT-TYPEN &amp;
+ALLE FELDER (verifiziert)</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Felder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>blog</strong></td>
+<td>body, field_aeo_answer, field_aeo_score, field_autor_reference,
+field_faq_items, field_hub_reference, field_image, field_og_image,
+field_tags</td>
+</tr>
+<tr>
+<td><strong>product</strong></td>
+<td>field_aeo_answer, field_category_chip, field_hub_reference,
+field_og_image, field_shopify_body_html, field_shopify_compare_at_price,
+field_shopify_handle, field_shopify_id, field_shopify_image_url,
+field_shopify_options_json, field_shopify_price,
+field_shopify_product_type, field_shopify_status, field_shopify_tags,
+field_shopify_updated_at, field_shopify_variants_json,
+field_shopify_vendor</td>
+</tr>
+<tr>
+<td><strong>autor</strong></td>
+<td>field_aeo_answer, field_autor_bio, field_autor_image,
+field_autor_social_facebook, field_autor_social_instagram,
+field_autor_social_linkedin, field_autor_social_tiktok,
+field_autor_social_twitter, field_autor_social_youtube,
+field_hub_reference, field_og_image</td>
+</tr>
+<tr>
+<td><strong>faq</strong></td>
+<td>field_aeo_answer, field_aeo_score, field_hub_reference,
+field_og_image</td>
+</tr>
+<tr>
+<td><strong>video</strong></td>
+<td>body, field_aeo_answer, field_aeo_score, field_faq_items,
+field_hub_reference, field_image, field_og_image, field_tags,
+field_video_media</td>
+</tr>
+<tr>
+<td><strong>article/page/event/howto/localbusiness</strong></td>
+<td>Standard-Felder (Titel, Body, ggf. Autor)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gemeinsame Felder:</strong> field_aeo_answer (10×),
+field_hub_reference (10×), field_og_image (10×)</p>
+<p><strong>Hinweis:</strong> Die Feld-IDs sind wichtig, wenn du mit
+Views/JSON-LD/SDC arbeitest — siehe Template-Doku.</p>
+<hr />
+<h1 id="teil-b--struktur--konfiguration">TEIL B — STRUKTUR &amp;
+KONFIGURATION</h1>
+<h2 id="8-hubs-verwalten-multi-hub">8. HUBS VERWALTEN (MULTI-HUB)</h2>
+<p><strong>Pfad:</strong> <code>/admin/structure/hub</code></p>
+<p><img src="file:///mnt/projekte/aeo-hub-v2/01_Design/HANDBUCH/screens/vp-admin-hub-edit.png" alt="Hub-Struktur" /></p>
+<h3 id="die-4-hubs">Die 4 Hubs</h3>
+<table>
+<thead>
+<tr>
+<th>Hub</th>
+<th>Zweck</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>default</strong> (Base)</td>
+<td>Haupt-Hub: Blog + Startseite</td>
+<td>4 blog</td>
+</tr>
+<tr>
+<td><strong>boilies</strong></td>
+<td>Köder-Produkte</td>
+<td>2 product</td>
+</tr>
+<tr>
+<td><strong>tackle</strong></td>
+<td>Tackle-Produkte</td>
+<td>2 product</td>
+</tr>
+<tr>
+<td><strong>bekleidung</strong></td>
+<td>Bekleidung</td>
+<td>0 (bereit)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="hub-einstellungen-pro-entity">Hub-Einstellungen pro Entity</h3>
+<table>
+<thead>
+<tr>
+<th>Feld</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hub_id</td>
+<td>Technischer Schlüssel (z.B. <code>boilies</code>)</td>
+</tr>
+<tr>
+<td>hub_name</td>
+<td>Anzeigename</td>
+</tr>
+<tr>
+<td>accent_color / headline_font / body_font / mono_font</td>
+<td>Design-Tokens (pro Hub überschreibbar)</td>
+</tr>
+<tr>
+<td>logo_path / favicon_path</td>
+<td>Branding-Dateien</td>
+</tr>
+<tr>
+<td>hero_title / hero_subtitle / tagline</td>
+<td>Hero-Inhalte</td>
+</tr>
+<tr>
+<td>hero_image / field_og_image</td>
+<td>Bilder</td>
+</tr>
+<tr>
+<td>cta_label / cta_url</td>
+<td>Call-to-Action</td>
+</tr>
+<tr>
+<td>social_links</td>
+<td>Footer-Social (Facebook, Instagram, YouTube)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>⚠️ Hub-Isolation:</strong> Produkte sind NUR auf Sub-Hubs
+sichtbar. Base-Hub zeigt keine Produkte (403 auf Produkt-Detail am Base
+= <strong>gewollt</strong>).</p>
+<hr />
+<h2 id="9-taxonomie-kategorientags">9. TAXONOMIE (KATEGORIEN/TAGS)</h2>
+<p><strong>Pfad:</strong> <code>/admin/structure/taxonomy</code></p>
+<h3 id="vokabular-tags">Vokabular „Tags"</h3>
+<p>Enthält die Blog-Kategorien: <strong>ANGELTIPPS, KÖDER, TACKLE,
+TECHNIK</strong></p>
+<p><strong>Neue Kategorie anlegen:</strong></p>
+<ol type="1">
+<li><strong>Struktur → Taxonomie → Tags → „+ Begriff
+hinzufügen"</strong></li>
+<li>Name eintragen (z.B. „AUSRÜSTUNG")</li>
+<li>Speichern</li>
+</ol>
+<p><strong>Oder beim Blog-Schreiben</strong> (Redakteur tippt → „+ Neue
+Kategorie erstellen").</p>
+<hr />
+<h2 id="10-menü-verwalten">10. MENÜ VERWALTEN</h2>
+<p><strong>Pfad:</strong>
+<code>/admin/structure/menu/manage/main</code></p>
+<h3 id="hauptmenü-verifiziert">Hauptmenü (verifiziert)</h3>
+<table>
+<thead>
+<tr>
+<th>Titel</th>
+<th>Pfad</th>
+<th>Gewicht</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Startseite</td>
+<td>/de</td>
+<td>-50</td>
+</tr>
+<tr>
+<td>Blog</td>
+<td>/de/blog</td>
+<td>-49</td>
+</tr>
+<tr>
+<td>Produkte</td>
+<td>/de/produkte</td>
+<td>-48</td>
+</tr>
+<tr>
+<td>FAQ</td>
+<td>/de/faq</td>
+<td>-47</td>
+</tr>
+<tr>
+<td>Kontakt</td>
+<td>/de/contact</td>
+<td>-46</td>
+</tr>
+<tr>
+<td>KI-Chat</td>
+<td>/de/aeo/chat-test</td>
+<td>-45</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Neuer Menüpunkt:</strong></p>
+<ol type="1">
+<li><strong>Struktur → Menüs → Hauptnavigation → „+ Link
+hinzufügen"</strong></li>
+<li>Titel + Pfad (z.B. <code>/de/faq</code>)</li>
+<li>Gewicht (je kleiner, desto weiter links)</li>
+<li>Speichern</li>
+</ol>
+<hr />
+<h2 id="11-views-listen--filter">11. VIEWS (LISTEN &amp; FILTER)</h2>
+<p><strong>Pfad:</strong> <code>/admin/structure/views</code></p>
+<h3 id="verifizierte-views-22">Verifizierte Views (22)</h3>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>Zweck</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>frontpage_blogs</strong></td>
+<td>Blog-Cards auf Startseite</td>
+</tr>
+<tr>
+<td><strong>frontpage_products</strong></td>
+<td>Produkt-Cards auf Startseite</td>
+</tr>
+<tr>
+<td><strong>produktbereiche</strong></td>
+<td>/de/produkte (3 Bereichs-Karten)</td>
+</tr>
+<tr>
+<td><strong>faq_overview</strong></td>
+<td>/de/faq</td>
+</tr>
+<tr>
+<td><strong>video_overview</strong></td>
+<td>/de/videos</td>
+</tr>
+<tr>
+<td><strong>autoren</strong></td>
+<td>/de/autoren</td>
+</tr>
+<tr>
+<td><strong>autor_articles</strong></td>
+<td>Artikel eines Autors</td>
+</tr>
+<tr>
+<td><strong>archive</strong></td>
+<td>Blog-Archiv</td>
+</tr>
+<tr>
+<td><strong>frontpage</strong></td>
+<td>Startseiten-Content</td>
+</tr>
+<tr>
+<td><strong>watchdog</strong></td>
+<td>System-Logs (Drupal-Standard)</td>
+</tr>
+<tr>
+<td>+ content, content_recent, files, glossary, media, media_library,
+redirect, taxonomy_term, user_admin_people, who_s_new, who_s_online,
+block_content, contact_messages</td>
+<td>Drupal-Standard</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Wichtig für Redakteure:</strong> Views rendern die Listen —
+wenn ein Beitrag nicht in einer Liste erscheint, prüfe: (1)
+Veröffentlicht? (2) Richtiger Hub? (3) View-Filter?</p>
+<hr />
+<h1 id="teil-c--ki-chat--analytics">TEIL C — KI-CHAT &amp;
+ANALYTICS</h1>
+<h2 id="12-ki-chat-konfiguration">12. KI-CHAT-KONFIGURATION</h2>
+<p><strong>Pfad:</strong> <code>/admin/config/aeo-hub/chat</code></p>
+<p><img src="file:///mnt/projekte/aeo-hub-v2/01_Design/HANDBUCH/screens/vp-admin-chat-settings.png"
+alt="Chat-Settings" /></p>
+<h3 id="einstellungen">Einstellungen</h3>
+<table>
+<thead>
+<tr>
+<th>Bereich</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DeepSeek API-Key</strong></td>
+<td>LLM-Anbieter (aus .env — nie hier hart speichern)</td>
+</tr>
+<tr>
+<td><strong>Modell</strong></td>
+<td>Welches LLM-Modell antwortet</td>
+</tr>
+<tr>
+<td><strong>Budget / Token-Limit</strong></td>
+<td>Begrenzung pro Session/Anfrage</td>
+</tr>
+<tr>
+<td><strong>Consent-Pflicht</strong></td>
+<td>DSGVO: Chat erst nach Einwilligung</td>
+</tr>
+<tr>
+<td><strong>Antwort-Länge</strong></td>
+<td>Max. Zeichen der Antwort</td>
+</tr>
+</tbody>
+</table>
+<h3 id="so-funktioniert-der-chat-vom-nutzer-gesehen">So funktioniert der
+Chat (vom Nutzer gesehen)</h3>
+<ol type="1">
+<li>Grüner Button <strong>„KI-Chat öffnen"</strong> (unten rechts)</li>
+<li>Panel mit Consent-Checkbox + Datenschutz-Link</li>
+<li>Frage → Antwort vom LLM</li>
+<li><strong>Ohne Consent:</strong> <code>consent_required</code>
+(403)</li>
+</ol>
+<p><img src="file:///mnt/projekte/aeo-hub-v2/01_Design/HANDBUCH/screens/vp-front-chat-widget.png" alt="Chat-Widget" /></p>
+<hr />
+<h2 id="13-chat-analyse--pdf-report">13. CHAT-ANALYSE &amp;
+PDF-REPORT</h2>
+<p><strong>Pfad:</strong> <code>/admin/aeo/dashboard</code> →
+„KI-Chat-Analyse (30 Tage)"</p>
+<h3 id="kpis">KPIs</h3>
+<p>Total Requests · Response Rate · Ø Antwortlänge · Tokens/Kosten</p>
+<h3 id="pdf-report">PDF-Report</h3>
+<p><strong>Pfad:</strong> <code>/admin/aeo/chat-report/pdf-form</code>
+(oder Button im Dashboard)</p>
+<p><img src="file:///mnt/projekte/aeo-hub-v2/01_Design/HANDBUCH/screens/vp-admin-pdf-form.png" alt="PDF-Report" /></p>
+<ol type="1">
+<li>Zeitraum wählen</li>
+<li><strong>„PDF generieren"</strong> klicken</li>
+<li>PDF enthält: Chat-Analyse, Top-Fragen, Knowledge Gaps</li>
+</ol>
+<p><strong>Datenquelle:</strong> Tabelle <code>aeo_chat_log</code> (in
+Drupal: Berichte → AEO Chat Log).</p>
+<hr />
+<h2 id="14-crawler-report">14. CRAWLER-REPORT</h2>
+<p><strong>Pfad:</strong> <code>/admin/reports/aeo-crawlers</code></p>
+<p><img src="file:///mnt/projekte/aeo-hub-v2/01_Design/HANDBUCH/screens/vp-admin-crawler.png" alt="Crawler-Report" /></p>
+<p>Zeigt KI-Crawler-Aktivität:</p>
+<ul>
+<li>Total Requests · JSON-LD · llms.txt · Sitemap · Days Tracked · Daily
+Average</li>
+</ul>
+<p><strong>Tipp:</strong> Dauerhaft 0? → robots.txt + llms.txt prüfen,
+Seite in Google Search Console einreichen.</p>
+<hr />
+<h1 id="teil-d--drupal-system-wichtig">TEIL D — DRUPAL-SYSTEM
+(WICHTIG!)</h1>
+<h2 id="15-watchdog-logsfehler">15. WATCHDOG (LOGS/FEHLER)</h2>
+<p><strong>Pfad:</strong> <code>/admin/reports/dblog</code></p>
+<p><strong>Der Watchdog ist Drupals Fehler-Logbuch — bei JEDEM Problem
+zuerst hier schauen!</strong></p>
+<h3 id="was-du-siehst">Was du siehst</h3>
+<table>
+<thead>
+<tr>
+<th>Spalte</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ID</td>
+<td>Laufende Nummer</td>
+</tr>
+<tr>
+<td>Datum</td>
+<td>Wann</td>
+</tr>
+<tr>
+<td>Typ</td>
+<td>page not found, php, user, cron, system …</td>
+</tr>
+<tr>
+<td>Schweregrad</td>
+<td>Debuggen / Hinweis / Warnung / Fehler</td>
+</tr>
+<tr>
+<td>Meldung</td>
+<td>Was passiert ist</td>
+</tr>
+</tbody>
+</table>
+<h3 id="schweregrade-wichtig">Schweregrade (wichtig!)</h3>
+<table>
+<thead>
+<tr>
+<th>Grad</th>
+<th>Bedeutung</th>
+<th>Handlung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Debuggen</strong></td>
+<td>Info (z.B. Deprecated-Funktion)</td>
+<td>Meist harmlos, notieren</td>
+</tr>
+<tr>
+<td><strong>Hinweis</strong></td>
+<td>Normale Meldung</td>
+<td>Nichts tun</td>
+</tr>
+<tr>
+<td><strong>Warnung</strong></td>
+<td>Auffällig (z.B. 404)</td>
+<td>Prüfen ob häufig</td>
+</tr>
+<tr>
+<td><strong>Fehler</strong></td>
+<td>Ernst (z.B. PHP-Fehler, DB)</td>
+<td><strong>Sofort beheben</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="häufige-meldungen">Häufige Meldungen</h3>
+<table>
+<thead>
+<tr>
+<th>Meldung</th>
+<th>Bedeutung</th>
+<th>Lösung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>page not found</code></td>
+<td>Jemand rief nicht-existierende URL auf (auch Bots)</td>
+<td>Harmlos, wenn einzeln; bei Massen → Route prüfen</td>
+</tr>
+<tr>
+<td><code>Deprecated function: ReflectionProperty::setAccessible()...</code></td>
+<td>PHP 8.1-Warnung in Metatag-Views</td>
+<td>Harmlos, Drupal-Modul-Update abwarten</td>
+</tr>
+<tr>
+<td><code>PDOException</code></td>
+<td>DB-Fehler</td>
+<td><strong>Ernst</strong> — Hosting/DB prüfen</td>
+</tr>
+<tr>
+<td><code>Uncaught PHP Exception</code></td>
+<td>Code-Fehler</td>
+<td>Log in der Meldung lesen, Modul/Theme prüfen</td>
+</tr>
+</tbody>
+</table>
+<h3 id="watchdog-per-drush-terminal">Watchdog per Drush (Terminal)</h3>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/projekte/aeo-hub-v2/web</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">../vendor/bin/drush</span> watchdog:show <span class="at">--count</span><span class="op">=</span>20     <span class="co"># letzte 20</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">../vendor/bin/drush</span> watchdog:show <span class="at">--severity</span><span class="op">=</span>error  <span class="co"># nur Fehler</span></span></code></pre></div>
+<hr />
+<h2 id="16-cron-automatische-tasks">16. CRON (AUTOMATISCHE TASKS)</h2>
+<p><strong>Pfad:</strong> <code>/admin/config/system/cron</code></p>
+<h3 id="was-cron-macht">Was Cron macht</h3>
+<ul>
+<li>Indexierung, Queue-Verarbeitung (Shopify-Import), Cleanup,
+Metatag-Aktualisierung</li>
+</ul>
+<h3 id="status-prüfen">Status prüfen</h3>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/projekte/aeo-hub-v2/web</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">../vendor/bin/drush</span> php:eval <span class="st">&#39;echo \Drupal::state()-&gt;get(&quot;system.cron_last&quot;, &quot;nie&quot;);&#39;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># → Unix-Timestamp (z.B. 1786199281 = vor kurzem)</span></span></code></pre></div>
+<p><strong>Frisch = &lt; 24h.</strong> Wenn älter:</p>
+<ol type="1">
+<li><strong>Konfiguration → System → Cron</strong> öffnen</li>
+<li><strong>„Cron ausführen"</strong> klicken (manueller Run)</li>
+<li>Oder Drush: <code>../vendor/bin/drush cron</code></li>
+</ol>
+<p><strong>Dauerhaft:</strong> Cron via Server-Cron (crontab) alle 15
+Min einrichten:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">*/15</span> <span class="pp">*</span> <span class="pp">*</span> <span class="pp">*</span> <span class="pp">*</span> cd /mnt/projekte/aeo-hub-v2/web <span class="kw">&amp;&amp;</span> <span class="ex">../vendor/bin/drush</span> cron</span></code></pre></div>
+<hr />
+<h2 id="17-cache-leeren">17. CACHE LEEREN</h2>
+<p><strong>Pfad:</strong>
+<code>/admin/config/development/performance</code></p>
+<h3 id="warum">Warum</h3>
+<p>Nach Änderungen an Theme, Modulen, Konfiguration zeigt die Seite
+manchmal alte Inhalte.</p>
+<h3 id="so-leeren">So leeren</h3>
+<ol type="1">
+<li><strong>Konfiguration → Entwicklung → Performance</strong></li>
+<li><strong>„Cache löschen"</strong> klicken</li>
+<li>Fertig — Seite lädt neu</li>
+</ol>
+<h3 id="per-drush-schneller">Per Drush (schneller)</h3>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/projekte/aeo-hub-v2/web</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">../vendor/bin/drush</span> cr</span></code></pre></div>
+<p><strong>Hinweis:</strong> Das System nutzt <strong>Redis</strong> als
+Cache-Backend (Predis) — der Cache lebt im RAM, <code>drush cr</code>
+leert ihn sofort. Verifiziert: <code>get_class(\Drupal::cache())</code>
+= <code>Drupal\redis\Cache\Predis</code>.</p>
+<hr />
+<h2 id="18-rollen--berechtigungen">18. ROLLEN &amp; BERECHTIGUNGEN</h2>
+<p><strong>Pfad:</strong> <code>/admin/people/roles</code></p>
+<h3 id="rollen-ansehen">Rollen ansehen</h3>
+<table>
+<thead>
+<tr>
+<th>Rolle</th>
+<th>ID</th>
+<th>Standard?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gast</td>
+<td>anonymous</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Angemeldeter Benutzer</td>
+<td>authenticated</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Redakteur</td>
+<td>content_editor</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Administrator</td>
+<td>administrator</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Influencer</td>
+<td>influencer</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<h3 id="berechtigungen-bearbeiten">Berechtigungen bearbeiten</h3>
+<ol type="1">
+<li>Rolle → <strong>„Berechtigungen bearbeiten"</strong></li>
+<li>Haken setzen/entfernen (z.B. „Blog: eigene bearbeiten")</li>
+<li>Speichern</li>
+</ol>
+<p><strong>Wichtige Permission-Gruppen:</strong></p>
+<ul>
+<li><strong>Inhalt:</strong> create/edit/delete own/any blog
+content</li>
+<li><strong>Moderation:</strong> „Entwurf → Zur
+Überprüfung"-Übergang</li>
+<li><strong>Taxonomie:</strong> create/edit terms in tags</li>
+<li><strong>System:</strong> administer (nur Admin!)</li>
+</ul>
+<p><strong>⚠️ Nie dem Gast (anonymous) Admin-Rechte geben!</strong></p>
+<hr />
+<h2 id="19-benutzer-verwalten">19. BENUTZER VERWALTEN</h2>
+<p><strong>Pfad:</strong> <code>/admin/people</code></p>
+<h3 id="neuen-benutzer-anlegen">Neuen Benutzer anlegen</h3>
+<ol type="1">
+<li><strong>„+ Benutzer hinzufügen"</strong></li>
+<li>Benutzername, E-Mail, Passwort</li>
+<li><strong>Rolle(n)</strong> zuweisen (Redakteur/Influencer/Admin)</li>
+<li><strong>„Konto erstellen"</strong></li>
+</ol>
+<h3 id="benutzer-bearbeitendeaktivieren">Benutzer
+bearbeiten/deaktivieren</h3>
+<ul>
+<li>Klick auf Benutzer → Rollen ändern, Passwort zurücksetzen</li>
+<li><strong>„Konto sperren"</strong> → Zugriff sofort entzogen</li>
+</ul>
+<p><strong>Test-Zugänge (Stand Audit):</strong> | User | Passwort |
+Rolle | |------|----------|-------| | admin | AdminTest2026! |
+Administrator | | teamer1 | Teamertest2026! | Redakteur | | teamer2 |
+Teamertest2026! | Influencer |</p>
+<hr />
+<h2 id="20-konfiguration-importierenexportieren">20. KONFIGURATION
+IMPORTIEREN/EXPORTIEREN</h2>
+<p><strong>Pfad:</strong>
+<code>/admin/config/development/configuration</code></p>
+<h3 id="warum-1">Warum</h3>
+<p>Alle Einstellungen (Views, Content-Typen, Menüs, Rollen) liegen als
+YAML in <code>config/sync/</code>. Das ist die <strong>Source of
+Truth</strong> — nach Deploy/Änderungen synchronisieren.</p>
+<h3 id="import-nach-code-änderung">Import (nach Code-Änderung)</h3>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/projekte/aeo-hub-v2/web</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">../vendor/bin/drush</span> cim <span class="at">--source</span><span class="op">=</span>../config/sync <span class="at">-y</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">../vendor/bin/drush</span> cr</span></code></pre></div>
+<h3 id="export-nach-ui-änderung">Export (nach UI-Änderung)</h3>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">../vendor/bin/drush</span> cex <span class="at">--destination</span><span class="op">=</span>../config/sync <span class="at">-y</span></span></code></pre></div>
+<p><strong>Regel (Endspiel-Pipeline):</strong> <code>cex</code> SOFORT
+nach jeder Konfig-Änderung, <code>cim</code> vor jedem Test. Nie blind
+löschen — verwaiste Dateien erst Philipp zeigen.</p>
+<hr />
+<h2 id="21-wartungsmodus">21. WARTUNGSMODUS</h2>
+<p><strong>Pfad:</strong>
+<code>/admin/config/development/maintenance</code></p>
+<h3 id="wartung-aktivieren">Wartung aktivieren</h3>
+<ol type="1">
+<li><strong>Konfiguration → Entwicklung → Wartungsmodus</strong></li>
+<li>Checkbox <strong>„Website in den Wartungsmodus
+versetzen"</strong></li>
+<li>Meldung eintragen (z.B. „Wartungsarbeiten — bitte später
+wiederkehren")</li>
+<li>Speichern</li>
+</ol>
+<p><strong>Effekt:</strong> Nur Admins sehen die Seite, Besucher die
+Wartungsmeldung.</p>
+<p><strong>Per Drush:</strong></p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">../vendor/bin/drush</span> sset system.maintenance_mode 1   <span class="co"># AN</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">../vendor/bin/drush</span> sset system.maintenance_mode 0   <span class="co"># AUS</span></span></code></pre></div>
+<p><strong>Wichtig für Deploy:</strong> Vor Webhook-E2E-Tests
+(shopify_secrets) in den Wartungsmodus gehen.</p>
+<hr />
+<h2 id="22-fehlerbehebung">22. FEHLERBEHEBUNG</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Lösung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Seite zeigt 500</strong></td>
+<td>Watchdog prüfen (<code>/admin/reports/dblog</code>) → PHP-Fehler
+lesen</td>
+</tr>
+<tr>
+<td><strong>Änderung nicht sichtbar</strong></td>
+<td><code>drush cr</code> (Cache) → ggf. <code>drush cim</code>
+(Config)</td>
+</tr>
+<tr>
+<td><strong>Produkt-Detail 403 am Base-Hub</strong></td>
+<td>Gewollte Hub-Isolation — auf Sub-Hub aufrufen</td>
+</tr>
+<tr>
+<td><strong>Inhalt unsichtbar</strong></td>
+<td>Hub-Zuordnung + Status prüfen (field_hub_reference, moderation)</td>
+</tr>
+<tr>
+<td><strong>Chat antwortet nicht</strong></td>
+<td>Consent-Checkbox → API-Key prüfen
+(<code>/admin/config/aeo-hub/chat</code>)</td>
+</tr>
+<tr>
+<td><strong>Watchdog voller „page not found"</strong></td>
+<td>Bots/Crawler — harmlos; bei Mustern Route prüfen</td>
+</tr>
+<tr>
+<td><strong>Cron nicht gelaufen</strong></td>
+<td><code>/admin/config/system/cron</code> → manuell ausführen;
+Server-Crontab prüfen</td>
+</tr>
+<tr>
+<td><strong>Config nicht synchron</strong></td>
+<td><code>drush cim --source=../config/sync -y</code> +
+<code>drush cr</code></td>
+</tr>
+<tr>
+<td><strong>Login nach Update kaputt</strong></td>
+<td><code>drush cr</code> → ggf. <code>drush updb</code>
+(DB-Updates)</td>
+</tr>
+<tr>
+<td><strong>E-Mail geht nicht raus</strong></td>
+<td>SMTP-Zoho prüfen (smtp.zoho.eu:465, Passwort aus .env)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="white_check_mark-admin-checkliste-wöchentlich">✅
+ADMIN-CHECKLISTE (wöchentlich)</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Watchdog auf <strong>Fehler</strong>
+prüfen (<code>/admin/reports/dblog</code>, Severity=Fehler)</label></li>
+<li><label><input type="checkbox" />„Zur Überprüfung"-Beiträge
+freischalten (<code>/admin/content</code> → Filter)</label></li>
+<li><label><input type="checkbox" />Cron-Status prüfen
+(<code>system.cron_last</code> &lt; 24h)</label></li>
+<li><label><input type="checkbox" />Crawler-Aktivität im AEO-Dashboard
+checken</label></li>
+<li><label><input type="checkbox" />Chat-Analyse kurz ansehen
+(Top-Fragen, Knowledge Gaps)</label></li>
+<li><label><input type="checkbox" />Backups laufen?
+(Vault/Git/DB)</label></li>
+</ul>
+<hr />
+<p><em>Handbuch v2.0 · 08.08.2026 · Alle Systemdaten live aus Drupal
+verifiziert (Rollen, Permissions, Felder, Views, Menü,
+Watchdog)</em></p>
+
+<div class="footer-note">Watercraft · AEO Hub V2 · Handbuch v1.0 · 08.08.2026</div>
+</body>
+</html>

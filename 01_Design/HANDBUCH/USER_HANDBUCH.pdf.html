@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>USER Handbuch — Watercraft</title>
+<style>/* Watercraft Handbuch PDF — Print-Stylesheet (A4) */
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm 16mm;
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 8pt;
+    color: #888;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 10pt;
+  line-height: 1.5;
+  color: #222;
+  margin: 0;
+}
+
+/* ── Cover ─────────────────────────────────────── */
+.cover {
+  page-break-after: always;
+  text-align: center;
+  padding-top: 120px;
+  height: 240mm;
+}
+.cover .logo {
+  font-family: 'Bebas Neue', 'Arial Black', sans-serif;
+  font-size: 42pt;
+  letter-spacing: 4px;
+  color: #316b00;
+  margin-bottom: 8px;
+}
+.cover .subtitle {
+  font-size: 16pt;
+  color: #555;
+  margin-bottom: 40px;
+}
+.cover .title {
+  font-size: 26pt;
+  font-weight: 700;
+  color: #181d14;
+  margin: 30px 0 10px;
+}
+.cover .meta {
+  font-size: 10pt;
+  color: #777;
+  line-height: 1.8;
+}
+.cover .badge {
+  display: inline-block;
+  margin-top: 30px;
+  padding: 8px 20px;
+  background: #66b032;
+  color: #fff;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 11pt;
+}
+
+/* ── Inhaltsverzeichnis ────────────────────────── */
+.toc { page-break-after: always; }
+.toc h2 {
+  font-size: 16pt;
+  color: #316b00;
+  border-bottom: 2px solid #316b00;
+  padding-bottom: 4px;
+}
+.toc ul { list-style: none; padding-left: 0; }
+.toc li { margin: 4px 0; }
+.toc a { color: #222; text-decoration: none; }
+
+/* ── Überschriften ─────────────────────────────── */
+h1 {
+  font-size: 20pt;
+  color: #181d14;
+  border-bottom: 3px solid #316b00;
+  padding-bottom: 6px;
+  page-break-before: always;
+  margin-top: 0;
+}
+h1:first-of-type { page-break-before: avoid; }
+h2 {
+  font-size: 14pt;
+  color: #316b00;
+  margin-top: 18px;
+  border-left: 4px solid #66b032;
+  padding-left: 8px;
+}
+h3 { font-size: 11.5pt; color: #181d14; margin-top: 14px; }
+h4 { font-size: 10.5pt; color: #444; }
+
+/* ── Tabellen ──────────────────────────────────── */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 9pt;
+}
+th {
+  background: #316b00;
+  color: #fff;
+  text-align: left;
+  padding: 6px 8px;
+}
+td {
+  border: 1px solid #ccc;
+  padding: 5px 8px;
+  vertical-align: top;
+}
+tr:nth-child(even) td { background: #f3f7ec; }
+
+/* ── Bilder / Screenshots ──────────────────────── */
+img {
+  display: block;
+  max-width: 100%;
+  max-height: 88mm;
+  width: auto;
+  margin: 8px auto;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+}
+figure {
+  margin: 10px 0;
+  page-break-inside: avoid;
+}
+figcaption {
+  font-size: 8pt;
+  color: #666;
+  text-align: center;
+  margin-top: 2px;
+}
+
+/* ── Code / Hinweise ───────────────────────────── */
+code {
+  background: #f0f4ea;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 8.5pt;
+  color: #2a5a00;
+}
+pre {
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+  padding: 8px;
+  border-radius: 4px;
+  font-size: 8pt;
+  overflow: hidden;
+  page-break-inside: avoid;
+}
+blockquote {
+  border-left: 4px solid #66b032;
+  background: #f7faef;
+  margin: 8px 0;
+  padding: 6px 12px;
+  color: #444;
+}
+
+/* ── Absätze & Listen ──────────────────────────── */
+p { margin: 6px 0; }
+ul, ol { margin: 6px 0; padding-left: 20px; }
+li { margin: 2px 0; }
+
+/* ── Footer-Note ───────────────────────────────── */
+.footer-note {
+  margin-top: 30px;
+  padding-top: 8px;
+  border-top: 1px solid #ccc;
+  font-size: 8pt;
+  color: #888;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="logo">WATERCRAFT</div>
+  <div class="subtitle">Watercraft — Premium Köder & Tackle</div>
+  <div class="title">USER-HANDBUCH</div>
+  <div class="meta">
+    Blogbeiträge erstellen, Bilder, Kategorien, Workflow Entwurf → Review → Veröffentlichen<br>
+    Version 1.0 · 08.08.2026<br>
+    Drupal 11 · AEO Hub V2 · Verifiziert im Großaudit 08.08.2026
+  </div>
+  <div class="badge">Für Teammitglieder · Redakteure & Influencer</div>
+</div>
+<div class="toc">
+  <h2>Inhaltsverzeichnis</h2>
+  <ul><li>🎣
+USER-HANDBUCH — Watercraft Content-Team</li>
+<li>  📑 INHALT</li>
+<li>  1. DEINE ROLLE &amp;amp; RECHTE</li>
+<li>  2. EINLOGGEN</li>
+<li>  3. DIE WERKZEUGLEISTE
+(TOOLBAR)</li>
+<li>  4. NEUEN
+BLOG-BEITRAG ERSTELLEN (Schritt für Schritt)</li>
+<li>  5. BEITRAG WEITERBEARBEITEN</li>
+<li>  6. BEITRAG VERÖFFENTLICHEN
+(NUR ADMIN)</li>
+<li>  7. FAQ-EINTRAG ERSTELLEN</li>
+<li>  8. BILDER HOCHLADEN &amp;amp;
+ALT-TEXTE</li>
+<li>  9. KATEGORIEN (TAGS) VERGEBEN</li>
+<li>  10. AUTOR ZUORDNEN</li>
+<li>  11. HUB ZUORDNEN</li>
+<li>  12. HÄUFIGE FEHLER &amp;amp;
+LÖSUNGEN</li>
+<li>  ✅ DEIN TAGESABLAUF
+(Kurz)</li></ul>
+</div>
+<h1 id="fishing_pole_and_fish-user-handbuch--watercraft-content-team">🎣
+USER-HANDBUCH — Watercraft Content-Team</h1>
+<blockquote>
+<p><strong>Version:</strong> 2.0 (08.08.2026) · <strong>System:</strong>
+Drupal 11 · <strong>URL:</strong> <a
+href="http://100.93.250.103">http://100.93.250.103</a> (Produktion:
+watercraft.einfach-online.dev) <strong>Zielgruppe:</strong>
+<strong>Teammitglieder (Redakteure, Influencer)</strong> — alle, die
+Blogbeiträge, FAQ oder Inhalte erstellen <strong>Wichtig:</strong>
+Dieses Handbuch beschreibt den ALLTAG: Einloggen → Beitrag schreiben →
+Bild hochladen → Speichern. Alles Schritt für Schritt.</p>
+</blockquote>
+<hr />
+<h2 id="bookmark_tabs-inhalt">📑 INHALT</h2>
+<ol type="1">
+<li><a href="#1-deine-rolle--rechte">Deine Rolle &amp; Rechte</a></li>
+<li><a href="#2-einloggen">Einloggen</a></li>
+<li><a href="#3-die-werkzeugleiste-toolbar">Die Werkzeugleiste
+(Toolbar)</a></li>
+<li><a href="#4-neuen-blog-beitrag-erstellen-schritt-für-schritt">NEUEN
+BLOG-BEITRAG ERSTELLEN (Schritt für Schritt)</a></li>
+<li><a href="#5-beitrag-weiterbearbeiten">Beitrag
+weiterbearbeiten</a></li>
+<li><a href="#6-beitrag-veröffentlichen-nur-admin">Beitrag
+veröffentlichen (Nur Admin)</a></li>
+<li><a href="#7-faq-eintrag-erstellen">FAQ-Eintrag erstellen</a></li>
+<li><a href="#8-bilder-hochladen--alt-texte">Bilder hochladen &amp;
+Alt-Texte</a></li>
+<li><a href="#9-kategorien-tags-vergeben">Kategorien (Tags)
+vergeben</a></li>
+<li><a href="#10-autor-zuordnen">Autor zuordnen</a></li>
+<li><a href="#11-hub-zuordnen">Hub zuordnen</a></li>
+<li><a href="#12-häufige-fehler--lösungen">Häufige Fehler &amp;
+Lösungen</a></li>
+</ol>
+<hr />
+<h2 id="1-deine-rolle--rechte">1. DEINE ROLLE &amp; RECHTE</h2>
+<table>
+<thead>
+<tr>
+<th>Rolle</th>
+<th>Was du darfst</th>
+<th>Was du NICHT darfst</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Redakteur (content_editor)</strong></td>
+<td>Blog/FAQ/Videos/Autoren/Artikel anlegen, eigene Beiträge bearbeiten
++ löschen, Entwürfe → „Zur Überprüfung" schicken</td>
+<td><strong>Nicht veröffentlichen</strong> (nur Admin), fremde Beiträge
+nur lesen</td>
+</tr>
+<tr>
+<td><strong>Influencer (Teamer)</strong></td>
+<td>Blog + FAQ anlegen, eigene Beiträge bearbeiten + löschen</td>
+<td>Nicht veröffentlichen, keine Videos/Autoren/Artikel</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Der Workflow ist immer gleich:</strong></p>
+<pre><code>Entwurf → „Zur Überprüfung&quot; → Admin veröffentlicht</code></pre>
+<p><strong>Was bedeutet das für dich?</strong> Du schreibst den Beitrag,
+speicherst ihn, schickst ihn zur Überprüfung. Der Admin (Philipp) schaut
+ihn an und veröffentlicht. Das verhindert, dass unfertige Inhalte live
+gehen.</p>
+<hr />
+<h2 id="2-einloggen">2. EINLOGGEN</h2>
+<ol type="1">
+<li>Öffne: <strong><a
+href="http://100.93.250.103/de/user/login">http://100.93.250.103/de/user/login</a></strong></li>
+<li><strong>Benutzername</strong> eintragen (z.B. <code>teamer1</code>
+oder <code>teamer2</code>)</li>
+<li><strong>Passwort</strong> eintragen</li>
+<li><strong>„Anmelden"</strong> klicken</li>
+</ol>
+<p><img src="file:///mnt/projekte/aeo-hub-v2/01_Design/HANDBUCH/screens/vp-login.png" alt="Login" /></p>
+<p><strong>Nach dem Login:</strong></p>
+<ul>
+<li>Oben erscheint die <strong>schwarze Drupal-Werkzeugleiste</strong>
+(Toolbar)</li>
+<li>Als Influencer wirst du automatisch zum
+<strong>Teamer-Dashboard</strong> geleitet</li>
+<li>Als Redakteur bleibst du auf der Seite, die Werkzeugleiste ist
+sichtbar</li>
+</ul>
+<hr />
+<h2 id="3-die-werkzeugleiste-toolbar">3. DIE WERKZEUGLEISTE
+(TOOLBAR)</h2>
+<p>Nach dem Login siehst du oben die schwarze Leiste:</p>
+<p><img src="file:///mnt/projekte/aeo-hub-v2/01_Design/HANDBUCH/screens/vp-admin-toolbar.png" alt="Toolbar" /></p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Funktion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>WATERCRAFT</strong> (links)</td>
+<td>Zur Website-Startseite</td>
+</tr>
+<tr>
+<td><strong>Verwalten</strong></td>
+<td>Admin-Bereich (Inhalte, Struktur, Konfiguration)</td>
+</tr>
+<tr>
+<td><strong>Bearbeiten</strong></td>
+<td>Aktuelle Seite direkt im Editor öffnen</td>
+</tr>
+<tr>
+<td><strong>Ankündigungen</strong></td>
+<td>Drupal-Systemmeldungen</td>
+</tr>
+<tr>
+<td><strong>Konto</strong> (rechts)</td>
+<td>Abmelden, eigenes Profil</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Dein wichtigster Klick:</strong> <strong>Verwalten →
+Inhalt</strong> (oder direkt <code>/admin/content</code>) → dort siehst
+du alle Beiträge und den Button <strong>„+ Inhalt
+hinzufügen"</strong>.</p>
+<hr />
+<h2 id="4-neuen-blog-beitrag-erstellen-schritt-für-schritt">4. NEUEN
+BLOG-BEITRAG ERSTELLEN (Schritt für Schritt)</h2>
+<h3 id="schritt-1-inhalt-hinzufügen-öffnen">Schritt 1: „Inhalt
+hinzufügen" öffnen</h3>
+<ol type="1">
+<li><strong>Verwalten → Inhalt</strong> klicken (oder
+<code>/admin/content</code>)</li>
+<li>Button <strong>„+ Inhalt hinzufügen"</strong> klicken</li>
+<li>Content-Typ <strong>„Blog"</strong> wählen</li>
+</ol>
+<p><img src="file:///mnt/projekte/aeo-hub-v2/01_Design/HANDBUCH/screens/vp-admin-content.png"
+alt="Content-Übersicht" /></p>
+<h3 id="schritt-2-formular-ausfüllen">Schritt 2: Formular ausfüllen</h3>
+<p>Das Blog-Formular hat diese Felder (in dieser Reihenfolge):</p>
+<table>
+<thead>
+<tr>
+<th>Feld</th>
+<th>Was eintragen</th>
+<th>Pflicht?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Titel</strong></td>
+<td>Überschrift des Artikels (wird als H1 + Such-Titel)</td>
+<td>✅ Ja</td>
+</tr>
+<tr>
+<td><strong>Kurze Antwort (field_aeo_answer)</strong></td>
+<td>1-3 Sätze, die die Kernfrage beantworten — <strong>wichtig für
+KI-Suche</strong> (ChatGPT/Perplexity)</td>
+<td>✅ Ja</td>
+</tr>
+<tr>
+<td><strong>Text (body)</strong></td>
+<td>Der eigentliche Artikel-Inhalt</td>
+<td>✅ Ja</td>
+</tr>
+<tr>
+<td><strong>Bild (field_image)</strong></td>
+<td>Titelbild des Beitrags</td>
+<td>Empfohlen</td>
+</tr>
+<tr>
+<td><strong>Kategorien (field_tags)</strong></td>
+<td>Chips: ANGELTIPPS, KÖDER, TACKLE, TECHNIK</td>
+<td>✅ Ja</td>
+</tr>
+<tr>
+<td><strong>Autor (field_autor_reference)</strong></td>
+<td>Wer schreibt? (Dich selbst oder ein Teammitglied)</td>
+<td>✅ Ja</td>
+</tr>
+<tr>
+<td><strong>Hub (field_hub_reference)</strong></td>
+<td>Wo erscheint der Beitrag? (default = Hauptseite)</td>
+<td>✅ Ja</td>
+</tr>
+<tr>
+<td><strong>FAQ-Elemente (field_faq_items)</strong></td>
+<td>Optional: Zusatzfragen zum Artikel</td>
+<td>Nein</td>
+</tr>
+<tr>
+<td><strong>Social-Bild (field_og_image)</strong></td>
+<td>Bild für Social-Media-Vorschau (WhatsApp/Facebook)</td>
+<td>Empfohlen</td>
+</tr>
+</tbody>
+</table>
+<p><img src="file:///mnt/projekte/aeo-hub-v2/01_Design/HANDBUCH/screens/vp-admin-node-edit.png" alt="Node-Edit" /></p>
+<h3 id="schritt-3-speichern">Schritt 3: Speichern</h3>
+<p>Ganz unten im Formular:</p>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Wirkung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>„Speichern"</strong></td>
+<td>Speichert als <strong>Entwurf</strong> (noch nicht sichtbar)</td>
+</tr>
+<tr>
+<td><strong>„Speichern und veröffentlichen"</strong></td>
+<td>❌ <strong>Nur für Admin sichtbar</strong> — du hast diese Option
+nicht</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tipp:</strong> Speichere ruhig oft als Entwurf — nichts geht
+live, bis der Admin veröffentlicht.</p>
+<h3 id="schritt-4-zur-überprüfung-schicken">Schritt 4: Zur Überprüfung
+schicken</h3>
+<ol type="1">
+<li>Speichere den Beitrag (Entwurf)</li>
+<li>Der Status-Bereich (Moderation) zeigt: <strong>Entwurf</strong></li>
+<li>Ändere den Status auf <strong>„Zur Überprüfung"</strong> (Needs
+Review)</li>
+<li>Erneut <strong>„Speichern"</strong> klicken</li>
+</ol>
+<p>Jetzt weiß der Admin: „Es gibt etwas zum Freischalten." Er
+veröffentlicht es nach Prüfung.</p>
+<hr />
+<h2 id="5-beitrag-weiterbearbeiten">5. BEITRAG WEITERBEARBEITEN</h2>
+<ol type="1">
+<li><strong>Verwalten → Inhalt</strong> → deinen Beitrag finden (Filter:
+„Eigene" oder Typ „Blog")</li>
+<li>Klick auf <strong>„Bearbeiten"</strong> (Stift-Icon) beim
+Beitrag</li>
+<li>Änderungen machen → <strong>„Speichern"</strong></li>
+</ol>
+<p><strong>Nur eigene Beiträge</strong> kannst du bearbeiten. Fremde
+Beiträge sind für dich gesperrt (nur lesen).</p>
+<hr />
+<h2 id="6-beitrag-veröffentlichen-nur-admin">6. BEITRAG VERÖFFENTLICHEN
+(NUR ADMIN)</h2>
+<p><strong>Das machst nur du als Admin</strong> (siehe Admin-Handbuch,
+Abschnitt 4):</p>
+<ol type="1">
+<li><strong>Verwalten → Inhalt</strong></li>
+<li>Beitrag mit Status <strong>„Zur Überprüfung"</strong> finden</li>
+<li><strong>„Bearbeiten"</strong> → Moderation auf
+<strong>„Veröffentlicht"</strong> stellen</li>
+<li><strong>„Speichern und veröffentlichen"</strong></li>
+</ol>
+<p><strong>Als Teammitglied:</strong> Sobald der Admin veröffentlicht
+hat, ist dein Beitrag auf <code>/de/blog</code> und der Startseite
+sichtbar.</p>
+<hr />
+<h2 id="7-faq-eintrag-erstellen">7. FAQ-EINTRAG ERSTELLEN</h2>
+<ol type="1">
+<li><strong>Verwalten → Inhalt → + Inhalt hinzufügen → FAQ</strong></li>
+<li>Formular:
+<ul>
+<li><strong>Titel</strong> = die Frage (z.B. „Welche Boilies sind am
+besten für Karpfen?")</li>
+<li><strong>field_aeo_answer</strong> = die Antwort (1-3 Sätze, klar und
+direkt)</li>
+<li><strong>Hub</strong> = default</li>
+</ul></li>
+<li><strong>Speichern</strong> → zur Überprüfung</li>
+</ol>
+<p><strong>Tipp:</strong> Die FAQ-Antworten erscheinen auch in
+KI-Suchmaschinen — formuliere sie so, dass sie allein verständlich sind
+(Antwort zuerst!).</p>
+<hr />
+<h2 id="8-bilder-hochladen--alt-texte">8. BILDER HOCHLADEN &amp;
+ALT-TEXTE</h2>
+<h3 id="titelbild-field_image">Titelbild (field_image)</h3>
+<ol type="1">
+<li>Im Blog-Formular bei <strong>„Bild"</strong> auf <strong>„Datei
+auswählen"</strong> klicken</li>
+<li>Bild von deinem Computer wählen</li>
+<li><strong>Alt-Text</strong> eintragen — beschreibt das Bild (wichtig
+für Barrierefreiheit + SEO):
+<ul>
+<li>✅ Gut: „Karpfen beim Abhaken an einem See"</li>
+<li>❌ Schlecht: „IMG_1234.jpg"</li>
+</ul></li>
+<li><strong>„Hochladen"</strong> klicken</li>
+</ol>
+<h3 id="social-bild-field_og_image">Social-Bild (field_og_image)</h3>
+<p>Gleiches Vorgehen — dieses Bild erscheint, wenn der Beitrag in
+WhatsApp/Facebook geteilt wird. <strong>Empfehlung: 1200×630
+px.</strong></p>
+<hr />
+<h2 id="9-kategorien-tags-vergeben">9. KATEGORIEN (TAGS) VERGEBEN</h2>
+<p>Im Feld <strong>„Kategorien"</strong>:</p>
+<ol type="1">
+<li>Tippen (z.B. „Boilies") → bestehende Kategorie erscheint →
+auswählen</li>
+<li>Oder neue Kategorie anlegen (als Redakteur erlaubt)</li>
+</ol>
+<p><strong>Verfügbare Kategorien (Chips auf der Blog-Seite):</strong>
+<code>ANGELTIPPS · KÖDER · TACKLE · TECHNIK</code></p>
+<p><strong>Mehrere Kategorien:</strong> Halte Strg (Windows) / Cmd (Mac)
+gedrückt und klicke.</p>
+<hr />
+<h2 id="10-autor-zuordnen">10. AUTOR ZUORDNEN</h2>
+<p>Im Feld <strong>„Autor"</strong>:</p>
+<ol type="1">
+<li>In das Feld klicken</li>
+<li>Deinen Namen (oder den richtigen Autor) aus der Liste wählen</li>
+<li>Falls der Autor fehlt: <strong>Verwalten → Inhalt → + Inhalt
+hinzufügen → Autor</strong> anlegen (Name, Bio, Bild, Social-Links)</li>
+</ol>
+<p><strong>Tipp:</strong> Der Autor erscheint auf der Team-Seite
+(<code>/de/autoren</code>) und im Artikel — pflege Bio + Bild, das
+stärkt die Glaubwürdigkeit.</p>
+<hr />
+<h2 id="11-hub-zuordnen">11. HUB ZUORDNEN</h2>
+<p>Im Feld <strong>„Hub"</strong> wählst du, wo der Beitrag
+erscheint:</p>
+<table>
+<thead>
+<tr>
+<th>Hub</th>
+<th>Sichtbarkeit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>default</strong> (Base)</td>
+<td>Startseite + <code>/de/blog</code> (Haupt-Hub)</td>
+</tr>
+<tr>
+<td><strong>boilies</strong></td>
+<td>Nur Boilies-Bereich</td>
+</tr>
+<tr>
+<td><strong>tackle</strong></td>
+<td>Nur Tackle-Bereich</td>
+</tr>
+<tr>
+<td><strong>bekleidung</strong></td>
+<td>Nur Bekleidung-Bereich</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Standard für Blogbeiträge: <code>default</code></strong> — so
+erscheinen sie auf der Hauptseite.</p>
+<p><strong>⚠️ Wichtig:</strong> Ein Beitrag ist NUR im gewählten Hub
+sichtbar. Falscher Hub = Beitrag „verschwindet" (er ist da, nur
+woanders). Bei Unsicherheit: <code>default</code>.</p>
+<hr />
+<h2 id="12-häufige-fehler--lösungen">12. HÄUFIGE FEHLER &amp;
+LÖSUNGEN</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Ursache</th>
+<th>Lösung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>„Speichern und veröffentlichen" fehlt</strong></td>
+<td>Keine Admin-Rechte</td>
+<td>Normal — als Entwurf speichern, zur Überprüfung schicken</td>
+</tr>
+<tr>
+<td><strong>Beitrag ist nicht auf der Website</strong></td>
+<td>Status = Entwurf / nicht veröffentlicht</td>
+<td>Moderation auf „Zur Überprüfung" → Admin muss freischalten</td>
+</tr>
+<tr>
+<td><strong>Beitrag „verschwunden"</strong></td>
+<td>Falscher Hub gewählt</td>
+<td>Bearbeiten → Hub auf <code>default</code> setzen → speichern</td>
+</tr>
+<tr>
+<td><strong>Bild wird nicht angezeigt</strong></td>
+<td>Nur hochgeladen, nicht eingefügt</td>
+<td>Im Body-Editor: Bild anklicken → „Einfügen"</td>
+</tr>
+<tr>
+<td><strong>Kategorie nicht gefunden</strong></td>
+<td>Neue Kategorie nötig</td>
+<td>Beim Tippen „+ Neue Kategorie erstellen" wählen</td>
+</tr>
+<tr>
+<td><strong>Kann fremden Beitrag nicht bearbeiten</strong></td>
+<td>Nur eigene Beiträge editierbar (Rolle)</td>
+<td>Admin bitten, die Änderung zu machen</td>
+</tr>
+<tr>
+<td><strong>Ausgeloggt nach langer Pause</strong></td>
+<td>Session-Timeout</td>
+<td>Neu einloggen (Abschnitt 2)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="white_check_mark-dein-tagesablauf-kurz">✅ DEIN TAGESABLAUF
+(Kurz)</h2>
+<pre><code>1. Einloggen (/de/user/login)
+2. Verwalten → Inhalt → + Inhalt hinzufügen → Blog
+3. Titel + Kurze Antwort + Text + Bild + Kategorien + Autor + Hub (default)
+4. Speichern (Entwurf)
+5. Moderation → „Zur Überprüfung&quot; → Speichern
+6. Fertig — Admin veröffentlicht</code></pre>
+<hr />
+<p><em>Handbuch v2.0 · 08.08.2026 · Erstellt aus dem verifizierten
+System (Rollen/Permissions/Formular-Felder live geprüft)</em></p>
+
+<div class="footer-note">Watercraft · AEO Hub V2 · Handbuch v1.0 · 08.08.2026</div>
+</body>
+</html>
