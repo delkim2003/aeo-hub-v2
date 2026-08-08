@@ -24,7 +24,7 @@ ROUTES=(
 
 echo "── Smoke-Test gegen ${BASE_URL} ──"
 for r in "${ROUTES[@]}"; do
-  code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "${BASE_URL}${r}")
+  code=$(curl -sL -o /dev/null -w "%{http_code}" --max-time 8 "${BASE_URL}${r}")
   if [ "${code}" = "200" ] || [ "${code}" = "403" ]; then
     echo "  ✅ ${code}  ${r}"
   else
