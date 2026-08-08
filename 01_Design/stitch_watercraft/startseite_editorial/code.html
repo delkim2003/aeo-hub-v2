@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+
+<html class="light" lang="de"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WATERCRAFT - Premium Carp Fishing Editorial</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "outline-variant": "#c0cab4",
+                    "surface-bright": "#f7fbec",
+                    "surface-tint": "#316b00",
+                    "outline": "#717a67",
+                    "on-surface": "#181d14",
+                    "primary-fixed-dim": "#8dda58",
+                    "primary-container": "#66b032",
+                    "on-primary-fixed-variant": "#245100",
+                    "error-container": "#ffdad6",
+                    "surface-container-high": "#e5eadb",
+                    "on-primary-container": "#193d00",
+                    "on-primary": "#ffffff",
+                    "on-secondary": "#ffffff",
+                    "inverse-primary": "#8dda58",
+                    "surface-container-low": "#f1f5e6",
+                    "secondary-container": "#fdcd74",
+                    "on-error": "#ffffff",
+                    "on-tertiary-fixed": "#3c0029",
+                    "on-secondary-container": "#785601",
+                    "surface-container-lowest": "#ffffff",
+                    "secondary": "#7b5804",
+                    "on-tertiary": "#ffffff",
+                    "inverse-on-surface": "#eef3e4",
+                    "on-tertiary-fixed-variant": "#860e60",
+                    "tertiary-fixed": "#ffd8e9",
+                    "on-primary-fixed": "#0a2000",
+                    "on-error-container": "#93000a",
+                    "surface": "#f7fbec",
+                    "on-tertiary-container": "#6b004b",
+                    "primary": "#316b00",
+                    "surface-container": "#ebf0e1",
+                    "surface-variant": "#e0e4d6",
+                    "on-secondary-fixed": "#271900",
+                    "tertiary": "#a52d7a",
+                    "surface-dim": "#d7dccd",
+                    "surface-container-highest": "#e0e4d6",
+                    "secondary-fixed": "#ffdea6",
+                    "tertiary-fixed-dim": "#ffafd8",
+                    "tertiary-container": "#f46fbd",
+                    "background": "#f7fbec",
+                    "primary-fixed": "#a8f771",
+                    "inverse-surface": "#2d3228",
+                    "secondary-fixed-dim": "#eec068",
+                    "error": "#ba1a1a",
+                    "on-surface-variant": "#414939",
+                    "on-secondary-fixed-variant": "#5d4200",
+                    "on-background": "#181d14"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "unit": "8px",
+                    "margin-mobile": "16px",
+                    "margin-desktop": "48px",
+                    "gutter": "24px",
+                    "container-max": "1280px"
+            },
+            "fontFamily": {
+                    "body-md": [
+                            "Inter"
+                    ],
+                    "headline-sm": [
+                            "Bebas Neue"
+                    ],
+                    "body-lg": [
+                            "Inter"
+                    ],
+                    "headline-section": [
+                            "Bebas Neue"
+                    ],
+                    "display-hero": [
+                            "Bebas Neue"
+                    ],
+                    "label-caps": [
+                            "Inter"
+                    ]
+            },
+            "fontSize": {
+                    "body-md": [
+                            "16px",
+                            {
+                                    "lineHeight": "24px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "headline-sm": [
+                            "24px",
+                            {
+                                    "lineHeight": "1.1",
+                                    "letterSpacing": "0.05em",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "body-lg": [
+                            "18px",
+                            {
+                                    "lineHeight": "28px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "headline-section": [
+                            "48px",
+                            {
+                                    "lineHeight": "1.0",
+                                    "letterSpacing": "0.01em",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "display-hero": [
+                            "80px",
+                            {
+                                    "lineHeight": "0.9",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "label-caps": [
+                            "12px",
+                            {
+                                    "lineHeight": "16px",
+                                    "letterSpacing": "0.1em",
+                                    "fontWeight": "700"
+                            }
+                    ]
+            }
+    },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: theme('colors.surface-bright');
+            color: theme('colors.on-surface');
+        }
+    </style>
+</head>
+<body class="font-body-md antialiased min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<nav class="bg-surface dark:bg-surface w-full top-0 sticky border-b border-outline-variant/20 z-50">
+<div class="flex justify-between items-center px-margin-desktop py-4 max-w-container-max mx-auto">
+<!-- Brand Logo -->
+<a class="flex items-center gap-2" href="#">
+<img class="h-10 object-contain" data-alt="WATERCRAFT Brand Logo featuring a distinctive green W mark." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAIqRCzYAZaYXhBYhTWrwgkD7XqszRVEOrghDyv2qLt-e8GcG-ZrnHcC706AtLho4gUyXUGCP_gs7-_djtG66jOvMc3Gp61ED-QXnp__GrLJLMH4FEpAyDUA-pZqCaoKwktb7yRC5HFZjG-PSPL49K72b9mqgGG9A-qdx-cqQmkyBkq74HqNS8e2pSGQeJYROD_bdzRDmsa0RdNbeLAnmDtE0FjNtZLvncvvgKNU01ei81bCKJlMQni66FzYO7bze6MyG3MiUUQJduU"/>
+<span class="font-display-hero text-headline-sm tracking-tighter text-on-surface dark:text-on-surface uppercase">WATERCRAFT</span>
+</a>
+<!-- Navigation Links -->
+<div class="hidden md:flex items-center gap-8">
+<a class="text-primary font-bold border-b-2 border-primary pb-1 hover:text-primary transition-colors duration-200" href="#">Startseite</a>
+<a class="text-on-surface-variant font-body-md hover:text-primary transition-colors duration-200" href="#">Blog</a>
+<a class="text-on-surface-variant font-body-md hover:text-primary transition-colors duration-200" href="#">Produkte</a>
+<a class="text-on-surface-variant font-body-md hover:text-primary transition-colors duration-200" href="#">FAQ</a>
+<a class="text-on-surface-variant font-body-md hover:text-primary transition-colors duration-200" href="#">Kontakt</a>
+<a class="text-on-surface-variant font-body-md hover:text-primary transition-colors duration-200" href="#">Videos</a>
+<a class="text-on-surface-variant font-body-md hover:text-primary transition-colors duration-200" href="#">Team</a>
+</div>
+<!-- Trailing Action -->
+<div class="flex items-center gap-4">
+<button class="hidden md:block bg-primary-fixed text-on-primary-fixed font-label-caps text-label-caps px-6 py-3 rounded hover:bg-primary-fixed-dim transition-colors">SHOP NOW</button>
+<button class="md:hidden text-on-surface">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+</div>
+</nav>
+<main class="flex-grow">
+<!-- 1. HERO Section -->
+<section class="relative w-full h-[80vh] min-h-[600px] flex items-center justify-center overflow-hidden">
+<!-- Background Image -->
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A serene, misty lake at sunrise with a small wooden boat moored near the shore. The light is golden and ethereal, perfectly capturing the tranquil mood of early morning carp fishing." style="background-image: url('https://lh3.googleusercontent.com/aida/AP1WRLvWt_K7N5xLW2Rny3lghM4s66ZCYT7yeCEtMNl_d1KCp26ZVuFKTCknfPT3EqzSRSI7bVY2uEcqegTM4Cjl29vWhGGqUtQC5hzZiFyqcaPVWrpG8PAzJ9BuG1HMZMAtM_4U3AmONe6zsM3WB2_HI-zKeHjkbauKpIvpYr3l1klh0d2TtxUr1GqQyWi93G9NmkfFJ4gTnXeGbG4QvkbyCKwR_LmKUOANE6ZzGgRq3qHIO_ZhYfMBdZDYwRQ')">
+<!-- Overlay -->
+<div class="absolute inset-0 bg-on-surface/40"></div>
+</div>
+<!-- Content -->
+<div class="relative z-10 text-center px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto flex flex-col items-center gap-6">
+<h1 class="font-display-hero text-display-hero text-on-primary uppercase text-white tracking-wide drop-shadow-lg">
+                    WATERCRAFT
+                </h1>
+<p class="font-body-lg text-body-lg text-on-primary max-w-2xl text-white/90 font-medium">
+                    Premium Köder &amp; Tackle für Karpfenangler
+                </p>
+<div class="flex flex-col sm:flex-row gap-4 mt-8">
+<a class="bg-primary-fixed text-on-primary-fixed font-label-caps text-label-caps px-8 py-4 rounded hover:bg-primary-fixed-dim transition-colors shadow-sm" href="#produkte">
+                        JETZT ENTDECKEN
+                    </a>
+<a class="bg-transparent border border-on-primary text-on-primary font-label-caps text-label-caps px-8 py-4 rounded hover:bg-on-primary/10 transition-colors shadow-sm" href="#about">
+                        MEHR ERFAHREN
+                    </a>
+</div>
+</div>
+</section>
+<!-- 2. UNSERE PRODUKTE Section -->
+<section class="py-[160px] px-margin-mobile md:px-margin-desktop bg-surface-bright" id="produkte">
+<div class="max-w-container-max mx-auto">
+<div class="flex justify-between items-end mb-16 border-b border-outline-variant/30 pb-4">
+<div>
+<h2 class="font-headline-section text-headline-section text-on-surface uppercase inline-block border-b-4 border-primary pb-2">UNSERE PRODUKTE</h2>
+</div>
+<a class="font-label-caps text-label-caps text-primary hover:text-primary-fixed-dim transition-colors flex items-center gap-1 group" href="#">
+                        ALLE ANSEHEN
+                        <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</a>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<!-- Product Card 1 -->
+<div class="group border border-outline-variant/20 rounded-lg overflow-hidden bg-surface-container-lowest hover:shadow-lg transition-shadow duration-300 flex flex-col">
+<div class="aspect-square bg-surface-container-low overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A premium bag of carp fishing boilies resting on a natural wooden surface with a soft, diffused lighting setup." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZ_CdSKsmZCifb99ubuaq65Y9fU3FxPriYzgPjqh3CFAGDQBJKoXn8HqOcrlhYLQ3daSavQxj84aVPgs96JnSeLxiq5RckJU-BYAHTvigTJCO7M0lMV9oSq2J39NMlbOluZCckJtCo47u8cQ4VNk-1R-0ZAKsOQ9OjOvZhO-3xv7duL1OvzmwqiLUtnXNTjrL24WVCtcqsljV1A3auYJOmLtatkHZ413XBw0nSvhjPwsVETcY0ZI_rd8XblLpGxQGXmDrJJuaGX3kq"/>
+</div>
+<div class="p-6 flex flex-col flex-grow">
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2 uppercase">Krill &amp; Squid Boilies</h3>
+<p class="font-body-md text-on-surface-variant font-bold mt-auto mb-4">€ 14,99 / kg</p>
+<a class="font-label-caps text-label-caps text-primary hover:underline underline-offset-4 flex items-center gap-1" href="#">
+                                DETAILS <span class="material-symbols-outlined text-xs">chevron_right</span>
+</a>
+</div>
+</div>
+<!-- Product Card 2 -->
+<div class="group border border-outline-variant/20 rounded-lg overflow-hidden bg-surface-container-lowest hover:shadow-lg transition-shadow duration-300 flex flex-col">
+<div class="aspect-square bg-surface-container-low overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A bottle of concentrated carp fishing liquid attractant, neatly photographed against a clean, minimal cream background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFsXuR1M2_gPo3_ASPGAT34VFtqCewOXlHPs8MUf53p-J3ZboLVehjUElxMcSi6PyHfGvNJ2c2ELRt57jGsOGBjHbl8Nq8mW3rzZhqHolCXordPbCgpepW3DvZTOOoxN1Shp_WsbCXhZwcIvClM1x7nu8mGb6UmZF8RBGGjZjZftI6iaZcLCtRSbIDjxSdQymfFZzO_Ib0UJZp62XaRKHlZIp9Y2hvDrWv5bVw4Dnluulfj8v7ER1nvrU3HUWfROxu4V_PbQxAly4F"/>
+</div>
+<div class="p-6 flex flex-col flex-grow">
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2 uppercase">Liquid Extract</h3>
+<p class="font-body-md text-on-surface-variant font-bold mt-auto mb-4">€ 9,99</p>
+<a class="font-label-caps text-label-caps text-primary hover:underline underline-offset-4 flex items-center gap-1" href="#">
+                                DETAILS <span class="material-symbols-outlined text-xs">chevron_right</span>
+</a>
+</div>
+</div>
+<!-- Product Card 3 -->
+<div class="group border border-outline-variant/20 rounded-lg overflow-hidden bg-surface-container-lowest hover:shadow-lg transition-shadow duration-300 flex flex-col">
+<div class="aspect-square bg-surface-container-low overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A set of premium carp fishing pop-ups in a small tub, highlighting their bright colors against a neutral backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCeqNkOJwZpU_PtLUSgJ-NjliV4egv0Mo0JjwC2jInVjrMvk-4ZsoMRxlb7uSIu1v-wXGql6sbWCqkwtyTMS2nqQN5chi22550_8OqaHOP_hcKvgeamCeJ3hMXAijDo7tvC2u7KZe3TlpZW0gGzDIpX-l0x8X3q8ywlPJw3hiXkSS6oLHUPq3DAqtaipCRFdkyBwwYY4rO5Ad6q2b3ME5QYktXuAJocPmhMPEAZrgjGuDdYpMFRJM6OoOmUNAopVYKdF6XR3Rd_OI9v"/>
+</div>
+<div class="p-6 flex flex-col flex-grow">
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2 uppercase">Neon Pop-Ups</h3>
+<p class="font-body-md text-on-surface-variant font-bold mt-auto mb-4">€ 7,50</p>
+<a class="font-label-caps text-label-caps text-primary hover:underline underline-offset-4 flex items-center gap-1" href="#">
+                                DETAILS <span class="material-symbols-outlined text-xs">chevron_right</span>
+</a>
+</div>
+</div>
+<!-- Product Card 4 -->
+<div class="group border border-outline-variant/20 rounded-lg overflow-hidden bg-surface-container-lowest hover:shadow-lg transition-shadow duration-300 flex flex-col">
+<div class="aspect-square bg-surface-container-low overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A high-quality carp fishing rig ready to be deployed, showcased with precision focus on a slightly textured surface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3KT3tcFUzVp7JS34XXiVgsYLS_LvuHbp6d3llChyXvbtk9bZrnIzRnX3FoPKNxh_5lrspcEVgiGcE49SEe9J7AC6EhAhhacdLvPtVgY6U1RB7dQgcUho8UT67OdYe3Xn4-BC6NUrrRU3IASHGpP-lahfbWsJJvVKYtSEqOJ0EQT09h5LtGCgxhHVsJ2lj9sCmVRLMtXsem3kr_QnKs1NE8xGKaR4Ms8UGwIK8DtgNFiF4QwM88_19XzCs7B5lsXYDcp5FjBt1DyoP"/>
+</div>
+<div class="p-6 flex flex-col flex-grow">
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2 uppercase">Tungsten Terminal Tackle</h3>
+<p class="font-body-md text-on-surface-variant font-bold mt-auto mb-4">€ 5,99</p>
+<a class="font-label-caps text-label-caps text-primary hover:underline underline-offset-4 flex items-center gap-1" href="#">
+                                DETAILS <span class="material-symbols-outlined text-xs">chevron_right</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. NEUESTE BEITRÄGE Section -->
+<section class="py-[160px] px-margin-mobile md:px-margin-desktop bg-[#e8f5e9]">
+<div class="max-w-container-max mx-auto">
+<div class="text-center mb-16">
+<span class="font-label-caps text-label-caps text-primary tracking-widest uppercase mb-4 block">AUS DEM BLOG</span>
+<h2 class="font-headline-section text-headline-section text-on-surface uppercase">Neueste Beiträge</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Blog Card 1 -->
+<article class="flex flex-col group cursor-pointer">
+<div class="aspect-[4/3] rounded-lg overflow-hidden mb-6 relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="An angler holding a large, beautiful carp by a misty lake in the early morning, showing the success of using premium bait." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNHStUKNmm1X6rtsYyE5PGNHjzSavZNAQzisog2WtDNqEdTMjUmymT5K7KA11BPp--3kbPIwIOMKrmQitNuYM3dUHszjcUyursVZHSwouEriKuuG_3-h55kvNUbddcZ_pi8VJKrDBjsA6bGYGsskBtviExf7XmE5LS_8weV3WYh80Ui1INsofJNu_plc9l1SkDcKj08Q4gpDnz9YLt2IOMVfKQ1Hrl4iGzp0sjObgNoUHsAFl42isFCIlmsjDKsr-NDqa-6pGuXmRn"/>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant mb-2">12. Okt 2024</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-3 uppercase group-hover:text-primary transition-colors">Frühjahrsstrategien für dicke Fische</h3>
+<p class="font-body-md text-on-surface-variant mb-4 line-clamp-2">Entdecke die besten Taktiken, um die ersten großen Karpfen des Jahres zu überlisten, sobald das Wasser wärmer wird.</p>
+<a class="font-label-caps text-label-caps text-primary mt-auto inline-flex items-center gap-1 border-b border-transparent hover:border-primary pb-1 w-fit transition-all" href="#">
+                            WEITERLESEN <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</article>
+<!-- Blog Card 2 -->
+<article class="flex flex-col group cursor-pointer">
+<div class="aspect-[4/3] rounded-lg overflow-hidden mb-6 relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A close-up shot of various carp fishing rigs and baits neatly arranged on a tackle box, demonstrating technical preparation." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDLgRp6Pl6LB8k9vTBga9G68vqO0LskZsWO6hTorpMGKFcQY-mRaxThGEIOT8958yf9sPEya9LMhlG0mWYrb5j7qeivEwKi_AKqYq87zh5i6euPpH_4ZmMuVh9VUzvDSogM6S40M9S4EMlzKaLNvj0EAq2vkh1TE8lgqU4UNhgq8eCkyVpRonpx2D9LOWui4bCgDlT65FHZ0eF6p1_WGQIankaDAMNnT8oK8RdSouUSMqpt5Wy7BLQQvLrQLFYBN3EAWaTNC0hU_Zpv"/>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant mb-2">05. Okt 2024</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-3 uppercase group-hover:text-primary transition-colors">Die Perfekte Rig-Präsentation</h3>
+<p class="font-body-md text-on-surface-variant mb-4 line-clamp-2">Wie man seine Montage unauffällig auf dem Gewässergrund ablegt und so selbst scheue Fische hakt.</p>
+<a class="font-label-caps text-label-caps text-primary mt-auto inline-flex items-center gap-1 border-b border-transparent hover:border-primary pb-1 w-fit transition-all" href="#">
+                            WEITERLESEN <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</article>
+<!-- Blog Card 3 -->
+<article class="flex flex-col group cursor-pointer">
+<div class="aspect-[4/3] rounded-lg overflow-hidden mb-6 relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A stunning sunset over a large European lake with fishing rods set up in the foreground, silhouetted against the sky." src="https://lh3.googleusercontent.com/aida-public/AB6AXuASgTx5vRvYQuSSM_NiBbus_RsatET-3YsktIdDbPd7hAhLrx543nKPD-4atuEMAk98edOJg5l0ZwZ3RG0tApKh1fqmO8zY82ZomSqwA3iQZw5aGOQEcOvgwzT-wIgjCzNUDPignSlMZXc0yFpXxFui9FodH1jC2Ahz74BQpsCN8Fi5uNfbVW3rshLFZanUEinG9Y28eq791A3Hy5TSiAhrShhRCRqnF1vM_TAvFOxJ5Bf0bZxRPm86ZaxPEoLymDlQ9tbMshUAfI20"/>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant mb-2">28. Sep 2024</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-3 uppercase group-hover:text-primary transition-colors">Location, Location, Location</h3>
+<p class="font-body-md text-on-surface-variant mb-4 line-clamp-2">Warum das Finden der Fische wichtiger ist als der Köder selbst und wie man Gewässer richtig liest.</p>
+<a class="font-label-caps text-label-caps text-primary mt-auto inline-flex items-center gap-1 border-b border-transparent hover:border-primary pb-1 w-fit transition-all" href="#">
+                            WEITERLESEN <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</article>
+</div>
+</div>
+</section>
+<!-- 4. ZITAT Section -->
+<section class="py-[160px] px-margin-mobile md:px-margin-desktop bg-surface-bright flex flex-col items-center justify-center">
+<div class="max-w-3xl mx-auto text-center">
+<div class="w-16 h-1 bg-primary mx-auto mb-12"></div>
+<blockquote class="font-headline-section text-headline-section text-on-surface italic mb-8 leading-tight">
+                    "Die besten Boilies, die ich je benutzt habe. Seit Jahren mein Geheimtipp am Wasser."
+                </blockquote>
+<cite class="font-label-caps text-label-caps text-on-surface-variant not-italic uppercase tracking-widest">
+                    Markus Müller <span class="text-primary px-2">·</span> Teamangler
+                </cite>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-low dark:bg-surface-dim w-full mt-auto border-t border-outline-variant/20">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter px-margin-desktop py-16 max-w-container-max mx-auto">
+<!-- Brand / Logo Area -->
+<div class="flex flex-col gap-4">
+<img class="h-12 w-auto object-contain self-start" data-alt="WATERCRAFT Brand Logo in footer." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAIqRCzYAZaYXhBYhTWrwgkD7XqszRVEOrghDyv2qLt-e8GcG-ZrnHcC706AtLho4gUyXUGCP_gs7-_djtG66jOvMc3Gp61ED-QXnp__GrLJLMH4FEpAyDUA-pZqCaoKwktb7yRC5HFZjG-PSPL49K72b9mqgGG9A-qdx-cqQmkyBkq74HqNS8e2pSGQeJYROD_bdzRDmsa0RdNbeLAnmDtE0FjNtZLvncvvgKNU01ei81bCKJlMQni66FzYO7bze6MyG3MiUUQJduU"/>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-sm mt-4">
+                    Premium Köder und Tackle für den passionierten Karpfenangler. Entwickelt von Anglern, für Angler.
+                </p>
+</div>
+<!-- Links Column 1 -->
+<div class="flex flex-col gap-4">
+<h4 class="font-headline-sm text-headline-sm text-on-surface uppercase mb-2">Navigation</h4>
+<div class="flex flex-col gap-3">
+<a class="text-on-surface-variant font-body-md hover:text-secondary transition-colors duration-200" href="#">Startseite</a>
+<a class="text-on-surface-variant font-body-md hover:text-secondary transition-colors duration-200" href="#">Blog</a>
+<a class="text-on-surface-variant font-body-md hover:text-secondary transition-colors duration-200" href="#">Produkte</a>
+<a class="text-on-surface-variant font-body-md hover:text-secondary transition-colors duration-200" href="#">FAQ</a>
+</div>
+</div>
+<!-- Links Column 2 -->
+<div class="flex flex-col gap-4">
+<h4 class="font-headline-sm text-headline-sm text-on-surface uppercase mb-2">Rechtliches</h4>
+<div class="flex flex-col gap-3">
+<a class="text-on-surface-variant font-body-md hover:text-secondary transition-colors duration-200" href="#">Impressum</a>
+<a class="text-on-surface-variant font-body-md hover:text-secondary transition-colors duration-200" href="#">Datenschutz</a>
+<a class="text-on-surface-variant font-body-md hover:text-secondary transition-colors duration-200" href="#">Kontakt</a>
+</div>
+</div>
+</div>
+<!-- Copyright Bottom -->
+<div class="border-t border-outline-variant/10 px-margin-desktop py-6 text-center max-w-container-max mx-auto w-full">
+<p class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest">
+                © 2024 Watercraft. Premium Carp Fishing Editorial.
+            </p>
+</div>
+</footer>
+</body></html>

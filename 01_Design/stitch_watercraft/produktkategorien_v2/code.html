@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="de"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Produkte - WATERCRAFT</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed-variant": "#860e60",
+                        "on-error-container": "#93000a",
+                        "on-background": "#181d14",
+                        "inverse-on-surface": "#eef3e4",
+                        "surface": "#f7fbec",
+                        "tertiary-container": "#f46fbd",
+                        "on-error": "#ffffff",
+                        "surface-dim": "#d7dccd",
+                        "on-primary-container": "#193d00",
+                        "surface-container-low": "#f1f5e6",
+                        "outline-variant": "#c0cab4",
+                        "on-surface-variant": "#414939",
+                        "tertiary-fixed": "#ffd8e9",
+                        "surface-variant": "#e0e4d6",
+                        "on-primary-fixed": "#0a2000",
+                        "surface-container-highest": "#e0e4d6",
+                        "on-secondary-fixed": "#271900",
+                        "on-secondary-container": "#785601",
+                        "surface-container": "#ebf0e1",
+                        "outline": "#717a67",
+                        "on-secondary-fixed-variant": "#5d4200",
+                        "secondary-fixed-dim": "#eec068",
+                        "inverse-surface": "#2d3228",
+                        "surface-container-high": "#e5eadb",
+                        "on-tertiary": "#ffffff",
+                        "on-surface": "#181d14",
+                        "error-container": "#ffdad6",
+                        "on-primary": "#ffffff",
+                        "on-tertiary-fixed": "#3c0029",
+                        "secondary": "#7b5804",
+                        "background": "#f7fbec",
+                        "on-secondary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "secondary-fixed": "#ffdea6",
+                        "primary-fixed": "#a8f771",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary-fixed-dim": "#ffafd8",
+                        "on-primary-fixed-variant": "#245100",
+                        "surface-tint": "#316b00",
+                        "surface-bright": "#f7fbec",
+                        "primary-fixed-dim": "#8dda58",
+                        "primary": "#316b00",
+                        "inverse-primary": "#8dda58",
+                        "on-tertiary-container": "#6b004b",
+                        "tertiary": "#a52d7a",
+                        "primary-container": "#66b032",
+                        "secondary-container": "#fdcd74"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-desktop": "48px",
+                        "gutter": "24px",
+                        "unit": "8px",
+                        "container-max": "1280px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "headline-sm": ["Bebas Neue"],
+                        "display-hero": ["Bebas Neue"],
+                        "body-md": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "headline-section": ["Bebas Neue"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-sm": ["24px", { "lineHeight": "1.1", "letterSpacing": "0.05em", "fontWeight": "400" }],
+                        "display-hero": ["80px", { "lineHeight": "0.9", "letterSpacing": "-0.02em", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "headline-section": ["48px", { "lineHeight": "1.0", "letterSpacing": "0.01em", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #f7fbec;
+            color: #181d14;
+        }
+        .bento-card-hover {
+            transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .bento-card-hover:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 12px 24px -10px rgba(24, 29, 20, 0.05);
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md antialiased min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="bg-surface dark:bg-inverse-surface border-b border-outline-variant/15 sticky top-0 z-50 transition-colors duration-300">
+<div class="flex justify-between items-center w-full px-margin-desktop py-4 max-w-container-max mx-auto md:px-margin-desktop px-margin-mobile">
+<div class="flex items-center gap-4">
+<a class="font-display-hero text-headline-sm text-on-surface dark:text-inverse-on-surface tracking-tighter flex items-center gap-2" href="#">
+<img alt="WATERCRAFT Logo" class="h-8 w-8 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCeFfq6RunT4NhLDtY0VL595bCKUBSCkt_OkpzYowb6yzHHcGaB0vaM0jvqKNj9U6p1jadKeHVINkBsTsEXLYku0vqzhNohJR_A4GB5zXBEml2iyYMptONcYRecDcHYYL4mtL0sYAyGU5E6JkAeDLgOlKjiM1C1z0OXPSUflWSsCTILQHWVz7E6L4b1tzET7bWhbtGdl_I9ngniAljAbiKxiQ0wqvIMSb0k5BuVH8u3ohhjfhlqFbk1TQ3DDSoy0vne1QLy_D5bD-K7"/>
+                    WATERCRAFT
+                </a>
+</div>
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors duration-200 font-label-caps text-label-caps" href="#">Startseite</a>
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors duration-200 font-label-caps text-label-caps" href="#">Blog</a>
+<a class="text-primary dark:text-primary-fixed font-bold border-b-2 border-primary hover:text-primary dark:hover:text-primary-fixed transition-colors duration-200 font-label-caps text-label-caps pb-1" href="#">Produkte</a>
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors duration-200 font-label-caps text-label-caps" href="#">FAQ</a>
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors duration-200 font-label-caps text-label-caps" href="#">Kontakt</a>
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors duration-200 font-label-caps text-label-caps" href="#">Videos</a>
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors duration-200 font-label-caps text-label-caps" href="#">Team</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="text-on-surface hover:text-primary transition-colors">
+<span class="material-symbols-outlined">search</span>
+</button>
+<a class="hidden md:inline-flex items-center justify-center px-6 py-2 bg-primary-container text-on-primary-container font-label-caps text-label-caps font-bold rounded hover:bg-primary-fixed transition-colors duration-200" href="#">
+                    SHOP NOW
+                </a>
+<button class="md:hidden text-on-surface">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+</div>
+</header>
+<main class="flex-grow w-full">
+<!-- PAGE HEADER -->
+<section class="w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 md:py-24">
+<div class="mb-4">
+<nav aria-label="Breadcrumb" class="flex text-on-surface-variant font-label-caps text-label-caps">
+<ol class="inline-flex items-center space-x-1 md:space-x-2">
+<li class="inline-flex items-center">
+<a class="hover:text-primary transition-colors" href="#">Startseite</a>
+</li>
+<li>
+<div class="flex items-center">
+<span class="material-symbols-outlined text-[16px] mx-1">chevron_right</span>
+<span class="text-on-surface">Produkte</span>
+</div>
+</li>
+</ol>
+</nav>
+</div>
+<div class="max-w-3xl">
+<h1 class="font-headline-section text-headline-section text-on-surface mb-6 relative inline-block">
+                    PRODUKTE
+                    <span class="absolute -bottom-2 left-0 w-full h-[2px] bg-primary-container"></span>
+</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
+                    Entdecke unsere Produktwelten — jede Kategorie in ihrem eigenen Hub.
+                </p>
+</div>
+</section>
+<!-- CATEGORY GRID -->
+<section class="w-full bg-surface-container-low py-16 md:py-24">
+<div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop space-y-24">
+<!-- GROUP: KÖDERWELTEN -->
+<div>
+<h2 class="font-label-caps text-label-caps text-primary-container mb-8 flex items-center gap-4">
+                        KÖDERWELTEN
+                        <span class="h-[1px] flex-grow bg-outline-variant/30"></span>
+</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+<!-- BOILIES -->
+<a class="block bg-surface border border-outline-variant/20 rounded-lg overflow-hidden bento-card-hover group" href="#">
+<div class="aspect-[4/3] bg-surface-container w-full overflow-hidden relative">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105" data-alt="A premium, studio-lit macro photography shot of high-quality carp fishing boilies resting on a clean, modern natural slate surface. Soft, directional light mode aesthetic with deep blacks and pristine whites, punctuated by earthy brown and subtle red tones of the bait. The composition is editorial and aspirational, focusing on the texture and premium quality of the product against a calm, minimal background." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB4kYB2UhiBis7YukdUnnZpyuNJsHmFgJKZRab15sX0RWZMLUXhQvA_ZoDDXCcKUzIqXk9r_n604HZyzvUYqHiy_ocHCC9NpmjmZCYjcPivpj8rE_rVd-Rv-YQwmUD6IORg2H2d89f9rWwsAy9vdC0q5mrpzBhmz9f9t5go0eGkqeKN7RLPzQSwBEWXGHAY_XbeOyoByb4-A_RGAcC49HJQRM__W8NUpQUXSHexqzUvGNpllx-K9ZUmJmEauD-dpB1HIMxjLMDZ79zB')"></div>
+</div>
+<div class="p-6 md:p-8 flex flex-col h-[180px] justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">BOILIES</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Boilies, Pellets &amp; Pop-Ups</p>
+</div>
+<div class="flex items-center text-primary font-label-caps text-label-caps group-hover:text-primary-container transition-colors">
+                                    ZUM HUB <span class="material-symbols-outlined ml-1 text-[18px]">arrow_forward</span>
+</div>
+</div>
+</a>
+<!-- POP-UPS & WAFTER -->
+<a class="block bg-surface border border-outline-variant/20 rounded-lg overflow-hidden bento-card-hover group" href="#">
+<div class="aspect-[4/3] bg-surface-container w-full overflow-hidden relative">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105" data-alt="Vibrant, fluorescent carp fishing pop-up baits arranged artistically on a pure, clean white studio background. The lighting is bright and modern, creating a high-key light mode aesthetic that emphasizes the striking neon pinks, yellows, and oranges of the baits against the minimal, airy space. The image feels technical, premium, and highly curated, typical of a high-end fishing tackle magazine." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCKkwPbFIsmfo76CXIaXlJBaV3TjIjwdk3N_ZQzJ114L3AJ6PPpj6MEGRicDWAuUEkIcMhbvFAL-UUJuBNsoKAgtYLKhBytQRTmwpaF_geM30mdAtd3L2GM79Xgil7Mz-Nz4iTYy6uMCwLtCeCzLakngwwwUQx-2tWfWo7c_6w-R_r9MwnzUoSEwoX-sRkSXajRDu3HuVKhgN6H8Emyeb0RVEoiFRlnRbky4669A33a1p59Jw4H7dpT1y1GhQj-iOZTeLZIyTB7hc0N')"></div>
+</div>
+<div class="p-6 md:p-8 flex flex-col h-[180px] justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">POP-UPS &amp; WAFTER</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Fluoreszierende &amp; ausbalancierte Köder</p>
+</div>
+<div class="flex items-center text-primary font-label-caps text-label-caps group-hover:text-primary-container transition-colors">
+                                    ZUM HUB <span class="material-symbols-outlined ml-1 text-[18px]">arrow_forward</span>
+</div>
+</div>
+</a>
+<!-- PELLETS -->
+<a class="block bg-surface border border-outline-variant/20 rounded-lg overflow-hidden bento-card-hover group" href="#">
+<div class="aspect-[4/3] bg-surface-container w-full overflow-hidden relative">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105" data-alt="A macro shot of premium carp fishing pellets, displaying a rich, oily texture and dark brown hues. The pellets are scattered elegantly across a light cream, minimal surface. The lighting is soft and diffused, creating a calm, editorial atmosphere that highlights the product's quality without harsh shadows. The overall aesthetic is clean, modern, and aligned with a premium lifestyle brand." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCL4ymi-s97EYj1bGDcxy5e_MLnXzTGDSzIMfBglc-p91Vi8lBbduYuXMFhmbd9nOFyOw3XRPrTxsTcB2xkqJxHISYvroPBSgRwVXZXIqUvQaZUBtAMc5fVK0N5GWDZbj0xqQz2BVyQ8pAkkosGJZ2NA4Ml4we3ckDe_ZT3UKo_agGg8MoejfR-xEgYqAHWWzE6G9FGl0BR8lBWB6K5CsyUV-EScQKUWFNQMfrB2zx4x4N03AB5dY8WOgB3Njd-ULQrrcAwMDfnb6By')"></div>
+</div>
+<div class="p-6 md:p-8 flex flex-col h-[180px] justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">PELLETS</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Lockintensive Pellets für Futterplätze</p>
+</div>
+<div class="flex items-center text-primary font-label-caps text-label-caps group-hover:text-primary-container transition-colors">
+                                    ZUM HUB <span class="material-symbols-outlined ml-1 text-[18px]">arrow_forward</span>
+</div>
+</div>
+</a>
+<!-- LIQUIDS & FLAVOUR -->
+<a class="block bg-surface border border-outline-variant/20 rounded-lg overflow-hidden bento-card-hover group" href="#">
+<div class="aspect-[4/3] bg-surface-container w-full overflow-hidden relative">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105" data-alt="Sleek, transparent bottles filled with viscous, colorful fishing liquid attractants (liquids and flavours). The bottles are arranged on a pristine white acrylic surface, reflecting softly. The lighting is crisp and modern, creating bright highlights on the glass and liquid, emphasizing a high-tech, premium, and clean light-mode aesthetic suitable for a high-end tackle catalog." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBuPgoYHwAspf1fSPK_pLfznGuNRb4VKzD9jFEfTLNPg8RAi29MKoFJ_OLjbfWHLj64buz5aPETTOWQNh9616n-XK7RuFmmJYOILqJa4SLbQ0VA_qUFIJkFr25gsvVkJbcWJocDGVPwYScfE1rRvr1sny_sn_U4OOFQXzvcpMaXd2eZpsn7wKppn8M2cl_HVCdxbq-XwkmChylKCR99gNm2kXbQ7ki8E5yMUTSYcRYfXTnU4lC5eQvwWnbSV8wnByONHir0KD5UXEBF')"></div>
+</div>
+<div class="p-6 md:p-8 flex flex-col h-[180px] justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">LIQUIDS &amp; FLAVOUR</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Attraktoren &amp; Flüssiglockstoffe</p>
+</div>
+<div class="flex items-center text-primary font-label-caps text-label-caps group-hover:text-primary-container transition-colors">
+                                    ZUM HUB <span class="material-symbols-outlined ml-1 text-[18px]">arrow_forward</span>
+</div>
+</div>
+</a>
+<!-- PARTIKEL & GROUNDBAIT -->
+<a class="block bg-surface border border-outline-variant/20 rounded-lg overflow-hidden bento-card-hover group" href="#">
+<div class="aspect-[4/3] bg-surface-container w-full overflow-hidden relative">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105" data-alt="A beautifully styled flat lay of cooked fishing particles (like hemp, corn, and tiger nuts) and fine groundbait mix. Presented on a smooth, light beige stone surface. The composition uses negative space generously to maintain an airy, uncluttered feel. Natural, soft daylight illuminates the textures, creating a harmonious, premium, and authentic outdoor lifestyle vibe." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDhj_cb10KQaTCg7xfitIj0l-d4Og56qKzsUekp5Zf4jkTIgpLcSPuz5qRP7hAG6K_9E7QoQNRCsqoWCEecOkQedmnSlVmmFFkeE-YeyVWoqhPg-qVd6ZORSHABdAutyJ76r6Hm_Hfb63knXt97z0pmVpaKvhAKziBDgpzAwFo6dl93v_8DNZWPbYpyRmeab3WMPasKhIfmDOqGlaZZDMqKjCpmM_BSojUlZXSBz9pSE_yW3EsnYCYUr95FADYJDJt3XhVSV3tp81tp')"></div>
+</div>
+<div class="p-6 md:p-8 flex flex-col h-[180px] justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">PARTIKEL &amp; GROUNDBAIT</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Gekochte Partikel &amp; Grundfutter</p>
+</div>
+<div class="flex items-center text-primary font-label-caps text-label-caps group-hover:text-primary-container transition-colors">
+                                    ZUM HUB <span class="material-symbols-outlined ml-1 text-[18px]">arrow_forward</span>
+</div>
+</div>
+</a>
+<!-- POWDER DIP & BAIT PASTE -->
+<a class="block bg-surface border border-outline-variant/20 rounded-lg overflow-hidden bento-card-hover group" href="#">
+<div class="aspect-[4/3] bg-surface-container w-full overflow-hidden relative">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105" data-alt="Close-up of fine fishing powder dips and rich bait pastes, displayed in small, elegant minimalist containers. The setting is a bright, clean studio environment with a soft cream background. The focus is razor-sharp on the textures of the powders and pastes, offering a sophisticated, scientific, and premium look consistent with high-end modern tackle brands." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6M4SUoYxGgqnCLji08yIodLLjdpX27V35oo5zjslPuGGxCPpF0ANQ0Fv0lPqzllVWvQD7j11-3iapIxViTKH7ndDVBScIkctc17XZ-KTawYB0gq5rfzH63qoChpxb_3J4wWmhDv_rDfWLLkTm8LjU0c98OVL4bcsUjHscK1_aOWEfRUOSRfU5wS98nWnMIz3oLdTYi532kWhMiAS9Z_8VcRhzLs5peBrsUqQA90rJWmmtBtokneg9bXQ2KtyWrmknFcWMMj6DHUqK')"></div>
+</div>
+<div class="p-6 md:p-8 flex flex-col h-[180px] justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">POWDER DIP &amp; BAIT PASTE</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Intensive Ummantelungen</p>
+</div>
+<div class="flex items-center text-primary font-label-caps text-label-caps group-hover:text-primary-container transition-colors">
+                                    ZUM HUB <span class="material-symbols-outlined ml-1 text-[18px]">arrow_forward</span>
+</div>
+</div>
+</a>
+</div>
+</div>
+<!-- GROUP: TACKLE -->
+<div>
+<h2 class="font-label-caps text-label-caps text-primary-container mb-8 flex items-center gap-4">
+                        TACKLE
+                        <span class="h-[1px] flex-grow bg-outline-variant/30"></span>
+</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+<!-- RUTEN -->
+<a class="block bg-surface border border-outline-variant/20 rounded-lg overflow-hidden bento-card-hover group" href="#">
+<div class="aspect-[4/3] bg-surface-container w-full overflow-hidden relative">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105" data-alt="Detailed macro shot of a high-end carbon fiber carp fishing rod blank and premium reel seat. The carbon weave is highlighted by sleek, modern studio lighting. The background is a very subtle, soft dark grey to contrast with the sleek black carbon, maintaining an overall clean, technical, and premium aesthetic without feeling cluttered. The mood is precise and engineered." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCQqwTZEqOh9RAGY8fZGpdCHu57ndq8pi7-8oK4DJMdmNVIfVYz4LjmkkXKT-IvmS5UTcT-ZPujSh5FSs9oiuTySE-OzCspLiJKcf1qmLE0SywXGvaDmLpvu5a7sn8gUohSoXylKxDyzaiQr3pB9ZSOrhuP0mNItXA7fDVkrxY5Gv5ZSfQGr4uOm4943MijSlkxRy_BYJYAqCAhvL08_MwTP0vXyiQ4M5xBApzKweBS9zgxZk9FXAF0DFlF8OLeUcWgRs68jEhuJFPD')"></div>
+</div>
+<div class="p-6 md:p-8 flex flex-col h-[180px] justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">RUTEN</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">High-End Karpfenruten</p>
+</div>
+<div class="flex items-center text-primary font-label-caps text-label-caps group-hover:text-primary-container transition-colors">
+                                    ZUM HUB <span class="material-symbols-outlined ml-1 text-[18px]">arrow_forward</span>
+</div>
+</div>
+</a>
+<!-- SCHNÜRE -->
+<a class="block bg-surface border border-outline-variant/20 rounded-lg overflow-hidden bento-card-hover group" href="#">
+<div class="aspect-[4/3] bg-surface-container w-full overflow-hidden relative">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105" data-alt="Spools of premium monofilament and braided fishing lines arranged beautifully. The translucent lines catch the bright studio light, creating elegant, minimalist curves. Set against a clean, light-mode background with generous whitespace. The image feels technical, high-quality, and visually calm, fitting perfectly into a sophisticated product catalog." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAlobcsfTz8wkvQB24CNZlQiRfZ5yCXQBdhDTt_MpHDtyZv_530jkbkBQhK8Sd0wIBdY8d8Nf0xn7Msz2Z_iy8DxeydNtjgZo6KN4esbdZazyJWV8gal0XaJZnbTDT0KcxVF_hUjrwwhkubGxu4CIcr8hRgpTKx4A_leIEQzPWd4WFa8gNjsNPebJp5t9ofvh6j2PReg7W0MisHOc5pLrhDacLZ1P19KRxUHu8TakDy-oDoogzpvs795mb4VhJHxCkU3Ii1g8-G7J0Y')"></div>
+</div>
+<div class="p-6 md:p-8 flex flex-col h-[180px] justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">SCHNÜRE</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Monofile &amp; Geflochtene Hauptschnüre</p>
+</div>
+<div class="flex items-center text-primary font-label-caps text-label-caps group-hover:text-primary-container transition-colors">
+                                    ZUM HUB <span class="material-symbols-outlined ml-1 text-[18px]">arrow_forward</span>
+</div>
+</div>
+</a>
+<!-- RIGZUBEHÖR -->
+<a class="block bg-surface border border-outline-variant/20 rounded-lg overflow-hidden bento-card-hover group" href="#">
+<div class="aspect-[4/3] bg-surface-container w-full overflow-hidden relative">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105" data-alt="Precision macro photography of sharp carp fishing hooks, swivels, and rig components neatly laid out on a pristine, light-colored workbench. The lighting is diffused and soft, creating a clean, organized, 'knolling' effect. The aesthetic is highly technical, modern, and minimalist, emphasizing the intricate details of the metal tackle against a calm, airy background." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDCaVQ0PvGztw52SxATRwb3SzeTgzYU00bMfcea4dcMH7A9tOoSzLDZTcSFjnDldntfHVmaYG6xcuooWFrT9T1eDFeoB-qGeMgVE7qQZdIaz1QasZj834qC213W2STi49PYKZ8_3yT7-hxRokrXWDGXV4-sLo_8LrjHmv_BV9tA8y8NOKOuThmOrMETMY_YKxx1JqY3knZRQrYmGvwLOkuWcnu5-KKfoQfpSAo_mwpWT7hExRwPJ8nIj7uAdgHRy7z22-d4aeC2-MV7')"></div>
+</div>
+<div class="p-6 md:p-8 flex flex-col h-[180px] justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">RIGZUBEHÖR</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Haken, Vorfächer &amp; Montagen</p>
+</div>
+<div class="flex items-center text-primary font-label-caps text-label-caps group-hover:text-primary-container transition-colors">
+                                    ZUM HUB <span class="material-symbols-outlined ml-1 text-[18px]">arrow_forward</span>
+</div>
+</div>
+</a>
+<!-- TACKLE & ZUBEHÖR -->
+<a class="block bg-surface border border-outline-variant/20 rounded-lg overflow-hidden bento-card-hover group" href="#">
+<div class="aspect-[4/3] bg-surface-container w-full overflow-hidden relative">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105" data-alt="A sleek, modern carp fishing reel presented on a clean, minimalist surface. The lighting highlights the metallic finishes and technical design of the reel. The background is a soft, airy cream, providing a high-contrast, premium look. The composition is calm and editorial, avoiding cluttered backgrounds to focus entirely on the precision engineering of the tackle equipment." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBigOqXYJa0N4gkWPC3OH2y1wVyS5WqzGqurqh8dCuclTGKR6ZOEP_dWgQ0hATpdYyCwJcrOZtv0KzfcDJaxeLwPfhG54_nyRt0ePjlQZfGs4IZ1ABEVZ0YJ3N5ebfjPXaKX9cc8eqWS5fFzPucXpRk-YmOLxCMOk_sO_Es1fom9CP6mIvwR2P4mQH-0aQ9nDXtq0rLi-DKnOeiPYToY-KnYIOnyAFsjU3y8DGqV_gn_ljHXD23YKUszdnLsxvetRXIbvp7O7AtO18r')"></div>
+</div>
+<div class="p-6 md:p-8 flex flex-col h-[180px] justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">TACKLE &amp; ZUBEHÖR</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Rollen &amp; technisches Equipment</p>
+</div>
+<div class="flex items-center text-primary font-label-caps text-label-caps group-hover:text-primary-container transition-colors">
+                                    ZUM HUB <span class="material-symbols-outlined ml-1 text-[18px]">arrow_forward</span>
+</div>
+</div>
+</a>
+</div>
+</div>
+<!-- GROUP: AUSRÜSTUNG -->
+<div>
+<h2 class="font-label-caps text-label-caps text-primary-container mb-8 flex items-center gap-4">
+                        AUSRÜSTUNG
+                        <span class="h-[1px] flex-grow bg-outline-variant/30"></span>
+</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+<!-- BEKLEIDUNG -->
+<a class="block bg-surface border border-outline-variant/20 rounded-lg overflow-hidden bento-card-hover group" href="#">
+<div class="aspect-[4/3] bg-surface-container w-full overflow-hidden relative">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105" data-alt="A lifestyle shot of stylish, technical fishing apparel (like a waterproof jacket or a premium hoodie) neatly folded or displayed on a hanger against a bright, clean, modern studio background. The lighting is soft and airy, highlighting the fabric's quality and texture. The mood is calm, premium, and sophisticated, steering away from rugged outdoorsy tropes toward a clean, editorial fashion look." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA8cmesvngrr8ilvM7lSww09C9CGnYI5muArrzK-SFlRjMdDnIovEyXTxHIeXGdXHQJLMLiJxKvvL3ykrYrqBV1ZEyUdx9eD_Xzyh15cAPhfr32JZY-rRsC5ehn-te1vglKM3-Huvv_DCOC8IX7K69P5KV2WI7dgJHZsvLYFwFh_JAhH7WPRh4uL7WreDbBOxPXc0ht4hA3ZaxDNzCAOPK5WkkCCUOjhpWTxN3nz9-FmVsX9Cv92-54-omT9qNfUKg9wvleMaqLgibt')"></div>
+</div>
+<div class="p-6 md:p-8 flex flex-col h-[180px] justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">BEKLEIDUNG</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Stylische &amp; funktionale Anglerbekleidung</p>
+</div>
+<div class="flex items-center text-primary font-label-caps text-label-caps group-hover:text-primary-container transition-colors">
+                                    ZUM HUB <span class="material-symbols-outlined ml-1 text-[18px]">arrow_forward</span>
+</div>
+</div>
+</a>
+<!-- SONSTIGES ZUBEHÖR -->
+<a class="block bg-surface border border-outline-variant/20 rounded-lg overflow-hidden bento-card-hover group" href="#">
+<div class="aspect-[4/3] bg-surface-container w-full overflow-hidden relative">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105" data-alt="A curated collection of practical fishing accessories (like high-quality headlamps, utility tools, and minimalist luggage) arranged cleanly on a flat surface. The composition is highly organized, using negative space effectively. The lighting is bright and modern, creating a calm, premium light-mode aesthetic that showcases the utility items as beautifully designed, essential tools for the modern angler." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCv0PdYAdKy7yDNJOOdcpvU2p7hk8mq5hYAmBn8Sc-wwKgx-ylvXTEabCAcaxdjT9IzSv446eXn94CDrxn_2H7sVI03ijWwCyRy2AbjAvvcIHQQv219mx4eLoSltGglAWUpDQBVVop3GlCw8gC84fdiZ2W3ntgd2vp4O1obGC1H1THwfu0ngztASmbMQtohcpDnyWW6HxQe7XNXq0Z7U3QzE-Xsamf_CPmOD-xuLcek3ePYgXLq4WWBFpcF-8myr6_aTaW6woSaDQoz')"></div>
+</div>
+<div class="p-6 md:p-8 flex flex-col h-[180px] justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">SONSTIGES ZUBEHÖR</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Praktische Helfer am Wasser</p>
+</div>
+<div class="flex items-center text-primary font-label-caps text-label-caps group-hover:text-primary-container transition-colors">
+                                    ZUM HUB <span class="material-symbols-outlined ml-1 text-[18px]">arrow_forward</span>
+</div>
+</div>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- INFO BAND -->
+<section class="w-full border-t border-b border-outline-variant/20 bg-surface">
+<div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 md:py-16 flex flex-col md:flex-row items-center justify-between gap-8">
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl text-center md:text-left">
+                    Jede Kategorie hat ihren eigenen Hub mit passenden Produkten, Angeltipps und Expertenwissen.
+                </p>
+<a class="inline-flex items-center justify-center px-8 py-3 border border-on-surface text-on-surface font-label-caps text-label-caps font-bold rounded hover:bg-surface-container-low transition-colors duration-200 whitespace-nowrap" href="#">
+                    ALLE HUBS ENTDECKEN
+                </a>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container dark:bg-surface-dim full-width w-full border-t border-outline-variant/15 mt-auto">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter px-margin-desktop py-16 max-w-container-max mx-auto md:px-margin-desktop px-margin-mobile">
+<div class="flex flex-col items-start gap-6">
+<a class="font-display-hero text-headline-section text-on-surface dark:text-inverse-on-surface flex items-center gap-2" href="#">
+<img alt="WATERCRAFT Logo" class="h-12 w-12 object-contain grayscale opacity-80" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCeFfq6RunT4NhLDtY0VL595bCKUBSCkt_OkpzYowb6yzHHcGaB0vaM0jvqKNj9U6p1jadKeHVINkBsTsEXLYku0vqzhNohJR_A4GB5zXBEml2iyYMptONcYRecDcHYYL4mtL0sYAyGU5E6JkAeDLgOlKjiM1C1z0OXPSUflWSsCTILQHWVz7E6L4b1tzET7bWhbtGdl_I9ngniAljAbiKxiQ0wqvIMSb0k5BuVH8u3ohhjfhlqFbk1TQ3DDSoy0vne1QLy_D5bD-K7"/>
+                    WATERCRAFT
+                </a>
+<p class="text-on-surface-variant dark:text-outline font-label-caps text-label-caps">
+                    © 2024 WATERCRAFT. PREMIUM CARP FISHING.
+                </p>
+</div>
+<div class="flex flex-col gap-4">
+<h4 class="font-label-caps text-label-caps text-on-surface mb-2">NAVIGATION</h4>
+<nav class="flex flex-col gap-3">
+<a class="text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">Startseite</a>
+<a class="text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">Produkte</a>
+<a class="text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">Blog</a>
+<a class="text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">Videos</a>
+</nav>
+</div>
+<div class="flex flex-col gap-4">
+<h4 class="font-label-caps text-label-caps text-on-surface mb-2">SERVICE</h4>
+<nav class="flex flex-col gap-3">
+<a class="text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">FAQ</a>
+<a class="text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">Kontakt</a>
+<a class="text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">Team</a>
+<a class="text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">Impressum</a>
+<a class="text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">Datenschutz</a>
+</nav>
+</div>
+</div>
+</footer>
+</body></html>
