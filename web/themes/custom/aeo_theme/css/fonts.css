@@ -1,0 +1,18 @@
+/* Self-hosted Google Fonts (DSGVO: kein externer Request, kein Consent nötig) */
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/bebasneue-400.woff2') format('woff2');
+}
+
+/* Inter ist ein Variable Font (400-900 in einer Datei) */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/inter-variable.woff2') format('woff2-variations');
+  src: url('../fonts/inter-variable.woff2') format('woff2');
+}

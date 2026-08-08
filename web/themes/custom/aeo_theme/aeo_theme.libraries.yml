@@ -5,6 +5,8 @@ global-styling:
       css/dist/style.css: {}
       css/quickfix.css: {}
       css/focus-visible.css: {}
+      # Self-hosted Fonts (Bebas Neue + Inter) — DSGVO: kein Google-Request
+      css/fonts.css: {}
   dependencies:
     - core/drupal
 
