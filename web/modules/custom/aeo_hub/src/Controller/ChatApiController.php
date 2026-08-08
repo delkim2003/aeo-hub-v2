@@ -55,6 +55,11 @@ final class ChatApiController extends ControllerBase {
   }
 
   public function consent(Request $request): JsonResponse {
+    // Method-Enforcement: Nur POST erlaubt (Route deklariert _method, aber
+    // csrfOrAnonymousAccess gibt für anonyme User allowed() VOR der Method-Prüfung)
+    if (!$request->isMethod('POST')) {
+      return new JsonResponse(['error' => 'Method not allowed'], 405);
+    }
     $request->getSession()->set('aeo_chat_consent', TRUE);
     return new JsonResponse(['status' => 'ok']);
   }
