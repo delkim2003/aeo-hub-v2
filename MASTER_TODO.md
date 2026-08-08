@@ -90,6 +90,24 @@
 **Zugänge:** Matomo-Admin `https://matomo.einfach-online.dev/` (delkim2003) · DB dbu101139 · SSH u45038924 (alle in Honcho).
 **TODO:** Watercraft-URL in Matomo-Site 2 (`https://watercraft.einfach-online.dev` = Platzhalter) auf echte Domain setzen; Datenschutzerklärung um Matomo ergänzen; Agentur-Seite (einfach-online.dev) Tracking-Code mit requireConsent + Consent-Banner einbauen.
 
+## ✅ GROSSES AUDIT — PHASE A BACKEND-PROOF: BESTANDEN (08.08.)
+> Report: `01_Design/PHASE_A_REPORT_20260808.md` · Ergebnis: **WORK AS INTENDED** (5/5 Bereiche)
+
+| Bereich | Ergebnis |
+|---------|----------|
+| A1 Services/DI | ✅ 23/23 ladbar, 0 tote, 0 Zyklen |
+| A2 Hooks | ✅ 7/7 mit Datei:Beweis, Hub-Isolation 403 live |
+| A3 Routen | ✅ 35 Pfade (SEO 4/4, API 11/12, Frontend 10/10, Admin 8/8 403, 404-Check) |
+| A4 Daten | ✅ 0 Phantom-Refs, Content-Zuordnung korrekt |
+| A5 Integrationen | ✅ Queue, Redis (aktiv!), SMTP, Cron |
+
+**Defekt gefixt:** GET /aeo-api/chat-consent → 200 (war Method-Umgehung durch csrfOrAnonymousAccess) → 405 (`41bc175c`, verifiziert + Regression 4/4)
+
+**Vorbereitete Fixes:** Redis Cache-Backend `b61fe485` (Predis, 297 Keys) · K11 feature-section Doppel-Loading `1c755a7f` · smoke-routes curl -L `1c755a7f` · AUDIT_PLAN korrigiert `9349e1f8`
+
+## 📋 PHASE B — FRONTEND-PROOF (läuft, 08.08.)
+- B1 SDC-Konsistenz (21 SDCs, 3-Schichten, K10/K11) · B2 Visuell gegen Stitch · B3 Funktionstests — 3 Experten parallel (deleg_ec875391)
+
 ## 🔴 P0 — KRITISCH
 | # | Was | Status |
 |---|-----|--------|
