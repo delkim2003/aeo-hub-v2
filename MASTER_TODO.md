@@ -1,5 +1,5 @@
 # MASTER_TODO — Watercraft (aeo-hub-v2)
-> Stand: 07.08.2026 | Session: Endspiel-Pipeline eingeführt (G0-G5) — Skill `aeo-hub-endgame-pipeline`
+> Stand: 13.08.2026 | Session: Endspiel-Pipeline eingeführt (G0-G5) — Skill `aeo-hub-endgame-pipeline`
 
 ## 🏗️ ENDSPIEL-PIPELINE (ab 07.08.2026 verbindlich)
 > Jede Änderung durchläuft die Gates. Skripte: `scripts/qa-gate.sh` + `scripts/smoke-routes.sh`. Skill: `aeo-hub-endgame-pipeline`.
@@ -27,7 +27,7 @@
 | 4 | ShopifyImportService-Integration | ✅ `014c746e` (3 Fälle live: default→Mapper, Sub-Hub gewinnt, nomatch bleibt; Gate GRÜN) |
 | 4.5 | Migration Bestands-Produkte (min. 1 Produkt/Hub) | ✅ **ERFOLGREICH** (07.08.): 4/4 Produkte gemappt (boilies 2, tackle 2) — Erkenntnis: Migration braucht `--force` (default ≠ leer) |
 | 5 | /produkte Stitch-Bereichsübersicht + Chip-Filter + smoke-routes | ✅ `8da61058` (3 Karten nach Stitch, G4 Vision BESTANDEN, Gate GRÜN) |
-| — | Admin-Handbuch ERSTELLEN + PHPUnit-Test + phpunit.xml | ⬜ |
+| — | Admin-Handbuch ERSTELLEN ✅ (F20 `855d472b`, 22 Screenshots) + PHPUnit-Test + phpunit.xml | ⬜ PHPUnit-Test |
 
 ⚠️ **Wichtige Erkenntnis beim Bauen (B0):** `drush.services.yml` kann NICHT in Baustein 0 angelegt werden — die Commands-Klasse `AeoHubCommands` existiert erst in Baustein 3. Ansonsten würde Symfony DI auf eine nicht-existierende Klasse zeigen. Plan-Reihenfolge entsprechend: drush.services.yml wandert zu Baustein 3.
 
@@ -145,8 +145,8 @@
 | 1 | ~~Frontpage-Routing: / → Blog statt Startseite~~ → page.front=/node/58 | ✅ |
 | 2 | ~~Horizontales Scrollen~~ → overflow-x:hidden + quickfix.css | ✅ |
 | 3 | ~~Blog-Titel auf Startseite~~ → per CSS ausgeblendet | ✅ |
-| 4 | Meta-Texte mit "AEO Hub": /produkte, /faq, /videos (descriptions vorhanden, OG fehlt) | ⬜ |
-| 5 | **Fehlende OG-Tags**: /produkte, /faq, /videos, /contact, /autoren | ⬜ |
+| 4 | ~~Meta-Texte mit "AEO Hub": /produkte, /faq, /videos~~ | ✅ (13.08. verifiziert: descriptions+OG live) |
+| 5 | ~~Fehlende OG-Tags: /produkte, /faq, /videos, /contact, /autoren~~ | ✅ (13.08. verifiziert: og:title/description/image/site_name auf allen 5, `1ef564ee`) |
 | 6 | Mobile: Blog-Filter-Tags horizontal scrollbar | ⬜ |
 
 ## 🟡 P2 — QUALITÄT
@@ -200,3 +200,24 @@
 | ✅ | Login: Wrapper statt extends, login-page.css, Library, Preprocess 0 (14/14 + Vision) |
 | ✅ | FAQ/Videos/Autoren/404/Produkte-Header/Hub/Shopify: Broken-Seiten-Bereinigung via OpenCode GLM 5.2 |
 | ✅ | Re-Audit: 3 Subagenten (Theme-Standard/Security+A11y/Live-Regression) → 0 Regressionen, R1-R5 gefixt |
+
+## 📌 STAND 13.08.2026 — Session-Review (Resume aus Sessions + Honcho + Live-Verifikation)
+
+> **Kontext:** Letzte aktive AEO-Hub-V2-Session war 08.08. (Großes Audit + Handbücher). Seitdem 7 Commits. Am 13.08. wurden Sessions/Honcho durchsucht + Live-Verifikation gemacht. **Projekt ist CORE-FERTIG (Feature-Matrix 20/20).**
+
+### ✅ Live-verifiziert am 13.08.
+| Check | Ergebnis |
+|-------|----------|
+| Port 80 (V2) | 301 → /de → HTTP 200 ✅ |
+| OG-Tags /produkte, /faq, /videos, /kontakt, /autoren | ✅ og:title, og:description, og:image, og:site_name auf allen 5 (`1ef564ee`) |
+| P1 #4 Meta-Texte | ✅ erledigt |
+| P1 #5 OG-Tags | ✅ erledigt (MASTER_TODO-Stand 07.08. war veraltet) |
+
+### ⬜ Offen (aktuell, Priorität)
+| Bereich | Punkte |
+|---------|--------|
+| **P2-Qualitätspaket** | #6 Mobile Blog-Filter · #7 Instagram→Backend · #8 Blog-Detail og:image · #9 Impressum-Platzhalter · #10 Footer-DRY · #12 Dead Code · #13 Dormant Variablen |
+| **PHPUnit** | phpunit.xml + Tests (Baustein „—" Phase 2) |
+| **Deploy/Abnahme** | B2 shopify_api_secrets (Webhook-E2E, öffentlicher Server im Wartungsmodus) · Chat-Roundtrip E2E · Matomo Site-2-URL setzen |
+
+**Empfehlung 13.08.:** P2-Qualitätspaket abräumen (6 Fixes, ~1 Session, Endspiel-Pipeline G0-G3), dann Deploy/Abnahme.
