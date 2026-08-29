@@ -1,0 +1,19 @@
+{#
+  Block-Template für Instagram Gallery Custom Block.
+  Mappt Block-Felder auf SDC instagram-section Props.
+#}
+{% set items = [] %}
+{% for key, item in content.field_instagram_images %}
+  {% if item['#item'] is defined and item['#item'].entity is not empty %}
+    {% set image_url = file_url(item['#item'].entity.uri.value) %}
+    {% set alt = item['#item'].alt|default('') %}
+    {% set items = items|merge([{image_url: image_url, alt: alt, link_url: content.field_instagram_handle_url[0]['#url']|default('#')}]) %}
+  {% endif %}
+{% endfor %}
+
+{% include 'aeo_theme:instagram-section' with {
+  title: content.field_instagram_title|render|striptags|trim,
+  subtitle: content.field_instagram_subtitle|render|striptags|trim,
+  handle_url: content.field_instagram_handle_url[0]['#url']|default(''),
+  items: items,
+} only %}

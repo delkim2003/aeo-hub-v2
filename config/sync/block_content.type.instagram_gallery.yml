@@ -1,0 +1,8 @@
+uuid: 913bc28a-3813-4fbb-a9f3-7b65f021c385
+langcode: de
+status: true
+dependencies: {  }
+id: instagram_gallery
+label: 'Instagram Gallery'
+revision: true
+description: 'Instagram-Bilder fuer die Startseite'

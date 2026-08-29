@@ -15,11 +15,11 @@ tags:
   og_description: 'Watercraft — Premium Köder & Tackle für Karpfenangler. Entwickelt von Profis für maximale Fangerfolge in jedem Gewässer.'
   og_type: website
   og_url: '[site:url]'
-  og_image: '/themes/custom/aeo_theme/ref/hero-sunset.webp'
+  og_image: /themes/custom/aeo_theme/ref/hero-sunset.webp
   og_image_width: '2560'
   og_image_height: '1920'
   og_locale: de_AT
   twitter_cards_type: summary_large_image
   twitter_cards_title: 'Watercraft | Premium Köder & Tackle'
   twitter_cards_description: 'Watercraft — Premium Köder & Tackle für Karpfenangler. Entwickelt von Profis für maximale Fangerfolge in jedem Gewässer.'
-  twitter_cards_image: '/themes/custom/aeo_theme/ref/hero-sunset.webp'
+  twitter_cards_image: /themes/custom/aeo_theme/ref/hero-sunset.webp

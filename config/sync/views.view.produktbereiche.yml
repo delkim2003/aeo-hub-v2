@@ -104,13 +104,13 @@ display:
             og_title: 'Produkte | [site:name]'
             og_description: 'Produktbereiche — Watercraft: Boilies & Köder, Tackle, Bekleidung.'
             og_type: website
-            og_image: '/themes/custom/aeo_theme/ref/hero-sunset.webp'
+            og_image: /themes/custom/aeo_theme/ref/hero-sunset.webp
             og_image_width: '1200'
             og_image_height: '630'
             twitter_cards_type: summary_large_image
             twitter_cards_title: 'Produkte | [site:name]'
             twitter_cards_description: 'Produktbereiche — Watercraft: Boilies & Köder, Tackle, Bekleidung.'
-            twitter_cards_image: '/themes/custom/aeo_theme/ref/hero-sunset.webp'
+            twitter_cards_image: /themes/custom/aeo_theme/ref/hero-sunset.webp
       path: /produkte
       menu:
         type: none

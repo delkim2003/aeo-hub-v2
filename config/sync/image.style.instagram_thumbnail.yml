@@ -1,0 +1,15 @@
+uuid: 6b0aab5d-b299-448b-a0a0-bd68405bc142
+langcode: de
+status: true
+dependencies: {  }
+name: instagram_thumbnail
+label: 'Instagram Thumbnail (300x300)'
+effects:
+  f51a1a82-d9b4-4f46-b794-4dcaf0e17a7f:
+    uuid: f51a1a82-d9b4-4f46-b794-4dcaf0e17a7f
+    id: image_scale_and_crop
+    weight: 1
+    data:
+      width: 300
+      height: 300
+      anchor: center-center

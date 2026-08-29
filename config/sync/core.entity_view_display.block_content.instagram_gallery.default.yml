@@ -1,0 +1,59 @@
+uuid: f88189b1-bf4e-4be3-a027-b46ce83bb9f7
+langcode: de
+status: true
+dependencies:
+  config:
+    - block_content.type.instagram_gallery
+    - field.field.block_content.instagram_gallery.field_instagram_handle_url
+    - field.field.block_content.instagram_gallery.field_instagram_images
+    - field.field.block_content.instagram_gallery.field_instagram_subtitle
+    - field.field.block_content.instagram_gallery.field_instagram_title
+  module:
+    - image
+    - link
+id: block_content.instagram_gallery.default
+targetEntityType: block_content
+bundle: instagram_gallery
+mode: default
+content:
+  field_instagram_handle_url:
+    type: link
+    label: hidden
+    settings:
+      trim_length: 80
+      url_only: false
+      url_plain: false
+      rel: ''
+      target: ''
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_instagram_images:
+    type: image
+    label: hidden
+    settings:
+      image_link: ''
+      image_style: instagram_thumbnail
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  field_instagram_subtitle:
+    type: basic_string
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  field_instagram_title:
+    type: string
+    label: hidden
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  langcode: true
