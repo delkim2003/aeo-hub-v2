@@ -24,7 +24,7 @@
         "drupal/core-recommended": "^11.4",
         "drupal/entity_reference_revisions": "^1.14",
         "drupal/honeypot": "^2.2",
-        "drupal/hreflang": "^1.16",
+        "drupal/hreflang": "^2.0",
         "drupal/matomo": "^1.26",
         "drupal/metatag": "^2.2",
         "drupal/oembed_providers": "^3.0",
@@ -39,7 +39,7 @@
     },
     "require-dev": {
         "drupal/devel": "^5.5",
-        "phpunit/phpunit": "^11.0"
+        "phpunit/phpunit": "^12.0"
     },
     "conflict": {
         "drupal/drupal": "*"
