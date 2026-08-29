@@ -1,0 +1,7 @@
+langcode: de
+status: true
+dependencies: {  }
+id: instagram_gallery
+label: 'Instagram Gallery'
+revision: true
+description: 'Instagram-Bilder für die Startseite'

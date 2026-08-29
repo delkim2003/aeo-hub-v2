@@ -1055,3 +1055,69 @@ function aeo_theme_build_area_card(\Drupal\aeo_multihub\Entity\Hub $hub): array 
     'link_label' => 'ZUM HUB',
   ];
 }
+
+/**
+ * Instagram Gallery Block: Bilder + Handle-URL als SDC-Props aufbereiten.
+ *
+ * Data-Mapping:
+ *  - title:     field_instagram_title (string, Default "Folge uns @watercraft")
+ *  - subtitle:  field_instagram_subtitle (string_long)
+ *  - handle_url: field_instagram_handle_url (link → uri)
+ *  - items:     field_instagram_images (image, multi-value) → [{image_url, alt, link_url}]
+ *               Thumbnails via Image-Style 'instagram_thumbnail' (300×300).
+ */
+function aeo_theme_preprocess_block__inline_block__instagram_gallery(array &$variables): void {
+  $block = $variables['elements']['#block_content'] ?? NULL;
+  if (!$block instanceof \Drupal\block_content\Entity\BlockContent) {
+    return;
+  }
+
+  $file_url_generator = \Drupal::service('file_url_generator');
+  $image_style_storage = \Drupal::entityTypeManager()->getStorage('image_style');
+
+  // Handle-URL aus field_instagram_handle_url (link-Feld → uri).
+  $handle_url = '';
+  if ($block->hasField('field_instagram_handle_url') && !$block->get('field_instagram_handle_url')->isEmpty()) {
+    $handle_url = (string) ($block->get('field_instagram_handle_url')->uri ?? '');
+  }
+
+  // Bilder: field_instagram_images → items[] mit Image-Style 'instagram_thumbnail'.
+  $items = [];
+  if ($block->hasField('field_instagram_images') && !$block->get('field_instagram_images')->isEmpty()) {
+    $style = $image_style_storage->load('instagram_thumbnail');
+    foreach ($block->get('field_instagram_images') as $delta => $item) {
+      $fid = $item->target_id;
+      if (!$fid) {
+        continue;
+      }
+      $file = \Drupal\file\Entity\File::load($fid);
+      if ($file === NULL || !$file->getFileUri()) {
+        continue;
+      }
+      $uri = $file->getFileUri();
+      // Image-Style-URL (Fallback: Original-URL wenn Style nicht existiert).
+      $image_url = $style !== NULL
+        ? $style->buildUrl($uri)
+        : $file_url_generator->generateString($uri);
+      $alt = (string) ($item->alt ?? '');
+      $items[] = [
+        'image_url' => $image_url,
+        'alt' => $alt,
+        'link_url' => $handle_url !== '' ? $handle_url : '#',
+      ];
+    }
+  }
+
+  $variables['title'] = '';
+  if ($block->hasField('field_instagram_title') && !$block->get('field_instagram_title')->isEmpty()) {
+    $variables['title'] = (string) $block->get('field_instagram_title')->value;
+  }
+
+  $variables['subtitle'] = '';
+  if ($block->hasField('field_instagram_subtitle') && !$block->get('field_instagram_subtitle')->isEmpty()) {
+    $variables['subtitle'] = (string) $block->get('field_instagram_subtitle')->value;
+  }
+
+  $variables['handle_url'] = $handle_url;
+  $variables['items'] = $items;
+}

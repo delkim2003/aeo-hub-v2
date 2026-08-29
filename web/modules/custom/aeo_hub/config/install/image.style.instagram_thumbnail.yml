@@ -1,0 +1,13 @@
+langcode: de
+status: true
+dependencies: {  }
+name: instagram_thumbnail
+label: 'Instagram Thumbnail (300×300)'
+effects:
+  f63cee50-aace-4f92-8911-41d143a7697f:
+    uuid: f63cee50-aace-4f92-8911-41d143a7697f
+    id: focal_point_scale_and_crop
+    data:
+      width: 300
+      height: 300
+    weight: 1
