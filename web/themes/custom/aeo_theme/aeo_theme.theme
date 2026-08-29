@@ -211,10 +211,6 @@ function aeo_theme_get_main_menu_items(): array {
 /**
  * Navbar-SDC: Main-Menü als Items-Prop bereitstellen.
  */
-function aeo_theme_preprocess_navbar(array &$variables): void {
-  // Wird nur wirksam, wenn Navbar ohne 'only' oder als Render-Array genutzt wird.
-  $variables['items'] = aeo_theme_get_main_menu_items();
-}
 
 /**
  * Page: Main-Menü für den Navbar-Include (page.html.twig) bereitstellen.
