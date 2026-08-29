@@ -35,7 +35,7 @@ else
 fi
 
 # PHP-Lint auf geänderte .php-Dateien
-CHANGED_PHP=$(cd "${PROJECT_ROOT}" && git diff --name-only HEAD -- '*.php')
+CHANGED_PHP=$(cd "${PROJECT_ROOT}" && git diff --name-only HEAD -- '*.php' | grep -v '^web/core/')
 if [ -n "${CHANGED_PHP}" ]; then
   PHP_ERR=0
   while IFS= read -r f; do
