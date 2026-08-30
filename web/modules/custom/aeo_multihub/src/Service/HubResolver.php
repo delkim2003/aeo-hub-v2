@@ -134,7 +134,7 @@ final class HubResolver implements HubResolverInterface {
    * {@inheritdoc}
    */
   public function getCacheTag(): string {
-    return 'hub:' . $this->getHubId();
+    return 'aeo_hub:' . $this->getHubId();
   }
 
   /**
