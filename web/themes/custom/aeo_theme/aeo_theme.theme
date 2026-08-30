@@ -376,12 +376,113 @@ function aeo_theme_get_product_items(int $limit = 4, string $hub_id = 'default',
 }
 
 /**
+ * Liefert aktive Promotion-Nodes für einen Hub (Cache, 300s max-age).
+ *
+ * Filtert nach:
+ *  - type = promotion, status = 1 (published)
+ *  - field_hub_reference = $hub_id (Multi-Hub-Isolation)
+ *  - field_promo_active = 1
+ *  - field_promo_date_from <= now ODER NULL
+ *  - field_promo_date_to >= now ODER NULL
+ *
+ * @param string $hub_id
+ *   Hub-ID (default: 'default').
+ *
+ * @return array<int, array{title: string, image_url: string, text: string, cta_url: string, cta_label: string}>
+ */
+function aeo_theme_get_active_promotions(string $hub_id = 'default'): array {
+  $cache_key = 'aeo_hub:promotions:' . $hub_id;
+  $cache = \Drupal::cache();
+  $cached = $cache->get($cache_key);
+  if ($cached !== FALSE && isset($cached->data)) {
+    return $cached->data;
+  }
+
+  $now = time();
+  $query = \Drupal::entityQuery('node')
+    ->condition('type', 'promotion')
+    ->condition('status', 1)
+    ->condition('field_hub_reference.target_id', $hub_id)
+    ->condition('field_promo_active', 1)
+    ->sort('created', 'DESC')
+    ->accessCheck(TRUE);
+
+  // field_promo_date_from: <= now ODER IS NULL (kein Startdatum = immer aktiv).
+  $or_from = $query->orConditionGroup()
+    ->condition('field_promo_date_from', $now, '<=')
+    ->condition('field_promo_date_from', NULL, 'IS NULL');
+  $query->condition($or_from);
+
+  // field_promo_date_to: >= now ODER IS NULL (kein Enddatum = kein Ablauf).
+  $or_to = $query->orConditionGroup()
+    ->condition('field_promo_date_to', $now, '>=')
+    ->condition('field_promo_date_to', NULL, 'IS NULL');
+  $query->condition($or_to);
+
+  $nids = $query->execute();
+  if (empty($nids)) {
+    $cache->set($cache_key, [], ['node_list:promotion', 'aeo_hub:' . $hub_id], time() + 300);
+    return [];
+  }
+
+  $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple($nids);
+  $items = [];
+  $file_url_generator = \Drupal::service('file_url_generator');
+
+  foreach ($nodes as $node) {
+    if (!$node instanceof NodeInterface) {
+      continue;
+    }
+
+    $image_url = '';
+    if ($node->hasField('field_image') && !$node->get('field_image')->isEmpty()) {
+      $fid = $node->get('field_image')->target_id;
+      $file = $fid ? \Drupal\file\Entity\File::load($fid) : NULL;
+      if ($file !== NULL && $file->getFileUri()) {
+        $image_url = $file_url_generator->generateString($file->getFileUri());
+      }
+    }
+
+    $text = '';
+    if ($node->hasField('body') && !$node->get('body')->isEmpty()) {
+      $text = (string) $node->get('body')->value;
+    }
+
+    $cta_url = '';
+    if ($node->hasField('field_cta_url') && !$node->get('field_cta_url')->isEmpty()) {
+      $cta_url = (string) ($node->get('field_cta_url')->uri ?? $node->get('field_cta_url')->value ?? '');
+    }
+
+    $cta_label = '';
+    if ($node->hasField('field_cta_label') && !$node->get('field_cta_label')->isEmpty()) {
+      $cta_label = (string) $node->get('field_cta_label')->value;
+    }
+
+    $items[] = [
+      'title' => (string) $node->label(),
+      'image_url' => $image_url,
+      'text' => $text,
+      'cta_url' => $cta_url,
+      'cta_label' => $cta_label,
+    ];
+  }
+
+  $cache->set($cache_key, $items, ['node_list:promotion', 'aeo_hub:' . $hub_id], time() + 300);
+
+  return $items;
+}
+
+/**
  * Page (Front): 3 neueste Blog-Nodes + 4 neueste Produkt-Nodes für die Sektionen.
  */
 function aeo_theme_preprocess_page__front(array &$variables): void {
   $variables['blog_items'] = aeo_theme_get_blog_items(3);
   $variables['featured_products'] = aeo_theme_get_product_items(4, 'default', TRUE);
   $variables['product_items'] = aeo_theme_get_product_items(4, 'default', FALSE);
+
+  $promotions = aeo_theme_get_active_promotions('default');
+  $variables['promotions'] = $promotions;
+  $variables['has_promotions'] = !empty($promotions);
 }
 
 /**

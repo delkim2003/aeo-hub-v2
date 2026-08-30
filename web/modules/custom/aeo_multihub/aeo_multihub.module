@@ -708,3 +708,39 @@ function aeo_multihub_entity_access(EntityInterface $entity, string $operation, 
   }
   return AccessResult::forbidden();
 }
+
+/**
+ * Implements hook_ENTITY_TYPE_insert() for node.
+ *
+ * Invalidiert den Promotion-Cache beim Erstellen neuer Promotion-Nodes.
+ */
+function aeo_multihub_node_insert(EntityInterface $node): void {
+  if ($node->bundle() !== 'promotion') {
+    return;
+  }
+  \Drupal\Core\Cache\Cache::invalidateTags(['node_list:promotion']);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_update() for node.
+ *
+ * Invalidiert den Promotion-Cache beim Aktualisieren von Promotion-Nodes.
+ */
+function aeo_multihub_node_update(EntityInterface $node): void {
+  if ($node->bundle() !== 'promotion') {
+    return;
+  }
+  \Drupal\Core\Cache\Cache::invalidateTags(['node_list:promotion']);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_delete() for node.
+ *
+ * Invalidiert den Promotion-Cache beim Löschen von Promotion-Nodes.
+ */
+function aeo_multihub_entity_delete(EntityInterface $entity): void {
+  if (!$entity instanceof NodeInterface || $entity->bundle() !== 'promotion') {
+    return;
+  }
+  \Drupal\Core\Cache\Cache::invalidateTags(['node_list:promotion']);
+}
