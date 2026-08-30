@@ -772,14 +772,35 @@ function aeo_multihub_entity_delete(EntityInterface $entity): void {
   \Drupal\Core\Cache\Cache::invalidateTags($tags);
 }
 /**
+ * Implements hook_ENTITY_TYPE_insert() for aeo_hub.
+ *
+ * Invalidate cache when a new hub is created.
+ */
+function aeo_multihub_aeo_hub_insert(\Drupal\Core\Entity\EntityInterface $entity): void {
+  \Drupal\Core\Cache\Cache::invalidateTags([
+    'aeo_hub:' . $entity->id(),
+  ]);
+}
+
+/**
  * Implements hook_ENTITY_TYPE_update() for aeo_hub.
  *
  * Invalidate frontpage cache when hub fields change.
  */
 function aeo_multihub_aeo_hub_update(\Drupal\Core\Entity\EntityInterface $entity): void {
-  $hub_id = $entity->id();
   \Drupal\Core\Cache\Cache::invalidateTags([
-    'aeo_hub:' . $hub_id,
-    'aeo_hub:front:' . $hub_id,
+    'aeo_hub:' . $entity->id(),
+    'aeo_hub:front:' . $entity->id(),
+  ]);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_delete() for aeo_hub.
+ *
+ * Invalidate cache when a hub is deleted.
+ */
+function aeo_multihub_aeo_hub_delete(\Drupal\Core\Entity\EntityInterface $entity): void {
+  \Drupal\Core\Cache\Cache::invalidateTags([
+    'aeo_hub:' . $entity->id(),
   ]);
 }
