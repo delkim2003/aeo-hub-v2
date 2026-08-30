@@ -399,7 +399,7 @@ function aeo_theme_get_active_promotions(string $hub_id = 'default'): array {
   }
 
   $now = date('Y-m-d\TH:i:s');
-  $query = \\Drupal::entityQuery('node')
+  $query = \Drupal::entityQuery('node')
     ->condition('type', 'promotion')
     ->condition('status', 1)
     ->condition('field_hub_reference.target_id', $hub_id)
