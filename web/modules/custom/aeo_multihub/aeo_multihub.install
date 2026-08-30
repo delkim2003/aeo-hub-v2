@@ -1416,47 +1416,37 @@ function aeo_multihub_update_8021(&$sandbox): void {
 }
 
 /**
- * Install footer_email + footer_phone fields.
+ * Install footer_email and footer_phone fields — DB columns + schema registry.
  */
 function aeo_multihub_update_8022(&$sandbox): void {
-  $storage = \Drupal::entityTypeManager()->getStorage('aeo_hub');
-  $schema = \Drupal::service('entity.last_installed_schema.repository');
-
-  $fields = ['footer_email', 'footer_phone'];
+  $database = \Drupal::database();
+  $schema_service = \Drupal::service('entity.last_installed_schema.repository');
   $definitions = \Drupal::service('entity_field.manager')
     ->getBaseFieldDefinitions('aeo_hub');
-
-  foreach ($fields as $field_name) {
-    if (isset($definitions[$field_name])) {
-      $schema->setLastInstalledFieldStorageDefinition(
-        $definitions[$field_name]->getFieldStorageDefinition()
-      );
-    }
-  }
-
-  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
-  \Drupal::entityTypeManager()->clearCachedDefinitions();
-}
-
-/**
- * Install show_* + *_title fields for frontpage sections.
- */
-function aeo_multihub_update_8023(&$sandbox): void {
-  $schema = \Drupal::service('entity.last_installed_schema.repository');
 
   $fields = [
-    'show_products', 'products_title',
-    'show_promotions', 'promotions_title',
-    'show_features', 'features_title',
-    'show_blog', 'blog_title',
-    'show_instagram',
+    'footer_email' => [
+      'type' => 'varchar',
+      'length' => 255,
+      'not null' => TRUE,
+      'default' => '',
+      'description' => 'Contact email for footer.',
+    ],
+    'footer_phone' => [
+      'type' => 'varchar',
+      'length' => 50,
+      'not null' => TRUE,
+      'default' => '',
+      'description' => 'Contact phone number for footer.',
+    ],
   ];
-  $definitions = \Drupal::service('entity_field.manager')
-    ->getBaseFieldDefinitions('aeo_hub');
 
-  foreach ($fields as $field_name) {
+  foreach ($fields as $field_name => $spec) {
+    if (!$database->schema()->fieldExists('aeo_hub', $field_name)) {
+      $database->schema()->addField('aeo_hub', $field_name, $spec);
+    }
     if (isset($definitions[$field_name])) {
-      $schema->setLastInstalledFieldStorageDefinition(
+      $schema_service->setLastInstalledFieldStorageDefinition(
         $definitions[$field_name]->getFieldStorageDefinition()
       );
     }
@@ -1467,17 +1457,119 @@ function aeo_multihub_update_8023(&$sandbox): void {
 }
 
 /**
- * Install menu_entity_id field.
+ * Install show_* + *_title fields for frontpage sections — DB columns + schema registry.
  */
-function aeo_multihub_update_8024(&$sandbox): void {
-  $schema = \Drupal::service('entity.last_installed_schema.repository');
-
+function aeo_multihub_update_8023(&$sandbox): void {
+  $database = \Drupal::database();
+  $schema_service = \Drupal::service('entity.last_installed_schema.repository');
   $definitions = \Drupal::service('entity_field.manager')
     ->getBaseFieldDefinitions('aeo_hub');
 
-  if (isset($definitions['menu_entity_id'])) {
-    $schema->setLastInstalledFieldStorageDefinition(
-      $definitions['menu_entity_id']->getFieldStorageDefinition()
+  $fields = [
+    'show_products' => [
+      'type' => 'int',
+      'size' => 'tiny',
+      'not null' => TRUE,
+      'default' => 1,
+      'description' => 'Show products section on frontpage.',
+    ],
+    'products_title' => [
+      'type' => 'varchar',
+      'length' => 255,
+      'not null' => TRUE,
+      'default' => 'Unsere Produkte',
+      'description' => 'Title for products section.',
+    ],
+    'show_promotions' => [
+      'type' => 'int',
+      'size' => 'tiny',
+      'not null' => TRUE,
+      'default' => 1,
+      'description' => 'Show promotions section on frontpage.',
+    ],
+    'promotions_title' => [
+      'type' => 'varchar',
+      'length' => 255,
+      'not null' => TRUE,
+      'default' => 'Aktionen',
+      'description' => 'Title for promotions section.',
+    ],
+    'show_features' => [
+      'type' => 'int',
+      'size' => 'tiny',
+      'not null' => TRUE,
+      'default' => 1,
+      'description' => 'Show features section on frontpage.',
+    ],
+    'features_title' => [
+      'type' => 'varchar',
+      'length' => 255,
+      'not null' => TRUE,
+      'default' => 'Warum Watercraft?',
+      'description' => 'Title for features section.',
+    ],
+    'show_blog' => [
+      'type' => 'int',
+      'size' => 'tiny',
+      'not null' => TRUE,
+      'default' => 1,
+      'description' => 'Show blog section on frontpage.',
+    ],
+    'blog_title' => [
+      'type' => 'varchar',
+      'length' => 255,
+      'not null' => TRUE,
+      'default' => 'Neueste Beiträge',
+      'description' => 'Title for blog section.',
+    ],
+    'show_instagram' => [
+      'type' => 'int',
+      'size' => 'tiny',
+      'not null' => TRUE,
+      'default' => 1,
+      'description' => 'Show Instagram section on frontpage.',
+    ],
+  ];
+
+  foreach ($fields as $field_name => $spec) {
+    if (!$database->schema()->fieldExists('aeo_hub', $field_name)) {
+      $database->schema()->addField('aeo_hub', $field_name, $spec);
+    }
+    if (isset($definitions[$field_name])) {
+      $schema_service->setLastInstalledFieldStorageDefinition(
+        $definitions[$field_name]->getFieldStorageDefinition()
+      );
+    }
+  }
+
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+}
+
+/**
+ * Install menu_entity_id field — DB column + schema registry.
+ */
+function aeo_multihub_update_8024(&$sandbox): void {
+  $database = \Drupal::database();
+  $schema_service = \Drupal::service('entity.last_installed_schema.repository');
+  $definitions = \Drupal::service('entity_field.manager')
+    ->getBaseFieldDefinitions('aeo_hub');
+
+  $field_name = 'menu_entity_id';
+  $spec = [
+    'type' => 'varchar',
+    'length' => 255,
+    'not null' => TRUE,
+    'default' => '',
+    'description' => 'Menu entity ID for header navigation.',
+  ];
+
+  if (!$database->schema()->fieldExists('aeo_hub', $field_name)) {
+    $database->schema()->addField('aeo_hub', $field_name, $spec);
+  }
+  if (isset($definitions[$field_name])) {
+    $schema_service->setLastInstalledFieldStorageDefinition(
+      $definitions[$field_name]->getFieldStorageDefinition()
     );
   }
 
