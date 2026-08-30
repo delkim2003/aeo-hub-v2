@@ -20,15 +20,14 @@
 
 ---
 
-## SPRINT-STRUKTUR (7 Bausteine, sequentiell)
+## SPRINT-STRUKTUR (9 Bausteine, sequentiell)
 
-### B0: Featured-Feld auf Product-CT + Hub-Filter
-**Aufgabe:** `field_featured` (Boolean) auf Product-Node + `field_hub_reference`-Filterung in `aeo_theme_get_product_items()`
+### B0a: Featured-Feld auf Product-CT (FieldStorageConfig)
+**Aufgabe:** `field_featured` (Boolean) auf Product-Node via FieldStorageConfig + FieldConfig
 
 **Änderungen:**
-- **FieldStorageConfig + FieldConfig via hook_update_N** (NICHT BaseField — Node-Bundles nutzen FieldStorageConfig, nicht BaseFieldDefinition. Beweis: update_8016 für field_category_chip):
+- **hook_update_N 8018** in `aeo_multihub.install`:
   ```php
-  // aeo_multihub_update_8018(&$sandbox)
   FieldStorageConfig::create([
     'field_name' => 'field_featured',
     'entity_type' => 'node',
@@ -41,6 +40,15 @@
     'label' => 'Hervorgehoben',
   ])->save();
   ```
+- Entity-Form-Display: `field_featured` als Checkbox im Product-Edit-Form
+
+**Gates:** G0→G1→G2→G3
+**Verify:** `drush updb` → Feld existiert. Product-Edit → Checkbox sichtbar.
+
+### B0b: Featured-Filter + Cache in Preprocess
+**Aufgabe:** `aeo_theme_get_product_items()` erweitern mit Hub-Filter + featured_only + Cache
+
+**Änderungen:**
 - `aeo_theme.theme`: `aeo_theme_get_product_items()` erweitert:
   - Parameter: `$hub_id = 'default'`, `$limit = 4`, `$featured_only = FALSE`
   - Filter: `field_hub_reference = $hub_id` (existiert bereits)
@@ -48,58 +56,45 @@
   - Sortierung: `field_featured DESC, created DESC` (Featured zuerst)
   - **Cache:** `Cache::set('aeo_hub:featured:' . $hub_id, $items, Cache::PERMANENT, ['node_list:product', 'aeo_hub:' . $hub_id])` mit max-age=300
 - `aeo_theme_preprocess_page__front()`: `$featured_products` + `$all_products` getrennt
-- Entity-Form-Display: `field_featured` als Checkbox im Product-Edit-Form
 
 **Gates:** G0→G1→G2→G3
 **Verify:** `drush ev` → Featured-Produkte werden zuerst gelistet, Hub-Filter korrekt
 
-### B1: Promotion Content Type (Entity)
-**Aufgabe:** Neuer Content Type `promotion` mit Feldern für Aktionen
+### B1a: Promotion Content Type erstellen
+**Aufgabe:** Neuer Content Type `promotion` programmatisch via `NodeType::create()`
 
 **Änderungen:**
-- `config/install/node.type.promotion.yml` — Label "Aktion", Promotable
-- Felder via hook_update_N in `aeo_multihub.install`:
-  - `field_promo_image` (entity_reference, media/image)
-  - `field_promo_text` (string_long) — Kurzbeschreibung
-  - `field_promo_date_from` (datetime) — Startdatum
-  - `field_promo_date_to` (datetime) — Enddatum
-  - `field_promo_hub` (**entity_reference → aeo_hub**) — Hub-Zuordnung (Experte bestätigt: entity_reference ist korrekt, NICHT string)
+- **hook_update_N 8019** in `aeo_multihub.install`:
+  - `NodeType::create(['type' => 'promotion', 'name' => 'Aktion'])->save()`
+  - Erste 4 Felder: `field_promo_image`, `field_promo_text`, `field_promo_date_from`, `field_promo_date_to`
+- `.links.menu.yml` + `.links.action.yml` für Admin-Zugang (neue Dateien im Modul)
+
+**Gates:** G0→G1→G2→G3
+**Verify:** `drush en node` → Promotion CT existiert. Admin → Content → Add Promotion.
+
+### B1b: Promotion-Felder + Displays
+**Aufgabe:** Restliche Promotion-Felder + Form/View-Displays
+
+**Änderungen:**
+- **hook_update_N 8020** in `aeo_multihub.install`:
+  - `field_promo_hub` (entity_reference → aeo_hub) — Hub-Zuordnung
   - `field_promo_cta_url` (link) — CTA-Link
   - `field_promo_cta_label` (string) — CTA-Text
   - `field_promo_active` (boolean, default TRUE) — Manuell aktivieren/deaktivieren
-- `.links.menu.yml` + `.links.action.yml` für Admin-Zugang
-- View-Display: `promotion` als Teaser
+  - Form-Display + View-Display konfigurieren
 
 **Gates:** G0→G1→G2→G3
-**Verify:** Admin → Content → Add Promotion → Felder sichtbar + speicherbar
+**Verify:** Promotion-Edit → alle 8 Felder sichtbar + speicherbar
 
-### B2: Hub-Entity: Frontpage-Settings-Feld
+### B2: Hub-Entity: Frontpage-Settings-Felder
 **Aufgabe:** Hub-Entity bekommt Felder für Frontpage-Konfiguration
 
 **Änderungen:**
-- **Neue BaseFields via hook_update_N** — MUSS `setLastInstalledFieldStorageDefinition` + `clearCachedFieldDefinitions` nutzen (Beweis: update_8017 dokumentiert diese Lektion — ohne diesen Schritt schreibt Hub::save() NULL):
-  ```php
-  // aeo_multihub_update_8019(&$sandbox)
-  $database = \Drupal::database();
-  foreach (['field_featured_count', 'field_promotions_enabled', 'field_frontpage_hero_style'] as $field) {
-    if (!$database->schema()->fieldExists('aeo_hub', $field)) {
-      $database->schema()->addField('aeo_hub', $field, [...]);
-    }
-  }
-  $definitions = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('aeo_hub');
-  foreach (['field_featured_count', 'field_promotions_enabled', 'field_frontpage_hero_style'] as $field) {
-    if (isset($definitions[$field])) {
-      \Drupal::service('entity.last_installed_schema.repository')
-        ->setLastInstalledFieldStorageDefinition($definitions[$field]);
-    }
-  }
-  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
-  \Drupal::entityTypeManager()->clearCachedDefinitions();
-  ```
-  - `field_featured_count` (integer, default 4) — Anzahl Featured Products auf Frontpage
-  - `field_promotions_enabled` (boolean, default TRUE) — Aktionen-Sektion anzeigen
-  - `field_frontpage_hero_style` (string, default 'standard') — Hero-Style-Variante
-- `HubForm.php`: Vertical Tabs für "Frontpage-Einstellungen" (33+ Felder brauchen Tabs!)
+- **hook_update_N 8021** in `aeo_multihub.install` — MUSS `setLastInstalledFieldStorageDefinition` + `clearCachedFieldDefinitions` nutzen (Beweis: update_8017):
+  - `field_featured_count` (integer, default 4)
+  - `field_promotions_enabled` (boolean, default TRUE)
+  - `field_frontpage_hero_style` (string, default 'standard')
+- `HubForm.php`: Vertical Tabs (~20-30 Zeilen Patch, 63 Zeilen aktuell)
 - Preprocess: `aeo_theme_get_product_items()` liest `$hub->get('field_featured_count')->value`
 
 **Gates:** G0→G1→G2→G3
@@ -112,8 +107,6 @@
 - `aeo_theme.theme`: Neue Funktion `aeo_theme_get_active_promotions(string $hub_id): array`
   - Query: `node.type = promotion`, `status = 1`, `field_promo_hub.target_id = $hub_id`
   - Filter: `(field_promo_date_from IS NULL OR date_from <= now) AND (field_promo_date_to IS NULL OR date_to >= now) AND field_promo_active = 1`
-  - Sort: `created DESC`
-  - Return: Array mit image_url, text, cta_url, cta_label
   - **Cache:** `Cache::set('aeo_hub:promotions:' . $hub_id, $results, Cache::PERMANENT, ['node_list:promotion', 'aeo_hub:' . $hub_id])` mit max-age=300
   - **Invalidation:** `hook_node_insert/update/presave` für Promotion-Nodes → Cache::invalidate
 - `aeo_theme_preprocess_page__front()`: `$promotions = aeo_theme_get_active_promotions('default')`
@@ -125,68 +118,54 @@
 **Aufgabe:** NEUE SDC `promotion-slider` + Splide.js als Vendor-Library
 
 **Änderungen:**
-- **featured-products SDC WIRD NICHT GEBAUT** — bestehende `product-section` SDC wird wiederverwendet (identische Props: title, items[], link_url, link_label. Beweis: product-section.component.yml hat exakt dieselben Card-Props-Objekte)
+- **featured-products SDC WIRD NICHT GEBAUT** — bestehende `product-section` SDC wird wiederverwendet
 - **SDC `promotion-slider`:**
   - `promotion-slider.component.yml` — Props: title, promotions[]
   - `promotion-slider.twig` — Splide.js Carousel
-  - `promotion-slider.css` — BEM + `var(--aeo-*)` Tokens (27 Tokens definiert in :root)
+  - `promotion-slider.css` — BEM + `var(--aeo-*)` Tokens (27 Tokens definiert)
   - `promotion-slider.js` — Splide Init via `data-splide` Attribut
-- **Splide.js als Vendor-Library** (kein D11-Contrib-Modul — Splide-Modul ist D7-only):
-  - `js/vendor/splide.min.js` (15KB gzipped, vanilla JS, kein jQuery)
-  - `css/vendor/splide.min.css`
-  - Library in `aeo_theme.libraries.yml`:
-    ```yaml
-    promotion-slider:
-      version: 1.x
-      css:
-        component:
-          components/promotion-slider/promotion-slider.css: {}
-      js:
-        js/vendor/splide.min.js: { minified: true }
-        components/promotion-slider/promotion-slider.js: {}
-      dependencies:
-        - core/drupal
-    ```
-  - DSGVO: Self-hosted, keine CDN, keine Cookies
-  - A11y: Tastaturnavigation, ARIA-Labels built-in
+- **Splide.js als Vendor-Library** (Download-URLs im Prompt angeben!):
+  - `https://cdn.jsdelivr.net/npm/@splidejs/splide@4/dist/js/splide.min.js`
+  - `https://cdn.jsdelivr.net/npm/@splidejs/splide@4/dist/css/splide.min.css`
+  - Self-hosted in `js/vendor/` + `css/vendor/`
+  - Library in `aeo_theme.libraries.yml` registriert
 
 **Gates:** G0→G1→G2→G3→G4 (Design!)
 **Verify:** Splide Carousel funktioniert, Mobile responsive, A11y-Check
 
-### B5: Frontpage-Template ERWEITERN + Preprocess-Integration
-**Aufgabe:** Bestehendes `page--front.html.twig` (69 Zeilen, 5 Sektionen) ERWEITERN — nicht neu bauen!
+### B5: Frontpage-Template ERWEITERN
+**Aufgabe:** Bestehendes `page--front.html.twig` ERWEITERN — nicht neu bauen!
+
+**KRITISCH:** Korrekter Pfad ist `templates/page/page--front.html.twig` (NICHT `templates/layout/`!)
 
 **Änderungen:**
-- `templates/layout/page--front.html.twig` — fehlende Sektionen einfügen:
+- `templates/page/page--front.html.twig` (69 Zeilen) — fehlende Sektionen einfügen:
   - ✅ navbar (existiert)
   - ✅ hero (existiert)
-  - ✅ product-section (existiert, Zeile 32) — jetzt mit featured-Filterung aus B0
-  - ➕ **promotion-slider** (NEU aus B4) — nach product-section einfügen
+  - ✅ product-section (existiert) — jetzt mit featured-Filterung aus B0b
+  - ➕ **promotion-slider** (NEU aus B4) — ~5 Zeilen Twig
   - ✅ feature-section (existiert)
   - ✅ blog-section (existiert)
   - ➕ **contact-info/contact-form** (NEU) — SDCs existieren bereits
   - ✅ footer (existiert)
-- `aeo_theme_preprocess_page__front()`: Alle Variablen aufbereiten (featured_products, promotions, blog_items)
 - Smoke-Routes: `/` in `scripts/smoke-routes.sh` aufnehmen
 
 **Gates:** G0→G1→G2→G3→G4
-**Verify:** Frontpage zeigt Featured Products + aktive Aktionen + Blog + Kontakt. Kein Hardcode.
+**Verify:** Frontpage zeigt Featured Products + aktive Aktionen + Blog + Kontakt.
 
 ### B6: Admin-UX + Konfigurierbarkeit
 **Aufgabe:** Admin-Workflow für Featured-Markierung + Promotion-Management
 
 **Änderungen:**
-- **HubForm.php: Vertical Tabs einführen** — 33+ Felder in Gruppen: Identity, Branding, Hero, CTA, Social, Footer, Frontpage-Settings, Promotions
+- **HubForm.php: Vertical Tabs** — 33+ Felder in Gruppen
 - **Granulare Permissions** — `aeo_multihub.permissions.yml`: `create promotion content`, `edit any promotion content`, `mark product as featured`
-- **Frontpage-Preview für Editoren** — Dedizierter "Preview Frontpage"-Link im Admin
-- **Promotion Admin-Menü** — `aeo_multihub.links.menu.yml` unter `system.admin_content`. `.links.action.yml` für Add-Promotion
-- **Quick-Edit: Views Table + exposed Filter** — `field_featured` als Spalte + Bulk-Operations
-- **Promotions-Caching** — In B3 bereits implementiert
-- Product-Edit-Form: `field_featured` als Checkbox sichtbar
-- Hub-Edit-Form: Frontpage-Tab mit Anzahl-Konfiguration
+- **Promotion Admin-Menü** — `aeo_multihub.links.menu.yml` + `.links.action.yml`
+- **Views Table** — `views.view.promotions.yml` in config/install mit Hub-Filter
+- **Quick-Edit** — `field_featured` als Spalte + Bulk-Operations
+- **Promotions-Caching** — in B3 bereits implementiert
 
 **Gates:** G0→G1→G2→G3
-**Verify:** Editor markiert Produkt als Featured → Frontpage aktualisiert sich. Promotion erstellen → Slider zeigt sie an.
+**Verify:** Editor markiert Produkt als Featured → Frontpage aktualisiert sich.
 
 ---
 
