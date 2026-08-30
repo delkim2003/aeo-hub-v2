@@ -327,14 +327,26 @@ function aeo_theme_preprocess_views_view_unformatted__frontpage_blogs(array &$va
  *
  * @return array<int, array{title: string, price: string, image_url: string, image_alt: string, link_url: string, badge: string, badge_variant: string, link_label: string}>
  */
-function aeo_theme_get_product_items(int $limit = 4): array {
-  $nids = \Drupal::entityQuery('node')
+function aeo_theme_get_product_items(int $limit = 4, string $hub_id = 'default', bool $featured_only = FALSE): array {
+  $cache_key = 'aeo_hub:featured:' . $hub_id . ':' . ($featured_only ? '1' : '0');
+  $cache = \Drupal::cache();
+  $cached = $cache->get($cache_key);
+  if ($cached !== FALSE && isset($cached->data)) {
+    return array_slice($cached->data, 0, $limit);
+  }
+
+  $query = \Drupal::entityQuery('node')
     ->condition('type', 'product')
     ->condition('status', 1)
+    ->condition('field_hub_reference', $hub_id)
+    ->sort('field_featured', 'DESC')
     ->sort('created', 'DESC')
     ->range(0, $limit)
-    ->accessCheck(TRUE)
-    ->execute();
+    ->accessCheck(TRUE);
+  if ($featured_only) {
+    $query->condition('field_featured', 1);
+  }
+  $nids = $query->execute();
   if (empty($nids)) {
     return [];
   }
@@ -357,6 +369,9 @@ function aeo_theme_get_product_items(int $limit = 4): array {
       'link_label' => 'DETAILS',
     ];
   }
+
+  $cache->set($cache_key, $items, ['node_list:product', 'aeo_hub:' . $hub_id], time() + 300);
+
   return $items;
 }
 
@@ -365,7 +380,8 @@ function aeo_theme_get_product_items(int $limit = 4): array {
  */
 function aeo_theme_preprocess_page__front(array &$variables): void {
   $variables['blog_items'] = aeo_theme_get_blog_items(3);
-  $variables['product_items'] = aeo_theme_get_product_items(4);
+  $variables['featured_products'] = aeo_theme_get_product_items(4, 'default', TRUE);
+  $variables['product_items'] = aeo_theme_get_product_items(4, 'default', FALSE);
 }
 
 /**
