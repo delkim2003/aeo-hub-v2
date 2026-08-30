@@ -8,7 +8,7 @@
   {% include 'aeo_theme:navbar' with {
     brand_name: brand_name|default('WATERCRAFT'),
     brand_logo_url: '/themes/custom/aeo_theme/ref/logo-transparent.webp',
-    items: items|default([]),
+    items: menu_items|default(items|default([])),
     cta_label: cta_label|default('SHOP NOW'),
     cta_url: cta_url|default('/produkte'),
   } only %}
@@ -26,10 +26,10 @@
 } only %}
 </div>
 
-{% if show_products and product_items|default([]) is not empty %}
+{% if show_products|default(false) and product_items|default([]) is not empty %}
 <div class="js-fade-in">
 {% include 'aeo_theme:product-section' with {
-  title: 'Unsere Produkte',
+  title: products_title|default('Unsere Produkte'),
   link_label: 'ALLES ANSEHEN',
   link_url: '/produkte',
   items: product_items,
@@ -37,16 +37,17 @@
 </div>
 {% endif %}
 
-{% if has_promotions %}
+{% if show_promotions|default(false) and promotions|default([]) is not empty %}
 {% include 'aeo_theme:promotion-slider' with {
-  title: 'Aktionen',
+  title: promotions_title|default('Aktionen'),
   promotions: promotions
 } only %}
 {% endif %}
 
+{% if show_features|default(true) %}
 <div class="js-fade-in">
 {% include 'aeo_theme:feature-section' with {
-  title: 'Warum Watercraft?',
+  title: features_title|default('Warum Watercraft?'),
   subtitle: 'Entwickelt von Profis — getestet von Karpfenanglern in ganz Europa.',
   features: [
     { icon: 'profi', title: 'Profi-Entwicklung', text: 'Jeder Köder wird von erfahrenen Karpfenanglern entwickelt und unter realen Bedingungen getestet.' },
@@ -57,18 +58,23 @@
   cta_url: '/produkte',
 } only %}
 </div>
+{% endif %}
 
+{% if show_blog|default(true) and blog_items|default([]) is not empty %}
 <div class="js-fade-in">
 {% include 'aeo_theme:blog-section' with {
-  title: 'Neueste Beiträge',
-  items: blog_items|default([]),
+  title: blog_title|default('Neueste Beiträge'),
+  items: blog_items,
 } only %}
 </div>
+{% endif %}
 
+{% if show_instagram|default(true) %}
 {# Instagram Block (aus content-Region, via twig_tweak) #}
 <div class="js-fade-in">
 {{ drupal_entity('block', 'instagram_gallery_front') }}
 </div>
+{% endif %}
 
 
 <div class="js-fade-in">

@@ -34,6 +34,7 @@ final class HubForm extends ContentEntityForm {
     ];
     $this->moveFieldInto($form, 'hub_id', 'group_identity');
     $this->moveFieldInto($form, 'hub_name', 'group_identity');
+    $this->moveFieldInto($form, 'menu_entity_id', 'group_identity');
 
     // ── Branding ───────────────────────────────────────────────
     $form['group_branding'] = [
@@ -100,6 +101,8 @@ final class HubForm extends ContentEntityForm {
     $this->moveFieldInto($form, 'footer_tagline', 'group_footer');
     $this->moveFieldInto($form, 'footer_links_json', 'group_footer');
     $this->moveFieldInto($form, 'footer_copyright', 'group_footer');
+    $this->moveFieldInto($form, 'footer_email', 'group_footer');
+    $this->moveFieldInto($form, 'footer_phone', 'group_footer');
 
     // ── Frontpage ──────────────────────────────────────────────
     $form['group_frontpage'] = [
@@ -111,6 +114,15 @@ final class HubForm extends ContentEntityForm {
     $this->moveFieldInto($form, 'field_featured_count', 'group_frontpage');
     $this->moveFieldInto($form, 'field_promotions_enabled', 'group_frontpage');
     $this->moveFieldInto($form, 'field_frontpage_hero_style', 'group_frontpage');
+    $this->moveFieldInto($form, 'show_products', 'group_frontpage');
+    $this->moveFieldInto($form, 'products_title', 'group_frontpage');
+    $this->moveFieldInto($form, 'show_promotions', 'group_frontpage');
+    $this->moveFieldInto($form, 'promotions_title', 'group_frontpage');
+    $this->moveFieldInto($form, 'show_features', 'group_frontpage');
+    $this->moveFieldInto($form, 'features_title', 'group_frontpage');
+    $this->moveFieldInto($form, 'show_blog', 'group_frontpage');
+    $this->moveFieldInto($form, 'blog_title', 'group_frontpage');
+    $this->moveFieldInto($form, 'show_instagram', 'group_frontpage');
 
     // ── Advanced ───────────────────────────────────────────────
     $form['group_advanced'] = [

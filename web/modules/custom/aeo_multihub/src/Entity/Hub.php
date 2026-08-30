@@ -182,6 +182,8 @@ final class Hub extends ContentEntityBase {
       ->setSetting('target_type', 'media')
       ->setSetting('handler', 'default:media')
       ->setSetting('handler_settings', ['target_bundles' => ['image' => 'image']])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE)
       ->setDisplayOptions('form', [
         'type' => 'media_library_widget',
         'weight' => -27,
@@ -337,6 +339,121 @@ final class Hub extends ContentEntityBase {
       ->setDisplayOptions('form', [
         'type' => 'string_textfield',
         'weight' => 3,
+      ]);
+
+    // ── FOOTER KONTAKT ──────────────────────────────────────────
+    $fields['footer_email'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Kontakt-Email'))
+      ->setDescription(t('Email-Adresse die im Footer angezeigt wird.'))
+      ->setSetting('max_length', 255)
+      ->setDisplayOptions('form', [
+        'type' => 'string_textfield',
+        'weight' => 4,
+      ]);
+
+    $fields['footer_phone'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Telefonnummer'))
+      ->setDescription(t('Telefonnummer die im Footer angezeigt wird.'))
+      ->setSetting('max_length', 50)
+      ->setDisplayOptions('form', [
+        'type' => 'string_textfield',
+        'weight' => 5,
+      ]);
+
+    // ── FRONTPAGE SEKTIONEN ─────────────────────────────────────
+    $fields['show_products'] = BaseFieldDefinition::create('boolean')
+      ->setLabel(t('Produkte anzeigen'))
+      ->setDescription(t('Zeigt die Produkte-Sektion auf der Startseite an.'))
+      ->setDefaultValue(TRUE)
+      ->setDisplayOptions('form', [
+        'type' => 'boolean_checkbox',
+        'weight' => 10,
+      ]);
+
+    $fields['products_title'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Produkte-Titel'))
+      ->setDescription(t('Überschrift der Produkte-Sektion.'))
+      ->setSetting('max_length', 255)
+      ->setDefaultValue('Unsere Produkte')
+      ->setDisplayOptions('form', [
+        'type' => 'string_textfield',
+        'weight' => 11,
+      ]);
+
+    $fields['show_promotions'] = BaseFieldDefinition::create('boolean')
+      ->setLabel(t('Aktionen anzeigen'))
+      ->setDescription(t('Zeigt den Aktionen-Slider auf der Startseite an.'))
+      ->setDefaultValue(TRUE)
+      ->setDisplayOptions('form', [
+        'type' => 'boolean_checkbox',
+        'weight' => 12,
+      ]);
+
+    $fields['promotions_title'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Aktionen-Titel'))
+      ->setDescription(t('Überschrift der Aktionen-Sektion.'))
+      ->setSetting('max_length', 255)
+      ->setDefaultValue('Aktionen')
+      ->setDisplayOptions('form', [
+        'type' => 'string_textfield',
+        'weight' => 13,
+      ]);
+
+    $fields['show_features'] = BaseFieldDefinition::create('boolean')
+      ->setLabel(t('Warum-Wir-Sektion anzeigen'))
+      ->setDescription(t('Zeigt die Feature-Sektion auf der Startseite an.'))
+      ->setDefaultValue(TRUE)
+      ->setDisplayOptions('form', [
+        'type' => 'boolean_checkbox',
+        'weight' => 14,
+      ]);
+
+    $fields['features_title'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Warum-Wir-Titel'))
+      ->setDescription(t('Überschrift der Feature-Sektion.'))
+      ->setSetting('max_length', 255)
+      ->setDefaultValue('Warum Watercraft?')
+      ->setDisplayOptions('form', [
+        'type' => 'string_textfield',
+        'weight' => 15,
+      ]);
+
+    $fields['show_blog'] = BaseFieldDefinition::create('boolean')
+      ->setLabel(t('Blog-Beiträge anzeigen'))
+      ->setDescription(t('Zeigt die Blog-Sektion auf der Startseite an.'))
+      ->setDefaultValue(TRUE)
+      ->setDisplayOptions('form', [
+        'type' => 'boolean_checkbox',
+        'weight' => 16,
+      ]);
+
+    $fields['blog_title'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Blog-Titel'))
+      ->setDescription(t('Überschrift der Blog-Sektion.'))
+      ->setSetting('max_length', 255)
+      ->setDefaultValue('Neueste Beiträge')
+      ->setDisplayOptions('form', [
+        'type' => 'string_textfield',
+        'weight' => 17,
+      ]);
+
+    $fields['show_instagram'] = BaseFieldDefinition::create('boolean')
+      ->setLabel(t('Instagram-Feed anzeigen'))
+      ->setDescription(t('Zeigt den Instagram-Block auf der Startseite an.'))
+      ->setDefaultValue(TRUE)
+      ->setDisplayOptions('form', [
+        'type' => 'boolean_checkbox',
+        'weight' => 18,
+      ]);
+
+    // ── MENÜ ────────────────────────────────────────────────────
+    $fields['menu_entity_id'] = BaseFieldDefinition::create('entity_reference')
+      ->setLabel(t('Hauptmenü'))
+      ->setDescription(t('Wähle das Menü das in der Navigation angezeigt wird.'))
+      ->setSetting('target_type', 'menu')
+      ->setDisplayOptions('form', [
+        'type' => 'options_select',
+        'weight' => 2,
       ]);
 
     // ── GOOGLE ──────────────────────────────────────────────────

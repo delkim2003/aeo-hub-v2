@@ -1,198 +1,103 @@
-# AEO Hub v2 — Frontpage-Konfiguration & Admin-Workflow Plan
+# AEO Hub v2 — Frontpage-Konfiguration Plan v2
 
-> **Stand:** 30.08.2026 | **Status:** ZUM AUDIT
-> **Autor:** Hermes | **Für:** Philipp + Experten-Review
-
----
-
-## PROBLEM
-
-Philipp kann aktuell NICHT:
-1. Kontakt-Info (Email/Telefon) im Footer ändern → hardcoded
-2. Sektionen auf der Startseite ein-/ausblenden → alles hardcoded
-3. Menü pro Hub ändern → hardcoded im Template
-4. Hero-Bild ändern → Widget fehlt
+> **Stand:** 30.08.2026 | **Version:** 2.0 (nach Experten-Audit Runde 1)
+> **Änderungen zu v1:** B0 hinzugefügt, B3 geändert, show_* konsistent, Sektions-Titel
 
 ---
 
-## LÖSUNG: 3 BAUSTEINE
+## BAUSTEINE (priorisiert)
 
-### B1: Footer-Kontakt aus Hub-Entity
+### B0: Hero-Bild/Text konfigurierbar (NEU — KRITISCH)
 
-**Was:** Email + Telefon aus Hub-Feldern statt Hardcoded
+**Was:** Philipp kann Hero-Bild, Titel, Subtitle im Hub-Edit ändern
 
-**Änderungen:**
-1. **Hub-Entity** (`Hub.php`): 2 neue BaseFields
-   - `footer_email` (string) — "Kontakt-Email für Footer"
-   - `footer_phone` (string) — "Telefonnummer für Footer"
+**Felder auf Hub-Entity:**
+- `hero_title` (string) — existiert bereits ✅
+- `hero_subtitle` (string) — existiert bereits ✅
+- `hero_image` (entity_reference → media) — existiert aber Widget kaputt ❌
 
-2. **HubForm** (`HubForm.php`): Footer-Tab erweitern
-   - `moveFieldInto($form, 'footer_email', 'group_footer')`
-   - `moveFieldInto($form, 'footer_phone', 'group_footer')`
+**Fix:** media_library_widget reparieren oder Fallback auf file_upload
 
-3. **hook_update_N** (`aeo_multihub.install`): Update 8022
-   - `footer_email` + `footer_phone` Felder installieren
+---
 
-4. **Preprocess** (`aeo_theme.theme`): Variablen übergeben
-   - `$variables['footer_email']` aus Hub
-   - `$variables['footer_phone']` aus Hub
+### B1: Footer-Kontakt aus Hub-Entity (FERTIG)
 
-5. **Template** (`_footer_shared.html.twig`): Hub-Daten nutzen
-   - `footer_email` und `footer_phone` aus Variablen
-
-6. **Frontpage-Template** (`page--front.html.twig`): Contact-Section entfernen
-   - Kontakt-Info ist jetzt IM Footer, nicht mehr separate Section
+**Status:** ✅ Implementiert
+- `footer_company_name` = Email
+- `footer_tagline` = Telefon
+- Footer-SDC hat 4 Spalten (Navigation, Rechtliches, Get in Touch, Newsletter)
+- Preprocess gibt `footer_email` + `footer_phone` weiter
 
 ---
 
 ### B2: Frontpage-Sektionen konfigurierbar
 
-**Was:** Philipp kann im Hub-Edit einstellen welche Sektionen sichtbar sind
+**Was:** Philipp kann Sektionen ein-/ausblenden UND Titel ändern
 
-**Änderungen:**
-1. **Hub-Entity** (`Hub.php`): 5 neue BaseFields (Boolean)
-   - `show_products` — "Produkte anzeigen" (default: TRUE für Sub-Hubs, FALSE für default)
-   - `show_promotions` — "Aktionen anzeigen" (default: TRUE)
-   - `show_features` — "Warum-Wir-Sektion anzeigen" (default: TRUE)
-   - `show_blog` — "Blog-Beiträge anzeigen" (default: TRUE)
-   - `show_instagram` — "Instagram-Feed anzeigen" (default: TRUE)
+**Felder auf Hub-Entity (Boolean + String):**
+- `show_products` (boolean, default: TRUE) + `products_title` (string, default: "Unsere Produkte")
+- `show_promotions` (boolean, default: TRUE) + `promotions_title` (string, default: "Aktionen")
+- `show_features` (boolean, default: TRUE) + `features_title` (string, default: "Warum Watercraft?")
+- `show_blog` (boolean, default: TRUE) + `blog_title` (string, default: "Neueste Beiträge")
+- `show_instagram` (boolean, default: TRUE)
 
-2. **HubForm** (`HubForm.php`): "Startseite"-Tab befüllen
-   - Alle 5 Boolean-Felder in `group_startseite` verschieben
-   - Beschreibungen: "Zeigt die Produkte-Sektion auf der Startseite an"
+**Template-Änderungen:**
+- `{% if show_products %}` um Product-Section
+- `{% if show_promotions %}` um Promotion-Slider (NICHT `has_promotions`)
+- `{% if show_features %}` um Feature-Section
+- `{% if show_blog %}` um Blog-Section
+- `{% if show_instagram %}` um Instagram-Block
+- Titel aus Variablen: `{{ products_title|default('Unsere Produkte') }}`
 
-3. **hook_update_N**: Update 8023
-   - Alle 5 Boolean-Felder installieren
-
-4. **Preprocess** (`aeo_theme.theme`): Variablen aus Hub lesen
-   - `$variables['show_products']` = Hub-Feld (statt hardcoded `$hub_id !== 'default'`)
-   - `$variables['show_promotions']` = Hub-Feld
-   - `$variables['show_features']` = Hub-Feld
-   - `$variables['show_blog']` = Hub-Feld
-   - `$variables['show_instagram']` = Hub-Feld
-
-5. **Template** (`page--front.html.twig`): Bedingte Sektionen
-   - `{% if show_products %}` um Product-Section
-   - `{% if show_promotions %}` um Promotion-Slider
-   - `{% if show_features %}` um Feature-Section
-   - `{% if show_blog %}` um Blog-Section
-   - `{% if show_instagram %}` um Instagram-Block
+**Preprocess-Änderungen:**
+- `$variables['show_promotions']` = Hub-Feld (ersetzt `has_promotions`)
+- `$variables['show_features']` = Hub-Feld
+- `$variables['show_blog']` = Hub-Feld
+- `$variables['show_instagram']` = Hub-Feld
+- Titel-Variablen aus Hub-Feldern
 
 ---
 
-### B3: Menü pro Hub konfigurierbar
+### B3: Menü pro Hub konfigurierbar (GEÄNDERT)
 
-**Was:** Philipp kann im Hub-Edit die Navigation-Links ändern
+**v1:** JSON-Textarea ❌ (Experten: nicht zumutbar)
+**v2:** Drupal-natives Menu-System mit Entity-Reference
 
-**Änderungen:**
-1. **Hub-Entity** (`Hub.php`): 1 neues BaseField
-   - `menu_items_json` (string_long) — "Hauptmenü-Links als JSON"
-   - Format: `[{"label": "Home", "url": "/"}, {"label": "Produkte", "url": "/produkte"}]`
+**Felder auf Hub-Entity:**
+- `menu_entity_id` (string) — ID eines Drupal-Menüs (z.B. "main", "main-boilies")
 
-2. **HubForm** (`HubForm.php`): "Identity"-Tab erweitern
-   - `moveFieldInto($form, 'menu_items_json', 'group_identity')`
-   - Hilfetext: "JSON-Format: [{\"label\": \"Text\", \"url\": \"/pfad\"}]"
+**Workflow:**
+1. Philipp erstellt Menü unter `/admin/structure/menu/add`
+2. Fügt Links hinzu (Label + URL, per Drag & Drop sortierbar)
+3. Wählt im Hub-Edit das Menü aus (Dropdown)
 
-3. **hook_update_N**: Update 8024
-   - `menu_items_json` Feld installieren
-
-4. **Preprocess** (`aeo_theme.theme`): Menü-Items parsen
-   - JSON dekodieren → Array
-   - `$variables['menu_items']` = geparste Items
-   - Fallback: Standard-Menü wenn leer
-
-5. **Template** (`page--front.html.twig`): Menü aus Hub
-   - `items: menu_items|default([])` statt hardcoded
+**Preprocess:**
+- Menü-Entity laden → Links als Array parsen
+- `$variables['menu_items']` = geparste Links
+- Fallback: Standard-Menü wenn leer
 
 ---
 
-## ABHÄNGIGKEITEN
+## OFFENE FRAGEN (für Runde 2)
 
-```
-B1 (Footer-Kontakt) ← unabhängig
-B2 (Sektionen) ← unabhängig  
-B3 (Menü) ← unabhängig
-Alle 3 können parallel gebaut werden.
-```
-
----
-
-## REIHENFOLGE
-
-1. **B1** zuerst (einfachster Fix, sofort sichtbar)
-2. **B2** als zweites (größter UX-Impact)
-3. **B3** als drittes (Menü-Konfiguration)
-
----
-
-## OFFENE FRAGEN (für Experten)
-
-1. Soll `menu_items_json` ein einfaches JSON-Feld sein oder besser ein Entity-Reference auf ein Menu-Entity?
-2. Soll `show_products` default TRUE oder FALSE sein für den default-Hub?
-3. Braucht es eine Vorschau-Funktion ("Vorschau" Button im Hub-Formular)?
-4. Soll die Hero-Section auch konfigurierbar sein (show_hero)?
-5. Footer-Links (`footer_links_json`) — ist das das gleiche wie Navigation oder separate Links?
-6. Braucht es eine "Sektionen-Reihenfolge" Konfiguration (Drag & Drop)?
+1. Soll `hero_image` Widget repariert werden oder reicht file_upload?
+2. Braucht es eine Vorschau-Funktion?
+3. Soll die Reihenfolge der Sektionen änderbar sein (V2)?
+4. Lazy Loading für Sektionen (nur DB-Queries wenn Sektion aktiv)?
 
 ---
 
 ## TECHNISCHE DETAILS
 
-### Hub-Entity BaseFields (neu)
+### hook_update_N Reihenfolge
+- 8022: `footer_email` + `footer_phone` (B1)
+- 8023: `show_*` + `*_title` Felder (B2)
+- 8024: `menu_entity_id` Feld (B3)
 
-```php
-// Footer Kontakt
-$fields['footer_email'] = BaseFieldDefinition::create('string')
-  ->setLabel(t('Kontakt-Email'))
-  ->setDescription(t('Email-Adresse die im Footer angezeigt wird.'))
-  ->setDisplayOptions('form', ['type' => 'string_textfield', 'weight' => 5])
-  ->setDisplayOptions('view', ['type' => 'string', 'label' => 'above']);
-
-$fields['footer_phone'] = BaseFieldDefinition::create('string')
-  ->setLabel(t('Telefonnummer'))
-  ->setDescription(t('Telefonnummer die im Footer angezeigt wird.'))
-  ->setDisplayOptions('form', ['type' => 'string_textfield', 'weight' => 6])
-  ->setDisplayOptions('view', ['type' => 'string', 'label' => 'above']);
-
-// Frontpage Sektionen
-$fields['show_products'] = BaseFieldDefinition::create('boolean')
-  ->setLabel(t('Produkte anzeigen'))
-  ->setDescription(t('Zeigt die Produkte-Sektion auf der Startseite an.'))
-  ->setDisplayOptions('form', ['type' => 'boolean_checkbox', 'weight' => 10])
-  ->setDefaultValue(TRUE);
-
-$fields['show_promotions'] = BaseFieldDefinition::create('boolean')
-  ->setLabel(t('Aktionen anzeigen'))
-  ->setDescription(t('Zeigt den Aktionen-Slider auf der Startseite an.'))
-  ->setDisplayOptions('form', ['type' => 'boolean_checkbox', 'weight' => 11])
-  ->setDefaultValue(TRUE);
-
-$fields['show_features'] = BaseFieldDefinition::create('boolean')
-  ->setLabel(t('Warum-Wir-Sektion anzeigen'))
-  ->setDescription(t('Zeigt die Feature-Sektion auf der Startseite an.'))
-  ->setDisplayOptions('form', ['type' => 'boolean_checkbox', 'weight' => 12])
-  ->setDefaultValue(TRUE);
-
-$fields['show_blog'] = BaseFieldDefinition::create('boolean')
-  ->setLabel(t('Blog-Beiträge anzeigen'))
-  ->setDescription(t('Zeigt die Blog-Sektion auf der Startseite an.'))
-  ->setDisplayOptions('form', ['type' => 'boolean_checkbox', 'weight' => 13])
-  ->setDefaultValue(TRUE);
-
-$fields['show_instagram'] = BaseFieldDefinition::create('boolean')
-  ->setLabel(t('Instagram-Feed anzeigen'))
-  ->setDescription(t('Zeigt den Instagram-Block auf der Startseite an.'))
-  ->setDisplayOptions('form', ['type' => 'boolean_checkbox', 'weight' => 14])
-  ->setDefaultValue(TRUE);
-
-// Menü
-$fields['menu_items_json'] = BaseFieldDefinition::create('string_long')
-  ->setLabel(t('Hauptmenü-Links'))
-  ->setDescription(t('Navigation-Links als JSON: [{"label":"Home","url":"/"}]'))
-  ->setDisplayOptions('form', ['type' => 'string_textarea', 'weight' => 2])
-  ->setDisplayOptions('view', ['type' => 'basic_string', 'label' => 'above']);
-```
+### Cache-Invalidierung
+- Hub-Feld-Änderung → `aeo_hub:{hub_id}` Cache-Tag invalidieren
+- Preprocess cached Hub-Daten → Cache-Tag `aeo_hub:front:{hub_id}`
 
 ---
 
-*Erstellt: 30.08.2026 | Bereit für Experten-Audit*
+*Version 2.0 — Experten-Audit Runde 1 eingearbeitet*

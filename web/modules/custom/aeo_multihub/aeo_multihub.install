@@ -1414,3 +1414,73 @@ function aeo_multihub_update_8021(&$sandbox): void {
   \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
   \Drupal::entityTypeManager()->clearCachedDefinitions();
 }
+
+/**
+ * Install footer_email + footer_phone fields.
+ */
+function aeo_multihub_update_8022(&$sandbox): void {
+  $storage = \Drupal::entityTypeManager()->getStorage('aeo_hub');
+  $schema = \Drupal::service('entity.last_installed_schema.repository');
+
+  $fields = ['footer_email', 'footer_phone'];
+  $definitions = \Drupal::service('entity_field.manager')
+    ->getBaseFieldDefinitions('aeo_hub');
+
+  foreach ($fields as $field_name) {
+    if (isset($definitions[$field_name])) {
+      $schema->setLastInstalledFieldStorageDefinition(
+        $definitions[$field_name]->getFieldStorageDefinition()
+      );
+    }
+  }
+
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+}
+
+/**
+ * Install show_* + *_title fields for frontpage sections.
+ */
+function aeo_multihub_update_8023(&$sandbox): void {
+  $schema = \Drupal::service('entity.last_installed_schema.repository');
+
+  $fields = [
+    'show_products', 'products_title',
+    'show_promotions', 'promotions_title',
+    'show_features', 'features_title',
+    'show_blog', 'blog_title',
+    'show_instagram',
+  ];
+  $definitions = \Drupal::service('entity_field.manager')
+    ->getBaseFieldDefinitions('aeo_hub');
+
+  foreach ($fields as $field_name) {
+    if (isset($definitions[$field_name])) {
+      $schema->setLastInstalledFieldStorageDefinition(
+        $definitions[$field_name]->getFieldStorageDefinition()
+      );
+    }
+  }
+
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+}
+
+/**
+ * Install menu_entity_id field.
+ */
+function aeo_multihub_update_8024(&$sandbox): void {
+  $schema = \Drupal::service('entity.last_installed_schema.repository');
+
+  $definitions = \Drupal::service('entity_field.manager')
+    ->getBaseFieldDefinitions('aeo_hub');
+
+  if (isset($definitions['menu_entity_id'])) {
+    $schema->setLastInstalledFieldStorageDefinition(
+      $definitions['menu_entity_id']->getFieldStorageDefinition()
+    );
+  }
+
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+}
