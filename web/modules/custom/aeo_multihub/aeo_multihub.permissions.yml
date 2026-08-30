@@ -1,8 +1,19 @@
 'administer aeo hub':
-  title: 'Administer AEO Hub settings'
-  description: 'Allow users to manage AEO Hub configuration and entities.'
-  restrict access: TRUE
+  title: 'Administer AEO Hubs'
+  description: 'Full hub administration access.'
+  restrict access: true
 
 'view aeo dashboard':
   title: 'View AEO Dashboard'
-  description: 'Allow users to view the AEO Dashboard.'
+
+'create promotion content':
+  title: 'Create Promotions'
+  description: 'Create new promotion/action content.'
+
+'edit any promotion content':
+  title: 'Edit Promotions'
+  description: 'Edit any promotion content.'
+
+'mark product as featured':
+  title: 'Mark Products as Featured'
+  description: 'Mark products as featured on hub frontpages.'

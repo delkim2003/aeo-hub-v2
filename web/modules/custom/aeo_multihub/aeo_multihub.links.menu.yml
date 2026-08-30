@@ -4,3 +4,10 @@ aeo_multihub.admin:
   route_name: entity.aeo_hub.collection
   parent: system.admin_config
   weight: -10
+
+entity.promotion.collection:
+  title: 'Aktionen'
+  route_name: entity.node.collection
+  route_parameters: { node_type: promotion }
+  parent: system.admin_content
+  weight: 10

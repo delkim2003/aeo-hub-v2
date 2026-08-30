@@ -3,3 +3,10 @@ entity.aeo_hub.add_form:
   title: 'Add Hub'
   appears_on:
     - entity.aeo_hub.collection
+
+promotion_add_action:
+  route_name: node.add
+  route_parameters: { node_type: promotion }
+  title: 'Aktion hinzufügen'
+  appears_on:
+    - entity.node.collection
