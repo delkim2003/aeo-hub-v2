@@ -66,9 +66,9 @@
 } only %}
 </div>
 
-{# Instagram Block (aus content-Region) #}
+{# Instagram Block (aus content-Region, via twig_tweak) #}
 <div class="js-fade-in">
-{{ drupal_block('instagram_gallery_front') }}
+{{ drupal_entity('block', 'instagram_gallery_front') }}
 </div>
 
 {# Contact Section #}
