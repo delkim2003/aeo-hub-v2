@@ -71,6 +71,15 @@
   {{ page.content }}
 </main>
 
+{# Contact Section #}
+<section class="frontpage-contact" id="kontakt">
+  {% include 'aeo_theme:contact-info' with {
+    title: 'Kontakt'|t,
+    email: 'info@watercraft.at'|t,
+    phone: '+43 123 456789'|t
+  } only %}
+</section>
+
 <div class="js-fade-in">
 {% include '@aeo_theme/layout/_footer_shared.html.twig' %}
 </div>
