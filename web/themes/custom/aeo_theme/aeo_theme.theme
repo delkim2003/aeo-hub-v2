@@ -435,8 +435,8 @@ function aeo_theme_get_active_promotions(string $hub_id = 'default'): array {
     }
 
     $image_url = '';
-    if ($node->hasField('field_image') && !$node->get('field_image')->isEmpty()) {
-      $fid = $node->get('field_image')->target_id;
+    if ($node->hasField('field_promo_image') && !$node->get('field_promo_image')->isEmpty()) {
+      $fid = $node->get('field_promo_image')->target_id;
       $file = $fid ? \Drupal\file\Entity\File::load($fid) : NULL;
       if ($file !== NULL && $file->getFileUri()) {
         $image_url = $file_url_generator->generateString($file->getFileUri());
@@ -444,18 +444,18 @@ function aeo_theme_get_active_promotions(string $hub_id = 'default'): array {
     }
 
     $text = '';
-    if ($node->hasField('body') && !$node->get('body')->isEmpty()) {
-      $text = (string) $node->get('body')->value;
+    if ($node->hasField('field_promo_text') && !$node->get('field_promo_text')->isEmpty()) {
+      $text = (string) $node->get('field_promo_text')->value;
     }
 
     $cta_url = '';
-    if ($node->hasField('field_cta_url') && !$node->get('field_cta_url')->isEmpty()) {
-      $cta_url = (string) ($node->get('field_cta_url')->uri ?? $node->get('field_cta_url')->value ?? '');
+    if ($node->hasField('field_promo_cta_url') && !$node->get('field_promo_cta_url')->isEmpty()) {
+      $cta_url = (string) ($node->get('field_promo_cta_url')->uri ?? $node->get('field_promo_cta_url')->value ?? '');
     }
 
     $cta_label = '';
-    if ($node->hasField('field_cta_label') && !$node->get('field_cta_label')->isEmpty()) {
-      $cta_label = (string) $node->get('field_cta_label')->value;
+    if ($node->hasField('field_promo_cta_label') && !$node->get('field_promo_cta_label')->isEmpty()) {
+      $cta_label = (string) $node->get('field_promo_cta_label')->value;
     }
 
     $items[] = [
@@ -476,11 +476,19 @@ function aeo_theme_get_active_promotions(string $hub_id = 'default'): array {
  * Page (Front): 3 neueste Blog-Nodes + 4 neueste Produkt-Nodes für die Sektionen.
  */
 function aeo_theme_preprocess_page__front(array &$variables): void {
-  $variables['blog_items'] = aeo_theme_get_blog_items(3);
-  $variables['featured_products'] = aeo_theme_get_product_items(4, 'default', TRUE);
-  $variables['product_items'] = aeo_theme_get_product_items(4, 'default', FALSE);
+  $hub_id = 'default';
+  try {
+    $hubResolver = \Drupal::service('aeo_multihub.hub_resolver');
+    $hub_id = $hubResolver->getHubId() ?: 'default';
+  }
+  catch (\Exception) {
+  }
 
-  $promotions = aeo_theme_get_active_promotions('default');
+  $variables['blog_items'] = aeo_theme_get_blog_items(3);
+  $variables['featured_products'] = aeo_theme_get_product_items(4, $hub_id, TRUE);
+  $variables['product_items'] = aeo_theme_get_product_items(4, $hub_id, FALSE);
+
+  $promotions = aeo_theme_get_active_promotions($hub_id);
   $variables['promotions'] = $promotions;
   $variables['has_promotions'] = !empty($promotions);
 }
