@@ -85,6 +85,14 @@
   margin-bottom: 0.25rem;
 }
 
+/* ── LLM Analytics ── */
+.aeo-llm-section .aeo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  margin-top: 0.75rem;
+}
+
 /* ── Stat-Werte ── */
 .aeo-stat-value,
 .aeo-score-value {

@@ -7,6 +7,7 @@ namespace Drupal\aeo_analytics\Controller;
 use Drupal\aeo_analytics\Service\ChatAnalyticsServiceInterface;
 use Drupal\aeo_analytics\Service\DashboardDataServiceInterface;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\State\StateInterface;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -18,6 +19,7 @@ final class DashboardController extends ControllerBase {
     private readonly DashboardDataServiceInterface $dashboardData,
     private readonly ChatAnalyticsServiceInterface $chatAnalytics,
     private readonly StateInterface $state,
+    private readonly DateFormatterInterface $dateFormatter,
   ) {}
 
   public static function create(ContainerInterface $container): static {
@@ -25,6 +27,7 @@ final class DashboardController extends ControllerBase {
       $container->get('aeo_analytics.dashboard_data'),
       $container->get('aeo_analytics.chat_analytics'),
       $container->get('state'),
+      $container->get('date.formatter'),
     );
   }
 
@@ -53,6 +56,7 @@ final class DashboardController extends ControllerBase {
         'table' => $this->buildCrawlerTable($data['crawlerStats']),
         '#cache' => ['tags' => ['aeo_hub_crawler_stats']],
       ],
+      'llm' => $this->buildLlmSection($data['llmStats'] ?? [], $data['llmRecords'] ?? []),
       'chat_analytics' => $this->buildChatAnalyticsSection($data['chatAnalytics'] ?? [], $data['chatBusinessReport'] ?? []),
       'latest' => [
         '#type' => 'details',
@@ -631,6 +635,54 @@ final class DashboardController extends ControllerBase {
       '#header' => [$this->t('Metrik'), $this->t('Wert')],
       '#rows' => $rows,
       '#attributes' => ['class' => ['aeo-crawler-table']],
+    ];
+  }
+
+  private function buildLlmSection(array $stats, array $records): array {
+    $totalCalls = (int) ($stats['total_calls'] ?? 0);
+    $totalTokens = (int) ($stats['total_tokens'] ?? 0);
+    $avgDuration = (float) ($stats['avg_duration'] ?? 0);
+
+    $kpiCards = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['aeo-chat-kpi-grid']],
+      0 => $this->buildChatKpiCard($this->t('API-Aufrufe gesamt'), (string) $totalCalls),
+      1 => $this->buildChatKpiCard($this->t('Tokens gesamt'), number_format($totalTokens, 0, ',', '.')),
+      2 => $this->buildChatKpiCard($this->t('Ø Dauer'), number_format($avgDuration, 2, ',', '.') . ' s'),
+    ];
+
+    $rows = [];
+    foreach ($records as $record) {
+      $rows[] = [
+        ['data' => htmlspecialchars((string) ($record['model'] ?? ''))],
+        ['data' => htmlspecialchars((string) ($record['endpoint'] ?? ''))],
+        ['data' => (int) ($record['tokens'] ?? 0)],
+        ['data' => number_format((float) ($record['duration'] ?? 0), 2, ',', '.') . ' s'],
+        ['data' => $this->dateFormatter->format((int) ($record['created'] ?? 0), 'short')],
+      ];
+    }
+
+    $table = [
+      '#type' => 'table',
+      '#header' => [
+        $this->t('Modell'),
+        $this->t('Endpoint'),
+        $this->t('Tokens'),
+        $this->t('Dauer'),
+        $this->t('Zeitstempel'),
+      ],
+      '#rows' => $rows,
+      '#attributes' => ['class' => ['aeo-table']],
+      '#empty' => $this->t('Keine LLM-Aufrufe erfasst.'),
+    ];
+
+    return [
+      '#type' => 'details',
+      '#title' => $this->t('LLM Analytics'),
+      '#open' => TRUE,
+      '#attributes' => ['class' => ['aeo-llm-section']],
+      'kpi_cards' => $kpiCards,
+      'table' => $table,
     ];
   }
 

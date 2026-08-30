@@ -44,6 +44,8 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       'contentTypes' => $this->getContentTypes(),
       'hubs' => $this->getHubs(),
       'crawlerStats' => $this->getCrawlerStats(),
+      'llmStats' => $this->getLlmStats(),
+      'llmRecords' => $this->getLlmRecords(),
       'chatAnalytics' => $this->getChatAnalytics(),
       'chatBusinessReport' => $this->getChatBusinessReport(),
     ];
@@ -401,6 +403,27 @@ final class DashboardDataService implements DashboardDataServiceInterface {
   private function getChatBusinessReport(): array {
     try {
       return $this->chatAnalytics->generateBusinessReport(30);
+    }
+    catch (\Throwable) {
+      return [];
+    }
+  }
+
+  public function getLlmStats(): array {
+    try {
+      return $this->llmTracker->getStats();
+    }
+    catch (\Throwable) {
+      return ['total_calls' => 0, 'total_tokens' => 0, 'avg_duration' => 0.0];
+    }
+  }
+
+  /**
+   * @return list<array{model: string, endpoint: string, duration: float, tokens: int, created: int}>
+   */
+  public function getLlmRecords(int $limit = 10): array {
+    try {
+      return array_slice($this->llmTracker->getRecords(), 0, $limit);
     }
     catch (\Throwable) {
       return [];
