@@ -66,6 +66,11 @@
 } only %}
 </div>
 
+{# Instagram Block (aus content-Region) #}
+<div class="js-fade-in">
+{{ drupal_entity('block', 'instagram_gallery_front') }}
+</div>
+
 {# Contact Section #}
 <section class="frontpage-contact" id="kontakt">
   {% include 'aeo_theme:contact-info' with {
