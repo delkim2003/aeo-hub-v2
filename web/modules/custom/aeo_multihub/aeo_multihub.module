@@ -627,12 +627,13 @@ function aeo_multihub_views_query_alter(ViewExecutable $view, QueryPluginBase $q
   }
 
   $alias = 'aeo_hub_ref';
-  if (!isset($query->tables[$query->base_table][$alias])) {
+  $baseTable = $view->storage->get('base_table');
+  if (!isset($query->tables[$baseTable][$alias])) {
     try {
       $join = Views::pluginManager('join')->createInstance('standard', [
         'table' => 'node__field_hub_reference',
         'field' => 'entity_id',
-        'left_table' => $query->base_table,
+        'left_table' => $baseTable,
         'left_field' => 'nid',
         'type' => 'LEFT',
       ]);
