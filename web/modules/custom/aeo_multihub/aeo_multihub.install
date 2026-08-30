@@ -1008,3 +1008,44 @@ function aeo_multihub_update_8017(&$sandbox): void {
   \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
   \Drupal::entityTypeManager()->clearCachedDefinitions();
 }
+
+/**
+ * B0a: Add field_featured (boolean) to product content type.
+ */
+function aeo_multihub_update_8018(&$sandbox): void {
+  $database = \Drupal::database();
+  if ($database->schema()->fieldExists('node__field_featured', 'field_featured_value')) {
+    return;
+  }
+
+  $fs_storage = \Drupal::entityTypeManager()->getStorage('field_storage_config');
+
+  if ($fs_storage->load('node.field_featured') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_featured',
+      'entity_type' => 'node',
+      'type' => 'boolean',
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  if (\Drupal::entityTypeManager()->getStorage('field_config')->load('node.product.field_featured') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('node.field_featured'),
+      'bundle' => 'product',
+      'label' => 'Hervorgehoben',
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  $fd = \Drupal::entityTypeManager()->getStorage('entity_form_display')->load('node.product.default');
+  if ($fd) {
+    $fd->setComponent('field_featured', [
+      'type' => 'boolean_checkbox',
+      'weight' => 50,
+      'region' => 'content',
+    ]);
+    $fd->save();
+  }
+}
