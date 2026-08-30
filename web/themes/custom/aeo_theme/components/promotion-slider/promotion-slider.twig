@@ -1,0 +1,61 @@
+{#
+  Promotion Slider — Aktionen-Karussell (Splide.js).
+  Alle Werte sind Props — keine fest codierten Inhalte.
+  promotions = Liste von Aktions-Objekten (title, image_url, text, cta_url, cta_label).
+  Splide.js-Struktur: .splide > .splide__track > .splide__list > .splide__slide.
+#}
+{% set splide_config = {
+  type: 'loop',
+  autoplay: true,
+  interval: 5000,
+  speed: 600,
+  pauseOnHover: true,
+  pauseOnFocus: true,
+  perPage: 1,
+  gap: '0',
+  arrows: true,
+  pagination: true,
+} } %}
+<section class="promotion-slider" id="aktionen" {{ attributes }}>
+  <div class="promotion-slider__header">
+    <div>
+      <h2 class="promotion-slider__title">{{ title|t }}</h2>
+      <div class="promotion-slider__rule"></div>
+    </div>
+  </div>
+  <div class="promotion-slider__carousel splide" data-splide="{{ splide_config|json_encode|e('html_attr') }}">
+    <div class="splide__track">
+      <ul class="splide__list">
+        {% for promotion in promotions %}
+          <li class="splide__slide promotion-slider__slide">
+            <article class="promotion-slider__content">
+              {% if promotion.image_url %}
+                <div class="promotion-slider__media">
+                  <img class="promotion-slider__image"
+                       src="{{ promotion.image_url }}"
+                       alt="{{ promotion.title|default('')|t }}"
+                       loading="lazy">
+                </div>
+              {% endif %}
+              <div class="promotion-slider__body">
+                <h3 class="promotion-slider__slide-title">{{ promotion.title|t }}</h3>
+                {% if promotion.text %}
+                  <div class="promotion-slider__text">{{ promotion.text|raw }}</div>
+                {% endif %}
+                {% if promotion.cta_label and promotion.cta_url %}
+                  <div class="promotion-slider__actions">
+                    {% include 'aeo_theme:button' with {
+                      label: promotion.cta_label|t,
+                      url: promotion.cta_url,
+                      variant: 'primary',
+                    } only %}
+                  </div>
+                {% endif %}
+              </div>
+            </article>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>

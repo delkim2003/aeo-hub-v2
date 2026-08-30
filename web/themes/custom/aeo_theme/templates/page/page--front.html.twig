@@ -38,6 +38,13 @@
 </div>
 {% endif %}
 
+{% if has_promotions %}
+{% include 'aeo_theme:promotion-slider' with {
+  title: 'Aktionen'|t,
+  promotions: promotions
+} only %}
+{% endif %}
+
 <div class="js-fade-in">
 {% include 'aeo_theme:feature-section' with {
   title: 'Warum Watercraft?',

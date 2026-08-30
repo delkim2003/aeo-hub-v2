@@ -44,3 +44,16 @@ aeo-animations:
     components/animations/animations.js: {}
   dependencies:
     - core/drupal
+
+promotion-slider:
+  version: 1.x
+  css:
+    component:
+      components/promotion-slider/promotion-slider.css: {}
+    theme:
+      css/vendor/splide.min.css: {}
+  js:
+    js/vendor/splide.min.js: { minified: true }
+    components/promotion-slider/promotion-slider.js: {}
+  dependencies:
+    - core/drupal

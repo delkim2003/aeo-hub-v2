@@ -1,0 +1,163 @@
+/* Promotion Slider — Aktionen-Karussell (Splide.js). BEM + aeo-Tokens. */
+.promotion-slider {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--aeo-container-max, 1280px);
+  margin: 0 auto;
+  padding: 64px var(--aeo-margin-mobile, 16px);
+}
+.promotion-slider__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 48px;
+}
+.promotion-slider__title {
+  font-family: var(--hub-headline-font);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.0;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+  margin: 0 0 8px;
+}
+.promotion-slider__rule {
+  width: 96px;
+  height: 1px;
+  background: var(--aeo-primary-container, #66b032);
+}
+
+/* Karussell-Container */
+.promotion-slider__carousel {
+  width: 100%;
+}
+
+/* Einzelner Slide */
+.promotion-slider__slide {
+  box-sizing: border-box;
+  list-style: none;
+  padding: 0 var(--aeo-space-unit, 8px);
+}
+.promotion-slider__content {
+  display: flex;
+  flex-direction: column;
+  background: var(--aeo-surface-container-lowest, #ffffff);
+  border: var(--aeo-hairline, 1px solid rgba(24, 29, 20, 0.12));
+  border-radius: var(--aeo-radius, 8px);
+  overflow: hidden;
+  transition: box-shadow 200ms ease;
+}
+.promotion-slider__content:hover {
+  box-shadow: var(--aeo-hover-shadow, 0 4px 16px rgba(24, 29, 20, 0.05));
+}
+.promotion-slider__media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--aeo-surface-container, #ebf0e1);
+  overflow: hidden;
+}
+.promotion-slider__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.promotion-slider__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+}
+.promotion-slider__slide-title {
+  font-family: var(--hub-headline-font);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  color: var(--aeo-on-surface, #181d14);
+  margin: 0;
+}
+.promotion-slider__text {
+  font-family: var(--hub-body-font);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--aeo-on-surface-variant, #414939);
+  margin: 0;
+}
+.promotion-slider__text p {
+  margin: 0 0 12px;
+}
+.promotion-slider__text p:last-child {
+  margin-bottom: 0;
+}
+.promotion-slider__actions {
+  margin-top: 8px;
+}
+
+/* Splide-Pfeile/Pagination im aeo-Look */
+.promotion-slider .splide__pagination {
+  bottom: -28px;
+  gap: 6px;
+}
+.promotion-slider .splide__pagination__page {
+  width: 8px;
+  height: 8px;
+  background: var(--aeo-outline-variant, #c0cab4);
+  border: none;
+  border-radius: 50%;
+  opacity: 1;
+  transition: background 200ms ease, transform 200ms ease;
+}
+.promotion-slider .splide__pagination__page.is-active {
+  background: var(--aeo-primary, #316b00);
+  transform: scale(1.25);
+}
+.promotion-slider .splide__arrow {
+  background: var(--aeo-surface-container-lowest, #ffffff);
+  border: var(--aeo-hairline, 1px solid rgba(24, 29, 20, 0.12));
+  width: 36px;
+  height: 36px;
+  opacity: 0.9;
+  transition: opacity 200ms ease;
+}
+.promotion-slider .splide__arrow:hover {
+  opacity: 1;
+}
+.promotion-slider .splide__arrow svg {
+  fill: var(--aeo-on-surface, #181d14);
+  width: 14px;
+  height: 14px;
+}
+
+/* Mobile: Pfeile ausblenden, nur Pagination */
+@media (max-width: 560px) {
+  .promotion-slider .splide__arrow {
+    display: none;
+  }
+}
+
+/* Desktop */
+@media (min-width: 851px) {
+  .promotion-slider {
+    padding: 96px var(--aeo-margin-desktop, 48px);
+  }
+  .promotion-slider__title {
+    font-size: 48px;
+  }
+  .promotion-slider__body {
+    padding: 32px;
+  }
+}
+
+/* Reduced Motion: Autoplay wird in promotion-slider.js deaktiviert. */
+@media (prefers-reduced-motion: reduce) {
+  .promotion-slider__content {
+    transition: none;
+  }
+  .promotion-slider .splide__pagination__page,
+  .promotion-slider .splide__arrow {
+    transition: none;
+  }
+}
