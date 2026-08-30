@@ -484,6 +484,27 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
   catch (\Exception) {
   }
 
+  // Hub-Entity laden für Frontpage-Konfiguration.
+  $hub = \Drupal::entityTypeManager()->getStorage('aeo_hub')->load($hub_id);
+  if ($hub) {
+    // Hero-Daten aus Hub.
+    $variables['hero_title'] = $hub->get('hero_title')->value ?: 'WATERCRAFT';
+    $variables['hero_subtitle'] = $hub->get('hero_subtitle')->value ?: '';
+    $variables['hero_image'] = $hub->get('hero_image')->value ?: '/themes/custom/aeo_theme/ref/hero-sunset.webp';
+    $variables['cta_label'] = $hub->get('cta_label')->value ?: 'JETZT ENTDECKEN';
+    $variables['cta_url'] = $hub->get('cta_url')->value ?: '/produkte';
+    $variables['cta_secondary_label'] = $hub->get('cta_secondary_label')->value ?: '';
+    $variables['cta_secondary_url'] = $hub->get('cta_secondary_url')->value ?: '';
+    $variables['brand_name'] = $hub->label();
+    $variables['hub_id'] = $hub_id;
+
+    // Footer-Kontakt aus Hub (falls vorhanden, sonst Fallback).
+    $variables['contact_email'] = $hub->get('footer_company_name')->value ?: 'info@watercraft.at';
+    $variables['contact_phone'] = $hub->get('footer_tagline')->value ?: '';
+  }
+
+  // Products: Nur laden wenn Hub NICHT der Haupt-Hub ist (default = Hauptseite).
+  $variables['show_products'] = ($hub_id !== 'default');
   $variables['blog_items'] = aeo_theme_get_blog_items(3);
   $variables['featured_products'] = aeo_theme_get_product_items(4, $hub_id, TRUE);
   $variables['product_items'] = aeo_theme_get_product_items(4, $hub_id, FALSE);

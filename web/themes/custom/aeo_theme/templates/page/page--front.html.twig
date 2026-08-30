@@ -1,33 +1,32 @@
 {#
-  Frontpage — Pilot (Sprint 7, Phase 2).
-  Hero-SDC aus dem Stitch-Design + darunter der Content (Blog-Liste).
-  Weitere Sektionen (Produkte/Feature/CTA) folgen.
+  Frontpage — wird aus Hub-Entity-Daten gerendert.
+  Alle Werte kommen aus preprocess_page__front() via Hub-Entity.
 #}
 {{ attach_library('aeo_theme/aeo-animations') }}
 
 <header class="page__header">
   {% include 'aeo_theme:navbar' with {
-    brand_name: 'WATERCRAFT',
+    brand_name: brand_name|default('WATERCRAFT'),
     brand_logo_url: '/themes/custom/aeo_theme/ref/logo-transparent.webp',
     items: items|default([]),
-    cta_label: 'SHOP NOW',
-    cta_url: '/produkte',
+    cta_label: cta_label|default('SHOP NOW'),
+    cta_url: cta_url|default('/produkte'),
   } only %}
 </header>
 
 <div class="js-fade-in">
 {% include 'aeo_theme:hero' with {
-  title: 'WATERCRAFT',
-  subtitle: 'Premium Köder & Tackle für Karpfenangler. Entwickelt von Profis für maximale Fangerfolge in jedem Gewässer.',
-  cta_label: 'JETZT ENTDECKEN',
-  cta_url: '/produkte',
-  cta_secondary_label: 'MEHR ERFAHREN',
-  cta_secondary_url: '/blog',
-  image_url: '/themes/custom/aeo_theme/ref/hero-sunset.webp',
+  title: hero_title|default('WATERCRAFT'),
+  subtitle: hero_subtitle|default(''),
+  cta_label: cta_label|default('JETZT ENTDECKEN'),
+  cta_url: cta_url|default('/produkte'),
+  cta_secondary_label: cta_secondary_label|default(''),
+  cta_secondary_url: cta_secondary_url|default(''),
+  image_url: hero_image|default('/themes/custom/aeo_theme/ref/hero-sunset.webp'),
 } only %}
 </div>
 
-{% if product_items|default([]) is not empty %}
+{% if show_products and product_items|default([]) is not empty %}
 <div class="js-fade-in">
 {% include 'aeo_theme:product-section' with {
   title: 'Unsere Produkte',
@@ -71,12 +70,12 @@
 {{ drupal_entity('block', 'instagram_gallery_front') }}
 </div>
 
-{# Contact Section #}
+{# Contact Section — Daten aus Hub-Entity #}
 <section class="frontpage-contact" id="kontakt">
   {% include 'aeo_theme:contact-info' with {
     title: 'Kontakt'|t,
-    email: 'info@watercraft.at'|t,
-    phone: '+43 123 456789'|t
+    email: contact_email|default('info@watercraft.at'),
+    phone: contact_phone|default('')
   } only %}
 </section>
 
