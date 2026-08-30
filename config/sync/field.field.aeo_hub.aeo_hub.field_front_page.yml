@@ -1,0 +1,25 @@
+uuid: a4ba3d77-e865-43f2-b38c-eab02d9f467a
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.aeo_hub.field_front_page
+    - node.type.page
+  module:
+    - aeo_multihub
+id: aeo_hub.aeo_hub.field_front_page
+field_name: field_front_page
+entity_type: aeo_hub
+bundle: aeo_hub
+label: Startseite
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      page: page
+field_type: entity_reference

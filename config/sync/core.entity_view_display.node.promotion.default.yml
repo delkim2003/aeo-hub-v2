@@ -1,0 +1,87 @@
+uuid: dacc85ba-007e-485c-a820-4232645c4707
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.field.node.promotion.field_hub_reference
+    - field.field.node.promotion.field_promo_active
+    - field.field.node.promotion.field_promo_cta_label
+    - field.field.node.promotion.field_promo_cta_url
+    - field.field.node.promotion.field_promo_date_from
+    - field.field.node.promotion.field_promo_date_to
+    - field.field.node.promotion.field_promo_image
+    - field.field.node.promotion.field_promo_text
+    - node.type.promotion
+  module:
+    - datetime
+    - link
+    - user
+id: node.promotion.default
+targetEntityType: node
+bundle: promotion
+mode: default
+content:
+  field_promo_cta_label:
+    type: string
+    label: hidden
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: 5
+    region: content
+  field_promo_cta_url:
+    type: link
+    label: hidden
+    settings:
+      trim_length: 80
+      url_only: false
+      url_plain: false
+      rel: ''
+      target: ''
+    third_party_settings: {  }
+    weight: 4
+    region: content
+  field_promo_date_from:
+    type: datetime_default
+    label: inline
+    settings:
+      timezone_override: ''
+      format_type: medium
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  field_promo_date_to:
+    type: datetime_default
+    label: inline
+    settings:
+      timezone_override: ''
+      format_type: medium
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  field_promo_image:
+    type: entity_reference_entity_view
+    label: hidden
+    settings:
+      view_mode: default
+      link: false
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_promo_text:
+    type: basic_string
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 100
+    region: content
+hidden:
+  field_hub_reference: true
+  field_promo_active: true
+  langcode: true

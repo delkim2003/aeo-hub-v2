@@ -1,0 +1,11 @@
+uuid: 37427a61-bf3e-4845-a1a9-13c045ce35fd
+langcode: de
+status: true
+dependencies: {  }
+name: Aktion
+type: promotion
+description: 'Zeitlich begrenzte Aktion oder Promotion für einen Hub.'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: true

@@ -1,0 +1,21 @@
+uuid: 54d84790-37da-456d-9335-fb2e81f92b2a
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_promo_date_to
+    - node.type.promotion
+  module:
+    - datetime
+id: node.promotion.field_promo_date_to
+field_name: field_promo_date_to
+entity_type: node
+bundle: promotion
+label: Enddatum
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

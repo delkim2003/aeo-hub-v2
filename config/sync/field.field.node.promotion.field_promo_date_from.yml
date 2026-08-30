@@ -1,0 +1,21 @@
+uuid: 2738b37a-29ad-4b9c-a705-49cd44adf850
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_promo_date_from
+    - node.type.promotion
+  module:
+    - datetime
+id: node.promotion.field_promo_date_from
+field_name: field_promo_date_from
+entity_type: node
+bundle: promotion
+label: Startdatum
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

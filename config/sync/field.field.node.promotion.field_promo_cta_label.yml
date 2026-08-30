@@ -1,0 +1,19 @@
+uuid: a2f7c5ad-5d0f-4fc9-8669-21d2f20ea91b
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_promo_cta_label
+    - node.type.promotion
+id: node.promotion.field_promo_cta_label
+field_name: field_promo_cta_label
+entity_type: node
+bundle: promotion
+label: CTA-Beschriftung
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

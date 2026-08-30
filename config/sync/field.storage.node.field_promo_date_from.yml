@@ -1,0 +1,20 @@
+uuid: 89eebf86-1428-4687-b0ef-5041ad706d25
+langcode: de
+status: true
+dependencies:
+  module:
+    - datetime
+    - node
+id: node.field_promo_date_from
+field_name: field_promo_date_from
+entity_type: node
+type: datetime
+settings:
+  datetime_type: datetime
+module: datetime
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

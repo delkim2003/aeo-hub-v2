@@ -5,6 +5,7 @@ dependencies:
   config:
     - field.field.node.product.field_aeo_answer
     - field.field.node.product.field_category_chip
+    - field.field.node.product.field_featured
     - field.field.node.product.field_hub_reference
     - field.field.node.product.field_og_image
     - field.field.node.product.field_shopify_body_html
@@ -22,7 +23,6 @@ dependencies:
     - field.field.node.product.field_shopify_vendor
     - image.style.thumbnail
     - node.type.product
-    - workflows.workflow.editorial
   module:
     - content_moderation
     - image
@@ -45,6 +45,13 @@ content:
     settings:
       rows: 5
       placeholder: ''
+    third_party_settings: {  }
+  field_featured:
+    type: boolean_checkbox
+    weight: 50
+    region: content
+    settings:
+      display_label: true
     third_party_settings: {  }
   field_hub_reference:
     type: options_select
