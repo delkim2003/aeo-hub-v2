@@ -221,3 +221,30 @@
 | **Deploy/Abnahme** | B2 shopify_api_secrets (Webhook-E2E, öffentlicher Server im Wartungsmodus) · Chat-Roundtrip E2E · Matomo Site-2-URL setzen |
 
 **Empfehlung 13.08.:** P2-Qualitätspaket abräumen (6 Fixes, ~1 Session, Endspiel-Pipeline G0-G3), dann Deploy/Abnahme.
+
+## 📌 STAND 29.08.2026 — P2-Qualitätspaket KOMPLETT + Instagram Backend
+
+### ✅ P2-Qualitätspaket (29.08.2026)
+| # | Was | Commit | Status |
+|---|-----|--------|--------|
+| 6 | Mobile Blog-Filter scrollbar | (quickfix.css) | ✅ |
+| 7 | Instagram-Section → Drupal-Backend | `0c38e3ab` + DB | ✅ |
+| 8 | Blog-Detail og:image | `bf643a53` | ✅ |
+| 9 | Impressum + Datenschutz Platzhalter | `4908f7a9` | ✅ |
+| 10 | Footer-Props DRY (5→1) | `bf643a53` | ✅ |
+| 12 | Dead Code preprocess_navbar | `d528c54b` | ✅ |
+| 13 | Dead Variable og_image_url | `bf643a53` | ✅ |
+
+### ✅ Infra (29.08.2026)
+- VHost V2 auf Port 8090 angelegt
+- Port 80 → Proxy auf 8090 (V2) umgestellt
+- V1 bleibt auf Port 8088
+- qa-gate.sh: Drupal Core-Dateien von php-lint ausgeschlossen
+
+### ⬜ Offen für morgen (30.08.)
+- Live-Deploy (Checkliste: LIVE_DEPLOY_CHECKLISTE.md)
+- Multi-Hub-Test auf Live-Server
+- Shopify-Webhook-E2E (B2)
+- Chat-Roundtrip E2E
+- Matomo Site-2-URL auf echte Domain setzen
+- PHPUnit-Tests
