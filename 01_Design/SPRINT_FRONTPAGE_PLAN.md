@@ -102,10 +102,18 @@
   - Filter: `(field_promo_date_from IS NULL OR date_from <= now) AND (field_promo_date_to IS NULL OR date_to >= now) AND field_promo_active = 1`
   - **Cache:** `Cache::set('aeo_hub:promotions:' . $hub_id, $results, Cache::PERMANENT, ['node_list:promotion', 'aeo_hub:' . $hub_id])` mit max-age=300
   - **Leere-Prüfung:** Wenn 0 Ergebnisse → `$variables['has_promotions'] = FALSE` (kein leerer Slider rendern)
-- **Cache-Invalidation in `hook_node_insert` + `hook_node_update`** (NICHT presave!):
+- **Cache-Invalidation in `hook_node_insert` + `hook_node_update` + `hook_entity_delete`** (NICHT presave!):
   ```php
   function aeo_multihub_node_insert(EntityInterface $node): void {
     if ($node->bundle() !== 'promotion') return;
+    Cache::invalidateTags(['node_list:promotion']);
+  }
+  function aeo_multihub_node_update(EntityInterface $node): void {
+    if ($node->bundle() !== 'promotion') return;
+    Cache::invalidateTags(['node_list:promotion']);
+  }
+  function aeo_multihub_entity_delete(EntityInterface $entity): void {
+    if (!$entity instanceof \Drupal\node\NodeInterface || $entity->bundle() !== 'promotion') return;
     Cache::invalidateTags(['node_list:promotion']);
   }
   ```
