@@ -75,6 +75,20 @@ final class HubResolver implements HubResolverInterface {
     $host = $request->getHost();
     $this->hubId = $this->resolveHubFromHost($host);
 
+    // DEV-Override: ?hub=watercraft auf IP-basierten Dev-Servern.
+    // Echte Subdomains haben IMMER Vorrang — Query-Param greift nur
+    // wenn resolveHubFromHost 'default' zurückgibt.
+    if ($this->hubId === 'default' && $request->query->has('hub')) {
+      $devHubId = $request->query->get('hub');
+      if ($devHubId && $devHubId !== 'default') {
+        $storage = $this->entityTypeManager->getStorage('aeo_hub');
+        $hubs = $storage->loadByProperties(['subdomain' => $devHubId]);
+        if (!empty($hubs)) {
+          $this->hubId = $devHubId;
+        }
+      }
+    }
+
     $request->attributes->set('_aeo_hub_id', $this->hubId);
   }
 
