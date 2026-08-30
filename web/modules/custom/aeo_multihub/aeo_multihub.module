@@ -712,35 +712,62 @@ function aeo_multihub_entity_access(EntityInterface $entity, string $operation, 
 /**
  * Implements hook_ENTITY_TYPE_insert() for node.
  *
- * Invalidiert den Promotion-Cache beim Erstellen neuer Promotion-Nodes.
+ * Invalidiert den Cache beim Erstellen neuer Promotion- oder Product-Nodes.
  */
 function aeo_multihub_node_insert(EntityInterface $node): void {
-  if ($node->bundle() !== 'promotion') {
+  $bundle = $node->bundle();
+  if (!in_array($bundle, ['promotion', 'product'], TRUE)) {
     return;
   }
-  \Drupal\Core\Cache\Cache::invalidateTags(['node_list:promotion']);
+  $tags = ['node_list:' . $bundle];
+  if ($node->hasField('field_hub_reference') && !$node->get('field_hub_reference')->isEmpty()) {
+    $hubId = $node->get('field_hub_reference')->target_id;
+    if ($hubId) {
+      $tags[] = 'aeo_hub:' . $hubId;
+    }
+  }
+  \Drupal\Core\Cache\Cache::invalidateTags($tags);
 }
 
 /**
  * Implements hook_ENTITY_TYPE_update() for node.
  *
- * Invalidiert den Promotion-Cache beim Aktualisieren von Promotion-Nodes.
+ * Invalidiert den Cache beim Aktualisieren von Promotion- oder Product-Nodes.
  */
 function aeo_multihub_node_update(EntityInterface $node): void {
-  if ($node->bundle() !== 'promotion') {
+  $bundle = $node->bundle();
+  if (!in_array($bundle, ['promotion', 'product'], TRUE)) {
     return;
   }
-  \Drupal\Core\Cache\Cache::invalidateTags(['node_list:promotion']);
+  $tags = ['node_list:' . $bundle];
+  if ($node->hasField('field_hub_reference') && !$node->get('field_hub_reference')->isEmpty()) {
+    $hubId = $node->get('field_hub_reference')->target_id;
+    if ($hubId) {
+      $tags[] = 'aeo_hub:' . $hubId;
+    }
+  }
+  \Drupal\Core\Cache\Cache::invalidateTags($tags);
 }
 
 /**
  * Implements hook_ENTITY_TYPE_delete() for node.
  *
- * Invalidiert den Promotion-Cache beim Löschen von Promotion-Nodes.
+ * Invalidiert den Cache beim Löschen von Promotion- oder Product-Nodes.
  */
 function aeo_multihub_entity_delete(EntityInterface $entity): void {
-  if (!$entity instanceof NodeInterface || $entity->bundle() !== 'promotion') {
+  if (!$entity instanceof NodeInterface) {
     return;
   }
-  \Drupal\Core\Cache\Cache::invalidateTags(['node_list:promotion']);
+  $bundle = $entity->bundle();
+  if (!in_array($bundle, ['promotion', 'product'], TRUE)) {
+    return;
+  }
+  $tags = ['node_list:' . $bundle];
+  if ($entity->hasField('field_hub_reference') && !$entity->get('field_hub_reference')->isEmpty()) {
+    $hubId = $entity->get('field_hub_reference')->target_id;
+    if ($hubId) {
+      $tags[] = 'aeo_hub:' . $hubId;
+    }
+  }
+  \Drupal\Core\Cache\Cache::invalidateTags($tags);
 }
