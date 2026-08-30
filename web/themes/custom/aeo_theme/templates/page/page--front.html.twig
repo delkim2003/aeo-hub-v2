@@ -70,14 +70,6 @@
 {{ drupal_entity('block', 'instagram_gallery_front') }}
 </div>
 
-{# Contact Section — Daten aus Hub-Entity #}
-<section class="frontpage-contact" id="kontakt">
-  {% include 'aeo_theme:contact-info' with {
-    title: 'Kontakt'|t,
-    email: contact_email|default('info@watercraft.at'),
-    phone: contact_phone|default('')
-  } only %}
-</section>
 
 <div class="js-fade-in">
 {% include '@aeo_theme/layout/_footer_shared.html.twig' %}

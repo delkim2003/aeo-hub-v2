@@ -59,6 +59,19 @@ props:
       type: string
       title: Copyright-Zeile
       description: Copyright-Text in der unteren Leiste
+
+    contact_title:
+      type: string
+      title: Kontakt-Überschrift
+      description: Überschrift der Kontakt-Spalte (z.B. GET IN TOUCH)
+    contact_email:
+      type: string
+      title: Kontakt-Email
+      description: Email-Adresse für Footer
+    contact_phone:
+      type: string
+      title: Kontakt-Telefon
+      description: Telefonnummer für Footer
     social:
       type: array
       title: Social-Links

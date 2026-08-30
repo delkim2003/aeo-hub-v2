@@ -27,6 +27,22 @@
       </ul>
     </div>
 
+    <div class="footer__col">
+      <h4 class="footer__heading">{{ contact_title|default('GET IN TOUCH') }}</h4>
+      <ul class="footer__links">
+        {% if contact_email|default('') %}
+          <li class="footer__link-item">
+            <a class="footer__link" href="mailto:{{ contact_email }}">{{ contact_email }}</a>
+          </li>
+        {% endif %}
+        {% if contact_phone|default('') %}
+          <li class="footer__link-item">
+            <a class="footer__link" href="tel:{{ contact_phone }}">{{ contact_phone }}</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+
     <div class="footer__col footer__col--newsletter">
       <h4 class="footer__heading">{{ newsletter_title|default('') }}</h4>
       <p class="footer__newsletter-text">{{ newsletter_text|default('') }}</p>
