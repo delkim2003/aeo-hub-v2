@@ -1049,3 +1049,368 @@ function aeo_multihub_update_8018(&$sandbox): void {
     $fd->save();
   }
 }
+
+/**
+ * B1a: Create Promotion content type + core fields (image, text, dates, hub ref).
+ */
+function aeo_multihub_update_8019(&$sandbox): void {
+  // Idempotenz-Guard.
+  if (NodeType::load('promotion') !== NULL) {
+    return;
+  }
+
+  NodeType::create([
+    'type' => 'promotion',
+    'name' => 'Aktion',
+    'description' => 'Zeitlich begrenzte Aktion oder Promotion für einen Hub.',
+  ])->save();
+
+  $etm = \Drupal::entityTypeManager();
+  $fs_storage = $etm->getStorage('field_storage_config');
+  $fc_storage = $etm->getStorage('field_config');
+
+  // ── field_promo_image (entity_reference → media) ──
+  if ($fs_storage->load('node.field_promo_image') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_promo_image',
+      'entity_type' => 'node',
+      'type' => 'entity_reference',
+      'settings' => [
+        'target_type' => 'media',
+      ],
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if ($fc_storage->load('node.promotion.field_promo_image') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('node.field_promo_image'),
+      'bundle' => 'promotion',
+      'label' => 'Bild',
+      'required' => FALSE,
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── field_promo_text (string_long) ──
+  if ($fs_storage->load('node.field_promo_text') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_promo_text',
+      'entity_type' => 'node',
+      'type' => 'string_long',
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if ($fc_storage->load('node.promotion.field_promo_text') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('node.field_promo_text'),
+      'bundle' => 'promotion',
+      'label' => 'Text',
+      'required' => FALSE,
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── field_promo_date_from (datetime) ──
+  if ($fs_storage->load('node.field_promo_date_from') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_promo_date_from',
+      'entity_type' => 'node',
+      'type' => 'datetime',
+      'settings' => [
+        'datetime_type' => 'datetime',
+      ],
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if ($fc_storage->load('node.promotion.field_promo_date_from') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('node.field_promo_date_from'),
+      'bundle' => 'promotion',
+      'label' => 'Startdatum',
+      'required' => FALSE,
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── field_promo_date_to (datetime) ──
+  if ($fs_storage->load('node.field_promo_date_to') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_promo_date_to',
+      'entity_type' => 'node',
+      'type' => 'datetime',
+      'settings' => [
+        'datetime_type' => 'datetime',
+      ],
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if ($fc_storage->load('node.promotion.field_promo_date_to') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('node.field_promo_date_to'),
+      'bundle' => 'promotion',
+      'label' => 'Enddatum',
+      'required' => FALSE,
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── field_hub_reference (entity_reference → aeo_hub) — PFLICHT! ──
+  if ($fs_storage->load('node.field_hub_reference') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_hub_reference',
+      'entity_type' => 'node',
+      'type' => 'entity_reference',
+      'settings' => [
+        'target_type' => 'aeo_hub',
+      ],
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if ($fc_storage->load('node.promotion.field_hub_reference') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('node.field_hub_reference'),
+      'bundle' => 'promotion',
+      'label' => 'Hub-Zuordnung',
+      'required' => TRUE,
+      'translatable' => TRUE,
+    ])->save();
+  }
+}
+
+/**
+ * B1a: Add CTA + active fields to Promotion + configure form/view displays.
+ */
+function aeo_multihub_update_8020(&$sandbox): void {
+  $etm = \Drupal::entityTypeManager();
+  $fs_storage = $etm->getStorage('field_storage_config');
+  $fc_storage = $etm->getStorage('field_config');
+
+  // ── field_promo_cta_url (link) ──
+  if ($fs_storage->load('node.field_promo_cta_url') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_promo_cta_url',
+      'entity_type' => 'node',
+      'type' => 'link',
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if ($fc_storage->load('node.promotion.field_promo_cta_url') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('node.field_promo_cta_url'),
+      'bundle' => 'promotion',
+      'label' => 'CTA-Link',
+      'required' => FALSE,
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── field_promo_cta_label (string) ──
+  if ($fs_storage->load('node.field_promo_cta_label') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_promo_cta_label',
+      'entity_type' => 'node',
+      'type' => 'string',
+      'settings' => [
+        'max_length' => 255,
+        'case_sensitive' => FALSE,
+        'is_ascii' => FALSE,
+      ],
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if ($fc_storage->load('node.promotion.field_promo_cta_label') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('node.field_promo_cta_label'),
+      'bundle' => 'promotion',
+      'label' => 'CTA-Beschriftung',
+      'required' => FALSE,
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── field_promo_active (boolean, default TRUE) ──
+  if ($fs_storage->load('node.field_promo_active') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_promo_active',
+      'entity_type' => 'node',
+      'type' => 'boolean',
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if ($fc_storage->load('node.promotion.field_promo_active') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('node.field_promo_active'),
+      'bundle' => 'promotion',
+      'label' => 'Aktiv',
+      'required' => FALSE,
+      'default_value' => [
+        ['value' => 1],
+      ],
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── EntityFormDisplay: node.promotion.default ──
+  $fd_storage = $etm->getStorage('entity_form_display');
+  if ($fd_storage->load('node.promotion.default') === NULL) {
+    $fd = $fd_storage->create([
+      'targetEntityType' => 'node',
+      'bundle' => 'promotion',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+    $fd->setComponent('title', [
+      'type' => 'string_textfield',
+      'weight' => 0,
+      'region' => 'content',
+      'settings' => [
+        'size' => 60,
+        'placeholder' => '',
+      ],
+    ]);
+    $fd->setComponent('field_promo_image', [
+      'type' => 'entity_reference_autocomplete',
+      'weight' => 1,
+      'region' => 'content',
+    ]);
+    $fd->setComponent('field_promo_text', [
+      'type' => 'string_textarea',
+      'weight' => 2,
+      'region' => 'content',
+    ]);
+    $fd->setComponent('field_promo_date_from', [
+      'type' => 'datetime_default',
+      'weight' => 3,
+      'region' => 'content',
+    ]);
+    $fd->setComponent('field_promo_date_to', [
+      'type' => 'datetime_default',
+      'weight' => 4,
+      'region' => 'content',
+    ]);
+    $fd->setComponent('field_hub_reference', [
+      'type' => 'entity_reference_autocomplete',
+      'weight' => 5,
+      'region' => 'content',
+    ]);
+    $fd->setComponent('field_promo_cta_url', [
+      'type' => 'link_default',
+      'weight' => 6,
+      'region' => 'content',
+    ]);
+    $fd->setComponent('field_promo_cta_label', [
+      'type' => 'string_textfield',
+      'weight' => 7,
+      'region' => 'content',
+    ]);
+    $fd->setComponent('field_promo_active', [
+      'type' => 'boolean_checkbox',
+      'weight' => 8,
+      'region' => 'content',
+    ]);
+    $fd->save();
+  }
+
+  // ── EntityViewDisplay: node.promotion.default ──
+  $vd_storage = $etm->getStorage('entity_view_display');
+  if ($vd_storage->load('node.promotion.default') === NULL) {
+    $vd = $vd_storage->create([
+      'targetEntityType' => 'node',
+      'bundle' => 'promotion',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+    $vd->setComponent('field_promo_image', [
+      'type' => 'entity_reference_entity_view',
+      'weight' => 0,
+      'label' => 'hidden',
+      'region' => 'content',
+    ]);
+    $vd->setComponent('field_promo_text', [
+      'type' => 'basic_string',
+      'weight' => 1,
+      'label' => 'hidden',
+      'region' => 'content',
+    ]);
+    $vd->setComponent('field_promo_date_from', [
+      'type' => 'datetime_default',
+      'weight' => 2,
+      'label' => 'inline',
+      'region' => 'content',
+    ]);
+    $vd->setComponent('field_promo_date_to', [
+      'type' => 'datetime_default',
+      'weight' => 3,
+      'label' => 'inline',
+      'region' => 'content',
+    ]);
+    $vd->setComponent('field_promo_cta_url', [
+      'type' => 'link',
+      'weight' => 4,
+      'label' => 'hidden',
+      'region' => 'content',
+    ]);
+    $vd->setComponent('field_promo_cta_label', [
+      'type' => 'string',
+      'weight' => 5,
+      'label' => 'hidden',
+      'region' => 'content',
+    ]);
+    $vd->save();
+  }
+}
+
+/**
+ * B1a: Add base fields to aeo_hub entity (featured_count, promotions_enabled, frontpage_hero_style).
+ */
+function aeo_multihub_update_8021(&$sandbox): void {
+  $database = \Drupal::database();
+  if ($database->schema()->fieldExists('aeo_hub', 'field_featured_count')) {
+    return;
+  }
+
+  $database->schema()->addField('aeo_hub', 'field_featured_count', [
+    'type' => 'int',
+    'size' => 'normal',
+    'not null' => TRUE,
+    'default' => 4,
+    'description' => 'Number of featured items to display.',
+  ]);
+
+  $database->schema()->addField('aeo_hub', 'field_promotions_enabled', [
+    'type' => 'int',
+    'size' => 'tiny',
+    'not null' => TRUE,
+    'default' => 1,
+    'description' => 'Whether promotions are enabled for this hub.',
+  ]);
+
+  $database->schema()->addField('aeo_hub', 'field_frontpage_hero_style', [
+    'type' => 'varchar',
+    'length' => 255,
+    'not null' => TRUE,
+    'default' => 'standard',
+    'description' => 'Frontpage hero style for this hub.',
+  ]);
+
+  $definitions = \Drupal::service('entity_field.manager')
+    ->getFieldStorageDefinitions('aeo_hub');
+
+  foreach (['field_featured_count', 'field_promotions_enabled', 'field_frontpage_hero_style'] as $field_name) {
+    if (isset($definitions[$field_name])) {
+      \Drupal::service('entity.last_installed_schema.repository')
+        ->setLastInstalledFieldStorageDefinition($definitions[$field_name]);
+    }
+  }
+
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+}
