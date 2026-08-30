@@ -9,6 +9,12 @@ services:
     tags:
       - { name: event_subscriber }
 
+  aeo_multihub.hub_front_page_subscriber:
+    class: Drupal\aeo_multihub\EventSubscriber\HubFrontPageSubscriber
+    arguments: ['@aeo_multihub.hub_resolver', '@entity_type.manager']
+    tags:
+      - { name: event_subscriber }
+
   cache_context.hub:
     class: Drupal\aeo_multihub\CacheContext\HubCacheContext
     arguments: ['@aeo_multihub.hub_resolver']
