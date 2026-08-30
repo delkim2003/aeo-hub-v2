@@ -8,7 +8,7 @@
   Drupal.behaviors.aeoPromotionSlider = {
     attach(context) {
       const carousels = context.querySelectorAll(
-        '.promotion-slider__carousel[data-splide]:not([data-promotion-slider-bound]'
+        '.promotion-slider__carousel[data-splide]:not([data-promotion-slider-bound])'
       );
       if (!carousels.length) return;
       if (typeof window.Splide === 'undefined') return;

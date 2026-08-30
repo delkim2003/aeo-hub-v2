@@ -370,7 +370,7 @@ function aeo_theme_get_product_items(int $limit = 4, string $hub_id = 'default',
     ];
   }
 
-  $cache->set($cache_key, $items, ['node_list:product', 'aeo_hub:' . $hub_id], time() + 300);
+  $cache->set($cache_key, $items, time() + 300, ['node_list:product', 'aeo_hub:' . $hub_id]);
 
   return $items;
 }
@@ -421,7 +421,7 @@ function aeo_theme_get_active_promotions(string $hub_id = 'default'): array {
 
   $nids = $query->execute();
   if (empty($nids)) {
-    $cache->set($cache_key, [], ['node_list:promotion', 'aeo_hub:' . $hub_id], time() + 300);
+    $cache->set($cache_key, [], time() + 300, ['node_list:promotion', 'aeo_hub:' . $hub_id]);
     return [];
   }
 
@@ -467,7 +467,7 @@ function aeo_theme_get_active_promotions(string $hub_id = 'default'): array {
     ];
   }
 
-  $cache->set($cache_key, $items, ['node_list:promotion', 'aeo_hub:' . $hub_id], time() + 300);
+  $cache->set($cache_key, $items, time() + 300, ['node_list:promotion', 'aeo_hub:' . $hub_id]);
 
   return $items;
 }
