@@ -499,8 +499,8 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
     $variables['hub_id'] = $hub_id;
 
     // Footer-Kontakt aus Hub (falls vorhanden, sonst Fallback).
-    $variables['contact_email'] = $hub->get('footer_company_name')->value ?: 'info@watercraft.at';
-    $variables['contact_phone'] = $hub->get('footer_tagline')->value ?: '';
+    $variables['footer_email'] = $hub->get('footer_company_name')->value ?: 'info@watercraft.at';
+    $variables['footer_phone'] = $hub->get('footer_tagline')->value ?: '+43 123 456789';
   }
 
   // Products: Nur laden wenn Hub NICHT der Haupt-Hub ist (default = Hauptseite).
