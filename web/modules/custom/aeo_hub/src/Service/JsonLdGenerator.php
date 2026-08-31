@@ -509,24 +509,107 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     }
   }
 
+  private function getOrganizationData(): array {
+    $hubId = $this->hubResolver->getHubId();
+
+    $hub = $this->hubResolver->getHubEntity();
+    if (!$hub) {
+      $hubs = $this->entityTypeManager->getStorage('aeo_hub')->loadByProperties(['hub_id' => $hubId]);
+      $hub = !empty($hubs) ? reset($hubs) : NULL;
+    }
+    if (!$hub) {
+      return [];
+    }
+
+    $hubName = '';
+    if ($hub->hasField('hub_name') && !$hub->get('hub_name')->isEmpty()) {
+      $hubName = $hub->get('hub_name')->value;
+    }
+
+    $canonicalUrl = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
+
+    $logoUrl = '';
+    if ($hub->hasField('logo_path') && !$hub->get('logo_path')->isEmpty()) {
+      $media = $hub->get('logo_path')->entity;
+      if ($media && $media->hasField('field_media_image') && !$media->get('field_media_image')->isEmpty()) {
+        $file = $media->get('field_media_image')->entity;
+        if ($file) {
+          $logoUrl = $this->fileUrlGenerator->generateAbsoluteString($file->getFileUri());
+        }
+      }
+    }
+
+    $socialFields = [
+      'social_facebook',
+      'social_instagram',
+      'social_youtube',
+      'social_linkedin',
+      'social_tiktok',
+      'social_twitter',
+    ];
+
+    $sameAs = [];
+    foreach ($socialFields as $fieldName) {
+      if ($hub->hasField($fieldName) && !$hub->get($fieldName)->isEmpty()) {
+        $value = $hub->get($fieldName)->value;
+        if ($value !== NULL && $value !== '') {
+          $safe = UrlHelper::stripDangerousProtocols((string) $value);
+          if ($safe !== '' && UrlHelper::isValid($safe) && (str_starts_with($safe, 'http://') || str_starts_with($safe, 'https://'))) {
+            $sameAs[] = $safe;
+          }
+        }
+      }
+    }
+
+    $organization = [
+      '@type' => 'Organization',
+      'name' => $hubName,
+      'url' => $canonicalUrl,
+    ];
+
+    if ($logoUrl !== '') {
+      $organization['logo'] = $logoUrl;
+    }
+
+    if ($sameAs !== []) {
+      $organization['sameAs'] = $sameAs;
+    }
+
+    return $organization;
+  }
+
   private function generateBlogJsonLd(NodeInterface $node): array {
     $article = $this->generateArticleJsonLd($node);
 
     $faqPage = $this->buildFaqPageFromReferences($node);
 
-    if (empty($faqPage)) {
-      return $article;
+    if (empty($faqPage) && empty($article)) {
+      return [];
     }
 
-    if (empty($article)) {
-      return $faqPage;
+    $organization = $this->getOrganizationData();
+
+    $graph = [];
+    if (!empty($organization)) {
+      $graph[] = $organization;
     }
 
-    unset($article['@context']);
+    if (!empty($article)) {
+      unset($article['@context']);
+      $graph[] = $article;
+    }
+
+    if (!empty($faqPage)) {
+      $graph[] = $faqPage;
+    }
+
+    if (empty($graph)) {
+      return [];
+    }
 
     return [
       '@context' => 'https://schema.org',
-      '@graph' => [$article, $faqPage],
+      '@graph' => $graph,
     ];
   }
 
