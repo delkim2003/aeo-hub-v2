@@ -26,11 +26,8 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
     if ($hub && $hub->hasField('footer_company_name') && !$hub->get('footer_company_name')->isEmpty()) {
       $hubName = $hub->get('footer_company_name')->value;
     }
-    elseif ($hubName === 'default' || $hubName === $hubId) {
-      // Fallback: load hub_name if footer_company_name is empty.
-      $hubName = ($hub && $hub->hasField('hub_name') && !$hub->get('hub_name')->isEmpty())
-        ? $hub->get('hub_name')->value
-        : $hubName;
+    elseif ($hub && $hub->hasField('hub_name') && !$hub->get('hub_name')->isEmpty()) {
+      $hubName = $hub->get('hub_name')->value;
     }
 
     $lines = [];
