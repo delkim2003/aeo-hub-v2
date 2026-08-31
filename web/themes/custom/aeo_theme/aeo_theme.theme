@@ -219,6 +219,22 @@ function aeo_theme_preprocess_page(array &$variables): void {
   $variables['items'] = aeo_theme_get_main_menu_items();
   $variables['footer_nav_links'] = aeo_theme_get_main_footer_links();
   $variables['footer_legal_links'] = aeo_theme_get_legal_footer_links();
+
+  // Footer-Kontaktdaten aus Hub-Entity (auf ALLEN Seiten, nicht nur front).
+  $hub_id = 'default';
+  try {
+    $hubResolver = \Drupal::service('aeo_multihub.hub_resolver');
+    $hub_id = $hubResolver->getHubId() ?: 'default';
+  }
+  catch (\Exception) {
+  }
+  $hub = \Drupal::entityTypeManager()->getStorage('aeo_hub')->load($hub_id);
+  if ($hub) {
+    $variables['footer_email'] = $hub->get('footer_email')->value ?: '';
+    $variables['footer_phone'] = $hub->get('footer_phone')->value ?: '';
+    $variables['footer_company_name'] = $hub->get('footer_company_name')->value ?: '';
+    $variables['footer_tagline'] = $hub->get('footer_tagline')->value ?: '';
+  }
 }
 
 /**
@@ -497,10 +513,6 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
     $variables['cta_secondary_url'] = $hub->get('cta_secondary_url')->value ?: '';
     $variables['brand_name'] = $hub->label();
     $variables['hub_id'] = $hub_id;
-
-    // Footer-Kontakt aus Hub.
-    $variables['footer_email'] = $hub->get('footer_email')->value ?: 'info@watercraft.at';
-    $variables['footer_phone'] = $hub->get('footer_phone')->value ?: '';
 
     // Frontpage-Sektionen aus Hub (show_* + *_title).
     $variables['show_products'] = (bool) $hub->get('show_products')->value;
