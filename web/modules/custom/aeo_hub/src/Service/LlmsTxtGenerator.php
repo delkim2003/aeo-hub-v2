@@ -18,11 +18,19 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
   public function generate(): string {
     $hubId = $this->hubResolver->getHubId();
     $hubName = $this->hubResolver->getHubName() ?: 'Default Hub';
-    // Fallback: load default hub directly for proper name
-    if ($hubName === 'default' || $hubName === $hubId) {
-      $hubs = $this->entityTypeManager->getStorage('aeo_hub')->loadByProperties(['hub_id' => $hubId]);
-      $hub = !empty($hubs) ? reset($hubs) : NULL;
-      $hubName = ($hub && $hub->hasField('hub_name')) ? ($hub->get('hub_name')->value ?: $hubName) : $hubName;
+
+    // Prefer footer_company_name for the title (matches visible site branding).
+    $storage = $this->entityTypeManager->getStorage('aeo_hub');
+    $hubs = $storage->loadByProperties(['hub_id' => $hubId]);
+    $hub = !empty($hubs) ? reset($hubs) : NULL;
+    if ($hub && $hub->hasField('footer_company_name') && !$hub->get('footer_company_name')->isEmpty()) {
+      $hubName = $hub->get('footer_company_name')->value;
+    }
+    elseif ($hubName === 'default' || $hubName === $hubId) {
+      // Fallback: load hub_name if footer_company_name is empty.
+      $hubName = ($hub && $hub->hasField('hub_name') && !$hub->get('hub_name')->isEmpty())
+        ? $hub->get('hub_name')->value
+        : $hubName;
     }
 
     $lines = [];
