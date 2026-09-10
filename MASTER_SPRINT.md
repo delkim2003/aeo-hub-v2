@@ -18,7 +18,7 @@
 | 0.5 | Redis: läuft bereits (Port 6379) — `requirepass` prüfen, Drupal-Redis-Modul composer-require | — | 0.2 ✅ |
 | 0.6 | Projekt-Verzeichnis: `/mnt/projekte/aeo-hub-v2/`, `web/sites/default/files/`, `chown www-data` | — | 0.2 ✅ |
 | 0.7 | `settings.php`: DB-Credentials (aeo_hub_v2), Redis-Config, `$settings['reverse_proxy']`-Platzhalter | 0.6 | 0.3 ✅ |
-| 0.8 | `.env`-File: SHOPIFY_API_KEY, SHOPIFY_API_SECRET, DEEPSEEK_API_KEY, `chmod 600` | 0.6 | 0.2 ✅ |
+| 0.8 | `.env`-File: DEEPSEEK_API_KEY, OPENROUTER_API_KEY, SMTP_PASSWORD, Rechte **`chgrp www-data .env && chmod 640 .env`** (Korrektur 10.09.2026: `chmod 600` war falsch — `settings.php` lädt die Secrets per `putenv()`, der Apache-Worker www-data konnte die Datei daher nicht lesen und alle Keys waren im Web-Kontext leer) | 0.6 | 0.2 ✅ |
 | 0.9 | `composer create-project drupal/recommended-project` in `/mnt/projekte/aeo-hub-v2` | 0.7 | 0.5 ✅ |
 | 0.10 | Drush: `vendor/bin/drush si --existing-config` → Test-Installation validieren | 0.9 | 0.3 ✅ |
 | 0.11 | ngrok installieren für Shopify-Webhook-Tests | — | 0.2 ✅ |
