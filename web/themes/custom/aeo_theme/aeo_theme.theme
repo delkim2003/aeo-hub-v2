@@ -855,18 +855,15 @@ function aeo_theme_preprocess_html(array &$variables): void {
     return;
   }
 
-  // Blog: og:image Fallback field_og_image → field_image.
+  // Blog: og:image nur als field_image-Fallback. field_og_image liefert bereits
+  // Metatag (metatag.metatag_defaults.node__blog.yml → [node:field_og_image:entity:url]).
+  // Ein zweites Paar hier würde auf der Ziel-Domain ein Duplikat erzeugen.
   if ($node->bundle() === 'blog') {
-    $og_image = '';
     if ($node->hasField('field_og_image') && !$node->get('field_og_image')->isEmpty()) {
-      $fid = $node->get('field_og_image')->target_id;
-      $file = $fid ? \Drupal\file\Entity\File::load($fid) : NULL;
-      if ($file !== NULL && $file->getFileUri()) {
-        $og_image = \Drupal::service('file_url_generator')
-          ->generateAbsoluteString($file->getFileUri());
-      }
+      return;
     }
-    if ($og_image === '' && $node->hasField('field_image') && !$node->get('field_image')->isEmpty()) {
+    $og_image = '';
+    if ($node->hasField('field_image') && !$node->get('field_image')->isEmpty()) {
       $fid = $node->get('field_image')->target_id;
       $file = $fid ? \Drupal\file\Entity\File::load($fid) : NULL;
       if ($file !== NULL && $file->getFileUri()) {
