@@ -209,10 +209,6 @@ function aeo_theme_get_main_menu_items(): array {
 }
 
 /**
- * Navbar-SDC: Main-Menü als Items-Prop bereitstellen.
- */
-
-/**
  * Page: Main-Menü für den Navbar-Include (page.html.twig) bereitstellen.
  */
 function aeo_theme_preprocess_page(array &$variables): void {
