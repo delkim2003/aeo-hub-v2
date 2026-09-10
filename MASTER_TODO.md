@@ -147,7 +147,7 @@
 | 3 | ~~Blog-Titel auf Startseite~~ → per CSS ausgeblendet | ✅ |
 | 4 | ~~Meta-Texte mit "AEO Hub": /produkte, /faq, /videos~~ | ✅ (13.08. verifiziert: descriptions+OG live) |
 | 5 | ~~Fehlende OG-Tags: /produkte, /faq, /videos, /contact, /autoren~~ | ✅ (13.08. verifiziert: og:title/description/image/site_name auf allen 5, `1ef564ee`) |
-| 6 | Mobile: Blog-Filter-Tags horizontal scrollbar | ⬜ |
+| 6 | Mobile: Blog-Filter-Tags horizontal scrollbar | ✅ (`c321ca74` — nowrap + overflow-x auto, Desktop wrap) |
 
 ## 🟡 P2 — QUALITÄT
 | # | Was | Status |
@@ -158,7 +158,7 @@
 | 10 | ~~Footer-Props 3× dupliziert (page, 404, front) → DRY~~ | ⬜ offen (Re-Audit nicht als Blocker) |
 | 11 | ~~|t-Filter fehlt in mehreren Templates~~ → C1-C4 gefixt | ✅ |
 | 12 | aeo_theme_preprocess_navbar() Dead Code | ⬜ |
-| 13 | Dormant Variablen: blog_items, og_image_url, element | ⬜ |
+| 13 | ~~Dormant Variablen: blog_items, og_image_url, element~~ → og_image_url bereits entfernt (`bf643a53`); blog_items aktiv genutzt (Frontpage-Blog-Section, live verifiziert 3 Cards); kein dormantes `element` im Theme | ✅ |
 
 ## 🔧 SPRINT: Müll-Seiten nach 4-Phasen-Workflow nachziehen (Diagnose 06.08.)
 > Alle Seiten via OpenCode GLM 5.2 (Apollo), sequentiell, ein Fix = ein Commit. Re-Audit (3 Subagenten) → 0 Regressionen, Funde gefixt.
