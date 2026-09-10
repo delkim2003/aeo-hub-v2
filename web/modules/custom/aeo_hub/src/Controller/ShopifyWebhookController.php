@@ -24,6 +24,7 @@ final class ShopifyWebhookController extends ControllerBase {
       $container->get('queue'),
     );
     $instance->setLoggerFactory($container->get('logger.factory'));
+    $instance->entityTypeManager = $container->get('entity_type.manager');
     return $instance;
   }
 
@@ -67,30 +68,34 @@ final class ShopifyWebhookController extends ControllerBase {
       return new JsonResponse(['status' => 'received'], 202);
     }
 
-    $data = json_decode($payload, TRUE, 512, JSON_THROW_ON_ERROR);
-    $shopifyId = $data['id'] ?? NULL;
-    if (!$shopifyId) {
-      return new JsonResponse(['error' => 'Missing product ID'], 400);
-    }
+    try {
+      $data = json_decode($payload, TRUE, 512, JSON_THROW_ON_ERROR);
+      $shopifyId = $data['id'] ?? NULL;
+      if (!$shopifyId) {
+        return new JsonResponse(['error' => 'Missing product ID'], 400);
+      }
 
-    if ($topic === 'products/create' || $topic === 'products/update') {
-      $this->queueFactory->get('aeo_hub_shopify_import')->createItem([
-        'product' => $data,
-        'hub_id' => $hub->id(),
-      ]);
-      $this->getLogger('aeo_hub')->info('Enqueued Shopify product @shopify_id for import', [
-        '@shopify_id' => $shopifyId,
-      ]);
-    }
+      if ($topic === 'products/create' || $topic === 'products/update') {
+        $this->queueFactory->get('aeo_hub_shopify_import')->createItem([
+          'product' => $data,
+          'hub_id' => $hub->id(),
+        ]);
+        $this->getLogger('aeo_hub')->info('Enqueued Shopify product @shopify_id for import', [
+          '@shopify_id' => $shopifyId,
+        ]);
+      }
 
-    if ($topic === 'products/delete') {
-      $this->shopifyImport->deleteProduct((int) $shopifyId);
-      $this->getLogger('aeo_hub')->info('Deleted Shopify product @shopify_id', [
-        '@shopify_id' => $shopifyId,
-      ]);
-    }
+      if ($topic === 'products/delete') {
+        $this->shopifyImport->deleteProduct((int) $shopifyId);
+        $this->getLogger('aeo_hub')->info('Deleted Shopify product @shopify_id', [
+          '@shopify_id' => $shopifyId,
+        ]);
+      }
 
-    return new JsonResponse(['status' => 'received'], 202);
+      return new JsonResponse(['status' => 'received'], 202);
+    } catch (\JsonException $e) {
+      return new JsonResponse(['error' => 'Invalid JSON payload'], 400);
+    }
   }
 
 }
