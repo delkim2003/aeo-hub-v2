@@ -52,7 +52,7 @@
 | Blocker | Status |
 |---------|--------|
 | **B1: carp24 Phantom-Hub** — Node 47 (Blog „Carp24 Testartikel") referenzierte gelöschten Hub carp24 → Node unsichtbar | ✅ **GEFIXT** (07.08.): auf `default` umgehängt, HTTP 200, 0 Phantom-Refs, Gate GRÜN |
-| **B2: shopify_api_secrets NOT SET** — Webhook-HMAC würde 500 geben | ⏸️ **AUFGESCHOBEN** (07.08., Philipp-Entscheid): Webhook-E2E-Test erst auf öffentlichem Server im Wartungsmodus (letzte Abnahme, heute geplant). Lokal kein Funnel/kein öffentlicher Tunnel (gestoppt). Webhook-URL dann: `https://<domain>/aeo-api/shopify/webhook` |
+| **B2: shopify_api_secrets** — Webhook E2E bestanden | ✅ **GEFIXT** (10.09., `0a0004eb`): entityTypeManager inject + JsonException catch + Secret auf default-Hub gesetzt. 11/11 E2E-Tests (create/update/delete/HMAC/edge cases). Webhook-URL: `/aeo-api/shopify/webhook` |
 | **DSGVO: Consent-Banner** | ✅ **GEBAUT** `e4253247` (07.08.): Klaro v0.7.21 selbst gehostet — YouTube-Embed nur nach Opt-in, Fallback-Thumbnail + Trigger, Ablehnen-Pflicht. KI-Chat-Consent unangetastet. **Präsentations-Versprechen „cookiefrei" angepasst: Consent via Klaro (kein Tracking), Plausible fehlt noch — klären ob nachrüsten.** |
 
 ## ✅ DSGVO-KOMPLETT (08.08.) — Consent-Banner Stitch + Fonts + Matomo
@@ -125,7 +125,7 @@
 | P1.5 OG-Tags | ✅ alle Views + 0 Dev-URLs (`1ef564ee`) |
 
 **Fixes im Audit (14 Commits):** chat-consent 405, Redis, K11, K10 video-detail-SDC, OG-Tags, smoke-routes
-**Offen:** ~~F20 Admin-Handbuch~~ ✅ (08.08., `855d472b` — Admin + User + 22 Screenshots) · B2 shopify_secrets (Webhook-E2E, öffentl. Server) · Chat-Roundtrip E2E
+**Offen:** ~~F20 Admin-Handbuch~~ ✅ (08.08., `855d472b` — Admin + User + 22 Screenshots) · ~~B2 shopify_secrets~~ ✅ (10.09.) · Chat-Roundtrip E2E
 
 ## ✅ F20 — HANDBÜCHER KOMPLETT (08.08.)
 - `01_Design/HANDBUCH/ADMIN_HANDBUCH.md` (296 Z.) — Login/Rollen, Dashboard, Content, Hubs, Chat, Crawler, PDF, Teamer, Settings, Fehlerbehebung
@@ -218,7 +218,7 @@
 |---------|--------|
 | **P2-Qualitätspaket** | #6 Mobile Blog-Filter · #7 Instagram→Backend · #8 Blog-Detail og:image · #9 Impressum-Platzhalter · #10 Footer-DRY · #12 Dead Code · #13 Dormant Variablen |
 | **PHPUnit** | phpunit.xml + Tests (Baustein „—" Phase 2) |
-| **Deploy/Abnahme** | B2 shopify_api_secrets (Webhook-E2E, öffentlicher Server im Wartungsmodus) · Chat-Roundtrip E2E · Matomo Site-2-URL setzen |
+| **Deploy/Abnahme** | ~~B2 shopify_api_secrets~~ ✅ (10.09.) · Chat-Roundtrip E2E · Matomo Site-2-URL setzen |
 
 **Empfehlung 13.08.:** P2-Qualitätspaket abräumen (6 Fixes, ~1 Session, Endspiel-Pipeline G0-G3), dann Deploy/Abnahme.
 
