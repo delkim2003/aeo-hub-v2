@@ -153,7 +153,7 @@
 | # | Was | Status |
 |---|-----|--------|
 | 7 | Instagram-Section hartcodiert → Drupal-Backend | ⬜ |
-| 8 | Blog-Detail kein og:image (fehlt field_og_image) | ⬜ |
+| 8 | ~~Blog-Detail kein og:image (fehlt field_og_image)~~ → `field_og_image` existiert im Blog-Bundle; og:image + twitter:image via `aeo_theme_preprocess_html()` (Fallback `field_og_image` → `field_image`), Ausgabe via `html_head` | ✅ (`bf643a53` — live: 7/7 erreichbare Blog-Detailseiten je 1× og:image + twitter:image) |
 | 9 | Impressum: Platzhalter "[FIRMENNAME EINTRAGEN]" | ⬜ |
 | 10 | ~~Footer-Props 3× dupliziert (page, 404, front) → DRY~~ | ⬜ offen (Re-Audit nicht als Blocker) |
 | 11 | ~~|t-Filter fehlt in mehreren Templates~~ → C1-C4 gefixt | ✅ |
