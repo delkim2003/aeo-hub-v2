@@ -810,15 +810,22 @@ function aeo_theme_preprocess_html(array &$variables): void {
 
   // Kontaktseite: feste OG/Twitter-Tags (keine Node-Felder vorhanden).
   if ($route_name === 'contact.site_page') {
+    // og:image/twitter:image müssen ABSOLUT sein — Social-Scraper (Facebook,
+    // X, LinkedIn) können relative Pfade nicht auflösen. Absolutisierung über
+    // die aktuelle Request-Host (identisch zum Metatag-Modul-Verhalten).
+    $og_image = \Drupal\Core\Url::fromUserInput(
+      '/themes/custom/aeo_theme/ref/hero-sunset.webp',
+      ['absolute' => TRUE],
+    )->toString();
     $meta = [
       'description' => 'Kontakt — AEO Hub: Schreib uns für Fragen zu KI-Sichtbarkeit, AEO und GEO. Wir melden uns schnell zurück.',
       'og:title' => 'Kontakt | ' . \Drupal::config('system.site')->get('name'),
       'og:description' => 'Kontakt — AEO Hub: Schreib uns für Fragen zu KI-Sichtbarkeit, AEO und GEO.',
       'og:type' => 'website',
-      'og:image' => '/themes/custom/aeo_theme/ref/hero-sunset.webp',
+      'og:image' => $og_image,
       'twitter:title' => 'Kontakt | ' . \Drupal::config('system.site')->get('name'),
       'twitter:description' => 'Kontakt — AEO Hub: Schreib uns für Fragen zu KI-Sichtbarkeit, AEO und GEO.',
-      'twitter:image' => '/themes/custom/aeo_theme/ref/hero-sunset.webp',
+      'twitter:image' => $og_image,
     ];
     foreach ($meta as $property => $content) {
       $name = (str_starts_with($property, 'twitter:') || $property === 'description') ? 'name' : 'property';
