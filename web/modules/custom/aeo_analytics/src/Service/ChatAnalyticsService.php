@@ -40,12 +40,13 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
 
   private function queryStats(int $start, int $end, int $days): array {
     $totals = $this->database->query(
-      'SELECT COUNT(*) AS total, SUM(CASE WHEN answered_ok = 1 THEN 1 ELSE 0 END) AS answered, AVG(LENGTH(answer)) AS avg_len, SUM(tokens) AS total_tokens FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end',
+      'SELECT COUNT(*) AS total, SUM(CASE WHEN answered_ok = 1 THEN 1 ELSE 0 END) AS answered, SUM(CASE WHEN degraded = 1 THEN 1 ELSE 0 END) AS degraded, AVG(LENGTH(answer)) AS avg_len, SUM(tokens) AS total_tokens FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end',
       [':start' => $start, ':end' => $end]
     )->fetchAssoc();
 
     $totalQuestions = (int) ($totals['total'] ?? 0);
     $answeredCount = (int) ($totals['answered'] ?? 0);
+    $degradedCount = (int) ($totals['degraded'] ?? 0);
     $successRate = $totalQuestions > 0
       ? round(($answeredCount / $totalQuestions) * 100, 1)
       : 0.0;
@@ -162,6 +163,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     return [
       'total_questions' => $totalQuestions,
       'answered_count' => $answeredCount,
+      'degraded_count' => $degradedCount,
       'success_rate' => $successRate,
       'avg_answer_length' => $avgAnswerLength,
       'total_tokens' => $totalTokens,

@@ -14,7 +14,7 @@ final class ChatLoggerService implements ChatLoggerServiceInterface {
     private readonly Connection $database,
   ) {}
 
-  public function log(string $question, string $answer, array $sources, bool $answeredOk, int $tokens, string $hub = 'default'): void {
+  public function log(string $question, string $answer, array $sources, bool $answeredOk, int $tokens, string $hub = 'default', bool $degraded = FALSE): void {
     $question = $this->anonymizePii($question);
     $answer = $this->anonymizePii($answer);
 
@@ -27,6 +27,7 @@ final class ChatLoggerService implements ChatLoggerServiceInterface {
       'answer' => $answer,
       'sources' => json_encode($sources, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
       'answered_ok' => (int) $answeredOk,
+      'degraded' => (int) $degraded,
       'tokens' => $tokens,
       'hub' => $hub,
     ];

@@ -15,6 +15,7 @@ function aeo_analytics_schema() {
       'answer' => ['type' => 'text', 'not null' => TRUE],
       'sources' => ['type' => 'text', 'not null' => TRUE],
       'answered_ok' => ['type' => 'int', 'size' => 'tiny', 'not null' => TRUE, 'default' => 0],
+      'degraded' => ['type' => 'int', 'size' => 'tiny', 'not null' => TRUE, 'default' => 0],
       'tokens' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
       'hub' => ['type' => 'varchar', 'length' => 32, 'not null' => TRUE, 'default' => 'default'],
     ],
@@ -45,6 +46,22 @@ function aeo_analytics_update_8003(): void {
     if (!$db->schema()->indexExists('aeo_chat_log', 'answered_ts')) {
       $db->query('ALTER TABLE {aeo_chat_log} ADD INDEX answered_ts (answered_ok, timestamp)');
     }
+  }
+}
+
+/**
+ * Markiert degradierte Chat-Läufe (LLM-Fallback) getrennt von echten Antworten
+ * und Wissenslücken (Folgekarte t_4ce738f2, Befund 2).
+ */
+function aeo_analytics_update_8004(): void {
+  $schema = \Drupal::database()->schema();
+  if ($schema->tableExists('aeo_chat_log') && !$schema->fieldExists('aeo_chat_log', 'degraded')) {
+    $schema->addField('aeo_chat_log', 'degraded', [
+      'type' => 'int',
+      'size' => 'tiny',
+      'not null' => TRUE,
+      'default' => 0,
+    ]);
   }
 }
 

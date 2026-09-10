@@ -65,6 +65,14 @@ final class ChatApiController extends ControllerBase {
   }
 
   public function handle(Request $request): JsonResponse {
+    // Method-Enforcement: Nur POST erlaubt. Die Route deklariert zwar
+    // _method: POST, aber csrfOrAnonymousAccess() gibt fuer anonyme User
+    // allowed() VOR der Method-Pruefung zurueck und _method ist kein echtes
+    // Drupal-Access-Requirement -> hier explizit pruefen (wie in consent()).
+    if (!$request->isMethod('POST')) {
+      return new JsonResponse(['error' => 'Method not allowed'], 405);
+    }
+
     if (!$request->getSession()->get('aeo_chat_consent')) {
       return new JsonResponse(['error' => 'consent_required'], 403);
     }
@@ -173,13 +181,22 @@ final class ChatApiController extends ControllerBase {
     $tokens = max(1, (int) (mb_strlen($question) / 4));
     $this->budget->increment($clientKey, $tokens);
 
+    // Fallback/Degradierung erkennen: generateAnswer() liefert 'degraded' => TRUE,
+    // wenn der LLM-Call scheiterte und der Auslastungs-Text zurueckfiel. Solche
+    // Laeufe duerfen NICHT als answered_ok=1 zaehlen (Analytics-Verfaelschung,
+    // siehe Befund 2 / Folgekarte t_4ce738f2).
+    $degraded = !empty($result['degraded']);
+    unset($result['degraded']);
+
     try {
       \Drupal::service('aeo_analytics.chat_logger')->log(
         $question,
         $result['answer'],
         $result['sources'] ?? [],
-        TRUE,
+        !$degraded,
         $tokens,
+        'default',
+        $degraded,
       );
     }
     catch (\Throwable) {}

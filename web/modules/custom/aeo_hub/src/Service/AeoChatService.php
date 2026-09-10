@@ -198,6 +198,7 @@ final class AeoChatService implements AeoChatServiceInterface {
       return [
         'answer' => 'Der Dienst ist aktuell ausgelastet. Bitte versuche es gleich noch einmal.',
         'sources' => [],
+        'degraded' => TRUE,
       ];
     }
 
