@@ -92,7 +92,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     }
 
     $knowledgeGapsRaw = $this->database->query(
-      'SELECT question_stem AS stem, COUNT(*) AS cnt FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end AND answered_ok = 0 GROUP BY stem ORDER BY cnt DESC, stem ASC LIMIT 10',
+      'SELECT question_stem AS stem, COUNT(*) AS cnt FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end AND answered_ok = 0 AND degraded = 0 GROUP BY stem ORDER BY cnt DESC, stem ASC LIMIT 10',
       [':start' => $start, ':end' => $end]
     )->fetchAll(\PDO::FETCH_ASSOC);
 
