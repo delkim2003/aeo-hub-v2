@@ -24,10 +24,20 @@
 }
 .blog-header__chips {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--aeo-space-unit, 8px);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 4px;
+}
+.blog-header__chips::-webkit-scrollbar {
+  display: none;
 }
 .blog-header__chip {
+  flex: 0 0 auto;
+  white-space: nowrap;
   font-family: var(--hub-body-font);
   font-size: 12px;
   font-weight: 700;
@@ -48,5 +58,10 @@
 @media (min-width: 851px) {
   .blog-header {
     padding: 64px var(--aeo-margin-desktop, 48px) 48px;
+  }
+  .blog-header__chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding: 0;
   }
 }
