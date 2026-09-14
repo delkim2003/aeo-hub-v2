@@ -77,6 +77,11 @@
 {% endif %}
 
 
+{# KI-Chat Widget — nur auf der Startseite sichtbar #}
+<div class="js-fade-in">
+{{ drupal_entity('block', 'aeo_theme_aeo_chat_widget') }}
+</div>
+
 <div class="js-fade-in">
 {% include '@aeo_theme/layout/_footer_shared.html.twig' %}
 </div>
