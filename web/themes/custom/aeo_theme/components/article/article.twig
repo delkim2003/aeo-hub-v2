@@ -65,6 +65,31 @@
     </section>
   {% endif %}
 
+  {% if product|default(null) %}
+    <section class="article__product" aria-label="Empfohlenes Produkt">
+      <h2 class="article__product-title">Empfohlenes Produkt</h2>
+      <div class="article__product-card">
+        {% if product.image_url|default('') %}
+          <a href="{{ product.link_url|default('#') }}" class="article__product-link">
+            <img class="article__product-img" src="{{ product.image_url }}" alt="{{ product.image_alt|default(product.title|default('')) }}" loading="lazy">
+          </a>
+        {% endif %}
+        <div class="article__product-info">
+          {% if product.badge|default('') %}
+            <span class="article__product-badge">{{ product.badge }}</span>
+          {% endif %}
+          <h3 class="article__product-name">{{ product.title|default('') }}</h3>
+          {% if product.price|default('') %}
+            <span class="article__product-price">{{ product.price }} €</span>
+          {% endif %}
+          {% if product.link_url|default('') %}
+            <a href="{{ product.link_url }}" class="article__product-cta">{{ product.link_label|default('JETZT ANSEHEN') }}</a>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
   {% if cta_label|default('') %}
     <section class="article__cta">
       <h2 class="article__cta-title">{{ cta_title|default('') }}</h2>
