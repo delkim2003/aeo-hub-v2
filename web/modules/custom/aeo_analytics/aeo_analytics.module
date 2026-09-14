@@ -64,18 +64,24 @@ function aeo_analytics_teamer_blog_submit($form, FormStateInterface $form_state)
  * Teamer werden nach Login auf ihr Dashboard geleitet.
  */
 function aeo_analytics_user_login($account) {
-  $urlGenerator = \Drupal::urlGenerator();
-  $is_teamer = $account->hasRole('influencer') || $account->hasRole('content_editor');
-  if ($is_teamer && !$account->hasRole('administrator')) {
-    \Drupal::messenger()->addStatus(t('Willkommen, @name! Dein Teamer-Dashboard ist bereit.', ['@name' => $account->getDisplayName()]));
+  try {
+    $urlGenerator = \Drupal::urlGenerator();
     $hubId = \Drupal::service('aeo_multihub.hub_resolver')->getHubId();
-    $redirectUrl = $urlGenerator->generateFromRoute('aeo_analytics.teamer_dashboard', [], ['absolute' => FALSE]);
-    \Drupal::request()->getSession()->set('aeo_teamer_redirect:' . $hubId, $redirectUrl);
+    $is_teamer = $account->hasPermission('access teamer dashboard');
+    $is_admin = $account->hasPermission('view aeo dashboard');
+
+    if ($is_teamer && !$is_admin) {
+      \Drupal::messenger()->addStatus(t('Willkommen, @name! Dein Teamer-Dashboard ist bereit.', ['@name' => $account->getDisplayName()]));
+      $redirectUrl = $urlGenerator->generateFromRoute('aeo_analytics.teamer_dashboard', [], ['absolute' => FALSE]);
+      \Drupal::request()->getSession()->set('aeo_teamer_redirect:' . $hubId, $redirectUrl);
+    }
+    elseif ($is_admin) {
+      $redirectUrl = $urlGenerator->generateFromRoute('aeo_analytics.dashboard', [], ['absolute' => FALSE]);
+      \Drupal::request()->getSession()->set('aeo_teamer_redirect:' . $hubId, $redirectUrl);
+    }
   }
-  if ($account->hasRole('administrator')) {
-    $hubId = \Drupal::service('aeo_multihub.hub_resolver')->getHubId();
-    $redirectUrl = $urlGenerator->generateFromRoute('aeo_analytics.dashboard', [], ['absolute' => FALSE]);
-    \Drupal::request()->getSession()->set('aeo_teamer_redirect:' . $hubId, $redirectUrl);
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_analytics')->warning('Login-Redirect fehlgeschlagen: @msg', ['@msg' => $e->getMessage()]);
   }
 }
 
@@ -113,9 +119,10 @@ function aeo_analytics_entity_presave(EntityInterface $entity): void {
  */
 function aeo_analytics_toolbar_alter(&$build) {
   $account = \Drupal::currentUser();
-  $is_teamer = $account->hasRole('influencer') || $account->hasRole('content_editor');
+  $is_teamer = $account->hasPermission('access teamer dashboard');
+  $is_admin = $account->hasPermission('view aeo dashboard');
 
-  if (!$account->hasRole('administrator')) {
+  if (!$is_admin) {
     // AEO Dashboard Link aus dem Administration Tab entfernen
     if (isset($build['administration'])) {
       unset($build['administration']);
@@ -123,7 +130,7 @@ function aeo_analytics_toolbar_alter(&$build) {
   }
 
   // Dashboard-Link für Teamer hinzufügen
-  if ($is_teamer && !$account->hasRole('administrator')) {
+  if ($is_teamer && !$is_admin) {
     $build['teamer_dashboard'] = [
       '#type' => 'toolbar_item',
       'tab' => [
@@ -140,7 +147,7 @@ function aeo_analytics_toolbar_alter(&$build) {
   }
 
   // AEO-Links für Admin hinzufügen
-  if ($account->hasRole('administrator')) {
+  if ($is_admin) {
     $build['aeo_hubs'] = [
       '#type' => 'toolbar_item',
       'tab' => [
