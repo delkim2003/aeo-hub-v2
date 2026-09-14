@@ -103,3 +103,17 @@ function aeo_analytics_entity_presave(EntityInterface $entity): void {
     );
   }
 }
+/**
+ * Implements hook_toolbar_alter().
+ *
+ * Entfernt den AEO Dashboard Link aus der Toolbar für Nicht-Admin User.
+ */
+function aeo_analytics_toolbar_alter(&$build) {
+  $account = \Drupal::currentUser();
+  if (!$account->hasRole('administrator')) {
+    // AEO Dashboard Link aus dem Administration Tab entfernen
+    if (isset($build['administration'])) {
+      unset($build['administration']);
+    }
+  }
+}
