@@ -113,10 +113,29 @@ function aeo_analytics_entity_presave(EntityInterface $entity): void {
  */
 function aeo_analytics_toolbar_alter(&$build) {
   $account = \Drupal::currentUser();
+  $is_teamer = $account->hasRole('influencer') || $account->hasRole('content_editor');
+
   if (!$account->hasRole('administrator')) {
     // AEO Dashboard Link aus dem Administration Tab entfernen
     if (isset($build['administration'])) {
       unset($build['administration']);
     }
+  }
+
+  // Dashboard-Link für Teamer hinzufügen
+  if ($is_teamer && !$account->hasRole('administrator')) {
+    $build['teamer_dashboard'] = [
+      '#type' => 'toolbar_item',
+      'tab' => [
+        '#type' => 'link',
+        '#title' => t('Mein Dashboard'),
+        '#url' => \Drupal\Core\Url::fromRoute('aeo_analytics.teamer_dashboard'),
+        '#attributes' => [
+          'class' => ['toolbar-icon', 'toolbar-icon-dashboard'],
+          'title' => t('Mein Teamer-Dashboard'),
+        ],
+      ],
+      '#weight' => -100,
+    ];
   }
 }
