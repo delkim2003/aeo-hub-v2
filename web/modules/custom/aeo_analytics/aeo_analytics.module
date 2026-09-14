@@ -174,5 +174,18 @@ function aeo_analytics_toolbar_alter(&$build) {
       ],
       '#weight' => -80,
     ];
+    $build['aeo_settings'] = [
+      '#type' => 'toolbar_item',
+      'tab' => [
+        '#type' => 'link',
+        '#title' => t('Einstellungen'),
+        '#url' => \Drupal\Core\Url::fromRoute('aeo_hub.settings'),
+        '#attributes' => [
+          'class' => ['toolbar-icon', 'toolbar-icon-settings'],
+          'title' => t('AEO Hub Einstellungen'),
+        ],
+      ],
+      '#weight' => -70,
+    ];
   }
 }
