@@ -454,7 +454,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         if ($currentUri && $currentUri !== '/') {
           $pathParts = explode('/', trim($currentUri, '/'));
           $position = 2;
-          $currentUrl = rtrim($baseUrl, '/') . $currentUri;
+          $currentUrl = $request->getSchemeAndHttpHost() . $currentUri;
           $currentName = ucfirst(str_replace(['-', '_'], ' ', (string) end($pathParts)));
 
           $items[] = [
