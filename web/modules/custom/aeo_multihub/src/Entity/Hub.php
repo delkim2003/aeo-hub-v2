@@ -451,6 +451,8 @@ final class Hub extends ContentEntityBase {
       ->setLabel(t('Hauptmenü'))
       ->setDescription(t('Wähle das Menü das in der Navigation angezeigt wird.'))
       ->setSetting('target_type', 'menu')
+      ->setRequired(FALSE)
+      ->setDefaultValue('')
       ->setDisplayOptions('form', [
         'type' => 'options_select',
         'weight' => 2,
