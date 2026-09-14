@@ -114,6 +114,28 @@ function aeo_theme_preprocess_node__blog(array &$variables): void {
 
   // Weitere Beiträge: neueste 3, ohne den aktuellen Node.
   $variables['related_items'] = aeo_theme_get_blog_items(3, (int) $node->id());
+
+  // Empfohlenes Produkt: field_product_reference → Product Card.
+  $variables['product'] = null;
+  if ($node->hasField('field_product_reference') && !$node->get('field_product_reference')->isEmpty()) {
+    $product_node = $node->get('field_product_reference')->entity ?? NULL;
+    if ($product_node instanceof NodeInterface) {
+      $product_image_url = '';
+      $product_image_alt = '';
+      if ($product_node->hasField('field_shopify_image_url') && !$product_node->get('field_shopify_image_url')->isEmpty()) {
+        $product_image_url = (string) ($product_node->get('field_shopify_image_url')->value ?? '');
+      }
+      $variables['product'] = [
+        'image_url' => $product_image_url,
+        'image_alt' => $product_image_alt,
+        'title' => (string) $product_node->label(),
+        'price' => (string) ($product_node->get('field_shopify_price')->value ?? ''),
+        'badge' => (string) ($product_node->get('field_shopify_product_type')->value ?? ''),
+        'link_url' => $product_node->toUrl()->toString(),
+        'link_label' => 'JETZT ANSEHEN',
+      ];
+    }
+  }
 }
 
 /**

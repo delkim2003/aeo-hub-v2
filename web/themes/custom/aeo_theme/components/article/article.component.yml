@@ -127,3 +127,31 @@ props:
             type: string
             title: Link-Label
             default: 'WEITERLESEN'
+    product:
+      type: object
+      title: Empfohlenes Produkt
+      description: Einzelnes Shopify-Produkt das im Blog empfohlen wird (image_url, title, price, badge, link_url, link_label)
+      default: null
+      properties:
+        image_url:
+          type: string
+          title: Produktbild-URL
+        image_alt:
+          type: string
+          title: Alt-Text
+        title:
+          type: string
+          title: Produktname
+        price:
+          type: string
+          title: Preis
+        badge:
+          type: string
+          title: Badge (z.B. Produkttyp)
+        link_url:
+          type: string
+          title: Link-Ziel
+        link_label:
+          type: string
+          title: Link-Label
+          default: 'JETZT ANSEHEN'
