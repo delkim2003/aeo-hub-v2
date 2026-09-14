@@ -64,10 +64,15 @@ function aeo_analytics_teamer_blog_submit($form, FormStateInterface $form_state)
  * Teamer werden nach Login auf ihr Dashboard geleitet.
  */
 function aeo_analytics_user_login($account) {
-  if ($account->hasRole('influencer') && !$account->hasRole('administrator') && !$account->hasRole('content_editor')) {
+  $is_teamer = $account->hasRole('influencer') || $account->hasRole('content_editor');
+  if ($is_teamer && !$account->hasRole('administrator')) {
     \Drupal::messenger()->addStatus(t('Willkommen, @name! Dein Teamer-Dashboard ist bereit.', ['@name' => $account->getDisplayName()]));
     $hubId = \Drupal::service('aeo_multihub.hub_resolver')->getHubId();
-    \Drupal::request()->getSession()->set('aeo_teamer_redirect:' . $hubId, '/admin/teamer');
+    \Drupal::request()->getSession()->set('aeo_teamer_redirect:' . $hubId, '/de/admin/teamer');
+  }
+  if ($account->hasRole('administrator')) {
+    $hubId = \Drupal::service('aeo_multihub.hub_resolver')->getHubId();
+    \Drupal::request()->getSession()->set('aeo_teamer_redirect:' . $hubId, '/de/admin/aeo/dashboard');
   }
 }
 
