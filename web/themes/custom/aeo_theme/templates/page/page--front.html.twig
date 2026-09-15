@@ -1,3 +1,7 @@
+{# Drupal Toolbar (Admin) — nur für eingeloggte User #}
+{% if page_top %}
+  {{ page_top }}
+{% endif %}
 {#
   Frontpage — wird aus Hub-Entity-Daten gerendert.
   Alle Werte kommen aus preprocess_page__front() via Hub-Entity.
