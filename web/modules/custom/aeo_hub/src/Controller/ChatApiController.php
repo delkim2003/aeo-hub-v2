@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_hub\Controller;
 
+use Drupal\aeo_analytics\Service\ChatLoggerServiceInterface;
 use Drupal\aeo_hub\Exception\LlmException;
 use Drupal\aeo_hub\Service\AeoChatServiceInterface;
 use Drupal\aeo_hub\Service\ChatBudgetServiceInterface;
-use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Flood\FloodInterface;
 use Drupal\Core\State\StateInterface;
+use Drupal\Core\Access\CsrfTokenGenerator;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 final class ChatApiController extends ControllerBase {
 
@@ -23,6 +26,9 @@ final class ChatApiController extends ControllerBase {
     private readonly AeoChatServiceInterface $aeoChat,
     private readonly ChatBudgetServiceInterface $budget,
     private readonly StateInterface $state,
+    private readonly RequestStack $requestStack,
+    private readonly CsrfTokenGenerator $csrfToken,
+    private readonly ChatLoggerServiceInterface $chatLogger,
   ) {}
 
   public static function create(ContainerInterface $container): static {
@@ -31,6 +37,9 @@ final class ChatApiController extends ControllerBase {
       $container->get('aeo_hub.aeo_chat'),
       $container->get('aeo_hub.chat_budget'),
       $container->get('state'),
+      $container->get('request_stack'),
+      $container->get('csrf_token'),
+      $container->get('aeo_analytics.chat_logger'),
     );
   }
 
@@ -47,8 +56,8 @@ final class ChatApiController extends ControllerBase {
     if ($account->isAnonymous()) {
       return AccessResult::allowed();
     }
-    $token = (string) \Drupal::requestStack()->getCurrentRequest()->headers->get('X-CSRF-Token', '');
-    if ($token !== '' && \Drupal::csrfToken()->validate($token)) {
+    $token = (string) $this->requestStack->getCurrentRequest()->headers->get('X-CSRF-Token', '');
+    if ($token !== '' && $this->csrfToken->validate($token)) {
       return AccessResult::allowed();
     }
     return AccessResult::forbidden();
@@ -128,7 +137,7 @@ final class ChatApiController extends ControllerBase {
 
     if (count($contexts) === 0) {
       try {
-        \Drupal::service('aeo_analytics.chat_logger')->log(
+        $this->chatLogger->log(
           $question,
           'Zu diesem Thema habe ich leider keine Informationen. Versuche eine andere Formulierung.',
           [],
@@ -146,7 +155,7 @@ final class ChatApiController extends ControllerBase {
     $maxScore = max(array_column($contexts, 'score'));
     if ($maxScore < 3) {
       try {
-        \Drupal::service('aeo_analytics.chat_logger')->log(
+        $this->chatLogger->log(
           $question,
           'Zu diesem Thema habe ich leider keine Informationen. Versuche eine andere Formulierung.',
           [],
@@ -189,7 +198,7 @@ final class ChatApiController extends ControllerBase {
     unset($result['degraded']);
 
     try {
-      \Drupal::service('aeo_analytics.chat_logger')->log(
+      $this->chatLogger->log(
         $question,
         $result['answer'],
         $result['sources'] ?? [],
