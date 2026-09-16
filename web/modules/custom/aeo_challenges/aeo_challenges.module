@@ -92,3 +92,54 @@ function aeo_challenges_query_alter($query): void {
 
   $query->condition('user_id', $account->id());
 }
+
+/**
+ * Implements hook_mail().
+ */
+function aeo_challenges_mail(string &$message, array $params): void {
+  $key = $message['key'];
+  switch ($key) {
+    case 'redemption_created':
+      $message['subject'] = t('Neue Einlösung');
+      $message['body'][] = t('Ein Teamer hat einen Reward eingelöst. Bitte prüfe und genehmige die Einlösung.');
+      break;
+
+    case 'redemption_approved':
+      $message['subject'] = t('Einlösung genehmigt');
+      $message['body'][] = t('Dein eingelöster Reward wurde genehmigt. Viel Spaß damit!');
+      break;
+
+    case 'redemption_rejected':
+      $message['subject'] = t('Einlösung abgelehnt');
+      $message['body'][] = t('Deine Reward-Einlösung wurde leider abgelehnt. Deine Credits wurden zurückerstattet.');
+      break;
+
+    case 'challenge_completed':
+      $message['subject'] = t('Challenge abgeschlossen');
+      $message['body'][] = t('Herzlichen Glückwunsch! Du hast eine Challenge abgeschlossen und Credits erhalten.');
+      break;
+  }
+}
+
+/**
+ * Implements hook_toolbar_alter().
+ */
+function aeo_challenges_toolbar_alter(&$items): void {
+  $account = \Drupal::currentUser();
+  if (!$account->hasPermission('administer team challenges')) {
+    return;
+  }
+
+  $items['team_challenges'] = [
+    '#type' => 'toolbar_item',
+    'tab' => [
+      '#title' => t('Team Challenges'),
+      '#type' => 'link',
+      '#url' => \Drupal\Core\Url::fromRoute('entity.team_challenge.collection'),
+      '#attributes' => [
+        'title' => t('Team Challenges'),
+      ],
+    ],
+    '#weight' => -85,
+  ];
+}

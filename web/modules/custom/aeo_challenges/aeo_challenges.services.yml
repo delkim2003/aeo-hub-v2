@@ -8,3 +8,6 @@ services:
   aeo_challenges.completion_service:
     class: Drupal\aeo_challenges\Service\ChallengeCompletionService
     arguments: ['@aeo_challenges.credit_service', '@aeo_challenges.progress_service', '@entity_type.manager', '@database', '@datetime.time']
+  aeo_challenges.notification_service:
+    class: Drupal\aeo_challenges\Service\NotificationService
+    arguments: ['@plugin.mail.manager', '@entity_type.manager']

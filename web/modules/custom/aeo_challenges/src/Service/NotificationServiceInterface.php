@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\aeo_challenges\Service;
+
+/**
+ * Interface for the notification service.
+ */
+interface NotificationServiceInterface {
+
+  /**
+   * Sends a notification that a redemption was created.
+   *
+   * @param int $userId
+   *   The user ID who created the redemption.
+   * @param int $redemptionId
+   *   The redemption entity ID.
+   */
+  public function notifyRedemptionCreated(int $userId, int $redemptionId): void;
+
+  /**
+   * Sends a notification that a redemption was approved.
+   *
+   * @param int $userId
+   *   The user ID who owns the redemption.
+   * @param int $redemptionId
+   *   The redemption entity ID.
+   */
+  public function notifyRedemptionApproved(int $userId, int $redemptionId): void;
+
+  /**
+   * Sends a notification that a redemption was rejected.
+   *
+   * @param int $userId
+   *   The user ID who owns the redemption.
+   * @param int $redemptionId
+   *   The redemption entity ID.
+   */
+  public function notifyRedemptionRejected(int $userId, int $redemptionId): void;
+
+  /**
+   * Sends a notification that a challenge was completed.
+   *
+   * @param int $userId
+   *   The user ID who completed the challenge.
+   * @param int $challengeId
+   *   The challenge entity ID.
+   */
+  public function notifyChallengeCompleted(int $userId, int $challengeId): void;
+
+}
