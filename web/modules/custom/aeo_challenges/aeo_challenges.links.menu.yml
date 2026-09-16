@@ -1,0 +1,5 @@
+aeo_challenges.admin_overview:
+  title: 'Team Challenges'
+  route_name: aeo_challenges.admin_overview
+  parent: system.admin
+  weight: -5

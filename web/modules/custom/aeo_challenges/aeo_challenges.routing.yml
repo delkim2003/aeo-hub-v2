@@ -1,0 +1,47 @@
+aeo_challenges.admin_overview:
+  path: '/admin/team-challenges'
+  defaults:
+    _controller: '\Drupal\aeo_challenges\Controller\ChallengeAdminController::overview'
+    _title: 'Team Challenges'
+  requirements:
+    _permission: 'administer team challenges'
+
+entity.team_challenge.add_form:
+  path: '/admin/team-challenges/add'
+  defaults:
+    _entity_form: team_challenge.add
+    _title: 'Add Team Challenge'
+  requirements:
+    _entity_create_access: team_challenge
+
+entity.team_challenge.canonical:
+  path: '/admin/team-challenges/{team_challenge}'
+  defaults:
+    _entity_view: team_challenge.full
+    _title_callback: '\Drupal\Core\Entity\EntityController::getTitle'
+  requirements:
+    _entity_access: team_challenge.view
+
+entity.team_challenge.edit_form:
+  path: '/admin/team-challenges/{team_challenge}/edit'
+  defaults:
+    _entity_form: team_challenge.edit
+    _title: 'Edit Team Challenge'
+  requirements:
+    _entity_access: team_challenge.update
+
+entity.team_challenge.delete_form:
+  path: '/admin/team-challenges/{team_challenge}/delete'
+  defaults:
+    _entity_form: team_challenge.delete
+    _title: 'Delete Team Challenge'
+  requirements:
+    _entity_access: team_challenge.delete
+
+aeo_challenges.teamer_challenges:
+  path: '/teamer/challenges'
+  defaults:
+    _controller: '\Drupal\aeo_challenges\Controller\ChallengeTeamerController::challenges'
+    _title: 'My Challenges'
+  requirements:
+    _permission: 'view own challenges'

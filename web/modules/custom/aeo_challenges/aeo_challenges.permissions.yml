@@ -1,0 +1,7 @@
+'administer team challenges':
+  title: 'Administer Team Challenges'
+  restrict access: true
+'view own challenges':
+  title: 'View Own Challenges'
+'redeem credits':
+  title: 'Redeem Credits'

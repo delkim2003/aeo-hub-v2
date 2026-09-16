@@ -1,0 +1,272 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\aeo_challenges\Entity;
+
+use Drupal\Core\Entity\ContentEntityBase;
+use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Field\BaseFieldDefinition;
+use Drupal\Core\Entity\EntityChangedTrait;
+use Drupal\user\EntityOwnerInterface;
+use Drupal\user\EntityOwnerTrait;
+
+/**
+ * Defines the TeamChallenge content entity.
+ *
+ * @ContentEntityType(
+ *   id = "team_challenge",
+ *   label = @Translation("Team Challenge"),
+ *   handlers = {
+ *     "route_provider" = {
+ *       "html" = "Drupal\Core\Entity\Routing\DefaultHtmlRouteProvider",
+ *     },
+ *     "form" = {
+ *       "default" = "Drupal\aeo_challenges\Form\ChallengeForm",
+ *       "add" = "Drupal\aeo_challenges\Form\ChallengeForm",
+ *       "edit" = "Drupal\aeo_challenges\Form\ChallengeForm",
+ *       "delete" = "Drupal\aeo_challenges\Form\ChallengeDeleteForm",
+ *     },
+ *   },
+ *   admin_permission = "administer team challenges",
+ *   base_table = "team_challenge",
+ *   data_table = "team_challenge_field_data",
+ *   links = {
+ *     "canonical" = "/admin/team-challenges/{team_challenge}",
+ *     "add-form" = "/admin/team-challenges/add",
+ *     "edit-form" = "/admin/team-challenges/{team_challenge}/edit",
+ *     "delete-form" = "/admin/team-challenges/{team_challenge}/delete",
+ *     "collection" = "/admin/team-challenges",
+ *   },
+ *   entity_keys = {
+ *     "id" = "id",
+ *     "label" = "title",
+ *     "uuid" = "uuid",
+ *     "owner" = "created_by",
+ *   },
+ * )
+ */
+final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterface {
+
+  use EntityChangedTrait;
+  use EntityOwnerTrait;
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function baseFieldDefinitions(EntityTypeInterface $entity_type): array {
+    $fields = parent::baseFieldDefinitions($entity_type);
+    $fields += static::ownerBaseFieldDefinitions($entity_type);
+
+    $fields['title'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Title'))
+      ->setDescription(t('The challenge title.'))
+      ->setRequired(TRUE)
+      ->setSetting('max_length', 255)
+      ->addPropertyConstraints('value', ['Length' => ['max' => 255]])
+      ->setDisplayOptions('form', [
+        'type' => 'string_textfield',
+        'weight' => -50,
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'string',
+        'weight' => -50,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
+    $fields['description'] = BaseFieldDefinition::create('text_long')
+      ->setLabel(t('Description'))
+      ->setDescription(t('A detailed description of the challenge.'))
+      ->setDisplayOptions('form', [
+        'type' => 'text_textarea',
+        'weight' => -40,
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'text_default',
+        'weight' => -40,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
+    $fields['metric'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Metric'))
+      ->setDescription(t('The metric used to track progress.'))
+      ->setSetting('max_length', 255)
+      ->setDisplayOptions('form', [
+        'type' => 'string_textfield',
+        'weight' => -30,
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'string',
+        'weight' => -30,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
+    $fields['target'] = BaseFieldDefinition::create('integer')
+      ->setLabel(t('Target'))
+      ->setDescription(t('The target value to complete the challenge.'))
+      ->setRequired(TRUE)
+      ->setDisplayOptions('form', [
+        'type' => 'number',
+        'weight' => -20,
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'number_integer',
+        'weight' => -20,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
+    $fields['credits'] = BaseFieldDefinition::create('integer')
+      ->setLabel(t('Credits'))
+      ->setDescription(t('Credits awarded upon challenge completion.'))
+      ->setRequired(TRUE)
+      ->setDisplayOptions('form', [
+        'type' => 'number',
+        'weight' => -10,
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'number_integer',
+        'weight' => -10,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
+    $fields['difficulty'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Difficulty'))
+      ->setDescription(t('The difficulty level of the challenge.'))
+      ->setSetting('max_length', 50)
+      ->setDefaultValue('medium')
+      ->setDisplayOptions('form', [
+        'type' => 'options_select',
+        'weight' => 0,
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'string',
+        'weight' => 0,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
+    $fields['month'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Month'))
+      ->setDescription(t('The month this challenge is active for.'))
+      ->setSetting('max_length', 7)
+      ->setDisplayOptions('form', [
+        'type' => 'string_textfield',
+        'weight' => 10,
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'string',
+        'weight' => 10,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
+    $fields['status'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Status'))
+      ->setDescription(t('The challenge status.'))
+      ->setSetting('max_length', 50)
+      ->setDefaultValue('draft')
+      ->setDisplayOptions('form', [
+        'type' => 'options_select',
+        'weight' => 20,
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'string',
+        'weight' => 20,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
+    $fields['is_template'] = BaseFieldDefinition::create('boolean')
+      ->setLabel(t('Is Template'))
+      ->setDescription(t('Whether this challenge serves as a reusable template.'))
+      ->setDefaultValue(FALSE)
+      ->setDisplayOptions('form', [
+        'type' => 'boolean_checkbox',
+        'weight' => 30,
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'boolean',
+        'weight' => 30,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
+    $fields['created_by'] = BaseFieldDefinition::create('entity_reference')
+      ->setLabel(t('Created By'))
+      ->setDescription(t('The user who created this challenge.'))
+      ->setSetting('target_type', 'user')
+      ->setSetting('handler', 'default')
+      ->setDefaultValueCallback('Drupal\aeo_challenges\Entity\TeamChallenge::getCurrentUserId')
+      ->setDisplayOptions('form', [
+        'type' => 'entity_reference_autocomplete',
+        'weight' => 40,
+        'settings' => [
+          'match_operator' => 'CONTAINS',
+          'size' => 60,
+          'placeholder' => '',
+        ],
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'entity_reference_label',
+        'weight' => 40,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
+    $fields['created'] = BaseFieldDefinition::create('created')
+      ->setLabel(t('Created'))
+      ->setDescription(t('Timestamp when the challenge was created.'));
+
+    $fields['changed'] = BaseFieldDefinition::create('changed')
+      ->setLabel(t('Changed'))
+      ->setDescription(t('Timestamp when the challenge was last updated.'));
+
+    return $fields;
+  }
+
+  /**
+   * Default value callback for created_by.
+   *
+   * @return int[]
+   *   Array containing current user ID.
+   */
+  public static function getCurrentUserId(): array {
+    return [\Drupal::currentUser()->id()];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getOwnerId(): ?int {
+    return $this->get('created_by')->target_id;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function setOwnerId($id): static {
+    $this->set('created_by', $id);
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getOwner() {
+    return $this->get('created_by')->entity;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function setOwner($account): static {
+    $this->set('created_by', $account->id());
+    return $this;
+  }
+
+}

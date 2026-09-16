@@ -1,0 +1,15 @@
+entity.team_challenge.canonical:
+  route_name: entity.team_challenge.canonical
+  base_route: entity.team_challenge.canonical
+  title: 'View'
+
+entity.team_challenge.edit_form:
+  route_name: entity.team_challenge.edit_form
+  base_route: entity.team_challenge.canonical
+  title: 'Edit'
+
+entity.team_challenge.delete_form:
+  route_name: entity.team_challenge.delete_form
+  base_route: entity.team_challenge.canonical
+  title: 'Delete'
+  weight: 10

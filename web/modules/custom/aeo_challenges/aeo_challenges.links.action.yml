@@ -1,0 +1,5 @@
+entity.team_challenge.add_form:
+  route_name: entity.team_challenge.add_form
+  title: 'Add Team Challenge'
+  appears_on:
+    - aeo_challenges.admin_overview

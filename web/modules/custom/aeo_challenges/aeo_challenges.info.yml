@@ -1,0 +1,10 @@
+name: AEO Challenges
+description: Team Challenges gamification system for teamers
+type: module
+core_version_requirement: ^11
+package: AEO
+dependencies:
+  - drupal:user
+  - drupal:node
+  - aeo_multihub:aeo_multihub
+  - aeo_analytics:aeo_analytics

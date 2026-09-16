@@ -1,0 +1,174 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\aeo_challenges\Service;
+
+use Drupal\aeo_analytics\Service\ScoreCalculatorInterface;
+use Drupal\Core\Database\Connection;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+
+/**
+ * Service for tracking challenge progress based on metrics.
+ */
+final class ChallengeProgressService implements ChallengeProgressServiceInterface {
+
+  /**
+   * Constructs a ChallengeProgressService.
+   */
+  public function __construct(
+    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly Connection $database,
+    private readonly ScoreCalculatorInterface $scoreCalculator,
+  ) {}
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getProgress(int $userId, int $challengeId): array {
+    $storage = $this->entityTypeManager->getStorage('team_challenge');
+    /** @var \Drupal\aeo_challenges\Entity\TeamChallenge $challenge */
+    $challenge = $storage->load($challengeId);
+    if (!$challenge) {
+      return ['current' => 0, 'target' => 0, 'percentage' => 0.0];
+    }
+
+    $metric = $challenge->get('metric')->value ?? '';
+    $target = (int) $challenge->get('target')->value;
+    $month = $challenge->get('month')->value ?: NULL;
+
+    $current = $this->getCurrentValue($userId, $metric, $month);
+    $percentage = $target > 0 ? min(100.0, ($current / $target) * 100.0) : 0.0;
+
+    return [
+      'current' => $current,
+      'target' => $target,
+      'percentage' => $percentage,
+    ];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getCurrentValue(int $userId, string $metric, ?string $month = NULL): int {
+    return match ($metric) {
+      'nodes_published' => $this->getNodesPublishedCount($userId, $month),
+      'blog_posts' => $this->getContentTypeCount($userId, 'blog', $month),
+      'products' => $this->getContentTypeCount($userId, 'product', $month),
+      'promotions' => $this->getContentTypeCount($userId, 'promotion', $month),
+      'high_score_nodes' => $this->getHighScoreNodesCount($userId),
+      'total_score' => $this->getTotalScore($userId),
+      default => 0,
+    };
+  }
+
+  /**
+   * Counts published nodes created by the user.
+   */
+  private function getNodesPublishedCount(int $userId, ?string $month = NULL): int {
+    $query = $this->database->select('node_field_data', 'n')
+      ->condition('n.uid', $userId)
+      ->condition('n.status', 1);
+
+    $this->applyMonthFilter($query, $month, 'n');
+
+    $query->addExpression('COUNT(n.nid)');
+    return (int) $query->execute()->fetchField();
+  }
+
+  /**
+   * Counts published nodes of a specific type created by the user.
+   */
+  private function getContentTypeCount(int $userId, string $contentType, ?string $month = NULL): int {
+    $query = $this->database->select('node_field_data', 'n')
+      ->condition('n.uid', $userId)
+      ->condition('n.type', $contentType)
+      ->condition('n.status', 1);
+
+    $this->applyMonthFilter($query, $month, 'n');
+
+    $query->addExpression('COUNT(n.nid)');
+    return (int) $query->execute()->fetchField();
+  }
+
+  /**
+   * Counts nodes by the user that have a high AEO score.
+   */
+  private function getHighScoreNodesCount(int $userId): int {
+    $nodeStorage = $this->entityTypeManager->getStorage('node');
+    $query = $nodeStorage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('uid', $userId)
+      ->condition('status', 1);
+    $ids = $query->execute();
+
+    if (empty($ids)) {
+      return 0;
+    }
+
+    $count = 0;
+    $nodes = $nodeStorage->loadMultiple($ids);
+    foreach ($nodes as $node) {
+      $result = $this->scoreCalculator->calculateNodeScore($node);
+      if ($result['score'] >= 70) {
+        $count++;
+      }
+    }
+
+    return $count;
+  }
+
+  /**
+   * Calculates total AEO score across all user nodes.
+   */
+  private function getTotalScore(int $userId): int {
+    $nodeStorage = $this->entityTypeManager->getStorage('node');
+    $query = $nodeStorage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('uid', $userId)
+      ->condition('status', 1);
+    $ids = $query->execute();
+
+    if (empty($ids)) {
+      return 0;
+    }
+
+    $total = 0;
+    $nodes = $nodeStorage->loadMultiple($ids);
+    foreach ($nodes as $node) {
+      $result = $this->scoreCalculator->calculateNodeScore($node);
+      $total += $result['score'];
+    }
+
+    return $total;
+  }
+
+  /**
+   * Applies a month filter to a database query.
+   */
+  private function applyMonthFilter(\Drupal\Core\Database\Query\Select $query, ?string $month, string $alias): void {
+    if ($month === NULL || $month === '') {
+      return;
+    }
+
+    $parts = explode('-', $month);
+    if (count($parts) !== 2) {
+      return;
+    }
+
+    $year = (int) $parts[0];
+    $monthNum = (int) $parts[1];
+
+    $startTimestamp = gmmktime(0, 0, 0, $monthNum, 1, $year);
+    if ($monthNum === 12) {
+      $endTimestamp = gmmktime(0, 0, 0, 1, 1, $year + 1);
+    }
+    else {
+      $endTimestamp = gmmktime(0, 0, 0, $monthNum + 1, 1, $year);
+    }
+
+    $query->condition($alias . '.created', $startTimestamp, '>=');
+    $query->condition($alias . '.created', $endTimestamp, '<');
+  }
+
+}
