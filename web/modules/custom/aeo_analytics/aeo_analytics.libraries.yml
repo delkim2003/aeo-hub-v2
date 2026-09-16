@@ -16,3 +16,10 @@ aeo_dashboard:
       css/aeo-dashboard.css: {}
   dependencies:
     - claro/global-styling
+toolbar_icons:
+  version: 1.x
+  css:
+    component:
+      css/toolbar-icons.css: {}
+  dependencies:
+    - claro/global-styling

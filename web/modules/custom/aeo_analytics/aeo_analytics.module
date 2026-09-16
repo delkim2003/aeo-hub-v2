@@ -259,3 +259,13 @@ function aeo_analytics_toolbar(): array {
 
   return $items;
 }
+
+/**
+ * Implements hook_page_attachments().
+ */
+function aeo_analytics_page_attachments(array &$attachments): void {
+  $route = \Drupal::routeMatch()->getRouteName();
+  if ($route && \Drupal::currentUser()->isAuthenticated()) {
+    $attachments['#attached']['library'][] = 'aeo_analytics/toolbar_icons';
+  }
+}

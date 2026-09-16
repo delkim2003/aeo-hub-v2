@@ -385,3 +385,82 @@
     width: 2.75rem;
   }
 }
+/* ══════════════════════════════════════════════
+   TOOLBAR ICON FIXES — Custom SVG Icons
+   ══════════════════════════════════════════════ */
+
+/* Ensure custom toolbar icons are visible */
+.toolbar-icon.toolbar-icon-hub,
+.toolbar-icon.toolbar-icon-promotion,
+.toolbar-icon.toolbar-icon-settings,
+.toolbar-icon.toolbar-icon-aeo-analytics-dashboard,
+.toolbar-icon.toolbar-icon-aeo-challenges-admin-overview {
+  background-size: 20px 20px;
+  background-repeat: no-repeat;
+  background-position: center 40%;
+}
+
+/* Hamburger trigger — make sure it's visible */
+.toolbar-icon.toolbar-icon-menu.trigger {
+  background-size: 20px;
+}
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE FIXES — Mobile Dashboard
+   ══════════════════════════════════════════════ */
+
+/* Table wrapper for horizontal scroll on mobile */
+.aeo-dashboard .aeo-latest-table-wrap,
+.aeo-dashboard .responsive-enabled {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  display: block;
+  width: 100%;
+}
+
+/* Dashboard tables responsive */
+@media (max-width: 768px) {
+  /* KPI grid 2 columns */
+  .aeo-dashboard .aeo-chat-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+
+  /* Details/panels */
+  .aeo-dashboard details {
+    margin: 0 0 0.75rem;
+  }
+  .aeo-dashboard details > summary {
+    padding: 0.625rem 0.75rem 0.625rem 2rem;
+    font-size: 0.9375rem;
+  }
+
+  /* Tables */
+  .aeo-dashboard table {
+    font-size: 0.8125rem;
+  }
+  .aeo-dashboard thead th,
+  .aeo-dashboard tbody td {
+    padding: 0.5rem 0.625rem;
+    white-space: nowrap;
+  }
+
+  /* Latest content table — hide less important columns */
+  .aeo-dashboard .aeo-latest-table th:nth-child(n+7),
+  .aeo-dashboard .aeo-latest-table td:nth-child(n+7) {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  /* KPI grid single column on very small screens */
+  .aeo-dashboard .aeo-chat-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Hide more columns on very small screens */
+  .aeo-dashboard .aeo-latest-table th:nth-child(n+5),
+  .aeo-dashboard .aeo-latest-table td:nth-child(n+5) {
+    display: none;
+  }
+}
