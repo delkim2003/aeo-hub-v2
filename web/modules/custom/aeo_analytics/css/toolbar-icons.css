@@ -1,6 +1,6 @@
 /**
  * Custom Toolbar Icons for AEO Hub
- * Fixes invisible icons on mobile by providing SVG backgrounds.
+ * White icons on Claro's dark toolbar background.
  */
 
 /* All custom icon classes — base styles */
@@ -16,37 +16,32 @@
 
 /* Hub icon — grid/dashboard symbol */
 .toolbar-icon.toolbar-icon-hub {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Crect x='2' y='2' width='7' height='7' fill='%23111827' rx='1'/%3E%3Crect x='11' y='2' width='7' height='7' fill='%23111827' rx='1'/%3E%3Crect x='2' y='11' width='7' height='7' fill='%23111827' rx='1'/%3E%3Crect x='11' y='11' width='7' height='7' fill='%23111827' rx='1'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Crect x='2' y='2' width='7' height='7' fill='%23fff' rx='1'/%3E%3Crect x='11' y='2' width='7' height='7' fill='%23fff' rx='1'/%3E%3Crect x='2' y='11' width='7' height='7' fill='%23fff' rx='1'/%3E%3Crect x='11' y='11' width='7' height='7' fill='%23fff' rx='1'/%3E%3C/svg%3E");
 }
 
 /* Promotion icon — star/badge symbol */
 .toolbar-icon.toolbar-icon-promotion {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M10 2l2.5 5 5.5.8-4 3.9.9 5.3L10 14.5 5.1 17l.9-5.3-4-3.9 5.5-.8z' fill='%23111827'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M10 2l2.5 5 5.5.8-4 3.9.9 5.3L10 14.5 5.1 17l.9-5.3-4-3.9 5.5-.8z' fill='%23fff'/%3E%3C/svg%3E");
 }
 
 /* Settings icon — gear symbol */
 .toolbar-icon.toolbar-icon-settings {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='3' fill='none' stroke='%23111827' stroke-width='2'/%3E%3Cpath d='M10 1v3M10 16v3M1 10h3M16 10h3M3.5 3.5l2.1 2.1M14.4 14.4l2.1 2.1M3.5 16.5l2.1-2.1M14.4 5.6l2.1-2.1' stroke='%23111827' stroke-width='2'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='3' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M10 1v3M10 16v3M1 10h3M16 10h3M3.5 3.5l2.1 2.1M14.4 14.4l2.1 2.1M3.5 16.5l2.1-2.1M14.4 5.6l2.1-2.1' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E");
 }
 
-/* AEO Analytics Dashboard icon */
+/* AEO Analytics Dashboard icon — bar chart */
 .toolbar-icon.toolbar-icon-aeo-analytics-dashboard {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Crect x='2' y='10' width='3' height='8' fill='%23111827' rx='1'/%3E%3Crect x='8.5' y='6' width='3' height='12' fill='%23111827' rx='1'/%3E%3Crect x='15' y='2' width='3' height='16' fill='%23111827' rx='1'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Crect x='2' y='10' width='3' height='8' fill='%23fff' rx='1'/%3E%3Crect x='8.5' y='6' width='3' height='12' fill='%23fff' rx='1'/%3E%3Crect x='15' y='2' width='3' height='16' fill='%23fff' rx='1'/%3E%3C/svg%3E");
 }
 
-/* Team Challenges icon */
+/* Team Challenges icon — star */
 .toolbar-icon.toolbar-icon-aeo-challenges-admin-overview {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M10 2l2 4h4l-3 3 1 4-4-2-4 2 1-4-3-3h4z' fill='%23111827'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M10 2l2 4h4l-3 3 1 4-4-2-4 2 1-4-3-3h4z' fill='%23fff'/%3E%3C/svg%3E");
 }
 
 /* Ensure the trigger (hamburger) is visible */
 .toolbar-icon.toolbar-icon-menu.trigger {
   background-size: 20px;
-}
-
-/* Teamer Dashboard icon */
-.toolbar-icon.toolbar-icon-aeo-analytics-dashboard {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24'%3E%3Cpath d='M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z' fill='%23fff'/%3E%3C/svg%3E");
 }
 
 /* Generic fallback for all custom toolbar-icon classes */
@@ -61,7 +56,6 @@
     background-size: 16px 16px;
     background-position: center 30%;
   }
-  /* Ensure toolbar items have visible text below icons */
   .toolbar-tab .toolbar-item {
     font-size: 0;
   }
@@ -71,5 +65,6 @@
     text-align: center;
     padding-top: 24px;
     word-break: break-word;
+    color: #fff;
   }
 }
