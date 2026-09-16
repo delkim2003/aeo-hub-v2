@@ -70,6 +70,7 @@ final class DashboardController extends ControllerBase {
         '#open' => TRUE,
         'table' => $this->buildHubsTable($data['hubs']),
       ],
+      'challenges' => $this->buildChallengesSection(),
       '#cache' => [
         'contexts' => ['session'],
         'tags' => array_merge(
@@ -815,4 +816,76 @@ final class DashboardController extends ControllerBase {
     ];
   }
 
+
+  /**
+   * Builds the Team Challenges section for the dashboard.
+   *
+   * @return array
+   *   A render array.
+   */
+  private function buildChallengesSection(): array {
+    $activeChallenges = 0;
+    $totalCredits = 0;
+    $pendingRedemptions = 0;
+
+    try {
+      $challengeStorage = \Drupal::entityTypeManager()->getStorage('team_challenge');
+      $query = $challengeStorage->getQuery()->accessCheck(FALSE)->condition('status', 'active')->count();
+      $activeChallenges = (int) $query->execute();
+    }
+    catch (\Throwable $e) {
+      // Entity table may not exist yet.
+    }
+
+    try {
+      $creditStorage = \Drupal::entityTypeManager()->getStorage('team_credit');
+      $query = $creditStorage->getQuery()->accessCheck(FALSE)->count();
+      $totalCredits = (int) $query->execute();
+    }
+    catch (\Throwable $e) {
+    }
+
+    try {
+      $redemptionStorage = \Drupal::entityTypeManager()->getStorage('team_redemption');
+      $query = $redemptionStorage->getQuery()->accessCheck(FALSE)->condition('status', 'pending')->count();
+      $pendingRedemptions = (int) $query->execute();
+    }
+    catch (\Throwable $e) {
+    }
+
+    $rows = [
+      [
+        ['data' => $this->t('Aktive Challenges'), 'header' => TRUE],
+        ['data' => (string) $activeChallenges],
+      ],
+      [
+        ['data' => $this->t('Gesamt Credits vergeben'), 'header' => TRUE],
+        ['data' => (string) $totalCredits],
+      ],
+      [
+        ['data' => $this->t('Offene Redemptions'), 'header' => TRUE],
+        ['data' => (string) $pendingRedemptions],
+      ],
+      [
+        ['data' => $this->t('Verwaltung'), 'header' => TRUE],
+        ['data' => ['#markup' => '<a href="/admin/team-challenges">' . $this->t('Challenges verwalten') . '</a> | <a href="/admin/team-challenges/manage-redemptions">' . $this->t('Redemptions') . '</a>']],
+      ],
+    ];
+
+    return [
+      '#type' => 'details',
+      '#title' => $this->t('Team Challenges'),
+      '#open' => TRUE,
+      '#attributes' => ['class' => ['aeo-challenges-section']],
+      'table' => [
+        '#theme' => 'table',
+        '#header' => [$this->t('Metrik'), $this->t('Wert')],
+        '#rows' => $rows,
+        '#attributes' => ['class' => ['aeo-challenges-table']],
+      ],
+      '#cache' => [
+        'max-age' => 60,
+      ],
+    ];
+  }
 }
