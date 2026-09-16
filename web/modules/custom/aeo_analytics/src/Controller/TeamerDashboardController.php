@@ -104,6 +104,44 @@ final class TeamerDashboardController extends ControllerBase {
       '#url' => Url::fromRoute('aeo_challenges.teamer_challenges'),
       '#attributes' => ['class' => ['button']],
     ];
+    $build['challenges']['leaderboard_link'] = [
+      '#type' => 'link',
+      '#title' => '🏆 Rangliste →',
+      '#url' => Url::fromRoute('aeo_challenges.leaderboard'),
+      '#attributes' => ['class' => ['button']],
+    ];
+
+    // Inline leaderboard (top 5).
+    try {
+      $leaderboard = \Drupal::service('aeo_challenges.leaderboard_service')->getLeaderboard(5);
+      if (!empty($leaderboard)) {
+        $rows = [];
+        foreach ($leaderboard as $entry) {
+          $medal = $entry['rank'] === 1 ? '🥇' : ($entry['rank'] === 2 ? '🥈' : ($entry['rank'] === 3 ? '🥉' : '#' . $entry['rank']));
+          $user_entity = \Drupal\user\Entity\User::load($entry['uid']);
+          $name = $user_entity ? $user_entity->getDisplayName() : $entry['name'];
+          $rows[] = [
+            ['data' => $medal],
+            ['data' => $name],
+            ['data' => $entry['credits'] . ' Credits'],
+          ];
+        }
+        $build['challenges']['leaderboard_table'] = [
+          '#type' => 'details',
+          '#title' => '🏆 Top 5 Rangliste',
+          '#open' => TRUE,
+          '#attributes' => ['class' => ['teamer-challenges-section']],
+          'table' => [
+            '#theme' => 'table',
+            '#header' => ['', 'Teamer', 'Credits'],
+            '#rows' => $rows,
+          ],
+        ];
+      }
+    }
+    catch (\Throwable $e) {
+      // Leaderboard service not available.
+    }
 
     $build['actions'] = [
       '#type' => 'container',

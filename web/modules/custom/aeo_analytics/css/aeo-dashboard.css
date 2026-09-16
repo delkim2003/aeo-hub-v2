@@ -50,7 +50,7 @@
   overflow-x: auto;
 }
 .aeo-dashboard .aeo-latest-table {
-  min-width: 900px;
+  max-width: 100%;
 }
 
 /* ── Check-Spalten (✅/❌/—) ── */
@@ -539,5 +539,30 @@
     width: 100%;
     text-align: center;
     margin-left: 0 !important;
+  }
+}
+
+/* Prevent horizontal overflow on all dashboard tables */
+.aeo-dashboard table,
+.aeo-dashboard .claro-details {
+  max-width: 100%;
+  overflow-x: auto;
+  display: block;
+}
+.aeo-dashboard details[open] {
+  overflow-x: auto;
+}
+
+/* Mobile: no horizontal scroll */
+@media (max-width: 768px) {
+  .aeo-dashboard {
+    overflow-x: hidden;
+  }
+  .aeo-dashboard table {
+    font-size: 0.85rem;
+  }
+  .aeo-dashboard th,
+  .aeo-dashboard td {
+    padding: 6px 8px;
   }
 }
