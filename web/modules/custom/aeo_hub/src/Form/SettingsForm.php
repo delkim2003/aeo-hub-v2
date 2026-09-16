@@ -101,7 +101,7 @@ final class SettingsForm extends ConfigFormBase {
             break;
         }
       }
-      catch (\Exception $e) {
+      catch (\Throwable $e) {
         \Drupal::messenger()->addWarning($this->t('Key gespeichert, aber API-Validierung fehlgeschlagen.'));
       }
     }

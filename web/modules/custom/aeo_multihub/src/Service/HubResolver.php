@@ -123,7 +123,7 @@ final class HubResolver implements HubResolverInterface {
         return $entity;
       }
     }
-    catch (\Exception) {
+    catch (\Throwable) {
       // DB unavailable — return NULL.
     }
 
@@ -174,7 +174,7 @@ final class HubResolver implements HubResolverInterface {
           return $hub->get('hub_name')->value;
         }
       }
-      catch (\Exception) {
+      catch (\Throwable) {
         // Fallback
       }
       return 'Watercraft';
@@ -205,7 +205,7 @@ final class HubResolver implements HubResolverInterface {
         }
       }
     }
-    catch (\Exception) {
+    catch (\Throwable) {
       // DB unavailable — return empty.
     }
 
@@ -300,7 +300,7 @@ final class HubResolver implements HubResolverInterface {
         }
       }
     }
-    catch (\Exception) {
+    catch (\Throwable) {
       // DB unavailable — fall back to default.
     }
 

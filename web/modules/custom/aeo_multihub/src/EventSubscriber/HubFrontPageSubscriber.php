@@ -60,7 +60,7 @@ class HubFrontPageSubscriber implements EventSubscriberInterface {
     try {
       $hubId = $this->hubResolver->getHubId();
     }
-    catch (\Exception) {
+    catch (\Throwable) {
       return;
     }
 
@@ -102,7 +102,7 @@ class HubFrontPageSubscriber implements EventSubscriberInterface {
 
       $event->setResponse(new RedirectResponse($redirectUrl, 302));
     }
-    catch (\Exception) {
+    catch (\Throwable) {
       // Don't break the site if something goes wrong.
       return;
     }

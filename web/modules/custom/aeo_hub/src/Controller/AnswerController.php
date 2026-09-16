@@ -63,7 +63,7 @@ final class AnswerController extends ControllerBase {
       $answer = $this->answerGenerator->generateWithoutSave($nodeEntity);
       return new JsonResponse(['answer' => $answer]);
     }
-    catch (\Exception $e) {
+    catch (\Throwable $e) {
       return new JsonResponse(['error' => $e->getMessage()], 500);
     }
   }
@@ -89,7 +89,7 @@ final class AnswerController extends ControllerBase {
       $answer = $this->answerGenerator->generateFromData($title, $body);
       return new JsonResponse(['answer' => $answer]);
     }
-    catch (\Exception $e) {
+    catch (\Throwable $e) {
       return new JsonResponse(['error' => $e->getMessage()], 500);
     }
   }
