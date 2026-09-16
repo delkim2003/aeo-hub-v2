@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_challenges\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Url;
 
 /**
  * Controller for teamer-facing challenge views.
@@ -65,7 +66,6 @@ final class ChallengeTeamerController extends ControllerBase {
     return $build;
   }
 
-
   /**
    * Displays the redemption page for teamers.
    *
@@ -76,28 +76,36 @@ final class ChallengeTeamerController extends ControllerBase {
     $account = $this->currentUser();
     $userId = (int) $account->id();
 
-    // Get credit balance.
     $creditService = \Drupal::service('aeo_challenges.credit_service');
     $balance = $creditService->getBalance($userId);
 
-    // Handle POST submission.
+    // Handle POST submission with CSRF validation.
     $request = \Drupal::request();
     if ($request->isMethod('POST')) {
-      $rewardId = (int) $request->request->get('reward_id');
-      $cost = (int) $request->request->get('cost');
+      $token = $request->request->get('form_token', '');
+      if (!\Drupal::csrfToken()->validate($token, 'aeo_challenges_redeem')) {
+        \Drupal::messenger()->addError(t('Ungültiges Sicherheitstoken. Bitte laden Sie die Seite neu.'));
+      }
+      else {
+        $rewardId = (int) $request->request->get('reward_id');
+        $cost = (int) $request->request->get('cost');
 
-      if ($rewardId > 0 && $cost > 0) {
-        try {
-          $redemption = $creditService->redeemCredits($userId, $rewardId, $cost);
-          \Drupal::messenger()->addStatus(t('Anfrage gesendet! Deine Einlösung #%id wird vom Admin geprüft.', [
-            '%id' => $redemption->id(),
-          ]));
-        }
-        catch (\Throwable $e) {
-          \Drupal::messenger()->addError(t('Fehler: @msg', ['@msg' => $e->getMessage()]));
+        if ($rewardId > 0 && $cost > 0) {
+          try {
+            $redemption = $creditService->redeemCredits($userId, $rewardId, $cost);
+            \Drupal::messenger()->addStatus(t('Anfrage gesendet! Deine Einlösung #%id wird vom Admin geprüft.', [
+              '%id' => $redemption->id(),
+            ]));
+            $balance = $creditService->getBalance($userId);
+          }
+          catch (\Throwable $e) {
+            \Drupal::messenger()->addError(t('Fehler: @msg', ['@msg' => $e->getMessage()]));
+          }
         }
       }
     }
+
+    $csrfToken = \Drupal::csrfToken()->get('aeo_challenges_redeem');
 
     // Build rewards table.
     $rewardStorage = $this->entityTypeManager()->getStorage('team_reward');
@@ -124,7 +132,9 @@ final class ChallengeTeamerController extends ControllerBase {
       'balance' => [
         '#markup' => '<h3>' . t('Dein Guthaben: @credits Credits', ['@credits' => $balance]) . '</h3>',
       ],
-      'form_open' => ['#markup' => '<form method="post">'],
+      'form_open' => [
+        '#markup' => '<form method="post"><input type="hidden" name="form_token" value="' . $csrfToken . '">',
+      ],
       'rewards' => [
         '#theme' => 'table',
         '#header' => [
@@ -141,4 +151,5 @@ final class ChallengeTeamerController extends ControllerBase {
 
     return $build;
   }
+
 }
