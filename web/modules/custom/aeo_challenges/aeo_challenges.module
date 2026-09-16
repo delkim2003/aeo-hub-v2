@@ -135,7 +135,7 @@ function aeo_challenges_toolbar_alter(&$items): void {
     'tab' => [
       '#title' => t('Team Challenges'),
       '#type' => 'link',
-      '#url' => \Drupal\Core\Url::fromRoute('entity.team_challenge.collection'),
+      '#url' => \Drupal\Core\Url::fromRoute('aeo_challenges.admin_overview'),
       '#attributes' => [
         'title' => t('Team Challenges'),
       ],
