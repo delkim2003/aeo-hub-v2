@@ -130,3 +130,75 @@ function aeo_analytics_update_8001(&$sandbox): void {
     ? $sandbox['current'] / $sandbox['total']
     : 1;
 }
+/**
+ * Protect data tables from being dropped on module uninstall.
+ *
+ * Instead of dropping, rename with timestamp suffix. Data survives.
+ */
+function aeo_analytics_uninstall(): void {
+  $db = \Drupal::database();
+  $schema = $db->schema();
+  $timestamp = date('Ymd_His');
+
+  // Data tables that MUST survive module uninstall.
+  $protected_tables = ['aeo_chat_log'];
+
+  foreach ($protected_tables as $table) {
+    if ($schema->tableExists($table)) {
+      // Check if table has data.
+      $count = (int) $db->select($table)->countQuery()->execute()->fetchField();
+      if ($count > 0) {
+        // Rename instead of drop — data survives.
+        $backup_name = $table . '_backup_' . $timestamp;
+        $db->query("RENAME TABLE {{$table}} TO {{$backup_name}}");
+        \Drupal::logger('aeo_analytics')->warning(
+          'Protected table @table renamed to @backup (@count rows preserved).',
+          ['@table' => $table, '@backup' => $backup_name, '@count' => $count]
+        );
+      }
+      else {
+        // Empty table — safe to drop.
+        $schema->dropTable($table);
+      }
+    }
+  }
+}
+
+/**
+ * Restore chat log from backup if main table was lost.
+ *
+ * Call with: drush updb --entity-updates
+ */
+function aeo_analytics_update_8005(): void {
+  $db = \Drupal::database();
+  $schema = $db->schema();
+
+  // If main table exists and has data, nothing to do.
+  if ($schema->tableExists('aeo_chat_log')) {
+    $count = (int) $db->select('aeo_chat_log')->countQuery()->execute()->fetchField();
+    if ($count > 0) {
+      return;
+    }
+  }
+
+  // Find most recent backup.
+  $tables = $db->query("SHOW TABLES LIKE 'aeo_chat_log_backup_%'")->fetchCol();
+  if (empty($tables)) {
+    return;
+  }
+
+  rsort($tables);
+  $latest_backup = $tables[0];
+
+  // Restore from backup.
+  if (!$schema->tableExists('aeo_chat_log')) {
+    $db->query("CREATE TABLE {aeo_chat_log} LIKE {{$latest_backup}}");
+  }
+  $db->query("INSERT INTO {aeo_chat_log} SELECT * FROM {{$latest_backup}}");
+
+  $count = (int) $db->select('aeo_chat_log')->countQuery()->execute()->fetchField();
+  \Drupal::logger('aeo_analytics')->notice(
+    'Restored @count rows from @backup.',
+    ['@count' => $count, '@backup' => $latest_backup]
+  );
+}

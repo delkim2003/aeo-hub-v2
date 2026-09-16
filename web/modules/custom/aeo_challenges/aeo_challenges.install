@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Protect entity data tables from being dropped on module uninstall.
+ *
+ * Instead of dropping, rename with timestamp suffix. Data survives.
+ */
+function aeo_challenges_uninstall(): void {
+  $db = \Drupal::database();
+  $schema = $db->schema();
+  $timestamp = date('Ymd_His');
+
+  // Entity data tables that MUST survive module uninstall.
+  $protected_tables = [
+    'team_challenge',
+    'team_reward',
+    'team_credit',
+    'team_redemption',
+  ];
+
+  foreach ($protected_tables as $table) {
+    if ($schema->tableExists($table)) {
+      $count = (int) $db->select($table)->countQuery()->execute()->fetchField();
+      if ($count > 0) {
+        $backup_name = $table . '_backup_' . $timestamp;
+        $db->query("RENAME TABLE {{$table}} TO {{$backup_name}}");
+        \Drupal::logger('aeo_challenges')->warning(
+          'Protected table @table renamed to @backup (@count rows preserved).',
+          ['@table' => $table, '@backup' => $backup_name, '@count' => $count]
+        );
+      }
+      else {
+        $schema->dropTable($table);
+      }
+    }
+  }
+}
