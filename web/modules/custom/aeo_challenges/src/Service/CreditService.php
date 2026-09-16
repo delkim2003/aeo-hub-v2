@@ -26,7 +26,7 @@ final class CreditService implements CreditServiceInterface {
    * {@inheritdoc}
    */
   public function addCredits(int $userId, int $challengeId, int $amount, string $description = ''): void {
-    $this->database->insert('aeo_challenge_credits')
+    $this->database->insert('team_credit')
       ->fields([
         'user_id' => $userId,
         'challenge_id' => $challengeId,
@@ -49,7 +49,7 @@ final class CreditService implements CreditServiceInterface {
     }
 
     $remaining = $amount;
-    $records = $this->database->select('aeo_challenge_credits', 'c')
+    $records = $this->database->select('team_credit', 'c')
       ->fields('c', ['id', 'amount'])
       ->condition('user_id', $userId)
       ->condition('status', 'active')
@@ -64,19 +64,19 @@ final class CreditService implements CreditServiceInterface {
       }
 
       if ($record->amount <= $remaining) {
-        $this->database->update('aeo_challenge_credits')
+        $this->database->update('team_credit')
           ->fields(['status' => 'redeemed'])
           ->condition('id', $record->id)
           ->execute();
         $remaining -= (int) $record->amount;
       }
       else {
-        $this->database->update('aeo_challenge_credits')
+        $this->database->update('team_credit')
           ->fields(['amount' => $record->amount - $remaining])
           ->condition('id', $record->id)
           ->execute();
 
-        $this->database->insert('aeo_challenge_credits')
+        $this->database->insert('team_credit')
           ->fields([
             'user_id' => $userId,
             'challenge_id' => $record->id,
@@ -99,26 +99,105 @@ final class CreditService implements CreditServiceInterface {
    * {@inheritdoc}
    */
   public function getBalance(int $userId): int {
-    $result = $this->database->select('aeo_challenge_credits', 'c')
-      ->condition('user_id', $userId)
-      ->condition('status', 'active')
-      ->condition('expires', $this->time->getRequestTime(), '>')
-      ->addExpression('COALESCE(SUM(amount), 0)')
-      ->execute()
-      ->fetchField();
+    $query = $this->database->select('team_credit', 'c');
+    $query->condition('user_id', $userId);
+    $query->condition('expires_at', $this->time->getRequestTime(), '>');
+    $query->addExpression('COALESCE(SUM(amount), 0)', 'balance');
+    $result = $query->execute()->fetchField();
 
     return (int) $result;
   }
-
   /**
    * {@inheritdoc}
    */
   public function expireCredits(int $expiryTimestamp): int {
-    return $this->database->update('aeo_challenge_credits')
+    return $this->database->update('team_credit')
       ->fields(['status' => 'expired'])
       ->condition('status', 'active')
       ->condition('expires', $expiryTimestamp, '<=')
       ->execute();
   }
 
+
+  /**
+   * Redeem credits for a reward.
+   *
+   * @param int $userId
+   *   The user ID.
+   * @param int $rewardId
+   *   The reward entity ID.
+   * @param int $cost
+   *   The credit cost.
+   *
+   * @return \Drupal\Core\Entity\EntityInterface
+   *   The team_redemption entity.
+   *
+   * @throws \Exception
+   *   If insufficient credits.
+   */
+  public function redeemCredits(int $userId, int $rewardId, int $cost): \Drupal\Core\Entity\EntityInterface {
+    $balance = $this->getBalance($userId);
+    if ($balance < $cost) {
+      throw new \Exception("Insufficient credits: has {$balance}, needs {$cost}");
+    }
+
+    $storage = $this->entityTypeManager->getStorage('team_redemption');
+    $redemption = $storage->create([
+      'uid' => $userId,
+      'reward_id' => $rewardId,
+      'credits_cost' => $cost,
+      'status' => 'pending',
+      'created' => $this->time->getRequestTime(),
+    ]);
+    $redemption->save();
+
+    return $redemption;
+  }
+
+  /**
+   * Approve a pending redemption.
+   *
+   * @param int $redemptionId
+   *   The redemption entity ID.
+   */
+  public function approveRedemption(int $redemptionId): void {
+    $storage = $this->entityTypeManager->getStorage('team_redemption');
+    $redemption = $storage->load($redemptionId);
+
+    if (!$redemption || $redemption->get('status')->value !== 'pending') {
+      return;
+    }
+
+    $userId = (int) $redemption->get('uid')->target_id;
+    $cost = (int) $redemption->get('credits_cost')->value;
+
+    $redemption->set('status', 'approved');
+    $redemption->set('approved_time', $this->time->getRequestTime());
+    $redemption->save();
+
+    $this->subtractCredits($userId, $cost, 'Redemption approved #' . $redemptionId);
+  }
+
+  /**
+   * Reject a pending redemption.
+   *
+   * @param int $redemptionId
+   *   The redemption entity ID.
+   * @param string $reason
+   *   The rejection reason.
+   */
+  public function rejectRedemption(int $redemptionId, string $reason = ''): void {
+    $storage = $this->entityTypeManager->getStorage('team_redemption');
+    $redemption = $storage->load($redemptionId);
+
+    if (!$redemption || $redemption->get('status')->value !== 'pending') {
+      return;
+    }
+
+    $redemption->set('status', 'rejected');
+    if ($reason) {
+      $redemption->set('rejected_reason', $reason);
+    }
+    $redemption->save();
+  }
 }

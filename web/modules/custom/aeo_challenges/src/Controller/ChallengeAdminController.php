@@ -50,4 +50,109 @@ final class ChallengeAdminController extends ControllerBase {
     ];
   }
 
+
+  /**
+   * Displays the redemptions management page.
+   *
+   * @return array
+   *   A render array.
+   */
+  public function redemptions(): array {
+    $storage = $this->entityTypeManager()->getStorage('team_redemption');
+    $entities = $storage->loadMultiple();
+
+    // Sort: pending first.
+    uasort($entities, function ($a, $b) {
+      $order = ['pending' => 0, 'approved' => 1, 'rejected' => 2];
+      return ($order[$a->get('status')->value] ?? 3) <=> ($order[$b->get('status')->value] ?? 3);
+    });
+
+    $rows = [];
+    foreach ($entities as $redemption) {
+      $status = $redemption->get('status')->value;
+      $uid = $redemption->get('uid')->target_id;
+      $user = $uid ? \Drupal\user\Entity\User::load($uid) : NULL;
+      $userName = $user ? $user->getDisplayName() : "UID {$uid}";
+
+      $rewardId = $redemption->get('reward_id')->value ?? '-';
+      $cost = $redemption->get('credits_cost')->value ?? 0;
+      $created = $redemption->get('created')->value;
+      $date = $created ? date('d.m.Y H:i', (int) $created) : '-';
+
+      $actions = '';
+      if ($status === 'pending') {
+        $approveUrl = '/admin/team-challenges/redemptions/' . $redemption->id() . '/approve';
+        $rejectUrl = '/admin/team-challenges/redemptions/' . $redemption->id() . '/reject';
+        $actions = "<a href=\"{$approveUrl}\">" . t('Bestätigen') . '</a> | ';
+        $actions .= "<a href=\"{$rejectUrl}\">" . t('Lehnen') . '</a>';
+      }
+
+      $rows[] = [
+        ['data' => $userName],
+        ['data' => $rewardId],
+        ['data' => $cost],
+        ['data' => $status],
+        ['data' => $date],
+        ['data' => ['#markup' => $actions ?: '-']],
+      ];
+    }
+
+    return [
+      '#theme' => 'table',
+      '#header' => [
+        $this->t('Teamer'),
+        $this->t('Reward'),
+        $this->t('Credits'),
+        $this->t('Status'),
+        $this->t('Datum'),
+        $this->t('Aktion'),
+      ],
+      '#rows' => $rows,
+      '#empty' => $this->t('Keine Redemptions vorhanden.'),
+    ];
+  }
+
+  /**
+   * Approves a redemption.
+   *
+   * @param \Drupal\aeo_challenges\Entity\TeamRedemption $team_redemption
+   *   The redemption entity.
+   *
+   * @return \Symfony\Component\HttpFoundation\RedirectResponse
+   *   Redirect back to redemptions page.
+   */
+  public function redemptionApprove($team_redemption): \Symfony\Component\HttpFoundation\RedirectResponse {
+    try {
+      \Drupal::service('aeo_challenges.credit_service')
+        ->approveRedemption((int) $team_redemption->id());
+      \Drupal::messenger()->addStatus(t('Redemption #%id wurde bestätigt.', ['%id' => $team_redemption->id()]));
+    }
+    catch (\Throwable $e) {
+      \Drupal::messenger()->addError(t('Fehler: @msg', ['@msg' => $e->getMessage()]));
+    }
+
+    return new \Symfony\Component\HttpFoundation\RedirectResponse('/admin/team-challenges/manage-redemptions');
+  }
+
+  /**
+   * Rejects a redemption.
+   *
+   * @param \Drupal\aeo_challenges\Entity\TeamRedemption $team_redemption
+   *   The redemption entity.
+   *
+   * @return \Symfony\Component\HttpFoundation\RedirectResponse
+   *   Redirect back to redemptions page.
+   */
+  public function redemptionReject($team_redemption): \Symfony\Component\HttpFoundation\RedirectResponse {
+    try {
+      \Drupal::service('aeo_challenges.credit_service')
+        ->rejectRedemption((int) $team_redemption->id());
+      \Drupal::messenger()->addStatus(t('Redemption #%id wurde abgelehnt.', ['%id' => $team_redemption->id()]));
+    }
+    catch (\Throwable $e) {
+      \Drupal::messenger()->addError(t('Fehler: @msg', ['@msg' => $e->getMessage()]));
+    }
+
+    return new \Symfony\Component\HttpFoundation\RedirectResponse('/admin/team-challenges/manage-redemptions');
+  }
 }

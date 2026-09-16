@@ -157,3 +157,32 @@ entity.team_redemption.delete_form:
     _title: 'Delete Redemption'
   requirements:
     _entity_access: team_redemption.delete
+aeo_challenges.teamer_redeem:
+  path: '/admin/team-challenges/redeem'
+  defaults:
+    _controller: '\Drupal\aeo_challenges\Controller\ChallengeTeamerController::redeem'
+    _title: 'Credits einlösen'
+  requirements:
+    _permission: 'redeem credits'
+
+aeo_challenges.admin_redemptions:
+  path: '/admin/team-challenges/manage-redemptions'
+  defaults:
+    _controller: '\Drupal\aeo_challenges\Controller\ChallengeAdminController::redemptions'
+    _title: 'Redemptions'
+  requirements:
+    _permission: 'administer team challenges'
+
+aeo_challenges.admin_redemption_approve:
+  path: '/admin/team-challenges/redemptions/{team_redemption}/approve'
+  defaults:
+    _controller: '\Drupal\aeo_challenges\Controller\ChallengeAdminController::redemptionApprove'
+  requirements:
+    _permission: 'administer team challenges'
+
+aeo_challenges.admin_redemption_reject:
+  path: '/admin/team-challenges/redemptions/{team_redemption}/reject'
+  defaults:
+    _controller: '\Drupal\aeo_challenges\Controller\ChallengeAdminController::redemptionReject'
+  requirements:
+    _permission: 'administer team challenges'
