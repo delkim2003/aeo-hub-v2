@@ -189,3 +189,73 @@ function aeo_analytics_toolbar_alter(&$build) {
     ];
   }
 }
+
+/**
+ * Implements hook_toolbar().
+ *
+ * Adds custom toolbar items for AEO Hub admin and teamer dashboard.
+ */
+function aeo_analytics_toolbar(): array {
+  $items = [];
+  $account = \Drupal::currentUser();
+
+  if ($account->hasPermission('access teamer dashboard') && !$account->hasPermission('view aeo dashboard')) {
+    $items['teamer_dashboard'] = [
+      '#type' => 'toolbar_item',
+      'tab' => [
+        '#type' => 'link',
+        '#title' => t('Mein Dashboard'),
+        '#url' => \Drupal\Core\Url::fromRoute('aeo_analytics.teamer_dashboard'),
+        '#attributes' => [
+          'class' => ['toolbar-icon', 'toolbar-icon-menu'],
+          'title' => t('Mein Teamer-Dashboard'),
+        ],
+      ],
+      '#weight' => -100,
+    ];
+  }
+
+  if ($account->hasPermission('view aeo dashboard')) {
+    $items['aeo_hubs'] = [
+      '#type' => 'toolbar_item',
+      'tab' => [
+        '#type' => 'link',
+        '#title' => t('Hubs'),
+        '#url' => \Drupal\Core\Url::fromRoute('entity.aeo_hub.collection'),
+        '#attributes' => [
+          'class' => ['toolbar-icon', 'toolbar-icon-entity'],
+          'title' => t('AEO Hubs verwalten'),
+        ],
+      ],
+      '#weight' => -90,
+    ];
+    $items['aeo_content'] = [
+      '#type' => 'toolbar_item',
+      'tab' => [
+        '#type' => 'link',
+        '#title' => t('Inhalte'),
+        '#url' => \Drupal\Core\Url::fromRoute('system.admin_content'),
+        '#attributes' => [
+          'class' => ['toolbar-icon', 'toolbar-icon-menu'],
+          'title' => t('Alle Inhalte verwalten'),
+        ],
+      ],
+      '#weight' => -80,
+    ];
+    $items['aeo_config'] = [
+      '#type' => 'toolbar_item',
+      'tab' => [
+        '#type' => 'link',
+        '#title' => t('Einstellungen'),
+        '#url' => \Drupal\Core\Url::fromRoute('aeo_hub.settings'),
+        '#attributes' => [
+          'class' => ['toolbar-icon', 'toolbar-icon-system'],
+          'title' => t('AEO Hub Einstellungen'),
+        ],
+      ],
+      '#weight' => -70,
+    ];
+  }
+
+  return $items;
+}
