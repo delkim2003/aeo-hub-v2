@@ -36,7 +36,7 @@ use Drupal\user\EntityOwnerTrait;
  *     "add-form" = "/admin/team-challenges/add",
  *     "edit-form" = "/admin/team-challenges/{team_challenge}/edit",
  *     "delete-form" = "/admin/team-challenges/{team_challenge}/delete",
- *     "collection" = "/admin/team-challenges",
+ *     
  *   },
  *   entity_keys = {
  *     "id" = "id",

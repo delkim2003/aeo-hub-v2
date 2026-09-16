@@ -6,14 +6,6 @@ aeo_challenges.admin_overview:
   requirements:
     _permission: 'administer team challenges'
 
-entity.team_challenge.add_form:
-  path: '/admin/team-challenges/add'
-  defaults:
-    _entity_form: team_challenge.add
-    _title: 'Add Team Challenge'
-  requirements:
-    _entity_create_access: team_challenge
-
 entity.team_challenge.canonical:
   path: '/admin/team-challenges/{team_challenge}'
   defaults:
