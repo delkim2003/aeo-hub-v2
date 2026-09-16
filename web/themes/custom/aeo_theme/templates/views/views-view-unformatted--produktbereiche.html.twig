@@ -1,23 +1,16 @@
 {#
   Produktbereiche-Übersicht (Views-Seite /produkte) — NUR page_1-Display.
-  Zeilen der View werden NICHT gerendert: Der Preprocess
-  aeo_theme_preprocess_views_view_unformatted__produktbereiche
-  lädt alle aeo_hub-Entities (ohne 'default') und baut $variables['area_cards']
-  als Props der product-area-card-SDC (backend-changeable, keine Hardcodes).
-  Header (Breadcrumb / H1 / Divider / Subline) nach Stitch produktbereiche (Z.132-143).
-  Layout-Baseline (.produktbereiche-overview, .page-header) aus css/dist/style.css.
-  Navbar + Footer kommen aus page.html.twig — wie bei den anderen Views-Seiten.
 #}
 <div class="produktbereiche-overview" {{ attributes }}>
   <header class="page-header">
     <nav class="page-header__breadcrumb" aria-label="Breadcrumb">
-      <a href="{{ url('<front>') }}">Startseite</a> / <span>Produkte</span>
+      <a href="{{ url('<front>') }}">{{ 'Startseite'|t }}</a> / <span>{{ 'Produkte'|t }}</span>
     </nav>
     <div class="page-header__title-wrap">
-      <h1 class="page-header__title">PRODUKTE</h1>
+      <h1 class="page-header__title">{{ 'PRODUKTE'|t }}</h1>
       <div class="page-header__divider" aria-hidden="true"></div>
     </div>
-    <p class="page-header__subline">Drei Welten. Ein Standard. Entdecke unsere Produktbereiche.</p>
+    <p class="page-header__subline">{{ 'Drei Welten. Ein Standard. Entdecke unsere Produktbereiche.'|t }}</p>
   </header>
   <main class="produktbereiche-overview__main">
     <div class="produktbereiche-overview__list">
@@ -29,7 +22,7 @@
           image_url: card.image_url|default(''),
           image_alt: card.image_alt|default(''),
           link_url: card.link_url|default('#'),
-          link_label: card.link_label|default('ZUM HUB'),
+          link_label: card.link_label|default('ZUM HUB')|t,
           reversed: loop.index0 is odd,
         } only %}
       {% endfor %}
