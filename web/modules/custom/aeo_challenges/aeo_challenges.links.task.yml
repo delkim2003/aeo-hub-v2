@@ -13,3 +13,19 @@ entity.team_challenge.delete_form:
   base_route: entity.team_challenge.canonical
   title: 'Delete'
   weight: 10
+
+entity.team_reward.canonical:
+  route_name: entity.team_reward.canonical
+  base_route: entity.team_reward.canonical
+  title: 'View'
+
+entity.team_reward.edit_form:
+  route_name: entity.team_reward.edit_form
+  base_route: entity.team_reward.canonical
+  title: 'Edit'
+
+entity.team_reward.delete_form:
+  route_name: entity.team_reward.delete_form
+  base_route: entity.team_reward.canonical
+  title: 'Delete'
+  weight: 10

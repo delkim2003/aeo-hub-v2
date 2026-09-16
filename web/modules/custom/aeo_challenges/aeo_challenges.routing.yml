@@ -45,3 +45,43 @@ aeo_challenges.teamer_challenges:
     _title: 'My Challenges'
   requirements:
     _permission: 'view own challenges'
+
+entity.team_reward.collection:
+  path: '/admin/team-challenges/rewards'
+  defaults:
+    _entity_list: team_reward
+    _title: 'Team Rewards'
+  requirements:
+    _permission: 'administer team challenges'
+
+entity.team_reward.add_form:
+  path: '/admin/team-challenges/rewards/add'
+  defaults:
+    _entity_form: team_reward.add
+    _title: 'Add Reward'
+  requirements:
+    _entity_create_access: team_reward
+
+entity.team_reward.canonical:
+  path: '/admin/team-challenges/rewards/{team_reward}'
+  defaults:
+    _entity_view: team_reward.full
+    _title_callback: '\Drupal\Core\Entity\EntityController::getTitle'
+  requirements:
+    _entity_access: team_reward.view
+
+entity.team_reward.edit_form:
+  path: '/admin/team-challenges/rewards/{team_reward}/edit'
+  defaults:
+    _entity_form: team_reward.edit
+    _title: 'Edit Reward'
+  requirements:
+    _entity_access: team_reward.update
+
+entity.team_reward.delete_form:
+  path: '/admin/team-challenges/rewards/{team_reward}/delete'
+  defaults:
+    _entity_form: team_reward.delete
+    _title: 'Delete Reward'
+  requirements:
+    _entity_access: team_reward.delete
