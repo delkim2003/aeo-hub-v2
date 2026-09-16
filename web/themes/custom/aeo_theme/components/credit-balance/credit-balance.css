@@ -1,0 +1,80 @@
+/* Credit Balance — Credit-Kontostand-Anzeige (Stitch Design). Mobile-first, BEM, var(--aeo-*). */
+.credit-balance {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background: var(--aeo-surface, #f7fbec);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(24, 29, 20, 0.05);
+}
+
+/* Hauptanzeige: große Balance-Zahl. */
+.credit-balance__main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.credit-balance__label {
+  font-family: var(--hub-body-font);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface-variant, #414939);
+}
+.credit-balance__value {
+  font-family: var(--hub-headline-font);
+  font-size: clamp(48px, 8vw, 72px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--aeo-primary, #316b00);
+}
+
+/* Meta-Zeile: Pending + Expiring. */
+.credit-balance__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.credit-balance__meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 120px;
+  padding: 12px 14px;
+  background: var(--aeo-surface-container, #ebf0e1);
+  border-radius: 8px;
+}
+.credit-balance__meta-item--expiring {
+  background: rgba(201, 162, 39, 0.15);
+}
+.credit-balance__meta-label {
+  font-family: var(--hub-body-font);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface-variant, #414939);
+}
+.credit-balance__meta-value {
+  font-family: var(--hub-headline-font);
+  font-size: clamp(20px, 3vw, 24px);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--aeo-on-surface, #181d14);
+}
+
+@media (min-width: 851px) {
+  .credit-balance {
+    padding: 32px;
+    gap: 24px;
+  }
+  .credit-balance__meta {
+    gap: 16px;
+  }
+}

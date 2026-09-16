@@ -1,0 +1,25 @@
+{#
+  Challenge Grid — Grid-Layout für Challenge-Cards (Stitch Design).
+  Rendert für jede Challenge die 'challenge-card' SDC. Kein hardcoded Content.
+#}
+<div class="challenge-grid" {{ attributes }}>
+  {% for challenge in challenges %}
+    <div class="challenge-grid__item">
+      {{
+        component(
+          'aeo_theme:challenge-card',
+          {
+            title: challenge.title,
+            description: challenge.description|default(null),
+            metric: challenge.metric|default(null),
+            target: challenge.target|default(0),
+            current: challenge.current|default(0),
+            credits: challenge.credits|default(0),
+            difficulty: challenge.difficulty|default('easy'),
+            status: challenge.status|default('active')
+          }
+        )
+      }}
+    </div>
+  {% endfor %}
+</div>

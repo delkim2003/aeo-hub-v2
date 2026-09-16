@@ -1,0 +1,143 @@
+/* Redemption Card — Reward-Einwechslungs-Karte (Stitch Design). Mobile-first, BEM, var(--aeo-*). */
+.redemption-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--aeo-surface, #f7fbec);
+  box-shadow: 0 1px 2px rgba(24, 29, 20, 0.05);
+  border-left: 4px solid var(--aeo-outline-variant, #c0cab4);
+  transition: all 300ms ease;
+}
+.redemption-card:hover {
+  box-shadow: 0 4px 12px rgba(24, 29, 20, 0.08);
+}
+
+/* Status-Akzentfarbe am linken Rand. */
+.redemption-card--pending {
+  border-left-color: #c9a227;
+}
+.redemption-card--approved {
+  border-left-color: var(--aeo-primary, #316b00);
+}
+.redemption-card--shipped {
+  border-left-color: #2f6feb;
+}
+.redemption-card--rejected {
+  border-left-color: #b3261e;
+}
+
+/* Header. */
+.redemption-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--aeo-space-unit, 8px);
+  padding: 20px 24px 12px;
+}
+.redemption-card__title {
+  flex: 1 1 auto;
+  font-family: var(--hub-headline-font);
+  font-size: clamp(20px, 2.5vw, 24px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+  margin: 0;
+}
+.redemption-card__badge {
+  flex: 0 0 auto;
+  font-family: var(--hub-body-font);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  color: var(--aeo-on-surface-variant, #414939);
+  background: var(--aeo-surface-container, #ebf0e1);
+}
+.redemption-card--approved .redemption-card__badge {
+  color: var(--aeo-on-primary, #f7fbec);
+  background: var(--aeo-primary, #316b00);
+}
+.redemption-card--shipped .redemption-card__badge {
+  color: var(--aeo-on-primary, #f7fbec);
+  background: #2f6feb;
+}
+.redemption-card--rejected .redemption-card__badge {
+  color: var(--aeo-on-primary, #f7fbec);
+  background: #b3261e;
+}
+.redemption-card--pending .redemption-card__badge {
+  color: var(--aeo-on-surface, #181d14);
+  background: rgba(201, 162, 39, 0.25);
+}
+
+/* Body. */
+.redemption-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 24px 24px;
+}
+.redemption-card__cost {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 10px 16px;
+  background: var(--aeo-primary-container, #66b032);
+  color: var(--aeo-on-primary, #0a2000);
+  border-radius: 9999px;
+}
+.redemption-card__cost-value {
+  font-family: var(--hub-headline-font);
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 400;
+  line-height: 1;
+}
+.redemption-card__cost-label {
+  font-family: var(--hub-body-font);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Admin-Notiz. */
+.redemption-card__note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--aeo-surface-container, #ebf0e1);
+  border-radius: 8px;
+}
+.redemption-card__note-label {
+  font-family: var(--hub-body-font);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface-variant, #414939);
+}
+.redemption-card__note-text {
+  font-family: var(--hub-body-font);
+  font-size: clamp(14px, 1.6vw, 16px);
+  line-height: 1.5;
+  color: var(--aeo-on-surface, #181d14);
+  margin: 0;
+}
+
+@media (min-width: 851px) {
+  .redemption-card__header {
+    padding: 24px 24px 12px;
+  }
+  .redemption-card__body {
+    padding: 0 24px 28px;
+  }
+}

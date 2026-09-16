@@ -1,0 +1,30 @@
+name: Leaderboard
+status: stable
+props:
+  type: object
+  required:
+    - entries
+  properties:
+    entries:
+      type: array
+      title: Einträge
+      description: Liste von Leaderboard-Einträgen (sortiert nach Rang).
+      items:
+        type: object
+        properties:
+          rank:
+            type: integer
+            title: Rang
+            description: Platzierung im Leaderboard.
+          name:
+            type: string
+            title: Name
+            description: Name des Teilnehmers (Bebas-Neue Headline).
+          credits:
+            type: integer
+            title: Credits
+            description: Gesamtanzahl Credits des Teilnehmers.
+          challenges_completed:
+            type: integer
+            title: Abgeschlossene Challenges
+            description: Anzahl abgeschlossener Challenges.

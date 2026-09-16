@@ -1,0 +1,24 @@
+{#
+  Redemption Card — Reward-Einwechslungs-Karte (Stitch Design).
+  Alle Werte sind Props — keine fest codierten Inhalte.
+#}
+<article class="redemption-card redemption-card--{{ status|default('pending') }}" {{ attributes }}>
+  <div class="redemption-card__header">
+    <h3 class="redemption-card__title">{{ reward_name }}</h3>
+    {% if status %}
+      <span class="redemption-card__badge">{{ status|t }}</span>
+    {% endif %}
+  </div>
+  <div class="redemption-card__body">
+    <div class="redemption-card__cost">
+      <span class="redemption-card__cost-value">{{ credits_cost|default(0) }}</span>
+      <span class="redemption-card__cost-label">{{ 'Credits'|t }}</span>
+    </div>
+    {% if admin_note %}
+      <div class="redemption-card__note">
+        <span class="redemption-card__note-label">{{ 'Notiz'|t }}</span>
+        <p class="redemption-card__note-text">{{ admin_note }}</p>
+      </div>
+    {% endif %}
+  </div>
+</article>

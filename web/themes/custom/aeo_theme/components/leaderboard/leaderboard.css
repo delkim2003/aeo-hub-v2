@@ -1,0 +1,196 @@
+/* Leaderboard — Rangliste (Stitch Design). Mobile-first, BEM, var(--aeo-*).
+   Top-3 wird über Modifikatoren hervorgehoben (Gold/Silber/Bronze). */
+
+.leaderboard {
+  width: 100%;
+  background: var(--aeo-surface, #f7fbec);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(24, 29, 20, 0.05);
+}
+
+.leaderboard__table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* Kopfzeile. */
+.leaderboard__head {
+  background: var(--aeo-surface-container, #ebf0e1);
+}
+.leaderboard__head-row {
+  display: table-row;
+}
+.leaderboard__cell {
+  padding: 14px 16px;
+  font-family: var(--hub-body-font);
+  text-align: left;
+  vertical-align: middle;
+}
+.leaderboard__head .leaderboard__cell {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface-variant, #414939);
+}
+
+/* Spaltenbreiten. */
+.leaderboard__cell--rank {
+  width: 64px;
+  text-align: center;
+}
+.leaderboard__cell--credits {
+  width: 96px;
+  text-align: right;
+}
+.leaderboard__cell--challenges {
+  width: 96px;
+  text-align: right;
+}
+
+/* Body-Zeilen. */
+.leaderboard__body .leaderboard__cell {
+  font-size: clamp(14px, 1.6vw, 16px);
+  line-height: 1.4;
+  color: var(--aeo-on-surface, #181d14);
+  border-top: 1px solid var(--aeo-outline-variant, #c0cab4);
+}
+.leaderboard__row {
+  transition: background 200ms ease;
+}
+.leaderboard__body .leaderboard__row:hover {
+  background: var(--aeo-surface-container, #ebf0e1);
+}
+
+/* Rang. */
+.leaderboard__rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-family: var(--hub-headline-font);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--aeo-on-surface-variant, #414939);
+  background: var(--aeo-surface-container, #ebf0e1);
+  border-radius: 9999px;
+}
+
+/* Name. */
+.leaderboard__name {
+  font-family: var(--hub-headline-font);
+  font-size: clamp(16px, 2vw, 18px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+}
+
+/* Credits. */
+.leaderboard__credits {
+  font-family: var(--hub-headline-font);
+  font-size: clamp(18px, 2.4vw, 22px);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--aeo-primary, #316b00);
+}
+
+/* Challenges. */
+.leaderboard__challenges {
+  font-family: var(--hub-body-font);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--aeo-on-surface-variant, #414939);
+}
+
+/* Top-3 Highlight. */
+.leaderboard__row--top-1 {
+  background: rgba(201, 162, 39, 0.12);
+}
+.leaderboard__row--top-1:hover {
+  background: rgba(201, 162, 39, 0.2);
+}
+.leaderboard__row--top-1 .leaderboard__rank {
+  background: #c9a227;
+  color: var(--aeo-on-surface, #181d14);
+}
+
+.leaderboard__row--top-2 {
+  background: rgba(160, 160, 160, 0.12);
+}
+.leaderboard__row--top-2:hover {
+  background: rgba(160, 160, 160, 0.2);
+}
+.leaderboard__row--top-2 .leaderboard__rank {
+  background: #a0a0a0;
+  color: var(--aeo-on-primary, #f7fbec);
+}
+
+.leaderboard__row--top-3 {
+  background: rgba(176, 110, 47, 0.12);
+}
+.leaderboard__row--top-3:hover {
+  background: rgba(176, 110, 47, 0.2);
+}
+.leaderboard__row--top-3 .leaderboard__rank {
+  background: #b06e2f;
+  color: var(--aeo-on-primary, #f7fbec);
+}
+
+/* Mobile: Tabelle zu Karten umwandeln. */
+@media (max-width: 600px) {
+  .leaderboard__head {
+    display: none;
+  }
+  .leaderboard__table,
+  .leaderboard__body {
+    display: block;
+    width: 100%;
+  }
+  .leaderboard__row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 12px;
+    padding: 14px 16px;
+    border-top: 1px solid var(--aeo-outline-variant, #c0cab4);
+  }
+  .leaderboard__cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    text-align: left;
+  }
+  .leaderboard__cell::before {
+    content: attr(data-label);
+    font-family: var(--hub-body-font);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--aeo-on-surface-variant, #414939);
+  }
+  .leaderboard__cell--rank {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .leaderboard__cell--name {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .leaderboard__cell--credits {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: space-between;
+  }
+  .leaderboard__cell--challenges {
+    display: none;
+  }
+}

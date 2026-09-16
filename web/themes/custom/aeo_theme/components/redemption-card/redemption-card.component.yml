@@ -1,0 +1,29 @@
+name: Redemption Card
+status: stable
+props:
+  type: object
+  required:
+    - reward_name
+  properties:
+    reward_name:
+      type: string
+      title: Reward-Name
+      description: Name des eingewechselten Rewards (Bebas-Neue Headline).
+    credits_cost:
+      type: integer
+      title: Credits-Kosten
+      description: Credits, die für die Einwechslung abgezogen wurden.
+    status:
+      type: string
+      title: Status
+      description: Status der Einwechslung (pending, approved, rejected, shipped).
+      enum:
+        - pending
+        - approved
+        - rejected
+        - shipped
+      default: pending
+    admin_note:
+      type: string
+      title: Admin-Notiz
+      description: Optionale Notiz des Administrators zur Einwechslung.

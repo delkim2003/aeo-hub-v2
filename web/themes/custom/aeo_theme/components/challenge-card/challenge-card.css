@@ -1,0 +1,166 @@
+/* Challenge Card — Challenge-Karte (Stitch Design). Kein Grid hier — Grid macht die Grid-Komponente. */
+.challenge-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--aeo-surface, #f7fbec);
+  box-shadow: 0 1px 2px rgba(24, 29, 20, 0.05);
+  transition: all 300ms ease;
+}
+.challenge-card:hover {
+  box-shadow: 0 4px 12px rgba(24, 29, 20, 0.08);
+}
+
+/* Header mit Badges. */
+.challenge-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aeo-space-unit, 8px);
+  padding: 16px 24px 0;
+}
+.challenge-card__badge {
+  font-family: var(--hub-body-font);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 9999px;
+}
+
+/* Difficulty-Badge (easy=grün, medium=gelb, hard=rot). */
+.challenge-card__badge--difficulty {
+  color: var(--aeo-on-primary, #f7fbec);
+  background: var(--aeo-primary, #316b00);
+}
+.challenge-card--medium .challenge-card__badge--difficulty {
+  background: #c9a227;
+  color: var(--aeo-on-surface, #181d14);
+}
+.challenge-card--hard .challenge-card__badge--difficulty {
+  background: #b3261e;
+  color: var(--aeo-on-primary, #f7fbec);
+}
+
+/* Status-Badge. */
+.challenge-card__badge--status {
+  color: var(--aeo-on-surface-variant, #414939);
+  background: var(--aeo-surface-container, #ebf0e1);
+}
+.challenge-card--completed .challenge-card__badge--status {
+  color: var(--aeo-on-primary, #f7fbec);
+  background: var(--aeo-primary, #316b00);
+}
+
+/* Body. */
+.challenge-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 16px 24px 24px;
+}
+.challenge-card__title {
+  font-family: var(--hub-headline-font);
+  font-size: clamp(20px, 2.5vw, 24px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface, #181d14);
+  margin: 0 0 12px;
+  transition: color 300ms ease;
+}
+.challenge-card:hover .challenge-card__title {
+  color: var(--aeo-primary, #316b00);
+}
+.challenge-card__description {
+  font-family: var(--hub-body-font);
+  font-size: clamp(14px, 1.6vw, 16px);
+  line-height: 1.6;
+  color: var(--aeo-on-surface-variant, #414939);
+  margin: 0 0 16px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+/* Fortschrittsbalken. */
+.challenge-card__progress {
+  display: flex;
+  align-items: center;
+  gap: var(--aeo-space-unit, 8px);
+  margin-bottom: 16px;
+}
+.challenge-card__metric {
+  flex: 0 0 auto;
+  font-family: var(--hub-body-font);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--aeo-on-surface-variant, #414939);
+}
+.challenge-card__bar {
+  position: relative;
+  flex: 1 1 auto;
+  height: 8px;
+  background: var(--aeo-surface-container, #ebf0e1);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+.challenge-card__bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--aeo-primary, #316b00);
+  border-radius: 9999px;
+  transition: width 400ms ease;
+}
+.challenge-card--completed .challenge-card__bar-fill {
+  background: var(--aeo-primary, #316b00);
+}
+.challenge-card__progress-value {
+  flex: 0 0 auto;
+  font-family: var(--hub-body-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  color: var(--aeo-on-surface, #181d14);
+  white-space: nowrap;
+}
+
+/* Footer mit Credits-Badge. */
+.challenge-card__footer {
+  margin-top: auto;
+}
+.challenge-card__credits {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--aeo-primary-container, #66b032);
+  color: var(--aeo-on-primary, #0a2000);
+  border-radius: 9999px;
+}
+.challenge-card__credits-value {
+  font-family: var(--hub-headline-font);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+}
+.challenge-card__credits-label {
+  font-family: var(--hub-body-font);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 851px) {
+  .challenge-card__body {
+    padding: 16px 24px 28px;
+  }
+}

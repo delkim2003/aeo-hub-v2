@@ -1,0 +1,21 @@
+name: Credit Balance
+status: stable
+props:
+  type: object
+  required:
+    - balance
+  properties:
+    balance:
+      type: integer
+      title: Kontostand
+      description: Aktueller Credit-Kontostand (verfügbare Credits).
+    pending:
+      type: integer
+      title: Ausstehend
+      description: Noch nicht gutgeschriebene (pending) Credits.
+      default: 0
+    expiring_soon:
+      type: integer
+      title: Bald verfallend
+      description: Credits, die bald verfallen.
+      default: 0

@@ -1,0 +1,45 @@
+name: Challenge Card
+status: stable
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Titel
+      description: Challenge-Titel (Bebas-Neue Headline).
+    description:
+      type: string
+      title: Beschreibung
+      description: Kurze Beschreibung der Challenge (max. 3 Zeilen via CSS-Clamp).
+    metric:
+      type: string
+      title: Metrik
+      description: Bezeichnung der Messgröße (z.B. kWh, km, kg CO₂).
+    target:
+      type: integer
+      title: Ziel
+      description: Zielwert der Challenge.
+    current:
+      type: integer
+      title: Aktuell
+      description: Aktueller Fortschrittswert.
+    credits:
+      type: integer
+      title: Credits
+      description: Anzahl verdienter Credits bei Zielerreichung.
+    difficulty:
+      type: string
+      title: Schwierigkeit
+      description: Schwierigkeitsgrad (easy, medium, hard).
+      enum:
+        - easy
+        - medium
+        - hard
+      default: easy
+    status:
+      type: string
+      title: Status
+      description: Status der Challenge (z.B. active, completed, paused).
+      default: active

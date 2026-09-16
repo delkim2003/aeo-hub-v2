@@ -1,0 +1,42 @@
+{#
+  Challenge Card — Challenge-Karte (Stitch Design).
+  Alle Werte sind Props — keine fest codierten Inhalte.
+  Fortschrittsbalken (current/target), Credits-Badge, Difficulty-Badge, Status-Badge.
+#}
+{% set progress = (target and current) ? (current / target * 100) : 0 %}
+{% if progress > 100 %}{% set progress = 100 %}{% endif %}
+<article class="challenge-card challenge-card--{{ difficulty|default('easy') }} challenge-card--{{ status|default('active') }}" {{ attributes }}>
+  <div class="challenge-card__header">
+    {% if difficulty %}
+      <span class="challenge-card__badge challenge-card__badge--difficulty">{{ difficulty|t }}</span>
+    {% endif %}
+    {% if status %}
+      <span class="challenge-card__badge challenge-card__badge--status">{{ status|t }}</span>
+    {% endif %}
+  </div>
+  <div class="challenge-card__body">
+    <h3 class="challenge-card__title">{{ title }}</h3>
+    {% if description %}
+      <p class="challenge-card__description">{{ description }}</p>
+    {% endif %}
+    {% if metric or target %}
+      <div class="challenge-card__progress">
+        {% if metric %}
+          <span class="challenge-card__metric">{{ metric|t }}</span>
+        {% endif %}
+        <div class="challenge-card__bar" role="progressbar" aria-valuenow="{{ current|default(0) }}" aria-valuemin="0" aria-valuemax="{{ target|default(0) }}">
+          <span class="challenge-card__bar-fill" style="width: {{ progress }}%;"></span>
+        </div>
+        <span class="challenge-card__progress-value">{{ current|default(0) }} / {{ target|default(0) }}</span>
+      </div>
+    {% endif %}
+    {% if credits %}
+      <div class="challenge-card__footer">
+        <span class="challenge-card__credits">
+          <span class="challenge-card__credits-value">{{ credits }}</span>
+          <span class="challenge-card__credits-label">{{ 'Credits'|t }}</span>
+        </span>
+      </div>
+    {% endif %}
+  </div>
+</article>

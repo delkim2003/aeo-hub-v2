@@ -1,0 +1,36 @@
+{#
+  Leaderboard — Rangliste (Stitch Design).
+  Alle Werte sind Props — keine fest codierten Inhalte.
+  Tabelle mit Rang, Name, Credits, abgeschlossenen Challenges. Top-3 hervorgehoben.
+#}
+<div class="leaderboard" {{ attributes }}>
+  <table class="leaderboard__table">
+    <thead class="leaderboard__head">
+      <tr class="leaderboard__head-row">
+        <th class="leaderboard__cell leaderboard__cell--rank" scope="col">{{ 'Rang'|t }}</th>
+        <th class="leaderboard__cell leaderboard__cell--name" scope="col">{{ 'Name'|t }}</th>
+        <th class="leaderboard__cell leaderboard__cell--credits" scope="col">{{ 'Credits'|t }}</th>
+        <th class="leaderboard__cell leaderboard__cell--challenges" scope="col">{{ 'Challenges'|t }}</th>
+      </tr>
+    </thead>
+    <tbody class="leaderboard__body">
+      {% for entry in entries %}
+        {% set is_top = entry.rank <= 3 %}
+        <tr class="leaderboard__row{{ is_top ? ' leaderboard__row--top-' ~ entry.rank : '' }}">
+          <td class="leaderboard__cell leaderboard__cell--rank" data-label="{{ 'Rang'|t }}">
+            <span class="leaderboard__rank">{{ entry.rank|default(0) }}</span>
+          </td>
+          <td class="leaderboard__cell leaderboard__cell--name" data-label="{{ 'Name'|t }}">
+            <span class="leaderboard__name">{{ entry.name }}</span>
+          </td>
+          <td class="leaderboard__cell leaderboard__cell--credits" data-label="{{ 'Credits'|t }}">
+            <span class="leaderboard__credits">{{ entry.credits|default(0) }}</span>
+          </td>
+          <td class="leaderboard__cell leaderboard__cell--challenges" data-label="{{ 'Challenges'|t }}">
+            <span class="leaderboard__challenges">{{ entry.challenges_completed|default(0) }}</span>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

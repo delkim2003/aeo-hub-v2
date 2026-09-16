@@ -1,0 +1,24 @@
+{#
+  Credit Balance — Credit-Kontostand-Anzeige (Stitch Design).
+  Alle Werte sind Props — keine fest codierten Inhalte.
+#}
+<div class="credit-balance" {{ attributes }}>
+  <div class="credit-balance__main">
+    <span class="credit-balance__label">{{ 'Verfügbare Credits'|t }}</span>
+    <span class="credit-balance__value">{{ balance|default(0) }}</span>
+  </div>
+  <div class="credit-balance__meta">
+    {% if pending is not empty %}
+      <div class="credit-balance__meta-item credit-balance__meta-item--pending">
+        <span class="credit-balance__meta-label">{{ 'Ausstehend'|t }}</span>
+        <span class="credit-balance__meta-value">{{ pending }}</span>
+      </div>
+    {% endif %}
+    {% if expiring_soon is not empty and expiring_soon > 0 %}
+      <div class="credit-balance__meta-item credit-balance__meta-item--expiring">
+        <span class="credit-balance__meta-label">{{ 'Bald verfallend'|t }}</span>
+        <span class="credit-balance__meta-value">{{ expiring_soon }}</span>
+      </div>
+    {% endif %}
+  </div>
+</div>

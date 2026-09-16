@@ -1,0 +1,46 @@
+name: Challenge Grid
+status: stable
+props:
+  type: object
+  required:
+    - challenges
+  properties:
+    challenges:
+      type: array
+      title: Challenges
+      description: Liste von Challenge-Props (je Challenge-Card).
+      items:
+        type: object
+        properties:
+          title:
+            type: string
+            title: Titel
+            description: Challenge-Titel.
+          description:
+            type: string
+            title: Beschreibung
+            description: Kurze Beschreibung der Challenge.
+          metric:
+            type: string
+            title: Metrik
+            description: Bezeichnung der Messgröße.
+          target:
+            type: integer
+            title: Ziel
+            description: Zielwert der Challenge.
+          current:
+            type: integer
+            title: Aktuell
+            description: Aktueller Fortschrittswert.
+          credits:
+            type: integer
+            title: Credits
+            description: Verdiente Credits bei Zielerreichung.
+          difficulty:
+            type: string
+            title: Schwierigkeit
+            description: Schwierigkeitsgrad (easy, medium, hard).
+          status:
+            type: string
+            title: Status
+            description: Status der Challenge (active, completed, paused).
