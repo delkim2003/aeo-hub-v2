@@ -8,7 +8,6 @@ dependencies:
     - node.type.faq
     - workflows.workflow.editorial
   module:
-    - aeo_analytics
     - aeo_hub
     - content_moderation
     - filter
@@ -20,7 +19,6 @@ weight: 4
 is_admin: false
 permissions:
   - 'access content'
-  - 'access teamer dashboard'
   - 'create blog content'
   - 'create faq content'
   - 'delete own blog content'
@@ -28,7 +26,6 @@ permissions:
   - 'edit own blog content'
   - 'edit own faq content'
   - 'use aeo answer generator'
-  - 'use aeo live score'
   - 'use editorial transition draft_needs_review'
   - 'use editorial transition needs_review_draft'
   - 'use text format basic_html'

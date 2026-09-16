@@ -63,6 +63,12 @@ type_settings:
         - published
       to: needs_review
       weight: 4
+    published_published:
+      label: 'Published → Published'
+      from:
+        - published
+      to: published
+      weight: 10
   entity_types:
     node:
       - blog

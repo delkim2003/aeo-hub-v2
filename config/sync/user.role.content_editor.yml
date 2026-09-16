@@ -12,6 +12,7 @@ dependencies:
     - workflows.workflow.editorial
   module:
     - aeo_analytics
+    - aeo_challenges
     - aeo_hub
     - content_moderation
     - contextual
@@ -20,6 +21,7 @@ dependencies:
     - path
     - system
     - taxonomy
+    - toolbar
 _core:
   default_config_hash: og55Zu0F-q-X8zG0Ohrls49zws6IrmmosZS-30Es8vw
 id: content_editor
@@ -31,6 +33,8 @@ permissions:
   - 'access content overview'
   - 'access contextual links'
   - 'access files overview'
+  - 'access teamer dashboard'
+  - 'access toolbar'
   - 'administer url aliases'
   - 'create article content'
   - 'create autor content'
@@ -55,6 +59,7 @@ permissions:
   - 'edit own faq content'
   - 'edit own video content'
   - 'edit terms in tags'
+  - 'redeem credits'
   - 'revert all revisions'
   - 'use aeo answer generator'
   - 'use aeo live score'
@@ -63,5 +68,6 @@ permissions:
   - 'view all revisions'
   - 'view any unpublished content'
   - 'view latest version'
+  - 'view own challenges'
   - 'view own unpublished content'
   - 'view the administration theme'

@@ -1,0 +1,24 @@
+uuid: 79925253-ced4-4296-a919-98f6e8e10a93
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_product_reference
+    - node.type.blog
+    - node.type.product
+id: node.blog.field_product_reference
+field_name: field_product_reference
+entity_type: node
+bundle: blog
+label: 'Produkt einbetten'
+description: 'Wähle ein Produkt aus dem Shop.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      product: product
+field_type: entity_reference

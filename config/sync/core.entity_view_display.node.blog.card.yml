@@ -12,6 +12,7 @@ dependencies:
     - field.field.node.blog.field_hub_reference
     - field.field.node.blog.field_image
     - field.field.node.blog.field_og_image
+    - field.field.node.blog.field_product_reference
     - field.field.node.blog.field_tags
     - node.type.blog
   module:
@@ -46,6 +47,7 @@ hidden:
   field_faq_items: true
   field_hub_reference: true
   field_og_image: true
+  field_product_reference: true
   field_tags: true
   langcode: true
   links: true
