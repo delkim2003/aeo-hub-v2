@@ -56,13 +56,13 @@ final class TeamerDashboardController extends ControllerBase {
     $build['header'] = [
       '#type' => 'html_tag',
       '#tag' => 'h1',
-      '#attributes' => ['style' => 'font-size:1.3rem;margin-bottom:1rem;'],
+      '#attributes' => ['class' => ['teamer-dashboard-header']],
       '#value' => 'Willkommen, ' . $user->getDisplayName(),
     ];
 
     $build['kpi'] = [
       '#type' => 'container',
-      '#attributes' => ['style' => 'display:flex;gap:20px;margin-bottom:1.5rem;'],
+      '#attributes' => ['class' => ['teamer-kpi-row']],
     ];
     $build['kpi']['total'] = $this->kpiCard('Meine Beiträge', count($nodes), '#06D6A0');
     $build['kpi']['published'] = $this->kpiCard('Veröffentlicht', $published, '#4ADE80');
@@ -84,11 +84,11 @@ final class TeamerDashboardController extends ControllerBase {
       '#type' => 'details',
       '#title' => 'Meine Challenges & Credits',
       '#open' => TRUE,
-      '#attributes' => ['style' => 'margin:1.5rem 0;'],
+      '#attributes' => ['class' => ['teamer-challenges-section']],
     ];
     $build['challenges']['kpi'] = [
       '#type' => 'container',
-      '#attributes' => ['style' => 'display:flex;gap:20px;margin-bottom:1rem;'],
+      '#attributes' => ['class' => ['teamer-challenges-kpi']],
     ];
     $build['challenges']['kpi']['balance'] = $this->kpiCard('Mein Guthaben', $balance . ' Credits', '#06D6A0');
     $build['challenges']['kpi']['active'] = $this->kpiCard('Aktive Challenges', (string) $activeChallengeCount, '#4ADE80');
@@ -102,12 +102,12 @@ final class TeamerDashboardController extends ControllerBase {
       '#type' => 'link',
       '#title' => 'Alle Challenges anzeigen →',
       '#url' => Url::fromRoute('aeo_challenges.teamer_challenges'),
-      '#attributes' => ['class' => ['button'], 'style' => 'margin-left:1rem;'],
+      '#attributes' => ['class' => ['button']],
     ];
 
     $build['actions'] = [
       '#type' => 'container',
-      '#attributes' => ['style' => 'margin:1rem 0;'],
+      '#attributes' => ['class' => ['teamer-actions']],
     ];
     $build['actions']['new_blog'] = [
       '#type' => 'link',
@@ -202,18 +202,19 @@ final class TeamerDashboardController extends ControllerBase {
     return [
       '#type' => 'container',
       '#attributes' => [
-        'style' => "flex:1;background:#f8f9fa;padding:24px;border-radius:8px;border:1px solid #d4d4d8;border-top:4px solid $color;",
+        'class' => ['teamer-kpi-card'],
+        'style' => "--kpi-color: {$color};",
       ],
       'label' => [
         '#type' => 'html_tag',
         '#tag' => 'div',
-        '#attributes' => ['style' => 'color:#222330;font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;'],
+        '#attributes' => ['class' => ['teamer-kpi-label']],
         '#value' => $label,
       ],
       'value' => [
         '#type' => 'html_tag',
         '#tag' => 'div',
-        '#attributes' => ['style' => 'font-size:2rem;font-weight:800;color:' . $textColor . ';'],
+        '#attributes' => ['class' => ['teamer-kpi-value'], 'style' => "color:{$textColor};"],
         '#value' => $value,
       ],
     ];

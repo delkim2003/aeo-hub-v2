@@ -43,3 +43,33 @@
 .toolbar-icon.toolbar-icon-menu.trigger {
   background-size: 20px;
 }
+
+/* Teamer Dashboard icon */
+.toolbar-icon.toolbar-icon-aeo-analytics-dashboard {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24'%3E%3Cpath d='M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z' fill='%23fff'/%3E%3C/svg%3E");
+}
+
+/* Generic fallback for all custom toolbar-icon classes */
+.toolbar-icon[class*="toolbar-icon-"] {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+/* Mobile: force visible text in toolbar */
+@media (max-width: 1023px) {
+  .toolbar-icon[class*="toolbar-icon-"] {
+    background-size: 16px 16px;
+    background-position: center 30%;
+  }
+  /* Ensure toolbar items have visible text below icons */
+  .toolbar-tab .toolbar-item {
+    font-size: 0;
+  }
+  .toolbar-tab .toolbar-item a {
+    font-size: 10px;
+    display: block;
+    text-align: center;
+    padding-top: 24px;
+    word-break: break-word;
+  }
+}
