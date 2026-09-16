@@ -3,7 +3,7 @@ aeo_hub.jsonld:
   defaults:
     _controller: 'Drupal\aeo_hub\Controller\HubApiController::jsonld'
   requirements:
-    _permission: 'use aeo live score'
+    _access: 'TRUE'
   options:
     no_cache: TRUE
 
@@ -12,7 +12,7 @@ aeo_hub.jsonld_node:
   defaults:
     _controller: 'Drupal\aeo_hub\Controller\HubApiController::node'
   requirements:
-    _permission: 'use aeo live score'
+    _access: 'TRUE'
     node: \d+
   options:
     no_cache: TRUE
@@ -25,7 +25,7 @@ aeo_hub.llms_txt:
   defaults:
     _controller: 'Drupal\aeo_hub\Controller\HubApiController::llmsTxt'
   requirements:
-    _permission: 'use aeo live score'
+    _access: 'TRUE'
   options:
     no_cache: TRUE
 
@@ -34,7 +34,7 @@ aeo_hub.sitemap:
   defaults:
     _controller: 'Drupal\aeo_hub\Controller\HubApiController::sitemapXml'
   requirements:
-    _permission: 'use aeo live score'
+    _access: 'TRUE'
   options:
     no_cache: TRUE
 
@@ -43,7 +43,7 @@ aeo_hub.robots_txt:
   defaults:
     _controller: 'Drupal\aeo_hub\Controller\HubApiController::robotsTxt'
   requirements:
-    _permission: 'use aeo live score'
+    _access: 'TRUE'
   options:
     no_cache: TRUE
 
@@ -52,7 +52,7 @@ aeo_hub.shopify_webhook:
   defaults:
     _controller: 'Drupal\aeo_hub\Controller\ShopifyWebhookController::receive'
   requirements:
-    _permission: 'use aeo live score'
+    _access: 'TRUE'
   methods: [POST]
   options:
     no_cache: TRUE
@@ -63,7 +63,6 @@ aeo_hub.chat_api:
     _controller: '\Drupal\aeo_hub\Controller\ChatApiController::handle'
     _title: 'Chat API'
   requirements:
-    # Access handled by _custom_access (anonymous allowed)
     _method: 'POST'
     _custom_access: '\Drupal\aeo_hub\Controller\ChatApiController::csrfOrAnonymousAccess'
   options:
@@ -75,7 +74,6 @@ aeo_hub.chat_consent:
     _controller: '\Drupal\aeo_hub\Controller\ChatApiController::consent'
     _title: 'Chat Consent'
   requirements:
-    # Access handled by _custom_access (anonymous allowed)
     _method: 'POST'
     _custom_access: '\Drupal\aeo_hub\Controller\ChatApiController::csrfOrAnonymousAccess'
   options:
