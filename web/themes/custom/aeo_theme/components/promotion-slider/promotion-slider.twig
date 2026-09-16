@@ -40,7 +40,7 @@
               <div class="promotion-slider__body">
                 <h3 class="promotion-slider__slide-title">{{ promotion.title|t }}</h3>
                 {% if promotion.text %}
-                  <div class="promotion-slider__text">{{ promotion.text|raw }}</div>
+                  <div class="promotion-slider__text">{{ promotion.text }}</div>
                 {% endif %}
                 {% if promotion.cta_label and promotion.cta_url %}
                   <div class="promotion-slider__actions">

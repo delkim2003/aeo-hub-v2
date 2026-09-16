@@ -479,7 +479,9 @@ function aeo_theme_get_active_promotions(string $hub_id = 'default'): array {
 
     $text = '';
     if ($node->hasField('field_promo_text') && !$node->get('field_promo_text')->isEmpty()) {
-      $text = (string) $node->get('field_promo_text')->value;
+      $text = \Drupal\Core\Render\Markup::create(
+        strip_tags((string) $node->get('field_promo_text')->value, '<p><br><strong><em><b><i><ul><ol><li><a><span>')
+      );
     }
 
     $cta_url = '';
