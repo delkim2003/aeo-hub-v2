@@ -155,4 +155,51 @@ final class ChallengeAdminController extends ControllerBase {
 
     return new \Symfony\Component\HttpFoundation\RedirectResponse('/admin/team-challenges/manage-redemptions');
   }
+
+  /**
+   * Displays the leaderboard.
+   *
+   * @return array
+   *   A render array.
+   */
+  public function leaderboard(): array {
+    $entries = \Drupal::service('aeo_challenges.leaderboard_service')->getLeaderboard();
+
+    $rows = [];
+    foreach ($entries as $entry) {
+      $user = \Drupal\user\Entity\User::load($entry['uid']);
+      $name = $user ? $user->getDisplayName() : $entry['name'];
+
+      $medal = '';
+      if ($entry['rank'] === 1) {
+        $medal = '🥇 ';
+      }
+      elseif ($entry['rank'] === 2) {
+        $medal = '🥈 ';
+      }
+      elseif ($entry['rank'] === 3) {
+        $medal = '🥉 ';
+      }
+
+      $rows[] = [
+        ['data' => $medal . $entry['rank']],
+        ['data' => $name],
+        ['data' => $entry['credits']],
+      ];
+    }
+
+    return [
+      '#theme' => 'table',
+      '#header' => [
+        $this->t('Rang'),
+        $this->t('Teamer'),
+        $this->t('Credits'),
+      ],
+      '#rows' => $rows,
+      '#empty' => $this->t('Noch keine Credits vergeben.'),
+      '#attached' => [
+        'library' => ['aeo_analytics/aeo_dashboard'],
+      ],
+    ];
+  }
 }
