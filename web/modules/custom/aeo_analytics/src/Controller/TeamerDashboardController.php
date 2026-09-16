@@ -68,6 +68,43 @@ final class TeamerDashboardController extends ControllerBase {
     $build['kpi']['published'] = $this->kpiCard('Veröffentlicht', $published, '#4ADE80');
     $build['kpi']['avg'] = $this->kpiCard('Ø AEO-Score', $avgScore . '/100', '#FFD93D');
 
+    // Challenges / Credits section.
+    $balance = 0;
+    $activeChallengeCount = 0;
+    try {
+      $balance = (int) \Drupal::service('aeo_challenges.credit_service')->getBalance((int) $user->id());
+      $activeChallengeCount = (int) \Drupal::entityTypeManager()->getStorage('team_challenge')
+        ->getQuery()->accessCheck(FALSE)->condition('status', 'active')->count()->execute();
+    }
+    catch (\Throwable $e) {
+      // Tables may not exist.
+    }
+
+    $build['challenges'] = [
+      '#type' => 'details',
+      '#title' => 'Meine Challenges & Credits',
+      '#open' => TRUE,
+      '#attributes' => ['style' => 'margin:1.5rem 0;'],
+    ];
+    $build['challenges']['kpi'] = [
+      '#type' => 'container',
+      '#attributes' => ['style' => 'display:flex;gap:20px;margin-bottom:1rem;'],
+    ];
+    $build['challenges']['kpi']['balance'] = $this->kpiCard('Mein Guthaben', $balance . ' Credits', '#06D6A0');
+    $build['challenges']['kpi']['active'] = $this->kpiCard('Aktive Challenges', (string) $activeChallengeCount, '#4ADE80');
+    $build['challenges']['redeem_link'] = [
+      '#type' => 'link',
+      '#title' => 'Credits einlösen →',
+      '#url' => Url::fromRoute('aeo_challenges.teamer_redeem'),
+      '#attributes' => ['class' => ['button']],
+    ];
+    $build['challenges']['challenges_link'] = [
+      '#type' => 'link',
+      '#title' => 'Alle Challenges anzeigen →',
+      '#url' => Url::fromRoute('aeo_challenges.teamer_challenges'),
+      '#attributes' => ['class' => ['button'], 'style' => 'margin-left:1rem;'],
+    ];
+
     $build['actions'] = [
       '#type' => 'container',
       '#attributes' => ['style' => 'margin:1rem 0;'],
