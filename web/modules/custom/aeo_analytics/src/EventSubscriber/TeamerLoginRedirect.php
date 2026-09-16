@@ -38,7 +38,7 @@ final class TeamerLoginRedirect implements EventSubscriberInterface {
     }
 
     $path = $event->getRequest()->getPathInfo();
-    if ($path === '/admin/teamer' || $path === '/admin/aeo/dashboard') {
+    if ($path === '/teamer' || $path === '/admin/aeo/dashboard') {
       $session->remove($sessionKey);
       return;
     }
