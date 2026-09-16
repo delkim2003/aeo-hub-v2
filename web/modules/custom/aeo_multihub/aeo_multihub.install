@@ -1576,3 +1576,37 @@ function aeo_multihub_update_8024(&$sandbox): void {
   \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
   \Drupal::entityTypeManager()->clearCachedDefinitions();
 }
+
+/**
+ * Entity definition sync after Drupal 11.4.7 update.
+ *
+ * Syncs DB schema with BaseFieldDefinition for all mismatched fields.
+ * No data loss — only schema registry alignment.
+ */
+function aeo_multihub_update_8025(): void {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+
+  // Sync aeo_hub field storage definitions.
+  $hub_fields = [
+    'footer_email', 'footer_phone', 'show_products', 'products_title',
+    'show_promotions', 'promotions_title', 'show_features', 'features_title',
+    'show_blog', 'blog_title', 'show_instagram', 'menu_entity_id',
+    'shopify_api_secret',
+  ];
+
+  foreach ($hub_fields as $field_name) {
+    $storage_definition = $manager->getFieldStorageDefinition($field_name, 'aeo_hub');
+    if ($storage_definition) {
+      $manager->updateFieldStorageDefinition($storage_definition);
+    }
+  }
+
+  // Sync node field_aeo_answer.
+  $node_answer = $manager->getFieldStorageDefinition('field_aeo_answer', 'node');
+  if ($node_answer) {
+    $manager->updateFieldStorageDefinition($node_answer);
+  }
+
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+}
