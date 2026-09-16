@@ -42,6 +42,46 @@ function aeo_challenges_cron(): void {
   catch (\Throwable $e) {
     \Drupal::logger('aeo_challenges')->error('Challenge completion cron failed: @message', ['@message' => $e->getMessage()]);
   }
+
+  // Monthly challenge reset: expire active challenges from previous months.
+  try {
+    $now = \Drupal::time()->getRequestTime();
+    $current_month = date('Y-m', $now);
+    $state = \Drupal::state();
+    $last_reset = $state->get('aeo_challenges.last_monthly_reset', '');
+
+    if ($last_reset !== $current_month) {
+      $storage = \Drupal::entityTypeManager()->getStorage('team_challenge');
+      $ids = $storage->getQuery()
+        ->accessCheck(FALSE)
+        ->condition('status', 'active')
+        ->execute();
+
+      if (!empty($ids)) {
+        $challenges = $storage->loadMultiple($ids);
+        $expired = 0;
+        foreach ($challenges as $challenge) {
+          $challenge_month = $challenge->get('month')->value ?? '';
+          if ($challenge_month && $challenge_month !== $current_month) {
+            $challenge->set('status', 'expired');
+            $challenge->save();
+            $expired++;
+          }
+        }
+        if ($expired > 0) {
+          \Drupal::logger('aeo_challenges')->info('Monthly reset: @count challenges expired for month @month', [
+            '@count' => $expired,
+            '@month' => $current_month,
+          ]);
+        }
+      }
+
+      $state->set('aeo_challenges.last_monthly_reset', $current_month);
+    }
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_challenges')->error('Monthly challenge reset failed: @message', ['@message' => $e->getMessage()]);
+  }
 }
 
 /**
