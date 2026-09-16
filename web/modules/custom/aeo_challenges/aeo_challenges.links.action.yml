@@ -9,3 +9,9 @@ entity.team_reward.add_form:
   title: 'Add Reward'
   appears_on:
     - entity.team_reward.collection
+
+entity.team_credit.add_form:
+  route_name: entity.team_credit.add_form
+  title: 'Add Credit'
+  appears_on:
+    - entity.team_credit.collection

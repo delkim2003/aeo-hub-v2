@@ -29,3 +29,19 @@ entity.team_reward.delete_form:
   base_route: entity.team_reward.canonical
   title: 'Delete'
   weight: 10
+
+entity.team_credit.canonical:
+  route_name: entity.team_credit.canonical
+  base_route: entity.team_credit.canonical
+  title: 'View'
+
+entity.team_credit.edit_form:
+  route_name: entity.team_credit.edit_form
+  base_route: entity.team_credit.canonical
+  title: 'Edit'
+
+entity.team_credit.delete_form:
+  route_name: entity.team_credit.delete_form
+  base_route: entity.team_credit.canonical
+  title: 'Delete'
+  weight: 10
