@@ -1,3 +1,94 @@
 <?php
 
 declare(strict_types=1);
+
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_cron().
+ */
+function aeo_challenges_cron(): void {
+  try {
+    $credit_service = \Drupal::service('aeo_challenges.credit_service');
+    $expiry_timestamp = \Drupal::time()->getRequestTime() - (365 * 24 * 60 * 60);
+    $credit_service->expireCredits($expiry_timestamp);
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_challenges')->error('Credit expiry failed: @message', ['@message' => $e->getMessage()]);
+  }
+
+  try {
+    $completion_service = \Drupal::service('aeo_challenges.completion_service');
+    $storage = \Drupal::entityTypeManager()->getStorage('user');
+    $user_ids = $storage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('status', 1)
+      ->condition('roles', 'content_editor')
+      ->execute();
+
+    foreach ($user_ids as $uid) {
+      try {
+        $completion_service->checkAndComplete((int) $uid);
+      }
+      catch (\Throwable $e) {
+        \Drupal::logger('aeo_challenges')->error('Challenge completion check failed for user @uid: @message', [
+          '@uid' => $uid,
+          '@message' => $e->getMessage(),
+        ]);
+      }
+    }
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_challenges')->error('Challenge completion cron failed: @message', ['@message' => $e->getMessage()]);
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_presave() for nodes.
+ */
+function aeo_challenges_node_presave(EntityInterface $entity): void {
+  if (!$entity instanceof NodeInterface) {
+    return;
+  }
+
+  if (!$entity->isPublished()) {
+    return;
+  }
+
+  if (!$entity->hasField('field_aeo_answer')) {
+    return;
+  }
+
+  try {
+    $completion_service = \Drupal::service('aeo_challenges.completion_service');
+    $completion_service->checkAndComplete((int) $entity->getOwnerId());
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_challenges')->error('Challenge completion check on presave failed for user @uid: @message', [
+      '@uid' => $entity->getOwnerId(),
+      '@message' => $e->getMessage(),
+    ]);
+  }
+}
+
+/**
+ * Implements hook_query_alter().
+ */
+function aeo_challenges_query_alter($query): void {
+  if (!($query instanceof \Drupal\Core\Entity\Query\QueryInterface)) {
+    return;
+  }
+
+  $entity_type = $query->getEntityTypeId();
+  if (!in_array($entity_type, ['team_credit', 'team_redemption'], TRUE)) {
+    return;
+  }
+
+  $account = \Drupal::currentUser();
+  if ($account->hasPermission('administer team challenges')) {
+    return;
+  }
+
+  $query->condition('user_id', $account->id());
+}
