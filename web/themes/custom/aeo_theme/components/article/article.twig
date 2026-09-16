@@ -66,8 +66,8 @@
   {% endif %}
 
   {% if product|default(null) %}
-    <section class="article__product" aria-label="Empfohlenes Produkt">
-      <h2 class="article__product-title">Empfohlenes Produkt</h2>
+    <section class="article__product" aria-label="{{ 'Empfohlenes Produkt'|t }}">
+      <h2 class="article__product-title">{{ 'Empfohlenes Produkt'|t }}</h2>
       <div class="article__product-card">
         {% if product.image_url|default('') %}
           <a href="{{ product.link_url|default('#') }}" class="article__product-link">

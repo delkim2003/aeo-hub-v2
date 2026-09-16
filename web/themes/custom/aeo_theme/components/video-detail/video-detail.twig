@@ -14,8 +14,8 @@
           <img class="video-detail__image" src="{{ image_url }}" alt="{{ image_alt|default('') }}" loading="eager">
         {% endif %}
         <div class="video-detail__media-overlay">
-          <p class="video-detail__media-hint">Video erst nach Einwilligung abspielen</p>
-          <button class="video-detail__media-trigger" data-klaro-consent-trigger>Video laden</button>
+          <p class="video-detail__media-hint">{{ 'Video erst nach Einwilligung abspielen'|t }}</p>
+          <button class="video-detail__media-trigger" data-klaro-consent-trigger>{{ 'Video laden'|t }}</button>
         </div>
       </div>
       <div class="video-detail__media-embed">{{ media_embed }}</div>
