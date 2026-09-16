@@ -125,3 +125,43 @@ entity.team_credit.delete_form:
     _title: 'Delete Credit'
   requirements:
     _entity_access: team_credit.delete
+
+entity.team_redemption.collection:
+  path: '/admin/team-challenges/redemptions'
+  defaults:
+    _entity_list: team_redemption
+    _title: 'Redemptions'
+  requirements:
+    _permission: 'administer team challenges'
+
+entity.team_redemption.add_form:
+  path: '/admin/team-challenges/redemptions/add'
+  defaults:
+    _entity_form: team_redemption.add
+    _title: 'Add Redemption'
+  requirements:
+    _entity_create_access: team_redemption
+
+entity.team_redemption.canonical:
+  path: '/admin/team-challenges/redemptions/{team_redemption}'
+  defaults:
+    _entity_view: team_redemption.full
+    _title_callback: '\Drupal\Core\Entity\EntityController::getTitle'
+  requirements:
+    _entity_access: team_redemption.view
+
+entity.team_redemption.edit_form:
+  path: '/admin/team-challenges/redemptions/{team_redemption}/edit'
+  defaults:
+    _entity_form: team_redemption.edit
+    _title: 'Edit Redemption'
+  requirements:
+    _entity_access: team_redemption.update
+
+entity.team_redemption.delete_form:
+  path: '/admin/team-challenges/redemptions/{team_redemption}/delete'
+  defaults:
+    _entity_form: team_redemption.delete
+    _title: 'Delete Redemption'
+  requirements:
+    _entity_access: team_redemption.delete

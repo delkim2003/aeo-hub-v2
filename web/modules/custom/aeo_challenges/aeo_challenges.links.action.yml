@@ -15,3 +15,9 @@ entity.team_credit.add_form:
   title: 'Add Credit'
   appears_on:
     - entity.team_credit.collection
+
+entity.team_redemption.add_form:
+  route_name: entity.team_redemption.add_form
+  title: 'Add Redemption'
+  appears_on:
+    - entity.team_redemption.collection
