@@ -127,6 +127,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         ];
       }
 
+      /** @var \Drupal\aeo_multihub\Entity\Hub $hub */
       $hubName = '';
       if ($hub->hasField('hub_name') && !$hub->get('hub_name')->isEmpty()) {
         $hubName = $hub->get('hub_name')->value;
@@ -548,6 +549,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
       return [];
     }
 
+    /** @var \Drupal\aeo_multihub\Entity\Hub $hub */
     $hubName = '';
     if ($hub->hasField('hub_name') && !$hub->get('hub_name')->isEmpty()) {
       $hubName = $hub->get('hub_name')->value;
@@ -727,6 +729,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple($nids);
     $items = [];
     $index = 1;
+    /** @var \Drupal\node\NodeInterface $node */
     foreach ($nodes as $node) {
       $price = (string) $node->get('field_shopify_price')->value ?? '';
       if ($price !== '' && strpos($price, '€') === FALSE) {
