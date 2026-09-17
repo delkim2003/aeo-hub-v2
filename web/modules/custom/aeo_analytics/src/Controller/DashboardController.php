@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_analytics\Controller;
 
+use Drupal\Core\Access\CsrfTokenGenerator;
+use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Datetime\DateFormatterInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\aeo_analytics\Form\ChatReportPdfForm;
 use Drupal\aeo_analytics\Service\ChatAnalyticsServiceInterface;
 use Drupal\aeo_analytics\Service\DashboardDataServiceInterface;
-use Drupal\Core\Controller\ControllerBase;
-use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\State\StateInterface;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -27,7 +29,11 @@ final class DashboardController extends ControllerBase {
     private readonly ChatAnalyticsServiceInterface $chatAnalytics,
     private readonly StateInterface $state,
     private readonly DateFormatterInterface $dateFormatter,
-  ) {}
+    private readonly CsrfTokenGenerator $csrfToken,
+    private readonly EntityTypeManagerInterface $entityTypeManager,
+  ) {
+    parent::__construct();
+  }
 
   /**
    *
@@ -38,6 +44,8 @@ final class DashboardController extends ControllerBase {
       $container->get('aeo_analytics.chat_analytics'),
       $container->get('state'),
       $container->get('date.formatter'),
+      $container->get('csrf.token'),
+      $container->get('entity_type.manager'),
     );
   }
 
@@ -545,7 +553,7 @@ final class DashboardController extends ControllerBase {
   public function refreshChatReport(Request $request): RedirectResponse {
     // CSRF validation.
     $token = $request->request->get('form_token', '');
-    if (!\Drupal::csrfToken()->validate($token, 'aeo_chat_refresh')) {
+    if (!$this->csrfToken->validate($token, 'aeo_chat_refresh')) {
       $this->messenger()->addError($this->t('Ungültiges Sicherheitstoken.'));
       return new RedirectResponse(Url::fromRoute('aeo_analytics.dashboard')->toString());
     }
@@ -877,7 +885,7 @@ final class DashboardController extends ControllerBase {
     $pendingRedemptions = 0;
 
     try {
-      $challengeStorage = \Drupal::entityTypeManager()->getStorage('team_challenge');
+      $challengeStorage = $this->entityTypeManager->getStorage('team_challenge');
       $query = $challengeStorage->getQuery()->accessCheck(FALSE)->condition('status', 'active')->count();
       $activeChallenges = (int) $query->execute();
     }
@@ -886,7 +894,7 @@ final class DashboardController extends ControllerBase {
     }
 
     try {
-      $creditStorage = \Drupal::entityTypeManager()->getStorage('team_credit');
+      $creditStorage = $this->entityTypeManager->getStorage('team_credit');
       $query = $creditStorage->getQuery()->accessCheck(FALSE)->count();
       $totalCredits = (int) $query->execute();
     }
@@ -894,7 +902,7 @@ final class DashboardController extends ControllerBase {
     }
 
     try {
-      $redemptionStorage = \Drupal::entityTypeManager()->getStorage('team_redemption');
+      $redemptionStorage = $this->entityTypeManager->getStorage('team_redemption');
       $query = $redemptionStorage->getQuery()->accessCheck(FALSE)->condition('status', 'pending')->count();
       $pendingRedemptions = (int) $query->execute();
     }
