@@ -4,12 +4,62 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Controller;
 
+use Drupal\aeo_challenges\Service\CreditServiceInterface;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Drupal\Core\Access\CsrfTokenGenerator;
 
 /**
  * Controller for teamer-facing challenge views.
  */
-final class ChallengeTeamerController extends ControllerBase {
+final class ChallengeTeamerController extends ControllerBase implements ContainerInjectionInterface {
+
+  /**
+   * The credit service.
+   *
+   * @var \Drupal\aeo_challenges\Service\CreditServiceInterface
+   */
+  private readonly CreditServiceInterface $creditService;
+
+  /**
+   * The request stack.
+   *
+   * @var \Symfony\Component\HttpFoundation\RequestStack
+   */
+  private readonly RequestStack $requestStack;
+
+  /**
+   * The CSRF token generator.
+   *
+   * @var \Drupal\Core\Access\CsrfTokenGenerator
+   */
+  private readonly CsrfTokenGenerator $csrfToken;
+
+  /**
+   * Constructs a ChallengeTeamerController.
+   */
+  public function __construct(
+    CreditServiceInterface $creditService,
+    RequestStack $requestStack,
+    CsrfTokenGenerator $csrfToken,
+  ) {
+    $this->creditService = $creditService;
+    $this->requestStack = $requestStack;
+    $this->csrfToken = $csrfToken;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container): self {
+    return new self(
+      $container->get('aeo_challenges.credit_service'),
+      $container->get('request_stack'),
+      $container->get('csrf_token'),
+    );
+  }
 
   /**
    * Displays active challenges for the current teamer.
@@ -35,6 +85,7 @@ final class ChallengeTeamerController extends ControllerBase {
     $entities = $storage->loadMultiple($ids);
 
     $rows = [];
+    /** @var \Drupal\aeo_challenges\Entity\TeamChallenge $challenge */
     foreach ($entities as $challenge) {
       $rows[] = [
         ['data' => $challenge->label()],
@@ -75,15 +126,14 @@ final class ChallengeTeamerController extends ControllerBase {
     $account = $this->currentUser();
     $userId = (int) $account->id();
 
-    $creditService = \Drupal::service('aeo_challenges.credit_service');
-    $balance = $creditService->getBalance($userId);
+    $balance = $this->creditService->getBalance($userId);
 
     // Handle POST submission with CSRF validation.
-    $request = \Drupal::request();
+    $request = $this->requestStack->getCurrentRequest();
     if ($request->isMethod('POST')) {
       $token = $request->request->get('form_token', '');
-      if (!\Drupal::csrfToken()->validate($token, 'aeo_challenges_redeem')) {
-        \Drupal::messenger()->addError(t('Ungültiges Sicherheitstoken. Bitte laden Sie die Seite neu.'));
+      if (!$this->csrfToken->validate($token, 'aeo_challenges_redeem')) {
+        $this->messenger()->addError(t('Ungültiges Sicherheitstoken. Bitte laden Sie die Seite neu.'));
       }
       else {
         $rewardId = (int) $request->request->get('reward_id');
@@ -91,26 +141,27 @@ final class ChallengeTeamerController extends ControllerBase {
 
         if ($rewardId > 0 && $cost > 0) {
           try {
-            $redemption = $creditService->redeemCredits($userId, $rewardId, $cost);
-            \Drupal::messenger()->addStatus(t('Anfrage gesendet! Deine Einlösung #%id wird vom Admin geprüft.', [
+            $redemption = $this->creditService->redeemCredits($userId, $rewardId, $cost);
+            $this->messenger()->addStatus(t('Anfrage gesendet! Deine Einlösung #%id wird vom Admin geprüft.', [
               '%id' => $redemption->id(),
             ]));
-            $balance = $creditService->getBalance($userId);
+            $balance = $this->creditService->getBalance($userId);
           }
           catch (\Throwable $e) {
-            \Drupal::messenger()->addError(t('Fehler: @msg', ['@msg' => $e->getMessage()]));
+            $this->messenger()->addError(t('Fehler: @msg', ['@msg' => $e->getMessage()]));
           }
         }
       }
     }
 
-    $csrfToken = \Drupal::csrfToken()->get('aeo_challenges_redeem');
+    $csrfToken = $this->csrfToken->get('aeo_challenges_redeem');
 
     // Build rewards table.
     $rewardStorage = $this->entityTypeManager()->getStorage('team_reward');
     $rewards = $rewardStorage->loadMultiple();
 
     $rows = [];
+    /** @var \Drupal\aeo_challenges\Entity\TeamReward $reward */
     foreach ($rewards as $reward) {
       $cost = (int) ($reward->get('credits_cost')->value ?? 0);
       $canAfford = $balance >= $cost;
