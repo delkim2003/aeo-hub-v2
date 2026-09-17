@@ -4,15 +4,64 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Controller;
 
+use Drupal\aeo_challenges\Service\CreditServiceInterface;
+use Drupal\aeo_challenges\Service\LeaderboardService;
+use Drupal\Core\Access\CsrfTokenGenerator;
+use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Drupal\user\Entity\User;
-use Drupal\Core\Controller\ControllerBase;
 
 /**
  * Admin controller for TeamChallenge overview.
  */
-final class ChallengeAdminController extends ControllerBase {
+final class ChallengeAdminController extends ControllerBase implements ContainerInjectionInterface {
+
+  /**
+   * The credit service.
+   *
+   * @var \Drupal\aeo_challenges\Service\CreditServiceInterface
+   */
+  private readonly CreditServiceInterface $creditService;
+
+  /**
+   * The leaderboard service.
+   *
+   * @var \Drupal\aeo_challenges\Service\LeaderboardService
+   */
+  private readonly LeaderboardService $leaderboardService;
+
+  /**
+   * The CSRF token generator.
+   *
+   * @var \Drupal\Core\Access\CsrfTokenGenerator
+   */
+  private readonly CsrfTokenGenerator $csrfToken;
+
+  /**
+   * Constructs a ChallengeAdminController.
+   */
+  public function __construct(
+    CreditServiceInterface $creditService,
+    LeaderboardService $leaderboardService,
+    CsrfTokenGenerator $csrfToken,
+  ) {
+    $this->creditService = $creditService;
+    $this->leaderboardService = $leaderboardService;
+    $this->csrfToken = $csrfToken;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container): self {
+    return new self(
+      $container->get('aeo_challenges.credit_service'),
+      $container->get('aeo_challenges.leaderboard_service'),
+      $container->get('csrf_token'),
+    );
+  }
 
   /**
    * Displays the challenge overview table.
@@ -65,6 +114,7 @@ final class ChallengeAdminController extends ControllerBase {
     $entities = $storage->loadMultiple();
 
     // Sort: pending first.
+    /** @var \Drupal\aeo_challenges\Entity\TeamRedemption[] $entities */
     uasort($entities, function (\Drupal\aeo_challenges\Entity\TeamRedemption $a, \Drupal\aeo_challenges\Entity\TeamRedemption $b) {
       $order = ['pending' => 0, 'approved' => 1, 'rejected' => 2];
       return ($order[$a->get('status')->value] ?? 3) <=> ($order[$b->get('status')->value] ?? 3);
@@ -75,7 +125,8 @@ final class ChallengeAdminController extends ControllerBase {
     foreach ($entities as $redemption) {
       $status = $redemption->get('status')->value;
       $uid = $redemption->get('uid')->target_id;
-      $user = $uid ? User::load($uid) : NULL;
+      /** @var \Drupal\user\Entity\User|null $user */
+      $user = $uid ? $this->entityTypeManager()->getStorage('user')->load($uid) : NULL;
       $userName = $user ? $user->getDisplayName() : "UID {$uid}";
 
       $rewardId = $redemption->get('reward_id')->value ?? '-';
@@ -87,8 +138,8 @@ final class ChallengeAdminController extends ControllerBase {
       if ($status === 'pending') {
         $approveUrl = '/admin/team-challenges/redemptions/' . $redemption->id() . '/approve';
         $rejectUrl = '/admin/team-challenges/redemptions/' . $redemption->id() . '/reject';
-        $csrfApprove = \Drupal::csrfToken()->get('aeo_redemption_' . $redemption->id());
-        $csrfReject = \Drupal::csrfToken()->get('aeo_redemption_' . $redemption->id());
+        $csrfApprove = $this->csrfToken->get('aeo_redemption_' . $redemption->id());
+        $csrfReject = $this->csrfToken->get('aeo_redemption_' . $redemption->id());
         $actions = '<form method="post" action="' . $approveUrl . '" style="display:inline">';
         $actions .= '<input type="hidden" name="form_token" value="' . $csrfApprove . '">';
         $actions .= '<button type="submit" class="btn btn-sm btn-success">' . t('Bestätigen') . '</button></form> ';
@@ -134,17 +185,17 @@ final class ChallengeAdminController extends ControllerBase {
   public function redemptionApprove($team_redemption, Request $request): RedirectResponse {
     // CSRF validation.
     $token = $request->request->get('form_token', '');
-    if (!\Drupal::csrfToken()->validate($token, 'aeo_redemption_' . $team_redemption->id())) {
-      \Drupal::messenger()->addError(t('Ungültiges Sicherheitstoken.'));
+    if (!$this->csrfToken->validate($token, 'aeo_redemption_' . $team_redemption->id())) {
+      $this->messenger()->addError(t('Ungültiges Sicherheitstoken.'));
       return new RedirectResponse('/admin/team-challenges/manage-redemptions');
     }
     try {
-      \Drupal::service('aeo_challenges.credit_service')
+      $this->creditService
         ->approveRedemption((int) $team_redemption->id());
-      \Drupal::messenger()->addStatus(t('Redemption #%id wurde bestätigt.', ['%id' => $team_redemption->id()]));
+      $this->messenger()->addStatus(t('Redemption #%id wurde bestätigt.', ['%id' => $team_redemption->id()]));
     }
     catch (\Throwable $e) {
-      \Drupal::messenger()->addError(t('Fehler: @msg', ['@msg' => $e->getMessage()]));
+      $this->messenger()->addError(t('Fehler: @msg', ['@msg' => $e->getMessage()]));
     }
 
     return new RedirectResponse('/admin/team-challenges/manage-redemptions');
@@ -162,17 +213,17 @@ final class ChallengeAdminController extends ControllerBase {
   public function redemptionReject($team_redemption, Request $request): RedirectResponse {
     // CSRF validation.
     $token = $request->request->get('form_token', '');
-    if (!\Drupal::csrfToken()->validate($token, 'aeo_redemption_' . $team_redemption->id())) {
-      \Drupal::messenger()->addError(t('Ungültiges Sicherheitstoken.'));
+    if (!$this->csrfToken->validate($token, 'aeo_redemption_' . $team_redemption->id())) {
+      $this->messenger()->addError(t('Ungültiges Sicherheitstoken.'));
       return new RedirectResponse('/admin/team-challenges/manage-redemptions');
     }
     try {
-      \Drupal::service('aeo_challenges.credit_service')
+      $this->creditService
         ->rejectRedemption((int) $team_redemption->id());
-      \Drupal::messenger()->addStatus(t('Redemption #%id wurde abgelehnt.', ['%id' => $team_redemption->id()]));
+      $this->messenger()->addStatus(t('Redemption #%id wurde abgelehnt.', ['%id' => $team_redemption->id()]));
     }
     catch (\Throwable $e) {
-      \Drupal::messenger()->addError(t('Fehler: @msg', ['@msg' => $e->getMessage()]));
+      $this->messenger()->addError(t('Fehler: @msg', ['@msg' => $e->getMessage()]));
     }
 
     return new RedirectResponse('/admin/team-challenges/manage-redemptions');
@@ -185,11 +236,12 @@ final class ChallengeAdminController extends ControllerBase {
    *   A render array.
    */
   public function leaderboard(): array {
-    $entries = \Drupal::service('aeo_challenges.leaderboard_service')->getLeaderboard();
+    $entries = $this->leaderboardService->getLeaderboard();
 
     $rows = [];
     foreach ($entries as $entry) {
-      $user = User::load($entry['uid']);
+      /** @var \Drupal\user\Entity\User|null $user */
+      $user = $this->entityTypeManager()->getStorage('user')->load($entry['uid']);
       $name = $user ? $user->getDisplayName() : $entry['name'];
 
       $medal = '';
