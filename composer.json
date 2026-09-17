@@ -39,8 +39,13 @@
         "predis/predis": "^3.5"
     },
     "require-dev": {
+        "drupal/coder": "^9.0",
         "drupal/devel": "^5.5",
-        "phpunit/phpunit": "^12.0"
+        "mglaman/phpstan-drupal": "^2.2",
+        "phpstan/phpstan": "^2.2",
+        "phpunit/phpunit": "^12.0",
+        "vincentlanglet/twig-cs-fixer": "^3.14",
+        "wotnak/twig-cs-fixer-drupal": "^2.0"
     },
     "conflict": {
         "drupal/drupal": "*"
