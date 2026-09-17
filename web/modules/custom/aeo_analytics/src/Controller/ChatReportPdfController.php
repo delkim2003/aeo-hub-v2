@@ -7,6 +7,7 @@ namespace Drupal\aeo_analytics\Controller;
 use Dompdf\Dompdf;
 use Drupal\aeo_analytics\Service\ChatAnalyticsServiceInterface;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,6 +20,7 @@ final class ChatReportPdfController extends ControllerBase {
 
   public function __construct(
     private readonly ChatAnalyticsServiceInterface $chatAnalytics,
+    private readonly LoggerChannelFactoryInterface $loggerFactory,
   ) {}
 
   /**
@@ -27,6 +29,7 @@ final class ChatReportPdfController extends ControllerBase {
   public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('aeo_analytics.chat_analytics'),
+      $container->get('logger.factory'),
     );
   }
 
@@ -64,7 +67,7 @@ final class ChatReportPdfController extends ControllerBase {
       $output = $dompdf->output();
     }
     catch (\Throwable $e) {
-      \Drupal::logger('aeo_analytics')->error('PDF generation failed: @msg', ['@msg' => $e->getMessage()]);
+      $this->loggerFactory->get('aeo_analytics')->error('PDF generation failed: @msg', ['@msg' => $e->getMessage()]);
       return new Response('PDF-Generierung fehlgeschlagen.', 500);
     }
 
