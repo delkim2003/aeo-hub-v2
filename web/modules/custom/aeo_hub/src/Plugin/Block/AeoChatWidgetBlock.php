@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_hub\Plugin\Block;
 
+use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Core\Block\BlockBase;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides the AEO Chat Widget block.
@@ -18,7 +21,33 @@ use Drupal\Core\Block\BlockBase;
  *   category = @Translation("AEO Hub"),
  * )
  */
-final class AeoChatWidgetBlock extends BlockBase {
+final class AeoChatWidgetBlock extends BlockBase implements ContainerFactoryPluginInterface {
+
+  /**
+   * @param array $configuration
+   * @param string $plugin_id
+   * @param mixed $plugin_definition
+   */
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    private readonly CsrfTokenGenerator $csrfToken,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('csrf.token'),
+    );
+  }
 
   /**
    * {@inheritdoc}
@@ -31,7 +60,7 @@ final class AeoChatWidgetBlock extends BlockBase {
         // CSRF-Token fuer die geschuetzten Chat-Routen (Audit S-P0.3).
         'drupalSettings' => [
           'aeo_chat_widget' => [
-            'csrfToken' => \Drupal::csrfToken()->get(),
+            'csrfToken' => $this->csrfToken->get(),
           ],
         ],
       ],
