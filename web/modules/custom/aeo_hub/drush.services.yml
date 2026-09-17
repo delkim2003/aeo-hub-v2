@@ -1,5 +1,6 @@
 services:
   aeo_hub.commands:
     class: Drupal\aeo_hub\Commands\AeoHubCommands
+    arguments: ['@state', '@entity_type.manager', '@queue', '@aeo_analytics.score_calculator']
     tags:
       - { name: drush.command }
