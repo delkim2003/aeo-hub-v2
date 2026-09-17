@@ -9,6 +9,7 @@ use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use Drupal\Core\Path\PathMatcherInterface;
 use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
 use Drupal\paragraphs\ParagraphInterface;
@@ -25,6 +26,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly FileUrlGeneratorInterface $fileUrlGenerator,
     private readonly RequestStack $requestStack,
+    private readonly PathMatcherInterface $pathMatcher,
   ) {}
 
   /**
@@ -212,7 +214,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
 
       // Product-List nur auf der Frontpage.
       try {
-        if (\Drupal::service('path.matcher')->isFrontPage()) {
+        if ($this->pathMatcher->isFrontPage()) {
           $productList = $this->generateProductListJsonLd(4);
           if (!empty($productList['itemListElement'])) {
             $graph[] = $productList;
@@ -716,7 +718,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
    * ItemList-JSON-LD mit den neuesten Produkten (für die Startseite).
    */
   public function generateProductListJsonLd(int $limit = 4): array {
-    $nids = \Drupal::entityQuery('node')
+    $nids = $this->entityTypeManager->getStorage('node')->getQuery()
       ->condition('type', 'product')
       ->condition('status', 1)
       ->sort('created', 'DESC')
@@ -726,7 +728,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     if (empty($nids)) {
       return [];
     }
-    $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple($nids);
+    $nodes = $this->entityTypeManager->getStorage('node')->loadMultiple($nids);
     $items = [];
     $index = 1;
     /** @var \Drupal\node\NodeInterface $node */
