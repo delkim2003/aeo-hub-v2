@@ -91,24 +91,24 @@ final class SettingsForm extends ConfigFormBase {
         $result = $this->validateDeepSeekKey($key);
         switch ($result['status']) {
           case 'ok':
-            \Drupal::messenger()->addStatus($this->t('DeepSeek-API-Key gespeichert und Verbindung OK.'));
+            $this->messenger()->addStatus($this->t('DeepSeek-API-Key gespeichert und Verbindung OK.'));
             break;
 
           case 'invalid':
-            \Drupal::messenger()->addError($this->t('Key gespeichert, aber API lehnt ab (401).'));
+            $this->messenger()->addError($this->t('Key gespeichert, aber API lehnt ab (401).'));
             break;
 
           case 'unreachable':
-            \Drupal::messenger()->addWarning($this->t('Key gespeichert, aber API nicht erreichbar.'));
+            $this->messenger()->addWarning($this->t('Key gespeichert, aber API nicht erreichbar.'));
             break;
         }
       }
       catch (\Throwable $e) {
-        \Drupal::messenger()->addWarning($this->t('Key gespeichert, aber API-Validierung fehlgeschlagen.'));
+        $this->messenger()->addWarning($this->t('Key gespeichert, aber API-Validierung fehlgeschlagen.'));
       }
     }
     else {
-      \Drupal::messenger()->addStatus($this->t('Einstellungen gespeichert (kein API-Key hinterlegt).'));
+      $this->messenger()->addStatus($this->t('Einstellungen gespeichert (kein API-Key hinterlegt).'));
     }
   }
 
