@@ -8,6 +8,7 @@ use Drupal\aeo_hub\Exception\LlmException;
 use Drupal\aeo_hub\Service\LlmClientInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\State\StateInterface;
 
 /**
@@ -20,6 +21,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     private readonly LlmClientInterface $llmClient,
     private readonly StateInterface $state,
     private readonly ConfigFactoryInterface $configFactory,
+    private readonly LoggerChannelFactoryInterface $loggerFactory,
   ) {}
 
   /**
@@ -540,7 +542,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
    *
    */
   private function logWarning(string $message, array $context = []): void {
-    \Drupal::logger('aeo_analytics')->warning($message, $context);
+    $this->loggerFactory->get('aeo_analytics')->warning($message, $context);
   }
 
 }
