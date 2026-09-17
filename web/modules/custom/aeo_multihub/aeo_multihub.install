@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * @file
+ */
+
 declare(strict_types=1);
 
 /**
@@ -7,6 +11,7 @@ declare(strict_types=1);
  * Install, update and uninstall functions for the AEO MultiHub module.
  */
 
+use Drupal\node\NodeInterface;
 use Drupal\aeo_multihub\Entity\Hub;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
@@ -118,7 +123,7 @@ function aeo_multihub_update_8002(&$sandbox): void {
     ->load('node.field_faq_reference');
 
   if ($field_storage === NULL) {
-    $field_storage = \Drupal\field\Entity\FieldStorageConfig::create([
+    $field_storage = FieldStorageConfig::create([
       'field_name' => 'field_faq_reference',
       'entity_type' => 'node',
       'type' => 'entity_reference',
@@ -137,7 +142,7 @@ function aeo_multihub_update_8002(&$sandbox): void {
     ->load('node.blog.field_faq_reference');
 
   if ($field === NULL) {
-    $field = \Drupal\field\Entity\FieldConfig::create([
+    $field = FieldConfig::create([
       'field_storage' => $field_storage,
       'bundle' => 'blog',
       'label' => 'Verknüpfte FAQs',
@@ -169,7 +174,7 @@ function aeo_multihub_update_8003(&$sandbox): void {
 
   // ── body (text_with_summary) ──
   if ($storage->load('node.body') === NULL) {
-    \Drupal\field\Entity\FieldStorageConfig::create([
+    FieldStorageConfig::create([
       'field_name' => 'body',
       'entity_type' => 'node',
       'type' => 'text_with_summary',
@@ -177,7 +182,7 @@ function aeo_multihub_update_8003(&$sandbox): void {
     ])->save();
   }
   if (\Drupal::entityTypeManager()->getStorage('field_config')->load('node.blog.body') === NULL) {
-    \Drupal\field\Entity\FieldConfig::create([
+    FieldConfig::create([
       'field_storage' => $storage->load('node.body'),
       'bundle' => 'blog',
       'label' => 'Body',
@@ -187,7 +192,7 @@ function aeo_multihub_update_8003(&$sandbox): void {
 
   // ── field_image (image) ──
   if ($storage->load('node.field_image') === NULL) {
-    \Drupal\field\Entity\FieldStorageConfig::create([
+    FieldStorageConfig::create([
       'field_name' => 'field_image',
       'entity_type' => 'node',
       'type' => 'image',
@@ -196,7 +201,7 @@ function aeo_multihub_update_8003(&$sandbox): void {
     ])->save();
   }
   if (\Drupal::entityTypeManager()->getStorage('field_config')->load('node.blog.field_image') === NULL) {
-    \Drupal\field\Entity\FieldConfig::create([
+    FieldConfig::create([
       'field_storage' => $storage->load('node.field_image'),
       'bundle' => 'blog',
       'label' => 'Bild',
@@ -211,7 +216,7 @@ function aeo_multihub_update_8003(&$sandbox): void {
 
   // ── field_tags (entity_reference → taxonomy_term, tags) ──
   if ($storage->load('node.field_tags') === NULL) {
-    \Drupal\field\Entity\FieldStorageConfig::create([
+    FieldStorageConfig::create([
       'field_name' => 'field_tags',
       'entity_type' => 'node',
       'type' => 'entity_reference',
@@ -221,7 +226,7 @@ function aeo_multihub_update_8003(&$sandbox): void {
     ])->save();
   }
   if (\Drupal::entityTypeManager()->getStorage('field_config')->load('node.blog.field_tags') === NULL) {
-    \Drupal\field\Entity\FieldConfig::create([
+    FieldConfig::create([
       'field_storage' => $storage->load('node.field_tags'),
       'bundle' => 'blog',
       'label' => 'Tags',
@@ -318,7 +323,7 @@ function aeo_multihub_update_8005(&$sandbox): void {
       'weight' => 1.5,
       'region' => 'content',
       'settings' => [
-        'link' => true,
+        'link' => TRUE,
       ],
     ]);
     $view_display->save();
@@ -492,14 +497,14 @@ function aeo_multihub_update_8008(&$sandbox): void {
   // ── 7. Migration: nid 18 gets 1 inline faq_item ──
   $node_storage = $etm->getStorage('node');
   $blog = $node_storage->load(18);
-  if ($blog instanceof \Drupal\node\NodeInterface && $blog->bundle() === 'blog') {
+  if ($blog instanceof NodeInterface && $blog->bundle() === 'blog') {
     $faq_refs = $blog->get('field_faq_reference')->referencedEntities();
     $faqNode = !empty($faq_refs) ? reset($faq_refs) : NULL;
 
     $question = 'CT Test faq 1785567476';
     $answer = 'Das ist die Antwort auf die Test-FAQ.';
 
-    if ($faqNode instanceof \Drupal\node\NodeInterface && $faqNode->bundle() === 'faq') {
+    if ($faqNode instanceof NodeInterface && $faqNode->bundle() === 'faq') {
       $question = $faqNode->getTitle();
 
       $answer = '';
@@ -616,16 +621,16 @@ function aeo_multihub_update_8009(&$sandbox): void {
  */
 function aeo_multihub_update_8010(&$sandbox): void {
   $patterns = [
-    'blog'          => ['label' => 'Blog',          'pattern' => '/blog/[node:title]'],
-    'faq'           => ['label' => 'FAQ',           'pattern' => '/faq/[node:title]'],
-    'product'       => ['label' => 'Produkt',       'pattern' => '/produkte/[node:title]'],
-    'autor'         => ['label' => 'Autor',         'pattern' => '/autor/[node:title]'],
-    'event'         => ['label' => 'Event',         'pattern' => '/event/[node:title]'],
-    'howto'         => ['label' => 'HowTo',         'pattern' => '/howto/[node:title]'],
+    'blog'          => ['label' => 'Blog', 'pattern' => '/blog/[node:title]'],
+    'faq'           => ['label' => 'FAQ', 'pattern' => '/faq/[node:title]'],
+    'product'       => ['label' => 'Produkt', 'pattern' => '/produkte/[node:title]'],
+    'autor'         => ['label' => 'Autor', 'pattern' => '/autor/[node:title]'],
+    'event'         => ['label' => 'Event', 'pattern' => '/event/[node:title]'],
+    'howto'         => ['label' => 'HowTo', 'pattern' => '/howto/[node:title]'],
     'localbusiness' => ['label' => 'LocalBusiness', 'pattern' => '/localbusiness/[node:title]'],
-    'page'          => ['label' => 'Page',          'pattern' => '/page/[node:title]'],
-    'video'         => ['label' => 'Video',         'pattern' => '/video/[node:title]'],
-    'article'       => ['label' => 'Artikel',       'pattern' => '/article/[node:title]'],
+    'page'          => ['label' => 'Page', 'pattern' => '/page/[node:title]'],
+    'video'         => ['label' => 'Video', 'pattern' => '/video/[node:title]'],
+    'article'       => ['label' => 'Artikel', 'pattern' => '/article/[node:title]'],
   ];
 
   $storage = \Drupal::entityTypeManager()->getStorage('pathauto_pattern');
@@ -686,7 +691,7 @@ function aeo_multihub_update_8011(&$sandbox): void {
 /**
  * P9.16: Register shopify_api_secret in last-installed schema.
  *
- * update_8001 added the database column manually via schema()->addField(),
+ * Update_8001 added the database column manually via schema()->addField(),
  * but EntityDefinitionUpdateManager was never called. Drupal's internal
  * storage schema-mapping does not know about the column, so the entity
  * storage layer silently drops shopify_api_secret on every save.
@@ -765,10 +770,10 @@ function aeo_multihub_update_8013(&$sandbox): void {
           'handler' => 'default:file',
           'handler_settings' => [],
         ],
-'translatable' => TRUE,
-    ])->save();
+        'translatable' => TRUE,
+      ])->save();
+    }
   }
-}
 
   $fd_storage = $etm->getStorage('entity_form_display');
   foreach ($bundles as $bundle) {
@@ -839,7 +844,7 @@ function aeo_multihub_update_8014(&$sandbox): void {
     $contact_nid = reset($existing)->id();
   }
 
-  // Ensure /kontakt alias exists
+  // Ensure /kontakt alias exists.
   $alias_storage = $etm->getStorage('path_alias');
   $existing_alias = $alias_storage->loadByProperties(['alias' => '/kontakt']);
   if (empty($existing_alias) && $contact_nid !== NULL) {

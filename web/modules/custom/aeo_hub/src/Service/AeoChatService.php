@@ -11,6 +11,9 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Routing\UrlGeneratorInterface;
 
+/**
+ *
+ */
 final class AeoChatService implements AeoChatServiceInterface {
 
   private const STOPWORDS = [
@@ -37,6 +40,9 @@ final class AeoChatService implements AeoChatServiceInterface {
     private readonly UrlGeneratorInterface $urlGenerator,
   ) {}
 
+  /**
+   *
+   */
   public function retrieve(string $query, int $limit = 5): array {
     $tokens = $this->tokenizeQuery($query);
     if (empty($tokens)) {
@@ -148,6 +154,9 @@ final class AeoChatService implements AeoChatServiceInterface {
     return array_slice($scored, 0, $limit);
   }
 
+  /**
+   *
+   */
   public function generateAnswer(string $question, array $contexts, array $history = []): array {
     $config = $this->configFactory->get('aeo_hub.settings');
     $systemPrompt = $config->get('chat_system_prompt') ?: '';
@@ -205,6 +214,9 @@ final class AeoChatService implements AeoChatServiceInterface {
     return $this->parseResponse($response, $validContexts, $systemPrompt);
   }
 
+  /**
+   *
+   */
   public function isGreeting(string $question): bool {
     $q = mb_strtolower(trim($question));
     $q = preg_replace('/[^a-zäöüß\s]/u', ' ', $q);
@@ -221,6 +233,9 @@ final class AeoChatService implements AeoChatServiceInterface {
     return TRUE;
   }
 
+  /**
+   *
+   */
   public function isCapabilityQuestion(string $question): bool {
     $q = mb_strtolower(trim($question));
     $q = preg_replace('/[^a-zäöüß\s]/u', ' ', $q);
@@ -233,6 +248,9 @@ final class AeoChatService implements AeoChatServiceInterface {
     return FALSE;
   }
 
+  /**
+   *
+   */
   private function tokenizeQuery(string $query): array {
     $normalized = mb_strtolower($query);
     $normalized = preg_replace('/[^a-zäöüß0-9\s]/u', ' ', $normalized);
@@ -250,6 +268,9 @@ final class AeoChatService implements AeoChatServiceInterface {
     return array_values(array_unique($tokens));
   }
 
+  /**
+   *
+   */
   private function stemText(string $text): array {
     $lower = mb_strtolower($text);
     $words = preg_split('/[^a-zäöüß0-9]+/u', $lower);
@@ -264,6 +285,9 @@ final class AeoChatService implements AeoChatServiceInterface {
     return array_values(array_unique($stems));
   }
 
+  /**
+   *
+   */
   private function stemWord(string $word): string {
     if (mb_strlen($word) > 5) {
       $suffixes = ['ung', 'en', 'er', 'ns', 'es', 'n', 'e', 's'];
@@ -359,7 +383,7 @@ final class AeoChatService implements AeoChatServiceInterface {
       $answer = (string) $answer;
       $rawSources = $decoded['sources'] ?? [];
 
-      // If no explicit answer but content seems usable, use it
+      // If no explicit answer but content seems usable, use it.
       if ($answer === '' && isset($decoded['response'])) {
         $answer = (string) $decoded['response'];
       }
@@ -399,8 +423,8 @@ final class AeoChatService implements AeoChatServiceInterface {
         continue;
       }
       $seen[] = $idx;
-      $ctx = $contexts[$idx - 1] ?? null;
-      if ($ctx !== null) {
+      $ctx = $contexts[$idx - 1] ?? NULL;
+      if ($ctx !== NULL) {
         $sources[] = [
           'title' => $ctx['title'],
           'url' => $ctx['url'],

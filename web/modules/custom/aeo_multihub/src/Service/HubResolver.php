@@ -175,7 +175,7 @@ final class HubResolver implements HubResolverInterface {
         }
       }
       catch (\Throwable) {
-        // Fallback
+        // Fallback.
       }
       return 'Watercraft';
     }

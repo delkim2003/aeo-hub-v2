@@ -8,6 +8,9 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Site\Settings;
 use Drupal\Core\State\StateInterface;
 
+/**
+ *
+ */
 final class ChatBudgetService implements ChatBudgetServiceInterface {
 
   public function __construct(
@@ -24,6 +27,9 @@ final class ChatBudgetService implements ChatBudgetServiceInterface {
     return substr(hash_hmac('sha256', $clientKey, $salt), 0, 16);
   }
 
+  /**
+   *
+   */
   public function isAllowed(string $clientKey): bool {
     $config = $this->configFactory->get('aeo_hub.settings');
     $ipDailyLimit = (int) ($config->get('chat_budget_ip_daily') ?: 5000);
@@ -55,6 +61,9 @@ final class ChatBudgetService implements ChatBudgetServiceInterface {
     return TRUE;
   }
 
+  /**
+   *
+   */
   public function increment(string $clientKey, int $tokens): void {
     $date = date('Ymd');
     $month = date('Ym');
@@ -69,6 +78,9 @@ final class ChatBudgetService implements ChatBudgetServiceInterface {
     $this->state->set($globalMonthKey, (int) $this->state->get($globalMonthKey, 0) + $tokens);
   }
 
+  /**
+   *
+   */
   public function getUsage(): array {
     $config = $this->configFactory->get('aeo_hub.settings');
     $globalDailyLimit = (int) ($config->get('chat_budget_global_daily') ?: 100000);

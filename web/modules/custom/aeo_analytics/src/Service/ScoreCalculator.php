@@ -8,6 +8,9 @@ use Drupal\aeo_hub\Service\JsonLdGeneratorInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\node\NodeInterface;
 
+/**
+ *
+ */
 final class ScoreCalculator implements ScoreCalculatorInterface {
 
   public function __construct(
@@ -15,6 +18,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     private readonly ConfigFactoryInterface $configFactory,
   ) {}
 
+  /**
+   *
+   */
   public function calculateNodeScore(NodeInterface $node): array {
     $score = 0;
     $factors = [];
@@ -130,6 +136,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     ];
   }
 
+  /**
+   *
+   */
   private function evaluateAnswerFirst(NodeInterface $node): int {
     if (!$node->hasField('field_aeo_answer') || $node->get('field_aeo_answer')->isEmpty()) {
       return 0;
@@ -145,6 +154,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     return 10;
   }
 
+  /**
+   *
+   */
   private function evaluateJsonLd(NodeInterface $node): int {
     $title = $node->getTitle();
     if ($title === NULL || (is_string($title) && trim($title) === '')) {
@@ -161,6 +173,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     return 0;
   }
 
+  /**
+   *
+   */
   private function evaluateTitle(NodeInterface $node): int {
     $title = $node->getTitle();
     if ($title === NULL || (is_string($title) && trim($title) === '')) {
@@ -186,6 +201,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     return $base;
   }
 
+  /**
+   *
+   */
   private function evaluateMetaDescription(NodeInterface $node): int {
     if (!$node->hasField('field_aeo_answer') || $node->get('field_aeo_answer')->isEmpty()) {
       return 0;
@@ -198,6 +216,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     return 10;
   }
 
+  /**
+   *
+   */
   private function evaluateHeadings(NodeInterface $node): int {
     $bodyHtml = $this->getBodyHtml($node);
     if ($bodyHtml === NULL) {
@@ -221,6 +242,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     return $score;
   }
 
+  /**
+   *
+   */
   private function evaluateContentDepth(NodeInterface $node): int {
     $bodyHtml = $this->getBodyHtml($node);
     if ($bodyHtml === NULL) {
@@ -262,6 +286,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     return $score;
   }
 
+  /**
+   *
+   */
   private function evaluateKeywordRelevance(NodeInterface $node): int {
     $title = $node->getTitle();
     if ($title === NULL || (is_string($title) && trim($title) === '')) {
@@ -286,6 +313,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     return 0;
   }
 
+  /**
+   *
+   */
   private function evaluateImages(NodeInterface $node): int {
     $bodyHtml = $this->getBodyHtml($node);
     if ($bodyHtml === NULL || $bodyHtml === '') {
@@ -308,6 +338,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     return $hasAlt ? 7 : 3;
   }
 
+  /**
+   *
+   */
   private function evaluateLinks(NodeInterface $node): int {
     $internalCount = 0;
 
@@ -325,7 +358,6 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
 
     // field_faq_reference existiert nicht mehr (FAQ-Umbau auf Inline-Paragraphs, 5.25b).
     // Der alte Check war toter Code — hasField() lieferte immer false.
-
     if ($internalCount >= 2) {
       return 7;
     }
@@ -335,6 +367,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     return 0;
   }
 
+  /**
+   *
+   */
   private function buildTips(string $name, int $score, int $max): array {
     return match (TRUE) {
       $name === 'answer_first' && $score === 0 => [
@@ -422,6 +457,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     };
   }
 
+  /**
+   *
+   */
   private function getBodyHtml(NodeInterface $node): ?string {
     if (!$node->hasField('body') || $node->get('body')->isEmpty()) {
       return NULL;
@@ -430,6 +468,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     return (string) ($bodyValue[0]['value'] ?? '');
   }
 
+  /**
+   *
+   */
   private function getBodyText(NodeInterface $node): ?string {
     $html = $this->getBodyHtml($node);
     if ($html === NULL || $html === '') {

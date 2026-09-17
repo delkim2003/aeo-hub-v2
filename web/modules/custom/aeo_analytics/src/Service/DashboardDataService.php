@@ -15,8 +15,10 @@ use Drupal\Core\Entity\EntityRepositoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\node\NodeInterface;
-use Drupal\aeo_analytics\Service\ChatAnalyticsServiceInterface;
 
+/**
+ *
+ */
 final class DashboardDataService implements DashboardDataServiceInterface {
 
   use StringTranslationTrait;
@@ -36,6 +38,9 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     private readonly ChatAnalyticsServiceInterface $chatAnalytics,
   ) {}
 
+  /**
+   *
+   */
   public function buildDashboardData(): array {
     return [
       'stats' => $this->getStats(),
@@ -51,6 +56,9 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     ];
   }
 
+  /**
+   *
+   */
   public function getStats(): array {
     $nodeStorage = $this->entityTypeManager->getStorage('node');
     $cmsStorage = $this->entityTypeManager->getStorage('content_moderation_state');
@@ -138,6 +146,9 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     ];
   }
 
+  /**
+   *
+   */
   public function getScoreDistribution(): array {
     $nodeStorage = $this->entityTypeManager->getStorage('node');
     $bundles = $this->entityTypeManager->getStorage('node_type')->loadMultiple();
@@ -202,10 +213,16 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     ];
   }
 
+  /**
+   *
+   */
   public function getCrawlerStats(): array {
     return $this->llmTracker->getCrawlerStats();
   }
 
+  /**
+   *
+   */
   public function getLatestNodes(int $limit = 10): array {
     $nodeStorage = $this->entityTypeManager->getStorage('node');
     $nids = $nodeStorage->getQuery()
@@ -251,6 +268,9 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     return $latest;
   }
 
+  /**
+   *
+   */
   public function getContentTypes(): array {
     $nodeTypeStorage = $this->entityTypeManager->getStorage('node_type');
     $nodeStorage = $this->entityTypeManager->getStorage('node');
@@ -274,6 +294,9 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     return $result;
   }
 
+  /**
+   *
+   */
   public function getHubs(): array {
     $nodeStorage = $this->entityTypeManager->getStorage('node');
     $nids = $nodeStorage->getQuery()
@@ -332,6 +355,9 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     return $result;
   }
 
+  /**
+   *
+   */
   private function getSitemapCached(): string {
     if ($this->sitemapCache !== NULL) {
       return $this->sitemapCache;
@@ -349,6 +375,9 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     return $this->sitemapCache;
   }
 
+  /**
+   *
+   */
   private function getLlmsTxtCached(): string {
     if ($this->llmsTxtCache !== NULL) {
       return $this->llmsTxtCache;
@@ -366,6 +395,9 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     return $this->llmsTxtCache;
   }
 
+  /**
+   *
+   */
   private function checkJsonLd(NodeInterface $node): bool {
     try {
       $json = $this->jsonLdGenerator->generateForNode($node);
@@ -376,6 +408,9 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     }
   }
 
+  /**
+   *
+   */
   private function moderationStateOf(NodeInterface $node): string {
     if ($node->hasField('moderation_state') && !$node->get('moderation_state')->isEmpty()) {
       return (string) $node->get('moderation_state')->value;
@@ -384,6 +419,9 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     return 'unmoderated';
   }
 
+  /**
+   *
+   */
   private function scoreOf(NodeInterface $node): int {
     if (!$node->hasField('field_aeo_score') || $node->get('field_aeo_score')->isEmpty()) {
       return 0;
@@ -391,6 +429,9 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     return (int) $node->get('field_aeo_score')->value;
   }
 
+  /**
+   *
+   */
   private function getChatAnalytics(): array {
     try {
       return $this->chatAnalytics->getStats(30);
@@ -400,6 +441,9 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     }
   }
 
+  /**
+   *
+   */
   private function getChatBusinessReport(): array {
     try {
       return $this->chatAnalytics->generateBusinessReport(30);
@@ -409,6 +453,9 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     }
   }
 
+  /**
+   *
+   */
   public function getLlmStats(): array {
     try {
       return $this->llmTracker->getStats();

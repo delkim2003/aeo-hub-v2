@@ -16,6 +16,9 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
+/**
+ *
+ */
 final class HubApiController extends ControllerBase {
 
   public function __construct(
@@ -26,6 +29,9 @@ final class HubApiController extends ControllerBase {
     private readonly LlmTrackerInterface $llmTracker,
   ) {}
 
+  /**
+   *
+   */
   public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('aeo_hub.jsonld_generator'),
@@ -36,11 +42,17 @@ final class HubApiController extends ControllerBase {
     );
   }
 
+  /**
+   *
+   */
   public function jsonld(): JsonResponse {
     $this->llmTracker->trackRequest('/jsonld');
     return new JsonResponse($this->jsonLdGenerator->generateSiteJsonLd());
   }
 
+  /**
+   *
+   */
   public function node(NodeInterface $node): Response {
     $this->llmTracker->trackRequest('/node/jsonld');
     if (!$node->isPublished()) {
@@ -53,16 +65,25 @@ final class HubApiController extends ControllerBase {
     return new Response($json, 200, ['Content-Type' => 'application/json']);
   }
 
+  /**
+   *
+   */
   public function llmsTxt(): Response {
     $this->llmTracker->trackRequest('/llms.txt');
     return new Response($this->llmsTxtGenerator->generate(), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
   }
 
+  /**
+   *
+   */
   public function sitemapXml(): Response {
     $this->llmTracker->trackRequest('/sitemap.xml');
     return new Response($this->sitemapGenerator->generate(), 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
   }
 
+  /**
+   *
+   */
   public function robotsTxt(): Response {
     $host = \Drupal::request()->getSchemeAndHttpHost();
     $sitemapUrl = $host . '/sitemap.xml';
@@ -154,4 +175,5 @@ final class HubApiController extends ControllerBase {
 
     return new Response(implode("\n", $lines), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
   }
+
 }

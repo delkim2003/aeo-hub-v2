@@ -6,6 +6,9 @@ namespace Drupal\aeo_analytics\Service;
 
 use Drupal\Core\Database\Connection;
 
+/**
+ *
+ */
 final class ChatLoggerService implements ChatLoggerServiceInterface {
 
   private const RETENTION_SECONDS = 30 * 86400;
@@ -14,6 +17,9 @@ final class ChatLoggerService implements ChatLoggerServiceInterface {
     private readonly Connection $database,
   ) {}
 
+  /**
+   *
+   */
   public function log(string $question, string $answer, array $sources, bool $answeredOk, int $tokens, string $hub = 'default', bool $degraded = FALSE): void {
     $question = $this->anonymizePii($question);
     $answer = $this->anonymizePii($answer);
@@ -42,6 +48,9 @@ final class ChatLoggerService implements ChatLoggerServiceInterface {
       ->execute();
   }
 
+  /**
+   *
+   */
   private function anonymizePii(string $text): string {
     // Reihenfolge wichtig: E-Mail → IBAN → Kreditkarte → Telefon → lange Zahlen.
     $text = preg_replace('/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i', '[email]', $text);
@@ -56,6 +65,9 @@ final class ChatLoggerService implements ChatLoggerServiceInterface {
     return $text;
   }
 
+  /**
+   *
+   */
   private function buildQuestionStem(string $question): string {
     $stem = mb_strtolower($question);
     $stem = preg_replace('/[^a-zäöüß0-9\s]/u', ' ', $stem);

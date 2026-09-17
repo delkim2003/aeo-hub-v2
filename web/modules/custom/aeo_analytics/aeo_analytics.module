@@ -1,7 +1,12 @@
 <?php
 
+/**
+ * @file
+ */
+
 declare(strict_types=1);
 
+use Drupal\Core\Url;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\node\NodeInterface;
@@ -112,6 +117,7 @@ function aeo_analytics_entity_presave(EntityInterface $entity): void {
     );
   }
 }
+
 /**
  * Implements hook_toolbar_alter().
  *
@@ -128,6 +134,10 @@ function aeo_analytics_toolbar_alter(&$build) {
     }
   }
 }
+
+/**
+ *
+ */
 function aeo_analytics_toolbar(): array {
   $items = [];
   $account = \Drupal::currentUser();
@@ -138,7 +148,7 @@ function aeo_analytics_toolbar(): array {
       'tab' => [
         '#type' => 'link',
         '#title' => t('Mein Dashboard'),
-        '#url' => \Drupal\Core\Url::fromRoute('aeo_analytics.teamer_dashboard'),
+        '#url' => Url::fromRoute('aeo_analytics.teamer_dashboard'),
         '#attributes' => [
           'class' => ['toolbar-icon', 'toolbar-icon-aeo-analytics-dashboard'],
           'title' => t('Mein Teamer-Dashboard'),
@@ -154,7 +164,7 @@ function aeo_analytics_toolbar(): array {
       'tab' => [
         '#type' => 'link',
         '#title' => t('Hubs'),
-        '#url' => \Drupal\Core\Url::fromRoute('entity.aeo_hub.collection'),
+        '#url' => Url::fromRoute('entity.aeo_hub.collection'),
         '#attributes' => [
           'class' => ['toolbar-icon', 'toolbar-icon-hub'],
           'title' => t('AEO Hubs verwalten'),
@@ -167,7 +177,7 @@ function aeo_analytics_toolbar(): array {
       'tab' => [
         '#type' => 'link',
         '#title' => t('Inhalte'),
-        '#url' => \Drupal\Core\Url::fromRoute('system.admin_content'),
+        '#url' => Url::fromRoute('system.admin_content'),
         '#attributes' => [
           'class' => ['toolbar-icon', 'toolbar-icon-promotion'],
           'title' => t('Alle Inhalte verwalten'),
@@ -180,7 +190,7 @@ function aeo_analytics_toolbar(): array {
       'tab' => [
         '#type' => 'link',
         '#title' => t('Einstellungen'),
-        '#url' => \Drupal\Core\Url::fromRoute('aeo_hub.settings'),
+        '#url' => Url::fromRoute('aeo_hub.settings'),
         '#attributes' => [
           'class' => ['toolbar-icon', 'toolbar-icon-settings'],
           'title' => t('AEO Hub Einstellungen'),

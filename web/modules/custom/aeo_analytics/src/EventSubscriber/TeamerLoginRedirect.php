@@ -22,6 +22,9 @@ final class TeamerLoginRedirect implements EventSubscriberInterface {
     private readonly HubResolverInterface $hubResolver,
   ) {}
 
+  /**
+   *
+   */
   public function onKernelRequest(RequestEvent $event): void {
     if (!$event->isMainRequest()) {
       return;
@@ -48,10 +51,16 @@ final class TeamerLoginRedirect implements EventSubscriberInterface {
     $event->setResponse(new RedirectResponse($url));
   }
 
+  /**
+   *
+   */
   public static function getSubscribedEvents(): array {
     return [KernelEvents::REQUEST => ['onKernelRequest', 100]];
   }
 
+  /**
+   *
+   */
   private function getSessionKey(): string {
     return 'aeo_teamer_redirect:' . $this->hubResolver->getHubId();
   }

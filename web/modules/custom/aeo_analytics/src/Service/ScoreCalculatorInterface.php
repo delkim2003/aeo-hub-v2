@@ -6,6 +6,9 @@ namespace Drupal\aeo_analytics\Service;
 
 use Drupal\node\NodeInterface;
 
+/**
+ *
+ */
 interface ScoreCalculatorInterface {
 
   /**

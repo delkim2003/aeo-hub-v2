@@ -9,6 +9,9 @@ use Drupal\aeo_multihub\Service\ProductHubMapperInterface;
 use Drush\Attributes as CLI;
 use Drush\Commands\DrushCommands;
 
+/**
+ *
+ */
 final class MapProductsCommands extends DrushCommands {
 
   public function __construct(
@@ -16,6 +19,9 @@ final class MapProductsCommands extends DrushCommands {
     private readonly ProductHubMapperInterface $productHubMapper,
   ) {}
 
+  /**
+ *
+ */
   #[CLI\Command(name: 'aeo:map-products')]
   #[CLI\Option(name: 'force', description: 'Überschreibt ALLE Zuordnungen.')]
   #[CLI\Option(name: 'dry-run', description: 'Zeigt Vorschau ohne zu speichern.')]
@@ -24,11 +30,13 @@ final class MapProductsCommands extends DrushCommands {
   #[CLI\Usage(name: 'drush aeo:map-products --dry-run', description: 'Vorschau der Mappings ohne Speichern.')]
   #[CLI\Usage(name: 'drush aeo:map-products --force', description: 'Überschreibt alle bestehenden Zuordnungen.')]
   #[CLI\Usage(name: 'drush aeo:map-products --list-unmapped', description: 'Listet nur Produkte ohne Hub-Zuordnung.')]
-  public function mapProducts(array $options = [
-    'force' => FALSE,
-    'dry-run' => FALSE,
-    'list-unmapped' => FALSE,
-  ]): void {
+  public function mapProducts(
+    array $options = [
+      'force' => FALSE,
+      'dry-run' => FALSE,
+      'list-unmapped' => FALSE,
+    ],
+  ): void {
     $force = (bool) $options['force'];
     $dryRun = (bool) $options['dry-run'];
     $listUnmapped = (bool) $options['list-unmapped'];
@@ -78,7 +86,8 @@ final class MapProductsCommands extends DrushCommands {
         $hubId = $this->productHubMapper->mapProduct($product, $force);
         if ($hubId !== NULL) {
           $mapped++;
-        } else {
+        }
+        else {
           $noMatch++;
         }
       }
@@ -89,6 +98,9 @@ final class MapProductsCommands extends DrushCommands {
     $this->output()->writeln("Mapped: {$mapped} | Skipped: {$skipped} | No-match: {$noMatch}");
   }
 
+  /**
+   *
+   */
   private function listUnmapped(): void {
     $storage = $this->entityTypeManager->getStorage('node');
     $page = 0;
@@ -125,6 +137,9 @@ final class MapProductsCommands extends DrushCommands {
     $this->output()->writeln("Total unmapped: {$total}");
   }
 
+  /**
+   *
+   */
   private function dryRun(): void {
     $storage = $this->entityTypeManager->getStorage('node');
     $page = 0;
@@ -159,7 +174,8 @@ final class MapProductsCommands extends DrushCommands {
             $chip,
           ));
           $wouldMap++;
-        } else {
+        }
+        else {
           $noMatch++;
         }
       }

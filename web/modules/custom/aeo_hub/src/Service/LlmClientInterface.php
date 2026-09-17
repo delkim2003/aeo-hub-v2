@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_hub\Service;
 
+/**
+ *
+ */
 interface LlmClientInterface {
 
   /**
    * @param array $messages
-   *   OpenAI-Format [['role' => 'system'|'user'|'assistant', 'content' => string], ...]
+   *   OpenAI-Format [['role' => 'system'|'user'|'assistant', 'content' => string], ...].
    * @param array $options
-   *   model, temperature, max_tokens, json_mode
+   *   model, temperature, max_tokens, json_mode.
    *
    * @return array{content: string, tokens_used: int, model: string}
    *

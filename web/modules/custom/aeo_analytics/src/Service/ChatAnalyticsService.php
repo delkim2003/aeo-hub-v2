@@ -10,6 +10,9 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\State\StateInterface;
 
+/**
+ *
+ */
 final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
 
   public function __construct(
@@ -19,6 +22,9 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     private readonly ConfigFactoryInterface $configFactory,
   ) {}
 
+  /**
+   *
+   */
   public function getStats(int $days = 30): array {
     $start = \time() - ($days * 86400);
     return $this->queryStats($start, \time(), $days);
@@ -38,6 +44,9 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     return $this->queryStats($start, $end, $days);
   }
 
+  /**
+   *
+   */
   private function queryStats(int $start, int $end, int $days): array {
     $totals = $this->database->query(
       'SELECT COUNT(*) AS total, SUM(CASE WHEN answered_ok = 1 THEN 1 ELSE 0 END) AS answered, SUM(CASE WHEN degraded = 1 THEN 1 ELSE 0 END) AS degraded, AVG(LENGTH(answer)) AS avg_len, SUM(tokens) AS total_tokens FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end',
@@ -177,6 +186,9 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     ];
   }
 
+  /**
+   *
+   */
   public function generateBusinessReport(int $days = 30, bool $force = FALSE): array {
     $cacheKey = 'aeo_chat_report_' . date('Ymd') . '_' . $days . 'd';
     $stats = $this->getStats($days);
@@ -193,6 +205,9 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     return $this->generateReport($stats, $cacheKey, $force);
   }
 
+  /**
+   *
+   */
   private function generateReport(array $stats, string $cacheKey, bool $force): array {
     if (!$force) {
       $cached = $this->state->get($cacheKey);
@@ -359,7 +374,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       }
       $count = (int) ($q['count'] ?? 0);
       $rate = (float) ($q['answered_ok_rate'] ?? 0);
-      $themes[] = $stem . ' ('. $count . '× Anfragen, Beantwortungsquote ' . number_format($rate, 1, ',', '.') . ' %)';
+      $themes[] = $stem . ' (' . $count . '× Anfragen, Beantwortungsquote ' . number_format($rate, 1, ',', '.') . ' %)';
     }
     return $themes;
   }
@@ -466,6 +481,9 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     return $recs;
   }
 
+  /**
+   *
+   */
   private function registerReportKey(string $key): void {
     $keys = $this->state->get('aeo_chat_report_keys', []);
     if (!is_array($keys)) {
@@ -475,6 +493,9 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     $this->state->set('aeo_chat_report_keys', array_unique($keys));
   }
 
+  /**
+   *
+   */
   private function cleanupOldReportKeys(): void {
     $cutoff = date('Ymd', \time() - (7 * 86400));
     $keys = $this->state->get('aeo_chat_report_keys', []);
@@ -488,7 +509,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
         continue;
       }
       $datePart = substr($key, strlen('aeo_chat_report_'));
-      // Tages-Key: aeo_chat_report_YYYYMMDD_<days>d
+      // Tages-Key: aeo_chat_report_YYYYMMDD_<days>d.
       if (preg_match('/^\d{8}_\d{1,3}d$/', $datePart)) {
         $dateOnly = substr($datePart, 0, 8);
         if ($dateOnly < $cutoff) {
@@ -515,6 +536,9 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     $this->state->set('aeo_chat_report_keys', $remainingKeys);
   }
 
+  /**
+   *
+   */
   private function logWarning(string $message, array $context = []): void {
     \Drupal::logger('aeo_analytics')->warning($message, $context);
   }

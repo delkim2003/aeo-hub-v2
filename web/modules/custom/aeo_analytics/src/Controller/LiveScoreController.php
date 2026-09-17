@@ -12,6 +12,9 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
+/**
+ *
+ */
 final class LiveScoreController extends ControllerBase {
 
   public function __construct(
@@ -22,6 +25,9 @@ final class LiveScoreController extends ControllerBase {
     $this->entityTypeManager = $entityTypeManager;
   }
 
+  /**
+   *
+   */
   public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('aeo_analytics.score_calculator'),
@@ -30,6 +36,9 @@ final class LiveScoreController extends ControllerBase {
     );
   }
 
+  /**
+   *
+   */
   public function analyze(Request $request): JsonResponse {
     $token = $request->headers->get('X-CSRF-Token', '');
     if (!$this->csrfTokenGenerator->validate($token)) {
@@ -115,7 +124,9 @@ final class LiveScoreController extends ControllerBase {
     $titleLen = mb_strlen($title);
 
     foreach ($checks as $c) {
-      if ($c['pass']) continue;
+      if ($c['pass']) {
+        continue;
+      }
 
       $label = $c['label'];
       $key = strtolower($label);
@@ -123,13 +134,18 @@ final class LiveScoreController extends ControllerBase {
       $msg = $this->suggestionFor($key, $title, $wordCount, $titleLen, $answer);
       if ($msg !== NULL) {
         $suggestions[] = ['type' => $label, 'message' => $msg, 'priority' => 'medium'];
-        if (count($suggestions) >= 5) break;
+        if (count($suggestions) >= 5) {
+          break;
+        }
       }
     }
 
     return $suggestions;
   }
 
+  /**
+   *
+   */
   private function suggestionFor(string $key, string $title, int $wordCount, int $titleLen, string $answer): ?string {
     return match (TRUE) {
       $key === 'aeo answer' && $answer === '' =>

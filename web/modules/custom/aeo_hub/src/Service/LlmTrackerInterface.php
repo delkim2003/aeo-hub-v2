@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_hub\Service;
 
+/**
+ *
+ */
 interface LlmTrackerInterface {
 
+  /**
+   *
+   */
   public function track(string $model, string $endpoint, float $duration, int $tokens): void;
 
   /**
@@ -23,6 +29,9 @@ interface LlmTrackerInterface {
    */
   public function detectCrawler(?string $userAgent = NULL): array;
 
+  /**
+   *
+   */
   public function trackRequest(string $endpoint, ?array $crawlerInfo = NULL): void;
 
   /**

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Drupal\aeo_challenges\Service;
 
 use Drupal\Core\Database\Connection;
-use Drupal\user\Entity\User;
 
 /**
  * Service for building the team leaderboard.

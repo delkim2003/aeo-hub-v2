@@ -7,8 +7,14 @@ namespace Drupal\aeo_hub\Commands;
 use Drush\Attributes as CLI;
 use Drush\Commands\DrushCommands;
 
+/**
+ *
+ */
 final class AeoHubCommands extends DrushCommands {
 
+  /**
+ *
+ */
   #[CLI\Command(name: 'aeo:sync')]
   #[CLI\Argument(name: 'batchSize', description: 'Maximum products to queue per hub.')]
   #[CLI\Option(name: 'batch-size', description: 'Maximum products to queue per hub.')]
@@ -69,6 +75,9 @@ final class AeoHubCommands extends DrushCommands {
     $this->output()->writeln("Sync complete. Queued {$totalQueued} products.");
   }
 
+  /**
+   *
+   */
   private function simulateSync(object $hub, int $lastSync): array {
     $this->logger()->info(
       'Stub: Shopify credentials for hub @id not yet configured — skipping real API call.',
@@ -77,6 +86,9 @@ final class AeoHubCommands extends DrushCommands {
     return [];
   }
 
+  /**
+ *
+ */
   #[CLI\Command(name: 'aeo:score-bulk')]
   #[CLI\Usage(name: 'drush aeo:score-bulk', description: 'Calculate scores for all nodes.')]
   public function scoreBulk(): void {

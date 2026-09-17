@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_analytics\Controller;
 
+use Drupal\Core\Render\Markup;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\aeo_analytics\Form\ChatReportPdfForm;
 use Drupal\aeo_analytics\Service\ChatAnalyticsServiceInterface;
 use Drupal\aeo_analytics\Service\DashboardDataServiceInterface;
 use Drupal\Core\Controller\ControllerBase;
@@ -13,6 +16,9 @@ use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
+/**
+ *
+ */
 final class DashboardController extends ControllerBase {
 
   public function __construct(
@@ -22,6 +28,9 @@ final class DashboardController extends ControllerBase {
     private readonly DateFormatterInterface $dateFormatter,
   ) {}
 
+  /**
+   *
+   */
   public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('aeo_analytics.dashboard_data'),
@@ -31,6 +40,9 @@ final class DashboardController extends ControllerBase {
     );
   }
 
+  /**
+   *
+   */
   public function dashboard(): array {
     $data = $this->dashboardData->buildDashboardData();
 
@@ -87,6 +99,9 @@ final class DashboardController extends ControllerBase {
     return $build;
   }
 
+  /**
+   *
+   */
   private function buildChatAnalyticsSection(array $chatData, array $businessReport): array {
     $total = (int) ($chatData['total_questions'] ?? 0);
 
@@ -219,12 +234,15 @@ final class DashboardController extends ControllerBase {
       'pdf_form' => [
         '#type' => 'container',
         '#attributes' => ['class' => ['aeo-chat-pdf-form']],
-        'form' => $this->formBuilder()->getForm(\Drupal\aeo_analytics\Form\ChatReportPdfForm::class),
+        'form' => $this->formBuilder()->getForm(ChatReportPdfForm::class),
       ],
     ];
   }
 
-  private function buildChatKpiCard(string|\Drupal\Core\StringTranslation\TranslatableMarkup $label, string $value): array {
+  /**
+   *
+   */
+  private function buildChatKpiCard(string|TranslatableMarkup $label, string $value): array {
     return [
       '#type' => 'container',
       '#attributes' => ['class' => ['aeo-chat-kpi-card']],
@@ -335,7 +353,7 @@ final class DashboardController extends ControllerBase {
       // Markup::create = SafeMarkup: Drupal's XSS-Filter wuerde sonst
       // SVG-Tags aus #markup entfernen (nur Text bliebe). Alle dynamischen
       // Werte sind bereits htmlspecialchars()-escaped.
-      '#markup' => \Drupal\Core\Render\Markup::create($svg
+      '#markup' => Markup::create($svg
         . '<p class="aeo-chart-legend"><span class="legend-line legend-blue"></span> Anfragen je Tag'
         . ' <span class="legend-line legend-gray"></span> 7-Tage-Mittel</p>'),
     ];
@@ -398,6 +416,9 @@ final class DashboardController extends ControllerBase {
       . '<div class="aeo-donut-legend">' . $legend . '</div>';
   }
 
+  /**
+   *
+   */
   private function buildBusinessReportContent(array $report): array {
     $data = $report['data'] ?? [];
 
@@ -508,7 +529,7 @@ final class DashboardController extends ControllerBase {
             // SafeMarkup: alle dynamischen Werte sind bereits
             // htmlspecialchars()-escaped; ohne Markup::create wuerde der
             // XSS-Filter style-Attribute (Donut) entfernen.
-            '#markup' => \Drupal\Core\Render\Markup::create('<div>' . $content . '</div>'),
+            '#markup' => Markup::create('<div>' . $content . '</div>'),
           ],
         ];
       }
@@ -517,6 +538,9 @@ final class DashboardController extends ControllerBase {
     return $build;
   }
 
+  /**
+   *
+   */
   public function refreshChatReport(): RedirectResponse {
     $lastRefresh = (int) $this->state->get('aeos_chat_refresh_last', 0);
     $now = \time();
@@ -533,6 +557,9 @@ final class DashboardController extends ControllerBase {
     return new RedirectResponse(Url::fromRoute('aeo_analytics.dashboard')->toString());
   }
 
+  /**
+   *
+   */
   private function buildStatsTable(array $stats): array {
     $rows = [
       [
@@ -561,6 +588,9 @@ final class DashboardController extends ControllerBase {
     ];
   }
 
+  /**
+   *
+   */
   private function buildScoreTable(array $distribution): array {
     $rows = [
       [
@@ -589,6 +619,9 @@ final class DashboardController extends ControllerBase {
     ];
   }
 
+  /**
+   *
+   */
   private function buildCrawlerTable(array $crawlerStats): array {
     $rows = [
       [
@@ -639,6 +672,9 @@ final class DashboardController extends ControllerBase {
     ];
   }
 
+  /**
+   *
+   */
   private function buildLlmSection(array $stats, array $records): array {
     $totalCalls = (int) ($stats['total_calls'] ?? 0);
     $totalTokens = (int) ($stats['total_tokens'] ?? 0);
@@ -687,6 +723,9 @@ final class DashboardController extends ControllerBase {
     ];
   }
 
+  /**
+   *
+   */
   private function buildLatestTable(array $nodes): array {
     $rows = [];
     foreach ($nodes as $node) {
@@ -783,6 +822,9 @@ final class DashboardController extends ControllerBase {
     ];
   }
 
+  /**
+   *
+   */
   private function buildHubsTable(array $hubs): array {
     $rows = [];
     foreach ($hubs as $hub) {
@@ -815,7 +857,6 @@ final class DashboardController extends ControllerBase {
       '#attributes' => ['class' => ['aeo-hubs-table']],
     ];
   }
-
 
   /**
    * Builds the Team Challenges section for the dashboard.
@@ -888,4 +929,5 @@ final class DashboardController extends ControllerBase {
       ],
     ];
   }
+
 }

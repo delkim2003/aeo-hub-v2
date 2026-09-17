@@ -22,6 +22,9 @@ final class AnswerController extends ControllerBase {
   ) {
   }
 
+  /**
+   *
+   */
   public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('csrf_token'),

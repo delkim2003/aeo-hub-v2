@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_analytics\Controller;
 
+use Drupal\user\Entity\User;
 use Drupal\aeo_analytics\Service\ScoreCalculatorInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\PageCache\ResponsePolicyInterface;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
+/**
+ *
+ */
 final class TeamerDashboardController extends ControllerBase {
 
   public function __construct(
@@ -17,6 +21,9 @@ final class TeamerDashboardController extends ControllerBase {
     private readonly ResponsePolicyInterface $pageCacheKillSwitch,
   ) {}
 
+  /**
+   *
+   */
   public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('aeo_analytics.score_calculator'),
@@ -24,6 +31,9 @@ final class TeamerDashboardController extends ControllerBase {
     );
   }
 
+  /**
+   *
+   */
   public function dashboard(): array {
     $this->pageCacheKillSwitch->trigger();
 
@@ -118,7 +128,7 @@ final class TeamerDashboardController extends ControllerBase {
         $rows = [];
         foreach ($leaderboard as $entry) {
           $medal = $entry['rank'] === 1 ? '🥇' : ($entry['rank'] === 2 ? '🥈' : ($entry['rank'] === 3 ? '🥉' : '#' . $entry['rank']));
-          $user_entity = \Drupal\user\Entity\User::load($entry['uid']);
+          $user_entity = User::load($entry['uid']);
           $name = $user_entity ? $user_entity->getDisplayName() : $entry['name'];
           $rows[] = [
             ['data' => $medal],
@@ -228,6 +238,9 @@ final class TeamerDashboardController extends ControllerBase {
     return $build;
   }
 
+  /**
+   *
+   */
   protected function kpiCard(string $label, $value, string $color): array {
     $numericValue = is_string($value) && str_contains($value, '/')
         ? (int) explode('/', $value)[0]

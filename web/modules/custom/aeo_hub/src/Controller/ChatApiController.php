@@ -19,6 +19,9 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
+/**
+ *
+ */
 final class ChatApiController extends ControllerBase {
 
   public function __construct(
@@ -31,6 +34,9 @@ final class ChatApiController extends ControllerBase {
     private readonly ChatLoggerServiceInterface $chatLogger,
   ) {}
 
+  /**
+   *
+   */
   public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('flood'),
@@ -63,6 +69,9 @@ final class ChatApiController extends ControllerBase {
     return AccessResult::forbidden();
   }
 
+  /**
+   *
+   */
   public function consent(Request $request): JsonResponse {
     // Method-Enforcement: Nur POST erlaubt (Route deklariert _method, aber
     // csrfOrAnonymousAccess gibt für anonyme User allowed() VOR der Method-Prüfung)
@@ -73,6 +82,9 @@ final class ChatApiController extends ControllerBase {
     return new JsonResponse(['status' => 'ok']);
   }
 
+  /**
+   *
+   */
   public function handle(Request $request): JsonResponse {
     // Method-Enforcement: Nur POST erlaubt. Die Route deklariert zwar
     // _method: POST, aber csrfOrAnonymousAccess() gibt fuer anonyme User
@@ -145,7 +157,8 @@ final class ChatApiController extends ControllerBase {
           0,
         );
       }
-      catch (\Throwable) {}
+      catch (\Throwable) {
+      }
       return new JsonResponse([
         'answer' => 'Zu diesem Thema habe ich leider keine Informationen. Versuche eine andere Formulierung.',
         'sources' => [],
@@ -163,7 +176,8 @@ final class ChatApiController extends ControllerBase {
           0,
         );
       }
-      catch (\Throwable) {}
+      catch (\Throwable) {
+      }
       return new JsonResponse([
         'answer' => 'Zu diesem Thema habe ich leider keine Informationen. Versuche eine andere Formulierung.',
         'sources' => [],
@@ -208,7 +222,8 @@ final class ChatApiController extends ControllerBase {
         $degraded,
       );
     }
-    catch (\Throwable) {}
+    catch (\Throwable) {
+    }
 
     $history[] = ['role' => 'user', 'content' => $question];
     $history[] = ['role' => 'assistant', 'content' => $result['answer']];
@@ -220,6 +235,9 @@ final class ChatApiController extends ControllerBase {
     return $response;
   }
 
+  /**
+   *
+   */
   private function aggregateIpv6(string $ip): string {
     if (str_contains($ip, ':')) {
       $parts = explode(':', $ip);

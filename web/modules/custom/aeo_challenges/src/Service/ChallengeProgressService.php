@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Service;
 
+use Drupal\Core\Database\Query\Select;
 use Drupal\aeo_analytics\Service\ScoreCalculatorInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -146,7 +147,7 @@ final class ChallengeProgressService implements ChallengeProgressServiceInterfac
   /**
    * Applies a month filter to a database query.
    */
-  private function applyMonthFilter(\Drupal\Core\Database\Query\Select $query, ?string $month, string $alias): void {
+  private function applyMonthFilter(Select $query, ?string $month, string $alias): void {
     if ($month === NULL || $month === '') {
       return;
     }

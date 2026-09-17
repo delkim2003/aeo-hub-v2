@@ -8,6 +8,9 @@ use Drupal\aeo_multihub\Service\HubResolverInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Url;
 
+/**
+ *
+ */
 final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
 
   public function __construct(
@@ -15,6 +18,9 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
     private readonly HubResolverInterface $hubResolver,
   ) {}
 
+  /**
+   *
+   */
   public function generate(): string {
     $hubId = $this->hubResolver->getHubId();
     $hubName = $this->hubResolver->getHubName() ?: 'Default Hub';
@@ -45,7 +51,8 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
     $blogs = $this->getLatestNodes('blog', $hubId);
     if (empty($blogs)) {
       $lines[] = '_(No blog posts yet)_';
-    } else {
+    }
+    else {
       foreach ($blogs as $blog) {
         $lines[] = '- [' . $blog['title'] . '](' . $blog['url'] . ') — ' . $blog['description'];
       }
@@ -56,7 +63,8 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
     $products = $this->getLatestNodes('product', $hubId);
     if (empty($products)) {
       $lines[] = '_(No products yet)_';
-    } else {
+    }
+    else {
       foreach ($products as $product) {
         $line = '- [' . $product['title'] . '](' . $product['url'] . ')';
         if ($product['price'] !== '' && $product['price'] !== '0.00') {
@@ -113,7 +121,7 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
         $query->condition('field_hub_reference', $hubId);
       }
       else {
-        // Default-Hub: nur Nodes ohne Hub-Referenz ODER mit 'default'-Referenz
+        // Default-Hub: nur Nodes ohne Hub-Referenz ODER mit 'default'-Referenz.
         $or = $query->orConditionGroup();
         $or->notExists('field_hub_reference');
         $or->condition('field_hub_reference', 'default');

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_hub\Service;
 
+/**
+ *
+ */
 interface AeoChatServiceInterface {
 
   /**
@@ -23,7 +26,14 @@ interface AeoChatServiceInterface {
    */
   public function generateAnswer(string $question, array $contexts, array $history): array;
 
+  /**
+   *
+   */
   public function isGreeting(string $question): bool;
 
+  /**
+   *
+   */
   public function isCapabilityQuestion(string $question): bool;
+
 }

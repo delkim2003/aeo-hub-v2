@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Service;
 
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -107,6 +108,7 @@ final class CreditService implements CreditServiceInterface {
 
     return (int) $result;
   }
+
   /**
    * {@inheritdoc}
    */
@@ -117,7 +119,6 @@ final class CreditService implements CreditServiceInterface {
       ->condition('expires', $expiryTimestamp, '<=')
       ->execute();
   }
-
 
   /**
    * Redeem credits for a reward.
@@ -135,7 +136,7 @@ final class CreditService implements CreditServiceInterface {
    * @throws \Exception
    *   If insufficient credits.
    */
-  public function redeemCredits(int $userId, int $rewardId, int $cost): \Drupal\Core\Entity\EntityInterface {
+  public function redeemCredits(int $userId, int $rewardId, int $cost): EntityInterface {
     $balance = $this->getBalance($userId);
     if ($balance < $cost) {
       throw new \Exception("Insufficient credits: has {$balance}, needs {$cost}");
@@ -200,4 +201,5 @@ final class CreditService implements CreditServiceInterface {
     }
     $redemption->save();
   }
+
 }

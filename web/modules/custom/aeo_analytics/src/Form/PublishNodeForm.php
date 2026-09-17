@@ -23,16 +23,25 @@ final class PublishNodeForm extends FormBase {
     private readonly EntityTypeManagerInterface $entityTypeManager,
   ) {}
 
+  /**
+   *
+   */
   public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('entity_type.manager'),
     );
   }
 
+  /**
+   *
+   */
   public function getFormId(): string {
     return 'aeo_analytics_publish_node';
   }
 
+  /**
+   *
+   */
   public function buildForm(array $form, FormStateInterface $form_state, ?NodeInterface $node = NULL): array {
     $form['intro'] = [
       '#markup' => $this->t('Diesen Inhalt wirklich veröffentlichen?'),
@@ -67,6 +76,9 @@ final class PublishNodeForm extends FormBase {
     return $form;
   }
 
+  /**
+   *
+   */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $nid = (int) $form_state->getValue('node_id');
     $node = $this->entityTypeManager->getStorage('node')->load($nid);

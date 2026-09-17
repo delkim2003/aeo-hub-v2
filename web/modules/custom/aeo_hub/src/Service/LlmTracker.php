@@ -11,6 +11,9 @@ use Drupal\Core\Flood\FloodInterface;
 use Drupal\Core\State\StateInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
+/**
+ *
+ */
 final class LlmTracker implements LlmTrackerInterface {
 
   public function __construct(
@@ -21,6 +24,9 @@ final class LlmTracker implements LlmTrackerInterface {
     private readonly TimeInterface $time,
   ) {}
 
+  /**
+   *
+   */
   public function track(string $model, string $endpoint, float $duration, int $tokens): void {
     $this->database->insert('aeo_llm_tracker')
       ->fields([
@@ -33,6 +39,9 @@ final class LlmTracker implements LlmTrackerInterface {
       ->execute();
   }
 
+  /**
+   *
+   */
   public function getStats(): array {
     $db = $this->database;
 
@@ -55,6 +64,9 @@ final class LlmTracker implements LlmTrackerInterface {
     ];
   }
 
+  /**
+   *
+   */
   public function getRecords(): array {
     return $this->database
       ->select('aeo_llm_tracker', 't')
@@ -65,6 +77,9 @@ final class LlmTracker implements LlmTrackerInterface {
       ->fetchAll(\PDO::FETCH_ASSOC);
   }
 
+  /**
+   *
+   */
   public function detectCrawler(?string $userAgent = NULL): array {
     $ua = $userAgent ?? ($this->requestStack->getCurrentRequest()?->headers->get('User-Agent') ?? '');
     $uaLower = mb_strtolower($ua);
@@ -88,6 +103,9 @@ final class LlmTracker implements LlmTrackerInterface {
     return ['name' => 'unknown', 'detected' => FALSE, 'original_ua' => mb_substr($ua, 0, 200)];
   }
 
+  /**
+   *
+   */
   public function trackRequest(string $endpoint, ?array $crawlerInfo = NULL): void {
     $crawlerInfo ??= $this->detectCrawler();
     if (!$crawlerInfo['detected']) {
@@ -127,6 +145,9 @@ final class LlmTracker implements LlmTrackerInterface {
     Cache::invalidateTags(['aeo_hub_crawler_stats']);
   }
 
+  /**
+   *
+   */
   public function getCrawlerStats(): array {
     $stats = $this->state->get('aeo_hub.llm_stats', []);
     $this->prune($stats);
@@ -156,6 +177,9 @@ final class LlmTracker implements LlmTrackerInterface {
     ];
   }
 
+  /**
+   *
+   */
   public function getLatestCrawls(int $limit = 10): array {
     $stats = $this->state->get('aeo_hub.llm_stats', []);
     $this->prune($stats);
@@ -178,10 +202,16 @@ final class LlmTracker implements LlmTrackerInterface {
     return $entries;
   }
 
+  /**
+   *
+   */
   public function getHubCrawlerStats(): array {
     return $this->state->get('aeo_hub.crawler_hub_stats', []);
   }
 
+  /**
+   *
+   */
   private function isPrivateIp(): bool {
     $ip = $this->requestStack->getCurrentRequest()?->getClientIp() ?? '';
     if ($ip === '127.0.0.1' || $ip === '::1') {
@@ -196,6 +226,9 @@ final class LlmTracker implements LlmTrackerInterface {
       || ($long >= ip2long('192.168.0.0') && $long <= ip2long('192.168.255.255'));
   }
 
+  /**
+   *
+   */
   private function prune(array &$stats): void {
     $dates = array_keys($stats);
     sort($dates);

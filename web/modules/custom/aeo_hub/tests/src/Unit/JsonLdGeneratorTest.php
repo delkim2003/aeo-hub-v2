@@ -24,6 +24,9 @@ use Symfony\Component\HttpFoundation\RequestStack;
  */
 class JsonLdGeneratorTest extends TestCase {
 
+  /**
+   *
+   */
   public function testServiceInstantiable(): void {
     $loggerFactory = $this->createMock(LoggerChannelFactoryInterface::class);
     $hubResolver = $this->createMock(HubResolverInterface::class);
@@ -35,6 +38,9 @@ class JsonLdGeneratorTest extends TestCase {
     $this->assertInstanceOf(JsonLdGenerator::class, $generator);
   }
 
+  /**
+   *
+   */
   public function testGenerateProductJsonLdNonProductReturnsEmpty(): void {
     $loggerFactory = $this->createMock(LoggerChannelFactoryInterface::class);
     $hubResolver = $this->createMock(HubResolverInterface::class);
@@ -52,6 +58,9 @@ class JsonLdGeneratorTest extends TestCase {
     $this->assertEmpty($result);
   }
 
+  /**
+   *
+   */
   public function testGeneratePersonJsonLdNonAutorReturnsEmpty(): void {
     $loggerFactory = $this->createMock(LoggerChannelFactoryInterface::class);
     $hubResolver = $this->createMock(HubResolverInterface::class);

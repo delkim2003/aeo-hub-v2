@@ -8,6 +8,9 @@ use Drupal\aeo_multihub\Service\HubResolverInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Url;
 
+/**
+ *
+ */
 final class SitemapGenerator implements SitemapGeneratorInterface {
 
   public function __construct(
@@ -15,6 +18,9 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
     private readonly HubResolverInterface $hubResolver,
   ) {}
 
+  /**
+   *
+   */
   public function generate(): string {
     $urls = [];
 
@@ -72,6 +78,9 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
       . "</urlset>\n";
   }
 
+  /**
+   *
+   */
   private function buildOverviewUrl(string $loc, string $priority, string $changefreq): string {
     return '  <url>'
       . '<loc>' . $loc . '</loc>'
@@ -81,6 +90,9 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
       . '</url>';
   }
 
+  /**
+   *
+   */
   private function getPriority(string $type): string {
     return match ($type) {
       'product' => '1.0',
@@ -91,6 +103,9 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
     };
   }
 
+  /**
+   *
+   */
   private function getChangefreq(string $type): string {
     return match ($type) {
       'blog', 'article' => 'weekly',

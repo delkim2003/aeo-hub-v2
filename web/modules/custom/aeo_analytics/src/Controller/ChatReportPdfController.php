@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_analytics\Controller;
 
+use Dompdf\Dompdf;
 use Drupal\aeo_analytics\Service\ChatAnalyticsServiceInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -20,12 +21,18 @@ final class ChatReportPdfController extends ControllerBase {
     private readonly ChatAnalyticsServiceInterface $chatAnalytics,
   ) {}
 
+  /**
+   *
+   */
   public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('aeo_analytics.chat_analytics'),
     );
   }
 
+  /**
+   *
+   */
   public function generate(Request $request): Response {
     $from = (string) $request->query->get('from', '');
     $to = (string) $request->query->get('to', '');
@@ -50,7 +57,7 @@ final class ChatReportPdfController extends ControllerBase {
     $html = $this->buildPdfHtml($stats, $report, $from, $to);
 
     try {
-      $dompdf = new \Dompdf\Dompdf();
+      $dompdf = new Dompdf();
       $dompdf->loadHtml($html);
       $dompdf->setPaper('A4', 'portrait');
       $dompdf->render();
@@ -68,6 +75,9 @@ final class ChatReportPdfController extends ControllerBase {
     return $response;
   }
 
+  /**
+   *
+   */
   private function buildPdfHtml(array $stats, array $report, string $from, string $to): string {
     $total = (int) ($stats['total_questions'] ?? 0);
     $rate = (float) ($stats['success_rate'] ?? 0);

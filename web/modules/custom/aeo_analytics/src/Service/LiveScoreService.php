@@ -8,6 +8,9 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\GuzzleException;
 
+/**
+ *
+ */
 final class LiveScoreService implements LiveScoreServiceInterface {
 
   private const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
@@ -17,6 +20,9 @@ final class LiveScoreService implements LiveScoreServiceInterface {
     private readonly ConfigFactoryInterface $configFactory,
   ) {}
 
+  /**
+   *
+   */
   public function analyze(string $title, string $body, string $type): array {
     try {
       $apiKey = $this->configFactory->get('aeo_hub.settings')->get('deepseek_api_key');

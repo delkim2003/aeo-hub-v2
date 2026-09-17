@@ -12,10 +12,16 @@ use Drupal\Core\Form\FormStateInterface;
  */
 final class ChatReportPdfForm extends FormBase {
 
+  /**
+   *
+   */
   public function getFormId(): string {
     return 'aeo_chat_report_pdf_form';
   }
 
+  /**
+   *
+   */
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $form['from'] = [
       '#type' => 'date',
@@ -39,6 +45,9 @@ final class ChatReportPdfForm extends FormBase {
     return $form;
   }
 
+  /**
+   *
+   */
   public function validateForm(array &$form, FormStateInterface $form_state): void {
     $from = (string) $form_state->getValue('from');
     $to = (string) $form_state->getValue('to');
@@ -54,6 +63,9 @@ final class ChatReportPdfForm extends FormBase {
     }
   }
 
+  /**
+   *
+   */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $form_state->setRedirect('aeo_analytics.chat_report_pdf', [], [
       'query' => [

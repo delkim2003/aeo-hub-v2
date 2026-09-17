@@ -218,7 +218,8 @@ final class ChatSettingsForm extends ConfigFormBase {
     $contentTypes = $form_state->getValue('chat_content_types');
     if (is_array($contentTypes)) {
       $selected = array_filter($contentTypes, fn($v) => $v !== 0 && $v !== '0');
-    } else {
+    }
+    else {
       $selected = [];
     }
     if (empty($selected)) {
@@ -235,6 +236,9 @@ final class ChatSettingsForm extends ConfigFormBase {
     \Drupal::messenger()->addStatus($this->t('KI-Chat Einstellungen gespeichert.'));
   }
 
+  /**
+   *
+   */
   public function testConnection(array &$form, FormStateInterface $form_state): void {
     $overrideKey = trim((string) $form_state->getValue('chat_api_key'));
     $model = $form_state->getValue('chat_model') ?: 'mistralai/mistral-small-3.2-24b-instruct';

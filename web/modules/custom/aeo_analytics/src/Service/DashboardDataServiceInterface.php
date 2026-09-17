@@ -18,7 +18,7 @@ interface DashboardDataServiceInterface {
    *   latestNodes: array,
    *   contentTypes: array,
    *   hubs: array,
-   * }
+   *   }
    */
   public function buildDashboardData(): array;
 

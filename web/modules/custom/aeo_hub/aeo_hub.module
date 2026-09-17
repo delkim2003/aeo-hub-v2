@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * @file
+ */
+
 declare(strict_types=1);
 
 use Drupal\Core\Form\FormStateInterface;
@@ -103,6 +107,7 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
 /**
  * Ajax callback for the generate answer button.
  */
+
 /**
  * Implements hook_form_alter().
  *

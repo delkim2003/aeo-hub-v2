@@ -1,9 +1,16 @@
 <?php
 
+/**
+ * @file
+ */
+
 declare(strict_types=1);
 
 use Drupal\node\NodeInterface;
 
+/**
+ *
+ */
 function aeo_analytics_schema() {
   $schema['aeo_chat_log'] = [
     'description' => 'Chat-Konversations-Log fuer KI-Chat-Analytics.',
@@ -29,6 +36,9 @@ function aeo_analytics_schema() {
   return $schema;
 }
 
+/**
+ *
+ */
 function aeo_analytics_update_8002(): void {
   $schema = aeo_analytics_schema();
   \Drupal::database()->schema()->createTable('aeo_chat_log', $schema['aeo_chat_log']);
@@ -130,6 +140,7 @@ function aeo_analytics_update_8001(&$sandbox): void {
     ? $sandbox['current'] / $sandbox['total']
     : 1;
 }
+
 /**
  * Protect data tables from being dropped on module uninstall.
  *
@@ -167,7 +178,7 @@ function aeo_analytics_uninstall(): void {
 /**
  * Restore chat log from backup if main table was lost.
  *
- * Call with: drush updb --entity-updates
+ * Call with: drush updb --entity-updates.
  */
 function aeo_analytics_update_8005(): void {
   $db = \Drupal::database();

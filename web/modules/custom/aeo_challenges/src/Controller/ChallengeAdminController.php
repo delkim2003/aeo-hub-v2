@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Controller;
 
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Drupal\user\Entity\User;
 use Drupal\Core\Controller\ControllerBase;
 
 /**
@@ -50,7 +52,6 @@ final class ChallengeAdminController extends ControllerBase {
     ];
   }
 
-
   /**
    * Displays the redemptions management page.
    *
@@ -71,7 +72,7 @@ final class ChallengeAdminController extends ControllerBase {
     foreach ($entities as $redemption) {
       $status = $redemption->get('status')->value;
       $uid = $redemption->get('uid')->target_id;
-      $user = $uid ? \Drupal\user\Entity\User::load($uid) : NULL;
+      $user = $uid ? User::load($uid) : NULL;
       $userName = $user ? $user->getDisplayName() : "UID {$uid}";
 
       $rewardId = $redemption->get('reward_id')->value ?? '-';
@@ -121,7 +122,7 @@ final class ChallengeAdminController extends ControllerBase {
    * @return \Symfony\Component\HttpFoundation\RedirectResponse
    *   Redirect back to redemptions page.
    */
-  public function redemptionApprove($team_redemption): \Symfony\Component\HttpFoundation\RedirectResponse {
+  public function redemptionApprove($team_redemption): RedirectResponse {
     try {
       \Drupal::service('aeo_challenges.credit_service')
         ->approveRedemption((int) $team_redemption->id());
@@ -131,7 +132,7 @@ final class ChallengeAdminController extends ControllerBase {
       \Drupal::messenger()->addError(t('Fehler: @msg', ['@msg' => $e->getMessage()]));
     }
 
-    return new \Symfony\Component\HttpFoundation\RedirectResponse('/admin/team-challenges/manage-redemptions');
+    return new RedirectResponse('/admin/team-challenges/manage-redemptions');
   }
 
   /**
@@ -143,7 +144,7 @@ final class ChallengeAdminController extends ControllerBase {
    * @return \Symfony\Component\HttpFoundation\RedirectResponse
    *   Redirect back to redemptions page.
    */
-  public function redemptionReject($team_redemption): \Symfony\Component\HttpFoundation\RedirectResponse {
+  public function redemptionReject($team_redemption): RedirectResponse {
     try {
       \Drupal::service('aeo_challenges.credit_service')
         ->rejectRedemption((int) $team_redemption->id());
@@ -153,7 +154,7 @@ final class ChallengeAdminController extends ControllerBase {
       \Drupal::messenger()->addError(t('Fehler: @msg', ['@msg' => $e->getMessage()]));
     }
 
-    return new \Symfony\Component\HttpFoundation\RedirectResponse('/admin/team-challenges/manage-redemptions');
+    return new RedirectResponse('/admin/team-challenges/manage-redemptions');
   }
 
   /**
@@ -167,7 +168,7 @@ final class ChallengeAdminController extends ControllerBase {
 
     $rows = [];
     foreach ($entries as $entry) {
-      $user = \Drupal\user\Entity\User::load($entry['uid']);
+      $user = User::load($entry['uid']);
       $name = $user ? $user->getDisplayName() : $entry['name'];
 
       $medal = '';
@@ -202,4 +203,5 @@ final class ChallengeAdminController extends ControllerBase {
       ],
     ];
   }
+
 }

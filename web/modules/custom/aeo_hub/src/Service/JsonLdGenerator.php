@@ -14,6 +14,9 @@ use Drupal\node\NodeInterface;
 use Drupal\paragraphs\ParagraphInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
+/**
+ *
+ */
 final class JsonLdGenerator implements JsonLdGeneratorInterface {
 
   public function __construct(
@@ -24,6 +27,9 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     private readonly RequestStack $requestStack,
   ) {}
 
+  /**
+   *
+   */
   public function generateProductJsonLd(NodeInterface $node): array {
     if ($node->bundle() !== 'product') {
       return [];
@@ -101,12 +107,15 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     }
   }
 
+  /**
+   *
+   */
   public function generateSiteJsonLd(): array {
     try {
       $hubId = $this->hubResolver->getHubId();
 
       $hub = $this->hubResolver->getHubEntity();
-      // Fallback: load default hub directly via entity storage
+      // Fallback: load default hub directly via entity storage.
       if (!$hub) {
         $hubs = $this->entityTypeManager->getStorage('aeo_hub')->loadByProperties(['hub_id' => $hubId]);
         $hub = !empty($hubs) ? reset($hubs) : NULL;
@@ -200,7 +209,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         $graph[] = $breadcrumb;
       }
 
-      // Product-List nur auf der Frontpage
+      // Product-List nur auf der Frontpage.
       try {
         if (\Drupal::service('path.matcher')->isFrontPage()) {
           $productList = $this->generateProductListJsonLd(4);
@@ -229,6 +238,9 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     }
   }
 
+  /**
+   *
+   */
   public function generatePersonJsonLd(NodeInterface $node): array {
     if ($node->bundle() !== 'autor') {
       return [];
@@ -292,6 +304,9 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     }
   }
 
+  /**
+   *
+   */
   public function generateArticleJsonLd(NodeInterface $node): array {
     $bundle = $node->bundle();
 
@@ -334,7 +349,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         }
       }
 
-      $authorData = null;
+      $authorData = NULL;
       if ($node->hasField('field_autor_reference') && !$node->get('field_autor_reference')->isEmpty()) {
         $autorNodes = $node->get('field_autor_reference')->referencedEntities();
         $autorNode = reset($autorNodes);
@@ -391,6 +406,9 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     }
   }
 
+  /**
+   *
+   */
   public function generateFaqPageJsonLd(NodeInterface $node): array {
     if ($node->bundle() !== 'faq') {
       return [];
@@ -434,6 +452,9 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     }
   }
 
+  /**
+   *
+   */
   public function generateBreadcrumbList(): array {
     try {
       $baseUrl = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
@@ -480,6 +501,9 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     }
   }
 
+  /**
+   *
+   */
   public function generateForNode(NodeInterface $node): string {
     try {
       $bundle = $node->bundle();
@@ -509,6 +533,9 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     }
   }
 
+  /**
+   *
+   */
   private function getOrganizationData(): array {
     $hubId = $this->hubResolver->getHubId();
 
@@ -578,6 +605,9 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     return $organization;
   }
 
+  /**
+   *
+   */
   private function generateBlogJsonLd(NodeInterface $node): array {
     $article = $this->generateArticleJsonLd($node);
 
@@ -613,6 +643,9 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     ];
   }
 
+  /**
+   *
+   */
   private function buildFaqPageFromReferences(NodeInterface $node): array {
     if (!$node->hasField('field_faq_items') || $node->get('field_faq_items')->isEmpty()) {
       return [];
@@ -667,6 +700,9 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     }
   }
 
+  /**
+   *
+   */
   private function getNodeUrl(NodeInterface $node): string {
     if (!$node->id()) {
       return '';

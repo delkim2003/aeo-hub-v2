@@ -7,12 +7,18 @@ namespace Drupal\aeo_hub\Service;
 use Drupal\aeo_hub\Exception\LlmException;
 use Drupal\node\NodeInterface;
 
+/**
+ *
+ */
 final class AnswerGenerator implements AnswerGeneratorInterface {
 
   public function __construct(
     private readonly LlmClientInterface $llmClient,
   ) {}
 
+  /**
+   *
+   */
   public function generate(NodeInterface $node): string {
     try {
       $title = $node->getTitle();
@@ -51,6 +57,9 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
     }
   }
 
+  /**
+   *
+   */
   public function generateWithoutSave(NodeInterface $node): string {
     try {
       $title = $node->getTitle();
@@ -82,6 +91,9 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
     }
   }
 
+  /**
+   *
+   */
   public function generateFromData(string $title, string $body): string {
     try {
       $title = trim($title);

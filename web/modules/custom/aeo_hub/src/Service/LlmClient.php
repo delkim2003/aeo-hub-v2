@@ -10,6 +10,9 @@ use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\RequestException;
 
+/**
+ *
+ */
 final class LlmClient implements LlmClientInterface {
 
   public function __construct(
@@ -17,13 +20,17 @@ final class LlmClient implements LlmClientInterface {
     private readonly ConfigFactoryInterface $configFactory,
   ) {}
 
+  /**
+   *
+   */
   public function chat(array $messages, array $options = []): array {
     $config = $this->configFactory->get('aeo_hub.settings');
     $baseUrl = $config->get('chat_base_url') ?: 'https://openrouter.ai/api/v1';
 
     if (!empty($options['api_key'])) {
       $apiKey = $options['api_key'];
-    } else {
+    }
+    else {
       $apiKey = getenv('OPENROUTER_API_KEY');
       if (empty($apiKey)) {
         $apiKey = getenv('DEEPSEEK_API_KEY');

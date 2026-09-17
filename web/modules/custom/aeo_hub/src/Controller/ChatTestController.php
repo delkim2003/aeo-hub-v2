@@ -6,8 +6,14 @@ namespace Drupal\aeo_hub\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
 
+/**
+ *
+ */
 final class ChatTestController extends ControllerBase {
 
+  /**
+   *
+   */
   public function page(): array {
     return [
       '#theme' => 'aeo_chat_test',

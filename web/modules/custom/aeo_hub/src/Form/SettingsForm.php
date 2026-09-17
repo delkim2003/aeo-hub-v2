@@ -93,9 +93,11 @@ final class SettingsForm extends ConfigFormBase {
           case 'ok':
             \Drupal::messenger()->addStatus($this->t('DeepSeek-API-Key gespeichert und Verbindung OK.'));
             break;
+
           case 'invalid':
             \Drupal::messenger()->addError($this->t('Key gespeichert, aber API lehnt ab (401).'));
             break;
+
           case 'unreachable':
             \Drupal::messenger()->addWarning($this->t('Key gespeichert, aber API nicht erreichbar.'));
             break;
@@ -148,7 +150,7 @@ final class SettingsForm extends ConfigFormBase {
   private function validateDeepSeekKey(string $key): array {
     $ch = curl_init('https://api.deepseek.com/v1/models');
     curl_setopt_array($ch, [
-      CURLOPT_RETURNTRANSFER => true,
+      CURLOPT_RETURNTRANSFER => TRUE,
       CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key],
       CURLOPT_TIMEOUT => 15,
       CURLOPT_CONNECTTIMEOUT => 10,
@@ -159,18 +161,18 @@ final class SettingsForm extends ConfigFormBase {
     curl_close($ch);
 
     if ($error) {
-      return ['valid' => false, 'status' => 'unreachable', 'detail' => $error];
+      return ['valid' => FALSE, 'status' => 'unreachable', 'detail' => $error];
     }
 
     if ($httpCode === 200) {
-      return ['valid' => true, 'status' => 'ok', 'detail' => 'HTTP 200'];
+      return ['valid' => TRUE, 'status' => 'ok', 'detail' => 'HTTP 200'];
     }
 
     if ($httpCode === 401 || $httpCode === 403) {
-      return ['valid' => false, 'status' => 'invalid', 'detail' => "HTTP $httpCode"];
+      return ['valid' => FALSE, 'status' => 'invalid', 'detail' => "HTTP $httpCode"];
     }
 
-    return ['valid' => false, 'status' => 'unreachable', 'detail' => "HTTP $httpCode"];
+    return ['valid' => FALSE, 'status' => 'unreachable', 'detail' => "HTTP $httpCode"];
   }
 
 }

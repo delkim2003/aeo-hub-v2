@@ -16,6 +16,9 @@ use PHPUnit\Framework\TestCase;
  */
 class ScoreCalculatorTest extends TestCase {
 
+  /**
+   *
+   */
   public function testServiceInstantiable(): void {
     $jsonLdGen = $this->createMock(JsonLdGeneratorInterface::class);
     $configFactory = $this->createMock(ConfigFactoryInterface::class);
@@ -24,6 +27,9 @@ class ScoreCalculatorTest extends TestCase {
     $this->assertInstanceOf(ScoreCalculator::class, $calc);
   }
 
+  /**
+   *
+   */
   public function testCalculateNodeScoreReturnsStructure(): void {
     $jsonLdGen = $this->createMock(JsonLdGeneratorInterface::class);
 
@@ -53,6 +59,9 @@ class ScoreCalculatorTest extends TestCase {
     $this->assertCount(9, $result['factors']);
   }
 
+  /**
+   *
+   */
   public function testAnswerFirstScoring(): void {
     $jsonLdGen = $this->createMock(JsonLdGeneratorInterface::class);
     $jsonLdGen->method('generateForNode')->willReturn('');
@@ -68,7 +77,14 @@ class ScoreCalculatorTest extends TestCase {
 
     $answerField = new class {
       public mixed $value;
-      public function isEmpty(): bool { return FALSE; }
+
+      /**
+       *
+       */
+      public function isEmpty(): bool {
+        return FALSE;
+      }
+
     };
     $answerField->value = str_repeat('a', 100);
 
@@ -95,13 +111,23 @@ class ScoreCalculatorTest extends TestCase {
     $this->assertEquals(0, $answerFactor2['score']);
   }
 
+  /**
+   *
+   */
   public function testThresholdLevels(): void {
     $jsonLdGen = $this->createMock(JsonLdGeneratorInterface::class);
     $jsonLdGen->method('generateForNode')->willReturn('');
 
     $answerField = new class {
       public mixed $value;
-      public function isEmpty(): bool { return FALSE; }
+
+      /**
+       *
+       */
+      public function isEmpty(): bool {
+        return FALSE;
+      }
+
     };
     $answerField->value = str_repeat('a', 100);
 
@@ -141,6 +167,9 @@ class ScoreCalculatorTest extends TestCase {
     $this->assertEquals('red', $result2['level']);
   }
 
+  /**
+   *
+   */
   private function findFactor(array $result, string $name): ?array {
     foreach ($result['factors'] as $factor) {
       if ($factor['name'] === $name) {

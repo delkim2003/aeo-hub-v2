@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Drupal\aeo_challenges\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
-use Drupal\Core\Url;
 
 /**
  * Controller for teamer-facing challenge views.

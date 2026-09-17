@@ -11,6 +11,9 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
+/**
+ *
+ */
 final class ShopifyWebhookController extends ControllerBase {
 
   public function __construct(
@@ -18,6 +21,9 @@ final class ShopifyWebhookController extends ControllerBase {
     private readonly QueueFactory $queueFactory,
   ) {}
 
+  /**
+   *
+   */
   public static function create(ContainerInterface $container): static {
     $instance = new static(
       $container->get('aeo_hub.shopify_import'),
@@ -28,6 +34,9 @@ final class ShopifyWebhookController extends ControllerBase {
     return $instance;
   }
 
+  /**
+   *
+   */
   public function receive(Request $request): JsonResponse {
     $domain = $request->headers->get('X-Shopify-Shop-Domain');
     if (!$domain) {
@@ -56,7 +65,7 @@ final class ShopifyWebhookController extends ControllerBase {
       return new JsonResponse(['error' => 'Missing HMAC header'], 401);
     }
 
-    $calculated = base64_encode(hash_hmac('sha256', $payload, $secret, true));
+    $calculated = base64_encode(hash_hmac('sha256', $payload, $secret, TRUE));
     if (!hash_equals($calculated, $hmacHeader)) {
       $this->getLogger('aeo_hub')->warning('HMAC mismatch for Shopify domain @domain', ['@domain' => $domain]);
       return new JsonResponse(['error' => 'HMAC validation failed'], 401);
@@ -93,7 +102,8 @@ final class ShopifyWebhookController extends ControllerBase {
       }
 
       return new JsonResponse(['status' => 'received'], 202);
-    } catch (\JsonException $e) {
+    }
+    catch (\JsonException $e) {
       return new JsonResponse(['error' => 'Invalid JSON payload'], 400);
     }
   }

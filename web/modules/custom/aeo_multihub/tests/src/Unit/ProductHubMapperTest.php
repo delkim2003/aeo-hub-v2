@@ -90,11 +90,11 @@ final class ProductHubMapperTest extends TestCase {
     $mapper = new ProductHubMapper($etm, $loggerFactory);
 
     $product = $this->createMock(NodeInterface::class);
-    $hubRefField = $this->createFieldItemList(value: 'existing-hub', isEmpty: false);
+    $hubRefField = $this->createFieldItemList(value: 'existing-hub', isEmpty: FALSE);
     $product->method('get')->with('field_hub_reference')->willReturn($hubRefField);
     $product->expects($this->never())->method('save');
 
-    $result = $mapper->mapProduct($product, false);
+    $result = $mapper->mapProduct($product, FALSE);
 
     $this->assertNull($result);
   }
@@ -162,8 +162,8 @@ final class ProductHubMapperTest extends TestCase {
 
     $hub = $this->createMock(ContentEntityInterface::class);
     $hub->method('id')->willReturn('broken');
-    $hub->method('hasField')->with('category_mapping')->willReturn(true);
-    $catField = $this->createFieldItemList(value: '{invalid', isEmpty: false);
+    $hub->method('hasField')->with('category_mapping')->willReturn(TRUE);
+    $catField = $this->createFieldItemList(value: '{invalid', isEmpty: FALSE);
     $hub->method('get')->with('category_mapping')->willReturn($catField);
 
     $storage = $this->createMock(EntityStorageInterface::class);
@@ -199,12 +199,19 @@ final class ProductHubMapperTest extends TestCase {
         $this->empty = $empty;
       }
 
+      /**
+       *
+       */
       public function isEmpty(): bool {
         return $this->empty;
       }
+
     };
   }
 
+  /**
+   *
+   */
   private function createMapper(array $hubMappings): ProductHubMapper {
     $logger = $this->createMock(LoggerChannelInterface::class);
     $loggerFactory = $this->createMock(LoggerChannelFactoryInterface::class);
@@ -214,9 +221,9 @@ final class ProductHubMapperTest extends TestCase {
     foreach ($hubMappings as $hubId => $json) {
       $hub = $this->createMock(ContentEntityInterface::class);
       $hub->method('id')->willReturn($hubId);
-      $hub->method('hasField')->with('category_mapping')->willReturn(true);
+      $hub->method('hasField')->with('category_mapping')->willReturn(TRUE);
       $hub->method('get')->with('category_mapping')
-        ->willReturn($this->createFieldItemList(value: $json, isEmpty: false));
+        ->willReturn($this->createFieldItemList(value: $json, isEmpty: FALSE));
       $hubs[$hubId] = $hub;
     }
 
@@ -229,16 +236,19 @@ final class ProductHubMapperTest extends TestCase {
     return new ProductHubMapper($etm, $loggerFactory);
   }
 
+  /**
+   *
+   */
   private function createProductNode(string $productType, string $tags): NodeInterface {
     $product = $this->createMock(NodeInterface::class);
     $product->method('get')->willReturnMap([
-      ['field_hub_reference', $this->createFieldItemList(value: null, isEmpty: true)],
-      ['field_shopify_product_type', $this->createFieldItemList(value: $productType, isEmpty: false)],
-      ['field_shopify_tags', $this->createFieldItemList(value: $tags, isEmpty: false)],
+      ['field_hub_reference', $this->createFieldItemList(value: NULL, isEmpty: TRUE)],
+      ['field_shopify_product_type', $this->createFieldItemList(value: $productType, isEmpty: FALSE)],
+      ['field_shopify_tags', $this->createFieldItemList(value: $tags, isEmpty: FALSE)],
     ]);
     $product->method('hasField')->willReturnMap([
-      ['field_shopify_product_type', true],
-      ['field_shopify_tags', true],
+      ['field_shopify_product_type', TRUE],
+      ['field_shopify_tags', TRUE],
     ]);
     $product->method('id')->willReturn('123');
 

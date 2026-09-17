@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * @file
+ */
+
 declare(strict_types=1);
 
 /**
@@ -9,6 +13,8 @@ declare(strict_types=1);
  * @see \Drupal\aeo_multihub\Service\AeoMultihubServiceInterface
  */
 
+use Drupal\Core\Cache\Cache;
+use Drupal\paragraphs\ParagraphInterface;
 use Drupal\aeo_multihub\Entity\Hub;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
@@ -270,7 +276,7 @@ function aeo_multihub_page_attachments(array &$attachments): void {
   $attachments['#cache']['contexts'][] = 'url.site';
 
   $node = \Drupal::routeMatch()->getParameter('node');
-  if ($node instanceof \Drupal\node\NodeInterface) {
+  if ($node instanceof NodeInterface) {
 
     if ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
       $value = strip_tags($node->get('field_aeo_answer')->value);
@@ -308,7 +314,7 @@ function aeo_multihub_page_attachments(array &$attachments): void {
       }
     }
     catch (\Exception $e) {
-      // Silently skip if JSON-LD generation fails
+      // Silently skip if JSON-LD generation fails.
     }
   }
   else {
@@ -327,7 +333,7 @@ function aeo_multihub_page_attachments(array &$attachments): void {
       }
     }
     catch (\Exception $e) {
-      // Silently skip if JSON-LD generation fails
+      // Silently skip if JSON-LD generation fails.
     }
   }
 }
@@ -359,7 +365,7 @@ function aeo_multihub_preprocess_node__blog(array &$variables): void {
   $cacheTags = $node->getCacheTags();
 
   foreach ($faqItems as $faqItem) {
-    if (!($faqItem instanceof \Drupal\paragraphs\ParagraphInterface)) {
+    if (!($faqItem instanceof ParagraphInterface)) {
       continue;
     }
     if ($faqItem->bundle() !== 'faq_item') {
@@ -726,7 +732,7 @@ function aeo_multihub_node_insert(EntityInterface $node): void {
       $tags[] = 'aeo_hub:' . $hubId;
     }
   }
-  \Drupal\Core\Cache\Cache::invalidateTags($tags);
+  Cache::invalidateTags($tags);
 }
 
 /**
@@ -746,7 +752,7 @@ function aeo_multihub_node_update(EntityInterface $node): void {
       $tags[] = 'aeo_hub:' . $hubId;
     }
   }
-  \Drupal\Core\Cache\Cache::invalidateTags($tags);
+  Cache::invalidateTags($tags);
 }
 
 /**
@@ -769,15 +775,16 @@ function aeo_multihub_entity_delete(EntityInterface $entity): void {
       $tags[] = 'aeo_hub:' . $hubId;
     }
   }
-  \Drupal\Core\Cache\Cache::invalidateTags($tags);
+  Cache::invalidateTags($tags);
 }
+
 /**
  * Implements hook_ENTITY_TYPE_insert() for aeo_hub.
  *
  * Invalidate cache when a new hub is created.
  */
-function aeo_multihub_aeo_hub_insert(\Drupal\Core\Entity\EntityInterface $entity): void {
-  \Drupal\Core\Cache\Cache::invalidateTags([
+function aeo_multihub_aeo_hub_insert(EntityInterface $entity): void {
+  Cache::invalidateTags([
     'aeo_hub:' . $entity->id(),
   ]);
 }
@@ -787,8 +794,8 @@ function aeo_multihub_aeo_hub_insert(\Drupal\Core\Entity\EntityInterface $entity
  *
  * Invalidate frontpage cache when hub fields change.
  */
-function aeo_multihub_aeo_hub_update(\Drupal\Core\Entity\EntityInterface $entity): void {
-  \Drupal\Core\Cache\Cache::invalidateTags([
+function aeo_multihub_aeo_hub_update(EntityInterface $entity): void {
+  Cache::invalidateTags([
     'aeo_hub:' . $entity->id(),
     'aeo_hub:front:' . $entity->id(),
   ]);
@@ -799,8 +806,8 @@ function aeo_multihub_aeo_hub_update(\Drupal\Core\Entity\EntityInterface $entity
  *
  * Invalidate cache when a hub is deleted.
  */
-function aeo_multihub_aeo_hub_delete(\Drupal\Core\Entity\EntityInterface $entity): void {
-  \Drupal\Core\Cache\Cache::invalidateTags([
+function aeo_multihub_aeo_hub_delete(EntityInterface $entity): void {
+  Cache::invalidateTags([
     'aeo_hub:' . $entity->id(),
   ]);
 }

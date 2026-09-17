@@ -7,6 +7,9 @@ namespace Drupal\aeo_multihub\Service;
 use Drupal\aeo_multihub\Entity\Hub;
 use Drupal\Component\Utility\UrlHelper;
 
+/**
+ *
+ */
 final class AeoSocialLinksService implements AeoSocialLinksServiceInterface {
 
   private const PLATFORM_ORDER = [
@@ -31,6 +34,9 @@ final class AeoSocialLinksService implements AeoSocialLinksServiceInterface {
     'twitter' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 3h3.1l-6.8 7.8L23 21h-6.3l-4.9-6.4L6.2 21H3.1l7.3-8.3L2.5 3h6.4l4.4 5.9L18.9 3zm-1.1 16.1h1.7L7.9 4.7H6.1l11.7 14.4z"/></svg>',
   ];
 
+  /**
+   *
+   */
   public function getSocialLinks(Hub $hub): array {
     $links = [];
     foreach (self::PLATFORM_ORDER as $platform) {
@@ -57,6 +63,9 @@ final class AeoSocialLinksService implements AeoSocialLinksServiceInterface {
     return $links;
   }
 
+  /**
+   *
+   */
   public function getActiveSocialCount(Hub $hub): int {
     return count($this->getSocialLinks($hub));
   }
