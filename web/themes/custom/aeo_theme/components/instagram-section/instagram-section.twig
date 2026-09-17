@@ -20,7 +20,7 @@
   <div class="instagram-section__grid">
     {% for item in items %}
       <a class="instagram-section__item" href="{{ item.link_url|default('#') }}">
-        <img class="instagram-section__image" src="{{ item.image_url|default('') }}" alt="{{ item.alt|default('') }}">
+        <img loading="lazy" class="instagram-section__image" src="{{ item.image_url|default('') }}" alt="{{ item.alt|default('') }}">
       </a>
     {% endfor %}
   </div>
