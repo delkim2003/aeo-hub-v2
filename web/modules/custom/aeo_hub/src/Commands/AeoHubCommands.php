@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_hub\Commands;
 
+use Drupal\aeo_analytics\Service\ScoreCalculatorInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Queue\QueueFactory;
+use Drupal\Core\State\StateInterface;
 use Drush\Attributes as CLI;
 use Drush\Commands\DrushCommands;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  *
@@ -13,21 +18,82 @@ use Drush\Commands\DrushCommands;
 final class AeoHubCommands extends DrushCommands {
 
   /**
- *
- */
+   * The state service.
+   *
+   * @var \Drupal\Core\State\StateInterface
+   */
+  private readonly StateInterface $state;
+
+  /**
+   * The entity type manager.
+   *
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
+   */
+  private readonly EntityTypeManagerInterface $entityTypeManager;
+
+  /**
+   * The queue factory.
+   *
+   * @var \Drupal\Core\Queue\QueueFactory
+   */
+  private readonly QueueFactory $queueFactory;
+
+  /**
+   * The score calculator.
+   *
+   * @var \Drupal\aeo_analytics\Service\ScoreCalculatorInterface
+   */
+  private readonly ScoreCalculatorInterface $scoreCalculator;
+
+  /**
+   * Constructs an AeoHubCommands.
+   */
+  public function __construct(
+    StateInterface $state,
+    EntityTypeManagerInterface $entityTypeManager,
+    QueueFactory $queueFactory,
+    ScoreCalculatorInterface $scoreCalculator,
+  ) {
+    parent::__construct();
+    $this->state = $state;
+    $this->entityTypeManager = $entityTypeManager;
+    $this->queueFactory = $queueFactory;
+    $this->scoreCalculator = $scoreCalculator;
+  }
+
+  /**
+   * Creates a new AeoHubCommands from the container.
+   *
+   * @param \Symfony\Component\DependencyInjection\ContainerInterface $container
+   *   The service container.
+   *
+   * @return self
+   */
+  public static function create(ContainerInterface $container): self {
+    return new self(
+      $container->get('state'),
+      $container->get('entity_type.manager'),
+      $container->get('queue'),
+      $container->get('aeo_analytics.score_calculator'),
+    );
+  }
+
+  /**
+   *
+   */
   #[CLI\Command(name: 'aeo:sync')]
   #[CLI\Argument(name: 'batchSize', description: 'Maximum products to queue per hub.')]
   #[CLI\Option(name: 'batch-size', description: 'Maximum products to queue per hub.')]
   #[CLI\Usage(name: 'drush aeo:sync', description: 'Run full sync.')]
   #[CLI\Usage(name: 'drush aeo:sync --batch-size=25', description: 'Run sync with a batch size of 25 per hub.')]
   public function sync(int $batchSize = 50): void {
-    $lastSync = \Drupal::state()->get('aeo_hub.last_sync', 0);
+    $lastSync = $this->state->get('aeo_hub.last_sync', 0);
 
     $this->logger()->info('Starting aeo:sync. Last sync: @last', [
       '@last' => $lastSync ? date('c', (int) $lastSync) : 'never',
     ]);
 
-    $hubs = \Drupal::entityTypeManager()->getStorage('aeo_hub')->loadMultiple();
+    $hubs = $this->entityTypeManager->getStorage('aeo_hub')->loadMultiple();
     if (empty($hubs)) {
       $this->logger()->warning('No aeo_hub entities found.');
       $this->output()->writeln('No hub entities to sync.');
@@ -46,7 +112,7 @@ final class AeoHubCommands extends DrushCommands {
         continue;
       }
 
-      $queue = \Drupal::queue('aeo_hub_shopify_import');
+      $queue = $this->queueFactory->get('aeo_hub_shopify_import');
       $count = 0;
 
       foreach ($products as $product) {
@@ -67,7 +133,7 @@ final class AeoHubCommands extends DrushCommands {
       ]);
     }
 
-    \Drupal::state()->set('aeo_hub.last_sync', time());
+    $this->state->set('aeo_hub.last_sync', time());
 
     $this->logger()->info('Sync complete. Total products queued: @total', [
       '@total' => $totalQueued,
@@ -87,13 +153,13 @@ final class AeoHubCommands extends DrushCommands {
   }
 
   /**
- *
- */
+   *
+   */
   #[CLI\Command(name: 'aeo:score-bulk')]
   #[CLI\Usage(name: 'drush aeo:score-bulk', description: 'Calculate scores for all nodes.')]
   public function scoreBulk(): void {
-    $calculator = \Drupal::service('aeo_analytics.score_calculator');
-    $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple();
+    $calculator = $this->scoreCalculator;
+    $nodes = $this->entityTypeManager->getStorage('node')->loadMultiple();
 
     if (empty($nodes)) {
       $this->output()->writeln('No nodes found.');
