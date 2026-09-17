@@ -9,6 +9,7 @@ use Drupal\aeo_multihub\Service\HubResolverInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use Drupal\Core\Path\PathMatcherInterface;
 use Drupal\node\NodeInterface;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -33,8 +34,9 @@ class JsonLdGeneratorTest extends TestCase {
     $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
     $fileUrlGenerator = $this->createMock(FileUrlGeneratorInterface::class);
     $requestStack = $this->createMock(RequestStack::class);
+    $pathMatcher = $this->createMock(PathMatcherInterface::class);
 
-    $generator = new JsonLdGenerator($loggerFactory, $hubResolver, $entityTypeManager, $fileUrlGenerator, $requestStack);
+    $generator = new JsonLdGenerator($loggerFactory, $hubResolver, $entityTypeManager, $fileUrlGenerator, $requestStack, $pathMatcher);
     $this->assertInstanceOf(JsonLdGenerator::class, $generator);
   }
 
@@ -47,11 +49,12 @@ class JsonLdGeneratorTest extends TestCase {
     $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
     $fileUrlGenerator = $this->createMock(FileUrlGeneratorInterface::class);
     $requestStack = $this->createMock(RequestStack::class);
+    $pathMatcher = $this->createMock(PathMatcherInterface::class);
 
     $node = $this->createMock(NodeInterface::class);
     $node->method('bundle')->willReturn('blog');
 
-    $generator = new JsonLdGenerator($loggerFactory, $hubResolver, $entityTypeManager, $fileUrlGenerator, $requestStack);
+    $generator = new JsonLdGenerator($loggerFactory, $hubResolver, $entityTypeManager, $fileUrlGenerator, $requestStack, $pathMatcher);
     $result = $generator->generateProductJsonLd($node);
 
     $this->assertIsArray($result);
@@ -67,11 +70,12 @@ class JsonLdGeneratorTest extends TestCase {
     $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
     $fileUrlGenerator = $this->createMock(FileUrlGeneratorInterface::class);
     $requestStack = $this->createMock(RequestStack::class);
+    $pathMatcher = $this->createMock(PathMatcherInterface::class);
 
     $node = $this->createMock(NodeInterface::class);
     $node->method('bundle')->willReturn('blog');
 
-    $generator = new JsonLdGenerator($loggerFactory, $hubResolver, $entityTypeManager, $fileUrlGenerator, $requestStack);
+    $generator = new JsonLdGenerator($loggerFactory, $hubResolver, $entityTypeManager, $fileUrlGenerator, $requestStack, $pathMatcher);
     $result = $generator->generatePersonJsonLd($node);
 
     $this->assertIsArray($result);
