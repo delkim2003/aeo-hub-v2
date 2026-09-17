@@ -20,8 +20,10 @@ final class ChatReportPdfController extends ControllerBase {
 
   public function __construct(
     private readonly ChatAnalyticsServiceInterface $chatAnalytics,
-    private readonly LoggerChannelFactoryInterface $loggerFactory,
-  ) {}
+    LoggerChannelFactoryInterface $logger_factory,
+  ) {
+    $this->loggerFactory = $logger_factory;
+  }
 
   /**
    *

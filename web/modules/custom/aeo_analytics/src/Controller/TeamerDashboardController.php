@@ -24,9 +24,9 @@ final class TeamerDashboardController extends ControllerBase {
     private readonly ResponsePolicyInterface $pageCacheKillSwitch,
     private readonly CreditServiceInterface $creditService,
     private readonly LeaderboardService $leaderboardService,
-    private readonly EntityTypeManagerInterface $entityTypeManager,
+    EntityTypeManagerInterface $entity_type_manager,
   ) {
-    parent::__construct();
+    $this->entityTypeManager = $entity_type_manager;
   }
 
   /**

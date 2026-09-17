@@ -30,9 +30,9 @@ final class DashboardController extends ControllerBase {
     private readonly StateInterface $state,
     private readonly DateFormatterInterface $dateFormatter,
     private readonly CsrfTokenGenerator $csrfToken,
-    private readonly EntityTypeManagerInterface $entityTypeManager,
+    EntityTypeManagerInterface $entity_type_manager,
   ) {
-    parent::__construct();
+    $this->entityTypeManager = $entity_type_manager;
   }
 
   /**
