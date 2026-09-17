@@ -29,6 +29,7 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
     $storage = $this->entityTypeManager->getStorage('aeo_hub');
     $hubs = $storage->loadByProperties(['hub_id' => $hubId]);
     $hub = !empty($hubs) ? reset($hubs) : NULL;
+    /** @var \Drupal\aeo_multihub\Entity\Hub|null $hub */
     if ($hub && $hub->hasField('footer_company_name') && !$hub->get('footer_company_name')->isEmpty()) {
       $hubName = $hub->get('footer_company_name')->value;
     }
@@ -136,6 +137,7 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
 
       $nodes = $this->entityTypeManager->getStorage('node')->loadMultiple($nids);
 
+      /** @var \Drupal\node\NodeInterface $node */
       foreach ($nodes as $node) {
         $url = $node->toUrl('canonical', ['absolute' => TRUE])->toString();
 
