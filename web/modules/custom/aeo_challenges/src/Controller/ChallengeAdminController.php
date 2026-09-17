@@ -25,6 +25,7 @@ final class ChallengeAdminController extends ControllerBase {
     $entities = $storage->loadMultiple();
 
     $rows = [];
+    /** @var \Drupal\aeo_challenges\Entity\TeamChallenge $challenge */
     foreach ($entities as $challenge) {
       $rows[] = [
         ['data' => $challenge->toLink()],
@@ -64,12 +65,13 @@ final class ChallengeAdminController extends ControllerBase {
     $entities = $storage->loadMultiple();
 
     // Sort: pending first.
-    uasort($entities, function ($a, $b) {
+    uasort($entities, function (\Drupal\aeo_challenges\Entity\TeamRedemption $a, \Drupal\aeo_challenges\Entity\TeamRedemption $b) {
       $order = ['pending' => 0, 'approved' => 1, 'rejected' => 2];
       return ($order[$a->get('status')->value] ?? 3) <=> ($order[$b->get('status')->value] ?? 3);
     });
 
     $rows = [];
+    /** @var \Drupal\aeo_challenges\Entity\TeamRedemption $redemption */
     foreach ($entities as $redemption) {
       $status = $redemption->get('status')->value;
       $uid = $redemption->get('uid')->target_id;
