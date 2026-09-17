@@ -13,6 +13,7 @@ use Drupal\aeo_multihub\Service\HubResolverInterface;
 use Drupal\node\NodeInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -27,6 +28,7 @@ final class HubApiController extends ControllerBase {
     private readonly SitemapGeneratorInterface $sitemapGenerator,
     private readonly HubResolverInterface $hubResolver,
     private readonly LlmTrackerInterface $llmTracker,
+    private readonly RequestStack $requestStack,
   ) {}
 
   /**
@@ -39,6 +41,7 @@ final class HubApiController extends ControllerBase {
       $container->get('aeo_hub.sitemap_generator'),
       $container->get('aeo_multihub.hub_resolver'),
       $container->get('aeo_hub.llm_tracker'),
+      $container->get('request_stack'),
     );
   }
 
@@ -85,7 +88,7 @@ final class HubApiController extends ControllerBase {
    *
    */
   public function robotsTxt(): Response {
-    $host = \Drupal::request()->getSchemeAndHttpHost();
+    $host = $this->requestStack->getCurrentRequest()->getSchemeAndHttpHost();
     $sitemapUrl = $host . '/sitemap.xml';
 
     $hubId = $this->hubResolver->getHubId();
