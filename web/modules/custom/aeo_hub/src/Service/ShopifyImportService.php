@@ -56,9 +56,11 @@ final class ShopifyImportService implements ShopifyImportServiceInterface {
       ]);
 
       if (!empty($nodes)) {
+        /** @var \Drupal\node\NodeInterface $node */
         $node = reset($nodes);
       }
       else {
+        /** @var \Drupal\node\NodeInterface $node */
         $node = $this->entityTypeManager->getStorage('node')->create([
           'type' => 'product',
         ]);
