@@ -6,6 +6,7 @@ namespace Drupal\aeo_challenges\Service;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Mail\MailManagerInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Service for sending email notifications.
@@ -13,12 +14,22 @@ use Drupal\Core\Mail\MailManagerInterface;
 final class NotificationService implements NotificationServiceInterface {
 
   /**
+   * The logger channel.
+   *
+   * @var \Psr\Log\LoggerInterface
+   */
+  private readonly LoggerInterface $logger;
+
+  /**
    * Constructs a NotificationService.
    */
   public function __construct(
     private readonly MailManagerInterface $mailManager,
     private readonly EntityTypeManagerInterface $entityTypeManager,
-  ) {}
+    LoggerInterface $logger,
+  ) {
+    $this->logger = $logger;
+  }
 
   /**
    * {@inheritdoc}
@@ -32,7 +43,7 @@ final class NotificationService implements NotificationServiceInterface {
       $this->sendMail($userId, 'redemption_created', $params);
     }
     catch (\Throwable $e) {
-      \Drupal::logger('aeo_challenges')->error('Failed to send redemption_created notification for user @uid: @message', [
+      $this->logger->error('Failed to send redemption_created notification for user @uid: @message', [
         '@uid' => $userId,
         '@message' => $e->getMessage(),
       ]);
@@ -51,7 +62,7 @@ final class NotificationService implements NotificationServiceInterface {
       $this->sendMail($userId, 'redemption_approved', $params);
     }
     catch (\Throwable $e) {
-      \Drupal::logger('aeo_challenges')->error('Failed to send redemption_approved notification for user @uid: @message', [
+      $this->logger->error('Failed to send redemption_approved notification for user @uid: @message', [
         '@uid' => $userId,
         '@message' => $e->getMessage(),
       ]);
@@ -70,7 +81,7 @@ final class NotificationService implements NotificationServiceInterface {
       $this->sendMail($userId, 'redemption_rejected', $params);
     }
     catch (\Throwable $e) {
-      \Drupal::logger('aeo_challenges')->error('Failed to send redemption_rejected notification for user @uid: @message', [
+      $this->logger->error('Failed to send redemption_rejected notification for user @uid: @message', [
         '@uid' => $userId,
         '@message' => $e->getMessage(),
       ]);
@@ -89,7 +100,7 @@ final class NotificationService implements NotificationServiceInterface {
       $this->sendMail($userId, 'challenge_completed', $params);
     }
     catch (\Throwable $e) {
-      \Drupal::logger('aeo_challenges')->error('Failed to send challenge_completed notification for user @uid: @message', [
+      $this->logger->error('Failed to send challenge_completed notification for user @uid: @message', [
         '@uid' => $userId,
         '@message' => $e->getMessage(),
       ]);
@@ -110,7 +121,7 @@ final class NotificationService implements NotificationServiceInterface {
     $accounts = $this->entityTypeManager->getStorage('user')->load([$userId]);
     $account = $accounts[$userId] ?? NULL;
     if (!$account) {
-      \Drupal::logger('aeo_challenges')->error('Cannot send notification: user @uid not found.', [
+      $this->logger->error('Cannot send notification: user @uid not found.', [
         '@uid' => $userId,
       ]);
       return;
