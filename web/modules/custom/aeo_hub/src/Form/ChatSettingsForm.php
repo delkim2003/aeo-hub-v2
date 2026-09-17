@@ -8,6 +8,7 @@ use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\aeo_hub\Service\ChatBudgetServiceInterface;
 use Drupal\aeo_hub\Service\LlmClientInterface;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -18,7 +19,10 @@ final class ChatSettingsForm extends ConfigFormBase {
   public function __construct(
     private readonly ChatBudgetServiceInterface $chatBudget,
     private readonly LlmClientInterface $llmClient,
-  ) {}
+    private readonly LoggerChannelFactoryInterface $loggerFactory,
+  ) {
+    parent::__construct();
+  }
 
   /**
    * {@inheritdoc}
@@ -26,7 +30,8 @@ final class ChatSettingsForm extends ConfigFormBase {
   public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('aeo_hub.chat_budget'),
-      $container->get('aeo_hub.llm_client')
+      $container->get('aeo_hub.llm_client'),
+      $container->get('logger.factory'),
     );
   }
 
@@ -81,7 +86,7 @@ final class ChatSettingsForm extends ConfigFormBase {
       '#description' => $this->t('Der API-Key wird nicht in der Konfiguration gespeichert, sondern sicher aus der .env-Datei gelesen (OPENROUTER_API_KEY). Dieses Feld dient nur als temporärer Override für den Verbindungstest — leere Eingabe = .env-Key wird verwendet.'),
     ];
 
-    $keyConfigured = !empty(getenv('OPENROUTER_API_KEY')) || !empty(\Drupal::config('aeo_hub.settings')->get('deepseek_api_key'));
+    $keyConfigured = !empty(getenv('OPENROUTER_API_KEY')) || !empty($this->config('aeo_hub.settings')->get('deepseek_api_key'));
     $form['chat_api_key_status'] = [
       '#type' => 'item',
       '#title' => $this->t('API-Key Status'),
@@ -233,7 +238,7 @@ final class ChatSettingsForm extends ConfigFormBase {
   public function submitForm(array &$form, FormStateInterface $form_state) {
     $form_state->unsetValue('chat_api_key');
     parent::submitForm($form, $form_state);
-    \Drupal::messenger()->addStatus($this->t('KI-Chat Einstellungen gespeichert.'));
+    $this->messenger()->addStatus($this->t('KI-Chat Einstellungen gespeichert.'));
   }
 
   /**
@@ -254,15 +259,15 @@ final class ChatSettingsForm extends ConfigFormBase {
         ],
         $options
       );
-      \Drupal::messenger()->addStatus($this->t('✅ Verbindung zu @model steht. Antwort: @answer', [
+      $this->messenger()->addStatus($this->t('✅ Verbindung zu @model steht. Antwort: @answer', [
         '@model' => $model,
         '@answer' => mb_substr($result['content'], 0, 80),
       ]));
       $form['test_result']['#markup'] = '<span style="color:#2e7d32;font-weight:bold;">✅ Verbindung zum Modell erfolgreich.</span>';
     }
     catch (\Throwable $e) {
-      \Drupal::logger('aeo_hub')->error('Chat connection test failed: @code', ['@code' => method_exists($e, 'getStatusCode') ? $e->getStatusCode() : $e->getCode()]);
-      \Drupal::messenger()->addError($this->t('❌ Verbindung fehlgeschlagen. Bitte API-Key und Modell prüfen.'));
+      $this->loggerFactory->get('aeo_hub')->error('Chat connection test failed: @code', ['@code' => method_exists($e, 'getStatusCode') ? $e->getStatusCode() : $e->getCode()]);
+      $this->messenger()->addError($this->t('❌ Verbindung fehlgeschlagen. Bitte API-Key und Modell prüfen.'));
       $form['test_result']['#markup'] = '<span style="color:#c62828;font-weight:bold;">❌ Verbindung fehlgeschlagen.</span>';
     }
   }
