@@ -6,7 +6,10 @@ namespace Drupal\aeo_analytics\Controller;
 
 use Drupal\user\Entity\User;
 use Drupal\aeo_analytics\Service\ScoreCalculatorInterface;
+use Drupal\aeo_challenges\Service\CreditServiceInterface;
+use Drupal\aeo_challenges\Service\LeaderboardService;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\PageCache\ResponsePolicyInterface;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -19,7 +22,12 @@ final class TeamerDashboardController extends ControllerBase {
   public function __construct(
     private readonly ScoreCalculatorInterface $scoreCalculator,
     private readonly ResponsePolicyInterface $pageCacheKillSwitch,
-  ) {}
+    private readonly CreditServiceInterface $creditService,
+    private readonly LeaderboardService $leaderboardService,
+    private readonly EntityTypeManagerInterface $entityTypeManager,
+  ) {
+    parent::__construct();
+  }
 
   /**
    *
@@ -28,6 +36,9 @@ final class TeamerDashboardController extends ControllerBase {
     return new static(
       $container->get('aeo_analytics.score_calculator'),
       $container->get('page_cache_kill_switch'),
+      $container->get('aeo_challenges.credit_service'),
+      $container->get('aeo_challenges.leaderboard_service'),
+      $container->get('entity_type.manager'),
     );
   }
 
@@ -82,8 +93,8 @@ final class TeamerDashboardController extends ControllerBase {
     $balance = 0;
     $activeChallengeCount = 0;
     try {
-      $balance = (int) \Drupal::service('aeo_challenges.credit_service')->getBalance((int) $user->id());
-      $activeChallengeCount = (int) \Drupal::entityTypeManager()->getStorage('team_challenge')
+      $balance = (int) $this->creditService->getBalance((int) $user->id());
+      $activeChallengeCount = (int) $this->entityTypeManager->getStorage('team_challenge')
         ->getQuery()->accessCheck(FALSE)->condition('status', 'active')->count()->execute();
     }
     catch (\Throwable $e) {
@@ -123,7 +134,7 @@ final class TeamerDashboardController extends ControllerBase {
 
     // Inline leaderboard (top 5).
     try {
-      $leaderboard = \Drupal::service('aeo_challenges.leaderboard_service')->getLeaderboard(5);
+      $leaderboard = $this->leaderboardService->getLeaderboard(5);
       if (!empty($leaderboard)) {
         $rows = [];
         foreach ($leaderboard as $entry) {
