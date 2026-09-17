@@ -8,9 +8,12 @@ services:
   aeo_challenges.completion_service:
     class: Drupal\aeo_challenges\Service\ChallengeCompletionService
     arguments: ['@aeo_challenges.credit_service', '@aeo_challenges.progress_service', '@entity_type.manager', '@database', '@datetime.time']
+  logger.channel.aeo_challenges:
+    parent: logger.channel_base
+    arguments: ['aeo_challenges']
   aeo_challenges.notification_service:
     class: Drupal\aeo_challenges\Service\NotificationService
-    arguments: ['@plugin.manager.mail', '@entity_type.manager']
+    arguments: ['@plugin.manager.mail', '@entity_type.manager', '@logger.channel.aeo_challenges']
   aeo_challenges.leaderboard_service:
     class: Drupal\aeo_challenges\Service\LeaderboardService
     arguments: ['@database']
