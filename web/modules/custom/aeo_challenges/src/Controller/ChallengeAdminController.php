@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_challenges\Controller;
 
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Drupal\user\Entity\User;
 use Drupal\Core\Controller\ControllerBase;
 
@@ -84,8 +85,14 @@ final class ChallengeAdminController extends ControllerBase {
       if ($status === 'pending') {
         $approveUrl = '/admin/team-challenges/redemptions/' . $redemption->id() . '/approve';
         $rejectUrl = '/admin/team-challenges/redemptions/' . $redemption->id() . '/reject';
-        $actions = "<a href=\"{$approveUrl}\">" . t('Bestätigen') . '</a> | ';
-        $actions .= "<a href=\"{$rejectUrl}\">" . t('Lehnen') . '</a>';
+        $csrfApprove = \Drupal::csrfToken()->get('aeo_redemption_' . $redemption->id());
+        $csrfReject = \Drupal::csrfToken()->get('aeo_redemption_' . $redemption->id());
+        $actions = '<form method="post" action="' . $approveUrl . '" style="display:inline">';
+        $actions .= '<input type="hidden" name="form_token" value="' . $csrfApprove . '">';
+        $actions .= '<button type="submit" class="btn btn-sm btn-success">' . t('Bestätigen') . '</button></form> ';
+        $actions .= '<form method="post" action="' . $rejectUrl . '" style="display:inline">';
+        $actions .= '<input type="hidden" name="form_token" value="' . $csrfReject . '">';
+        $actions .= '<button type="submit" class="btn btn-sm btn-danger">' . t('Lehnen') . '</button></form>';
       }
 
       $rows[] = [
@@ -122,7 +129,13 @@ final class ChallengeAdminController extends ControllerBase {
    * @return \Symfony\Component\HttpFoundation\RedirectResponse
    *   Redirect back to redemptions page.
    */
-  public function redemptionApprove($team_redemption): RedirectResponse {
+  public function redemptionApprove($team_redemption, Request $request): RedirectResponse {
+    // CSRF validation.
+    $token = $request->request->get('form_token', '');
+    if (!\Drupal::csrfToken()->validate($token, 'aeo_redemption_' . $team_redemption->id())) {
+      \Drupal::messenger()->addError(t('Ungültiges Sicherheitstoken.'));
+      return new RedirectResponse('/admin/team-challenges/manage-redemptions');
+    }
     try {
       \Drupal::service('aeo_challenges.credit_service')
         ->approveRedemption((int) $team_redemption->id());
@@ -144,7 +157,13 @@ final class ChallengeAdminController extends ControllerBase {
    * @return \Symfony\Component\HttpFoundation\RedirectResponse
    *   Redirect back to redemptions page.
    */
-  public function redemptionReject($team_redemption): RedirectResponse {
+  public function redemptionReject($team_redemption, Request $request): RedirectResponse {
+    // CSRF validation.
+    $token = $request->request->get('form_token', '');
+    if (!\Drupal::csrfToken()->validate($token, 'aeo_redemption_' . $team_redemption->id())) {
+      \Drupal::messenger()->addError(t('Ungültiges Sicherheitstoken.'));
+      return new RedirectResponse('/admin/team-challenges/manage-redemptions');
+    }
     try {
       \Drupal::service('aeo_challenges.credit_service')
         ->rejectRedemption((int) $team_redemption->id());

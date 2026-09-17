@@ -15,6 +15,7 @@ use Drupal\Core\State\StateInterface;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  *
@@ -541,7 +542,13 @@ final class DashboardController extends ControllerBase {
   /**
    *
    */
-  public function refreshChatReport(): RedirectResponse {
+  public function refreshChatReport(Request $request): RedirectResponse {
+    // CSRF validation.
+    $token = $request->request->get('form_token', '');
+    if (!\Drupal::csrfToken()->validate($token, 'aeo_chat_refresh')) {
+      $this->messenger()->addError($this->t('Ungültiges Sicherheitstoken.'));
+      return new RedirectResponse(Url::fromRoute('aeo_analytics.dashboard')->toString());
+    }
     $lastRefresh = (int) $this->state->get('aeos_chat_refresh_last', 0);
     $now = \time();
 
