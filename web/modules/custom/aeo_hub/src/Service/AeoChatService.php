@@ -82,6 +82,7 @@ final class AeoChatService implements AeoChatServiceInterface {
     $nodes = $this->entityTypeManager->getStorage('node')->loadMultiple($nids);
 
     $scored = [];
+    /** @var \Drupal\node\NodeInterface $node */
     foreach ($nodes as $node) {
       $title = mb_strtolower($node->getTitle());
 
