@@ -63,3 +63,4 @@ aeo_analytics.chat_report_refresh:
     _title: 'Chat-Bericht aktualisieren'
   requirements:
     _permission: 'view aeo dashboard'
+    _method: POST

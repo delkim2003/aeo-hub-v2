@@ -179,6 +179,7 @@ aeo_challenges.admin_redemption_approve:
     _controller: '\Drupal\aeo_challenges\Controller\ChallengeAdminController::redemptionApprove'
   requirements:
     _permission: 'administer team challenges'
+    _method: POST
 
 aeo_challenges.admin_redemption_reject:
   path: '/admin/team-challenges/redemptions/{team_redemption}/reject'
@@ -186,6 +187,7 @@ aeo_challenges.admin_redemption_reject:
     _controller: '\Drupal\aeo_challenges\Controller\ChallengeAdminController::redemptionReject'
   requirements:
     _permission: 'administer team challenges'
+    _method: POST
 
 aeo_challenges.leaderboard:
   path: '/admin/team-challenges/leaderboard'
