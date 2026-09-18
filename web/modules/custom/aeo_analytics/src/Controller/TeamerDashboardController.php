@@ -74,6 +74,7 @@ final class TeamerDashboardController extends ControllerBase {
 
     $build = [];
     $build['#attached']['library'][] = 'claro/global-styling';
+    $build['#attached']['library'][] = 'aeo_theme/admin-css';
 
     $build['header'] = [
       '#type' => 'html_tag',

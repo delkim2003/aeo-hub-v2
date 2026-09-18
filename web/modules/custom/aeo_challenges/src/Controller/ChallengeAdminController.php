@@ -100,6 +100,9 @@ final class ChallengeAdminController extends ControllerBase implements Container
       ],
       '#rows' => $rows,
       '#empty' => $this->t('No challenges found. Add one now.'),
+      '#attached' => [
+        'library' => ['aeo_theme/admin-css'],
+      ],
     ];
   }
 
@@ -124,7 +127,9 @@ final class ChallengeAdminController extends ControllerBase implements Container
     /** @var \Drupal\aeo_challenges\Entity\TeamRedemption $redemption */
     foreach ($entities as $redemption) {
       $status = $redemption->get('status')->value;
-      $uid = $redemption->get('uid')->target_id;
+      /** @var \Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem $uid_field_item */
+      $uid_field_item = $redemption->get('uid')->first();
+      $uid = $uid_field_item ? $uid_field_item->get('target_id')->getValue() : NULL;
       /** @var \Drupal\user\Entity\User|null $user */
       $user = $uid ? $this->entityTypeManager()->getStorage('user')->load($uid) : NULL;
       $userName = $user ? $user->getDisplayName() : "UID {$uid}";
@@ -170,6 +175,9 @@ final class ChallengeAdminController extends ControllerBase implements Container
       ],
       '#rows' => $rows,
       '#empty' => $this->t('Keine Redemptions vorhanden.'),
+      '#attached' => [
+        'library' => ['aeo_theme/admin-css'],
+      ],
     ];
   }
 
