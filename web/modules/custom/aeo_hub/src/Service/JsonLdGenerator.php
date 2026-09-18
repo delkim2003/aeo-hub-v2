@@ -139,7 +139,9 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
 
       $logoUrl = '';
       if ($hub->hasField('logo_path') && !$hub->get('logo_path')->isEmpty()) {
-        $media = $hub->get('logo_path')->entity;
+        /** @var \Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem $logo_item */
+        $logo_item = $hub->get('logo_path')->first();
+        $media = $logo_item ? $logo_item->get('entity')->getValue() : NULL;
         if ($media && $media->hasField('field_media_image') && !$media->get('field_media_image')->isEmpty()) {
           $file = $media->get('field_media_image')->entity;
           if ($file) {
@@ -263,8 +265,10 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
 
       $imageUrl = '';
       if ($node->hasField('field_autor_image') && !$node->get('field_autor_image')->isEmpty()) {
-        $media = $node->get('field_autor_image')->entity;
+        /** @var \Drupal\Core\Entity\ContentEntityInterface|null $media */
+        $media = $node->get('field_og_image')->entity;
         if ($media && $media->hasField('field_media_image') && !$media->get('field_media_image')->isEmpty()) {
+          /** @var \Drupal\file\FileInterface|null $file */
           $file = $media->get('field_media_image')->entity;
           if ($file) {
             $imageUrl = $this->fileUrlGenerator->generateAbsoluteString($file->getFileUri());
@@ -272,8 +276,10 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         }
       }
       elseif ($node->hasField('field_og_image') && !$node->get('field_og_image')->isEmpty()) {
+        /** @var \Drupal\Core\Entity\ContentEntityInterface|null $media */
         $media = $node->get('field_og_image')->entity;
         if ($media && $media->hasField('field_media_image') && !$media->get('field_media_image')->isEmpty()) {
+          /** @var \Drupal\file\FileInterface|null $file */
           $file = $media->get('field_media_image')->entity;
           if ($file) {
             $imageUrl = $this->fileUrlGenerator->generateAbsoluteString($file->getFileUri());
@@ -343,9 +349,11 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
 
       $imageUrl = '';
       if ($node->hasField('field_og_image') && !$node->get('field_og_image')->isEmpty()) {
+        /** @var \Drupal\Core\Entity\ContentEntityInterface|null $media */
         $media = $node->get('field_og_image')->entity;
         if ($media && $media->hasField('field_media_image') && !$media->get('field_media_image')->isEmpty()) {
           $file = $media->get('field_media_image')->entity;
+          /** @var \Drupal\file\FileInterface|null $file */
           if ($file) {
             $imageUrl = $this->fileUrlGenerator->generateAbsoluteString($file->getFileUri());
           }
@@ -561,7 +569,9 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
 
     $logoUrl = '';
     if ($hub->hasField('logo_path') && !$hub->get('logo_path')->isEmpty()) {
-      $media = $hub->get('logo_path')->entity;
+      /** @var \Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem $logo_item */
+      $logo_item = $hub->get('logo_path')->first();
+      $media = $logo_item ? $logo_item->get('entity')->getValue() : NULL;
       if ($media && $media->hasField('field_media_image') && !$media->get('field_media_image')->isEmpty()) {
         $file = $media->get('field_media_image')->entity;
         if ($file) {

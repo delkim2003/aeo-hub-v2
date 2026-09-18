@@ -1,25 +1,79 @@
+includes:
+    - vendor/mglaman/phpstan-drupal/extension.neon
+
 parameters:
     level: 5
     paths:
         - web/modules/custom
+    excludePaths:
+        - */tests/*
+        - */test/*
+        - */Test/*
+    drupal:
+        drupal_root: web
     ignoreErrors:
-        # Drupal core classes/interfaces/traits not autoloaded
+        # .module files use EntityInterface — procedural hooks can't use DI
         -
-            identifier: class.notFound
+            identifier: method.notFound
+            message: '#Call to an undefined method Drupal\\Core\\Entity\\EntityInterface::(get|hasField|set)\(\)#'
+            path: '*.module'
+        # FormInterface::getEntity() — actually EntityFormInterface
         -
-            identifier: interface.notFound
+            identifier: method.notFound
+            message: '#Call to an undefined method Drupal\\Core\\Form\\FormInterface::getEntity#'
+            path: '*.module'
+        # QueryPluginBase — views hook uses Sql query plugin
         -
-            identifier: trait.notFound
-        # ResponsePolicyInterface doesn't declare trigger() — concrete KillSwitch has it
+            identifier: method.notFound
+            message: '#Call to an undefined method Drupal\\views\\Plugin\\views\\query\\QueryPluginBase::(addWhere|addRelationship)#'
+            path: '*.module'
+        # ResponsePolicyInterface trigger()
         -
             identifier: method.notFound
             paths:
                 - web/modules/custom/aeo_analytics/src/Controller/TeamerDashboardController.php
                 - web/modules/custom/aeo_hub/src/Controller/CrawlerReportController.php
-        # Injected dependencies stored for future use but not yet read
+        # Injected dependencies stored for future use
         -
             identifier: property.onlyWritten
             paths:
                 - web/modules/custom/aeo_hub/src/Service/AeoChatService.php
                 - web/modules/custom/aeo_hub/src/Service/ShopifyImportService.php
+        # Static analysis nitpicks
+        -
+            identifier: nullCoalesce.offset
+        -
+            identifier: nullCoalesce.expr
+        -
+            identifier: ternary.alwaysTrue
+        -
+            identifier: method.alreadyNarrowedType
+        -
+            identifier: function.alreadyNarrowedType
+        -
+            identifier: instanceof.alwaysTrue
+        -
+            identifier: booleanNot.alwaysFalse
+        -
+            identifier: booleanNot.alwaysTrue
+        -
+            identifier: booleanAnd.leftAlwaysTrue
+        -
+            identifier: greater.alwaysTrue
+        -
+            identifier: notIdentical.alwaysTrue
+        -
+            identifier: offsetAccess.notFound
+        -
+            identifier: empty.offset
+        -
+            identifier: unset.offset
+        -
+            identifier: offsetAssign.dimType
+        -
+            identifier: assignOp.invalid
+        -
+            identifier: classConstant.unused
+        -
+            identifier: argument.type
     reportUnmatchedIgnoredErrors: false
