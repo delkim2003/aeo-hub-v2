@@ -280,7 +280,7 @@ final class ChallengeAdminController extends ControllerBase implements Container
       '#rows' => $rows,
       '#empty' => $this->t('Noch keine Credits vergeben.'),
       '#attached' => [
-        'library' => ['aeo_analytics/aeo_dashboard'],
+        'library' => ['aeo_analytics/aeo_dashboard', 'aeo_theme/admin-css'],
       ],
     ];
   }
