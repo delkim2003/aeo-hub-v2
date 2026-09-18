@@ -72,6 +72,7 @@ class HubFrontPageSubscriber implements EventSubscriberInterface {
     // Load the hub entity and check for a configured front page.
     try {
       $hub = $this->entityTypeManager->getStorage('aeo_hub')->load($hubId);
+      /** @var \Drupal\Core\Entity\ContentEntityInterface $hub */
       if (!$hub || !$hub->hasField('field_front_page')) {
         return;
       }

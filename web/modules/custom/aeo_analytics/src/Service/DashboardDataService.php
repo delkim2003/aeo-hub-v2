@@ -93,6 +93,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
         ->execute();
       if (!empty($cmsEntries)) {
         foreach ($cmsStorage->loadMultiple($cmsEntries) as $cms) {
+          /** @var \Drupal\Core\Entity\ContentEntityInterface $cms */
           $nid = (int) $cms->get('content_entity_id')->value;
           $cmsMap[$nid] = $cms->get('moderation_state')->value;
         }
@@ -155,6 +156,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
 
     $scoredBundles = [];
     foreach ($bundles as $bundleId => $bundle) {
+      /** @var \Drupal\node\NodeInterface $dummy */
       $dummy = $nodeStorage->create(['type' => $bundleId]);
       if ($dummy->hasField('field_aeo_score')) {
         $scoredBundles[] = $bundleId;
@@ -242,6 +244,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
           continue;
         }
         $translated = $this->entityRepository->getTranslationFromContext($node);
+        /** @var \Drupal\node\NodeInterface $translated */
         $owner = $translated->getOwner();
         $authorName = $owner ? $owner->getDisplayName() : $this->t('Unbekannt');
         $isBlogOrProduct = in_array($translated->bundle(), ['blog', 'product'], TRUE);

@@ -168,6 +168,7 @@ final class AeoHubCommands extends DrushCommands {
 
     $rows = [];
     foreach ($nodes as $node) {
+      /** @var \Drupal\node\NodeInterface $node */
       $result = $calculator->calculateNodeScore($node);
       $rows[] = [
         $node->id(),

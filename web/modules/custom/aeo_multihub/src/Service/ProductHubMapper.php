@@ -60,6 +60,7 @@ final class ProductHubMapper implements ProductHubMapperInterface {
 
     $candidates = [];
     foreach ($hubs as $hub) {
+      /** @var \Drupal\Core\Entity\ContentEntityInterface $hub */
       if (!$hub->hasField('category_mapping') || $hub->get('category_mapping')->isEmpty()) {
         continue;
       }
@@ -85,6 +86,7 @@ final class ProductHubMapper implements ProductHubMapperInterface {
     $logger = $this->loggerFactory->get('aeo_hub');
 
     foreach ($candidates as $hubId => $hub) {
+      /** @var \Drupal\Core\Entity\ContentEntityInterface $hub */
       $raw = $hub->get('category_mapping')->value;
       if (!\json_validate($raw)) {
         $logger->error('Invalid category_mapping JSON for hub @hub', ['@hub' => $hubId]);

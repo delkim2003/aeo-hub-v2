@@ -164,6 +164,7 @@ final class CreditService implements CreditServiceInterface {
   public function approveRedemption(int $redemptionId): void {
     $storage = $this->entityTypeManager->getStorage('team_redemption');
     $redemption = $storage->load($redemptionId);
+    /** @var \Drupal\Core\Entity\ContentEntityInterface $redemption */
 
     if (!$redemption || $redemption->get('status')->value !== 'pending') {
       return;
@@ -190,6 +191,7 @@ final class CreditService implements CreditServiceInterface {
   public function rejectRedemption(int $redemptionId, string $reason = ''): void {
     $storage = $this->entityTypeManager->getStorage('team_redemption');
     $redemption = $storage->load($redemptionId);
+    /** @var \Drupal\Core\Entity\ContentEntityInterface $redemption */
 
     if (!$redemption || $redemption->get('status')->value !== 'pending') {
       return;

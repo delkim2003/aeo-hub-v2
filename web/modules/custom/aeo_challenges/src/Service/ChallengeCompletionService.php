@@ -42,6 +42,7 @@ final class ChallengeCompletionService implements ChallengeCompletionServiceInte
     $entities = $storage->loadMultiple($ids);
 
     foreach ($entities as $challenge) {
+      /** @var \Drupal\Core\Entity\ContentEntityInterface $challenge */
       $challengeId = (int) $challenge->id();
 
       if ($this->isAlreadyCompleted($userId, $challengeId)) {

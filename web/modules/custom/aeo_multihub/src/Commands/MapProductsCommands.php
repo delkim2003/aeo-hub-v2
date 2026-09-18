@@ -75,6 +75,7 @@ final class MapProductsCommands extends DrushCommands {
 
       $products = $storage->loadMultiple($nids);
 
+      /** @var \Drupal\node\NodeInterface $product */
       foreach ($products as $product) {
         $alreadyMapped = !$product->get('field_hub_reference')->isEmpty();
 
@@ -122,6 +123,7 @@ final class MapProductsCommands extends DrushCommands {
 
       $products = $storage->loadMultiple($nids);
 
+      /** @var \Drupal\node\NodeInterface $product */
       foreach ($products as $product) {
         if (!$product->get('field_hub_reference')->isEmpty()) {
           continue;
@@ -162,6 +164,7 @@ final class MapProductsCommands extends DrushCommands {
 
       $products = $storage->loadMultiple($nids);
 
+      /** @var \Drupal\node\NodeInterface $product */
       foreach ($products as $product) {
         $hubId = $this->productHubMapper->resolveProduct($product);
         if ($hubId !== NULL) {

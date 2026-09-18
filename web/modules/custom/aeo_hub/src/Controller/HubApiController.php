@@ -98,6 +98,7 @@ final class HubApiController extends ControllerBase {
       $hub = !empty($hubs) ? reset($hubs) : NULL;
     }
 
+    /** @var \Drupal\Core\Entity\ContentEntityInterface $hub */
     if ($hub && $hub->hasField('robots_txt') && !$hub->get('robots_txt')->isEmpty()) {
       $hubRobots = trim((string) $hub->get('robots_txt')->value);
       $content = $hubRobots . "\n\nSitemap: " . $sitemapUrl;

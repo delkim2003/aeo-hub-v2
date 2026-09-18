@@ -67,6 +67,7 @@ final class LiveScoreController extends ControllerBase {
       'title' => $title,
     ]);
 
+    /** @var \Drupal\node\NodeInterface $node */
     if (!empty($body) && $node->hasField('body')) {
       $node->set('body', ['value' => $body, 'format' => 'basic_html']);
     }

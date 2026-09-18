@@ -19,9 +19,9 @@ final class ChatSettingsForm extends ConfigFormBase {
   public function __construct(
     private readonly ChatBudgetServiceInterface $chatBudget,
     private readonly LlmClientInterface $llmClient,
-    private readonly LoggerChannelFactoryInterface $loggerFactory,
+    LoggerChannelFactoryInterface $logger_factory,
   ) {
-    parent::__construct();
+    $this->loggerFactory = $logger_factory;
   }
 
   /**

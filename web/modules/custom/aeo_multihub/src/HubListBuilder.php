@@ -26,6 +26,7 @@ final class HubListBuilder extends EntityListBuilder {
    * {@inheritdoc}
    */
   public function buildRow(EntityInterface $entity): array {
+    /** @var \Drupal\Core\Entity\ContentEntityInterface $entity */
     return [
       'hub_id' => $entity->get('hub_id')->value,
       'hub_name' => $entity->label(),

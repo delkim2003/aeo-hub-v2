@@ -59,6 +59,7 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
     $nodes = $this->entityTypeManager->getStorage('node')->loadMultiple($nids);
 
     foreach ($nodes as $node) {
+      /** @var \Drupal\node\NodeInterface $node */
       if (!$node->isPublished()) {
         continue;
       }

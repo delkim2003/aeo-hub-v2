@@ -64,6 +64,7 @@ final class TeamerDashboardController extends ControllerBase {
     $totalScore = 0;
 
     foreach ($nodes as $n) {
+      /** @var \Drupal\node\NodeInterface $n */
       if ($n->isPublished()) {
         $published++;
       }
@@ -217,6 +218,7 @@ final class TeamerDashboardController extends ControllerBase {
     $header = ['Titel', 'Status', 'Score', 'Antwort', 'Struktur', 'Lesbarkeit', 'KI', ''];
     $rows = [];
     foreach ($nodes as $node) {
+      /** @var \Drupal\node\NodeInterface $node */
       $score = $calc->calculateNodeScore($node);
       $f = $score['factors'];
       $color = $score['score'] >= 70 ? '#06D6A0' : ($score['score'] >= 40 ? '#FFD93D' : '#FF6B6B');

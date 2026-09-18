@@ -50,6 +50,7 @@ final class ShopifyWebhookController extends ControllerBase {
       return new JsonResponse(['error' => 'Hub not found'], 404);
     }
     $hub = reset($hubs);
+    /** @var \Drupal\Core\Entity\ContentEntityInterface $hub */
 
     $secret = $hub->get('shopify_api_secret')->value ?? '';
     if (!$secret) {
