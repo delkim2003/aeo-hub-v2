@@ -10,4 +10,16 @@ parameters:
             identifier: interface.notFound
         -
             identifier: trait.notFound
+        # ResponsePolicyInterface doesn't declare trigger() — concrete KillSwitch has it
+        -
+            identifier: method.notFound
+            paths:
+                - web/modules/custom/aeo_analytics/src/Controller/TeamerDashboardController.php
+                - web/modules/custom/aeo_hub/src/Controller/CrawlerReportController.php
+        # Injected dependencies stored for future use but not yet read
+        -
+            identifier: property.onlyWritten
+            paths:
+                - web/modules/custom/aeo_hub/src/Service/AeoChatService.php
+                - web/modules/custom/aeo_hub/src/Service/ShopifyImportService.php
     reportUnmatchedIgnoredErrors: false
