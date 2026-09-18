@@ -37,7 +37,7 @@
 }
 .blog-header__chip {
   flex: 0 0 auto;
-  white-space: nowrap;
+  white-space: normal;
   font-family: var(--hub-body-font);
   font-size: 12px;
   font-weight: 700;

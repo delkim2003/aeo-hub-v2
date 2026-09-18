@@ -39,7 +39,7 @@
   text-decoration: none;
   margin-bottom: 4px;
   transition: text-decoration-color 200ms ease;
-  white-space: nowrap;
+  white-space: normal;
 }
 .product-section__all:hover {
   text-decoration: underline;

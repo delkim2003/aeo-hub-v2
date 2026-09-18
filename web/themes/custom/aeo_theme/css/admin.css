@@ -1,0 +1,140 @@
+/**
+ * AEO Admin Dashboard — Claro-Overrides.
+ *
+ * Responsive Tables, KPI Grid, SVG Charts.
+ * Wird NUR auf Admin-Seiten geladen (nicht Frontend).
+ */
+
+/* ─── Dashboard Container ─── */
+.aeo-dashboard {
+  max-width: 100%;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+
+.aeo-dashboard details {
+  margin-bottom: 1.5rem;
+}
+
+/* ─── Responsive Tables ─── */
+.aeo-dashboard table,
+.aeo-table,
+.aeo-stats-table,
+.aeo-score-table {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  display: block;
+  border-collapse: collapse;
+}
+
+.aeo-dashboard table thead,
+.aeo-dashboard table tbody,
+.aeo-table thead,
+.aeo-table tbody,
+.aeo-stats-table thead,
+.aeo-stats-table tbody,
+.aeo-score-table thead,
+.aeo-score-table tbody {
+  display: table;
+  width: 100%;
+  table-layout: auto;
+}
+
+.aeo-dashboard table th,
+.aeo-dashboard table td,
+.aeo-table th,
+.aeo-table td,
+.aeo-stats-table th,
+.aeo-stats-table td,
+.aeo-score-table th,
+.aeo-score-table td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  white-space: normal;
+  word-break: break-word;
+  max-width: 300px;
+}
+
+/* ─── KPI Cards Grid ─── */
+.aeo-chat-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.aeo-chat-kpi-grid .aeo-kpi-card {
+  background: #f8f9fa;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 1rem;
+  text-align: center;
+}
+
+.aeo-chat-kpi-grid .aeo-kpi-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.aeo-chat-kpi-grid .aeo-kpi-label {
+  font-size: 0.85rem;
+  color: #666;
+  margin-top: 0.25rem;
+}
+
+/* ─── SVG Charts ─── */
+.aeo-dashboard svg,
+.aeo-llm-section svg,
+.aeo-chat-analytics-section svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ─── Details/Summary ─── */
+.aeo-dashboard details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.75rem 1rem;
+  background: #f0f0f0;
+  border-radius: 4px;
+  margin-bottom: 0.5rem;
+}
+
+.aeo-dashboard details[open] > summary {
+  margin-bottom: 1rem;
+}
+
+/* ─── Score Colors ─── */
+.aeo-score-green { color: #0a7e07; }
+.aeo-score-yellow { color: #b58a00; }
+.aeo-score-red { color: #b50707; }
+
+.aeo-check-ok { color: #0a7e07; }
+.aeo-check-na { color: #b58a00; }
+.aeo-check-fail { color: #b50707; }
+
+/* ─── Latest Content Table ─── */
+.aeo-dashboard .views-table {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* ─── Responsive Breakpoints ─── */
+@media (max-width: 768px) {
+  .aeo-dashboard {
+    padding: 0.5rem;
+  }
+
+  .aeo-chat-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .aeo-dashboard table th,
+  .aeo-dashboard table td {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.85rem;
+  }
+}

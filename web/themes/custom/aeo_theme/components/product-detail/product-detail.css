@@ -306,7 +306,7 @@
   line-height: 1;
   letter-spacing: normal;
   text-transform: none;
-  white-space: nowrap;
+  white-space: normal;
   word-wrap: normal;
   direction: ltr;
   -webkit-font-smoothing: antialiased;

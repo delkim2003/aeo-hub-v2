@@ -101,7 +101,7 @@ final class DashboardController extends ControllerBase {
         'max-age' => 300,
       ],
       '#attached' => [
-        'library' => ['aeo_analytics/aeo_dashboard'],
+        'library' => ['aeo_analytics/aeo_dashboard', 'aeo_theme/admin-css'],
       ],
     ];
 

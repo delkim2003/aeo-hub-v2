@@ -53,7 +53,7 @@
   font-weight: 400;
   line-height: 1.1;
   letter-spacing: 0.05em;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 /* Desktop-Nav: erst ab 851px sichtbar */
