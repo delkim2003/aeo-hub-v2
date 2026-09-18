@@ -44,7 +44,7 @@ final class DashboardController extends ControllerBase {
       $container->get('aeo_analytics.chat_analytics'),
       $container->get('state'),
       $container->get('date.formatter'),
-      $container->get('csrf.token'),
+      $container->get('csrf_token'),
       $container->get('entity_type.manager'),
     );
   }

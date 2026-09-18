@@ -45,7 +45,7 @@ final class AeoChatWidgetBlock extends BlockBase implements ContainerFactoryPlug
       $configuration,
       $plugin_id,
       $plugin_definition,
-      $container->get('csrf.token'),
+      $container->get('csrf_token'),
     );
   }
 
