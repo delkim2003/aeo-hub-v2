@@ -22,6 +22,7 @@ function aeo_challenges_uninstall(): void {
     'team_reward',
     'team_credit',
     'team_redemption',
+    'aeo_challenge_completions',
   ];
 
   foreach ($protected_tables as $table) {
@@ -39,5 +40,51 @@ function aeo_challenges_uninstall(): void {
         $schema->dropTable($table);
       }
     }
+  }
+}
+
+/**
+ * Implements hook_schema().
+ */
+function aeo_challenges_schema() {
+  $schema = [];
+  $schema['aeo_challenge_completions'] = [
+    'description' => 'Tracks which users completed which team challenges.',
+    'fields' => [
+      'user_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'The user ID that completed the challenge.',
+      ],
+      'challenge_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'The team_challenge entity ID that was completed.',
+      ],
+      'completed_at' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Unix timestamp of completion.',
+      ],
+    ],
+    'primary key' => [
+      'user_id',
+      'challenge_id',
+    ],
+  ];
+  return $schema;
+}
+
+/**
+ * Create the aeo_challenge_completions table (was referenced by
+ * ChallengeCompletionService but never created).
+ */
+function aeo_challenges_update_8001(&$sandbox): void {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('aeo_challenge_completions')) {
+    $schema->createTable('aeo_challenge_completions', aeo_challenges_schema()['aeo_challenge_completions']);
   }
 }
