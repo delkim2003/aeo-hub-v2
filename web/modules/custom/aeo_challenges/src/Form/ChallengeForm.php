@@ -6,6 +6,7 @@ namespace Drupal\aeo_challenges\Form;
 
 use Drupal\Core\Entity\ContentEntityForm;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
 
 /**
  * Form handler for TeamChallenge entities.
@@ -77,7 +78,9 @@ final class ChallengeForm extends ContentEntityForm {
       '%label' => $entity->label(),
     ]));
 
-    $form_state->setRedirectUrl($entity->toUrl('collection'));
+    // TeamChallenge has no 'collection' link template (overview route is
+    // aeo_challenges.admin_overview), so redirect by route name.
+    $form_state->setRedirectUrl(Url::fromRoute('aeo_challenges.admin_overview'));
     return $status;
   }
 
