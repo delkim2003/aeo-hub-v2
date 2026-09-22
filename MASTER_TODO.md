@@ -248,3 +248,29 @@
 - Chat-Roundtrip E2E
 - Matomo Site-2-URL auf echte Domain setzen
 - PHPUnit-Tests
+
+## 📌 STAND 22.09.2026 — Team-Challenge-Speichern „Unerwarteter Fehler" (3 Root Causes, 4 FIX-Commits)
+> Auslöser (Philipp): „Auf der Website ist ein unerwarteter Fehler aufgetreten" beim Speichern von Team-Challenges. Auftrag: nachhaltig beheben, ALLE Abhängigkeiten im Blick.
+
+### 🔍 Root Causes (alle bewiesen — Watchdog / Core-Quelltext / DB)
+| # | Root Cause | Beweis |
+|---|-----------|--------|
+| 1 | `ChallengeForm::save()` → `$entity->toUrl('collection')` OHNE `collection`-Link-Template → `UndefinedLinkTemplateException` NACH dem Speichern | Watchdog 50332 (22.09. 19:50) |
+| 2 | Delete-Redirect falsch gezielt: Core `ContentEntityDeleteForm::submitForm()` nutzt `getRedirectUrl()`, NICHT `getCancelUrl()` → Landung `<front>` statt Übersicht | Core-Quelltext EntityDeleteFormTrait + Browser-Roundtrip |
+| 3 | Tabelle `aeo_challenge_completions` existierte NIE (kein `hook_schema`) → Auto-Abschluss brach ab → **Credits wären nie vergeben worden** | `SHOW TABLES LIKE 'aeo_challenge%'` leer; ChallengeCompletionService.php Z.74/88 |
+
+### ✅ Fixes (4 Commits, Endspiel-Pipeline G1: 1 Fix = 1 Commit)
+| # | Fix | Commit | Verifikation (BEFORE→AFTER) |
+|---|-----|--------|------------------------------|
+| [x] | Save-Redirect → Route `aeo_challenges.admin_overview` statt `toUrl('collection')` | `75710e66` | ❌ „Unerwarteter Fehler" (500) → ✅ „Challenge … has been saved." + Redirect Übersicht |
+| [x] | Delete `getCancelUrl()`-Override → Übersicht | `d597cc74` | Delete-Flow ohne Fehler |
+| [x] | Delete-POST-Redirect `getRedirectUrl()`-Override → Übersicht (ECHTER Submit-Hook!) | `ac77b7a6` | ❌ Landung `/de` → ✅ Landung `/de/admin/team-challenges` |
+| [x] | `aeo_challenge_completions`: `hook_schema()` + `update_8001` + in `$protected_tables` | `e514b28b` | ❌ Tabelle fehlte (Credits-Kette tot) → ✅ updb OK, Composite-PK (user_id+challenge_id), Merge/Select-Roundtrip **5/5 PASS** |
+
+**Minerva-QA (22.09., Retry 2/2):** „VERIFIKATION (5/5 ausgewertet)" — Tabelle ✓ · PK ✓ · php -l ✓ · 4 FIX-Commits ✓ · HTTP 200 ✓ — **FAZIT: AEO_HUB_OK**. (Wortlaut-Note: Child-Modell DeepSeek-v4-flash schrieb „VERIFIKATION (5/5)"/„AEO_HUB_OK" statt Normstring „✅ VERIFIZIERT" — inhaltlich voll erfüllt; 1. Versuch scheiterte an fehlendem Terminal-Zugriff des Childs.)
+**Weitere Verifikation:** PHPStan L5 **0 Fehler** · Smoke-Routen **9/9** · php -l 15/15 · E2E-Playwright-Roundtrip (anlegen→löschen→Übersicht) 2× grün, Testdaten entfernt (ID 1 „Test Bereicht" bleibt).
+
+### ⚠️ Offene Punkte (Philipp entscheidet)
+- **Gates ROT nur wegen Altbestand** (NICHT aus dieser Session): G0 untracked `AUDIT_BACKEND.md`, `AUDIT_FRONTEND.md`, `AUDIT_SECURITY.md`, `psalm.xml`, `.twig-cs-fixer.cache` · G2 config:Status: `core.extension` Different + `image.style.medium/thumbnail` Different + 4× `image.style.max_*` Only in DB · **103 uncommittete Dateien** (composer.json/lock, ckeditor5-vendor, eigene Custom-Diffs) aus früheren Sessions. Regeln verbieten blindes `cex`/Löschen → Entscheidung nötig.
+- **Nebenbefunde:** `difficulty`/`status` im Formular = Freitext (Widget `options_select` ohne Allowed-Values → Fallback-Textfeld) — Admin-Anleitung korrigieren · drush-uli-Login-Links **OHNE `/de`-Präfix** nutzen (präfixierte Links landen auf /de/user/password) · `data_table` in allen 4 Entity-Annotations ohne `translatable=TRUE` (Checklisten-Abweichung, aktuell harmlos).
+- **Skill-Update-Vorschläge (nur mit Philips Approval, Regel 13):** drupal-11-form-api-traps ergänzen: (a) „ContentEntityDeleteForm::submitForm() redirected via `getRedirectUrl()` (protected), NICHT via `getCancelUrl()`" (b) „drush scr + exit() → 'terminated abnormally' trotz Erfolg — exit() in Verify-Scripts vermeiden" (c) „delegate_task-Briefs NIE mit künstlichem Tool-Call-Limit + terminal-Existenz explizit bestätigen" (d) „DeepSeek-v4-flash als Subagent: Format-Vorgaben driften — Meldestring-Compliance explizit einfordern".
