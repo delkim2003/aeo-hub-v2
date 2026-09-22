@@ -9,6 +9,7 @@ entity.team_reward.add_form:
   title: 'Add Reward'
   appears_on:
     - entity.team_reward.collection
+    - aeo_challenges.admin_overview
 
 entity.team_credit.add_form:
   route_name: entity.team_credit.add_form

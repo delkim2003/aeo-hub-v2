@@ -3,6 +3,36 @@ entity.team_challenge.canonical:
   base_route: entity.team_challenge.canonical
   title: 'View'
 
+aeo_challenges.overview_tab:
+  route_name: aeo_challenges.admin_overview
+  base_route: aeo_challenges.admin_overview
+  title: 'Challenges'
+  weight: 0
+
+entity.team_reward.collection_tab:
+  route_name: entity.team_reward.collection
+  base_route: aeo_challenges.admin_overview
+  title: 'Team Rewards'
+  weight: 1
+
+entity.team_credit.collection_tab:
+  route_name: entity.team_credit.collection
+  base_route: aeo_challenges.admin_overview
+  title: 'Team Credits'
+  weight: 2
+
+aeo_challenges.admin_redemptions_tab:
+  route_name: aeo_challenges.admin_redemptions
+  base_route: aeo_challenges.admin_overview
+  title: 'Redemptions'
+  weight: 3
+
+aeo_challenges.leaderboard_tab:
+  route_name: aeo_challenges.leaderboard
+  base_route: aeo_challenges.admin_overview
+  title: 'Rangliste'
+  weight: 4
+
 entity.team_challenge.edit_form:
   route_name: entity.team_challenge.edit_form
   base_route: entity.team_challenge.canonical
