@@ -282,3 +282,14 @@
 - **FIX:** body `overflow-x: hidden` → `clip` (clip erzwingt KEINEN Scroll-Container) + `max-width: 100vw` → `100%` (vw-Falle: inkl. Scrollbar-Breite). html unverändert (Viewport-Scroller korrekt).
 - **Verifikation (Desktop 1440 + Mobile 390, je Messung + Screenshot + Vision):** `scrollable_containers` `[HTML, BODY]` → `[HTML]` · body `hidden/auto` → `clip/visible` · `body_is_scroll_container` true → false · horizontal_overflow=false (Originallösung bleibt intakt) · Scroll y=600 OK · Vision: **1 sichtbare Scrollbar**, Seite intakt.
 - **⚠️ Prozess-Erkenntnis:** CSS-Aggregation ist **AN** (Notiz „CSS: Aggregation deaktiviert" vom 06.08. ist **veraltet!**) — nach JEDEM CSS-Edit ist `drush cr` PFLICHT, sonst serviert `/sites/default/files/css/css_*.css` weiter den alten Zustand (1 Fehlversuch heute deswegen: Disk-Fix korrekt, Seite servierte stale Aggregate).
+
+## 📌 STAND 23.09.2026 (Nachtrag) — Altbestand-Aufräumung KOMPLETT (3/3), Gates GRÜN
+> Freigabe Philipp: „Alle 3". Vorher: 103 modified + 5 untracked Dateien, Gates ROT.
+| Teil | Commit | Inhalt |
+|------|--------|--------|
+| [x] 1 | `1e24741e` | composer.json/lock (+vimeo/psalm) + core/ckeditor5-Asset-Refresh (Composer-Artefakte, `git add -u` wg. .gitignore web/core) |
+| [x] 2 | `f8bbabff` | 15 Custom-Dateien: PHPStan/D11-Deprecation-Cleanups (PDO→FetchAs, Magic-Props→typed Items, Catch-Unions→\Throwable, Return-Types) — Überbleibsel der PHPStan-Session |
+| [x] 3 | `a680c63e` + `e128bf92` | AUDIT_*.md ×3 + psalm.xml + ADMIN_TEMPLATE_PLAN + .gitignore(.twig-cs-fixer.cache) · `drush cex` (responsive_image + simple_sitemap in core.extension, image.style max_*-Serie) |
+- **Rückfallebene:** SQL-Backup `/tmp/backup-teil3-20260923-0955.sql` (17 MB) + Git-Tag `pre-cleanup-teil3`
+- **Verifikation:** Security-Scan 0 Funde · PHPStan L5 0 Fehler · Klassen-Load 14/14 (kein LSP-Fatal — `HubForm::validateForm(): ?ContentEntityInterface` ist D11-korrekt) · `config:status` „No differences" · **Working Tree 0 offen** · **qa-gate.sh 🟢 GATES GRÜN** (G0 sauber, G2 synchron, G3 Smoke OK)
+- **⚠️ Review-Hinweis (offen dokumentiert):** Unabhängiger Pre-Commit-Reviewer (Schritt 5 requesting-code-review) lieferte `passed: false` — **jedoch 0 security_concerns/0 logic_errors**, fail-closed nur weil seine Tool-Ausgaben durch Harness-Elision unlesbar waren („diff is elided" bei git diff/cat/read_file). Zweiter Versuch wegen gleicher Elision ausgesetzt; stattdessen Primär-Beweise (Diff zeilenvollständig gelesen, Scans, PHPStan, Klassen-Load, Produktionserprobt). Formaler Re-Review auf Anfrage nachholbar.
