@@ -340,7 +340,9 @@ final class HubResolver implements HubResolverInterface {
         }
       }
       elseif ($fieldType === 'entity_reference') {
-        $targetId = $fieldItemList->target_id;
+        /** @var \Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem $item */
+        $item = $fieldItemList->first();
+        $targetId = $item ? $item->get('target_id')->getValue() : NULL;
         if ($targetId !== NULL) {
           $array[$fieldName] = $targetId;
         }

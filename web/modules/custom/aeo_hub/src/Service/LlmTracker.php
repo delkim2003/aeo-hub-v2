@@ -7,6 +7,7 @@ namespace Drupal\aeo_hub\Service;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Database\Connection;
+use Drupal\Core\Database\Statement\FetchAs;
 use Drupal\Core\Flood\FloodInterface;
 use Drupal\Core\State\StateInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -74,7 +75,7 @@ final class LlmTracker implements LlmTrackerInterface {
       ->orderBy('created', 'DESC')
       ->range(0, 100)
       ->execute()
-      ->fetchAll(\PDO::FETCH_ASSOC);
+      ->fetchAll(FetchAs::Associative);
   }
 
   /**

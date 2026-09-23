@@ -6,7 +6,6 @@ namespace Drupal\aeo_analytics\Service;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
 use GuzzleHttp\ClientInterface;
-use GuzzleHttp\Exception\GuzzleException;
 
 /**
  *
@@ -67,7 +66,7 @@ final class LiveScoreService implements LiveScoreServiceInterface {
 
       return ['error' => '503 Service Unavailable'];
     }
-    catch (GuzzleException | \Throwable) {
+    catch (\Throwable) {
       return ['error' => '503 Service Unavailable'];
     }
   }

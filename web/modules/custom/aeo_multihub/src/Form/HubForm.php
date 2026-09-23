@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_multihub\Form;
 
 use Drupal\Core\Entity\ContentEntityForm;
+use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 
 /**
@@ -190,7 +191,7 @@ final class HubForm extends ContentEntityForm {
   /**
    * {@inheritdoc}
    */
-  public function validateForm(array &$form, FormStateInterface $form_state): void {
+  public function validateForm(array &$form, FormStateInterface $form_state): ?ContentEntityInterface {
     parent::validateForm($form, $form_state);
     $value = $form_state->getValue('category_mapping');
     if ($value && is_array($value) && !empty($value[0]['value'])) {
@@ -202,6 +203,7 @@ final class HubForm extends ContentEntityForm {
         ]));
       }
     }
+    return NULL;
   }
 
 }

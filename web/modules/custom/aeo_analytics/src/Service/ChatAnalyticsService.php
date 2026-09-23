@@ -8,6 +8,7 @@ use Drupal\aeo_hub\Exception\LlmException;
 use Drupal\aeo_hub\Service\LlmClientInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
+use Drupal\Core\Database\Statement\FetchAs;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\State\StateInterface;
 
@@ -69,7 +70,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     $dailyRaw = $this->database->query(
       "SELECT FROM_UNIXTIME(timestamp, '%Y-%m-%d') AS date, COUNT(*) AS cnt FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end GROUP BY date ORDER BY date ASC",
       [':start' => $start, ':end' => $end]
-    )->fetchAllAssoc('date', \PDO::FETCH_ASSOC);
+    )->fetchAllAssoc('date', FetchAs::Associative);
 
     $daily = [];
     for ($i = $days - 1; $i >= 0; $i--) {
@@ -80,7 +81,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     $hourlyRaw = $this->database->query(
       "SELECT FROM_UNIXTIME(timestamp, '%H') AS hour, COUNT(*) AS cnt FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end GROUP BY hour ORDER BY hour ASC",
       [':start' => $start, ':end' => $end]
-    )->fetchAll(\PDO::FETCH_ASSOC);
+    )->fetchAll(FetchAs::Associative);
     $hourly = [];
     foreach ($hourlyRaw as $h) {
       $hourly[] = ['hour' => (int) $h['hour'], 'count' => (int) $h['cnt']];
@@ -89,7 +90,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     $topQuestionsRaw = $this->database->query(
       'SELECT question_stem AS stem, COUNT(*) AS cnt, SUM(CASE WHEN answered_ok = 1 THEN 1 ELSE 0 END) AS ok_count FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end GROUP BY stem ORDER BY cnt DESC, stem ASC LIMIT 10',
       [':start' => $start, ':end' => $end]
-    )->fetchAll(\PDO::FETCH_ASSOC);
+    )->fetchAll(FetchAs::Associative);
 
     $topQuestions = [];
     foreach ($topQuestionsRaw as $row) {
@@ -105,7 +106,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     $knowledgeGapsRaw = $this->database->query(
       'SELECT question_stem AS stem, COUNT(*) AS cnt FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end AND answered_ok = 0 AND degraded = 0 GROUP BY stem ORDER BY cnt DESC, stem ASC LIMIT 10',
       [':start' => $start, ':end' => $end]
-    )->fetchAll(\PDO::FETCH_ASSOC);
+    )->fetchAll(FetchAs::Associative);
 
     $knowledgeGaps = [];
     foreach ($knowledgeGapsRaw as $row) {

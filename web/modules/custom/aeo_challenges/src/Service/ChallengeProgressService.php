@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Service;
 
-use Drupal\Core\Database\Query\Select;
+use Drupal\Core\Database\Query\SelectInterface;
 use Drupal\aeo_analytics\Service\ScoreCalculatorInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -110,6 +110,7 @@ final class ChallengeProgressService implements ChallengeProgressServiceInterfac
     $count = 0;
     $nodes = $nodeStorage->loadMultiple($ids);
     foreach ($nodes as $node) {
+      /** @var \Drupal\node\NodeInterface $node */
       $result = $this->scoreCalculator->calculateNodeScore($node);
       if ($result['score'] >= 70) {
         $count++;
@@ -137,6 +138,7 @@ final class ChallengeProgressService implements ChallengeProgressServiceInterfac
     $total = 0;
     $nodes = $nodeStorage->loadMultiple($ids);
     foreach ($nodes as $node) {
+      /** @var \Drupal\node\NodeInterface $node */
       $result = $this->scoreCalculator->calculateNodeScore($node);
       $total += $result['score'];
     }
@@ -147,7 +149,7 @@ final class ChallengeProgressService implements ChallengeProgressServiceInterfac
   /**
    * Applies a month filter to a database query.
    */
-  private function applyMonthFilter(Select $query, ?string $month, string $alias): void {
+  private function applyMonthFilter(SelectInterface $query, ?string $month, string $alias): void {
     if ($month === NULL || $month === '') {
       return;
     }

@@ -62,6 +62,7 @@ final class AnswerController extends ControllerBase {
     if (!$nodeEntity || !$nodeEntity->access('update')) {
       return new JsonResponse(['error' => 'Access denied'], 403);
     }
+    /** @var \Drupal\node\NodeInterface $nodeEntity */
     try {
       $answer = $this->answerGenerator->generateWithoutSave($nodeEntity);
       return new JsonResponse(['answer' => $answer]);

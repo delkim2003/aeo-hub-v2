@@ -82,7 +82,9 @@ class HubFrontPageSubscriber implements EventSubscriberInterface {
         return;
       }
 
-      $nodeId = $frontPageRef->target_id;
+      /** @var \Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem $item */
+      $item = $frontPageRef->first();
+      $nodeId = $item ? $item->get('target_id')->getValue() : NULL;
       if (!$nodeId) {
         return;
       }

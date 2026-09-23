@@ -243,7 +243,9 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
    * {@inheritdoc}
    */
   public function getOwnerId(): ?int {
-    return $this->get('created_by')->target_id;
+    /** @var \Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem $item */
+    $item = $this->get('created_by')->first();
+    return $item ? $item->get('target_id')->getValue() : NULL;
   }
 
   /**
@@ -258,7 +260,9 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
    * {@inheritdoc}
    */
   public function getOwner() {
-    return $this->get('created_by')->entity;
+    /** @var \Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem $item */
+    $item = $this->get('created_by')->first();
+    return $item ? $item->get('entity')->getValue() : NULL;
   }
 
   /**

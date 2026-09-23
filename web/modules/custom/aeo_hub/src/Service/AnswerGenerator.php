@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_hub\Service;
 
-use Drupal\aeo_hub\Exception\LlmException;
 use Drupal\node\NodeInterface;
 
 /**
@@ -52,7 +51,7 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
 
       return $answer;
     }
-    catch (LlmException | \Throwable) {
+    catch (\Throwable) {
       return '';
     }
   }
@@ -86,7 +85,7 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
 
       return trim($result['content']);
     }
-    catch (LlmException | \Throwable) {
+    catch (\Throwable) {
       return '';
     }
   }
@@ -115,7 +114,7 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
 
       return trim($result['content']);
     }
-    catch (LlmException | \Throwable) {
+    catch (\Throwable) {
       return '';
     }
   }

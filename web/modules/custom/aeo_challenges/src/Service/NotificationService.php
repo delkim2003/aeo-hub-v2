@@ -118,8 +118,7 @@ final class NotificationService implements NotificationServiceInterface {
    *   Additional parameters for the mail.
    */
   private function sendMail(int $userId, string $key, array $params): void {
-    $accounts = $this->entityTypeManager->getStorage('user')->load([$userId]);
-    $account = $accounts[$userId] ?? NULL;
+    $account = $this->entityTypeManager->getStorage('user')->load((int) $userId);
     if (!$account) {
       $this->logger->error('Cannot send notification: user @uid not found.', [
         '@uid' => $userId,
@@ -127,6 +126,7 @@ final class NotificationService implements NotificationServiceInterface {
       return;
     }
 
+    /** @var \Drupal\user\UserInterface $account */
     $langcode = $account->getPreferredLangcode();
     $this->mailManager->mail('aeo_challenges', $key, $account->getEmail(), $langcode, $params);
   }

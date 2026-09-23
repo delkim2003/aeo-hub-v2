@@ -170,7 +170,9 @@ final class CreditService implements CreditServiceInterface {
       return;
     }
 
-    $userId = (int) $redemption->get('uid')->target_id;
+    /** @var \Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem $uid_item */
+    $uid_item = $redemption->get('uid')->first();
+    $userId = (int) ($uid_item ? $uid_item->get('target_id')->getValue() : 0);
     $cost = (int) $redemption->get('credits_cost')->value;
 
     $redemption->set('status', 'approved');
