@@ -1,6 +1,6 @@
 # 🚀 Watercraft HUB v2.0 — MASTER SPRINT
 
-> **Stand:** 31.07.2026 | **Drupal 11.3.16 | Test: Optiplex | Prod: Hetzner CX32 | 5 Hubs**
+> **Stand:** 23.09.2026 | **Drupal 11.3.16 | Test: Optiplex | Prod: Hetzner CX32 | 5 Hubs** | Session-Status: Challenge-System ✅ · Rewards-Nav ✅ · Scrollbar-Fix ✅ · Altbestand 3/3 ✅ · **qa-gate 🟢 GRÜN** · Nächste: Rest-Abnahme → Go-Live-Sprint
 > **Doku-Basis:** Architektur-Handbuch, API-Referenz, Admin-Handbuch, Deployment-Guide (3-fach auditiert R1→R3, 2× Gemini-Review)
 
 ---
