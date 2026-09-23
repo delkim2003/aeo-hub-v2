@@ -44,6 +44,7 @@
         "mglaman/phpstan-drupal": "^2.2",
         "phpstan/phpstan": "^2.2",
         "phpunit/phpunit": "^12.0",
+        "vimeo/psalm": "^6.17",
         "vincentlanglet/twig-cs-fixer": "^3.14",
         "wotnak/twig-cs-fixer-drupal": "^2.0"
     },
