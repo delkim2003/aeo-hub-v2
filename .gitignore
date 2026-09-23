@@ -16,3 +16,4 @@ web/core/
 # PHPUnit cache
 .phpunit.cache/
 __pycache__/
+.twig-cs-fixer.cache

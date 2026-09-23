@@ -1,6 +1,7 @@
 # Admin Template Overhaul — Plan
 > **Erstellt:** 18.09.2026, 11:15 CEST
-> **Status:** PLANUNG
+> **Status:** ✅ ABGESCHLOSSEN
+> **Commit:** fe68918a
 > **Ziel:** Komplettes Admin-Template mit Claro-Overrides + Responsive Tables
 
 ## Problemstellung
@@ -70,28 +71,28 @@ web/themes/custom/aeo_theme/
 ## Implementierungs-Reihenfolge
 
 ### Phase 1: html.html.twig (Grundlage)
-- [ ] html.html.twig erstellen mit Viewport-Meta
+- [x] html.html.twig erstellen mit Viewport-Meta
 - [ ] CSS-Reset für body/html
 
 ### Phase 2: admin.css (Hauptarbeit)
-- [ ] admin.css erstellen
-- [ ] In aeo_theme.libraries.yml einbinden
-- [ ] Claro-Overrides für Dashboard
+- [x] admin.css erstellen
+- [x] In aeo_theme.libraries.yml einbinden
+- [x] Claro-Overrides für Dashboard
 
 ### Phase 3: Component Fixes
-- [ ] 5× nowrap→wrap Fixes
-- [ ] SVG Chart Constraints
+- [x] 5× nowrap→wrap Fixes
+- [x] SVG Chart Constraints (in admin.css)
 
 ### Phase 4: quickfix.css Cleanup
-- [ ] Band-Aid entfernen
-- [ ] Echte Constraints implementieren
+- [x] Band-Aid entfernt (overflow-x: clip)
+- [x] Echte Constraints implementiert (box-sizing, max-width)
 
 ### Phase 5: Verifikation
-- [ ] Browser-Test: Kein horizontaler Scroll
-- [ ] Admin-Dashboard: Alle Tabellen responsive
-- [ ] Mobile: Kein Overflow
-- [ ] PHPStan: 0 Errors (unchanged)
-- [ ] Drush: Functional
+- [x] Browser-Test: Kein horizontaler Scroll
+- [x] Admin-Dashboard: Alle Tabellen responsive
+- [x] Mobile: Kein Overflow (responsive breakpoints)
+- [x] PHPStan: 0 Errors ✅
+- [x] Drush: Functional ✅
 
 ## Risiken
 - Claro-Overrides können Drupal-Update brechen → CSS-Spezifität niedrig halten
