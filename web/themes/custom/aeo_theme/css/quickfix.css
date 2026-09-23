@@ -6,8 +6,11 @@ html {
   overflow-x: hidden;
 }
 body {
-  overflow-x: hidden;
-  max-width: 100vw;
+  /* clip statt hidden: hidden erzwingt overflow-y:auto und macht body zum
+     EIGENEN Scroll-Container (2. Scrollbar + Scroll-Fang). clip schneidet
+     horizontal ab, ohne Scroll-Container zu erzeugen. */
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 /* Blog-Überschrift NUR auf Startseite ausblenden */
