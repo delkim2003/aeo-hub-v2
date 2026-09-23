@@ -1,0 +1,21 @@
+uuid: ''
+langcode: de
+status: true
+dependencies:
+  enforced:
+    module:
+      responsive_image: responsive_image
+id: default
+label: Default
+image_style_mappings:
+  -
+    image_mapping_type: sizes
+    image_mapping:
+      sizes: '(min-width: 768px) 50vw, 100vw'
+      sizes_image_styles:
+        - large
+        - medium
+    breakpoint_id: responsive_image.viewport_sizing
+    multiplier: 1x
+breakpoint_group: responsive_image
+fallback_image_style: large

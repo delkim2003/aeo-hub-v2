@@ -21,3 +21,4 @@ effects:
     weight: 2
     data:
       extension: webp
+max: '{"width":150,"height":150,"upscale":false}'
