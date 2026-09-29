@@ -467,7 +467,7 @@
 ---
 
 **ALPHA-KRITERIUM:** Alle P1-P10, P12, F1-F20, S1-S10, D1-D15, G1-G6 = **✅** → Alpha-Status
-**BETA-KRITERIUM:** Zusätzlich P11, P13-P16 gebaut → Beta-Status
+**BETA-KRITERIUM:** ~~P11,~~ P13, P14, ~~P15,~~ P16 gebaut → Beta-Status *(Anpassung 29.09.: **P11 wird nicht gebaut** — Versprechen in der Präsentation getauscht gegen Share-of-Voice; **P15 entfällt** (Reward-System gebaut, kein Provisionsmodell nötig); **P14 wird gebaut** mit dokumentierter Messmethodik, s. `01_Design/P14_SHARE_OF_VOICE_MESSPLAN.md`)*
 
 ### F: EXPERTEN-ERGÄNZUNGEN (Runde 1)
 

@@ -16,11 +16,11 @@
 
 ---
 
-## 3 · Was DU entscheiden musst (4 Punkte)
-1. **JSON-LD-Sichtbarkeit (IDOR-Fund):** jeder kann aktuell jeden *veröffentlichten* Artikel aus allen 5 Hubs über die JSON-LD-Adresse auslesen. Für KI-Sichtbarkeit ist das **gewünscht** (sonst kann Google/ChatGPT es nicht lesen). Vorschlag: so lassen + feste Regel „wer nicht sichtbar sein soll, bleibt unveröffentlicht". → bitte bestätigen.
-2. **P14 Messung – Restfragen:** ① Google-Antworten (AI Overviews) nur als lockere Stichprobe mitnehmen? ② 5 Wiederholungen pro Frage reichen, oder 10 (doppelte Kosten)? ③ Stimmung automatisch einschätzen lassen + manuelle Stichprobe zur Kontrolle?
-3. **P14 – die 15 wichtigsten deutschen/österreichischen Wettbewerber** für die Detail-Ansicht (Liste liegt vor, Vorschlag in Abschnitt 5 von `P14_WETTBEWERBER_SET.md`).
-4. **P11 (wird nicht gebaut):** Wann passen wir das Versprechen in der Kundenpräsentation an? (Betrifft auch die „Beta"-Zusage in `MASTER_SPRINT.md`)
+## 3 · Was DU entscheiden musst (nur noch 1 Punkt)
+1. ✅ **JSON-LD öffentlich (Weg A)** — bestätigt 29.09. Regel dazu: wer nicht sichtbar sein soll, bleibt unveröffentlicht.
+2. ✅ **n = 5 Wiederholungen** — bestätigt 29.09. Dazu als Defaults mitgenommen: Google-Antworten nur als lockere Stichprobe, Stimmung automatisch + manuelle Kontrolle.
+3. ⬜ **P14 – die 15 wichtigsten AT/DE-Wettbewerber** für die Detail-Ansicht (Vorschlag in `P14_WETTBEWERBER_SET.md`, Abschnitt 5).
+4. ✅ **P11:** Textvorschlag zur Kunden-Anpassung liegt vor (Nachricht 29.09.). Offen ist nur noch, ob/wann du ihn abschickst.
 
 ---
 

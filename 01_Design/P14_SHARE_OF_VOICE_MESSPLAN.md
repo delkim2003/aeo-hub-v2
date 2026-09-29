@@ -154,11 +154,11 @@ Die kommerziellen Tools liefern **bequemere Zahlen, aber schlechtere Begründung
 
 ## 9. Offene Punkte für Philipp (vor dem Bau)
 
-1. **Kaufen oder selbst bauen?** (Empfehlung Abschnitt 7)
-2. **Welche Engines?** Google AI Overviews entfällt wegen fehlender API als belastbare Quelle — akzeptabel?
+1. ✅ **ENTSCIEDEN 29.09. (Philipp): SELBST BAUEN** (Abschnitt 7, kein Tool-Kauf).
+2. **Welche Engines?** — Google AI Overviews bleibt als **lockere Stichprobe** mit dabei (keine Serie), klar getrennt ausgewiesen. *(Default 29.09., Widerspruch möglich)*
 3. **Wettbewerber-Set für Share-of-Voice:** ✅ **GEKLÄRT 29.09.** → `P14_WETTBEWERBER_SET.md` (3 Gruppen: DACH-Manufakturen, Carp-Austria-Aussteller 2026, internationale Marktführer). **Wichtig:** der SoV-Nenner ist **dynamisch** (alle Marken-Erwähnungen in den Antworttexten, kein Filter) — die Liste steuert nur das Detail-Dashboard. Offen: die Top-N für die Detail-Ansicht (Abschnitt 5 der Wettbewerber-Datei).
-4. **n = 5 Wiederholungen** — reicht dir das als Aussagekraft, oder sollen wir n = 10 machen (doppelte API-Kosten)?
-5. **Scoring Sentiment:** automatisches KI-Scoring akzeptabel (mit dokumentiertem Klassifikator), oder manuelle Bewertung eines Samples zur Kontrolle?
+4. ✅ **ENTSCIEDEN 29.09. (Philipp): n = 5 reicht** (600 Antworten/Woche). Nach den 4 Baseline-Wochen wird am Noise-Band geprüft, ob eine höhere Wiederholungszahl nötig ist.
+5. **Scoring Sentiment:** automatisches KI-Scoring (dokumentierter Klassifikator) **plus** manuelle Stichprobe von 20 Antworten pro Monat als Kontrolle. *(Default 29.09., Widerspruch möglich)*
 
 ---
 
