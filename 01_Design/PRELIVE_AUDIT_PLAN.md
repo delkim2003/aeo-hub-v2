@@ -49,7 +49,7 @@ Jeder Check bekommt:  IST-Zustand (gemessen) → SOLL (geplant) → BEWEIS (Term
 | PHPStan `--level=5` (ohne `phpstan.neon`) | **37 errors** | Live-Lauf 29.09. |
 | PHPStan-Zahl im Dashboard (Hardcode) | 139 errors (Stand 17.09.) | `pages/aeo-hub-v2.html` |
 | PHPStan-Zahl in `MASTER_TODO.md` (23.09.) | 0 Fehler | Doku |
-| → **Widerspruch 37 / 139 / 0** | 🔴 ungeklärt | **Klärt Paket 1** |
+| → **Widerspruch 37 / 139 / 0** | ✅ **GEKLÄRT 29.09.** | 0 = MIT `phpstan.neon` (level 5 + phpstan-drupal + **23 dokumentierte Suppressions**, nur `web/modules/custom`) · 37 = OHNE Config (`--level=5`, modules+themes) = Drupal-Typisierungs-Grenzen (`EntityInterface`/`FormInterface`/`QueryPluginBase`/`ResponsePolicyInterface`, `property.onlyWritten`), die genau die 23 Suppressions unterdrücken · 139 = veraltet (17.09., vor den Type-Fixes `70a65455`+`f87c6d65`). **Die „0" hängt an 23 nachvollziehbaren, kommentierten Suppressions — das ist transparent gemacht.** |
 | Secrets im Dashboard-HTML | 3 Klartext-Logins (Zeilen 45–46) | `grep` |
 | Dashboard-Apache-Auth | ✅ Tailscale-only (`Require ip 100.64.0.0/10 …`) | `000-default.conf` |
 | Drupal-Cron | ✅ heute 09:00 gelaufen | `system.cron_last` |
