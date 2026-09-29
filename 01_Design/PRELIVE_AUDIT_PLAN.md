@@ -198,8 +198,8 @@ Jeder Check bekommt:  IST-Zustand (gemessen) → SOLL (geplant) → BEWEIS (Term
 
 | # | Frage | Optionen | Empfehlung |
 |---|-------|----------|------------|
-| 8.1 | **P11 Social-Media-Autoposting** (in Präsentation versprochen, nicht gebaut) | a) bauen · b) Versprechen streichen/anpassen | b) — hoher Aufwand (APIs je Netzwerk), geringer AEO-Hebel |
-| 8.2 | **P14 Share-of-Voice** (versprochen, nicht gebaut) | a) MVP bauen (Monitoring-Skript) · b) nach Live · c) streichen | b) — AEO-Kern läuft ohne; als Phase-13 planen |
+| 8.1 | **P11 Social-Media-Autoposting** (in Präsentation versprochen, nicht gebaut) | a) bauen · b) Versprechen streichen/anpassen | **✅ ENTSCIEDEN 29.09. (Philipp): WIRD NICHT GEBAUT** → Versprechen beim Kunden anpassen; Feature-Liste (P1–P16) + **Beta-Kriterium `MASTER_SPRINT.md` Z. 470** entsprechend korrigieren |
+| 8.2 | **P14 Share-of-Voice** (versprochen, nicht gebaut) | a) MVP bauen · b) nach Live · c) streichen | **✅ ENTSCIEDEN 29.09. (Philipp): WIRD GEBAUT** — harte Vorgabe: *sehr gut planen, aussagekräftig, keine Vermutungen oder Falschaussagen*. **Zwingend VOR dem Bau:** Mess-/Methodikplan (reproduzierbare Proben, definierte Metrik, dokumentierte Grenzen) |
 | 8.3 | Rechtstexte/Impressum (Watercraft-WAITING 134/63) | JETZT (Rosenberger) oder GmbH abwarten | **✅ ENTSCIEDEN 29.09. (Philipp): „GmbH abwarten"** → kein öffentliches Go-Live ohne Impressum mit GmbH-Firmendaten (TMG §5) → bis zur GmbH **Closed Alpha mit Login-Pflicht**. Bestehende Texte (Commit `4908f7a9`, 29.08.) bleiben liegen, werden mit der GmbH überarbeitet |
 | 8.4 | Dashboard-Secrets (Befund D2) | a) Logins raus (Empfehlung) · b) bewusst behalten | **✅ a) ERLEDIGT 29.09.** (Commit `5c4a9dd`) |
 | 8.5 | Dashboard-Fixes D1–D6 (Befunde Abschnitt 5) | a) alle · b) nur D1+D2 · c) keiner | **✅ a) ERLEDIGT 29.09.** (Commits `5c4a9dd` + `2c9cc38`; D4 um `invoice.php`/`carp24.php` ergänzt — mein erster Fix war zu eng) |

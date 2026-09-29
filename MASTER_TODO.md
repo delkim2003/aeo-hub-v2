@@ -6,7 +6,7 @@
 
 ### ✅ Entscheidung: P15 Provisions-Modell → ENTFÄLLT
 - **Philipp 29.09.:** „Wir haben reward system gebaut kein Provisionsmodell nötig" → P15 ist durch das **Reward-System** abgedeckt (Team-Credits / Rewards / Redemptions / Rangliste, Modul `aeo_challenges`, siehe Stand 22.09.).
-- **Status P15:** ✅ **ENTFÄLLT** (kein eigener Bau nötig). P11 (Social-Autoposting) + P14 (Share-of-Voice) bleiben ⬜ offen → **Pre-Live-Plan Paket 8**.
+- **Status P15:** ✅ **ENTFÄLLT** (kein eigener Bau nötig). **P11 (29.09., Philipp): WIRD NICHT GEBAUT** → Versprechen beim Kunden anpassen (Feature-Liste + Beta-Kriterium Z. 470 korrigieren). **P14 (29.09., Philipp): WIRD GEBAUT** — Vorgabe: aussagekräftig, sehr gut planen, **keine Vermutungen/Falschaussagen** → vor dem Bau zwingend Mess-/Methodikplan. **Paket 8 damit abgeschlossen.**
 
 ### ✅ PRE-LIVE-AUDIT-PLAN erstellt: `01_Design/PRELIVE_AUDIT_PLAN.md`
 - 8 Prüfpakete statt 187 Einzel-Checks: **P1 Code** (klärt PHPStan-Widerspruch 37/139/0) → **P2 Security** → **P3 Multi-Hub/Daten** → **P4 Funktion/Workflow** (inkl. Teamer-Workflow L2–L12 + Chat-Roundtrip) → **P5 Frontend/Design** (Template-Audit 54 Checks + Stitch + Mobile) → **P6 Performance/SEO-GEO** → **P7 Betrieb/DR** (Backup-Restore-E2E, Matomo Site-2-URL, Git-Tag, Rollback) → **P8 Produkt-Entscheidungen** (P11/P14/Rechtstexte/Dashboard-Fixes).
