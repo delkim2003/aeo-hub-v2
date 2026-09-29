@@ -9,8 +9,6 @@ parameters:
         - */tests/*
         - */test/*
         - */Test/*
-    drupal:
-        drupal_root: web
     ignoreErrors:
         # .module files use EntityInterface — procedural hooks can't use DI
         -

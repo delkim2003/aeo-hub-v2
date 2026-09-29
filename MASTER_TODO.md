@@ -1,5 +1,35 @@
 # MASTER_TODO — Watercraft (aeo-hub-v2)
-> Stand: 13.08.2026 | Session: Endspiel-Pipeline eingeführt (G0-G5) — Skill `aeo-hub-endgame-pipeline`
+> Stand: 29.09.2026 | **Pre-Live-Audit-Plan erstellt** · **P15 entfällt** (Reward-System) · **Dashboard geprüft (6 Funde)** — Pipeline: Endspiel-Gates G0–G5 (Skill `aeo-hub-endgame-pipeline`)
+
+## 📌 STAND 29.09.2026 — PRE-LIVE-AUDIT-PLAN + Dashboard-Check
+> Auftrag Philipp: „Wir haben reward system gebaut kein Provisionsmodell nötig wir haben noch immer in einen Audit plan wie wir vernünftig alles testen können vor live checke auch das Dashboard aeohubv2 html"
+
+### ✅ Entscheidung: P15 Provisions-Modell → ENTFÄLLT
+- **Philipp 29.09.:** „Wir haben reward system gebaut kein Provisionsmodell nötig" → P15 ist durch das **Reward-System** abgedeckt (Team-Credits / Rewards / Redemptions / Rangliste, Modul `aeo_challenges`, siehe Stand 22.09.).
+- **Status P15:** ✅ **ENTFÄLLT** (kein eigener Bau nötig). P11 (Social-Autoposting) + P14 (Share-of-Voice) bleiben ⬜ offen → **Pre-Live-Plan Paket 8**.
+
+### ✅ PRE-LIVE-AUDIT-PLAN erstellt: `01_Design/PRELIVE_AUDIT_PLAN.md`
+- 8 Prüfpakete statt 187 Einzel-Checks: **P1 Code** (klärt PHPStan-Widerspruch 37/139/0) → **P2 Security** → **P3 Multi-Hub/Daten** → **P4 Funktion/Workflow** (inkl. Teamer-Workflow L2–L12 + Chat-Roundtrip) → **P5 Frontend/Design** (Template-Audit 54 Checks + Stitch + Mobile) → **P6 Performance/SEO-GEO** → **P7 Betrieb/DR** (Backup-Restore-E2E, Matomo Site-2-URL, Git-Tag, Rollback) → **P8 Produkt-Entscheidungen** (P11/P14/Rechtstexte/Dashboard-Fixes).
+- Go-Live-Abnahme: 0 🔴 + jeder 🟡 mit Philipp-Entscheidung + geprobter Restore + ausdrückliches „GO Live".
+
+### 🔍 Dashboard-Check `pages/aeo-hub-v2.html` + `api/sprint.php` — 6 Funde
+| # | Schwere | Fund | Fix |
+|---|---------|------|-----|
+| D1 | 🔴 | **Parser-Bug: ≈ 125 Checks fehlen in der Anzeige** (Sektionen `### P/Q/R` = Template-Audit/Deployment/Experten-Review). API zählt 372 Items / zeigt **66 %**, `MASTER_SPRINT.md` hat 609 Tabellenzeilen | `sprint.php` Zeilen 51/57: `## 🛡️ SICHERHEITS-PROTOKOLL` setzt `$current=null` → `###` ohne `##`-Parent werden nie eingesammelt |
+| D2 | 🔴 | **3 Klartext-Logins im HTML** (Zeilen 45–46) | raus aus dem HTML → Vault/Vaultwarden (Apache ist Tailscale-only ✅) |
+| D3 | 🟡 | PHPStan-Zahl **139** (Hardcode 17.09.) vs. **37** (Live-Lauf 29.09., `--level=5` ohne Config) vs. **0** (Doku 23.09.) | Paket 1 klärt, dann Dashboard-Stand datieren |
+| D4 | 🟡 | `Access-Control-Allow-Origin: *` in `api/sprint.php` | entfernen |
+| D5 | 🟡 | Hartcodierte Stats (`hubs=>5`, `audits=>3`, `hours=>'10 Phasen'`) | aus Markdown lesen oder `n/a` |
+| D6 | ⚪ | Scorecard-Parsing tot (sucht `SCORECARD`, existiert nicht) | toten Code entfernen oder Sektion anlegen |
+| ✅ | Positiv | `shared.css/js/sidebar.js` geladen · `esc()` bei Tasks · 8/8 Doku-Links existent · Apache Tailscale-only · Viewport-Meta · Dark-Mode-Toggle · `app-sidebar` | — |
+
+### ⬜ Offene Punkte (Priorität)
+| Punkt | Wann |
+|-------|------|
+| **GO für Pre-Live-Audit Pakete 1–7** | Sofort möglich |
+| **Paket 8:** P11/P14 bauen oder streichen · **Rechtstexte/Impressum (LAUNCH-BLOCKER)** · Dashboard-Secrets raus? · Fixes D1–D6 | Philipp entscheidet |
+| Skill-Updates a–e (Regel 13, WAITING 113) | Philipp-Approval |
+
 
 ## 🏗️ ENDSPIEL-PIPELINE (ab 07.08.2026 verbindlich)
 > Jede Änderung durchläuft die Gates. Skripte: `scripts/qa-gate.sh` + `scripts/smoke-routes.sh`. Skill: `aeo-hub-endgame-pipeline`.

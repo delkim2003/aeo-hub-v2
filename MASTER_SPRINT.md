@@ -390,7 +390,7 @@
 | P12 | LLM-Analytics | aeo_llm_tracker Tabelle existiert | ✅ |
 | P13 | Zero-Click-Tracking | aeo_chat_log Tabelle existiert | ✅ |
 | P14 | Share-of-Voice | 🔴 NICHT GEBAUT — in Präsentation versprochen | ⬜ |
-| P15 | Provisions-Modell | 🔴 NICHT GEBAUT — in Präsentation versprochen | ⬜ |
+| P15 | Provisions-Modell | ✅ **ENTFÄLLT (29.09., Philipp)** — durch das **Reward-System** abgedeckt (Team-Credits / Rewards / Redemptions / Rangliste, Modul `aeo_challenges`). Kein separates Provisionsmodell nötig | ✅ |
 | P16 | LLM-Zugriffe im Dashboard | LLM Analytics Sektion: 2 Calls, 1500 Tokens, Ø 1.87s | ✅ |
 
 ### B: AUDIT-FEATURES (20 — Core Works As Intended)
