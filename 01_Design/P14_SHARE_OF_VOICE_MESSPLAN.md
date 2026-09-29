@@ -156,7 +156,7 @@ Die kommerziellen Tools liefern **bequemere Zahlen, aber schlechtere Begründung
 
 1. **Kaufen oder selbst bauen?** (Empfehlung Abschnitt 7)
 2. **Welche Engines?** Google AI Overviews entfällt wegen fehlender API als belastbare Quelle — akzeptabel?
-3. **Wettbewerber-Set für Share-of-Voice:** Wer zählt als „alle Marken" im Nenner? (ohne diese Liste ist die SoV-Formel nicht definiert)
+3. **Wettbewerber-Set für Share-of-Voice:** ✅ **GEKLÄRT 29.09.** → `P14_WETTBEWERBER_SET.md` (3 Gruppen: DACH-Manufakturen, Carp-Austria-Aussteller 2026, internationale Marktführer). **Wichtig:** der SoV-Nenner ist **dynamisch** (alle Marken-Erwähnungen in den Antworttexten, kein Filter) — die Liste steuert nur das Detail-Dashboard. Offen: die Top-N für die Detail-Ansicht (Abschnitt 5 der Wettbewerber-Datei).
 4. **n = 5 Wiederholungen** — reicht dir das als Aussagekraft, oder sollen wir n = 10 machen (doppelte API-Kosten)?
 5. **Scoring Sentiment:** automatisches KI-Scoring akzeptabel (mit dokumentiertem Klassifikator), oder manuelle Bewertung eines Samples zur Kontrolle?
 
