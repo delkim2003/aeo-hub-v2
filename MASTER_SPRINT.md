@@ -5,6 +5,26 @@
 
 ---
 
+## 🔥 Closed Beta 30.09. — MUSS (Beta-Blocker)
+
+> **Ziel:** Closed Beta am **30.09.2026**. Diese Punkte sind vor Beta-Start zu klären (3-Experten-Audit 29.09., Konsolidiert + gegen Beweise verifiziert). Alles andere darf während der Beta offen bleiben — siehe die drei Klassen unten.
+> **Offizielles BETA-KRITERIUM (s. u.):** P13 Zero-Click ✅ · P16 LLM-Dashboard ✅ · **P14 Share-of-Voice ⬜** — einziger offener Kriteriums-Punkt; Bau freigegeben 29.09. mit `01_Design/P14_SHARE_OF_VOICE_MESSPLAN.md`. **→ Philipp entscheidet: vor Beta-Start fertig oder während Beta?**
+
+| # | Task | Beweis / Root | Aufwand | Status |
+|---|------|---------------|---------|--------|
+| BB1 | Produkt-Detailseiten 403 → 200 + aus Produktliste verlinken | Paket 6 (6.8/6.A/Z1), `/tmp/aeo-p6-42.txt` | M | ⬜ |
+| BB2 | team_credit DB-Fehler „Unknown column 'status'" beheben | Paket 6 (Z2), `/tmp/aeo-p6-118.txt` | S | ⬜ |
+| BB3 | node-JSON-LD nid 84/85: leere Arrays füllen | Paket 6 (6.9/6.C), `/tmp/aeo-p6-47.txt` | S | ⬜ |
+| BB4 | llms.txt: JSON-LD/Schema-Erwähnung ergänzen | Paket 6 (6.10), `/tmp/aeo-p6-116.txt` | S | ⬜ |
+| BB5 | 114 DB-Queries/Seite → < 50 | Paket 6 (6.6), `/tmp/aeo-p6-118.txt` | M | ⬜ |
+| BB6 | F17 Teamer-Redirect + Teamer-Dashboard (Login-Roundtrip Beta-Tester) | F-Sektion / L-Sektion | M | ⬜ |
+
+**Klasse „darf in der Beta offen bleiben":** canonical=localhost (6.B) · srcset/lazy (6.3) · Lighthouse/CWV (6.1/6.2) · Tracking-E2E (13.12) · F5/F12/F15/F18 · G5–G10 Mobile · I2–I10 · J2–J15 · K2–K4/K6 (DB-Dump genügt für Beta) · M3/M6–M20 · P2–P5 · Q1–Q7 · N14 Devel-Modul (Tailscale-only) · N23 Crontab (manueller Import)
+**Klasse „später (vor Go-Live)":** §6-Abnahme = Phase 13 (K7–K14) · R1–R3-Findings · Stitch-Token-Abgleich · WCAG-AA · Load-Test 5 Hubs · Monitoring/Alerting
+**Erledigt + verifiziert 29.09.:** ~~D1 Parser-Bug~~ (`5c4a9dd`: 372 → 496 Checks) · ~~D2 Klartext-Logins~~ (`5c4a9dd`, live 0 Treffer) · ~~D3 PHPStan-Zahl~~ (`1189bff`/`ba28e09`) · ~~D4 CORS-Wildcard~~ (`2c9cc38`) · ~~D5 Stats hartcodiert~~ + ~~D6 Scorecard-Totcode~~ (`5c4a9dd`)
+
+---
+
 ## Phase 0 — Environment (Optiplex Test-Umgebung)
 
 **Ziel:** Saubere, getrennte Test-Umgebung auf dem Optiplex. Apache VHost mit Subdomain-Routing, MySQL-DB, Redis. KEIN Code — reine lokale Infrastruktur. Getrennt vom alten `/mnt/projekte/aeo-hub/`.
@@ -201,34 +221,6 @@
 - 10-Punkte Edge-Case-Robustness (leere Felder, Sonderzeichen, Massen-Import)
 
 **Checkpoint:** 5 Hubs live, alle Tests grün, Gemini approved.
-
----
-
-## 📊 Zusammenfassung
-
-| Phase | Name | Tasks | Std | Kritisch? |
-|-------|------|-------|-----|----------|
-| 0 | Environment (Optiplex) | 11 | 3.1 | 🔴 Blockiert ALLES |
-| 1 | Foundation | 8 | 10.3 | 🔴 0.9 |
-| 2 | Core Routing | 6 | 5.0 | 🔴 1 |
-| 3 | Content-Isolierung | 7 | 9.5 | 🔴 2 |
-| 4 | Shopify | 7 | 7.8 | 🟡 Parallel 5 |
-| 5 | AEO/GEO | 11 | 13.5 | 🟡 Parallel 4 |
-| 6 | Theme/SDC | 11 | 10.5 | 🟡 Parallel 7 |
-| 7 | API/Security | 8 | 4.6 | 🟡 Parallel 6 |
-| 8 | Deployment/DR (Prod) | 5 | 3.5 | 🟢 Nach 7 |
-| 9 | QA/Launch | 8 | 8.5 | 🟢 Final |
-| **Total** | | **82** | **~77 Std** | |
-
----
-
-## 🔗 Doku-Quellen
-
-- [Architektur-Handbuch](AEO_HUB_ARCHITEKTUR_HANDBUCH.md)
-- [API-Referenz](AEO_HUB_API_REFERENZ.md)
-- [Admin-Handbuch](AEO_HUB_ADMIN_HANDBUCH.md)
-- [Deployment-Guide](AEO_HUB_DEPLOYMENT_GUIDE.md)
-- [Gemini Runde 1+2 Prompt](GEMINI_WATERCRAFT_HUB_PROMPT.md)
 
 ---
 
@@ -455,19 +447,21 @@
 
 ### E: GO-LIVE (WARTUNGSMODUS)
 
+> IDs **GL1–GL6** (bis 29.09. „G1–G6" — Kollision mit `### G: MOBILE & RESPONSIVE` (G1–G10) aufgelöst).
+
 | # | Check | Test | Status |
 |---|-------|------|--------|
-| G1 | Wartungsmodus aktivieren | drush state:set system.maintenance_mode 1 | ✅ |
-| G2 | Frontpage lädt | curl → 200 OK? | ✅ |
-| G3 | Admin-Login | /de/user/login → admin einloggen? | ✅ |
-| G4 | Hub-Edit funktioniert | /admin/aeo/hubs/default/edit → alle Tabs? | ✅ |
-| G5 | Philipp testet alle Hubs | Jeder Hub: Frontpage + Edit + Content | ⬜ |
-| G6 | Wartungsmodus deaktivieren | drush state:set system.maintenance_mode 0 | ✅ |
+| GL1 | Wartungsmodus aktivieren | drush state:set system.maintenance_mode 1 | ✅ |
+| GL2 | Frontpage lädt | curl → 200 OK? | ✅ |
+| GL3 | Admin-Login | /de/user/login → admin einloggen? | ✅ |
+| GL4 | Hub-Edit funktioniert | /admin/aeo/hubs/default/edit → alle Tabs? | ✅ |
+| GL5 | Philipp testet alle Hubs | Jeder Hub: Frontpage + Edit + Content | ⬜ |
+| GL6 | Wartungsmodus deaktivieren | drush state:set system.maintenance_mode 0 | ✅ |
 
 ---
 
-**ALPHA-KRITERIUM:** Alle P1-P10, P12, F1-F20, S1-S10, D1-D15, G1-G6 = **✅** → Alpha-Status
-**BETA-KRITERIUM:** ~~P11,~~ P13, P14, ~~P15,~~ P16 gebaut → Beta-Status *(Anpassung 29.09.: **P11 wird nicht gebaut** — Versprechen in der Präsentation getauscht gegen Share-of-Voice; **P15 entfällt** (Reward-System gebaut, kein Provisionsmodell nötig); **P14 wird gebaut** mit dokumentierter Messmethodik, s. `01_Design/P14_SHARE_OF_VOICE_MESSPLAN.md`)*
+**ALPHA-KRITERIUM:** Alle P1-P10, P12, F1-F20, S1-S10, D1-D15, GL1-GL6 = **✅** → Alpha-Status
+**BETA-KRITERIUM:** *(operative Umsetzung siehe 🔥 Closed Beta 30.09. am Dateianfang)*  ~~P11,~~ P13, P14, ~~P15,~~ P16 gebaut → Beta-Status *(Anpassung 29.09.: **P11 wird nicht gebaut** — Versprechen in der Präsentation getauscht gegen Share-of-Voice; **P15 entfällt** (Reward-System gebaut, kein Provisionsmodell nötig); **P14 wird gebaut** mit dokumentierter Messmethodik, s. `01_Design/P14_SHARE_OF_VOICE_MESSPLAN.md`)*
 
 ### F: EXPERTEN-ERGÄNZUNGEN (Runde 1)
 
@@ -540,8 +534,8 @@
 | I3 | Drupal Coding Standards | phpcs drupal/coder? | ⬜ |
 | I4 | Dead Code | Keine unbenutzten Funktionen/Klassen? | ⬜ |
 | I5 | Hardcoded Values | Keine hardcoded Strings in Twig? | ⬜ |
-| I6 | XSS-Sicherheit | Keine |raw ohne Escape? | ⬜ |
-| I7 | CSRF-Schutz | Alle Forms mit CSRF-Token? | ⬜ |
+| I6 | XSS-Sicherheit (Re-Test — 11.30 ✅ A4-Audit) | Keine |raw ohne Escape? | ⬜ |
+| I7 | CSRF-Schutz (Re-Test — 11.31 ✅ A4-Audit) | Alle Forms mit CSRF-Token? | ⬜ |
 | I8 | SQL-Injection | Keine direkten Queries? | ⬜ |
 | I9 | File-Upload-Sicherheit | Nur erlaubte Typen? Größe limitiert? | ⬜ |
 | I10 | Error-Handling | Keine uncaught Exceptions? | ⬜ |
@@ -607,7 +601,7 @@
 | M7 | OWASP: npm audit | OWASP A06 | ⬜ |
 | M8 | OWASP: Rate-Limiting auf Login | OWASP A07 | ⬜ |
 | M9 | OWASP: Security-Header (CSP, X-Frame) | OWASP A05 | ⬜ |
-| M10 | DevOps: HTTP 503 im Wartungsmodus | Deployment | ⬜ |
+| M10 | DevOps: HTTP 503 im Wartungsmodus (Re-Test — 11.33 ✅) | Deployment | ⬜ |
 | M11 | DevOps: Rollback-Plan dokumentiert | Deployment | ⬜ |
 | M12 | DevOps: Monitoring nach Go-Live | Deployment | ⬜ |
 | M13 | Drupal: Cache-Tag-Invalidierung testen | Drupal | ⬜ |
@@ -620,6 +614,8 @@
 | M20 | Performance: axe-core WCAG-Scan | WCAG | ⬜ |
 
 ### N: DRUPAL-EINSTELLUNGEN (Experten-Audit 30.08.)
+
+> ⚠️ **HISTORISCH (Stand 30.08.2026)** — widersprüchlich zur aktuellen Arbeitsliste J: N4/N5 ✅ vs. J4/J5 ⬜, N12 ✅ vs. J14 ⬜ (WD1–WD3, Experten-Audit 29.09.). **Maßgeblich ist J** — N nicht als Go-Live-Nachweis verwenden.
 
 | # | Check | Status | Finding |
 |---|-------|--------|---------|
@@ -675,6 +671,40 @@
 | O15 | Alpha-Kriterium überarbeiten | QA | ⬜ |
 
 ---
+
+---
+
+## Phase 13 — Pre-Live-Audit & Go-Live-Abnahme
+
+**Ziel:** Offene Prüfpakete aus `01_Design/PRELIVE_AUDIT_PLAN.md` (§3) als ausführbare Tasks + Go-Live-Abnahme (§6). Ergänzt 29.09. (3-Experten-Audit, E2: 16 Gaps). X1–X3 = Dashboard-Funde D1–D6, **29.09. erledigt + verifiziert** (Commits `5c4a9dd`, `2c9cc38`, `1189bff`, `ba28e09`).
+
+| # | Task | Deps | Std | Status |
+|---|------|------|-----|--------|
+| 13.1 | PHPStan MIT Config (phpstan.neon + Drupal-Stubs) durchführen | — | 1 | ⬜ |
+| 13.2 | PHPStan --level=5 ohne Config (Reproduktion 29.09.) | 13.1 | 0.5 | ⬜ |
+| 13.3 | composer audit CVE-Scan durchführen + dokumentieren | — | 1 | ⬜ |
+| 13.4 | npm audit CVE-Scan Theme/JS durchführen | — | 0.5 | ⬜ |
+| 13.5 | IDOR-Check: /api/v1/jsonld/{nid}, /api/v1/score/{nid} mit fremdem Hub → 403/404 | — | 0.5 | ⬜ |
+| 13.6 | Session-Security: Timeout, Fixation, Cookie-Flags (secure/samesite) prüfen | — | 0.5 | ⬜ |
+| 13.7 | DB-Query: field_hub_reference Phantom-Refs + verwaiste Nodes/Terms prüfen | — | 0.5 | ⬜ |
+| 13.8 | data_table translatable=TRUE-Abweichung (Checkliste 22.09.) korrigieren | — | 0.5 | ⬜ |
+| 13.9 | Cache-Tag hub:{hub_id} Invalidierung testen | 13.7 | 0.5 | ⬜ |
+| 13.10 | difficulty/status Widget fixen: Allowed-Values setzen | — | 1 | ⬜ |
+| 13.11 | drush-uli-Links OHNE /de-Präfix testen — Login-Roundtrip | — | 0.5 | ⬜ |
+| 13.12 | Matomo Site-2-URL setzen + Tracking E2E testen | — | 0.5 | ⬜ |
+| X1 | Dashboard: sprint.php Parser-Bug fixen (### ohne ##-Parent) | — | 1 | ✅ 5c4a9dd |
+| X2 | Dashboard: Klartext-Logins (admin/teamer1/teamer2) aus HTML entfernen | — | 0.5 | ✅ 5c4a9dd |
+| X3 | Dashboard: PHPStan-Zahl datiert + Stats live + Scorecard-Totcode weg | X1 | 1 | ✅ 5c4a9dd/ba28e09 |
+| K7 | Go-Live: Pakete 1–7 mit 0🔴 bestätigen | K1 | 0.5 | ⬜ |
+| K8 | Go-Live: Jeder 🟡 mit Philipp-Entscheidung | K7 | 0.5 | ⬜ |
+| K9 | Go-Live: Backup+Restore grün | K1 | 1 | ⬜ |
+| K10 | Go-Live: Git-Tag alpha-v1 + Rollback-Plan geprobt | K6 | 0.5 | ⬜ |
+| K11 | Go-Live: 24h-Beobachtung Person + Alarmweg | — | 0.5 | ⬜ |
+| K12 | Go-Live: Wartungsmodus 503 sauber | M10 | 0.5 | ⬜ |
+| K13 | Go-Live: D1–D6 erledigt/abgenickt | X1 | 0.5 | ⬜ |
+| K14 | Go-Live: Philipp sagt GO Live | K7 | — | ⬜ |
+
+> WD-Hinweis (Experten-Audit 29.09.): Status-Widersprüche WD1–WD6 (N↔J, 11.x↔I6/I7/M10) — Notiz bei `### N:` + Re-Test-Vermerke; WD4–WD6 gelten als „Re-Test offen", nicht als „nie geprüft".
 
 ---
 
@@ -921,3 +951,42 @@ Nach JEDEM erfolgreichen Fix:
 | R3.10 | DNS/SSL-Checks fehlen | 🔴 | Deployment 3 |
 | R3.11 | Post-Deploy-Automatisierung fehlt | 🟡 | Deployment 3 |
 | R3.12 | Wartungsmodus 503-Status nicht geprüft | 🟡 | Deployment 3 |
+
+## 📊 Zusammenfassung
+
+| Phase | Name | Tasks | Std | Kritisch? |
+|-------|------|-------|-----|----------|
+| 0 | Environment (Optiplex) | 11 | 3.1 | 🔴 Blockiert ALLES |
+| 1 | Foundation | 8 | 10.3 | 🔴 0.9 |
+| 2 | Core Routing | 6 | 5.0 | 🔴 1 |
+| 3 | Content-Isolierung | 7 | 9.5 | 🔴 2 |
+| 4 | Shopify | 7 | 7.8 | 🟡 Parallel 5 |
+| 5 | AEO/GEO | 11 | 13.5 | 🟡 Parallel 4 |
+| 6 | Theme/SDC | 11 | 10.5 | 🟡 Parallel 7 |
+| 7 | API/Security | 8 | 4.6 | 🟡 Parallel 6 |
+| 8 | Deployment/DR (Prod) | 5 | 3.5 | 🟢 Nach 7 |
+| 9 | QA/Launch | 8 | 8.5 | 🟢 Final |
+| **Total** | | **82** | **~77 Std** | |
+
+---
+
+## 🔗 Doku-Quellen
+
+- [Architektur-Handbuch](AEO_HUB_ARCHITEKTUR_HANDBUCH.md)
+- [API-Referenz](AEO_HUB_API_REFERENZ.md)
+- [Admin-Handbuch](AEO_HUB_ADMIN_HANDBUCH.md)
+- [Deployment-Guide](AEO_HUB_DEPLOYMENT_GUIDE.md)
+- [Gemini Runde 1+2 Prompt](GEMINI_WATERCRAFT_HUB_PROMPT.md)
+
+**Erweiterte Übersicht (29.09., nach Reorganisation — Tasks gemessen):**
+
+| Block | Tasks | Status |
+|-------|-------|--------|
+| 🔥 Closed Beta (BB1–BB6 + P14) | 6+1 | 🔴 vor 30.09. |
+| 10 Frontpage Features | 9 | 🟡 |
+| 11 Go-Live Sprint | 59 | 🟡 |
+| 12 Alpha-Release (Checklisten A–O) | 222 | 🟡 |
+| 13 Pre-Live-Audit & Go-Live-Abnahme | 23 | ⬜ neu |
+| 🛡️ Sicherheitsprotokoll (P/Q/R + Prozeduren) | 124 | 🟡 |
+
+
