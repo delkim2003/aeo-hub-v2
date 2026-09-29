@@ -8,7 +8,7 @@
 ## 🔥 Closed Beta 30.09. — MUSS (Beta-Blocker)
 
 > **Ziel:** Closed Beta am **30.09.2026**. Diese Punkte sind vor Beta-Start zu klären (3-Experten-Audit 29.09., Konsolidiert + gegen Beweise verifiziert). Alles andere darf während der Beta offen bleiben — siehe die drei Klassen unten.
-> **Offizielles BETA-KRITERIUM (s. u.):** P13 Zero-Click ✅ · P16 LLM-Dashboard ✅ · **P14 Share-of-Voice ⬜** — einziger offener Kriteriums-Punkt; Bau freigegeben 29.09. mit `01_Design/P14_SHARE_OF_VOICE_MESSPLAN.md`. **→ Philipp entscheidet: vor Beta-Start fertig oder während Beta?**
+> **Offizielles BETA-KRITERIUM (s. u.):** P13 Zero-Click ✅ · P16 LLM-Dashboard ✅ · **P14 Share-of-Voice ⬜** — einziger offener Kriteriums-Punkt. **→ Philipp 29.09., 23:xx: MUSS vor Beta-Start fertig werden** (Messmethodik: `01_Design/P14_SHARE_OF_VOICE_MESSPLAN.md`).
 
 | # | Task | Beweis / Root | Aufwand | Status |
 |---|------|---------------|---------|--------|
@@ -18,6 +18,7 @@
 | BB4 | llms.txt: JSON-LD/Schema-Erwähnung ergänzen | Paket 6 (6.10), `/tmp/aeo-p6-116.txt` | S | ⬜ |
 | BB5 | 114 DB-Queries/Seite → < 50 | Paket 6 (6.6), `/tmp/aeo-p6-118.txt` | M | ⬜ |
 | BB6 | F17 Teamer-Redirect + Teamer-Dashboard (Login-Roundtrip Beta-Tester) | F-Sektion / L-Sektion | M | ⬜ |
+| BB7 | P14 Share-of-Voice bauen (BETA-KRITERIUM — **vor Beta-Start**, Philipp 29.09.) | `01_Design/P14_SHARE_OF_VOICE_MESSPLAN.md` | L | ⬜ |
 
 **Klasse „darf in der Beta offen bleiben":** canonical=localhost (6.B) · srcset/lazy (6.3) · Lighthouse/CWV (6.1/6.2) · Tracking-E2E (13.12) · F5/F12/F15/F18 · G5–G10 Mobile · I2–I10 · J2–J15 · K2–K4/K6 (DB-Dump genügt für Beta) · M3/M6–M20 · P2–P5 · Q1–Q7 · N14 Devel-Modul (Tailscale-only) · N23 Crontab (manueller Import)
 **Klasse „später (vor Go-Live)":** §6-Abnahme = Phase 13 (K7–K14) · R1–R3-Findings · Stitch-Token-Abgleich · WCAG-AA · Load-Test 5 Hubs · Monitoring/Alerting
@@ -381,7 +382,7 @@
 | P11 | Social-Media-Autoposting | 🔴 NICHT GEBAUT — in Präsentation versprochen | ⬜ |
 | P12 | LLM-Analytics | aeo_llm_tracker Tabelle existiert | ✅ |
 | P13 | Zero-Click-Tracking | aeo_chat_log Tabelle existiert | ✅ |
-| P14 | Share-of-Voice | 🔴 NICHT GEBAUT — in Präsentation versprochen | ⬜ |
+| P14 | Share-of-Voice | 🔴 NICHT GEBAUT — in Präsentation versprochen · **MUSS vor Beta-Start (Philipp 29.09.)** | ⬜ |
 | P15 | Provisions-Modell | ✅ **ENTFÄLLT (29.09., Philipp)** — durch das **Reward-System** abgedeckt (Team-Credits / Rewards / Redemptions / Rangliste, Modul `aeo_challenges`). Kein separates Provisionsmodell nötig | ✅ |
 | P16 | LLM-Zugriffe im Dashboard | LLM Analytics Sektion: 2 Calls, 1500 Tokens, Ø 1.87s | ✅ |
 
@@ -982,7 +983,7 @@ Nach JEDEM erfolgreichen Fix:
 
 | Block | Tasks | Status |
 |-------|-------|--------|
-| 🔥 Closed Beta (BB1–BB6 + P14) | 6+1 | 🔴 vor 30.09. |
+| 🔥 Closed Beta (BB1–BB7) | 7 | 🔴 vor 30.09. |
 | 10 Frontpage Features | 9 | 🟡 |
 | 11 Go-Live Sprint | 59 | 🟡 |
 | 12 Alpha-Release (Checklisten A–O) | 222 | 🟡 |
