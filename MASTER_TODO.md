@@ -27,7 +27,7 @@
 | Punkt | Wann |
 |-------|------|
 | **GO für Pre-Live-Audit Pakete 1–7** | Sofort möglich |
-| **Paket 8:** P11/P14 bauen oder streichen · **Rechtstexte/Impressum (LAUNCH-BLOCKER)** · Dashboard-Secrets raus? · Fixes D1–D6 | Philipp entscheidet |
+| **Paket 8:** P11/P14 bauen oder streichen · **Rechtstexte/Impressum (LAUNCH-BLOCKER)** · Dashboard-Secrets raus? · Fixes D1–D6 | **✅ RECHTSTEXTE ENTSCIEDEN 29.09. (Philipp): „GmbH abwarten"** → kein öffentliches Go-Live ohne Impressum (TMG §5) → bis zur GmbH nur **Closed Alpha mit Login-Pflicht** · Fixes D1–D6 ✅ erledigt (2 Commits) · **P11/P14 = einzige offene Frage** |
 | Skill-Updates a–e (Regel 13, WAITING 113) | Philipp-Approval |
 
 
