@@ -1,0 +1,123 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\aeo_sov\Service;
+
+use Drupal\aeo_hub\Service\LlmClientInterface;
+use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Database\Connection;
+
+final class SovRunner implements SovRunnerInterface {
+
+  public function __construct(
+    private readonly LlmClientInterface $llmClient,
+    private readonly ConfigFactoryInterface $configFactory,
+    private readonly Connection $database,
+  ) {}
+
+  public function run(array $options = []): array {
+    $settings = $this->configFactory->get('aeo_sov.settings')->get();
+    $set = $this->configFactory->get('aeo_sov.prompt_set')->get();
+
+    $allEngines = $settings['engines'] ?? [];
+    $allPrompts = $set['prompts'] ?? [];
+
+    if (!empty($options['engines'])) {
+      $allEngines = array_filter(
+        $allEngines,
+        static fn (string $id): bool => in_array($id, $options['engines'], TRUE),
+        ARRAY_FILTER_USE_KEY,
+      );
+    }
+
+    if (!empty($options['prompts'])) {
+      $allPrompts = array_filter(
+        $allPrompts,
+        static fn (array $p): bool => in_array($p['id'], $options['prompts'], TRUE),
+      );
+    }
+
+    $n = $options['n'] ?? ($settings['n_repetitions'] ?? 1);
+
+    if (!empty($options['dry_run'])) {
+      return [
+        'run_id' => 0,
+        'planned' => count($allEngines) * count($allPrompts) * $n,
+        'saved' => 0,
+        'failed' => 0,
+        'dry_run' => TRUE,
+      ];
+    }
+
+    $runId = $this->database->insert('aeo_sov_run')
+      ->fields([
+        'started' => REQUEST_TIME,
+        'status' => 'running',
+        'prompt_set_version' => $set['version'] ?? '',
+        'n_repetitions' => $n,
+      ])
+      ->execute();
+
+    $saved = 0;
+    $failed = 0;
+
+    foreach ($allEngines as $engId => $eng) {
+      foreach ($allPrompts as $p) {
+        for ($i = 0; $i < $n; $i++) {
+          try {
+            $res = $this->llmClient->chat(
+              [['role' => 'user', 'content' => $p['text']]],
+              [
+                'model' => $eng['model'],
+                'max_tokens' => $settings['max_answer_tokens'] ?? 4096,
+                'temperature' => $settings['temperature'] ?? 0.7,
+              ],
+            );
+
+            $this->database->insert('aeo_sov_answer')
+              ->fields([
+                'run_id' => $runId,
+                'timestamp' => REQUEST_TIME,
+                'engine' => $engId,
+                'model_version' => $res['model'] ?? $eng['model'],
+                'prompt_id' => $p['id'],
+                'prompt_text' => $p['text'],
+                'answer_text' => $res['content'],
+                'mentions' => NULL,
+                'citations' => NULL,
+                'recommendation' => 0,
+                'first_mention_position' => NULL,
+                'sentiment' => NULL,
+                'scorer_version' => NULL,
+              ])
+              ->execute();
+
+            $saved++;
+          }
+          catch (\Throwable $e) {
+            $failed++;
+          }
+        }
+      }
+    }
+
+    $this->database->update('aeo_sov_run')
+      ->fields([
+        'completed' => REQUEST_TIME,
+        'status' => 'completed',
+        'notes' => 'failed:' . $failed,
+      ])
+      ->condition('id', $runId)
+      ->execute();
+
+    return [
+      'run_id' => $runId,
+      'planned' => count($allEngines) * count($allPrompts) * $n,
+      'saved' => $saved,
+      'failed' => $failed,
+      'dry_run' => FALSE,
+    ];
+  }
+
+}

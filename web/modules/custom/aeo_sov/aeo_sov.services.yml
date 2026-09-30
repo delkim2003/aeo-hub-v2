@@ -1,0 +1,5 @@
+services:
+  aeo_sov.sov_runner:
+    class: Drupal\aeo_sov\Service\SovRunner
+    arguments: ['@aeo_hub.llm_client', '@config.factory', '@database']
+  Drupal\aeo_sov\Service\SovRunnerInterface: '@aeo_sov.sov_runner'
