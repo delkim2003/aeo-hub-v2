@@ -8,12 +8,18 @@ use Drupal\aeo_sov\Service\SovScorerInterface;
 use Drush\Attributes as CLI;
 use Drush\Commands\DrushCommands;
 
+/**
+ *
+ */
 final class SovScoreCommand extends DrushCommands {
 
   public function __construct(
     private readonly SovScorerInterface $sovScorer,
   ) {}
 
+  /**
+ *
+ */
   #[CLI\Command(name: 'aeo:sov-score', description: 'Wertet archivierte Antworten mit dem KI-Klassifikator aus.')]
   #[CLI\Option(name: 'run', description: 'Run-ID.')]
   #[CLI\Option(name: 'limit', description: 'Maximale Anzahl Antworten.')]

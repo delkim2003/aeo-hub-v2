@@ -9,6 +9,9 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 
+/**
+ *
+ */
 final class SovScorer implements SovScorerInterface {
 
   public function __construct(
@@ -18,6 +21,9 @@ final class SovScorer implements SovScorerInterface {
     private readonly LoggerChannelFactoryInterface $loggerFactory,
   ) {}
 
+  /**
+   *
+   */
   public function score(array $options = []): array {
     $settings = $this->configFactory->get('aeo_sov.settings')->get();
     $model = $settings['scorer_model'] ?? 'xiaomi/mimo-v2.5-pro';
@@ -91,15 +97,15 @@ final class SovScorer implements SovScorerInterface {
 
         $this->database->update('aeo_sov_answer')
           ->fields([
-            'mentions' => $parsed['mentions'] !== null ? json_encode($parsed['mentions']) : null,
-            'citations' => $parsed['citations'] !== null ? json_encode($parsed['citations']) : null,
+            'mentions' => $parsed['mentions'] !== NULL ? json_encode($parsed['mentions']) : NULL,
+            'citations' => $parsed['citations'] !== NULL ? json_encode($parsed['citations']) : NULL,
             'recommendation' => !empty($parsed['recommendation']) ? 1 : 0,
             'first_mention_position' => array_key_exists('first_mention_position', $parsed)
-              ? ($parsed['first_mention_position'] !== null && (int) $parsed['first_mention_position'] >= 0 ? (int) $parsed['first_mention_position'] : null)
-              : null,
+              ? ($parsed['first_mention_position'] !== NULL && (int) $parsed['first_mention_position'] >= 0 ? (int) $parsed['first_mention_position'] : NULL)
+              : NULL,
             'sentiment' => isset($parsed['sentiment']) && $parsed['sentiment'] !== 'NULL'
               ? (string) $parsed['sentiment']
-              : null,
+              : NULL,
             'scorer_version' => $scorerVersion,
           ])
           ->condition('id', $row->id)

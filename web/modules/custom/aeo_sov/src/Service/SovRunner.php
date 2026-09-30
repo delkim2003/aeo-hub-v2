@@ -9,6 +9,9 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 
+/**
+ *
+ */
 final class SovRunner implements SovRunnerInterface {
 
   public function __construct(
@@ -18,6 +21,9 @@ final class SovRunner implements SovRunnerInterface {
     private readonly LoggerChannelFactoryInterface $loggerFactory,
   ) {}
 
+  /**
+   *
+   */
   public function run(array $options = []): array {
     $settings = $this->configFactory->get('aeo_sov.settings')->get();
     $set = $this->configFactory->get('aeo_sov.prompt_set')->get();
