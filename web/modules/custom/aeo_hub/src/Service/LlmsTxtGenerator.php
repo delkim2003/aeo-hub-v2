@@ -42,6 +42,12 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
     $lines[] = '> AI-ready index for ' . $hubName;
     $lines[] = '';
 
+    $lines[] = '## Structured Data';
+    $lines[] = '- All pages include Schema.org JSON-LD (application/ld+json) in the HTML head.';
+    $lines[] = '- Per-node JSON-LD: /jsonld/node/{nid} — site-wide graph: /jsonld.';
+    $lines[] = '- Types exposed: Organization, WebSite, Product, BlogPosting, FAQPage, Offer, WebPage.';
+    $lines[] = '';
+
     $lines[] = '## Core Pages';
     foreach ($this->getCorePages() as $page) {
       $lines[] = '- [' . $page['title'] . '](' . $page['url'] . ')';
