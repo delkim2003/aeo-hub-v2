@@ -1,0 +1,19 @@
+{#
+  403 Closed-Beta-Gate — Gäste sehen das Gate, Eingeloggte die Fehlermeldung.
+  Wrapper exakt wie templates/layout/page--contact.html.twig (Navbar- und Footer-Include übernehmen).
+  Kein extends: page.html.twig hat keinen main-Block — Inhalt würde stillschweigend verworfen.
+#}
+{% include 'aeo_theme:navbar' with {'page': page} %}
+<main role="main">
+  {% if logged_in %}
+    <h1 class="beta-page__denied">Zugriff verweigert</h1>
+    {{ page.content }}
+  {% else %}
+    {% include 'aeo_theme:beta-gate' with {
+      badge: 'CLOSED BETA',
+      title: 'WIR SIND BALD FÜR ALLE DA',
+      subtitle: 'Unser neuer Auftritt ist gerade in der Closed Beta. Bitte hab noch etwas Geduld.'
+    } %}
+  {% endif %}
+</main>
+{% include 'aeo_theme:footer' with {'page': page} %}
