@@ -1,0 +1,33 @@
+version: 'v1.0'
+frozen: '2026-09-30'
+prompts:
+  - { id: 'P01', cluster: 'A', text: 'Watercraft' }
+  - { id: 'P02', cluster: 'A', text: 'Watercraft Köder Erfahrungen' }
+  - { id: 'P03', cluster: 'A', text: 'Watercraft Boilies' }
+  - { id: 'P04', cluster: 'A', text: 'Watercraft Baits Bewertung' }
+  - { id: 'P05', cluster: 'A', text: 'Watercraft Karpfenköder kaufen' }
+  - { id: 'P06', cluster: 'A', text: 'Ist Watercraft eine gute Ködermarke?' }
+  - { id: 'P07', cluster: 'A', text: 'Watercraft Boilies Inhaltsstoffe' }
+  - { id: 'P08', cluster: 'A', text: 'Watercraft Köder Hersteller Österreich' }
+  - { id: 'P09', cluster: 'A', text: 'Watercraft Baits Test' }
+  - { id: 'P10', cluster: 'A', text: 'Watercraft Köder für Karpfen' }
+  - { id: 'P11', cluster: 'B', text: 'beste Boilies für Stausee' }
+  - { id: 'P12', cluster: 'B', text: 'Karpfenköder für Sommer' }
+  - { id: 'P13', cluster: 'B', text: 'welche Boilies für große Karpfen' }
+  - { id: 'P14', cluster: 'B', text: 'Boilies ohne künstliche Aromen' }
+  - { id: 'P15', cluster: 'B', text: 'natürliche Karpfenköder Hersteller' }
+  - { id: 'P16', cluster: 'B', text: 'beste Boilie Manufaktur Deutschland Österreich' }
+  - { id: 'P17', cluster: 'B', text: 'frische Boilies vom Rollservice Empfehlung' }
+  - { id: 'P18', cluster: 'B', text: 'Karpfenköder für kaltes Wasser' }
+  - { id: 'P19', cluster: 'B', text: 'High-Protein-Boilies Hersteller' }
+  - { id: 'P20', cluster: 'B', text: 'Boilies für trübes Wasser' }
+  - { id: 'P21', cluster: 'C', text: 'Watercraft vs CC Moore' }
+  - { id: 'P22', cluster: 'C', text: 'Watercraft vs Nash Baits' }
+  - { id: 'P23', cluster: 'C', text: 'Watercraft oder Mainline Boilies' }
+  - { id: 'P24', cluster: 'C', text: 'Watercraft vs Dynamite Baits' }
+  - { id: 'P25', cluster: 'C', text: 'Watercraft vs Sticky Baits' }
+  - { id: 'P26', cluster: 'C', text: 'Watercraft vs DNA Baits' }
+  - { id: 'P27', cluster: 'C', text: 'Alternative zu CC Moore Boilies' }
+  - { id: 'P28', cluster: 'C', text: 'Alternative zu Nash' }
+  - { id: 'P29', cluster: 'C', text: 'Watercraft oder Baitservice Austria' }
+  - { id: 'P30', cluster: 'C', text: 'beste Alternative zu Mainline Boilies' }
