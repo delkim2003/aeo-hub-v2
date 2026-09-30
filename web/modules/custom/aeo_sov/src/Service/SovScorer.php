@@ -93,7 +93,7 @@ final class SovScorer implements SovScorerInterface {
             'citations' => json_encode($parsed['citations'] ?? []),
             'recommendation' => !empty($parsed['recommendation']) ? 1 : 0,
             'first_mention_position' => array_key_exists('first_mention_position', $parsed)
-              ? ($parsed['first_mention_position'] !== null ? (int) $parsed['first_mention_position'] : null)
+              ? ($parsed['first_mention_position'] !== null && (int) $parsed['first_mention_position'] >= 0 ? (int) $parsed['first_mention_position'] : null)
               : null,
             'sentiment' => isset($parsed['sentiment']) && $parsed['sentiment'] !== 'NULL'
               ? (string) $parsed['sentiment']
