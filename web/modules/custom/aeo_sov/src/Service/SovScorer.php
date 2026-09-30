@@ -30,6 +30,8 @@ final class SovScorer implements SovScorerInterface {
         'answer_text',
       ])
       ->isNull('a.scorer_version');
+    $query->innerJoin('aeo_sov_run', 'r', 'r.run_id = a.run_id');
+    $query->condition('r.status', 'running', '<>');
 
     if (!empty($options['run_id'])) {
       $query->condition('a.run_id', $options['run_id']);
