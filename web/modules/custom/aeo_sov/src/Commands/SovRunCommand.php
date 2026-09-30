@@ -27,12 +27,12 @@ final class SovRunCommand extends DrushCommands {
   #[CLI\Option(name: 'dry-run', description: 'Nur Planung, keine Ausfuehrung.')]
   #[CLI\Usage(name: 'drush aeo:sov-run', description: 'Fuehrt einen kompletten SoV-Messlauf aus.')]
   #[CLI\Usage(name: 'drush aeo:sov-run --dry-run', description: 'Zeigt geplante Antworten ohne Ausfuehrung.')]
-  #[CLI\Usage(name: 'drush aeo:sov-run --engines=google,perplexity --n=3', description: 'Nur bestimmte Engines mit 3 Wiederholungen.')]
+  #[CLI\Usage(name: 'drush aeo:sov-run --engines=gemini,perplexity --n=3', description: 'Nur bestimmte Engines mit 3 Wiederholungen.')]
   public function run(
     array $options = [
       'engines' => '',
       'prompts' => '',
-      'n' => 10,
+      'n' => 0,
       'dry-run' => FALSE,
     ],
   ): void {
