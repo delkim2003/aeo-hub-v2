@@ -694,6 +694,12 @@ function aeo_multihub_entity_access(EntityInterface $entity, string $operation, 
   $item = $entity->get('field_hub_reference');
   $ref = $item->target_id ?? NULL;
 
+  // Brand-Content (bundle 'page', default/ohne Hub-Tag) ist hub-übergreifend:
+  // Front-Scaffold + Rechtstexte (Impressum, Datenschutz, AGB …) auf allen Hubs.
+  if ($entity->bundle() === 'page' && ($ref === NULL || $ref === '' || $ref === 'default')) {
+    return AccessResult::neutral();
+  }
+
   try {
     $hubId = \Drupal::service('aeo_multihub.hub_resolver')->getHubId();
   }
@@ -704,6 +710,11 @@ function aeo_multihub_entity_access(EntityInterface $entity, string $operation, 
   if ($hubId === 'default') {
     // Default-Hub: nur hub-lose oder 'default'-Nodes sichtbar.
     if ($ref === NULL || $ref === '' || $ref === 'default') {
+      return AccessResult::neutral();
+    }
+    // Featured-Showcase: kuratierte Produkte (field_featured) sind auf dem
+    // default-Hub als "ausgewählte Produkte" sichtbar (Detailseiten 200).
+    if ($entity->bundle() === 'product' && $entity->hasField('field_featured') && (int) $entity->get('field_featured')->value === 1) {
       return AccessResult::neutral();
     }
     return AccessResult::forbidden();
