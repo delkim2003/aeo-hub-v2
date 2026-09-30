@@ -16,7 +16,7 @@
 | BB2 | team_credit DB-Fehler „Unknown column 'status'“ beheben | Paket 6 (Z2), `/tmp/aeo-p6-118.txt` | S | ✅ `dfa4a734` (30.09.) |
 | BB3 | node-JSON-LD nid 84/85: leere Arrays füllen | Paket 6 (6.9/6.C), `/tmp/aeo-p6-47.txt` | S | ✅ `77156f6` (30.09.) |
 | BB4 | llms.txt: JSON-LD/Schema-Erwähnung ergänzen | Paket 6 (6.10), `/tmp/aeo-p6-116.txt` | S | ✅ `a9015e7` (30.09.) |
-| BB5 | 114 DB-Queries/Seite → < 50 | Paket 6 (6.6), `/tmp/aeo-p6-118.txt` | M | ⬜ |
+| BB5 | 114 DB-Queries/Seite → < 50 | Paket 6 (6.6), Beweise `/tmp/aeo-p6-104/69/73` (Sep 29: 114/ /de) | M | ✅ 30.09. (`2ac3d4c`): /de 114→25, Dashboard 157→36, Report 32, alle Seiten <50 steady |
 | BB6 | F17 Teamer-Redirect + Teamer-Dashboard (Login-Roundtrip Beta-Tester) | F-Sektion / L-Sektion | M | ⬜ |
 | BB7 | P14 Share-of-Voice bauen (BETA-KRITERIUM — **vor Beta-Start**, Philipp 29.09.) | `01_Design/P14_SHARE_OF_VOICE_MESSPLAN.md` | L | ✅ 30.09. (Mess-Engine + 3-Runden-Audit + Aggregator + Report-UI §5 + Wochen-Cron)
 
