@@ -17,6 +17,11 @@ use Drupal\node\NodeInterface;
  * Adds the Live AEO Score widget to all node add / edit forms with a body field.
  */
 function aeo_analytics_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+
+  if ($form_id === 'user_login_form') {
+    $form['#submit'][] = 'aeo_analytics_user_login_redirect_submit';
+    return;
+  }
   if (!str_starts_with($form_id, 'node_') || (!str_ends_with($form_id, '_form') && !str_ends_with($form_id, '_edit_form'))) {
     return;
   }
@@ -211,4 +216,27 @@ function aeo_analytics_page_attachments(array &$attachments): void {
   if ($route && \Drupal::currentUser()->isAuthenticated()) {
     $attachments['#attached']['library'][] = 'aeo_analytics/toolbar_icons';
   }
+}
+
+/**
+ * Submit handler for user_login_form: redirects Teamer to their dashboard.
+ */
+function aeo_analytics_user_login_redirect_submit(array &$form, FormStateInterface $form_state) {
+  $uid = $form_state->get('uid');
+  if (!$uid) {
+    return;
+  }
+  $account = \Drupal\user\Entity\User::load($uid);
+  if (!$account) {
+    return;
+  }
+  $roles = $account->getRoles();
+  $is_teamer = in_array('content_editor', $roles, TRUE) || in_array('influencer', $roles, TRUE);
+  if (!$is_teamer) {
+    return;
+  }
+  if (\Drupal::service('request_stack')->getCurrentRequest()->request->has('destination')) {
+    return;
+  }
+  $form_state->setRedirect('aeo_analytics.teamer_dashboard');
 }
