@@ -62,6 +62,16 @@ final class SovRunner implements SovRunnerInterface {
       ];
     }
 
+    $this->database->update('aeo_sov_run')
+      ->fields([
+        'status' => 'failed',
+        'completed' => time(),
+        'notes' => 'aborted: stale running (>6h)',
+      ])
+      ->condition('status', 'running')
+      ->condition('started', time() - 21600, '<')
+      ->execute();
+
     $runId = $this->database->insert('aeo_sov_run')
       ->fields([
         'started' => time(),
