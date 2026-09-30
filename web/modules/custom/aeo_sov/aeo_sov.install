@@ -1,0 +1,173 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the AEO Share of Voice module.
+ */
+
+/**
+ * Implements hook_schema().
+ */
+function aeo_sov_schema(array $schema) {
+  $schema['aeo_sov_run'] = [
+    'description' => 'Stores Share-of-Voice measurement runs.',
+    'fields' => [
+      'run_id' => [
+        'description' => 'Primary key: run ID.',
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'started' => [
+        'description' => 'Timestamp when the run was started.',
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+      ],
+      'completed' => [
+        'description' => 'Timestamp when the run was completed.',
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+      ],
+      'prompt_set_version' => [
+        'description' => 'Version of the prompt set used.',
+        'type' => 'varchar',
+        'length' => 32,
+        'not null' => TRUE,
+      ],
+      'scorer_version' => [
+        'description' => 'Version of the scoring logic.',
+        'type' => 'varchar',
+        'length' => 64,
+        'not null' => TRUE,
+        'default' => '',
+      ],
+      'n_repetitions' => [
+        'description' => 'Number of repetitions per prompt.',
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 5,
+      ],
+      'status' => [
+        'description' => 'Run status: running, completed, failed.',
+        'type' => 'varchar',
+        'length' => 16,
+        'not null' => TRUE,
+        'default' => 'running',
+      ],
+      'notes' => [
+        'description' => 'Optional notes for this run.',
+        'type' => 'text',
+        'size' => 'normal',
+        'not null' => FALSE,
+      ],
+    ],
+    'primary key' => ['run_id'],
+  ];
+
+  $schema['aeo_sov_answer'] = [
+    'description' => 'Stores raw answers from LLM engines for Share-of-Voice analysis.',
+    'fields' => [
+      'id' => [
+        'description' => 'Primary key.',
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'run_id' => [
+        'description' => 'Foreign key to aeo_sov_run.run_id.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'timestamp' => [
+        'description' => 'Unix timestamp of the answer.',
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+      ],
+      'engine' => [
+        'description' => 'LLM engine identifier.',
+        'type' => 'varchar',
+        'length' => 32,
+        'not null' => TRUE,
+      ],
+      'model_version' => [
+        'description' => 'Specific model version used.',
+        'type' => 'varchar',
+        'length' => 64,
+        'not null' => TRUE,
+      ],
+      'prompt_id' => [
+        'description' => 'Short identifier for the prompt.',
+        'type' => 'varchar',
+        'length' => 8,
+        'not null' => TRUE,
+      ],
+      'prompt_text' => [
+        'description' => 'Full text of the prompt sent.',
+        'type' => 'text',
+        'size' => 'normal',
+        'not null' => TRUE,
+      ],
+      'answer_text' => [
+        'description' => 'Full raw answer from the LLM engine.',
+        'type' => 'text',
+        'size' => 'big',
+        'not null' => TRUE,
+      ],
+      'mentions' => [
+        'description' => 'Serialized list of brand/competitor mentions found.',
+        'type' => 'text',
+        'size' => 'normal',
+        'not null' => FALSE,
+      ],
+      'citations' => [
+        'description' => 'Serialized list of citations or sources found.',
+        'type' => 'text',
+        'size' => 'normal',
+        'not null' => FALSE,
+      ],
+      'recommendation' => [
+        'description' => 'Whether this answer contains a recommendation (0/1).',
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+      ],
+      'first_mention_position' => [
+        'description' => 'Position of the first brand mention (word offset).',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => FALSE,
+      ],
+      'sentiment' => [
+        'description' => 'Sentiment classification: positive, negative, neutral.',
+        'type' => 'varchar',
+        'length' => 16,
+        'not null' => FALSE,
+      ],
+      'scorer_version' => [
+        'description' => 'Version of the scorer that produced the metrics.',
+        'type' => 'varchar',
+        'length' => 64,
+        'not null' => FALSE,
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'run_id' => ['run_id'],
+      'timestamp' => ['timestamp'],
+      'engine' => ['engine'],
+      'prompt_id' => ['prompt_id'],
+    ],
+    'foreign keys' => [
+      'aeo_sov_run' => [
+        'table' => 'aeo_sov_run',
+        'columns' => ['run_id' => 'run_id'],
+      ],
+    ],
+  ];
+
+  return $schema;
+}
