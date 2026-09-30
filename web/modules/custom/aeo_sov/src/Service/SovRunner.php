@@ -78,6 +78,16 @@ final class SovRunner implements SovRunnerInterface {
             );
 
             if (empty($res['content'])) {
+              $res = $this->llmClient->chat(
+                [['role' => 'user', 'content' => $p['text']]],
+                [
+                  'model' => $eng['model'],
+                  'max_tokens' => $settings['max_answer_tokens'] ?? 4096,
+                  'temperature' => $settings['temperature'] ?? 0.7,
+                ],
+              );
+            }
+            if (empty($res['content'])) {
               $failed++;
               continue;
             }

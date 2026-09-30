@@ -58,6 +58,13 @@ final class SovScorer implements SovScorerInterface {
           ],
         );
 
+        if (empty($res['content'])) {
+          $res = $this->llmClient->chat(
+            [['role' => 'user', 'content' => $userMessage]],
+            ['model' => $model, 'max_tokens' => 3000, 'temperature' => 0, 'json_mode' => TRUE],
+          );
+        }
+
         $parsed = json_decode($res['content'], TRUE);
 
         $valid = is_array($parsed);
