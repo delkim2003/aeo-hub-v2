@@ -1,0 +1,6 @@
+services:
+  aeo_sov.commands:
+    class: Drupal\aeo_sov\Commands\SovRunCommand
+    arguments: ['@aeo_sov.sov_runner']
+    tags:
+      - { name: drush.command }
