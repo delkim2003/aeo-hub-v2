@@ -1,0 +1,213 @@
+/* SoV-Report: ruhiges Admin-Design, monochrom + 1 Akzent (#1a5fb4). */
+.sov-report {
+  max-width: 1100px;
+}
+
+.sov-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: #f4f5f7;
+  border: 1px solid #d9dde3;
+  border-left: 4px solid #1a5fb4;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+}
+
+.sov-banner-line {
+  margin: 0;
+  font-weight: 600;
+  color: #1c1f23;
+}
+
+.sov-methodik-link {
+  font-size: 0.875rem;
+}
+
+.sov-boundary {
+  padding: 0.75rem 1rem;
+  background: #f8fafc;
+  border: 1px solid #dfe3e8;
+  border-left: 4px solid #1a5fb4;
+  border-radius: 4px;
+  margin-bottom: 1.5rem;
+}
+
+.sov-boundary h2 {
+  margin: 0 0 0.35rem;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5b6470;
+}
+
+.sov-boundary ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: #3a4149;
+  font-size: 0.875rem;
+}
+
+.sov-engine {
+  margin-bottom: 2rem;
+}
+
+.sov-engine-title {
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid #d9dde3;
+  font-size: 1.125rem;
+  color: #1c1f23;
+}
+
+.sov-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.sov-tile {
+  flex: 1 1 300px;
+  min-width: 280px;
+  padding: 1rem;
+  background: #ffffff;
+  border: 1px solid #dfe3e8;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(28, 31, 35, 0.05);
+}
+
+.sov-tile h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  color: #1c1f23;
+}
+
+.sov-model {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  color: #5b6470;
+}
+
+.sov-metrics {
+  margin: 0 0 0.75rem;
+}
+
+.sov-metric {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid #eef0f3;
+  font-size: 0.875rem;
+}
+
+.sov-metric dt {
+  color: #5b6470;
+}
+
+.sov-metric dd {
+  margin: 0;
+  font-weight: 600;
+  color: #1c1f23;
+  text-align: right;
+}
+
+.sov-metric-sov dd {
+  color: #1a5fb4;
+}
+
+.sov-position {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 0.75rem;
+  background: #f7f8fa;
+  border-radius: 4px;
+  margin: 0 0 0.75rem;
+}
+
+.sov-position-label {
+  font-size: 0.75rem;
+  color: #5b6470;
+}
+
+.sov-position-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1c1f23;
+}
+
+.sov-position-note {
+  font-size: 0.75rem;
+  color: #5b6470;
+}
+
+.sov-sentiment {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  color: #3a4149;
+}
+
+.sov-noise {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  color: #3a4149;
+}
+
+.sov-noise-baseline {
+  padding: 0.45rem 0.6rem;
+  background: #eaf2fb;
+  color: #1a5fb4;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.sov-topn h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5b6470;
+}
+
+.sov-topn ol {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.875rem;
+}
+
+.sov-topn li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.15rem 0;
+  color: #1c1f23;
+}
+
+.sov-count {
+  min-width: 2rem;
+  text-align: center;
+  background: #eef0f3;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #3a4149;
+  padding: 0.05rem 0.5rem;
+}
+
+.sov-methodik {
+  max-width: 1100px;
+  max-height: 70vh;
+  overflow: auto;
+  padding: 1rem;
+  background: #f7f8fa;
+  border: 1px solid #dfe3e8;
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

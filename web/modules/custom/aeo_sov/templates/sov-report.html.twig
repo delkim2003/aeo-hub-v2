@@ -1,0 +1,83 @@
+{#
+  SoV-Report nach Messplan P14 §5.
+  Keine Rangplätze, jede Zahl mit Nenner, keine Engine-Mittelung.
+#}
+<div class="sov-report">
+  <header class="sov-banner">
+    <p class="sov-banner-line">
+      Häufigkeitsmessung über {{ aggregate.meta.answer_count }} Antworten · Wochensample · Noise-Band ±{{ aggregate.meta.noise_half_width_pp is not null ? aggregate.meta.noise_half_width_pp : '–' }} pp · kein Rangplatz
+    </p>
+    <a class="sov-methodik-link" href="{{ path('aeo_sov.methodik') }}">Methodik</a>
+  </header>
+
+  <section class="sov-boundary" aria-label="Grenzen der Messung">
+    <h2>Grenzen der Messung</h2>
+    <ul>
+      <li>kein Rangplatz</li>
+      <li>misst Modell-Verhalten, nicht Klicks/Umsatz</li>
+      <li>Modell-Updates brechen Vergleichbarkeit</li>
+      <li>gilt nur für Prompt-Set {{ aggregate.meta.prompt_set_version ? aggregate.meta.prompt_set_version : 'v1.0' }}</li>
+    </ul>
+  </section>
+
+  {% for engine, engineData in aggregate.engines %}
+    <section class="sov-engine">
+      <h2 class="sov-engine-title">{{ engine }}</h2>
+      <div class="sov-grid">
+        {% for clusterKey in ['A', 'B', 'C'] %}
+          {% set cluster = engineData.clusters[clusterKey] is defined ? engineData.clusters[clusterKey] : null %}
+          {% if cluster is not null %}
+            <article class="sov-tile">
+              <h3>Cluster {{ clusterKey }}</h3>
+              <p class="sov-model">Modell: {{ aggregate.meta.model_versions[engine] is defined and aggregate.meta.model_versions[engine] ? aggregate.meta.model_versions[engine] : 'unbekannt' }}</p>
+
+              <dl class="sov-metrics">
+                <div class="sov-metric">
+                  <dt>Mention</dt>
+                  <dd>{{ cluster.mention_rate.hits }} von {{ cluster.mention_rate.total }} Antworten ({{ (cluster.mention_rate.hits / cluster.mention_rate.total * 100)|round(1) }}%)</dd>
+                </div>
+                <div class="sov-metric">
+                  <dt>Citation</dt>
+                  <dd>{{ cluster.citation_rate.hits }} von {{ cluster.citation_rate.total }} Antworten ({{ (cluster.citation_rate.hits / cluster.citation_rate.total * 100)|round(1) }}%)</dd>
+                </div>
+                <div class="sov-metric">
+                  <dt>Recommendation</dt>
+                  <dd>{{ cluster.recommendation_rate.hits }} von {{ cluster.recommendation_rate.total }} Antworten ({{ (cluster.recommendation_rate.hits / cluster.recommendation_rate.total * 100)|round(1) }}%)</dd>
+                </div>
+                <div class="sov-metric sov-metric-sov">
+                  <dt>Share of Voice</dt>
+                  <dd>{% if cluster.sov.all_mentions > 0 %}{{ (cluster.sov.wc_mentions / cluster.sov.all_mentions * 100)|round(1) }}% ({{ cluster.sov.wc_mentions }} von {{ cluster.sov.all_mentions }} Nennungen){% else %}0% (0 von 0 Nennungen){% endif %}</dd>
+                </div>
+              </dl>
+
+              <p class="sov-position">
+                <span class="sov-position-label">Ø Nennwert der ersten Erwähnung (KEIN Rang)</span>
+                <span class="sov-position-value">{{ cluster.avg_position is not null ? cluster.avg_position : '–' }}</span>
+                <span class="sov-position-note">auf Basis von {{ cluster.mention_rate.hits }} Erwähnungen</span>
+              </p>
+
+              <p class="sov-sentiment">
+                Sentiment: +{{ (cluster.sentiment.positive * 100)|round(1) }}% · ={{ (cluster.sentiment.neutral * 100)|round(1) }}% · −{{ (cluster.sentiment.negative * 100)|round(1) }}% (Anteile der {{ cluster.mention_rate.total }} Antworten)
+              </p>
+
+              {% if cluster.noise_band.baseline_missing is defined and cluster.noise_band.baseline_missing > 0 %}
+                <p class="sov-noise sov-noise-baseline">Baseline-Phase ({{ cluster.noise_band.baseline_missing }} von 4 Vorlaufwochen) — keine Aussage möglich.</p>
+              {% else %}
+                <p class="sov-noise">Noise-Band: {{ (cluster.noise_band.min * 100)|round(1) }}–{{ (cluster.noise_band.max * 100)|round(1) }} pp (rollierend 4 Wochen)</p>
+              {% endif %}
+
+              <div class="sov-topn">
+                <h4>Top-Marken ({{ cluster.topn|length }})</h4>
+                <ol>
+                  {% for entry in cluster.topn %}
+                    <li><span class="sov-brand">{{ entry.brand }}</span><span class="sov-count">{{ entry.count }}</span></li>
+                  {% endfor %}
+                </ol>
+              </div>
+            </article>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+</div>

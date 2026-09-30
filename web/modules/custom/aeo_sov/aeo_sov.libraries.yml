@@ -1,0 +1,7 @@
+report:
+  version: 1.x
+  css:
+    theme:
+      assets/sov-report.css: {}
+  dependencies:
+    - claro/global-styling

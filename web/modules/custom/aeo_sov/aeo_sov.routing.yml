@@ -1,0 +1,19 @@
+aeo_sov.report:
+  path: '/admin/reports/share-of-voice'
+  defaults:
+    _controller: '\Drupal\aeo_sov\Controller\SovReportController::report'
+    _title: 'Share of Voice'
+  requirements:
+    _permission: 'access site reports'
+  options:
+    _admin_route: TRUE
+
+aeo_sov.methodik:
+  path: '/admin/reports/share-of-voice/methodik'
+  defaults:
+    _controller: '\Drupal\aeo_sov\Controller\SovReportController::methodik'
+    _title: 'Methodik'
+  requirements:
+    _permission: 'access site reports'
+  options:
+    _admin_route: TRUE
