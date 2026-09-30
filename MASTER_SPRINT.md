@@ -13,7 +13,7 @@
 | # | Task | Beweis / Root | Aufwand | Status |
 |---|------|---------------|---------|--------|
 | BB1 | Produkt-Detailseiten 403 → 200 + aus Produktliste verlinken | Paket 6 (6.8/6.A/Z1), `/tmp/aeo-p6-42.txt` | M | ⬜ |
-| BB2 | team_credit DB-Fehler „Unknown column 'status'" beheben | Paket 6 (Z2), `/tmp/aeo-p6-118.txt` | S | ⬜ |
+| BB2 | team_credit DB-Fehler „Unknown column 'status'“ beheben | Paket 6 (Z2), `/tmp/aeo-p6-118.txt` | S | ✅ `dfa4a734` (30.09.) |
 | BB3 | node-JSON-LD nid 84/85: leere Arrays füllen | Paket 6 (6.9/6.C), `/tmp/aeo-p6-47.txt` | S | ⬜ |
 | BB4 | llms.txt: JSON-LD/Schema-Erwähnung ergänzen | Paket 6 (6.10), `/tmp/aeo-p6-116.txt` | S | ⬜ |
 | BB5 | 114 DB-Queries/Seite → < 50 | Paket 6 (6.6), `/tmp/aeo-p6-118.txt` | M | ⬜ |
