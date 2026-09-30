@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\aeo_sov\Service;
+
+use Drupal\aeo_hub\Service\LlmClientInterface;
+use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Database\Connection;
+
+final class SovScorer implements SovScorerInterface {
+
+  public function __construct(
+    private readonly LlmClientInterface $llmClient,
+    private readonly ConfigFactoryInterface $configFactory,
+    private readonly Connection $database,
+  ) {}
+
+  public function score(array $options = []): array {
+    $settings = $this->configFactory->get('aeo_sov.settings')->get();
+    $model = $settings['scorer_model'] ?? 'xiaomi/mimo-v2.5-pro';
+
+    $query = $this->database->select('aeo_sov_answer', 'a')
+      ->fields('a', [
+        'id',
+        'run_id',
+        'prompt_text',
+        'answer_text',
+      ])
+      ->isNull('a.scorer_version');
+
+    if (!empty($options['run_id'])) {
+      $query->condition('a.run_id', $options['run_id']);
+    }
+
+    if (!empty($options['limit'])) {
+      $query->range(0, (int) $options['limit']);
+    }
+
+    $rows = $query->execute()->fetchAll();
+
+    $scored = 0;
+    $failed = 0;
+
+    foreach ($rows as $row) {
+      $userMessage = 'Du bist ein strenger Marken-Klassifikator. Analysiere die ANTWORT (nicht die Frage). Antworte NUR mit JSON: {"mentions":[Marken-Strings JEDE Marke der Antwort, auch unbekannte, normalisiert],"citations":[URL-Strings der Antwort],"recommendation":true|false (true NUR bei aktiver Empfehlung/Kaufrat, nicht bloße Erwähnung),"first_mention_position":Zahl|NULL (Wortposition erste Erwennung "Watercraft", NULL wenn keine),"sentiment":"positive"|"neutral"|"negative"|"NULL" (Haltung zu "Watercraft", NULL wenn keine)}'
+        . "\nFRAGE: " . $row->prompt_text
+        . "\nANTWORT: " . $row->answer_text;
+
+      try {
+        $res = $this->llmClient->chat(
+          [['role' => 'user', 'content' => $userMessage]],
+          [
+            'model' => $model,
+            'max_tokens' => 400,
+            'temperature' => 0,
+            'json_mode' => TRUE,
+          ],
+        );
+
+        $parsed = json_decode($res['content'], TRUE);
+
+        if (!is_array($parsed)) {
+          $failed++;
+          continue;
+        }
+
+        $scorerVersion = $model . '@klassifikator-v1';
+
+        $this->database->update('aeo_sov_answer')
+          ->fields([
+            'mentions' => json_encode($parsed['mentions'] ?? []),
+            'citations' => json_encode($parsed['citations'] ?? []),
+            'recommendation' => !empty($parsed['recommendation']) ? 1 : 0,
+            'first_mention_position' => array_key_exists('first_mention_position', $parsed)
+              ? ($parsed['first_mention_position'] !== null ? (int) $parsed['first_mention_position'] : null)
+              : null,
+            'sentiment' => isset($parsed['sentiment']) && $parsed['sentiment'] !== 'NULL'
+              ? (string) $parsed['sentiment']
+              : null,
+            'scorer_version' => $scorerVersion,
+          ])
+          ->condition('id', $row->id)
+          ->execute();
+
+        $scored++;
+      }
+      catch (\Throwable $e) {
+        $failed++;
+      }
+    }
+
+    return [
+      'scored' => $scored,
+      'failed' => $failed,
+    ];
+  }
+
+}
