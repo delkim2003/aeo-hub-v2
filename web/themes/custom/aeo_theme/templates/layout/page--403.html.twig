@@ -1,19 +1,35 @@
 {#
   403 Closed-Beta-Gate — Gäste sehen das Gate, Eingeloggte die Fehlermeldung.
-  Wrapper exakt wie templates/layout/page--contact.html.twig (Navbar- und Footer-Include übernehmen).
-  Kein extends: page.html.twig hat keinen main-Block — Inhalt würde stillschweigend verworfen.
+  SDC + BEM, KEINE Seiten-CSS. Kein extends (page.html.twig hat keinen main-Block).
 #}
-{% include 'aeo_theme:navbar' with {'page': page} %}
-<main role="main">
-  {% if logged_in %}
-    <h1 class="beta-page__denied">Zugriff verweigert</h1>
-    {{ page.content }}
-  {% else %}
-    {% include 'aeo_theme:beta-gate' with {
-      badge: 'CLOSED BETA',
-      title: 'WIR SIND BALD FÜR ALLE DA',
-      subtitle: 'Unser neuer Auftritt ist gerade in der Closed Beta. Bitte hab noch etwas Geduld.'
-    } %}
-  {% endif %}
-</main>
-{% include 'aeo_theme:footer' with {'page': page} %}
+<div class="page">
+  <header class="page__header">
+    {% include 'aeo_theme:navbar' with {
+      brand_name: 'WATERCRAFT',
+      brand_logo_url: '/themes/custom/aeo_theme/ref/logo-transparent.webp',
+      items: items|default([]),
+      cta_label: 'SHOP NOW',
+      cta_url: '/produkte',
+    } only %}
+  </header>
+  <main role="main" class="beta-page">
+    <a id="main-content" tabindex="-1"></a>
+    {% if logged_in %}
+      <h1 class="beta-page__denied">Zugriff verweigert</h1>
+      {{ page.content }}
+    {% else %}
+      {% include 'aeo_theme:beta-gate' with {
+        badge: 'CLOSED BETA',
+        title: 'WIR SIND BALD FÜR ALLE DA',
+        subtitle: 'Unser neuer Auftritt ist gerade in der Closed Beta. Nur eingeladene Beta-Tester haben aktuell Zugang zu Shop, Blog und Köder-Welt.',
+        cta_label: 'Anmelden',
+        cta_url: '/de/user/login',
+        card1_title: 'BETA-TESTER',
+        card1_text: 'Einladung erhalten? Anmelden und die neue Köder-Welt zuerst entdecken.',
+        card2_title: 'BALD FÜR ALLE',
+        card2_text: 'Wir schleifen die letzten Details bis zum offiziellen Start.',
+      } only %}
+    {% endif %}
+  </main>
+  {% include '@aeo_theme/layout/_footer_shared.html.twig' %}
+</div>
