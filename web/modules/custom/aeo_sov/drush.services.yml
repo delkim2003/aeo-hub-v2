@@ -4,3 +4,8 @@ services:
     arguments: ['@aeo_sov.sov_runner']
     tags:
       - { name: drush.command }
+  aeo_sov.sov_scorer_cmds:
+    class: Drupal\aeo_sov\Commands\SovScoreCommand
+    arguments: ['@aeo_sov.sov_scorer']
+    tags:
+      - { name: drush.command }

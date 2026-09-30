@@ -3,3 +3,7 @@ services:
     class: Drupal\aeo_sov\Service\SovRunner
     arguments: ['@aeo_hub.llm_client', '@config.factory', '@database']
   Drupal\aeo_sov\Service\SovRunnerInterface: '@aeo_sov.sov_runner'
+  aeo_sov.sov_scorer:
+    class: Drupal\aeo_sov\Service\SovScorer
+    arguments: ['@aeo_hub.llm_client', '@config.factory', '@database']
+  Drupal\aeo_sov\Service\SovScorerInterface: '@aeo_sov.sov_scorer'
