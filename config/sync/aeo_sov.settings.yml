@@ -1,0 +1,20 @@
+_core:
+  default_config_hash: sZ34IU8IrkJh9LQPmPdb5zVlpwwRkbhGolNMlsVOm6A
+engines:
+  chatgpt:
+    label: 'ChatGPT (OpenAI)'
+    model: openai/gpt-4o
+  perplexity:
+    label: Perplexity
+    model: perplexity/sonar-pro
+  claude:
+    label: 'Claude (Anthropic)'
+    model: anthropic/claude-sonnet-4
+  gemini:
+    label: 'Gemini (Google)'
+    model: google/gemini-2.5-pro
+scorer_model: xiaomi/mimo-v2.5-pro
+n_repetitions: 5
+prompt_set_version: v1.0
+max_answer_tokens: 600
+temperature: 0.7

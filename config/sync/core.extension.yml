@@ -5,6 +5,7 @@ module:
   aeo_challenges: 0
   aeo_hub: 0
   aeo_multihub: 0
+  aeo_sov: 0
   announcements_feed: 0
   big_pipe: 0
   block: 0
