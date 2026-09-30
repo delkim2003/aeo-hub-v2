@@ -118,7 +118,7 @@ final class SovRunner implements SovRunnerInterface {
       ->fields([
         'completed' => time(),
         'status' => 'completed',
-        'notes' => 'failed:' . $failed,
+        'notes' => 'saved:' . $saved . ' failed:' . $failed,
       ])
       ->condition('run_id', $runId)
       ->execute();
