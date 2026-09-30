@@ -8,7 +8,8 @@
 /**
  * Implements hook_schema().
  */
-function aeo_sov_schema(array $schema) {
+function aeo_sov_schema() {
+  $schema = [];
   $schema['aeo_sov_run'] = [
     'description' => 'Stores Share-of-Voice measurement runs.',
     'fields' => [
