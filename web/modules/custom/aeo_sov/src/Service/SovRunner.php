@@ -7,6 +7,7 @@ namespace Drupal\aeo_sov\Service;
 use Drupal\aeo_hub\Service\LlmClientInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
+use Drupal\Core\Logger\LoggerFactoryInterface;
 
 final class SovRunner implements SovRunnerInterface {
 
@@ -14,6 +15,7 @@ final class SovRunner implements SovRunnerInterface {
     private readonly LlmClientInterface $llmClient,
     private readonly ConfigFactoryInterface $configFactory,
     private readonly Connection $database,
+    private readonly LoggerFactoryInterface $loggerFactory,
   ) {}
 
   public function run(array $options = []): array {
@@ -102,6 +104,11 @@ final class SovRunner implements SovRunnerInterface {
           }
           catch (\Throwable $e) {
             $failed++;
+            $this->loggerFactory->get('aeo_sov')->error('Messung fehlgeschlagen (@engine / @prompt): @msg', [
+              '@engine' => $engId,
+              '@prompt' => $p['id'],
+              '@msg' => $e->getMessage(),
+            ]);
           }
         }
       }
