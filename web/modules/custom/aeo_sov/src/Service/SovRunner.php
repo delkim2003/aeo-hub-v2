@@ -52,7 +52,7 @@ final class SovRunner implements SovRunnerInterface {
 
     $runId = $this->database->insert('aeo_sov_run')
       ->fields([
-        'started' => REQUEST_TIME,
+        'started' => time(),
         'status' => 'running',
         'prompt_set_version' => $set['version'] ?? '',
         'n_repetitions' => $n,
@@ -78,7 +78,7 @@ final class SovRunner implements SovRunnerInterface {
             $this->database->insert('aeo_sov_answer')
               ->fields([
                 'run_id' => $runId,
-                'timestamp' => REQUEST_TIME,
+                'timestamp' => time(),
                 'engine' => $engId,
                 'model_version' => $res['model'] ?? $eng['model'],
                 'prompt_id' => $p['id'],
@@ -104,11 +104,11 @@ final class SovRunner implements SovRunnerInterface {
 
     $this->database->update('aeo_sov_run')
       ->fields([
-        'completed' => REQUEST_TIME,
+        'completed' => time(),
         'status' => 'completed',
         'notes' => 'failed:' . $failed,
       ])
-      ->condition('id', $runId)
+      ->condition('run_id', $runId)
       ->execute();
 
     return [
