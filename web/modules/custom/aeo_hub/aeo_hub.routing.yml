@@ -3,7 +3,7 @@ aeo_hub.jsonld:
   defaults:
     _controller: 'Drupal\aeo_hub\Controller\HubApiController::jsonld'
   requirements:
-    _access: 'TRUE'
+    _permission: 'access content'
   options:
     no_cache: TRUE
 
@@ -12,7 +12,7 @@ aeo_hub.jsonld_node:
   defaults:
     _controller: 'Drupal\aeo_hub\Controller\HubApiController::node'
   requirements:
-    _access: 'TRUE'
+    _permission: 'access content'
     node: \d+
   options:
     no_cache: TRUE
@@ -25,7 +25,7 @@ aeo_hub.llms_txt:
   defaults:
     _controller: 'Drupal\aeo_hub\Controller\HubApiController::llmsTxt'
   requirements:
-    _access: 'TRUE'
+    _permission: 'access content'
   options:
     no_cache: TRUE
 
@@ -34,7 +34,7 @@ aeo_hub.sitemap:
   defaults:
     _controller: 'Drupal\aeo_hub\Controller\HubApiController::sitemapXml'
   requirements:
-    _access: 'TRUE'
+    _permission: 'access content'
   options:
     no_cache: TRUE
 
@@ -43,7 +43,7 @@ aeo_hub.robots_txt:
   defaults:
     _controller: 'Drupal\aeo_hub\Controller\HubApiController::robotsTxt'
   requirements:
-    _access: 'TRUE'
+    _permission: 'access content'
   options:
     no_cache: TRUE
 
