@@ -23,7 +23,7 @@ final class SovScoreCommand extends DrushCommands {
    * @param array $options
    *   Command options: run (int), limit (int).
    */
-  #[CLI\Command(name: 'aeo:sov-score', description: 'Wertet archivierte Antworten mit dem KI-Klassifikator aus.')]
+  #[CLI\Command(name: 'aeo:sov-score')]
   #[CLI\Option(name: 'run', description: 'Run-ID.')]
   #[CLI\Option(name: 'limit', description: 'Maximale Anzahl Antworten.')]
   public function sovScore(
