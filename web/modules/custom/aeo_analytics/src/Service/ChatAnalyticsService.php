@@ -160,7 +160,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     $currentEnd = $end;
     $currentStart = $start;
     $previousEnd = $start;
-    $previousStart = $start - ($rangeDays + 1) * 86400;
+    $previousStart = $start - ($end - $start);
 
     $trendCurrent = (int) $this->database->query(
       'SELECT COUNT(*) FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end',
