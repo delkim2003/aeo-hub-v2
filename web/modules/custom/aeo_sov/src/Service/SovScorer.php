@@ -37,7 +37,7 @@ final class SovScorer implements SovScorerInterface {
       $query->condition('a.run_id', $options['run_id']);
     }
 
-    if (!empty($options['limit'])) {
+    if (!empty($options['limit']) && (int) $options['limit'] > 0) {
       $query->range(0, (int) $options['limit']);
     }
 
