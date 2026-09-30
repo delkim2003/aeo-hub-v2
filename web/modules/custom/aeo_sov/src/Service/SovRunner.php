@@ -52,6 +52,16 @@ final class SovRunner implements SovRunnerInterface {
       ];
     }
 
+    if (count($allEngines) === 0 || count($allPrompts) === 0) {
+      return [
+        'run_id' => 0,
+        'planned' => 0,
+        'saved' => 0,
+        'failed' => 0,
+        'dry_run' => FALSE,
+      ];
+    }
+
     $runId = $this->database->insert('aeo_sov_run')
       ->fields([
         'started' => time(),
