@@ -89,6 +89,10 @@ final class SovRunner implements SovRunnerInterface {
             }
             if (empty($res['content'])) {
               $failed++;
+              $this->loggerFactory->get('aeo_sov')->warning('Messung ohne Inhalt nach Retry (@engine / @prompt)', [
+                '@engine' => $engId,
+                '@prompt' => $p['id'],
+              ]);
               continue;
             }
 
