@@ -418,7 +418,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     }
 
     $this->sitemapCache = $this->sitemapGenerator->generate();
-    $this->cacheBackend->set($cid, $this->sitemapCache, Cache::PERMANENT, ['node_list']);
+    $this->cacheBackend->set($cid, $this->sitemapCache, 3600, ['node_list']);
     return $this->sitemapCache;
   }
 
@@ -438,7 +438,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     }
 
     $this->llmsTxtCache = $this->llmsTxtGenerator->generate();
-    $this->cacheBackend->set($cid, $this->llmsTxtCache, Cache::PERMANENT, ['node_list']);
+    $this->cacheBackend->set($cid, $this->llmsTxtCache, 3600, ['node_list']);
     return $this->llmsTxtCache;
   }
 
