@@ -75,6 +75,11 @@ final class SovRunner implements SovRunnerInterface {
               ],
             );
 
+            if (empty($res['content'])) {
+              $failed++;
+              continue;
+            }
+
             $this->database->insert('aeo_sov_answer')
               ->fields([
                 'run_id' => $runId,
