@@ -46,9 +46,12 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
       // current user's permissions (crawlers/anonymous users must see them).
       ->accessCheck(FALSE);
 
-    if ($hubId !== 'default') {
-      $query->condition('field_hub_reference', $hubId);
-    }
+    // Hub-Isolation: Auch der default-Hub filtert — sonst listet die sitemap
+    // Nodes aller Hubs und bewirbt 403-URLs. Ohne Hub-Ref ODER eigener Hub.
+    $or = $query->orConditionGroup();
+    $or->notExists('field_hub_reference');
+    $or->condition('field_hub_reference', $hubId);
+    $query->condition($or);
 
     $nids = $query->execute();
 
