@@ -1,0 +1,42 @@
+<?php
+
+/**
+ * @file
+ * AEO SoV – Share-of-Voice-Messung (P14).
+ */
+
+use Drupal\Core\Database\Database;
+
+/**
+ * Implements hook_cron().
+ *
+ * Drupal-Cron → 6-Tage-Gate → Wochenlauf inkl. Scoring.
+ */
+function aeo_sov_cron(): void {
+  $connection = Database::getConnection();
+  $last = $connection->query('SELECT MAX(started) FROM {aeo_sov_run}')->fetchField();
+
+  if ($last && (time() - (int) $last) < 6 * 86400) {
+    \Drupal::logger('aeo_sov')->debug('SoV-Cron: letzter Lauf noch jung');
+    return;
+  }
+
+  try {
+    $runner = \Drupal::service('aeo_sov.sov_runner');
+    $scorer = \Drupal::service('aeo_sov.sov_scorer');
+
+    $runResult = $runner->run();
+    $scoreResult = $scorer->score(['run_id' => $runResult['run_id'] ?? 0]);
+
+    \Drupal::logger('aeo_sov')->info('SoV-Wochenlauf: saved @s failed @f scored @c', [
+      '@s' => $runResult['saved'] ?? 0,
+      '@f' => $runResult['failed'] ?? 0,
+      '@c' => $scoreResult['scored'] ?? 0,
+    ]);
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_sov')->error('SoV-Cron fehlgeschlagen: @msg', [
+      '@msg' => $e->getMessage(),
+    ]);
+  }
+}
