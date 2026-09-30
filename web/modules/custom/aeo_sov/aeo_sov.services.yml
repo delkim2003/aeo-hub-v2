@@ -7,3 +7,7 @@ services:
     class: Drupal\aeo_sov\Service\SovScorer
     arguments: ['@aeo_hub.llm_client', '@config.factory', '@database', '@logger.factory']
   Drupal\aeo_sov\Service\SovScorerInterface: '@aeo_sov.sov_scorer'
+  aeo_sov.sov_aggregator:
+    class: Drupal\aeo_sov\Service\SovAggregator
+    arguments: ['@config.factory', '@database']
+  Drupal\aeo_sov\Service\SovAggregatorInterface: '@aeo_sov.sov_aggregator'
