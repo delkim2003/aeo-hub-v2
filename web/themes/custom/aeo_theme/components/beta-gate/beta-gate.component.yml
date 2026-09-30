@@ -1,0 +1,32 @@
+name: Beta Gate
+status: stable
+props:
+  type: object
+  properties:
+    badge:
+      type: string
+      title: Badge
+    title:
+      type: string
+      title: Titel
+    subtitle:
+      type: string
+      title: Untertitel
+    cta_label:
+      type: string
+      title: CTA-Label
+    cta_url:
+      type: string
+      title: CTA-URL
+    card1_title:
+      type: string
+      title: Karte-1-Titel
+    card1_text:
+      type: string
+      title: Karte-1-Text
+    card2_title:
+      type: string
+      title: Karte-2-Titel
+    card2_text:
+      type: string
+      title: Karte-2-Text

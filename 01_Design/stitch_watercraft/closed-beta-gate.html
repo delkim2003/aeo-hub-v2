@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="de"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WATERCRAFT | Closed Beta Gate</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts: Bebas Neue & Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container": "#ebf0e1",
+            "surface-bright": "#f7fbec",
+            "on-primary-fixed": "#0a2000",
+            "surface-variant": "#e0e4d6",
+            "error": "#ba1a1a",
+            "surface-tint": "#316b00",
+            "on-primary": "#ffffff",
+            "error-container": "#ffdad6",
+            "tertiary": "#a52d7a",
+            "on-tertiary": "#ffffff",
+            "inverse-primary": "#8dda58",
+            "background": "#f7fbec",
+            "inverse-surface": "#2d3228",
+            "secondary": "#7b5804",
+            "primary": "#316b00",
+            "tertiary-fixed": "#ffd8e9",
+            "primary-container": "#66b032",
+            "on-secondary": "#ffffff",
+            "primary-fixed": "#a8f771",
+            "on-tertiary-fixed-variant": "#860e60",
+            "on-tertiary-container": "#6b004b",
+            "tertiary-container": "#f46fbd",
+            "surface": "#f7fbec",
+            "secondary-container": "#fdcd74",
+            "on-surface-variant": "#414939",
+            "on-primary-container": "#193d00",
+            "tertiary-fixed-dim": "#ffafd8",
+            "on-tertiary-fixed": "#3c0029",
+            "outline": "#717a67",
+            "on-surface": "#181d14",
+            "on-secondary-fixed": "#271900",
+            "on-primary-fixed-variant": "#245100",
+            "on-error-container": "#93000a",
+            "on-secondary-container": "#785601",
+            "inverse-on-surface": "#eef3e4",
+            "surface-container-highest": "#e0e4d6",
+            "surface-container-high": "#e5eadb",
+            "primary-fixed-dim": "#8dda58",
+            "surface-dim": "#d7dccd",
+            "surface-container-low": "#f1f5e6",
+            "secondary-fixed-dim": "#eec068",
+            "outline-variant": "#c0cab4",
+            "on-background": "#181d14",
+            "on-secondary-fixed-variant": "#5d4200",
+            "on-error": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "secondary-fixed": "#ffdea6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "container-max": "1280px",
+            "margin-mobile": "16px",
+            "unit": "8px",
+            "margin-desktop": "48px",
+            "gutter": "24px"
+          },
+          "fontFamily": {
+            "display-hero": [
+              "Bebas Neue"
+            ],
+            "headline-section": [
+              "Bebas Neue"
+            ],
+            "headline-sm": [
+              "Bebas Neue"
+            ],
+            "body-md": [
+              "Inter"
+            ],
+            "body-lg": [
+              "Inter"
+            ],
+            "label-caps": [
+              "Inter"
+            ]
+          },
+          "fontSize": {
+            "display-hero": [
+              "80px",
+              {
+                "lineHeight": "0.9",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-section": [
+              "48px",
+              {
+                "lineHeight": "1.0",
+                "letterSpacing": "0.01em",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-sm": [
+              "24px",
+              {
+                "lineHeight": "1.1",
+                "letterSpacing": "0.05em",
+                "fontWeight": "400"
+              }
+            ],
+            "body-md": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "400"
+              }
+            ],
+            "body-lg": [
+              "18px",
+              {
+                "lineHeight": "28px",
+                "fontWeight": "400"
+              }
+            ],
+            "label-caps": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.1em",
+                "fontWeight": "700"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-background text-on-surface antialiased flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary">
+<!-- TopNavBar (Shared Component) -->
+<header class="bg-surface dark:bg-inverse-surface border-b border-outline-variant/30 dark:border-outline/20 docked full-width top-0 sticky z-50">
+<div class="flex justify-between items-center w-full px-6 md:px-12 max-w-container-max mx-auto h-20">
+<!-- Brand Logo / Wordmark -->
+<a class="flex items-center gap-3 transition-all duration-200 active:scale-95" href="#">
+<img alt="WATERCRAFT Logo" class="h-10 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBHfvKSy-ONeSD4XwrGMtMGyknOtdyfvyBHF_B8E_lEwJtCy7fOU-1vzT__5OKkfCFUWj1LjLv4gCtyodY_G_Dg0z3B87PtvpDp94PQXzSGV6dc3Gre7PB7DbyzVRUzXe4UOI_KUfXRsO3LZc5HmDP2xz0EQ0Z5-W2OvH7nGo80bO3PKaKf-mWnafnuvw0J4Rd4OZ-ULwB4x2lTnSSZg_1zVkPaEiNacFBalh9o_-JeScMA2rIrtRbsFoo6Hu8I4RT4UKfqsE1Xu-Hf"/>
+<span class="text-headline-sm font-headline-sm tracking-wider text-on-surface dark:text-inverse-on-surface uppercase">WATERCRAFT</span>
+</a>
+<!-- Navigation Links -->
+<nav class="hidden md:flex items-center gap-8 text-label-caps font-label-caps uppercase">
+<a class="text-primary dark:text-primary-fixed border-b-2 border-primary font-bold pb-1 transition-colors duration-150" href="#">Startseite</a>
+<a class="text-on-surface-variant dark:text-outline-variant font-medium hover:text-primary dark:hover:text-primary-fixed transition-colors duration-150" href="#">Kontakt</a>
+<a class="text-on-surface-variant dark:text-outline-variant font-medium hover:text-primary dark:hover:text-primary-fixed transition-colors duration-150" href="#">Team</a>
+</nav>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-4">
+<button aria-label="Search" class="p-2 text-on-surface-variant hover:text-primary transition-colors duration-150 active:scale-95 flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">search</span>
+</button>
+<a class="bg-primary-container hover:bg-primary text-on-primary font-label-caps text-label-caps uppercase px-5 py-2.5 rounded-lg transition-all duration-200 active:scale-95 shadow-sm inline-flex items-center justify-center" href="#">
+          SHOP NOW
+        </a>
+</div>
+</div>
+</header>
+<!-- Main Hero & Gate Content -->
+<main class="flex-grow flex flex-col justify-center relative overflow-hidden">
+<!-- Atmospheric Scenic Background with High-End Minimalist Tint -->
+<div class="absolute inset-0 z-0">
+<img alt="Quiet Carp Water Fog" class="w-full h-full object-cover object-center filter saturate-50 opacity-25" src="https://lh3.googleusercontent.com/aida/AEtjO1XHWCXNXel6SulPGx9h72WxQoN5Rzt_x5fDfpdQv7qukD5l0y-ONUSFqDS0xcnn9g3KUHGKiLQx2j9pNc_IHV0xNPSoo0KKmLy-YTMFuEc6DP2dg4mI3oDXsinTOI-oErr9Ul0QdcK4RqTTzCMVIHFap3xCdEFVikgl7irNPvCSkuqjwnPDRZ1vDn27q4B9FBv5gdwSmHmQBaq5gGo_8kHCN7ywYmTSVI_r6DAxfIxVWRADPnABD_tqGL4"/>
+<div class="absolute inset-0 bg-gradient-to-b from-surface/95 via-surface/80 to-surface"></div>
+</div>
+<div class="relative z-10 w-full max-w-container-max mx-auto px-6 md:px-12 py-16 md:py-24 flex flex-col items-center text-center">
+<!-- Closed Beta Pill Badge -->
+<div class="inline-flex items-center gap-2 bg-primary-container/15 text-primary border border-primary-container/30 px-3.5 py-1 rounded-full text-label-caps font-label-caps tracking-widest uppercase mb-8">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+        CLOSED BETA
+      </div>
+<!-- Headline -->
+<h1 class="text-headline-section md:text-[64px] md:leading-none font-headline-section uppercase text-on-surface tracking-wide max-w-4xl mb-6">
+        WIR SIND BALD FÜR ALLE DA
+      </h1>
+<!-- Subline -->
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto leading-relaxed mb-10">
+        Unser neuer Auftritt ist gerade in der Closed Beta. Nur eingeladene Beta-Tester haben aktuell Zugang zu Shop, Blog und Köder-Welt.
+      </p>
+<!-- Action Buttons -->
+<div class="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mb-16">
+<a class="w-full sm:w-auto bg-primary-container hover:bg-primary text-on-primary font-label-caps text-label-caps uppercase px-8 py-3.5 rounded-lg transition-all duration-200 active:scale-95 shadow-sm text-center" href="#">
+          Anmelden
+        </a>
+<a class="w-full sm:w-auto border border-outline-variant bg-surface-container-lowest/80 hover:bg-surface-container-lowest text-on-surface font-label-caps text-label-caps uppercase px-8 py-3.5 rounded-lg transition-all duration-200 active:scale-95 text-center" href="#">
+          Zugang anfragen
+        </a>
+</div>
+<!-- 3-Cards Feature Bento Row -->
+<div class="w-full grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-6 transition-all duration-200 hover:border-outline-variant">
+<div class="w-8 h-8 rounded bg-surface-container flex items-center justify-center text-primary mb-4">
+<span class="material-symbols-outlined text-[20px]">verified_user</span>
+</div>
+<h2 class="text-headline-sm font-headline-sm text-on-surface tracking-wide uppercase mb-2">Beta-Tester</h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Einladung erhalten? Anmelden und die neue Köder-Welt zuerst entdecken.
+          </p>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-6 transition-all duration-200 hover:border-outline-variant">
+<div class="w-8 h-8 rounded bg-surface-container flex items-center justify-center text-primary mb-4">
+<span class="material-symbols-outlined text-[20px]">mail</span>
+</div>
+<h2 class="text-headline-sm font-headline-sm text-on-surface tracking-wide uppercase mb-2">Zugang anfragen</h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Dabei sein wollen? Über das Kontaktformular melden – wir nehmen Interessierte auf.
+          </p>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-6 transition-all duration-200 hover:border-outline-variant">
+<div class="w-8 h-8 rounded bg-surface-container flex items-center justify-center text-primary mb-4">
+<span class="material-symbols-outlined text-[20px]">schedule</span>
+</div>
+<h2 class="text-headline-sm font-headline-sm text-on-surface tracking-wide uppercase mb-2">Bald für alle</h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Wir schleifen die letzten Details bis zum offiziellen Start.
+          </p>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer (Shared Component) -->
+<footer class="bg-surface-container-high dark:bg-surface-container-lowest border-t border-outline-variant/40 dark:border-outline/20 docked full-width bottom">
+<div class="w-full py-12 px-6 md:px-12 max-w-container-max mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+<!-- Brand & Copyright -->
+<div class="flex flex-col md:flex-row items-center gap-4 text-center md:text-left">
+<span class="text-headline-sm font-headline-sm uppercase text-on-surface dark:text-inverse-on-surface tracking-widest">WATERCRAFT</span>
+<span class="hidden md:inline text-outline-variant">|</span>
+<span class="text-body-md font-body-md text-on-surface-variant dark:text-outline-variant">
+          © 2025 WATERCRAFT Carp Tackle &amp; Bait. Alle Rechte vorbehalten.
+        </span>
+</div>
+<!-- Links & Support Action -->
+<div class="flex flex-wrap items-center justify-center gap-6">
+<div class="flex items-center gap-6 text-label-caps font-label-caps uppercase text-on-surface-variant dark:text-outline-variant">
+<a class="hover:text-primary dark:hover:text-primary-fixed transition-colors duration-150" href="#">Datenschutz</a>
+<a class="hover:text-primary dark:hover:text-primary-fixed transition-colors duration-150" href="#">Impressum</a>
+<a class="hover:text-primary dark:hover:text-primary-fixed transition-colors duration-150" href="#">AGB</a>
+<a class="hover:text-primary dark:hover:text-primary-fixed transition-colors duration-150" href="#">Kontakt</a>
+</div>
+<!-- Social Media Links -->
+<div class="flex items-center gap-4 text-on-surface-variant border-l border-outline-variant/40 pl-6 ml-2">
+<a class="hover:text-primary transition-colors duration-150 text-label-caps font-label-caps" href="#">Facebook</a>
+<a class="hover:text-primary transition-colors duration-150 text-label-caps font-label-caps" href="#">Instagram</a>
+<a class="hover:text-primary transition-colors duration-150 text-label-caps font-label-caps" href="#">YouTube</a>
+</div>
+<!-- Shop Support CTA -->
+<a class="border border-outline-variant hover:border-primary text-on-surface hover:text-primary px-4 py-2 rounded text-label-caps font-label-caps uppercase transition-all duration-200" href="#">
+          Fragen zum Shop?
+        </a>
+</div>
+</div>
+</footer>
+</body></html>
