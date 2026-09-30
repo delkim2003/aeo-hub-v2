@@ -64,7 +64,7 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
       $type = $node->bundle();
       $urls[] = '  <url>'
         . '<loc>' . $node->toUrl('canonical', ['absolute' => TRUE])->toString() . '</loc>'
-        . '<lastmod>' . date('Y-m-d', (int) $node->getChangedTime()) . '</lastmod>'
+        . '<lastmod>' . gmdate('Y-m-d', (int) $node->getChangedTime()) . '</lastmod>'
         . '<changefreq>' . $this->getChangefreq($type) . '</changefreq>'
         . '<priority>' . $this->getPriority($type) . '</priority>'
         . '</url>';

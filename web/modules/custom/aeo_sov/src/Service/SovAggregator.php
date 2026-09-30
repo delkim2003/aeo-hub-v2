@@ -142,7 +142,7 @@ final class SovAggregator implements SovAggregatorInterface {
           $sentiments[(string) $row->sentiment]++;
         }
 
-        $weekKey = gmdate('o-\WW', (int) $row->timestamp);
+        $weekKey = date('o-\WW', (int) $row->timestamp);
         $weeklyRaw[$weekKey] = ($weeklyRaw[$weekKey] ?? 0) + 1;
         if (!isset($weeklyRaw[$weekKey . '_hits'])) {
           $weeklyRaw[$weekKey . '_hits'] = 0;
@@ -276,7 +276,7 @@ final class SovAggregator implements SovAggregatorInterface {
    */
   private function buildTopN(array $brandFreq, string $cluster): array {
     arsort($brandFreq);
-    $limit = self::CLUSTER_LIMITS[$cluster] ?? 10;
+    $limit = self::CLUSTER_LIMITS[$cluster] ?? 8;
     $top = [];
     $otherCount = 0;
     $i = 0;
