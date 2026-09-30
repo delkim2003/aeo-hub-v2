@@ -7,6 +7,7 @@ namespace Drupal\aeo_sov\Service;
 use Drupal\aeo_hub\Service\LlmClientInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 
 final class SovScorer implements SovScorerInterface {
 
@@ -14,6 +15,7 @@ final class SovScorer implements SovScorerInterface {
     private readonly LlmClientInterface $llmClient,
     private readonly ConfigFactoryInterface $configFactory,
     private readonly Connection $database,
+    private readonly LoggerChannelFactoryInterface $loggerFactory,
   ) {}
 
   public function score(array $options = []): array {
@@ -76,6 +78,10 @@ final class SovScorer implements SovScorerInterface {
         }
         if (!$valid) {
           $failed++;
+          $this->loggerFactory->get('aeo_sov')->warning('Scorer: ungueltige Klassifikator-Antwort (Antwort-ID @id): @raw', [
+            '@id' => $row->id,
+            '@raw' => mb_substr((string) ($res['content'] ?? ''), 0, 200),
+          ]);
           continue;
         }
 
@@ -101,6 +107,10 @@ final class SovScorer implements SovScorerInterface {
       }
       catch (\Throwable $e) {
         $failed++;
+        $this->loggerFactory->get('aeo_sov')->error('Scorer: Ausnahme (Antwort-ID @id): @msg', [
+          '@id' => $row->id,
+          '@msg' => $e->getMessage(),
+        ]);
       }
     }
 
