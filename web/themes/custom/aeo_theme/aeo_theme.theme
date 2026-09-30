@@ -378,6 +378,7 @@ function aeo_theme_get_product_items(int $limit = 4, string $hub_id = 'default',
     ->accessCheck(TRUE);
   if ($hub_id === 'default') {
     $query->condition('field_featured', 1);
+    $query->addTag('aeo_hub_cross_hub');
   }
   else {
     $query->condition('field_hub_reference', $hub_id);

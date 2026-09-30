@@ -209,6 +209,12 @@ function aeo_multihub_entity_query_alter(QueryInterface $query): void {
     return;
   }
 
+  // Opt-Out: Queries dürfen bewusst hub-übergreifend arbeiten (z.B.
+  // Featured-Showcase auf default) — Sichtbarkeit regelt aeo_multihub_entity_access().
+  if (method_exists($query, 'hasTag') && $query->hasTag('aeo_hub_cross_hub')) {
+    return;
+  }
+
   $request = \Drupal::requestStack()->getCurrentRequest();
   if ($request === NULL) {
     return;
@@ -652,12 +658,31 @@ function aeo_multihub_views_query_alter(ViewExecutable $view, QueryPluginBase $q
 
   $field = $alias . '.field_hub_reference_target_id';
   if ($hubId === 'default') {
-    // Default-Hub: hub-lose Nodes ODER explizit 'default' zugeordnete —
-    // beide Bedingungen in EINER OR-Gruppe, die per AND an die übrigen
-    // View-Bedingungen (published etc.) gehängt wird.
+    // Default-Hub: hub-lose Nodes ODER explizit 'default' zugeordnete ODER
+    // Featured-Produkte (field_featured=1) — alle drei in EINER OR-Gruppe,
+    // die per AND an die übrigen View-Bedingungen (published etc.) gehängt wird.
+    $featAlias = 'aeo_hub_feat';
+    if (!isset($query->tables[$baseTable][$featAlias])) {
+      try {
+        $featJoin = Views::pluginManager('join')->createInstance('standard', [
+          'table' => 'node__field_featured',
+          'field' => 'entity_id',
+          'left_table' => $baseTable,
+          'left_field' => 'nid',
+          'type' => 'LEFT',
+        ]);
+        $query->addRelationship($featAlias, $featJoin, 'node__field_featured');
+      }
+      catch (\Exception) {
+        // Join fehlgeschlagen — Featured-Bedingung wird übersprungen.
+      }
+    }
     $query->setWhereGroup('OR', 'aeo_hub_default');
     $query->addWhere('aeo_hub_default', $field, 'default', '=');
     $query->addWhere('aeo_hub_default', $field, NULL, 'IS NULL');
+    if (isset($query->tables[$baseTable][$featAlias])) {
+      $query->addWhere('aeo_hub_default', $featAlias . '.field_featured_value', 1, '=');
+    }
     $query->setWhereGroup('AND', 0);
   }
   else {
