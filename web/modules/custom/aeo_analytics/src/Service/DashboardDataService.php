@@ -26,6 +26,8 @@ final class DashboardDataService implements DashboardDataServiceInterface {
   private ?string $sitemapCache = NULL;
   private ?string $llmsTxtCache = NULL;
 
+  private array $requestCache = [];
+
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly EntityRepositoryInterface $entityRepository,
@@ -38,11 +40,18 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     private readonly ChatAnalyticsServiceInterface $chatAnalytics,
   ) {}
 
+  private function cached(string $key, callable $fn) {
+    if (array_key_exists($key, $this->requestCache)) {
+      return $this->requestCache[$key];
+    }
+    return $this->requestCache[$key] = $fn();
+  }
+
   /**
    *
    */
   public function buildDashboardData(): array {
-    return [
+    return $this->cached(__METHOD__, fn() => [
       'stats' => $this->getStats(),
       'scoreDistribution' => $this->getScoreDistribution(),
       'latestNodes' => $this->getLatestNodes(),
@@ -53,309 +62,344 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       'llmRecords' => $this->getLlmRecords(),
       'chatAnalytics' => $this->getChatAnalytics(),
       'chatBusinessReport' => $this->getChatBusinessReport(),
-    ];
+    ]);
   }
 
   /**
    *
    */
   public function getStats(): array {
-    $nodeStorage = $this->entityTypeManager->getStorage('node');
-    $cmsStorage = $this->entityTypeManager->getStorage('content_moderation_state');
+    return $this->cached(__METHOD__, function () {
+      $db = \Drupal::database();
 
-    $total = $nodeStorage->getQuery()
-      ->accessCheck(TRUE)
-      ->count()
-      ->execute();
+      $query = $db->select('node_field_data', 'n');
+      $query->leftJoin('content_moderation_state_field_data', 'cms',
+        'cms.content_entity_id = n.nid AND cms.content_entity_type_id = :type',
+        [':type' => 'node']);
+      $query->fields('n', ['type']);
+      $query->addField('cms', 'moderation_state');
+      $query->addExpression('COUNT(*)', 'cnt');
+      $query->groupBy('n.type');
+      $query->groupBy('cms.moderation_state');
+      $query->addTag('node_access');
+      $rows = $query->execute()->fetchAll();
 
-    $cmsQuery = fn(string $state): int => $cmsStorage->getQuery()
-      ->accessCheck(TRUE)
-      ->condition('content_entity_type_id', 'node')
-      ->condition('moderation_state', $state)
-      ->count()
-      ->execute();
-
-    $published = $cmsQuery('published');
-    $needsReview = $cmsQuery('needs_review');
-    $draftFromCms = $cmsQuery('draft');
-    $moderated = $published + $needsReview + $draftFromCms;
-    $draft = $draftFromCms + max(0, $total - $moderated);
-
-    $allNids = $nodeStorage->getQuery()
-      ->accessCheck(TRUE)
-      ->execute();
-
-    $cmsMap = [];
-    if (!empty($allNids)) {
-      $cmsEntries = $cmsStorage->getQuery()
-        ->accessCheck(TRUE)
-        ->condition('content_entity_type_id', 'node')
-        ->execute();
-      if (!empty($cmsEntries)) {
-        foreach ($cmsStorage->loadMultiple($cmsEntries) as $cms) {
-          /** @var \Drupal\Core\Entity\ContentEntityInterface $cms */
-          $nid = (int) $cms->get('content_entity_id')->value;
-          $cmsMap[$nid] = $cms->get('moderation_state')->value;
-        }
+      $perContentType = [];
+      $bundles = array_keys($this->entityTypeManager->getStorage('node_type')->loadMultiple());
+      foreach ($bundles as $bundle) {
+        $perContentType[$bundle] = [
+          'total' => 0,
+          'published' => 0,
+          'needs_review' => 0,
+          'draft' => 0,
+        ];
       }
-    }
 
-    $perContentType = [];
-    $bundles = array_keys($this->entityTypeManager->getStorage('node_type')->loadMultiple());
-    foreach ($bundles as $bundle) {
-      $perContentType[$bundle] = [
-        'total' => 0,
-        'published' => 0,
-        'needs_review' => 0,
-        'draft' => 0,
-      ];
-    }
+      $total = 0;
+      $published = 0;
+      $needsReview = 0;
+      $draftFromCms = 0;
 
-    $allNidsByType = $nodeStorage->getQuery()
-      ->accessCheck(TRUE)
-      ->condition('type', $bundles, 'IN')
-      ->execute();
+      foreach ($rows as $row) {
+        $type = $row->type;
+        $state = $row->moderation_state ?? 'unmoderated';
+        $cnt = (int) $row->cnt;
 
-    if (!empty($allNidsByType)) {
-      $allNodes = $nodeStorage->loadMultiple($allNidsByType);
-      foreach ($allNodes as $node) {
-        if (!$node instanceof NodeInterface) {
-          continue;
-        }
-        $bundle = $node->bundle();
-        $nid = (int) $node->id();
-        $perContentType[$bundle]['total']++;
-        $state = $cmsMap[(int) $nid] ?? 'unmoderated';
+        $total += $cnt;
         if ($state === 'published') {
-          $perContentType[$bundle]['published']++;
+          $published += $cnt;
         }
         elseif ($state === 'needs_review') {
-          $perContentType[$bundle]['needs_review']++;
+          $needsReview += $cnt;
         }
         else {
-          $perContentType[$bundle]['draft']++;
+          $draftFromCms += $cnt;
+        }
+
+        if (isset($perContentType[$type])) {
+          $perContentType[$type]['total'] += $cnt;
+          if ($state === 'published') {
+            $perContentType[$type]['published'] += $cnt;
+          }
+          elseif ($state === 'needs_review') {
+            $perContentType[$type]['needs_review'] += $cnt;
+          }
+          else {
+            $perContentType[$type]['draft'] += $cnt;
+          }
         }
       }
-    }
 
-    return [
-      'total' => $total,
-      'published' => $published,
-      'needs_review' => $needsReview,
-      'draft' => $draft,
-      'perContentType' => $perContentType,
-    ];
+      $moderated = $published + $needsReview + $draftFromCms;
+      $draft = $draftFromCms + max(0, $total - $moderated);
+
+      return [
+        'total' => $total,
+        'published' => $published,
+        'needs_review' => $needsReview,
+        'draft' => $draft,
+        'perContentType' => $perContentType,
+      ];
+    });
   }
 
   /**
    *
    */
   public function getScoreDistribution(): array {
-    $nodeStorage = $this->entityTypeManager->getStorage('node');
-    $bundles = $this->entityTypeManager->getStorage('node_type')->loadMultiple();
+    return $this->cached(__METHOD__, function () {
+      $db = \Drupal::database();
+      $nodeStorage = $this->entityTypeManager->getStorage('node');
+      $bundles = $this->entityTypeManager->getStorage('node_type')->loadMultiple();
 
-    $scoredBundles = [];
-    foreach ($bundles as $bundleId => $bundle) {
-      /** @var \Drupal\node\NodeInterface $dummy */
-      $dummy = $nodeStorage->create(['type' => $bundleId]);
-      if ($dummy->hasField('field_aeo_score')) {
-        $scoredBundles[] = $bundleId;
-      }
-    }
-
-    $green = 0;
-    $yellow = 0;
-    $red = 0;
-    $scoreSum = 0;
-    $scoreCount = 0;
-
-    if (!empty($scoredBundles)) {
-      $nids = $nodeStorage->getQuery()
-        ->accessCheck(TRUE)
-        ->condition('type', $scoredBundles, 'IN')
-        ->condition('field_aeo_score', NULL, 'IS NOT NULL')
-        ->execute();
-
-      if (!empty($nids)) {
-        $nodes = $nodeStorage->loadMultiple($nids);
-        foreach ($nodes as $node) {
-          if (!$node instanceof NodeInterface) {
-            continue;
-          }
-          $score = (int) $node->get('field_aeo_score')->value;
-          $scoreSum += $score;
-          $scoreCount++;
-
-          if ($score >= 70) {
-            $green++;
-          }
-          elseif ($score >= 40) {
-            $yellow++;
-          }
-          else {
-            $red++;
-          }
+      $scoredBundles = [];
+      foreach ($bundles as $bundleId => $bundle) {
+        $dummy = $nodeStorage->create(['type' => $bundleId]);
+        if ($dummy->hasField('field_aeo_score')) {
+          $scoredBundles[] = $bundleId;
         }
       }
 
-      $noScoreCount = $nodeStorage->getQuery()
-        ->accessCheck(TRUE)
-        ->condition('type', $scoredBundles, 'IN')
-        ->notExists('field_aeo_score')
-        ->count()
-        ->execute();
-      $red += $noScoreCount;
-    }
+      $green = 0;
+      $yellow = 0;
+      $red = 0;
+      $scoreSum = 0;
+      $scoreCount = 0;
 
-    return [
-      'green' => $green,
-      'yellow' => $yellow,
-      'red' => $red,
-      'average' => $scoreCount > 0 ? round($scoreSum / $scoreCount, 1) : 0.0,
-    ];
+      if (!empty($scoredBundles)) {
+        $query = $db->select('node__field_aeo_score', 's');
+        $query->join('node_field_data', 'n', 'n.nid = s.entity_id');
+        $query->condition('n.type', $scoredBundles, 'IN');
+        $query->addField('s', 'field_aeo_score_value', 'score');
+        $query->addExpression('COUNT(*)', 'cnt');
+        $query->groupBy('s.field_aeo_score_value');
+        $query->addTag('node_access');
+        $rows = $query->execute()->fetchAll();
+
+        foreach ($rows as $row) {
+          $score = (int) $row->score;
+          $cnt = (int) $row->cnt;
+          $scoreSum += $score * $cnt;
+          $scoreCount += $cnt;
+
+          if ($score >= 70) {
+            $green += $cnt;
+          }
+          elseif ($score >= 40) {
+            $yellow += $cnt;
+          }
+          else {
+            $red += $cnt;
+          }
+        }
+
+        $noScoreQuery = $db->select('node_field_data', 'n');
+        $noScoreQuery->leftJoin('node__field_aeo_score', 's', 's.entity_id = n.nid');
+        $noScoreQuery->condition('n.type', $scoredBundles, 'IN');
+        $noScoreQuery->isNull('s.entity_id');
+        $noScoreQuery->addExpression('COUNT(*)');
+        $noScoreQuery->addTag('node_access');
+        $noScoreCount = (int) $noScoreQuery->execute()->fetchField();
+        $red += $noScoreCount;
+      }
+
+      return [
+        'green' => $green,
+        'yellow' => $yellow,
+        'red' => $red,
+        'average' => $scoreCount > 0 ? round($scoreSum / $scoreCount, 1) : 0.0,
+      ];
+    });
   }
 
   /**
    *
    */
   public function getCrawlerStats(): array {
-    return $this->llmTracker->getCrawlerStats();
+    return $this->cached(__METHOD__, fn() => $this->llmTracker->getCrawlerStats());
   }
 
   /**
    *
    */
   public function getLatestNodes(int $limit = 10): array {
-    $nodeStorage = $this->entityTypeManager->getStorage('node');
-    $nids = $nodeStorage->getQuery()
-      ->accessCheck(TRUE)
-      ->sort('changed', 'DESC')
-      ->range(0, $limit)
-      ->execute();
+    return $this->cached(__METHOD__ . ':' . $limit, function () use ($limit) {
+      $nodeStorage = $this->entityTypeManager->getStorage('node');
+      $nids = $nodeStorage->getQuery()
+        ->accessCheck(TRUE)
+        ->sort('changed', 'DESC')
+        ->range(0, $limit)
+        ->execute();
 
-    $this->sitemapCache = $this->getSitemapCached();
-    $this->llmsTxtCache = $this->getLlmsTxtCached();
+      $this->sitemapCache = $this->getSitemapCached();
+      $this->llmsTxtCache = $this->getLlmsTxtCached();
 
-    $latest = [];
-    if (!empty($nids)) {
-      $nodes = $nodeStorage->loadMultiple($nids);
-      foreach ($nodes as $node) {
-        if (!$node instanceof NodeInterface) {
-          continue;
+      $latest = [];
+      if (!empty($nids)) {
+        $nodes = $nodeStorage->loadMultiple($nids);
+        foreach ($nodes as $node) {
+          if (!$node instanceof NodeInterface) {
+            continue;
+          }
+          $translated = $this->entityRepository->getTranslationFromContext($node);
+          $owner = $translated->getOwner();
+          $authorName = $owner ? $owner->getDisplayName() : $this->t('Unbekannt');
+          $isBlogOrProduct = in_array($translated->bundle(), ['blog', 'product'], TRUE);
+          $url = $translated->toUrl('canonical', ['absolute' => TRUE])->toString();
+
+          $latest[] = [
+            'nid' => $translated->id(),
+            'title' => $translated->label(),
+            'type' => $translated->bundle(),
+            'status' => $translated->isPublished() ? $this->t('Veröffentlicht') : $this->t('Unveröffentlicht'),
+            'score' => $this->scoreOf($translated),
+            'changed' => $this->dateFormatter->format($translated->getChangedTime(), 'short'),
+            'author' => $authorName,
+            'editUrl' => $translated->toUrl('edit-form')->toString(),
+            'moderationState' => $this->moderationStateOf($translated),
+            'checkJsonLd' => $this->checkJsonLd($translated),
+            'checkAnswer' => $translated->hasField('field_aeo_answer') && !$translated->get('field_aeo_answer')->isEmpty(),
+            'checkLlmsTxt' => $isBlogOrProduct ? str_contains($this->llmsTxtCache, $url) : NULL,
+            'checkSitemap' => str_contains($this->sitemapCache, $url),
+          ];
         }
-        $translated = $this->entityRepository->getTranslationFromContext($node);
-        /** @var \Drupal\node\NodeInterface $translated */
-        $owner = $translated->getOwner();
-        $authorName = $owner ? $owner->getDisplayName() : $this->t('Unbekannt');
-        $isBlogOrProduct = in_array($translated->bundle(), ['blog', 'product'], TRUE);
-        $url = $translated->toUrl('canonical', ['absolute' => TRUE])->toString();
-
-        $latest[] = [
-          'nid' => $translated->id(),
-          'title' => $translated->label(),
-          'type' => $translated->bundle(),
-          'status' => $translated->isPublished() ? $this->t('Veröffentlicht') : $this->t('Unveröffentlicht'),
-          'score' => $this->scoreOf($translated),
-          'changed' => $this->dateFormatter->format($translated->getChangedTime(), 'short'),
-          'author' => $authorName,
-          'editUrl' => $translated->toUrl('edit-form')->toString(),
-          'moderationState' => $this->moderationStateOf($translated),
-          'checkJsonLd' => $this->checkJsonLd($translated),
-          'checkAnswer' => $translated->hasField('field_aeo_answer') && !$translated->get('field_aeo_answer')->isEmpty(),
-          'checkLlmsTxt' => $isBlogOrProduct ? str_contains($this->llmsTxtCache, $url) : NULL,
-          'checkSitemap' => str_contains($this->sitemapCache, $url),
-        ];
       }
-    }
 
-    return $latest;
+      return $latest;
+    });
   }
 
   /**
    *
    */
   public function getContentTypes(): array {
-    $nodeTypeStorage = $this->entityTypeManager->getStorage('node_type');
-    $nodeStorage = $this->entityTypeManager->getStorage('node');
-    $types = $nodeTypeStorage->loadMultiple();
+    return $this->cached(__METHOD__, function () {
+      $db = \Drupal::database();
 
-    $result = [];
-    foreach ($types as $type) {
-      $count = $nodeStorage->getQuery()
-        ->accessCheck(TRUE)
-        ->condition('type', $type->id())
-        ->count()
-        ->execute();
+      $query = $db->select('node_field_data', 'n');
+      $query->fields('n', ['type']);
+      $query->addExpression('COUNT(*)', 'cnt');
+      $query->groupBy('n.type');
+      $query->addTag('node_access');
+      $counts = [];
+      foreach ($query->execute()->fetchAll() as $row) {
+        $counts[$row->type] = (int) $row->cnt;
+      }
 
-      $result[] = [
-        'id' => $type->id(),
-        'label' => (string) $type->label(),
-        'nodeCount' => $count,
-      ];
-    }
+      $nodeTypeStorage = $this->entityTypeManager->getStorage('node_type');
+      $types = $nodeTypeStorage->loadMultiple();
 
-    return $result;
+      $result = [];
+      foreach ($types as $type) {
+        $result[] = [
+          'id' => $type->id(),
+          'label' => (string) $type->label(),
+          'nodeCount' => $counts[$type->id()] ?? 0,
+        ];
+      }
+
+      return $result;
+    });
   }
 
   /**
    *
    */
   public function getHubs(): array {
-    $nodeStorage = $this->entityTypeManager->getStorage('node');
-    $nids = $nodeStorage->getQuery()
-      ->accessCheck(TRUE)
-      ->condition('field_hub_reference', NULL, 'IS NOT NULL')
-      ->execute();
+    return $this->cached(__METHOD__, function () {
+      $db = \Drupal::database();
 
-    $hubData = [];
-    if (!empty($nids)) {
-      $nodes = $nodeStorage->loadMultiple($nids);
-      foreach ($nodes as $node) {
-        if (!$node instanceof NodeInterface || !$node->hasField('field_hub_reference')) {
-          continue;
-        }
-        foreach ($node->get('field_hub_reference')->getValue() as $item) {
-          $hubId = $item['target_id'] ?? NULL;
-          if ($hubId === NULL) {
-            continue;
-          }
-          if (!isset($hubData[$hubId])) {
-            $hubData[$hubId] = ['total' => 0, 'published' => 0, 'latest' => NULL, 'latestChanged' => 0];
-          }
-          $hubData[$hubId]['total']++;
-          if ($node->isPublished()) {
-            $hubData[$hubId]['published']++;
-            $changed = (int) $node->getChangedTime();
-            if ($changed > $hubData[$hubId]['latestChanged']) {
-              $hubData[$hubId]['latestChanged'] = $changed;
-              $hubData[$hubId]['latest'] = [
-                'title' => $node->label(),
-                'url' => $node->toUrl('canonical', ['absolute' => TRUE])->toString(),
-              ];
-            }
-          }
+      $query = $db->select('node__field_hub_reference', 'hr');
+      $query->join('node_field_data', 'n', 'n.nid = hr.entity_id');
+      $query->fields('hr', ['field_hub_reference_target_id']);
+      $query->addExpression('COUNT(*)', 'nodeCount');
+      $query->addExpression('SUM(n.status)', 'publishedCount');
+      $query->groupBy('hr.field_hub_reference_target_id');
+      $query->addTag('node_access');
+      $hubRows = $query->execute()->fetchAll();
+
+      if (empty($hubRows)) {
+        return [];
+      }
+
+      $hubData = [];
+      $hubIds = [];
+      foreach ($hubRows as $row) {
+        $hubId = (int) $row->field_hub_reference_target_id;
+        $hubIds[] = $hubId;
+        $hubData[$hubId] = [
+          'total' => (int) $row->nodeCount,
+          'published' => (int) $row->publishedCount,
+          'latest' => NULL,
+          'latestChanged' => 0,
+        ];
+      }
+
+      $nidQuery = $db->select('node__field_hub_reference', 'hr');
+      $nidQuery->join('node_field_data', 'n', 'n.nid = hr.entity_id');
+      $nidQuery->condition('n.status', 1);
+      $nidQuery->condition('hr.field_hub_reference_target_id', $hubIds, 'IN');
+      $nidQuery->fields('hr', ['field_hub_reference_target_id']);
+      $nidQuery->fields('n', ['nid', 'changed']);
+      $nidQuery->orderBy('n.changed', 'DESC');
+      $nidQuery->addTag('node_access');
+      $allPublished = $nidQuery->execute()->fetchAll();
+
+      $latestNids = [];
+      foreach ($allPublished as $row) {
+        $hubId = (int) $row->field_hub_reference_target_id;
+        if (!isset($latestNids[$hubId])) {
+          $latestNids[$hubId] = (int) $row->nid;
         }
       }
-    }
 
-    $hubStorage = $this->entityTypeManager->getStorage('aeo_hub');
-    $hubs = !empty($hubData) ? $hubStorage->loadMultiple(array_keys($hubData)) : [];
+      $latestNodes = !empty($latestNids)
+        ? $this->entityTypeManager->getStorage('node')->loadMultiple(array_values($latestNids))
+        : [];
 
-    $result = [];
-    foreach ($hubData as $hubId => $data) {
-      $hub = $hubs[$hubId] ?? NULL;
-      $label = $hub ? (string) $hub->label() : (string) $hubId;
+      $nidToHub = [];
+      foreach ($latestNids as $hubId => $nid) {
+        $nidToHub[$nid] = $hubId;
+      }
 
-      $result[] = [
-        'hubId' => $hubId,
-        'label' => $label,
-        'nodeCount' => $data['total'],
-        'publishedCount' => $data['published'],
-        'latestNode' => $data['latest'],
-      ];
-    }
+      foreach ($latestNodes as $node) {
+        if (!$node instanceof NodeInterface) {
+          continue;
+        }
+        $nid = (int) $node->id();
+        $hubId = $nidToHub[$nid] ?? NULL;
+        if ($hubId === NULL) {
+          continue;
+        }
+        $changed = (int) $node->getChangedTime();
+        if ($changed > $hubData[$hubId]['latestChanged']) {
+          $hubData[$hubId]['latestChanged'] = $changed;
+          $hubData[$hubId]['latest'] = [
+            'title' => $node->label(),
+            'url' => $node->toUrl('canonical', ['absolute' => TRUE])->toString(),
+          ];
+        }
+      }
 
-    return $result;
+      $hubStorage = $this->entityTypeManager->getStorage('aeo_hub');
+      $hubs = $hubStorage->loadMultiple($hubIds);
+
+      $result = [];
+      foreach ($hubData as $hubId => $data) {
+        $hub = $hubs[$hubId] ?? NULL;
+        $label = $hub ? (string) $hub->label() : (string) $hubId;
+
+        $result[] = [
+          'hubId' => $hubId,
+          'label' => $label,
+          'nodeCount' => $data['total'],
+          'publishedCount' => $data['published'],
+          'latestNode' => $data['latest'],
+        ];
+      }
+
+      return $result;
+    });
   }
 
   /**
@@ -418,7 +462,6 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     if ($node->hasField('moderation_state') && !$node->get('moderation_state')->isEmpty()) {
       return (string) $node->get('moderation_state')->value;
     }
-    // Not part of the editorial workflow (e.g. product/page CTs).
     return 'unmoderated';
   }
 
@@ -436,48 +479,56 @@ final class DashboardDataService implements DashboardDataServiceInterface {
    *
    */
   private function getChatAnalytics(): array {
-    try {
-      return $this->chatAnalytics->getStats(30);
-    }
-    catch (\Throwable) {
-      return [];
-    }
+    return $this->cached(__METHOD__, function () {
+      try {
+        return $this->chatAnalytics->getStats(30);
+      }
+      catch (\Throwable) {
+        return [];
+      }
+    });
   }
 
   /**
    *
    */
   private function getChatBusinessReport(): array {
-    try {
-      return $this->chatAnalytics->generateBusinessReport(30);
-    }
-    catch (\Throwable) {
-      return [];
-    }
+    return $this->cached(__METHOD__, function () {
+      try {
+        return $this->chatAnalytics->generateBusinessReport(30);
+      }
+      catch (\Throwable) {
+        return [];
+      }
+    });
   }
 
   /**
    *
    */
   public function getLlmStats(): array {
-    try {
-      return $this->llmTracker->getStats();
-    }
-    catch (\Throwable) {
-      return ['total_calls' => 0, 'total_tokens' => 0, 'avg_duration' => 0.0];
-    }
+    return $this->cached(__METHOD__, function () {
+      try {
+        return $this->llmTracker->getStats();
+      }
+      catch (\Throwable) {
+        return ['total_calls' => 0, 'total_tokens' => 0, 'avg_duration' => 0.0];
+      }
+    });
   }
 
   /**
    * @return list<array{model: string, endpoint: string, duration: float, tokens: int, created: int}>
    */
   public function getLlmRecords(int $limit = 10): array {
-    try {
-      return array_slice($this->llmTracker->getRecords(), 0, $limit);
-    }
-    catch (\Throwable) {
-      return [];
-    }
+    return $this->cached(__METHOD__ . ':' . $limit, function () use ($limit) {
+      try {
+        return array_slice($this->llmTracker->getRecords(), 0, $limit);
+      }
+      catch (\Throwable) {
+        return [];
+      }
+    });
   }
 
 }
