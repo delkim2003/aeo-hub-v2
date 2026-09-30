@@ -55,7 +55,7 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
     $lines[] = '';
 
     $lines[] = '## Recent Blog Posts';
-    $blogs = $this->getLatestNodes('blog', $hubId);
+    $blogs = $this->getLatestNodes('blog');
     if (empty($blogs)) {
       $lines[] = '_(No blog posts yet)_';
     }
@@ -67,7 +67,7 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
     $lines[] = '';
 
     $lines[] = '## Products';
-    $products = $this->getLatestNodes('product', $hubId);
+    $products = $this->getLatestNodes('product');
     if (empty($products)) {
       $lines[] = '_(No products yet)_';
     }
@@ -111,7 +111,7 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
   /**
    * @return array<int, array{title: string, url: string, description: string, price: string}>
    */
-  private function getLatestNodes(string $type, string $hubId): array {
+  private function getLatestNodes(string $type): array {
     $items = [];
 
     try {
@@ -124,17 +124,6 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
         // current user's permissions (AI crawlers must see all content).
         ->accessCheck(FALSE);
 
-      if ($hubId !== 'default') {
-        $query->condition('field_hub_reference', $hubId);
-      }
-      else {
-        // Default-Hub: nur Nodes ohne Hub-Referenz ODER mit 'default'-Referenz.
-        $or = $query->orConditionGroup();
-        $or->notExists('field_hub_reference');
-        $or->condition('field_hub_reference', 'default');
-        $query->condition($or);
-      }
-
       $nids = $query->execute();
 
       if (empty($nids)) {
@@ -145,6 +134,11 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
 
       /** @var \Drupal\node\NodeInterface $node */
       foreach ($nodes as $node) {
+        // Sichtbarkeit = Single Source of Truth (aeo_multihub_entity_access).
+        if (!$node->access('view')) {
+          continue;
+        }
+
         $url = $node->toUrl('canonical', ['absolute' => TRUE])->toString();
 
         $description = '';

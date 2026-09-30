@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_hub\Service;
 
-use Drupal\aeo_multihub\Service\HubResolverInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Url;
 
@@ -15,7 +14,6 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
 
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
-    private readonly HubResolverInterface $hubResolver,
   ) {}
 
   /**
@@ -37,21 +35,12 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
       'weekly'
     );
 
-    $hubId = $this->hubResolver->getHubId();
-
     $query = $this->entityTypeManager->getStorage('node')->getQuery();
     $query->condition('status', 1)
       ->sort('changed', 'DESC')
       // Public sitemap endpoint: list all published nodes regardless of the
       // current user's permissions (crawlers/anonymous users must see them).
       ->accessCheck(FALSE);
-
-    // Hub-Isolation: Auch der default-Hub filtert — sonst listet die sitemap
-    // Nodes aller Hubs und bewirbt 403-URLs. Ohne Hub-Ref ODER eigener Hub.
-    $or = $query->orConditionGroup();
-    $or->notExists('field_hub_reference');
-    $or->condition('field_hub_reference', $hubId);
-    $query->condition($or);
 
     $nids = $query->execute();
 
@@ -64,6 +53,11 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
     foreach ($nodes as $node) {
       /** @var \Drupal\node\NodeInterface $node */
       if (!$node->isPublished()) {
+        continue;
+      }
+
+      // Sichtbarkeit = Single Source of Truth (aeo_multihub_entity_access).
+      if (!$node->access('view')) {
         continue;
       }
 
