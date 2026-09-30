@@ -60,7 +60,14 @@ final class SovScorer implements SovScorerInterface {
 
         $parsed = json_decode($res['content'], TRUE);
 
-        if (!is_array($parsed)) {
+        $valid = is_array($parsed);
+        foreach (['mentions', 'citations', 'recommendation', 'first_mention_position', 'sentiment'] as $key) {
+          if (!$valid || !array_key_exists($key, $parsed)) {
+            $valid = FALSE;
+            break;
+          }
+        }
+        if (!$valid) {
           $failed++;
           continue;
         }
