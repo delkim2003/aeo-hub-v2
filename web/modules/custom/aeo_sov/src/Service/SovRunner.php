@@ -7,7 +7,7 @@ namespace Drupal\aeo_sov\Service;
 use Drupal\aeo_hub\Service\LlmClientInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
-use Drupal\Core\Logger\LoggerFactoryInterface;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 
 final class SovRunner implements SovRunnerInterface {
 
@@ -15,7 +15,7 @@ final class SovRunner implements SovRunnerInterface {
     private readonly LlmClientInterface $llmClient,
     private readonly ConfigFactoryInterface $configFactory,
     private readonly Connection $database,
-    private readonly LoggerFactoryInterface $loggerFactory,
+    private readonly LoggerChannelFactoryInterface $loggerFactory,
   ) {}
 
   public function run(array $options = []): array {
