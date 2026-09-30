@@ -27,5 +27,13 @@
         } only %}
       {% endfor %}
     </div>
+    {% if product_items|default([]) is not empty %}
+      {% include 'aeo_theme:product-section' with {
+        title: 'UNSERE PRODUKTE'|t,
+        link_label: 'ALLE PRODUKTE'|t,
+        link_url: products_link_url|default('/produkte/alle'),
+        items: product_items,
+      } only %}
+    {% endif %}
   </main>
 </div>

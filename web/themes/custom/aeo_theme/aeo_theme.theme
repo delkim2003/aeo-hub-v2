@@ -1167,6 +1167,7 @@ function aeo_theme_preprocess_views_view_unformatted__produktbereiche(array &$va
   }
   // Index 0,1,2 … → Template alterniert reversed über loop.index0.
   $variables['area_cards'] = array_values($cards);
+  aeo_theme_build_product_section_items($variables);
 }
 
 /**
@@ -1329,4 +1330,66 @@ function aeo_theme_preprocess_block__inline_block__instagram_gallery(array &$var
 
   $variables['handle_url'] = $handle_url;
   $variables['items'] = $items;
+}
+/**
+ * Baut Product-Section-Items für die /produkte-Seite (Hub-gefiltert).
+ *
+ * @param array $variables
+ *   Preprocess-Variablen des Views-Templates.
+ */
+function aeo_theme_build_product_section_items(array &$variables): void {
+  $hub_resolver = \Drupal::service('aeo_multihub.hub_resolver');
+  $hub_id = $hub_resolver->getHubId();
+
+  $query = \Drupal::entityTypeManager()->getStorage('node')->getQuery()
+    ->accessCheck(FALSE)
+    ->condition('type', 'product')
+    ->condition('status', 1)
+    ->sort('title', 'ASC')
+    ->range(0, 8);
+
+  $or = $query->orConditionGroup();
+  $or->notExists('field_hub_reference');
+  $or->condition('field_hub_reference', $hub_id);
+  $query->condition($or);
+
+  $nids = $query->execute();
+  if (empty($nids)) {
+    return;
+  }
+
+  global $base_url;
+  $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple($nids);
+  $items = [];
+  foreach ($nodes as $node) {
+    $image_url = '';
+    if ($node->hasField('field_shopify_image_url') && !$node->get('field_shopify_image_url')->isEmpty()) {
+      $raw = (string) $node->get('field_shopify_image_url')->value;
+      $image_url = str_starts_with($raw, '/') ? $base_url . $raw : $raw;
+    }
+
+    $badge = '';
+    if ($node->hasField('field_shopify_product_type') && !$node->get('field_shopify_product_type')->isEmpty()) {
+      $badge = (string) $node->get('field_shopify_product_type')->value;
+    }
+
+    $price = '';
+    if ($node->hasField('field_shopify_price') && !$node->get('field_shopify_price')->isEmpty()) {
+      $price = trim((string) $node->get('field_shopify_price')->value) . ' €';
+    }
+
+    $items[] = [
+      'image_url' => $image_url,
+      'image_alt' => $node->label(),
+      'badge' => $badge,
+      'badge_variant' => 'tag',
+      'title' => $node->label(),
+      'price' => $price,
+      'link_url' => $node->toUrl()->toString(),
+      'link_label' => 'DETAILS',
+    ];
+  }
+
+  $variables['product_items'] = $items;
+  $variables['products_link_url'] = '/produkte/alle';
 }
