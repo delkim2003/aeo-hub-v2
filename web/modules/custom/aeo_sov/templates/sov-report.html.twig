@@ -5,7 +5,7 @@
 <div class="sov-report">
   <header class="sov-banner">
     <p class="sov-banner-line">
-      Häufigkeitsmessung über {{ aggregate.meta.answer_count }} Antworten · Wochensample · Noise-Band ±{{ aggregate.meta.noise_half_width_pp is not null ? aggregate.meta.noise_half_width_pp : '–' }} pp · kein Rangplatz
+      Häufigkeitsmessung über {{ aggregate.meta.answer_count }} Antworten · Wochensample · Noise-Band {{ aggregate.meta.noise_half_width_pp is not null ? '±' ~ aggregate.meta.noise_half_width_pp ~ ' pp' : '±k.A.' }} · kein Rangplatz
     </p>
     <a class="sov-methodik-link" href="{{ path('aeo_sov.methodik') }}">Methodik</a>
   </header>
