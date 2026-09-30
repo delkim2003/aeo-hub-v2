@@ -20,6 +20,12 @@
     </ul>
   </section>
 
+  {% if aggregate.meta.answer_count == 0 %}
+    <section class="sov-empty" aria-label="Noch keine Daten">
+      <h2>Noch keine SoV-Daten</h2>
+      <p>Die erste Messung ist noch nicht erfolgt oder noch nicht ausgewertet. Sobald Mess- und Auswertungslauf durchgelaufen sind, erscheinen hier die Kennzahlen.</p>
+    </section>
+  {% endif %}
   {% for engine, engineData in aggregate.engines %}
     <section class="sov-engine">
       <h2 class="sov-engine-title">{{ engine }}</h2>
