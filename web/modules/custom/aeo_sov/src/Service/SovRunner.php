@@ -127,7 +127,7 @@ final class SovRunner implements SovRunnerInterface {
     $this->database->update('aeo_sov_run')
       ->fields([
         'completed' => time(),
-        'status' => $failed > 0 ? 'partial' : 'completed',
+        'status' => $failed > 0 ? ($saved > 0 ? 'partial' : 'failed') : 'completed',
         'notes' => 'saved:' . $saved . ' failed:' . $failed,
       ])
       ->condition('run_id', $runId)

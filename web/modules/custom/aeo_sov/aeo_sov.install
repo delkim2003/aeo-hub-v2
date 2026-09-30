@@ -51,7 +51,7 @@ function aeo_sov_schema() {
         'default' => 5,
       ],
       'status' => [
-        'description' => 'Run status: running, completed, failed.',
+        'description' => 'Run status: running, completed, partial, failed.',
         'type' => 'varchar',
         'length' => 16,
         'not null' => TRUE,
