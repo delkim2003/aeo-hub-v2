@@ -17,7 +17,7 @@
 | BB3 | node-JSON-LD nid 84/85: leere Arrays füllen | Paket 6 (6.9/6.C), `/tmp/aeo-p6-47.txt` | S | ✅ `77156f6` (30.09.) |
 | BB4 | llms.txt: JSON-LD/Schema-Erwähnung ergänzen | Paket 6 (6.10), `/tmp/aeo-p6-116.txt` | S | ✅ `a9015e7` (30.09.) |
 | BB5 | 114 DB-Queries/Seite → < 50 | Paket 6 (6.6), Beweise `/tmp/aeo-p6-104/69/73` (Sep 29: 114/ /de) | M | ✅ 30.09. (`2ac3d4c`): /de 114→25, Dashboard 157→36, Report 32, alle Seiten <50 steady |
-| BB6 | F17 Teamer-Redirect + Teamer-Dashboard (Login-Roundtrip Beta-Tester) | F-Sektion / L-Sektion | M | ⬜ |
+| BB6 | F17 Teamer-Redirect + Teamer-Dashboard (Login-Roundtrip Beta-Tester) | F-Sektion / L-Sektion | M | ✅ 30.09. (`110aaf6`): 3 Mechanik-Cases + teamer1-Roundtrip 200 bewiesen |
 | BB7 | P14 Share-of-Voice bauen (BETA-KRITERIUM — **vor Beta-Start**, Philipp 29.09.) | `01_Design/P14_SHARE_OF_VOICE_MESSPLAN.md` | L | ✅ 30.09. (Mess-Engine + 3-Runden-Audit + Aggregator + Report-UI §5 + Wochen-Cron)
 
 **Klasse „darf in der Beta offen bleiben":** canonical=localhost (6.B) · srcset/lazy (6.3) · Lighthouse/CWV (6.1/6.2) · Tracking-E2E (13.12) · F5/F12/F15/F18 · G5–G10 Mobile · I2–I10 · J2–J15 · K2–K4/K6 (DB-Dump genügt für Beta) · M3/M6–M20 · P2–P5 · Q1–Q7 · N14 Devel-Modul (Tailscale-only) · N23 Crontab (manueller Import)
@@ -406,7 +406,7 @@
 | F14 | Stitch-Konsistenz | Design-Tokens: Farben/Fonts korrekt? Playwright-Vision? | ⬜ |
 | F15 | Chat-PDF-Report | /admin/aeo/chat-report/pdf → PDF generiert? | ⬜ |
 | F16 | llms.txt + Sitemap + robots | /llms.txt, /sitemap.xml, /robots.txt → alle 200? | ✅ |
-| F17 | Teamer-Redirect + Dashboard | teamer1 Login → Redirect zum Teamer-Dashboard? | ⬜ |
+| F17 | Teamer-Redirect + Dashboard | teamer1 Login → Redirect zum Teamer-Dashboard? | ✅ `110aaf6` (Case-Tests + Roundtrip „Willkommen, teamer1!") |
 | F18 | Crawler-Report + Widget | /admin/reports/aeo-crawlers → 200? Daten sichtbar? | ⬜ |
 | F19 | Endspiel-Pipeline G0-G5 | qa-gate.sh + smoke-routes.sh laufen durch? | ✅ |
 | F20 | Admin-Handbuch | ADMIN_HANDBUCH.pdf vorhanden? 22 Screenshots? | ✅ |
