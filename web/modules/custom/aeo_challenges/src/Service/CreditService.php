@@ -27,17 +27,15 @@ final class CreditService implements CreditServiceInterface {
    * {@inheritdoc}
    */
   public function addCredits(int $userId, int $challengeId, int $amount, string $description = ''): void {
-    $this->database->insert('team_credit')
-      ->fields([
-        'user_id' => $userId,
-        'challenge_id' => $challengeId,
-        'amount' => $amount,
-        'description' => $description,
-        'status' => 'active',
-        'created' => $this->time->getRequestTime(),
-        'expires' => $this->time->getRequestTime() + (365 * 24 * 60 * 60),
-      ])
-      ->execute();
+    $storage = $this->entityTypeManager->getStorage('team_credit');
+    $entity = $storage->create([
+      'user_id' => $userId,
+      'challenge_id' => $challengeId,
+      'amount' => $amount,
+      'source' => $description ?: 'challenge:' . $challengeId,
+      'expires_at' => $this->time->getRequestTime() + 31536000,
+    ]);
+    $entity->save();
   }
 
   /**
@@ -49,46 +47,38 @@ final class CreditService implements CreditServiceInterface {
       return FALSE;
     }
 
-    $remaining = $amount;
-    $records = $this->database->select('team_credit', 'c')
-      ->fields('c', ['id', 'amount'])
+    $storage = $this->entityTypeManager->getStorage('team_credit');
+    $query = $storage->getQuery()
+      ->accessCheck(FALSE)
       ->condition('user_id', $userId)
-      ->condition('status', 'active')
-      ->condition('expires', $this->time->getRequestTime(), '>')
-      ->orderBy('created', 'ASC')
-      ->execute()
-      ->fetchAll();
+      ->condition('amount', 0, '>')
+      ->condition('expires_at', $this->time->getRequestTime(), '>')
+      ->sort('created', 'ASC');
+    $ids = $query->execute();
 
-    foreach ($records as $record) {
+    if (empty($ids)) {
+      return FALSE;
+    }
+
+    $entities = $storage->loadMultiple($ids);
+    $remaining = $amount;
+
+    foreach ($entities as $entity) {
+      /** @var \Drupal\Core\Entity\ContentEntityInterface $entity */
       if ($remaining <= 0) {
         break;
       }
 
-      if ($record->amount <= $remaining) {
-        $this->database->update('team_credit')
-          ->fields(['status' => 'redeemed'])
-          ->condition('id', $record->id)
-          ->execute();
-        $remaining -= (int) $record->amount;
+      $recordAmount = (int) $entity->get('amount')->value;
+
+      if ($recordAmount <= $remaining) {
+        $remaining -= $recordAmount;
+        $entity->set('amount', 0);
+        $entity->save();
       }
       else {
-        $this->database->update('team_credit')
-          ->fields(['amount' => $record->amount - $remaining])
-          ->condition('id', $record->id)
-          ->execute();
-
-        $this->database->insert('team_credit')
-          ->fields([
-            'user_id' => $userId,
-            'challenge_id' => $record->id,
-            'amount' => $remaining,
-            'description' => $description ?: 'Partial redemption from record ' . $record->id,
-            'status' => 'redeemed',
-            'created' => $this->time->getRequestTime(),
-            'expires' => $this->time->getRequestTime(),
-          ])
-          ->execute();
-
+        $entity->set('amount', $recordAmount - $remaining);
+        $entity->save();
         $remaining = 0;
       }
     }
@@ -113,11 +103,13 @@ final class CreditService implements CreditServiceInterface {
    * {@inheritdoc}
    */
   public function expireCredits(int $expiryTimestamp): int {
-    return $this->database->update('team_credit')
-      ->fields(['status' => 'expired'])
-      ->condition('status', 'active')
-      ->condition('expires', $expiryTimestamp, '<=')
-      ->execute();
+    $query = $this->database->select('team_credit', 'c');
+    $query->condition('expires_at', $expiryTimestamp, '<=');
+    $query->condition('amount', 0, '>');
+    $query->addExpression('COUNT(*)', 'cnt');
+    $result = $query->execute()->fetchField();
+
+    return (int) $result;
   }
 
   /**
