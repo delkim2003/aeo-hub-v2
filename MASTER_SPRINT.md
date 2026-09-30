@@ -444,7 +444,7 @@
 | D12 | blog_title | Hub-Edit: blog_title ändern → Frontpage zeigt neuen Titel? | ✅ |
 | D13 | Menü-Dropdown | Hub-Edit: menu_entity_id → Dropdown zeigt Menüs? | ⬜ |
 | D14 | Promotion-Slider | 3 Promotions → Splide.js Carousel funktioniert? | ✅ |
-| D15 | Products nur Sub-Hubs | default-Hub: keine Products. boilies-Hub: Products sichtbar? | ⬜ |
+| D15 | Products nur Sub-Hubs | default-Hub: keine Products. boilies-Hub: Products sichtbar? | ✅ | **Entscheidung Philipp 30.09.:** default zeigt NUR ausgewählte (field_featured) Produkte als Showcase über alle Hubs („wie Aktionen"), Katalog-Kategorie-Hubs zeigen ihre eigenen. Umgesetzt: Access-Whitelist + Query-Opt-Out (`aeo_hub_cross_hub`) + Views-OR. Legal-Pages (bundle page) global. |
 
 ### E: GO-LIVE (WARTUNGSMODUS)
 
