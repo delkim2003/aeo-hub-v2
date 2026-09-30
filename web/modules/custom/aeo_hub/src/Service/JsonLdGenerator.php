@@ -330,7 +330,12 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     ];
 
     if (!isset($schemaTypes[$bundle])) {
-      return [];
+      return [
+        '@context' => 'https://schema.org',
+        '@type' => 'WebPage',
+        'name' => $node->getTitle(),
+        'url' => $this->getNodeUrl($node),
+      ];
     }
 
     try {
@@ -526,6 +531,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         'autor' => $this->generatePersonJsonLd($node),
         'article', 'event', 'howto', 'localbusiness', 'page' => $this->generateArticleJsonLd($node),
         'video' => $this->generateBlogJsonLd($node),
+        'promotion' => $this->generatePromotionJsonLd($node),
         default => $this->generateArticleJsonLd($node),
       };
 
@@ -767,6 +773,59 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
       'name' => 'Produkte',
       'itemListElement' => $items,
     ];
+  }
+
+  public function generatePromotionJsonLd(NodeInterface $node): array {
+    try {
+      $canonicalUrl = $this->getNodeUrl($node);
+
+      $jsonLd = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Offer',
+        'name' => $node->getTitle(),
+        'url' => $canonicalUrl,
+      ];
+
+      if ($node->hasField('field_promo_text') && !$node->get('field_promo_text')->isEmpty()) {
+        $jsonLd['description'] = strip_tags($node->get('field_promo_text')->value);
+      }
+
+      if ($node->hasField('field_promo_date_from') && !$node->get('field_promo_date_from')->isEmpty()) {
+        $jsonLd['validFrom'] = date('c', strtotime($node->get('field_promo_date_from')->value));
+      }
+
+      if ($node->hasField('field_promo_date_to') && !$node->get('field_promo_date_to')->isEmpty()) {
+        $jsonLd['validThrough'] = date('c', strtotime($node->get('field_promo_date_to')->value));
+      }
+
+      if ($node->hasField('field_promo_cta_url') && !$node->get('field_promo_cta_url')->isEmpty()) {
+        $ctaUri = $node->get('field_promo_cta_url')->uri;
+        if (is_string($ctaUri) && (str_starts_with($ctaUri, 'http://') || str_starts_with($ctaUri, 'https://'))) {
+          $jsonLd['url'] = $ctaUri;
+        }
+      }
+
+      if ($node->hasField('field_promo_image') && !$node->get('field_promo_image')->isEmpty()) {
+        /** @var \Drupal\Core\Entity\ContentEntityInterface|null $media */
+        $media = $node->get('field_promo_image')->entity;
+        if ($media && $media->hasField('field_media_image') && !$media->get('field_media_image')->isEmpty()) {
+          /** @var \Drupal\file\FileInterface|null $file */
+          $file = $media->get('field_media_image')->entity;
+          if ($file) {
+            $jsonLd['image'] = $this->fileUrlGenerator->generateAbsoluteString($file->getFileUri());
+          }
+        }
+      }
+
+      return $jsonLd;
+    }
+    catch (\Throwable $e) {
+      $this->loggerFactory->get('aeo_hub')->error('JSON-LD Promotion generation failed for node @nid: @message', [
+        '@nid' => $node->id(),
+        '@message' => $e->getMessage(),
+      ]);
+      return [];
+    }
   }
 
 }
