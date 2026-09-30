@@ -10,6 +10,7 @@ config/sync/aeo_hub.settings.yml
 web/modules/contrib/
 *.sql
 *.sql.gz
+/backups/
 web/core/
 .opencode/reference-v1/
 
