@@ -1,33 +1,89 @@
 .beta-gate {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 64px 16px;
+  text-align: center;
   font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+  color: #181d14;
 }
 
 .beta-gate__badge {
+  display: inline-block;
+  border-radius: 9999px;
   background: rgba(102, 176, 50, 0.15);
   border: 1px solid rgba(102, 176, 50, 0.3);
+  color: #193d00;
+  font-weight: 700;
+  font-size: 12px;
   letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 6px 14px;
 }
 
 .beta-gate__title {
   font-family: "Bebas Neue", "Arial Narrow", Impact, sans-serif;
   font-size: clamp(48px, 9vw, 80px);
+  line-height: 1;
+  text-transform: uppercase;
+  margin: 24px 0 0;
+  color: #181d14;
+  overflow-wrap: break-word;
 }
 
 .beta-gate__subtitle {
+  max-width: 640px;
+  margin: 24px auto 0;
+  font-size: 18px;
+  line-height: 28px;
+  color: #414939;
 }
 
 .beta-gate__cta {
+  margin-top: 32px;
 }
 
 .beta-gate__cards {
   display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  margin-top: 64px;
 }
 
 .beta-gate__card {
+  background: #ffffff;
+  border: 1px solid #c0cab4;
+  border-radius: 8px;
+  padding: 24px;
+  text-align: left;
+  transition: box-shadow 0.2s;
+}
+
+.beta-gate__card:hover {
+  box-shadow: 0 4px 16px rgba(24, 29, 20, 0.05);
 }
 
 .beta-gate__card-title {
+  font-family: "Bebas Neue", "Arial Narrow", Impact, sans-serif;
+  font-size: 24px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: #181d14;
+  margin: 0;
 }
 
 .beta-gate__card-text {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: #414939;
+}
+
+@media (min-width: 851px) {
+  .beta-gate {
+    padding: 96px 48px;
+  }
+
+  .beta-gate__cards {
+    grid-template-columns: 1fr 1fr;
+  }
 }
