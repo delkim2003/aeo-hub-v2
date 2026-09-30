@@ -89,8 +89,8 @@ final class SovScorer implements SovScorerInterface {
 
         $this->database->update('aeo_sov_answer')
           ->fields([
-            'mentions' => json_encode($parsed['mentions'] ?? []),
-            'citations' => json_encode($parsed['citations'] ?? []),
+            'mentions' => $parsed['mentions'] !== null ? json_encode($parsed['mentions']) : null,
+            'citations' => $parsed['citations'] !== null ? json_encode($parsed['citations']) : null,
             'recommendation' => !empty($parsed['recommendation']) ? 1 : 0,
             'first_mention_position' => array_key_exists('first_mention_position', $parsed)
               ? ($parsed['first_mention_position'] !== null && (int) $parsed['first_mention_position'] >= 0 ? (int) $parsed['first_mention_position'] : null)
