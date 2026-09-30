@@ -116,6 +116,17 @@ final class SovScorer implements SovScorerInterface {
       }
     }
 
+    $runIds = [];
+    foreach ($rows as $row) {
+      $runIds[(int) $row->run_id] = (int) $row->run_id;
+    }
+    if ($runIds) {
+      $this->database->update('aeo_sov_run')
+        ->fields(['scorer_version' => $model . '@klassifikator-v1'])
+        ->condition('run_id', $runIds, 'IN')
+        ->execute();
+    }
+
     return [
       'scored' => $scored,
       'failed' => $failed,
