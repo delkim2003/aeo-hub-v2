@@ -3,3 +3,5 @@ type: module
 description: 'Share-of-Voice-Messung: Prompt-Wiederholungen pro Engine, archivierte Rohantworten, Metriken (P14).'
 package: AEO
 core_version_requirement: ^11
+dependencies:
+  - aeo_hub
