@@ -52,7 +52,7 @@ final class SovScorer implements SovScorerInterface {
           [['role' => 'user', 'content' => $userMessage]],
           [
             'model' => $model,
-            'max_tokens' => 1000,
+            'max_tokens' => 3000,
             'temperature' => 0,
             'json_mode' => TRUE,
           ],
