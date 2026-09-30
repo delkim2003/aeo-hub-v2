@@ -9,7 +9,7 @@ use Drush\Attributes as CLI;
 use Drush\Commands\DrushCommands;
 
 /**
- *
+ * Provides the aeo:sov-run Drush command.
  */
 final class SovRunCommand extends DrushCommands {
 
@@ -18,7 +18,10 @@ final class SovRunCommand extends DrushCommands {
   ) {}
 
   /**
+   * Runs a Share-of-Voice measurement.
    *
+   * @param array $options
+   *   Command options: engines, prompts, n, dry-run.
    */
   #[CLI\Command(name: 'aeo:sov-run')]
   #[CLI\Option(name: 'engines', description: 'Kommagetrennte Engine-IDs.')]

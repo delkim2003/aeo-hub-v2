@@ -9,7 +9,7 @@ use Drush\Attributes as CLI;
 use Drush\Commands\DrushCommands;
 
 /**
- *
+ * Provides the aeo:sov-score Drush command.
  */
 final class SovScoreCommand extends DrushCommands {
 
@@ -18,8 +18,11 @@ final class SovScoreCommand extends DrushCommands {
   ) {}
 
   /**
- *
- */
+   * Scores unscored answers using an AI classifier.
+   *
+   * @param array $options
+   *   Command options: run (int), limit (int).
+   */
   #[CLI\Command(name: 'aeo:sov-score', description: 'Wertet archivierte Antworten mit dem KI-Klassifikator aus.')]
   #[CLI\Option(name: 'run', description: 'Run-ID.')]
   #[CLI\Option(name: 'limit', description: 'Maximale Anzahl Antworten.')]

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_sov\Service;
 
 /**
- *
+ * Provides an interface for running Share-of-Voice measurements.
  */
 interface SovRunnerInterface {
 

@@ -10,7 +10,7 @@ use Drupal\Core\Database\Connection;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 
 /**
- *
+ * Provides the default implementation of SovRunnerInterface.
  */
 final class SovRunner implements SovRunnerInterface {
 
@@ -22,7 +22,13 @@ final class SovRunner implements SovRunnerInterface {
   ) {}
 
   /**
+   * Runs a Share-of-Voice measurement across engines and prompts.
    *
+   * @param array $options
+   *   Options: engines (string[]), prompts (string[]), n (int), dry_run (bool).
+   *
+   * @return array
+   *   Keys: run_id, planned, saved, failed, dry_run.
    */
   public function run(array $options = []): array {
     $settings = $this->configFactory->get('aeo_sov.settings')->get();

@@ -10,7 +10,7 @@ use Drupal\Core\Database\Connection;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 
 /**
- *
+ * Provides the default implementation of SovScorerInterface.
  */
 final class SovScorer implements SovScorerInterface {
 
@@ -22,7 +22,13 @@ final class SovScorer implements SovScorerInterface {
   ) {}
 
   /**
+   * Scores unscored answers using an AI classifier.
    *
+   * @param array $options
+   *   Options: run_id (int), limit (int).
+   *
+   * @return array
+   *   Keys: scored, failed.
    */
   public function score(array $options = []): array {
     $settings = $this->configFactory->get('aeo_sov.settings')->get();
