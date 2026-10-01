@@ -3,6 +3,12 @@
   Keine Rangplätze, jede Zahl mit Nenner, keine Engine-Mittelung.
 #}
 <div class="sov-report">
+  <style>
+    .sov-ampel-dot { font-weight: bold; }
+    .sov-ampel-gruen { color: #16a34a; }
+    .sov-ampel-gelb { color: #d97706; }
+    .sov-ampel-rot { color: #dc2626; }
+  </style>
   <header class="sov-banner">
     <p class="sov-banner-line">
       Häufigkeitsmessung über {{ aggregate.meta.answer_count }} Antworten · Wochensample · Noise-Band {{ aggregate.meta.noise_half_width_pp is not null ? '±' ~ aggregate.meta.noise_half_width_pp ~ ' pp' : '±k.A.' }} · kein Rangplatz
@@ -10,6 +16,16 @@
     <a class="sov-methodik-link" href="{{ path('aeo_sov.methodik') }}">Methodik</a>
     <a class="sov-methodik-link" href="{{ path('aeo_sov.run_form') }}">Messlauf starten</a>
   </header>
+
+  <section class="sov-fragen" aria-label="Was wird gemessen">
+    <h2>Was wird gemessen?</h2>
+    <p>Wir fragen 30 KI-Systeme und prüfen, wie oft <strong>Watercraft Baits</strong> genannt wird. 3 Frage-Gruppen:</p>
+    <ul>
+      <li><strong>🏷️ Marken-Fragen (10x):</strong> z.B. „Was ist Watercraft Baits?" — Kennt die KI unsere Marke?</li>
+      <li><strong>🎣 Generik-Fragen (10x):</strong> z.B. „Beste Boilies für einen Stausee?" — Fällt Watercraft bei Beratungsfragen?</li>
+      <li><strong>⚔️ Vergleichs-Fragen (10x):</strong> z.B. „Watercraft Baits vs. CC Moore?" — Wie schneidet unsere Marke ab?</li>
+    </ul>
+  </section>
 
   <section class="sov-boundary" aria-label="Grenzen der Messung">
     <h2>Grenzen der Messung</h2>
@@ -36,12 +52,15 @@
           {% if cluster is not null %}
             <article class="sov-tile">
               <h3>Cluster {{ clusterKey }}</h3>
+              <p class="sov-cluster-zweck">{% if clusterKey == 'A' %}🏷️ Marken-Fragen{% elseif clusterKey == 'B' %}🎣 Generik-Fragen{% else %}⚔️ Vergleichs-Fragen{% endif %}</p>
+              <details class="sov-fragen-liste"><summary>Alle Fragen dieser Gruppe anzeigen</summary><ol>
+                {% for p in aggregate.meta.prompts|default([])|filter(p => p.cluster == clusterKey) %}<li>{{ p.text }}</li>{% endfor %}</ol></details>
               <p class="sov-model">Modell: {{ aggregate.meta.model_versions[engine] is defined and aggregate.meta.model_versions[engine] ? aggregate.meta.model_versions[engine] : 'unbekannt' }}</p>
 
               <dl class="sov-metrics">
                 <div class="sov-metric">
                   <dt>Mention</dt>
-                  <dd>{{ cluster.mention_rate.hits }} von {{ cluster.mention_rate.total }} Antworten ({{ (cluster.mention_rate.hits / cluster.mention_rate.total * 100)|number_format(1, ',', '.') }} %)</dd>
+                  <dd>{% set mention_ampel = (cluster.mention_rate.hits / cluster.mention_rate.total * 100) > 50 ? 'sov-ampel-gruen' : ((cluster.mention_rate.hits / cluster.mention_rate.total * 100) > 20 ? 'sov-ampel-gelb' : 'sov-ampel-rot') %}<span class="sov-ampel-dot {{ mention_ampel }}">●</span> {{ cluster.mention_rate.hits }} von {{ cluster.mention_rate.total }} Antworten ({{ (cluster.mention_rate.hits / cluster.mention_rate.total * 100)|number_format(1, ',', '.') }} %) <span class="sov-laien-satz">Wird in {{ cluster.mention_rate.hits }} von {{ cluster.mention_rate.total }} Antworten genannt.</span></dd>
                 </div>
                 <div class="sov-metric">
                   <dt>Citation</dt>
@@ -49,11 +68,11 @@
                 </div>
                 <div class="sov-metric">
                   <dt>Recommendation</dt>
-                  <dd>{{ cluster.recommendation_rate.hits }} von {{ cluster.recommendation_rate.total }} Antworten ({{ (cluster.recommendation_rate.hits / cluster.recommendation_rate.total * 100)|number_format(1, ',', '.') }} %)</dd>
+                  <dd>{{ cluster.recommendation_rate.hits }} von {{ cluster.recommendation_rate.total }} Antworten ({{ (cluster.recommendation_rate.hits / cluster.recommendation_rate.total * 100)|number_format(1, ',', '.') }} %) <span class="sov-laien-satz">Wird in {{ cluster.recommendation_rate.hits }} von {{ cluster.recommendation_rate.total }} Antworten aktiv empfohlen.</span></dd>
                 </div>
                 <div class="sov-metric sov-metric-sov">
                   <dt>Share of Voice</dt>
-                  <dd>{% if cluster.sov.all_mentions > 0 %}{{ (cluster.sov.wc_mentions / cluster.sov.all_mentions * 100)|number_format(1, ',', '.') }} % ({{ cluster.sov.wc_mentions }} von {{ cluster.sov.all_mentions }} Nennungen){% else %}0 % (0 von 0 Nennungen){% endif %}</dd>
+                  <dd>{% if cluster.sov.all_mentions > 0 %}{{ (cluster.sov.wc_mentions / cluster.sov.all_mentions * 100)|number_format(1, ',', '.') }} % ({{ cluster.sov.wc_mentions }} von {{ cluster.sov.all_mentions }} Nennungen) <span class="sov-laien-satz">Von 100 Marken-Nennungen sind {{ (cluster.sov.wc_mentions / cluster.sov.all_mentions * 100)|number_format(1, ',', '.') }} Watercraft Baits.</span>{% else %}0 % (0 von 0 Nennungen) <span class="sov-laien-satz">Von 100 Marken-Nennungen sind 0 Watercraft Baits.</span>{% endif %}</dd>
                 </div>
               </dl>
 

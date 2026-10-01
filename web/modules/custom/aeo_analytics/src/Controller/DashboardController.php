@@ -962,6 +962,8 @@ final class DashboardController extends ControllerBase {
       $sovAll = 0;
       $mrHits = 0;
       $mrTotal = 0;
+      $recHits = 0;
+      $recTotal = 0;
       $engineCount = 0;
       $clusterCount = 0;
 
@@ -975,6 +977,9 @@ final class DashboardController extends ControllerBase {
           $mentionRate = $clusterData['mention_rate'] ?? [];
           $mrHits += (int) ($mentionRate['hits'] ?? 0);
           $mrTotal += (int) ($mentionRate['total'] ?? 0);
+          $recRate = $clusterData['recommendation_rate'] ?? [];
+          $recHits += (int) ($recRate['hits'] ?? 0);
+          $recTotal += (int) ($recRate['total'] ?? 0);
         }
       }
 
@@ -983,37 +988,67 @@ final class DashboardController extends ControllerBase {
           '#type' => 'details',
           '#title' => $this->t('Share of Voice (P14, 4 Wochen)'),
           '#open' => TRUE,
-          '#markup' => '<p>Noch keine Share-of-Voice-Daten — erster Lauf im Wochen-Cron.</p>',
+          'empty' => [
+            '#markup' => '<div class="sov-widget"><p>Noch keine Messdaten — <a href="/admin/reports/share-of-voice">ersten Messlauf starten</a>.</p></div>',
+          ],
         ];
       }
 
-      $sovPct = $sovAll > 0 ? number_format(($sovWc / $sovAll) * 100, 1, ',', '.') : '0,0';
-      $mrPct = $mrTotal > 0 ? number_format(($mrHits / $mrTotal) * 100, 1, ',', '.') : '0,0';
+      $mrPctRaw = $mrTotal > 0 ? ($mrHits / $mrTotal) * 100 : 0;
+      $mrPct = (int) round($mrPctRaw);
+      $recPctRaw = $recTotal > 0 ? ($recHits / $recTotal) * 100 : 0;
+      $recPct = (int) round($recPctRaw);
+      $sovPctRaw = $sovAll > 0 ? ($sovWc / $sovAll) * 100 : 0;
+      $sovPct = (int) round($sovPctRaw);
+
+      if ($mrPctRaw > 50) {
+        $ampelColor = '#22c55e';
+      }
+      elseif ($mrPctRaw > 20) {
+        $ampelColor = '#eab308';
+      }
+      else {
+        $ampelColor = '#ef4444';
+      }
+
+      $html = '<div class="sov-widget">'
+        . '<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">'
+        . '<span class="sov-widget-grosszahl" style="font-size:2.4rem;font-weight:700;line-height:1;">' . $mrPct . '</span>'
+        . '<span class="sov-widget-ampel" style="display:inline-block;width:14px;height:14px;border-radius:50%;background:' . $ampelColor . ';"></span>'
+        . '</div>'
+        . '<p style="font-size:1.1rem;margin:0 0 12px 0;">Watercraft Baits wird in ' . $mrPct . ' von 100 KI-Antworten genannt</p>'
+        . '<div class="sov-widget-zweit" style="display:flex;gap:24px;margin-bottom:12px;font-size:0.95rem;color:#555;">'
+        . '<span>Aktiv empfohlen: <strong>' . $recPct . '</strong> von 100 Antworten</span>'
+        . '<span>Marken-Anteil: <strong>' . $sovPct . '%</strong></span>'
+        . '</div>'
+        . '<p class="sov-widget-hinweis" style="font-size:0.85rem;color:#777;margin:0 0 12px 0;">Gemessen über ' . $this->formatPlural($mrTotal, '1 Frage', '@count Fragen') . ' an KI-Systeme (Marken-, Beratungs- und Vergleichs-Fragen). Mehr Details im <a href="/admin/reports/share-of-voice">Vollbericht</a>.</p>'
+        . '<details style="font-size:0.85rem;color:#666;">'
+        . '<summary>Details anzeigen</summary>'
+        . '<p>' . $this->formatPlural($engineCount, '1 Engine', '@count Engines') . ' · ' . $this->formatPlural($clusterCount, '1 Fragengruppe', '@count Fragengruppen') . ' · ' . $this->formatPlural(4, '1 Woche', '@count Wochen') . '-Fenster</p>'
+        . '<p><strong>Share of Voice</strong> = Watercraft-Nennungen ÷ alle Marken-Nennungen. '
+        . '<strong>Mention Rate</strong> = Antworten mit Watercraft-Nennung ÷ alle Antworten. '
+        . '<strong>Recommendation Rate</strong> = Antworten mit aktiver Empfehlung ÷ alle Antworten.</p>'
+        . '<p><a href="/admin/reports/share-of-voice/methodik">Methodik (P14-Messplan)</a> · <a href="/admin/reports/share-of-voice">Vollbericht</a></p>'
+        . '</details>'
+        . '</div>';
 
       return [
         '#type' => 'details',
-        '#title' => $this->t('Share of Voice (P14, 4 Wochen)'),
+        '#title' => $this->t('Share of Voice'),
         '#open' => TRUE,
-        'kpi_cards' => [
-          '#type' => 'container',
-          '#attributes' => ['class' => ['aeo-chat-kpi-grid']],
-          0 => $this->buildChatKpiCard('Share of Voice', $sovPct . ' %'),
-          1 => $this->buildChatKpiCard('Mention Rate', $mrPct . ' %'),
-        ],
-        'subline' => [
-          '#markup' => '<p>' . $this->formatPlural($engineCount, '1 Engine', '@count Engines') . ' · ' . $this->formatPlural($clusterCount, '1 Fragengruppe', '@count Fragengruppen') . ' · ' . $this->formatPlural($mrTotal, '1 Antwort', '@count Antworten') . ' (' . $this->formatPlural(4, '1 Woche', '@count Wochen') . ')</p>',
-        ],
-        'explanation' => [
-          '#markup' => '<p><strong>Share of Voice</strong> = Anteil an allen Marken-Nennungen in KI-Antworten (auch Wettbewerb): Watercraft-Nennungen ÷ alle Marken-Nennungen.</p>' . "\n" . '<p><strong>Mention Rate</strong> = Anteil der geprüften KI-Antworten, die Watercraft überhaupt nennen: Antworten mit Nennung ÷ alle Antworten.</p>' . "\n" . '<p>Basis: wöchentliche Mess-Läufe (Engines × Fragengruppen), 4-Wochen-Fenster. <a href="/admin/reports/share-of-voice/methodik">Methodik (P14-Messplan)</a> · <a href="/admin/reports/share-of-voice">Vollbericht</a></p>',
+        'content' => [
+          '#markup' => Markup::create($html),
         ],
       ];
     }
     catch (\Throwable $e) {
       return [
         '#type' => 'details',
-        '#title' => $this->t('Share of Voice (P14, 4 Wochen)'),
+        '#title' => $this->t('Share of Voice'),
         '#open' => TRUE,
-        '#markup' => '<p>Noch keine Share-of-Voice-Daten — erster Lauf im Wochen-Cron.</p>',
+        'empty' => [
+          '#markup' => '<div class="sov-widget"><p>Noch keine Messdaten — <a href="/admin/reports/share-of-voice">ersten Messlauf starten</a>.</p></div>',
+        ],
       ];
     }
   }

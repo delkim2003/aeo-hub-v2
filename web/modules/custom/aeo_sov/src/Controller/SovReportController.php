@@ -65,7 +65,7 @@ final class SovReportController extends ControllerBase {
     $html = $this->twig->load('@aeo_sov/sov-report.html.twig')->render(['aggregate' => $data]);
 
     return [
-      '#markup' => $html,
+      '#markup' => \Drupal\Core\Render\Markup::create($html),
       '#attached' => ['library' => ['aeo_sov/report']],
       '#cache' => ['max-age' => 0],
     ];

@@ -113,7 +113,7 @@ final class SovAggregator implements SovAggregatorInterface {
           if ($mTrimmed !== '') {
             $allMentions++;
             $brandFreq[$mTrimmed] = ($brandFreq[$mTrimmed] ?? 0) + 1;
-            if (strcasecmp($mTrimmed, 'Watercraft') === 0) {
+            if (preg_match('/^watercraft(\s|$)/i', $mTrimmed) === 1) {
               $wcMentions++;
               $hasMention = TRUE;
             }
@@ -256,6 +256,7 @@ final class SovAggregator implements SovAggregatorInterface {
       'topn' => $topnByCluster,
       'meta' => [
         'prompt_set_version' => (string) ($promptSet['version'] ?? ''),
+        'prompts' => $promptSet['prompts'] ?? [],
         'model_versions' => $modelVersions,
         'scorer_versions' => array_values($scorerVersions),
         'week_label' => $weekLabel,
