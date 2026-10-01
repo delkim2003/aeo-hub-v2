@@ -70,6 +70,7 @@ final class DashboardController extends ControllerBase {
         '#open' => TRUE,
         'table' => $this->buildScoreTable($data['scoreDistribution']),
       ],
+      'sov' => $this->buildSovSection(),
       'crawler' => [
         '#type' => 'details',
         '#title' => $this->t('Crawler-Aktivität'),
@@ -943,6 +944,71 @@ final class DashboardController extends ControllerBase {
         'max-age' => 60,
       ],
     ];
+  }
+
+  /**
+   * Builds the Share of Voice KPI section.
+   *
+   * @return array
+   *   A render array.
+   */
+  private function buildSovSection(): array {
+    try {
+      /** @var \Drupal\aeo_sov\Service\SovAggregatorInterface $aggregator */
+      $aggregator = \Drupal::service('aeo_sov.sov_aggregator');
+      $result = $aggregator->aggregate(['weeks' => 4]);
+
+      $totalHits = 0;
+      $totalMentions = 0;
+      $engineCount = 0;
+      $answerCount = 0;
+
+      foreach (($result['engines'] ?? []) as $engine => $engineData) {
+        $engineCount++;
+        foreach (($engineData['clusters'] ?? []) as $cluster => $clusterData) {
+          $mentionRate = $clusterData['mention_rate'] ?? [];
+          $totalHits += (int) ($mentionRate['hits'] ?? 0);
+          $totalMentions += (int) ($mentionRate['total'] ?? 0);
+          $answerCount++;
+        }
+      }
+
+      if ($totalMentions === 0) {
+        return [
+          '#type' => 'details',
+          '#title' => $this->t('Share of Voice (P14, 4 Wochen)'),
+          '#open' => TRUE,
+          '#markup' => '<p>' . $this->t('Noch keine Share-of-Voice-Daten — erster Lauf im Wochen-Cron.') . '</p>',
+        ];
+      }
+
+      $percentage = ($totalHits / $totalMentions) * 100;
+      $formattedPercentage = number_format($percentage, 1, ',', '.');
+
+      $meta = $result['meta'] ?? [];
+      $weeks = $meta['weeks'] ?? 4;
+
+      return [
+        '#type' => 'details',
+        '#title' => $this->t('Share of Voice (P14, 4 Wochen)'),
+        '#open' => TRUE,
+        'kpi_card' => $this->buildChatKpiCard($this->t('Share of Voice'), $formattedPercentage . ' %'),
+        'subline' => [
+          '#markup' => '<p>' . $this->formatPlural((int) $engineCount, '1 Engine', '@count Engines') . ' · ' . $this->formatPlural((int) $answerCount, '1 Antwort', '@count Antworten') . ' (' . $this->formatPlural((int) $weeks, '1 Woche', '@count Wochen') . ')</p>',
+        ],
+        'link' => [
+          '#markup' => '<p><a href="/admin/reports/share-of-voice">' . $this->t('Vollbericht') . '</a></p>',
+        ],
+      ];
+    }
+    catch (\Throwable $e) {
+      return [
+        '#type' => 'details',
+        '#title' => $this->t('Share of Voice (P14, 4 Wochen)'),
+        '#open' => TRUE,
+        '#markup' => '<p>' . $this->t('Noch keine Share-of-Voice-Daten — erster Lauf im Wochen-Cron.') . '</p>',
+      ];
+    }
   }
 
 }
