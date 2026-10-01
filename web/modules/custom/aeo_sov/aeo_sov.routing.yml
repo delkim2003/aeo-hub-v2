@@ -17,3 +17,13 @@ aeo_sov.methodik:
     _permission: 'access site reports'
   options:
     _admin_route: TRUE
+
+aeo_sov.run_form:
+  path: '/admin/reports/share-of-voice/run'
+  defaults:
+    _form: '\Drupal\aeo_sov\Form\SovRunForm'
+    _title: 'Messlauf starten'
+  requirements:
+    _permission: 'access site reports'
+  options:
+    _admin_route: TRUE
