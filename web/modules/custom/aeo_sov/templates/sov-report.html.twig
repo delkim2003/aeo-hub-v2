@@ -68,7 +68,7 @@
               </p>
 
               {% if cluster.noise_band.baseline_missing is defined and cluster.noise_band.baseline_missing > 0 %}
-                <p class="sov-noise sov-noise-baseline">Baseline-Phase ({{ cluster.noise_band.baseline_missing }} von 4 Vorlaufwochen) — keine Aussage möglich.</p>
+                <p class="sov-noise sov-noise-baseline">Baseline-Phase: {{ cluster.noise_band.baseline_missing }} von 4 Vorlaufwochen fehlen noch — keine Aussage möglich (Noise-Band erst ab 4 vollständigen Vorlaufwochen).</p>
               {% else %}
                 <p class="sov-noise">Noise-Band: {{ (cluster.noise_band.min * 100)|number_format(1, ',', '.') }}–{{ (cluster.noise_band.max * 100)|number_format(1, ',', '.') }} pp (rollierend 4 Wochen)</p>
               {% endif %}

@@ -29,7 +29,7 @@ final class GeminiFreeClient {
     }
 
     $apiKey = $this->getApiKey();
-    $model = $model ?: 'gemini-2.0-flash';
+    $model = preg_replace('/^gemini:/', '', $model) ?: 'gemini-2.0-flash';
     $maxTokens = $options['max_tokens'] ?? 4096;
     $temperature = $options['temperature'] ?? 0.7;
 
@@ -53,7 +53,7 @@ final class GeminiFreeClient {
     }
 
     $url = sprintf(
-      'https://generativelanguage.googleapis.com/v1/models/%s:generateContent?key=%s',
+      'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s',
       $model,
       $apiKey,
     );
@@ -98,7 +98,7 @@ final class GeminiFreeClient {
       }
 
       if (($code === 429 || $code >= 500) && $attempt < 2) {
-        $sleep = ($attempt + 1) * 2;
+        $sleep = 60;
         $this->loggerFactory->get('aeo_sov')->warning('Gemini Retry @attempt nach @code (sleep @sleep): @msg', [
           '@attempt' => $attempt + 1,
           '@code' => $code,

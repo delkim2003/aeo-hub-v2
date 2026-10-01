@@ -101,24 +101,16 @@ final class SovRunner implements SovRunnerInterface {
       foreach ($allPrompts as $p) {
         for ($i = 0; $i < $n; $i++) {
           try {
-            $res = $this->llmClient->chat(
-              [['role' => 'user', 'content' => $p['text']]],
-              [
-                'model' => $eng['model'],
-                'max_tokens' => $settings['max_answer_tokens'] ?? 4096,
-                'temperature' => $settings['temperature'] ?? 0.7,
-              ],
-            );
+            $useGemini = ($eng['provider'] ?? '') === 'gemini_free' || $engId === 'gemini_free';
+            $opts = ['model' => $eng['model'], 'max_tokens' => $settings['max_answer_tokens'] ?? 4096, 'temperature' => $settings['temperature'] ?? 0.7] + ($useGemini ? ['web_search' => TRUE] : []);
+            $chat = fn(string $t): array => $useGemini ? $this->geminiClient->chat($t, $opts) : $this->llmClient->chat($t, $opts);
+            $res = $chat($p['text']);
+            if ($useGemini) {
+              sleep(10);
+            }
 
             if (empty($res['content'])) {
-              $res = $this->llmClient->chat(
-                [['role' => 'user', 'content' => $p['text']]],
-                [
-                  'model' => $eng['model'],
-                  'max_tokens' => $settings['max_answer_tokens'] ?? 4096,
-                  'temperature' => $settings['temperature'] ?? 0.7,
-                ],
-              );
+              $res = $chat($p['text']);
             }
             if (empty($res['content'])) {
               $failed++;
@@ -276,9 +268,9 @@ final class SovRunner implements SovRunnerInterface {
 
       $provider = $eng['provider'] ?? 'openrouter';
 
-      if ($provider === 'gemini_free') {
+      if ($provider === 'gemini_free' || $engId === 'gemini_free') {
         $res = $this->geminiClient->chat(
-          [['role' => 'user', 'content' => $step['prompt_text']]],
+          $step['prompt_text'],
           [
             'model' => $eng['model'],
             'max_tokens' => $settings['max_answer_tokens'] ?? 4096,
