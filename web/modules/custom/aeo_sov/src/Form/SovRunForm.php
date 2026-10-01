@@ -1,0 +1,139 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\aeo_sov\Form;
+
+use Drupal\Core\Form\FormBase;
+use Drupal\Core\Form\FormStateInterface;
+
+/**
+ * Form to trigger a manual SOV measurement run.
+ */
+class SovRunForm extends FormBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getFormId(): string {
+    return 'aeo_sov_run_form';
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function buildForm(array $form, FormStateInterface $form_state): array {
+    $form['description'] = [
+      '#markup' => '<p>' . $this->t('Manueller Mess-Lauf (P14) — nur per Klick, nie automatisch.') . '</p>',
+    ];
+
+    $form['n'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Messumfang'),
+      '#options' => [
+        '1' => $this->t('Validierung n=1 (30×4) — ca. 6–7 €'),
+        '5' => $this->t('Volle Messung n=5 (600 Antw.) — ca. 25–30 €'),
+      ],
+      '#default_value' => '1',
+      '#required' => TRUE,
+    ];
+
+    $form['actions'] = ['#type' => 'actions'];
+    $form['actions']['submit'] = [
+      '#type' => 'submit',
+      '#value' => $this->t('Messlauf starten'),
+    ];
+
+    return $form;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
+    $n = (int) $form_state->getValue('n');
+
+    $runner = \Drupal::service('aeo_sov.sov_runner');
+    $runId = $runner->startRun($n);
+
+    $steps = $runner->steps($n);
+    $operations = [];
+
+    foreach ($steps as $step) {
+      $operations[] = [
+        static::class . '::batchStep',
+        [$runId, $step],
+      ];
+    }
+
+    $scorer = \Drupal::service('aeo_sov.sov_scorer');
+    $pending = $scorer->pending($runId);
+    foreach ($pending as $row) {
+      $operations[] = [
+        static::class . '::batchScore',
+        [$runId, (array) $row],
+      ];
+    }
+
+    $operations[] = [
+      static::class . '::batchFinish',
+      [$runId],
+    ];
+
+    $batch = [
+      'title' => $this->t('Messlauf'),
+      'operations' => $operations,
+      'finished' => static::class . '::batchFinished',
+    ];
+    batch_set($batch);
+  }
+
+  /**
+   * Batch callback: execute a single measurement step.
+   */
+  public static function batchStep(int $runId, array $step, array &$context): void {
+    $runner = \Drupal::service('aeo_sov.sov_runner');
+    $ok = $runner->executeStep($runId, $step);
+    $context['message'] = $step['engine_id'] . '/' . $step['prompt_id'] . ($ok ? ' ok' : ' FEHLER');
+    $context['results'][] = $ok ? 1 : 0;
+  }
+
+  /**
+   * Batch callback: score a single pending row.
+   */
+  public static function batchScore(int $runId, array $row, array &$context): void {
+    $scorer = \Drupal::service('aeo_sov.sov_scorer');
+    $ok = $scorer->scoreRow((object) $row);
+    $context['message'] = 'Score ' . $row['prompt_id'];
+    $context['results'][] = $ok ? 1 : 0;
+  }
+
+  /**
+   * Batch callback: finalize the run.
+   */
+  public static function batchFinish(int $runId, array &$context): void {
+    $runner = \Drupal::service('aeo_sov.sov_runner');
+    $runner->completeRun($runId);
+
+    $scorer = \Drupal::service('aeo_sov.sov_scorer');
+    $scorer->markRunScored([$runId]);
+
+    $state = \Drupal::service('aeo_sov.sov_run_state');
+    $s = $state->status($runId);
+
+    \Drupal::messenger()->addStatus(
+      'Messlauf fertig: ' . $s['saved'] . '/' . $s['planned'] . ' gespeichert, '
+      . $s['scored'] . ' gescored — Report: /admin/reports/share-of-voice'
+    );
+  }
+
+  /**
+   * Batch finished callback.
+   */
+  public static function batchFinished(bool $success, array $results, array $operations): void {
+    if (!$success) {
+      \Drupal::messenger()->addError('Abgebrochen — Teilresultate bleiben, neuer Lauf ergänzt Scoring.');
+    }
+  }
+
+}
