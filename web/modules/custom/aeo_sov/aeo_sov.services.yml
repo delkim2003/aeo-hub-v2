@@ -1,7 +1,7 @@
 services:
   aeo_sov.sov_runner:
     class: Drupal\aeo_sov\Service\SovRunner
-    arguments: ['@aeo_hub.llm_client', '@config.factory', '@database', '@logger.factory']
+    arguments: ['@aeo_hub.llm_client', '@config.factory', '@database', '@logger.factory', '@aeo_sov.gemini_client']
   Drupal\aeo_sov\Service\SovRunnerInterface: '@aeo_sov.sov_runner'
   aeo_sov.sov_scorer:
     class: Drupal\aeo_sov\Service\SovScorer
@@ -14,3 +14,6 @@ services:
   aeo_sov.sov_run_state:
     class: Drupal\aeo_sov\Service\SovRunState
     arguments: ['@database']
+  aeo_sov.gemini_client:
+    class: Drupal\aeo_sov\Service\GeminiFreeClient
+    arguments: ['@config.factory', '@http_client_factory', '@cache.default', '@logger.factory']

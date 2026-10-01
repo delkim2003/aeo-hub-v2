@@ -19,6 +19,7 @@ final class SovRunner implements SovRunnerInterface {
     private readonly ConfigFactoryInterface $configFactory,
     private readonly Connection $database,
     private readonly LoggerChannelFactoryInterface $loggerFactory,
+    private readonly GeminiFreeClient $geminiClient,
   ) {}
 
   /**
@@ -273,16 +274,20 @@ final class SovRunner implements SovRunnerInterface {
         return FALSE;
       }
 
-      $res = $this->llmClient->chat(
-        [['role' => 'user', 'content' => $step['prompt_text']]],
-        [
-          'model' => $eng['model'],
-          'max_tokens' => $settings['max_answer_tokens'] ?? 4096,
-          'temperature' => $settings['temperature'] ?? 0.7,
-        ],
-      );
+      $provider = $eng['provider'] ?? 'openrouter';
 
-      if (empty($res['content'])) {
+      if ($provider === 'gemini_free') {
+        $res = $this->geminiClient->chat(
+          [['role' => 'user', 'content' => $step['prompt_text']]],
+          [
+            'model' => $eng['model'],
+            'max_tokens' => $settings['max_answer_tokens'] ?? 4096,
+            'temperature' => $settings['temperature'] ?? 0.7,
+            'web_search' => TRUE,
+          ],
+        );
+      }
+      else {
         $res = $this->llmClient->chat(
           [['role' => 'user', 'content' => $step['prompt_text']]],
           [
@@ -291,6 +296,17 @@ final class SovRunner implements SovRunnerInterface {
             'temperature' => $settings['temperature'] ?? 0.7,
           ],
         );
+
+        if (empty($res['content'])) {
+          $res = $this->llmClient->chat(
+            [['role' => 'user', 'content' => $step['prompt_text']]],
+            [
+              'model' => $eng['model'],
+              'max_tokens' => $settings['max_answer_tokens'] ?? 4096,
+              'temperature' => $settings['temperature'] ?? 0.7,
+            ],
+          );
+        }
       }
 
       if (empty($res['content'])) {

@@ -1,0 +1,130 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\aeo_sov\Service;
+
+use Drupal\Core\Cache\CacheBackendInterface;
+use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use GuzzleHttp\Exception\GuzzleException;
+
+final class GeminiFreeClient {
+
+  public function __construct(
+    private readonly ConfigFactoryInterface $configFactory,
+    private readonly object $httpClientFactory,
+    private readonly CacheBackendInterface $cache,
+    private readonly LoggerChannelFactoryInterface $loggerFactory,
+  ) {}
+
+  public function chat(array $prompt, array $options = []): array {
+    $promptText = is_string($prompt) ? $prompt : (is_array($prompt) && isset($prompt[0]['content']) ? $prompt[0]['content'] : serialize($prompt));
+    $model = $options['model'] ?? '';
+    $jsonMode = $options['json_mode'] ?? FALSE;
+
+    $cid = 'aeo_sov:llm:' . md5(serialize([$model, $promptText, $jsonMode]));
+    if ($cached = $this->cache->get($cid)) {
+      return ['content' => $cached->data];
+    }
+
+    $apiKey = $this->getApiKey();
+    $model = $model ?: 'gemini-2.0-flash';
+    $maxTokens = $options['max_tokens'] ?? 4096;
+    $temperature = $options['temperature'] ?? 0.7;
+
+    $body = [
+      'contents' => [
+        ['parts' => [['text' => $promptText]]],
+      ],
+      'generationConfig' => [
+        'maxOutputTokens' => $maxTokens,
+        'temperature' => $temperature,
+      ],
+    ];
+
+    if ($jsonMode) {
+      $body['generationConfig']['responseMimeType'] = 'application/json';
+    }
+
+    $webSearch = $options['web_search'] ?? TRUE;
+    if ($webSearch && !$jsonMode) {
+      $body['tools'] = [['google_search' => new \stdClass()]];
+    }
+
+    $url = sprintf(
+      'https://generativelanguage.googleapis.com/v1/models/%s:generateContent?key=%s',
+      $model,
+      $apiKey,
+    );
+
+    $result = $this->doRequest($url, $body);
+
+    $this->cache->set($cid, $result['content'], time() + 604800);
+
+    return $result;
+  }
+
+  private function doRequest(string $url, array $body, int $attempt = 0): array {
+    /** @var \GuzzleHttp\ClientInterface $client */
+    $client = $this->httpClientFactory->fromOptions([
+      'timeout' => 120,
+    ]);
+
+    try {
+      $response = $client->request('POST', $url, [
+        'headers' => ['Content-Type' => 'application/json'],
+        'body' => json_encode($body, JSON_THROW_ON_ERROR),
+      ]);
+
+      $data = json_decode((string) $response->getBody(), TRUE);
+
+      if (!empty($data['candidates'][0]['content']['parts'])) {
+        $text = '';
+        foreach ($data['candidates'][0]['content']['parts'] as $part) {
+          $text .= $part['text'] ?? '';
+        }
+        if ($text !== '') {
+          return ['content' => $text];
+        }
+      }
+
+      throw new \RuntimeException('Gemini: Kein Text in Antwort: ' . json_encode($data));
+    }
+    catch (GuzzleException $e) {
+      $code = 0;
+      if ($e instanceof \GuzzleHttp\Exception\ClientException || $e instanceof \GuzzleHttp\Exception\ServerException) {
+        $code = $e->getResponse()->getStatusCode();
+      }
+
+      if (($code === 429 || $code >= 500) && $attempt < 2) {
+        $sleep = ($attempt + 1) * 2;
+        $this->loggerFactory->get('aeo_sov')->warning('Gemini Retry @attempt nach @code (sleep @sleep): @msg', [
+          '@attempt' => $attempt + 1,
+          '@code' => $code,
+          '@sleep' => $sleep,
+          '@msg' => $e->getMessage(),
+        ]);
+        sleep($sleep);
+        return $this->doRequest($url, $body, $attempt + 1);
+      }
+
+      throw new \RuntimeException('Gemini API Fehler: ' . $e->getMessage(), 0, $e);
+    }
+  }
+
+  private function getApiKey(): string {
+    $key = $this->configFactory->get('aeo_sov.settings')->get('gemini_api_key');
+    if (!empty($key)) {
+      return $key;
+    }
+
+    $key = getenv('GEMINI_API_KEY');
+    if (!empty($key)) {
+      return $key;
+    }
+
+    throw new \RuntimeException('Kein Gemini API Key konfiguriert (aeo_sov.settings.gemini_api_key oder GEMINI_API_KEY).');
+  }
+
+}
