@@ -178,4 +178,173 @@ final class SovRunner implements SovRunnerInterface {
     ];
   }
 
+  /**
+   * Creates a new run row and returns the run_id.
+   *
+   * @param int $n
+   *   Number of repetitions per engine/prompt combination.
+   *
+   * @return int
+   *   The new run_id.
+   */
+  public function startRun(int $n): int {
+    $settings = $this->configFactory->get('aeo_sov.settings')->get();
+    $set = $this->configFactory->get('aeo_sov.prompt_set')->get();
+
+    $allEngines = $settings['engines'] ?? [];
+    $allPrompts = $set['prompts'] ?? [];
+    $planned = count($allEngines) * count($allPrompts) * $n;
+
+    $this->database->update('aeo_sov_run')
+      ->fields([
+        'status' => 'failed',
+        'completed' => time(),
+        'notes' => 'aborted: stale running (>6h)',
+      ])
+      ->condition('status', 'running')
+      ->condition('started', time() - 21600, '<')
+      ->execute();
+
+    return (int) $this->database->insert('aeo_sov_run')
+      ->fields([
+        'started' => time(),
+        'status' => 'running',
+        'prompt_set_version' => $set['version'] ?? '',
+        'n_repetitions' => $n,
+        'notes' => 'planned:' . $planned,
+      ])
+      ->execute();
+  }
+
+  /**
+   * Returns a list of individual steps (engine x prompt) for manual execution.
+   *
+   * @param int $n
+   *   Number of repetitions per engine/prompt combination.
+   *
+   * @return array
+   *   List of ['engine_id', 'prompt_id', 'prompt_text'].
+   */
+  public function steps(int $n): array {
+    $settings = $this->configFactory->get('aeo_sov.settings')->get();
+    $set = $this->configFactory->get('aeo_sov.prompt_set')->get();
+
+    $allEngines = $settings['engines'] ?? [];
+    $allPrompts = $set['prompts'] ?? [];
+
+    $steps = [];
+    foreach ($allEngines as $engId => $eng) {
+      foreach ($allPrompts as $p) {
+        for ($i = 0; $i < $n; $i++) {
+          $steps[] = [
+            'engine_id' => $engId,
+            'prompt_id' => $p['id'],
+            'prompt_text' => $p['text'],
+          ];
+        }
+      }
+    }
+
+    return $steps;
+  }
+
+  /**
+   * Executes exactly one LLM step and persists the answer.
+   *
+   * @param int $runId
+   *   The run_id to associate the answer with.
+   * @param array $step
+   *   Step with keys engine_id, prompt_id, prompt_text.
+   *
+   * @return bool
+   *   TRUE on success, FALSE on failure.
+   */
+  public function executeStep(int $runId, array $step): bool {
+    try {
+      $settings = $this->configFactory->get('aeo_sov.settings')->get();
+      $allEngines = $settings['engines'] ?? [];
+
+      $engId = $step['engine_id'];
+      $eng = $allEngines[$engId] ?? NULL;
+      if ($eng === NULL) {
+        $this->loggerFactory->get('aeo_sov')->warning('executeStep: Unbekannte Engine @engine', [
+          '@engine' => $engId,
+        ]);
+        return FALSE;
+      }
+
+      $res = $this->llmClient->chat(
+        [['role' => 'user', 'content' => $step['prompt_text']]],
+        [
+          'model' => $eng['model'],
+          'max_tokens' => $settings['max_answer_tokens'] ?? 4096,
+          'temperature' => $settings['temperature'] ?? 0.7,
+        ],
+      );
+
+      if (empty($res['content'])) {
+        $res = $this->llmClient->chat(
+          [['role' => 'user', 'content' => $step['prompt_text']]],
+          [
+            'model' => $eng['model'],
+            'max_tokens' => $settings['max_answer_tokens'] ?? 4096,
+            'temperature' => $settings['temperature'] ?? 0.7,
+          ],
+        );
+      }
+
+      if (empty($res['content'])) {
+        $this->loggerFactory->get('aeo_sov')->warning('executeStep: Kein Inhalt nach Retry (@engine / @prompt)', [
+          '@engine' => $engId,
+          '@prompt' => $step['prompt_id'],
+        ]);
+        return FALSE;
+      }
+
+      $this->database->insert('aeo_sov_answer')
+        ->fields([
+          'run_id' => $runId,
+          'timestamp' => time(),
+          'engine' => $engId,
+          'model_version' => $res['model'] ?? $eng['model'],
+          'prompt_id' => $step['prompt_id'],
+          'prompt_text' => $step['prompt_text'],
+          'answer_text' => $res['content'],
+          'mentions' => NULL,
+          'citations' => NULL,
+          'recommendation' => 0,
+          'first_mention_position' => NULL,
+          'sentiment' => NULL,
+          'scorer_version' => NULL,
+        ])
+        ->execute();
+
+      return TRUE;
+    }
+    catch (\Throwable $e) {
+      $this->loggerFactory->get('aeo_sov')->warning('executeStep fehlgeschlagen (@engine / @prompt): @msg', [
+        '@engine' => $step['engine_id'] ?? '?',
+        '@prompt' => $step['prompt_id'] ?? '?',
+        '@msg' => $e->getMessage(),
+      ]);
+      return FALSE;
+    }
+  }
+
+  /**
+   * Marks a run as completed.
+   *
+   * @param int $runId
+   *   The run_id to complete.
+   */
+  public function completeRun(int $runId): void {
+    $this->database->update('aeo_sov_run')
+      ->fields([
+        'status' => 'completed',
+        'completed' => time(),
+      ])
+      ->condition('run_id', $runId)
+      ->execute();
+  }
+
 }

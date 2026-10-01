@@ -11,3 +11,6 @@ services:
     class: Drupal\aeo_sov\Service\SovAggregator
     arguments: ['@config.factory', '@database']
   Drupal\aeo_sov\Service\SovAggregatorInterface: '@aeo_sov.sov_aggregator'
+  aeo_sov.sov_run_state:
+    class: Drupal\aeo_sov\Service\SovRunState
+    arguments: ['@database']
