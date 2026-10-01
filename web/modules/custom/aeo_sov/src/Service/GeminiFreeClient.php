@@ -18,8 +18,8 @@ final class GeminiFreeClient {
     private readonly LoggerChannelFactoryInterface $loggerFactory,
   ) {}
 
-  public function chat(array $prompt, array $options = []): array {
-    $promptText = is_string($prompt) ? $prompt : (is_array($prompt) && isset($prompt[0]['content']) ? $prompt[0]['content'] : serialize($prompt));
+  public function chat(string $prompt, array $options = []): array {
+    $promptText = $prompt;
     $model = $options['model'] ?? '';
     $jsonMode = $options['json_mode'] ?? FALSE;
 
