@@ -958,46 +958,53 @@ final class DashboardController extends ControllerBase {
       $aggregator = \Drupal::service('aeo_sov.sov_aggregator');
       $result = $aggregator->aggregate(['weeks' => 4]);
 
-      $totalHits = 0;
-      $totalMentions = 0;
+      $sovWc = 0;
+      $sovAll = 0;
+      $mrHits = 0;
+      $mrTotal = 0;
       $engineCount = 0;
-      $answerCount = 0;
+      $clusterCount = 0;
 
-      foreach (($result['engines'] ?? []) as $engine => $engineData) {
+      foreach (($result['engines'] ?? []) as $engineData) {
         $engineCount++;
-        foreach (($engineData['clusters'] ?? []) as $cluster => $clusterData) {
+        foreach (($engineData['clusters'] ?? []) as $clusterData) {
+          $clusterCount++;
+          $sov = $clusterData['sov'] ?? [];
+          $sovWc += (int) ($sov['wc_mentions'] ?? 0);
+          $sovAll += (int) ($sov['all_mentions'] ?? 0);
           $mentionRate = $clusterData['mention_rate'] ?? [];
-          $totalHits += (int) ($mentionRate['hits'] ?? 0);
-          $totalMentions += (int) ($mentionRate['total'] ?? 0);
-          $answerCount++;
+          $mrHits += (int) ($mentionRate['hits'] ?? 0);
+          $mrTotal += (int) ($mentionRate['total'] ?? 0);
         }
       }
 
-      if ($totalMentions === 0) {
+      if ($sovAll === 0 && $mrTotal === 0) {
         return [
           '#type' => 'details',
           '#title' => $this->t('Share of Voice (P14, 4 Wochen)'),
           '#open' => TRUE,
-          '#markup' => '<p>' . $this->t('Noch keine Share-of-Voice-Daten — erster Lauf im Wochen-Cron.') . '</p>',
+          '#markup' => '<p>Noch keine Share-of-Voice-Daten — erster Lauf im Wochen-Cron.</p>',
         ];
       }
 
-      $percentage = ($totalHits / $totalMentions) * 100;
-      $formattedPercentage = number_format($percentage, 1, ',', '.');
-
-      $meta = $result['meta'] ?? [];
-      $weeks = $meta['weeks'] ?? 4;
+      $sovPct = $sovAll > 0 ? number_format(($sovWc / $sovAll) * 100, 1, ',', '.') : '0,0';
+      $mrPct = $mrTotal > 0 ? number_format(($mrHits / $mrTotal) * 100, 1, ',', '.') : '0,0';
 
       return [
         '#type' => 'details',
         '#title' => $this->t('Share of Voice (P14, 4 Wochen)'),
         '#open' => TRUE,
-        'kpi_card' => $this->buildChatKpiCard($this->t('Share of Voice'), $formattedPercentage . ' %'),
-        'subline' => [
-          '#markup' => '<p>' . $this->formatPlural((int) $engineCount, '1 Engine', '@count Engines') . ' · ' . $this->formatPlural((int) $answerCount, '1 Antwort', '@count Antworten') . ' (' . $this->formatPlural((int) $weeks, '1 Woche', '@count Wochen') . ')</p>',
+        'kpi_cards' => [
+          '#type' => 'container',
+          '#attributes' => ['class' => ['aeo-chat-kpi-grid']],
+          0 => $this->buildChatKpiCard('Share of Voice', $sovPct . ' %'),
+          1 => $this->buildChatKpiCard('Mention Rate', $mrPct . ' %'),
         ],
-        'link' => [
-          '#markup' => '<p><a href="/admin/reports/share-of-voice">' . $this->t('Vollbericht') . '</a></p>',
+        'subline' => [
+          '#markup' => '<p>' . $this->formatPlural($engineCount, '1 Engine', '@count Engines') . ' · ' . $this->formatPlural($clusterCount, '1 Fragengruppe', '@count Fragengruppen') . ' · ' . $this->formatPlural($mrTotal, '1 Antwort', '@count Antworten') . ' (' . $this->formatPlural(4, '1 Woche', '@count Wochen') . ')</p>',
+        ],
+        'explanation' => [
+          '#markup' => '<p><strong>Share of Voice</strong> = Anteil an allen Marken-Nennungen in KI-Antworten (auch Wettbewerb): Watercraft-Nennungen ÷ alle Marken-Nennungen.</p>' . "\n" . '<p><strong>Mention Rate</strong> = Anteil der geprüften KI-Antworten, die Watercraft überhaupt nennen: Antworten mit Nennung ÷ alle Antworten.</p>' . "\n" . '<p>Basis: wöchentliche Mess-Läufe (Engines × Fragengruppen), 4-Wochen-Fenster. <a href="/admin/reports/share-of-voice/methodik">Methodik (P14-Messplan)</a> · <a href="/admin/reports/share-of-voice">Vollbericht</a></p>',
         ],
       ];
     }
@@ -1006,7 +1013,7 @@ final class DashboardController extends ControllerBase {
         '#type' => 'details',
         '#title' => $this->t('Share of Voice (P14, 4 Wochen)'),
         '#open' => TRUE,
-        '#markup' => '<p>' . $this->t('Noch keine Share-of-Voice-Daten — erster Lauf im Wochen-Cron.') . '</p>',
+        '#markup' => '<p>Noch keine Share-of-Voice-Daten — erster Lauf im Wochen-Cron.</p>',
       ];
     }
   }

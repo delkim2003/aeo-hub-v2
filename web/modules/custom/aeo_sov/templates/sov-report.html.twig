@@ -40,19 +40,19 @@
               <dl class="sov-metrics">
                 <div class="sov-metric">
                   <dt>Mention</dt>
-                  <dd>{{ cluster.mention_rate.hits }} von {{ cluster.mention_rate.total }} Antworten ({{ (cluster.mention_rate.hits / cluster.mention_rate.total * 100)|round(1) }}%)</dd>
+                  <dd>{{ cluster.mention_rate.hits }} von {{ cluster.mention_rate.total }} Antworten ({{ (cluster.mention_rate.hits / cluster.mention_rate.total * 100)|number_format(1, ',', '.') }} %)</dd>
                 </div>
                 <div class="sov-metric">
                   <dt>Citation</dt>
-                  <dd>{{ cluster.citation_rate.hits }} von {{ cluster.citation_rate.total }} Antworten ({{ (cluster.citation_rate.hits / cluster.citation_rate.total * 100)|round(1) }}%)</dd>
+                  <dd>{{ cluster.citation_rate.hits }} von {{ cluster.citation_rate.total }} Antworten ({{ (cluster.citation_rate.hits / cluster.citation_rate.total * 100)|number_format(1, ',', '.') }} %)</dd>
                 </div>
                 <div class="sov-metric">
                   <dt>Recommendation</dt>
-                  <dd>{{ cluster.recommendation_rate.hits }} von {{ cluster.recommendation_rate.total }} Antworten ({{ (cluster.recommendation_rate.hits / cluster.recommendation_rate.total * 100)|round(1) }}%)</dd>
+                  <dd>{{ cluster.recommendation_rate.hits }} von {{ cluster.recommendation_rate.total }} Antworten ({{ (cluster.recommendation_rate.hits / cluster.recommendation_rate.total * 100)|number_format(1, ',', '.') }} %)</dd>
                 </div>
                 <div class="sov-metric sov-metric-sov">
                   <dt>Share of Voice</dt>
-                  <dd>{% if cluster.sov.all_mentions > 0 %}{{ (cluster.sov.wc_mentions / cluster.sov.all_mentions * 100)|round(1) }}% ({{ cluster.sov.wc_mentions }} von {{ cluster.sov.all_mentions }} Nennungen){% else %}0% (0 von 0 Nennungen){% endif %}</dd>
+                  <dd>{% if cluster.sov.all_mentions > 0 %}{{ (cluster.sov.wc_mentions / cluster.sov.all_mentions * 100)|number_format(1, ',', '.') }} % ({{ cluster.sov.wc_mentions }} von {{ cluster.sov.all_mentions }} Nennungen){% else %}0 % (0 von 0 Nennungen){% endif %}</dd>
                 </div>
               </dl>
 
@@ -63,13 +63,13 @@
               </p>
 
               <p class="sov-sentiment">
-                Sentiment: +{{ (cluster.sentiment.positive * 100)|round(1) }}% · ={{ (cluster.sentiment.neutral * 100)|round(1) }}% · −{{ (cluster.sentiment.negative * 100)|round(1) }}% (Anteile der {{ cluster.mention_rate.total }} Antworten)
+                Sentiment: +{{ (cluster.sentiment.positive * 100)|number_format(1, ',', '.') }} % · ={{ (cluster.sentiment.neutral * 100)|number_format(1, ',', '.') }} % · −{{ (cluster.sentiment.negative * 100)|number_format(1, ',', '.') }} % (Anteile der {{ cluster.mention_rate.total }} Antworten)
               </p>
 
               {% if cluster.noise_band.baseline_missing is defined and cluster.noise_band.baseline_missing > 0 %}
                 <p class="sov-noise sov-noise-baseline">Baseline-Phase ({{ cluster.noise_band.baseline_missing }} von 4 Vorlaufwochen) — keine Aussage möglich.</p>
               {% else %}
-                <p class="sov-noise">Noise-Band: {{ (cluster.noise_band.min * 100)|round(1) }}–{{ (cluster.noise_band.max * 100)|round(1) }} pp (rollierend 4 Wochen)</p>
+                <p class="sov-noise">Noise-Band: {{ (cluster.noise_band.min * 100)|number_format(1, ',', '.') }}–{{ (cluster.noise_band.max * 100)|number_format(1, ',', '.') }} pp (rollierend 4 Wochen)</p>
               {% endif %}
 
               <div class="sov-topn">
