@@ -5,38 +5,13 @@
  * AEO SoV – Share-of-Voice-Messung (P14).
  */
 
-use Drupal\Core\Database\Database;
-
 /**
  * Implements hook_cron().
  *
- * Drupal-Cron → 6-Tage-Gate → Wochenlauf inkl. Scoring.
+ * [SOV-04, 01.10.2026] DEAKTIVIERT: Automatische Mess-Läufe finden NICHT mehr statt
+ * (Philipp: „diese Läufe nur manuell über einen Button und Fortschrittsbalken … nie automatisch").
+ * Ersatz: manueller Lauf-Button auf /admin/reports/share-of-voice (SOV-04).
  */
 function aeo_sov_cron(): void {
-  $connection = Database::getConnection();
-  $last = $connection->query('SELECT MAX(started) FROM {aeo_sov_run}')->fetchField();
-
-  if ($last && (time() - (int) $last) < 6 * 86400) {
-    \Drupal::logger('aeo_sov')->debug('SoV-Cron: letzter Lauf noch jung');
-    return;
-  }
-
-  try {
-    $runner = \Drupal::service('aeo_sov.sov_runner');
-    $scorer = \Drupal::service('aeo_sov.sov_scorer');
-
-    $runResult = $runner->run();
-    $scoreResult = $scorer->score(['run_id' => $runResult['run_id'] ?? 0]);
-
-    \Drupal::logger('aeo_sov')->info('SoV-Wochenlauf: saved @s failed @f scored @c', [
-      '@s' => $runResult['saved'] ?? 0,
-      '@f' => $runResult['failed'] ?? 0,
-      '@c' => $scoreResult['scored'] ?? 0,
-    ]);
-  }
-  catch (\Throwable $e) {
-    \Drupal::logger('aeo_sov')->error('SoV-Cron fehlgeschlagen: @msg', [
-      '@msg' => $e->getMessage(),
-    ]);
-  }
+  // Intentional no-op. Auslösung nur manuell per UI.
 }
