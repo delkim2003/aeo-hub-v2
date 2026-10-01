@@ -58,7 +58,7 @@
 
               <p class="sov-position">
                 <span class="sov-position-label">Ø Nennwert der ersten Erwähnung (KEIN Rang)</span>
-                <span class="sov-position-value">{{ cluster.avg_position is not null ? cluster.avg_position : '–' }}</span>
+                <span class="sov-position-value">{{ cluster.avg_position is not null ? cluster.avg_position|number_format(1, ',', '.') : '–' }}</span>
                 <span class="sov-position-note">auf Basis von {{ cluster.mention_rate.hits }} Erwähnungen</span>
               </p>
 

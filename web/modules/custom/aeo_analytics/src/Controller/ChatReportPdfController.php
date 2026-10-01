@@ -125,7 +125,7 @@ final class ChatReportPdfController extends ControllerBase {
         $name = htmlspecialchars((string) ($cat['category'] ?? ''));
         $color = $colors[$i % count($colors)];
         $intentBars .= '<div style="margin:5px 0;">'
-          . '<div style="font-size:11px;margin-bottom:2px;"><strong>' . $name . '</strong> — ' . number_format($pct, 1, ',', '.') . '%</div>'
+          . '<div style="font-size:11px;margin-bottom:2px;"><strong>' . $name . '</strong> — ' . number_format($pct, 1, ',', '.') . ' %</div>'
           . '<div style="background:#e5e7eb;height:12px;width:100%;"><div style="background:' . $color . ';height:12px;width:' . min(100, $pct) . '%;display:block;"></div></div>'
           . '</div>';
         $i++;
