@@ -1,6 +1,6 @@
 # 🚀 Watercraft HUB v2.0 — MASTER SPRINT
 
-> **Stand:** 01.10.2026 | **Drupal 11.3.16 | Test: Optiplex | Prod: Hetzner CX32 | 5 Hubs** | Session-Status: Closed-Beta BB1–BB7 ✅ · Login-Pflicht ✅ · **Closed-Beta-Gate ✅ (`page--403`)** · **Vorfall „kaputte Seite" ✅ GESCHLOSSEN 01.10.** (Vision-verified ANON+LOGIN mobil) · **qa-gate 🟢 GRÜN** · **BETA-GO erteilt 30.09. 23:09 (`449e8334`)** · Nächste: Sprint 2 (Features/externe App-Routen) · offen: Wasser-Ebene Sichtbarkeit (Opazität 0.25 visuell unsichtbar — Design-Entscheidung), Blog-Daten 2020 + Logo-Cover, WAITING 179 robots/llms/sitemap vor Go-LIVE
+> **Stand:** 01.10.2026 | **Drupal 11.3.16 | Test: Optiplex | Prod: Hetzner CX32 | 5 Hubs** | Session-Status: Closed-Beta BB1–BB7 ✅ · Login-Pflicht ✅ · **Closed-Beta-Gate ✅ (`page--403`)** · **Vorfall „kaputte Seite" ✅ GESCHLOSSEN 01.10.** (Vision-verified ANON+LOGIN mobil) · **qa-gate 🟢 GRÜN** · **BETA-GO erteilt 30.09. 23:09 (`449e8334`)** · **Sprint 2 gestartet: SOV-01 Dashboard-SoV-Karte ✅ `72da8568` (01.10.)** · offen: Wasser-Ebene Sichtbarkeit (Opazität 0.25 visuell unsichtbar — Design-Entscheidung), Blog-Daten 2020 + Logo-Cover, WAITING 179 robots/llms/sitemap vor Go-LIVE
 > **Doku-Basis:** Architektur-Handbuch, API-Referenz, Admin-Handbuch, Deployment-Guide (3-fach auditiert R1→R3, 2× Gemini-Review)
 
 ---
