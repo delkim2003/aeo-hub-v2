@@ -24,15 +24,15 @@ class SovRunForm extends FormBase {
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $form['description'] = [
-      '#markup' => '<p>' . $this->t('Manueller Mess-Lauf (P14) — nur per Klick, nie automatisch.') . '</p>',
+      '#markup' => '<p>' . $this->t('Manueller Mess-Lauf (P14) — nur per Klick, nie automatisch. Kosten: 0 € pro Messlauf (Gemini API Free Tier; nur Scoring ca. 0,20 €).') . '</p>',
     ];
 
     $form['n'] = [
       '#type' => 'radios',
       '#title' => $this->t('Messumfang'),
       '#options' => [
-        '1' => $this->t('Validierung n=1 (30×4) — ca. 6–7 €'),
-        '5' => $this->t('Volle Messung n=5 (600 Antw.) — ca. 25–30 €'),
+        '1' => $this->t('Validierung n=1 (30×4) — 0 € (Gemini Free)'),
+        '5' => $this->t('Volle Messung n=5 (600 Antw.) — 0 € (Gemini Free)'),
       ],
       '#default_value' => '1',
       '#required' => TRUE,

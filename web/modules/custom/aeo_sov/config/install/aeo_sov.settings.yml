@@ -1,4 +1,8 @@
 engines:
+  gemini_free:
+    label: 'Gemini Free (Google Search)'
+    model: 'gemini:gemini-2.5-flash'
+    provider: 'gemini_free'
   chatgpt:
     label: 'ChatGPT (OpenAI)'
     model: 'openai/gpt-4o'
@@ -13,6 +17,7 @@ engines:
     model: 'google/gemini-2.5-pro'
 scorer_model: 'xiaomi/mimo-v2.5-pro'
 n_repetitions: 5
-prompt_set_version: 'v1.0'
+prompt_set_version: 'v2.0'
 max_answer_tokens: 4096
 temperature: 0.7
+gemini_api_key: ''
