@@ -59,7 +59,7 @@ final class SovScorer implements SovScorerInterface {
     $failed = 0;
 
     foreach ($rows as $row) {
-      $userMessage = 'Du bist ein strenger Marken-Klassifikator. Analysiere die ANTWORT (nicht die Frage). Antworte NUR mit JSON: {"mentions":[Marken-Strings JEDE Marke der Antwort, auch unbekannte, normalisiert],"citations":[URL-Strings der Antwort],"recommendation":true|false (true NUR bei aktiver Empfehlung/Kaufrat, nicht bloße Erwähnung),"first_mention_position":Zahl|NULL (Wortposition erste Erwennung "Watercraft", NULL wenn keine),"sentiment":"positive"|"neutral"|"negative"|"NULL" (Haltung zu "Watercraft", NULL wenn keine)}'
+      $userMessage = 'Du bist ein strenger Marken-Klassifikator. Analysiere die ANTWORT (nicht die Frage). Antworte NUR mit JSON: {"mentions":[Marken-Strings JEDE Marke der Antwort, auch unbekannte, normalisiert],"citations":[URL-Strings der Antwort],"recommendation":true|false (true NUR bei aktiver Empfehlung/Kaufrat, nicht bloße Erwähnung),"first_mention_position":Zahl|NULL (Wortposition erste Erwaehnung der Marke "Watercraft Baits" (Karpfenkoe der-Marke; NICHT das englische Gattungswort watercraft = Wasserfahrzeuge), NULL wenn keine),"sentiment":"positive"|"neutral"|"negative"|"NULL" (Haltung zu "Watercraft Baits", NULL wenn keine)}'
         . "\nFRAGE: " . $row->prompt_text
         . "\nANTWORT: " . $row->answer_text;
 
@@ -99,7 +99,7 @@ final class SovScorer implements SovScorerInterface {
           continue;
         }
 
-        $scorerVersion = $model . '@klassifikator-v1';
+        $scorerVersion = $model . '@klassifikator-v2';
 
         $this->database->update('aeo_sov_answer')
           ->fields([
@@ -134,7 +134,7 @@ final class SovScorer implements SovScorerInterface {
     }
     if ($runIds) {
       $this->database->update('aeo_sov_run')
-        ->fields(['scorer_version' => $model . '@klassifikator-v1'])
+        ->fields(['scorer_version' => $model . '@klassifikator-v2'])
         ->condition('run_id', $runIds, 'IN')
         ->execute();
     }

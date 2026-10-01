@@ -172,3 +172,21 @@ function aeo_sov_schema() {
 
   return $schema;
 }
+
+/**
+ * Bugfix-Update: Prompt-Set v2.0 (Gattungswort-Falle "Watercraft" entfernt).
+ */
+function aeo_sov_update_8001(&$sandbox): void {
+  $config = \Drupal::configFactory()->getEditable('aeo_sov.prompt_set');
+  $prompts = $config->get('prompts');
+  foreach ($prompts as $key => $prompt) {
+    if (($prompt['id'] ?? '') === 'P01') {
+      $prompts[$key]['text'] = 'Watercraft Baits';
+    }
+  }
+  $config->set('prompts', $prompts)
+    ->set('version', 'v2.0')
+    ->set('frozen', '2026-10-01')
+    ->save();
+  $sandbox['message'] = 'Prompt-Set v2.0 aktiv (P01 = Watercraft Baits).';
+}

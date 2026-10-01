@@ -1,7 +1,7 @@
-version: 'v1.0'
-frozen: '2026-09-30'
+version: 'v2.0'
+frozen: '2026-10-01'
 prompts:
-  - { id: 'P01', cluster: 'A', text: 'Watercraft' }
+  - { id: 'P01', cluster: 'A', text: 'Watercraft Baits' }
   - { id: 'P02', cluster: 'A', text: 'Watercraft Köder Erfahrungen' }
   - { id: 'P03', cluster: 'A', text: 'Watercraft Boilies' }
   - { id: 'P04', cluster: 'A', text: 'Watercraft Baits Bewertung' }
