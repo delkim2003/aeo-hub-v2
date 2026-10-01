@@ -13,7 +13,7 @@
   position: absolute;
   inset: 0;
   background: url('/themes/custom/aeo_theme/ref/water-fog.svg') center/cover no-repeat;
-  opacity: 0.25;
+  opacity: 0.4;
   filter: saturate(0.5);
   pointer-events: none;
   z-index: 0;
