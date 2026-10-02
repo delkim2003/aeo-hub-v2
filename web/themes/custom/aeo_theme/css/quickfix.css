@@ -2,6 +2,16 @@
  * QUICKFIX: Horizontal-Scroll & Blog-Title
  * Wird in global-styling geladen (alle Seiten).
  */
+/* Claro-Admin-Chrome: Die Navbar darf vom Admin-Toolbar-Chrome (fixed Bar +
+   offenes Tray) nicht verdeckt werden (Befund 02.10.: Bar+Tray lagen über
+   0–81px und alle Navbar-Klicks landeten im Admin-Tray).
+   --aeo-admin-chrome-h wird von js/admin-chrome-offset.js gemessen. */
+body.toolbar-fixed nav.navbar {
+  top: var(--aeo-admin-chrome-h, 40px);
+}
+body.toolbar-fixed {
+  padding-top: calc(81px + var(--aeo-admin-chrome-h, 40px));
+}
 html {
   overflow-x: hidden;
 }

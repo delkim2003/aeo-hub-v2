@@ -1,5 +1,5 @@
 global-styling:
-  version: 1.x
+  version: 1.02
   css:
     theme:
       css/dist/style.css: {}
@@ -7,6 +7,8 @@ global-styling:
       css/focus-visible.css: {}
       # Self-hosted Fonts (Bebas Neue + Inter) — DSGVO: kein Google-Request
       css/fonts.css: {}
+  js:
+    js/admin-chrome-offset.js: {}
   dependencies:
     - core/drupal
 
