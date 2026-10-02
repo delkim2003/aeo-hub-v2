@@ -678,8 +678,14 @@ function aeo_multihub_views_query_alter(ViewExecutable $view, QueryPluginBase $q
       }
     }
     $query->setWhereGroup('OR', 'aeo_hub_default');
-    $query->addWhere('aeo_hub_default', $field, 'default', '=');
-    $query->addWhere('aeo_hub_default', $field, NULL, 'IS NULL');
+    $query->addWhereExpression('aeo_hub_default',
+      'node_field_data.type <> :aeo_type_default AND ' . $field . ' = :aeo_val_default',
+      [':aeo_type_default' => 'product', ':aeo_val_default' => 'default'],
+    );
+    $query->addWhereExpression('aeo_hub_default',
+      'node_field_data.type <> :aeo_type_null AND ' . $field . ' IS NULL',
+      [':aeo_type_null' => 'product'],
+    );
     if (isset($query->tables[$baseTable][$featAlias])) {
       $query->addWhere('aeo_hub_default', $featAlias . '.field_featured_value', 1, '=');
     }
