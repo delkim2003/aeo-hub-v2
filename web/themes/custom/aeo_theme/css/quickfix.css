@@ -10,7 +10,9 @@ body.toolbar-fixed nav.navbar {
   top: var(--aeo-admin-chrome-h, 40px);
 }
 body.toolbar-fixed {
-  padding-top: calc(81px + var(--aeo-admin-chrome-h, 40px));
+  /* !important: Core-Toolbar (displace) setzt padding-top als Inline-Style
+     (body.style) — sonst gewinnt das und der Inhalt rutscht unter die Navbar. */
+  padding-top: calc(81px + var(--aeo-admin-chrome-h, 40px)) !important;
 }
 html {
   overflow-x: hidden;
