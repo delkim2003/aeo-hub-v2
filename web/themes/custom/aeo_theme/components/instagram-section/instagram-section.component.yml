@@ -34,7 +34,6 @@ props:
             title: Alt-Text
             description: Alternativtext für das Instagram-Bild
           link_url:
-            type: string
             title: Link-Ziel
             description: URL, auf die das Bild verlinkt
             default: '#'
