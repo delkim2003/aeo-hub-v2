@@ -713,7 +713,13 @@ function aeo_multihub_entity_access(EntityInterface $entity, string $operation, 
     return AccessResult::neutral();
   }
   // Admins und Content-Manager verwalten alle Hubs → sehen alles.
-  if ($account->id() === 1 || $account->hasPermission('administer nodes')) {
+  // (id() liefert Strings — der int-Vergleich ließ uid 1 durchrutschen.)
+  if ((string) $account->id() === '1' || $account->hasPermission('administer nodes')) {
+    return AccessResult::neutral();
+  }
+  // Wer den Node bearbeiten darf, braucht auch die Betriebsrouten
+  // (Bearbeiten/Löschen) — sonst 404 auf node/{id}/edit (Hub-Isolation).
+  if ($entity->access('update', $account)) {
     return AccessResult::neutral();
   }
   if (!$entity->hasField('field_hub_reference')) {
