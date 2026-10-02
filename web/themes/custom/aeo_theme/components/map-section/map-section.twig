@@ -1,6 +1,7 @@
 {# MapSection — Stitch-Design Map mit Overlay-Pin. Props: pin_label, pin_subtitle. #}
 <section class="map-section" {{ attributes }}>
   <div class="map-section__container">
+    <iframe class="map-section__frame" title="Standortkarte — Gadystrasse 5, 8501 Lieboch" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=15.340%2C46.954%2C15.351%2C46.961&amp;layer=mapnik&amp;marker=46.95767%2C15.34561"></iframe>
     {% if pin_label|default('') or pin_subtitle|default('') %}
       <div class="map-section__pin">
         <span class="map-section__pin-icon" aria-hidden="true">

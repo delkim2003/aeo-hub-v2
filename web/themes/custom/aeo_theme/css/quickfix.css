@@ -19,3 +19,29 @@ body {
 .page__content--front .block-page-title-block {
   display: none;
 }
+
+/* Status-Messages (Formular-Feedback Kontakt): sichtbare Box im Design
+   (Core rendert nacktes Markup ohne Klassen = vorher unsichtbar auf dunklem Grund).
+   Position: mittig zwischen Kontaktbox und Karte. */
+.contact-page__messages {
+  max-width: 40rem;
+  margin: 2rem auto;
+  text-align: center;
+}
+.contact-page__messages [data-drupal-messages] > div {
+  background: var(--aeo-surface-container-high, #e5eadb);
+  color: #181d14;
+  padding: 1rem 1.25rem;
+  border-radius: var(--aeo-radius, 8px);
+  border: var(--aeo-hairline, 1px solid rgba(0, 0, 0, 0.12));
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.contact-page__messages h2.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
