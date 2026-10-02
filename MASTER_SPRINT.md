@@ -1,6 +1,6 @@
 # 🚀 Watercraft HUB v2.0 — MASTER SPRINT
 
-> **Stand:** 01.10.2026 | **Drupal 11.3.16 | Test: Optiplex | Prod: Hetzner CX32 | 5 Hubs** | Session-Status: Closed-Beta BB1–BB7 ✅ · Login-Pflicht ✅ · **Closed-Beta-Gate ✅ (`page--403`)** · **Vorfall „kaputte Seite" ✅ GESCHLOSSEN 01.10.** (Vision-verified ANON+LOGIN mobil) · **qa-gate 🟢 GRÜN** · **BETA-GO erteilt 30.09. 23:09 (`449e8334`)** · **Sprint 2: SOV-01–07 ✅ `173367f5` (Karten+Metrik+Messwerk v2.0+Manuell-Button+Gemini-Free 0 €+Qualitäts-Fixes+Laien-Report/Widget, Minerva 4× VERIFIZIERT) · Wasser-Ebene 0.4 + Zahlenformat DE ✅ · Kernwerte: Perplexity 56,7 % / Gemini-Free 83,3 % / Claude 23,3 % (AEO-Lücke) · offen: Billing-Verknüpfung (0 €) → 0-€-Messläufe, Claude-AEO-Optimierung** · offen: Blog-Daten 2020 + Logo-Cover, WAITING 179 robots/llms/sitemap vor Go-LIVE
+> **Stand:** 02.10.2026 | **Drupal 11.4.7 | Dev: Optiplex :8088 | PROD: World4You www94 (`www.watercraft-fishing.com`) | 4 Hubs (bekleidung unpublished 02.10.)** | Session-Status: Closed-Beta BB1–BB7 ✅ · Login-Pflicht ✅ · **Closed-Beta-Gate ✅ (`page--403`)** · **Vorfall „kaputte Seite" ✅ GESCHLOSSEN 01.10.** (Vision-verified ANON+LOGIN mobil) · **qa-gate 🟢 GRÜN** · **BETA-GO erteilt 30.09. 23:09 (`449e8334`)** · **Sprint 2: SOV-01–07 ✅ `173367f5` (Karten+Metrik+Messwerk v2.0+Manuell-Button+Gemini-Free 0 €+Qualitäts-Fixes+Laien-Report/Widget, Minerva 4× VERIFIZIERT) · Wasser-Ebene 0.4 + Zahlenformat DE ✅ · Kernwerte: Perplexity 56,7 % / Gemini-Free 83,3 % / Claude 23,3 % (AEO-Lücke) · offen: Billing-Verknüpfung (0 €) → 0-€-Messläufe, Claude-AEO-Optimierung** · offen: Blog-Daten 2020 + Logo-Cover, WAITING 179 robots/llms/sitemap vor Go-LIVE
 > **Doku-Basis:** Architektur-Handbuch, API-Referenz, Admin-Handbuch, Deployment-Guide (3-fach auditiert R1→R3, 2× Gemini-Review)
 
 ---
@@ -23,6 +23,30 @@
 **Klasse „darf in der Beta offen bleiben":** canonical=localhost (6.B) · srcset/lazy (6.3) · Lighthouse/CWV (6.1/6.2) · Tracking-E2E (13.12) · F5/F12/F15/F18 · G5–G10 Mobile · I2–I10 · J2–J15 · K2–K4/K6 (DB-Dump genügt für Beta) · M3/M6–M20 · P2–P5 · Q1–Q7 · N14 Devel-Modul (Tailscale-only) · N23 Crontab (manueller Import)
 **Klasse „später (vor Go-Live)":** §6-Abnahme = Phase 13 (K7–K14) · R1–R3-Findings · Stitch-Token-Abgleich · WCAG-AA · Load-Test 5 Hubs · Monitoring/Alerting
 **Erledigt + verifiziert 29.09.:** ~~D1 Parser-Bug~~ (`5c4a9dd`: 372 → 496 Checks) · ~~D2 Klartext-Logins~~ (`5c4a9dd`, live 0 Treffer) · ~~D3 PHPStan-Zahl~~ (`1189bff`/`ba28e09`) · ~~D4 CORS-Wildcard~~ (`2c9cc38`) · ~~D5 Stats hartcodiert~~ + ~~D6 Scorecard-Totcode~~ (`5c4a9dd`)
+
+---
+
+## Phase 17 — World4You-Migration + Shopify + Kollektionen (02.10.2026)
+
+**Ziel:** Live-Betrieb auf World4You (`www.watercraft-fishing.com`), Shopify-Anbindung, Kollektions-Struktur.
+
+| # | Task | Deps | Std |
+|---|------|------|-----|
+| 17.1 | Migration → World4You www94 (Composer `~/web`, Docroot `~/web/watercrafthub`, MariaDB `9715480db12`) + QA-Gate 9/9 (`deleg_e9788eb6`) | — | 8 ✅ |
+| 17.2 | Subdomains `boilies.`/`tackle.`/`bekleidung.` + HubResolver | 17.1 | 2 ✅ |
+| 17.3 | Shopify: Secret via Vault-Pipe (4 Hubs, je 38 Z.) + 3 Webhooks + Ersteinfuhr 166/166 (HMAC-Replays) | 17.1 | 4 ✅ |
+| 17.4 | Hub-Verteilung + `category_mapping`: „Dies & Das\"→tackle (dauerhaft), bekleidung unpublished (Nodes 230–233 status=0) | 17.3 | 1 ✅ |
+| 17.5 | Kontaktseite komplett (Honeypot, OSM-Embed, Erfolgsmeldung+Auto-Scroll) | 17.1 | 3 ✅ |
+| 17.6 | Bugfix-Batch: 404 „Bearbeiten\" (Query-Alter `2c72dd2c`+`8cee6531`), Claro-Overlay (`168ae7a9`+`232de627`), Featured-Workflow (`5c89edc`) | — | 3 ✅ |
+| 17.7 | Kollektionen: `/kollektionen` + `/kollektion/{type}` + Produkt-Badge (`af016251`, `fd53d908`, `89d915cf`) — 9 Serien + 4 Sonstige | 17.3 | 4 ✅ |
+| 17.8 | Beta-Sperre-Loch `/kollektion*` geschlossen: `_permission: access content` (`5249f96c`) | 17.7 | 0.2 ✅ |
+| 17.9 | Empfänger-Wechsel Kontaktformular auf echte Mail (aktuell info@einfach-online.dev) | 17.5 | 0.2 ⬜ |
+| 17.10 | SSL-Nachcheck (443, Zertifikat, Redirect-Chain) | 17.1 | 0.5 ⬜ |
+| 17.11 | WAITING 179: robots/llms/sitemap vor Go-LIVE öffnen | — | 0.5 ⬜ |
+| 17.12 | Test-Nodes 50–53/96 unveröffentlichen? (Entscheidung Philipp) | — | 0.2 ⬜ |
+| 17.13 | aeo:sync = Stub (laufender Sync via Webhooks) — Lücke dokumentiert | 17.3 | 2 🔴 |
+| 17.14 | Shop-URL künftig `shop.watercraft-fishing.com` (Trusted-Hosts + HubResolver + Webhook-URLs) | — | 1 ⬜ |
+| 17.15 | Claude-AEO-Optimierung (23,3 % Mention) | — | 3 ⬜ |
 
 ---
 
