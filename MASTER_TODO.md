@@ -15,12 +15,12 @@
 ### 🔍 Dashboard-Check `pages/aeo-hub-v2.html` + `api/sprint.php` — 6 Funde
 | # | Schwere | Fund | Fix |
 |---|---------|------|-----|
-| D1 | 🔴 | **Parser-Bug: ≈ 125 Checks fehlen in der Anzeige** (Sektionen `### P/Q/R` = Template-Audit/Deployment/Experten-Review). API zählt 372 Items / zeigt **66 %**, `MASTER_SPRINT.md` hat 609 Tabellenzeilen | `sprint.php` Zeilen 51/57: `## 🛡️ SICHERHEITS-PROTOKOLL` setzt `$current=null` → `###` ohne `##`-Parent werden nie eingesammelt |
+| D1 | ✅ | **Parser-Bug GEFIXT (02.10. verifiziert):** API zählt jetzt **526 Items** (vorher 372), `🛡️ SICHERHEITS-PROTOKOLL`-Sektion mit 124 P/Q/R-Checks ist eingesammelt (Filter Z. 54 matcht `🛡️` nicht mehr). Rest-Differenz zu 609 Tabellenzeilen = Header/Separator-Zeilen. | Fix in `sprint.php` (Kommentar „D1: auch Nicht-Phase-Headlines") |
 | D2 | 🔴 | **3 Klartext-Logins im HTML** (Zeilen 45–46) | raus aus dem HTML → Vault/Vaultwarden (Apache ist Tailscale-only ✅) |
-| D3 | 🟡 | PHPStan-Zahl **139** (Hardcode 17.09.) vs. **37** (Live-Lauf 29.09., `--level=5` ohne Config) vs. **0** (Doku 23.09.) | Paket 1 klärt, dann Dashboard-Stand datieren |
-| D4 | 🟡 | `Access-Control-Allow-Origin: *` in `api/sprint.php` | entfernen |
-| D5 | 🟡 | Hartcodierte Stats (`hubs=>5`, `audits=>3`, `hours=>'10 Phasen'`) | aus Markdown lesen oder `n/a` |
-| D6 | ⚪ | Scorecard-Parsing tot (sucht `SCORECARD`, existiert nicht) | toten Code entfernen oder Sektion anlegen |
+| D3 | ✅ | **Zahl geklärt (02.10., live gemessen):** `vendor/bin/phpstan analyse` mit phpstan.neon = **[OK] No errors**. Historie: 211→139 (17.09.) → 37 (29.09. ohne Config) → **0** (Config-Lauf). Dashboard-Text (aeo-hub-v2.html H2) datiert. | erledigt |
+| D4 | ✅ | **CORS `*` entfernt (02.10. verifiziert):** `grep Access-Control api/sprint.php` = 0 Treffer. | erledigt |
+| D5 | ✅ | **Stats live (02.10. verifiziert):** `hubs` = aus MASTER_SPRINT.md gelesen (Regex `(\d+)\s+Hubs`, live = 5); `audits`/`hours` schon in v3.2 live berechnet. Kein Hardcode mehr. | erledigt |
+| D6 | ✅ | **Toter Code entfernt (02.10. verifiziert):** v3.2-Header bestätigt + `grep SCORECARD sprint.php` = 0 Treffer. | erledigt |
 | ✅ | Positiv | `shared.css/js/sidebar.js` geladen · `esc()` bei Tasks · 8/8 Doku-Links existent · Apache Tailscale-only · Viewport-Meta · Dark-Mode-Toggle · `app-sidebar` | — |
 
 ### ⬜ Offene Punkte (Priorität)
@@ -182,12 +182,12 @@
 ## 🟡 P2 — QUALITÄT
 | # | Was | Status |
 |---|-----|--------|
-| 7 | Instagram-Section hartcodiert → Drupal-Backend | ⬜ |
+| 7 | ~~Instagram-Section hartcodiert → Drupal-Backend~~ → **Backend-Anbindung existiert (02.10. verifiziert):** Block-Typ `instagram_gallery` („Instagram Gallery") + Felder `field_instagram_title/_subtitle/_handle_url/_images` (alle Storages vorhanden) + `aeo_theme_preprocess_block__inline_block__instagram_gallery()` liest alle Felder (Defaults = nur Fallback) + SDC `instagram-section.twig` = reine Props. Inhalt wird via Custom-Block gepflegt. | ✅ |
 | 8 | ~~Blog-Detail kein og:image (fehlt field_og_image)~~ → `field_og_image` existiert im Blog-Bundle; og:image + twitter:image via Metatag (`node__blog` → `[node:field_og_image:entity:url]`) + Theme nur noch `field_image`-Fallback (Doppelausgabe Metatag+Theme entfernt) | ✅ (`bf643a53` + Duplikat-Fix; live: watercraft Node 33 = 1× (war 2×), aeo-hub.local 7/7 je 1× og:image + twitter:image, 0 Duplikate) |
-| 9 | Impressum: Platzhalter "[FIRMENNAME EINTRAGEN]" | ⬜ |
+| 9 | ~~Impressum: Platzhalter "[FIRMENNAME EINTRAGEN]"~~ → **GEFÜLLT (02.10. live verifiziert)**: Philipp Schlemmer, Einzelunternehmen §6 UStG, Ungerdorf 279/4, 8200 Gleisdorf (Brand-Content, `/de/impressum` zeigt echte Daten). ⚠️ Vor Go-LIVE mit finaler Firmierung (GmbH) bestätigen. | ✅ |
 | 10 | ~~Footer-Props 3× dupliziert (page, 404, front) → DRY~~ | ⬜ offen (Re-Audit nicht als Blocker) |
 | 11 | ~~|t-Filter fehlt in mehreren Templates~~ → C1-C4 gefixt | ✅ |
-| 12 | aeo_theme_preprocess_navbar() Dead Code | ⬜ |
+| 12 | ~~aeo_theme_preprocess_navbar() Dead Code~~ → **entfernt (02.10. verifiziert)**: `grep -i navbar aeo_theme.theme` = nur lebende Docblocks (Z. 210/234), keine Funktions-Definition mehr. | ✅ |
 | 13 | ~~Dormant Variablen: blog_items, og_image_url, element~~ → og_image_url bereits entfernt (`bf643a53`); blog_items aktiv genutzt (Frontpage-Blog-Section, live verifiziert 3 Cards); kein dormantes `element` im Theme | ✅ |
 
 ## 🔧 SPRINT: Müll-Seiten nach 4-Phasen-Workflow nachziehen (Diagnose 06.08.)

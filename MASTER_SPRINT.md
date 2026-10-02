@@ -379,7 +379,7 @@
 | P8 | Instagram-Galerie | SDC instagram-section + CSS geladen + Block-Templates | ✅ |
 | P9 | Shopify-Integration | 4 Produkte, 13 Shopify-Fields | ✅ |
 | P10 | Multi-User-Workflow | 3 User: admin, teamer1 (content_editor), teamer2 (influencer) | ✅ |
-| P11 | Social-Media-Autoposting | 🔴 NICHT GEBAUT — in Präsentation versprochen | ⬜ |
+| P11 | Social-Media-Autoposting | ✅ **ENTFÄLLT (02.10. Philipp bestätigt; ursprünglich entschieden 29.09.):** Wird nicht gebaut. Versprechen in der Präsentation getauscht gegen Share-of-Voice (P14 gebaut). Beta-Kriterium (Z. 465) entsprechend korrigiert. | ✅ |
 | P12 | LLM-Analytics | aeo_llm_tracker Tabelle existiert | ✅ |
 | P13 | Zero-Click-Tracking | aeo_chat_log Tabelle existiert | ✅ |
 | P14 | Share-of-Voice | ✅ GEBAUT 30.09. — Modul `aeo_sov` (Schema §3.4, Runner, Scorer, Aggregator, Report, Cron) mit dokumentierter Messmethodik | ✅ |

@@ -47,7 +47,7 @@
 ## OFFENE FRAGEN FÜR AUDIT-PHASE A (aus Präsentation)
 
 1. **AEO Score: 4 vs 6 Kategorien** — Präsentation verspricht exakt „4 Kategorien à 25 (answer_first, Strukturierte Daten, Lesbarkeit, KI-Kompatibilität)". Real: 6 Kategorien (answer_first, links, images, headings, content, meta). **Kundenversprechen vs. Implementierung klären!**
-2. **Autoposting (🔴)** — versprochen „Bald", fehlt komplett. Vor Kunden-Präsentation klären (streichen oder bauen).
+2. **Autoposting** — ~~versprochen „Bald", fehlt komplett~~ **ENTSCIEDEN (29.09. + bestätigt 02.10., Philipp): WIRD NICHT GEBAUT** — Versprechen wird gestrichen/getauscht gegen Share-of-Voice (gebaut, `aeo_sov`). Vor Kunden-Präsentation Feature-Liste entsprechend zeigen.
 3. **Share-of-Voice + Provision (🔴)** — beide „Vision". Klären ob im Scope.
 4. **Plausible-Tracking** — DSGVO-Versprechen „cookiefreies Tracking (Plausible)" — fehlt. Prüfen ob Chat-Logging das abdeckt oder Plausible nachrüsten.
 5. **LLM-Zugriffe im Dashboard** — prüfen ob llm_tracker-Daten sichtbar sind.
