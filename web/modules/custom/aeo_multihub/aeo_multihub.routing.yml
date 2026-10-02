@@ -3,12 +3,12 @@ aeo_multihub.collection.overview:
   defaults:
     _controller: '\Drupal\aeo_multihub\Controller\CollectionController::overview'
   requirements:
-    _access: 'TRUE'
+    _permission: 'access content'
 
 aeo_multihub.collection.detail:
   path: '/kollektion/{type}'
   defaults:
     _controller: '\Drupal\aeo_multihub\Controller\CollectionController::detail'
   requirements:
-    _access: 'TRUE'
+    _permission: 'access content'
     type: '[a-z0-9-]+'
