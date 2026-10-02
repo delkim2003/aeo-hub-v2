@@ -226,6 +226,12 @@ function aeo_multihub_entity_query_alter(QueryInterface $query): void {
 
   $path = $request->getPathInfo();
   $path = preg_replace('#^/[a-z]{2}/#', '/', $path);
+  // Betriebs-Unterrouten (node/{id}/edit|delete|revisions|latest) sind keine
+  // Sichtbarkeits-Liste — hier nie filtern, sonst 404 auf „Bearbeiten"
+  // (Befund: Produktnodes waren über den Editor nicht editierbar).
+  if (preg_match('#^/node/\d+/#', $path)) {
+    return;
+  }
   $whitelist = [
     '/node/', '/blog/', '/produkte/', '/produkt/', '/faq/',
     '/autor/', '/event/', '/video/', '/howto/', '/localbusiness/',
