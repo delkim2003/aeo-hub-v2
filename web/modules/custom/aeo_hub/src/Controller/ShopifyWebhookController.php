@@ -50,6 +50,9 @@ final class ShopifyWebhookController extends ControllerBase {
       return new JsonResponse(['error' => 'Hub not found'], 404);
     }
     $hub = reset($hubs);
+    // Bei Mehrfach-Treffer (gleiche Domain auf mehreren Hubs) IMMER den
+    // default-Hub nehmen — der ProductHubMapper verteilt von dort auf Sub-Hubs.
+    $hub = $hubs['default'] ?? $hub;
     /** @var \Drupal\Core\Entity\ContentEntityInterface $hub */
 
     $secret = $hub->get('shopify_api_secret')->value ?? '';

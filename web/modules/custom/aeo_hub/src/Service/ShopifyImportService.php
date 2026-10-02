@@ -74,7 +74,9 @@ final class ShopifyImportService implements ShopifyImportServiceInterface {
       $node->set('field_shopify_price', $data['variants'][0]['price'] ?? '');
       $node->set('field_shopify_compare_at_price', $data['variants'][0]['compare_at_price'] ?? '');
       $node->set('field_shopify_status', $data['status'] ?? '');
-      $node->set('field_shopify_tags', implode(',', $data['tags'] ?? []));
+      // Shopify REST liefert tags als Komma-String (nur GraphQL kennt Arrays).
+      $tags = $data['tags'] ?? [];
+      $node->set('field_shopify_tags', is_array($tags) ? implode(',', $tags) : (string) $tags);
       $node->set('field_shopify_updated_at', $data['updated_at'] ?? '');
       $node->set('field_shopify_image_url', $data['image']['src'] ?? '');
       $node->set('field_shopify_variants_json', json_encode($data['variants'] ?? [], JSON_THROW_ON_ERROR));
