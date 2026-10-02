@@ -102,7 +102,7 @@
 #klaro .cookie-notice:not(.cookie-modal-notice) .cn-body .cn-learn-more {
   display: inline-block;
   margin-top: 20px;
-  color: #7b5804;
+  color: #316b00;
   text-decoration: underline;
   font-size: 16px;
   flex-grow: 0;
@@ -139,8 +139,8 @@
 #klaro .cookie-notice .cm-btn.cm-btn-danger,
 #klaro .cookie-modal .cm-btn.cm-btn-danger {
   background: transparent;
-  color: #181d14;
-  border: 1px solid #181d14;
+  color: #316b00;
+  border: 1px solid #316b00;
 }
 
 #klaro .cookie-notice .cm-btn.cm-btn-danger:hover,
@@ -312,6 +312,10 @@
     letter-spacing: 0.03em;
     overflow-wrap: break-word;
   }
+
+  /* Mobile: Consent-Card kompakter (weniger Fläche über dem Inhalt) */
+  #klaro .cookie-notice:not(.cookie-modal-notice) .cn-body { padding: 20px 16px; }
+  #klaro .cookie-notice:not(.cookie-modal-notice) .cn-body::before { width: 40px; height: 40px; margin: 0 auto 12px; }
 }
 
 #klaro .cookie-modal .cm-link,
