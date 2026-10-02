@@ -1,0 +1,38 @@
+{#
+/**
+ * @file
+ * Detail template for a single product collection (type).
+ *
+ * Variables:
+ *   title: The product type name.
+ *   products: Array of {title, url, price, image_url}.
+ */
+#}
+<style>
+.card-grid{display:grid;gap:24px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.card{display:flex;flex-direction:column;background:#fff;border-radius:8px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 2px 8px rgba(0,0,0,.1);transition:box-shadow .2s}
+.card:hover{box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.card__img img{width:100%;height:auto;display:block}
+.card__body{padding:16px}
+.card__title{margin:0 0 8px;font-size:1.1rem}
+.card__link{font-size:.9rem;opacity:.7}
+</style>
+{% if products is not empty %}
+<div class="card-grid">
+  {% for product in products %}
+  <a href="{{ product.url }}" class="card">
+    {% if product.image_url %}
+    <div class="card__img">
+      <img src="{{ product.image_url }}" alt="{{ product.title }}" loading="lazy">
+    </div>
+    {% endif %}
+    <div class="card__body">
+      <h3 class="card__title">{{ product.title }}</h3>
+      {% if product.price %}
+      <span class="card__link">{{ product.price }}</span>
+      {% endif %}
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}

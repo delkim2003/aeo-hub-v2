@@ -1,0 +1,14 @@
+aeo_multihub.collection.overview:
+  path: '/kollektionen'
+  defaults:
+    _controller: '\Drupal\aeo_multihub\Controller\CollectionController::overview'
+  requirements:
+    _access: 'TRUE'
+
+aeo_multihub.collection.detail:
+  path: '/kollektion/{type}'
+  defaults:
+    _controller: '\Drupal\aeo_multihub\Controller\CollectionController::detail'
+  requirements:
+    _access: 'TRUE'
+    type: '[a-z0-9-]+'

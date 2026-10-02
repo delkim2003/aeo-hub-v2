@@ -236,6 +236,7 @@ function aeo_multihub_entity_query_alter(QueryInterface $query): void {
     '/node/', '/blog/', '/produkte/', '/produkt/', '/faq/',
     '/autor/', '/event/', '/video/', '/howto/', '/localbusiness/',
     '/page/', '/article/',
+    '/kollektionen', '/kollektion/',
   ];
   // Frontpage (Blog-Liste) explizit aufnehmen — NICHT als '/' in die Liste
   // (das würde ALLE Pfade matchen), sondern als exakter Pfad-Vergleich.
@@ -496,6 +497,14 @@ function aeo_multihub_theme($existing, $type, $theme, $path): array {
     'aeo_social_links' => [
       'variables' => ['social_links' => []],
       'template' => 'aeo-social-links',
+    ],
+    'aeo_collection_overview' => [
+      'variables' => ['collections' => []],
+      'template' => 'aeo-collection-overview',
+    ],
+    'aeo_collection_detail' => [
+      'variables' => ['title' => '', 'products' => []],
+      'template' => 'aeo-collection-detail',
     ],
   ];
 }

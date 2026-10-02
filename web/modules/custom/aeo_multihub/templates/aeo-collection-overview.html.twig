@@ -1,0 +1,35 @@
+{#
+/**
+ * @file
+ * Overview template for product collections grouped by type.
+ *
+ * Variables:
+ *   collections: Array of {machine_name, title, count, image_url}.
+ */
+#}
+<style>
+.card-grid{display:grid;gap:24px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.card{display:flex;flex-direction:column;background:#fff;border-radius:8px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 2px 8px rgba(0,0,0,.1);transition:box-shadow .2s}
+.card:hover{box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.card__img img{width:100%;height:auto;display:block}
+.card__body{padding:16px}
+.card__title{margin:0 0 8px;font-size:1.1rem}
+.card__link{font-size:.9rem;opacity:.7}
+</style>
+{% if collections is not empty %}
+<div class="card-grid">
+  {% for collection in collections %}
+  <a href="/kollektion/{{ collection.machine_name }}" class="card">
+    {% if collection.image_url %}
+    <div class="card__img">
+      <img src="{{ collection.image_url }}" alt="{{ collection.title }}" loading="lazy">
+    </div>
+    {% endif %}
+    <div class="card__body">
+      <h3 class="card__title">{{ collection.title }}</h3>
+      <span class="card__link">{{ collection.count }} {{ 'Produkte'|t }}</span>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
