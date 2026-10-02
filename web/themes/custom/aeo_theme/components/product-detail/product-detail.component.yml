@@ -15,6 +15,11 @@ props:
       title: Kategorie
       description: Kategorie-Chip (field_shopify_product_type, label-caps uppercase)
       default: ''
+    collection:
+      type: [object, 'null']
+      title: Kollektion
+      description: Kollektions-Zuordnung {title, machine_name} fuer das Badge (null = kein Badge)
+      default: null
     title:
       type: string
       title: Titel
