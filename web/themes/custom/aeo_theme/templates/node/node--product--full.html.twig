@@ -13,6 +13,7 @@
 {% include 'aeo_theme:product-detail' with {
   breadcrumb: ('Startseite / Produkte'|t) ~ (product_type ? ' / ' ~ product_type : '') ~ ' / ' ~ title,
   category: product_type|default(''),
+  collection: collection|default(null),
   title: title|default(''),
   price: price_raw ? price_raw ~ ' €' : '',
   price_note: 'inkl. MwSt. / pro kg'|t,
