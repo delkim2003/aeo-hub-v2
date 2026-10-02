@@ -2,7 +2,6 @@ name: MapSection
 status: stable
 props:
   type: object
-  required: []
   properties:
     pin_label:
       type: string
