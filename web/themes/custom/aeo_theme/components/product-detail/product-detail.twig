@@ -39,6 +39,10 @@
         <h1 class="product-detail__title">{{ title }}</h1>
       </div>
 
+      {% if collection is not empty %}
+        <a class="product-detail__collection" href="/kollektion/{{ collection.machine_name }}">Aus der Kollektion {{ collection.title }}</a>
+      {% endif %}
+
       {% if price|default('') or price_note|default('') %}
         <div class="product-detail__price-row">
           {% if price|default('') %}

@@ -590,6 +590,7 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
  *  - product_type:   field_shopify_product_type
  *  - handle:         field_shopify_handle
  *  - specs:          field_shopify_options_json → [{label, value}] ([] bei leerer/ungültiger JSON)
+ *  - collection:     field_shopify_product_type → {title, machine_name} (Kollektions-Badge)
  */
 function aeo_theme_preprocess_node__product(array &$variables): void {
   $node = $variables['node'] ?? NULL;
@@ -621,6 +622,23 @@ function aeo_theme_preprocess_node__product(array &$variables): void {
   $variables['product_type'] = '';
   if ($node->hasField('field_shopify_product_type') && !$node->get('field_shopify_product_type')->isEmpty()) {
     $variables['product_type'] = (string) $node->get('field_shopify_product_type')->value;
+  }
+
+  // Kollektion: field_shopify_product_type → {title, machine_name} für das
+  // Badge oberhalb des Preises. Guard: leer → kein Badge (null).
+  $variables['collection'] = null;
+  if ($node->hasField('field_shopify_product_type') && !$node->get('field_shopify_product_type')->isEmpty()) {
+    $collection_title = trim((string) $node->get('field_shopify_product_type')->value);
+    if ($collection_title !== '') {
+      // machine_name: lowercase, Nicht-Alnum → '-', Mehrfach-Bindestriche kollabieren.
+      $machine_name = mb_strtolower($collection_title);
+      $machine_name = preg_replace('/[^a-z0-9]+/', '-', $machine_name) ?? '';
+      $machine_name = trim(preg_replace('/-+/', '-', $machine_name) ?? '', '-');
+      $variables['collection'] = [
+        'title' => $collection_title,
+        'machine_name' => $machine_name,
+      ];
+    }
   }
 
   // Handle (für Shopify-CTA-URL).

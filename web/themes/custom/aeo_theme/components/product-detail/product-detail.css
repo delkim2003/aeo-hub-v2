@@ -318,3 +318,17 @@
 .product-detail__trust-icon {
   font-size: 14px;
 }
+
+/* Kollektions-Badge (Link oberhalb des Preises) */
+.product-detail__collection {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+.product-detail__collection:hover {
+  opacity: 1;
+}
