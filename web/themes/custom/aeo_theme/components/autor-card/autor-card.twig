@@ -35,13 +35,13 @@
 </article>
 
 <style>
-/* ===== Stitch-Design-Tokens: cream #f7fbec · neon #66b032 · anthracite #181d14 · body #414939 · sand #d4a853 · hairline #181d14/12% · radius 8px ===== */
+/* ===== Stitch-Design-Tokens: cream #f7fbec · neon #66b032 · anthracite #181d14 · body #414939 · sand #d4a853 · hairline #181d14/15% · radius 8px ===== */
 .autor-card {
   display: flex;
   flex-direction: column;
   height: 100%;
   background: #ebf0e1;
-  border: 1px solid rgba(24, 29, 20, 0.12);
+  border: 1px solid rgba(24, 29, 20, 0.15);
   border-radius: 8px;
   overflow: hidden;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -102,8 +102,8 @@
   gap: 6px;
   padding: 6px 12px;
   background: rgba(212, 168, 83, 0.2);
-  border: 1px solid rgba(24, 29, 20, 0.12);
-  border-radius: 4px;
+  border: 1px solid rgba(24, 29, 20, 0.15);
+  border-radius: 8px;
   font-size: 12px;
   font-weight: 700;
   line-height: 16px;
@@ -129,7 +129,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin: 8px 0 0;
+  margin: 20px 0 0;
+  padding: 10px 24px;
+  border: 1px solid rgba(24, 29, 20, 0.15);
+  border-radius: 8px;
   font-size: 12px;
   font-weight: 700;
   line-height: 16px;
@@ -137,8 +140,10 @@
   text-transform: uppercase;
   color: #66b032;
   text-decoration: none;
+  transition: background-color 0.15s ease;
 }
 .autor-card__more:hover {
+  background: rgba(102, 176, 50, 0.08);
   text-decoration: underline;
 }
 .autor-card__more-arrow {
@@ -147,9 +152,19 @@
 .autor-card:hover .autor-card__more-arrow {
   transform: translateX(2px);
 }
-/* ===== Autoren-Grid (zenal im Main-Container): volle Breite einnehmen + zentrieren ===== */
+/* ===== Autoren-Grid zentriert: Doppel-Grid (.autoren-overview__grid 3 Spalten / .autoren-grid 1 Zelle) korrigiert, Karte haengt nicht mehr links ===== */
+.autoren-overview__grid .autoren-grid {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 320px));
+  justify-content: center;
+  gap: 32px;
+}
 .autoren-grid {
   grid-column: 1 / -1;
-  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 320px));
+  justify-content: center;
+  gap: 32px;
 }
 </style>

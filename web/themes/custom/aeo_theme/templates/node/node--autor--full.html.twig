@@ -18,9 +18,9 @@
 {% set daten = {
   '@context': 'https://schema.org',
   '@type': 'Person',
-  'name': node.label.value,
-  'description': bio_desc,
-  'sameAs': same_as
+  name: node.label.value,
+  description: bio_desc,
+  sameAs: same_as,
 } %}
 
 <article class="autor-detail">
@@ -75,7 +75,7 @@
 </article>
 
 <style>
-/* ===== Stitch-Design-Tokens: cream #f7fbec · neon #66b032 · anthracite #181d14 · body #414939 · sand #d4a853 · hairline #181d14/12% · radius 8px ===== */
+/* ===== Stitch-Design-Tokens: cream #f7fbec · neon #66b032 · anthracite #181d14 · body #414939 · sand #d4a853 · hairline #181d14/15% · radius 8px ===== */
 .autor-detail__grid {
   display: grid;
   grid-template-columns: 2fr 3fr; /* 40/60 */
@@ -83,8 +83,10 @@
   align-items: start;
 }
 .autor-detail__image {
+  max-width: 440px;
+  width: 100%;
   aspect-ratio: 1 / 1;
-  border: 1px solid rgba(24, 29, 20, 0.12);
+  border: 1px solid rgba(24, 29, 20, 0.15);
   border-radius: 8px;
   overflow: hidden;
   background: #e5eadb;
@@ -112,10 +114,10 @@
   color: #181d14;
 }
 .autor-detail__role {
-  margin: 0;
-  font-size: 12px;
+  margin: -16px 0 0;
+  font-size: 13px;
   font-weight: 700;
-  line-height: 16px;
+  line-height: 20px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #66b032;
@@ -125,6 +127,7 @@
   line-height: 28px;
   font-weight: 400;
   color: #414939;
+  margin: 0;
 }
 .autor-detail__bio p {
   margin: 0 0 16px;
@@ -135,8 +138,8 @@
 .autor-detail__social {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
+  gap: 12px;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -147,10 +150,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  padding: 6px 14px;
   background: rgba(212, 168, 83, 0.2);
-  border: 1px solid rgba(24, 29, 20, 0.12);
-  border-radius: 4px;
+  border: 1px solid rgba(24, 29, 20, 0.15);
+  border-radius: 8px;
   font-size: 12px;
   font-weight: 700;
   line-height: 16px;
@@ -171,11 +174,12 @@
 }
 .autor-detail__divider {
   height: 1px;
-  background: rgba(24, 29, 20, 0.12);
-  margin: 0 0 40px;
+  background: rgba(24, 29, 20, 0.15);
+  margin: 24px 0 40px;
 }
 .autor-detail__back-row {
   text-align: center;
+  margin: 0 0 48px;
 }
 .autor-detail__back {
   display: inline-flex;
@@ -192,10 +196,58 @@
 .autor-detail__back:hover {
   text-decoration: underline;
 }
+/* ===== Block "Artikel des Autors" (views_block:autor_articles-block_1): linksbündig an der Foto-Kante, sauber untereinander ===== */
+.view-autor-articles,
+.view-id-autor_articles,
+.block-views-blockautor-articles-block-1,
+.block-aeo-theme-autor-articles {
+  width: 100%;
+  max-width: none;
+  margin: 0 0 56px;
+  text-align: left;
+}
+.view-autor-articles h2,
+.view-id-autor_articles h2,
+.block-views-blockautor-articles-block-1 h2,
+.block-aeo-theme-autor-articles h2 {
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(24, 29, 20, 0.15);
+  font-family: 'Bebas Neue', 'Bebas Neue Regular', sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #181d14;
+}
+.view-autor-articles .view-content,
+.view-id-autor_articles .view-content {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+.view-autor-articles .views-row,
+.view-id-autor_articles .views-row {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+.view-autor-articles .views-row > *,
+.view-id-autor_articles .views-row > * {
+  margin-inline: 0;
+  max-width: none;
+}
 @media (max-width: 720px) {
   .autor-detail__grid {
     grid-template-columns: 1fr;
     gap: 32px;
+  }
+  .autor-detail__image {
+    max-width: none;
   }
 }
 </style>
