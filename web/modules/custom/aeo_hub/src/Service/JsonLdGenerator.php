@@ -302,6 +302,21 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         $jsonLd['image'] = $imageUrl;
       }
 
+      $sameAs = [];
+      foreach (['facebook', 'instagram', 'linkedin', 'tiktok', 'twitter', 'youtube'] as $net) {
+        $fieldName = 'field_autor_social_' . $net;
+        if ($node->hasField($fieldName) && !$node->get($fieldName)->isEmpty()) {
+          $first = $node->get($fieldName)->first();
+          $uri = $first ? $first->get('uri')->getValue() : NULL;
+          if (!empty($uri)) {
+            $sameAs[] = $uri;
+          }
+        }
+      }
+      if ($sameAs !== []) {
+        $jsonLd['sameAs'] = $sameAs;
+      }
+
       return $jsonLd;
     }
     catch (\Throwable $e) {
