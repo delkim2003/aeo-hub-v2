@@ -128,7 +128,7 @@ props:
             title: Link-Label
             default: 'WEITERLESEN'
     product:
-      type: object
+      type: [object, 'null']
       title: Empfohlenes Produkt
       description: Einzelnes Shopify-Produkt das im Blog empfohlen wird (image_url, title, price, badge, link_url, link_label)
       default: null
