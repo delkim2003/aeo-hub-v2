@@ -2,6 +2,7 @@
   Footer (Watercraft Editorial System — Stitch).
   Mobile-first: Breakpoint 851. Helle Fläche bg-surface-container-low (#f1f5e6),
   Headings in Primary (#316b00), Hairlines in outline-variant (#c0cab4).
+  4 Spalten: Navigation, Rechtliches, Kontakt, Folge uns
 */
 
 /* Base: helle Fläche bg-surface-container-low */
@@ -11,7 +12,7 @@
   padding: 96px 0 48px;
 }
 
-/* Grid: 1 Spalte (mobile) → 3 Spalten (≥851px) */
+/* Grid: 1 Spalte (mobile) → 4 Spalten (≥851px) */
 .footer__grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -59,49 +60,43 @@
   color: var(--aeo-primary, #316b00);
 }
 
-/* Newsletter */
-.footer__newsletter-text {
-  margin: 0 0 24px;
-  color: var(--aeo-on-surface-variant, #414939);
-  font-family: var(--hub-body-font);
-  font-size: 14px;
-  line-height: 20px;
-}
-
-.footer__newsletter-form {
+/* Social-Chips (große Chips wie autor-card) */
+.footer__social-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 12px;
 }
 
-.footer__newsletter-input {
-  flex-grow: 1;
-  min-width: 0;
-  padding: 12px 16px;
-  background: var(--aeo-surface-container, #ebf0e1);
-  border: 1px solid var(--aeo-outline-variant, #c0cab4);
-  border-radius: var(--aeo-radius); /* 8px */
+.footer__social-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: rgba(212, 168, 83, 0.2);
+  border: 1px solid rgba(24, 29, 20, 0.3);
+  border-radius: 8px;
   color: var(--aeo-on-surface, #181d14);
   font-family: var(--hub-body-font);
-  font-size: 14px;
-  line-height: 20px;
-  transition: border-color 0.2s ease;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
 }
 
-.footer__newsletter-input::placeholder {
-  color: rgba(24, 29, 20, 0.4);
+.footer__social-chip:hover {
+  background: rgba(212, 168, 83, 0.35);
+  color: var(--aeo-on-surface, #181d14);
 }
 
-.footer__newsletter-input:focus {
-  outline: none;
-  border-color: var(--aeo-primary, #316b00);
+.footer__social-chip svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
 }
 
-.footer__newsletter-form .button {
-  margin: 0;
-}
-
-/* Untere Leiste: Copyright + Social */
+/* Untere Leiste: Copyright */
 .footer__bottom {
   display: flex;
   flex-direction: column;
@@ -126,28 +121,6 @@
   font-family: var(--hub-body-font);
   font-size: 14px;
   line-height: 20px;
-}
-
-.footer__social {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-
-.footer__social-link {
-  color: var(--aeo-on-surface-variant, #414939);
-  text-decoration: none;
-  transition: color 0.2s ease;
-  font-family: var(--hub-body-font);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 16px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.footer__social-link:hover {
-  color: var(--aeo-primary, #316b00);
 }
 
 /* ≥ 851px: Desktop-Layout */

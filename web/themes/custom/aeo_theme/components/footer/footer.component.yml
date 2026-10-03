@@ -43,14 +43,6 @@ props:
             title: Link-Ziel
             description: URL des Links
             default: '#'
-    newsletter_title:
-      type: string
-      title: Newsletter-Überschrift
-      description: Überschrift der Newsletter-Spalte (z.B. BLEIB AM HAKEN)
-    newsletter_text:
-      type: string
-      title: Newsletter-Text
-      description: Begleittext unter der Newsletter-Überschrift
     brand_logo_url:
       type: string
       title: Logo-URL
@@ -75,14 +67,14 @@ props:
     social:
       type: array
       title: Social-Links
-      description: Liste von Social-Link-Objekten (label, url)
+      description: Liste von Social-Chip-Objekten (label, url)
       items:
         type: object
         properties:
           label:
             type: string
             title: Link-Label
-            description: Name des Netzwerks (z.B. Facebook)
+            description: Name des Netzwerks (z.B. Instagram)
           url:
             type: string
             title: Link-Ziel
