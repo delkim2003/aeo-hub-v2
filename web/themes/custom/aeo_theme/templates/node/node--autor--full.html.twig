@@ -2,7 +2,7 @@
 /**
  * @file
  * node--autor--full.html.twig
- * Autoren-Detailseite: dunkle Stitch-Karte mit Bio, Social-Links und Person-JSON-LD.
+ * Autoren-Detailseite im Stitch-Design (1:1): 2-Spalten-Hero (40/60), Rolle, Bio, Social-Chips, Person-JSON-LD.
  */
 #}
 {% set facebook = node.get('field_autor_social_facebook').uri %}
@@ -24,135 +24,178 @@
 } %}
 
 <article class="autor-detail">
-  <div class="autor-detail__media">
-    {% if content.field_autor_image %}
-      {{ content.field_autor_image }}
-    {% endif %}
+  <div class="autor-detail__grid">
+    <div class="autor-detail__image">
+      {% if content.field_autor_image %}
+        {{ content.field_autor_image }}
+      {% endif %}
+    </div>
+    <div class="autor-detail__body">
+      <h1 class="autor-detail__name">{{ label }}</h1>
+      {% if content.field_autor_rolle %}
+        <p class="autor-detail__role">{{ content.field_autor_rolle }}</p>
+      {% endif %}
+      <div class="autor-detail__bio">{{ content.field_autor_bio }}</div>
+      <ul class="autor-detail__social">
+        {% if facebook is not empty %}
+          <li>
+            <a class="autor-detail__social-link" href="{{ facebook }}" target="_blank" rel="noopener noreferrer">
+              <svg class="autor-detail__social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+              <span>Facebook</span>
+            </a>
+          </li>
+        {% endif %}
+        {% if instagram is not empty %}
+          <li>
+            <a class="autor-detail__social-link" href="{{ instagram }}" target="_blank" rel="noopener noreferrer">
+              <svg class="autor-detail__social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+              <span>Instagram</span>
+            </a>
+          </li>
+        {% endif %}
+        {% if linkedin is not empty %}
+          <li><a class="autor-detail__social-link" href="{{ linkedin }}" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span></a></li>
+        {% endif %}
+        {% if tiktok is not empty %}
+          <li><a class="autor-detail__social-link" href="{{ tiktok }}" target="_blank" rel="noopener noreferrer"><span>TikTok</span></a></li>
+        {% endif %}
+        {% if twitter is not empty %}
+          <li><a class="autor-detail__social-link" href="{{ twitter }}" target="_blank" rel="noopener noreferrer"><span>X</span></a></li>
+        {% endif %}
+        {% if youtube is not empty %}
+          <li><a class="autor-detail__social-link" href="{{ youtube }}" target="_blank" rel="noopener noreferrer"><span>YouTube</span></a></li>
+        {% endif %}
+      </ul>
+    </div>
   </div>
-  <div class="autor-detail__body">
-    <h1 class="autor-detail__name">{{ label }}</h1>
-    {{ content.field_autor_bio }}
-    <ul class="autor-detail__social">
-      {% if facebook is not empty %}
-        <li><a class="autor-detail__social-link" href="{{ facebook }}" target="_blank" rel="noopener noreferrer">Facebook</a></li>
-      {% endif %}
-      {% if instagram is not empty %}
-        <li><a class="autor-detail__social-link" href="{{ instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-      {% endif %}
-      {% if linkedin is not empty %}
-        <li><a class="autor-detail__social-link" href="{{ linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-      {% endif %}
-      {% if tiktok is not empty %}
-        <li><a class="autor-detail__social-link" href="{{ tiktok }}" target="_blank" rel="noopener noreferrer">TikTok</a></li>
-      {% endif %}
-      {% if twitter is not empty %}
-        <li><a class="autor-detail__social-link" href="{{ twitter }}" target="_blank" rel="noopener noreferrer">X</a></li>
-      {% endif %}
-      {% if youtube is not empty %}
-        <li><a class="autor-detail__social-link" href="{{ youtube }}" target="_blank" rel="noopener noreferrer">YouTube</a></li>
-      {% endif %}
-    </ul>
-    <a class="autor-detail__back" href="/autoren">← Alle Autoren</a>
+  <div class="autor-detail__divider" aria-hidden="true"></div>
+  <div class="autor-detail__back-row">
+    <a class="autor-detail__back" href="/autoren">← ZURÜCK ZU DEN AUTOREN</a>
   </div>
 </article>
 
 <style>
-body {
-  background: #111;
-}
-.autor-detail {
-  background: #1a1a1a;
-  border-radius: 12px;
-  color: #f2f2f2;
+/* ===== Stitch-Design-Tokens: cream #f7fbec · neon #66b032 · anthracite #181d14 · body #414939 · sand #d4a853 · hairline #181d14/12% · radius 8px ===== */
+.autor-detail__grid {
   display: grid;
-  grid-template-columns: minmax(260px, 320px) 1fr;
+  grid-template-columns: 2fr 3fr; /* 40/60 */
   gap: 48px;
-  max-width: 980px;
-  margin: 48px auto;
-  padding: 40px;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  align-items: start;
 }
-.autor-detail__media img {
-  border-radius: 12px;
-  max-width: 320px;
-  width: 100%;
-  height: auto;
+.autor-detail__image {
+  aspect-ratio: 1 / 1;
+  border: 1px solid rgba(24, 29, 20, 0.12);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e5eadb;
+}
+.autor-detail__image img {
   display: block;
-}
-.autor-detail__name {
-  font-weight: 700;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-size: 2rem;
-  margin: 0 0 16px;
-  color: #ffffff;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .autor-detail__body {
-  line-height: 1.7;
-  color: #d5d5d5;
-  font-size: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
-.autor-detail__body p {
+.autor-detail__name {
+  margin: 0;
+  font-family: 'Bebas Neue', 'Bebas Neue Regular', sans-serif;
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #181d14;
+}
+.autor-detail__role {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #66b032;
+}
+.autor-detail__bio {
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 400;
+  color: #414939;
+}
+.autor-detail__bio p {
   margin: 0 0 16px;
 }
+.autor-detail__bio p:last-child {
+  margin: 0;
+}
 .autor-detail__social {
-  list-style: none;
-  padding: 0;
-  margin: 24px 0;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .autor-detail__social li {
   margin: 0;
 }
 .autor-detail__social-link {
-  display: inline-block;
-  padding: 6px 18px;
-  border: 1px solid #333;
-  border-radius: 999px;
-  color: #e8e8e8;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(212, 168, 83, 0.2);
+  border: 1px solid rgba(24, 29, 20, 0.12);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #181d14;
   text-decoration: none;
-  font-size: 0.875rem;
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.15s ease;
 }
 .autor-detail__social-link:hover {
-  border-color: #666;
-  background-color: #2a2a2a;
-  color: #ffffff;
+  background: rgba(212, 168, 83, 0.35);
+}
+.autor-detail__social-icon {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.autor-detail__divider {
+  height: 1px;
+  background: rgba(24, 29, 20, 0.12);
+  margin: 0 0 40px;
+}
+.autor-detail__back-row {
+  text-align: center;
 }
 .autor-detail__back {
-  display: inline-block;
-  color: #999;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #66b032;
   text-decoration: none;
-  font-size: 0.9rem;
 }
 .autor-detail__back:hover {
-  color: #ffffff;
-}
-.autor-detail {
-  overflow: visible;
-}
-.autor-detail__media,
-.autor-detail__body {
-  align-self: start;
-  margin-top: 0;
-}
-.autor-detail__social {
-  flex-wrap: wrap;
-  margin: 24px 0 16px;
-}
-.autor-detail__social-link {
-  white-space: nowrap;
-  overflow: visible;
-}
-.autor-detail__back {
-  margin: 0;
+  text-decoration: underline;
 }
 @media (max-width: 720px) {
-  .autor-detail {
+  .autor-detail__grid {
     grid-template-columns: 1fr;
-    padding: 24px;
-    margin: 16px;
+    gap: 32px;
   }
 }
 </style>
