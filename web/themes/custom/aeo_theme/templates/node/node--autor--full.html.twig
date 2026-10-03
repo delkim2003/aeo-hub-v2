@@ -129,6 +129,25 @@ body {
 .autor-detail__back:hover {
   color: #ffffff;
 }
+.autor-detail {
+  overflow: visible;
+}
+.autor-detail__media,
+.autor-detail__body {
+  align-self: start;
+  margin-top: 0;
+}
+.autor-detail__social {
+  flex-wrap: wrap;
+  margin: 24px 0 16px;
+}
+.autor-detail__social-link {
+  white-space: nowrap;
+  overflow: visible;
+}
+.autor-detail__back {
+  margin: 0;
+}
 @media (max-width: 720px) {
   .autor-detail {
     grid-template-columns: 1fr;

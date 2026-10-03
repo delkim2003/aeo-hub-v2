@@ -16,3 +16,56 @@
     {% endif %}
   </div>
 </article>
+
+<style>
+/* Vision-QA-Fixes: einheitliches Padding (Bild + Text), Pills-Alignment, Abstände */
+.autor-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 16px;
+  height: 100%;
+}
+.autor-card__media {
+  padding: 0;
+}
+.autor-card__media img {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+}
+.autor-card__body {
+  padding: 16px 0 0;
+}
+.autor-card__name {
+  margin: 0 0 8px;
+}
+.autor-card__more {
+  display: inline-block;
+  margin: 0 0 16px;
+}
+.autor-card__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.autor-card__social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid #d3d3d3;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+</style>

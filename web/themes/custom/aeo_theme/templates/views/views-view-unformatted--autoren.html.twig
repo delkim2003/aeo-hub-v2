@@ -4,12 +4,24 @@
  * Autoren-Übersicht: unformatted view Liste der Autor-Cards.
  */
 #}
-{% for item in items %}
-  {% include 'aeo_theme:autor-card' with {
-    image_url: item.image_url|default(''),
-    image_alt: item.image_alt|default(''),
-    name: item.name|default(''),
-    detail_url: item.detail_url|default(''),
-    social_links: item.social_links|default([])
-  } only %}
-{% endfor %}
+<div class="autoren-grid">
+  {% for item in items %}
+    {% include 'aeo_theme:autor-card' with {
+      image_url: item.image_url|default(''),
+      image_alt: item.image_alt|default(''),
+      name: item.name|default(''),
+      detail_url: item.detail_url|default(''),
+      social_links: item.social_links|default([])
+    } only %}
+  {% endfor %}
+</div>
+
+<style>
+/* Vision-QA-Fix: Karten-Grid zentrieren, keine hängende Karte links */
+.autoren-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 320px));
+  justify-content: center;
+  gap: 24px;
+}
+</style>
