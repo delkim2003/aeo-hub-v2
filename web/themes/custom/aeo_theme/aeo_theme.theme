@@ -1089,7 +1089,7 @@ function aeo_theme_preprocess_page__contact(array &$variables): void {
   $variables['contact_social'] = [
     ['label' => 'Instagram', 'url' => 'https://www.instagram.com/watercraftbaits', 'icon' => 'IG'],
     ['label' => 'Facebook', 'url' => 'https://www.facebook.com/WorldOfWatercraft', 'icon' => 'FB'],
-    ['label' => 'YouTube', 'url' => 'https://www.youtube.com/@watercraft', 'icon' => 'YT'],
+    ['label' => 'YouTube', 'url' => 'https://www.youtube.com/@watercraftbaits-thespirito5996', 'icon' => 'YT'],
   ];
 }
 
