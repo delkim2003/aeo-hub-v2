@@ -32,14 +32,14 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
       $result = $this->llmClient->chat([
         [
           'role' => 'system',
-          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu: ' . $title . ' — ' . $bodySummary,
+          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu. Formuliere wörtlich nah am Originaltext, sinntreu — keine Umdeutung, keine eigene Interpretation, keine Wertung: ' . $title . ' — ' . $bodySummary,
         ],
         [
           'role' => 'user',
-          'content' => 'Generiere nur die Kurzantwort, kein JSON, kein Markup.',
+          'content' => 'Generiere nur die Kurzantwort, kein JSON, kein Markup. Übernimm Formulierungen und Zahlenangaben aus dem Inhalt wörtlich.',
         ],
       ], [
-        'temperature' => 0.5,
+        'temperature' => 0.2,
         'max_tokens' => 150,
       ]);
 
@@ -74,14 +74,14 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
       $result = $this->llmClient->chat([
         [
           'role' => 'system',
-          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu: ' . $title . ' — ' . $bodySummary,
+          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu. Formuliere wörtlich nah am Originaltext, sinntreu — keine Umdeutung, keine eigene Interpretation, keine Wertung: ' . $title . ' — ' . $bodySummary,
         ],
         [
           'role' => 'user',
-          'content' => 'Generiere nur die Kurzantwort, kein JSON, kein Markup.',
+          'content' => 'Generiere nur die Kurzantwort, kein JSON, kein Markup. Übernimm Formulierungen und Zahlenangaben aus dem Inhalt wörtlich.',
         ],
       ], [
-        'temperature' => 0.5,
+        'temperature' => 0.2,
         'max_tokens' => 150,
       ]);
 
@@ -103,14 +103,14 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
       $result = $this->llmClient->chat([
         [
           'role' => 'system',
-          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu: ' . $title . ' — ' . $bodySummary,
+          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu. Formuliere wörtlich nah am Originaltext, sinntreu — keine Umdeutung, keine eigene Interpretation, keine Wertung: ' . $title . ' — ' . $bodySummary,
         ],
         [
           'role' => 'user',
-          'content' => 'Generiere nur die Kurzantwort, kein JSON, kein Markup.',
+          'content' => 'Generiere nur die Kurzantwort, kein JSON, kein Markup. Übernimm Formulierungen und Zahlenangaben aus dem Inhalt wörtlich.',
         ],
       ], [
-        'temperature' => 0.5,
+        'temperature' => 0.2,
         'max_tokens' => 150,
       ]);
 
