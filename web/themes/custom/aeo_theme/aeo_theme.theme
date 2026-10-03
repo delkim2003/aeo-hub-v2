@@ -1154,6 +1154,7 @@ function aeo_theme_build_autor_item(NodeInterface $node): array {
     'image_url' => $image_url,
     'image_alt' => $image_alt,
     'name' => $node->label(),
+    'detail_url' => $node->toUrl()->toString(),
     'bio' => $bio,
     'social_links' => $social_links,
   ];
