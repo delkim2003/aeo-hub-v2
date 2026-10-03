@@ -18,3 +18,4 @@ web/core/
 .phpunit.cache/
 __pycache__/
 .twig-cs-fixer.cache
+.oc-prompts/
