@@ -1087,8 +1087,8 @@ function aeo_theme_preprocess_page__contact(array &$variables): void {
     '8501 Lieboch, Österreich',
   ];
   $variables['contact_social'] = [
-    ['label' => 'Instagram', 'url' => 'https://www.instagram.com/watercraft', 'icon' => 'IG'],
-    ['label' => 'Facebook', 'url' => 'https://www.facebook.com/watercraft', 'icon' => 'FB'],
+    ['label' => 'Instagram', 'url' => 'https://www.instagram.com/watercraftbaits', 'icon' => 'IG'],
+    ['label' => 'Facebook', 'url' => 'https://www.facebook.com/WorldOfWatercraft', 'icon' => 'FB'],
     ['label' => 'YouTube', 'url' => 'https://www.youtube.com/@watercraft', 'icon' => 'YT'],
   ];
 }
