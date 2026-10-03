@@ -23,15 +23,16 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
       $title = $node->getTitle();
 
       $bodySummary = '';
-      if ($node->hasField('body') && !$node->get('body')->isEmpty()) {
-        $bodyValue = $node->get('body')->getValue();
+      $contentField = ($node->hasField('field_autor_bio') && !$node->get('field_autor_bio')->isEmpty()) ? 'field_autor_bio' : 'body';
+      if ($node->hasField($contentField) && !$node->get($contentField)->isEmpty()) {
+        $bodyValue = $node->get($contentField)->getValue();
         $bodySummary = mb_substr(strip_tags($bodyValue[0]['value'] ?? ''), 0, 2000);
       }
 
       $result = $this->llmClient->chat([
         [
           'role' => 'system',
-          'content' => 'Schreibe AEO-Kurzantwort (max 300 Zeichen) für: ' . $title . '. Inhalt: ' . $bodySummary,
+          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu: ' . $title . ' — ' . $bodySummary,
         ],
         [
           'role' => 'user',
@@ -64,15 +65,16 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
       $title = $node->getTitle();
 
       $bodySummary = '';
-      if ($node->hasField('body') && !$node->get('body')->isEmpty()) {
-        $bodyValue = $node->get('body')->getValue();
+      $contentField = ($node->hasField('field_autor_bio') && !$node->get('field_autor_bio')->isEmpty()) ? 'field_autor_bio' : 'body';
+      if ($node->hasField($contentField) && !$node->get($contentField)->isEmpty()) {
+        $bodyValue = $node->get($contentField)->getValue();
         $bodySummary = mb_substr(strip_tags($bodyValue[0]['value'] ?? ''), 0, 2000);
       }
 
       $result = $this->llmClient->chat([
         [
           'role' => 'system',
-          'content' => 'Schreibe AEO-Kurzantwort (max 300 Zeichen) für: ' . $title . '. Inhalt: ' . $bodySummary,
+          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu: ' . $title . ' — ' . $bodySummary,
         ],
         [
           'role' => 'user',
@@ -101,7 +103,7 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
       $result = $this->llmClient->chat([
         [
           'role' => 'system',
-          'content' => 'Schreibe AEO-Kurzantwort (max 300 Zeichen) für: ' . $title . '. Inhalt: ' . $bodySummary,
+          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu: ' . $title . ' — ' . $bodySummary,
         ],
         [
           'role' => 'user',
