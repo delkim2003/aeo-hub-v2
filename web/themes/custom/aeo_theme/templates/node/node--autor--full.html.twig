@@ -12,17 +12,6 @@
 {% set twitter = node.get('field_autor_social_twitter').uri %}
 {% set youtube = node.get('field_autor_social_youtube').uri %}
 
-{% set same_as = [facebook, instagram, linkedin, tiktok, twitter, youtube]|filter(v => v is not empty) %}
-{% set bio_plain = node.get('field_autor_bio').value|striptags|trim %}
-{% set bio_desc = bio_plain|length > 250 ? bio_plain|slice(0, 250) : bio_plain %}
-{% set daten = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: node.label.value,
-  description: bio_desc,
-  sameAs: same_as,
-} %}
-
 <article class="autor-detail">
   <div class="autor-detail__grid">
     <div class="autor-detail__image">
@@ -252,6 +241,3 @@
 }
 </style>
 
-{% if node.label.value is not empty %}
-<script type="application/ld+json">{{ daten|json_encode|raw }}</script>
-{% endif %}
