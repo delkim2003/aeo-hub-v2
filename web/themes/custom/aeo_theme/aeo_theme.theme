@@ -661,6 +661,10 @@ function aeo_theme_preprocess_node__product(array &$variables): void {
           continue;
         }
         $label = (string) $option['name'];
+        // Shopify-Dummy bei Ein-Varianten-Produkten („Title"/„Default Title") ausblenden.
+        if (strtolower(trim($label)) === 'title') {
+          continue;
+        }
         $rawValues = $option['values'] ?? [];
         $values = is_array($rawValues) ? array_map('strval', $rawValues) : [(string) $rawValues];
         $value = implode(', ', array_filter($values, static fn ($v) => $v !== ''));
