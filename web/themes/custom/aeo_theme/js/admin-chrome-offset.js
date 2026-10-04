@@ -25,6 +25,10 @@
       };
       apply();
       window.addEventListener('resize', apply);
+      window.addEventListener('load', apply);
+      // Mobile: Toolbar/Layout wachsen nach attach nach (Fonts, Icon-Sizes) und
+      // lösen weder resize noch body-Klassenwechsel aus — einmalig nachmessen.
+      setTimeout(apply, 750);
       new MutationObserver(apply).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     },
   };
