@@ -193,6 +193,97 @@
   font-weight: 700;
 }
 
+/* Produkt-Sektion: Grid mit Produkt-Karten (Watercraft Editorial) */
+.article__products {
+  margin-top: 48px;
+  border-top: 1px solid rgba(24, 29, 20, 0.15);
+  padding-top: 48px;
+}
+.article__products-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #181d14;
+  margin-bottom: 24px;
+}
+.article__products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+}
+.article__product-card {
+  background: #f1f5e6;
+  border: 1px solid rgba(24, 29, 20, 0.3);
+  border-radius: 8px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow .15s ease;
+}
+.article__product-card:hover {
+  box-shadow: 0 8px 24px rgba(24, 29, 20, 0.05);
+}
+.article__product-media {
+  display: block;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.article__product-media img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: #f7fbec;
+}
+.article__product-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.article__product-chip {
+  align-self: flex-start;
+  background: rgba(217, 160, 32, 0.2);
+  color: #181d14;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+.article__product-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #181d14;
+}
+.article__product-price {
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  color: #414939;
+}
+.article__product-cta {
+  margin-top: auto;
+  align-self: flex-start;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #316b00;
+  text-decoration: none;
+}
+.article__product-cta:hover {
+  color: #66b032;
+  text-decoration: underline;
+}
+
 /* Pro-Tipp-Box: surface-container-low, border-l primary, rounded */
 .article__pro-tip {
   max-width: 760px;
@@ -332,6 +423,12 @@
 @media (min-width: 560px) {
   .article__related-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .article__products-grid {
+    grid-template-columns: 1fr;
   }
 }
 

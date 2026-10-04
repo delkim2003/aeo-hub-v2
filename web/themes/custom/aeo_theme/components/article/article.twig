@@ -1,6 +1,6 @@
 {#
   Article — Blog-Detail-Artikel (Stitch Design).
-  Struktur: Breadcrumb → Header → Hero-Bild → Body → Pro-Tipp → FAQ → CTA → Weitere Beiträge.
+  Struktur: Breadcrumb → Header → Hero-Bild → Body → Pro-Tipp → FAQ → Produkte → CTA → Weitere Beiträge.
   Alle Werte sind Props — keine fest codierten Inhalte.
   body wird als SafeMarkup (Markup::create) übergeben — niemals über |raw.
 #}
@@ -65,27 +65,25 @@
     </section>
   {% endif %}
 
-  {% if product|default(null) %}
-    <section class="article__product" aria-label="{{ 'Empfohlenes Produkt'|t }}">
-      <h2 class="article__product-title">{{ 'Empfohlenes Produkt'|t }}</h2>
-      <div class="article__product-card">
-        {% if product.image_url|default('') %}
-          <a href="{{ product.link_url|default('#') }}" class="article__product-link">
-            <img class="article__product-img" src="{{ product.image_url }}" alt="{{ product.image_alt|default(product.title|default('')) }}" loading="lazy">
-          </a>
-        {% endif %}
-        <div class="article__product-info">
-          {% if product.badge|default('') %}
-            <span class="article__product-badge">{{ product.badge }}</span>
-          {% endif %}
-          <h3 class="article__product-name">{{ product.title|default('') }}</h3>
-          {% if product.price|default('') %}
-            <span class="article__product-price">{{ product.price }} €</span>
-          {% endif %}
-          {% if product.link_url|default('') %}
-            <a href="{{ product.link_url }}" class="article__product-cta">{{ product.link_label|default('JETZT ANSEHEN') }}</a>
-          {% endif %}
-        </div>
+  {% if products|default([]) %}
+    <section class="article__products" aria-label="{{ 'Empfohlene Produkte'|t }}">
+      <h2 class="article__products-title">{{ 'Empfohlene Produkte'|t }}</h2>
+      <div class="article__products-grid">
+        {% for product in products %}
+          <article class="article__product-card">
+            {% if product.image_url|default('') %}
+              <a href="{{ product.link_url|default('#') }}" class="article__product-media">
+                <img src="{{ product.image_url }}" alt="{{ product.image_alt|default(product.title|default('')) }}" loading="lazy">
+              </a>
+            {% endif %}
+            <div class="article__product-body">
+              {% if product.badge|default('') %}<span class="article__product-chip">{{ product.badge }}</span>{% endif %}
+              <h3 class="article__product-name">{{ product.title|default('') }}</h3>
+              {% if product.price|default('') %}<p class="article__product-price">{{ product.price }} &euro;</p>{% endif %}
+              {% if product.link_url|default('') %}<a href="{{ product.link_url }}" class="article__product-cta">{{ product.link_label|default('JETZT ANSEHEN') }} <span aria-hidden="true">&rarr;</span></a>{% endif %}
+            </div>
+          </article>
+        {% endfor %}
       </div>
     </section>
   {% endif %}
