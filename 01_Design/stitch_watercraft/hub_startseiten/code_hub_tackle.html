@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="de"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WATERCRAFT TACKLE · Editorial &amp; Praxiswissen</title>
+<!-- Material Symbols Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Bebas Neue & Inter Typography -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-lowest": "#ffffff",
+            "secondary-fixed-dim": "#eec068",
+            "outline": "#717a67",
+            "primary-container": "#66b032",
+            "inverse-primary": "#8dda58",
+            "tertiary": "#a52d7a",
+            "secondary-fixed": "#ffdea6",
+            "surface-container-low": "#f1f5e6",
+            "on-tertiary-fixed": "#3c0029",
+            "tertiary-fixed": "#ffd8e9",
+            "on-error-container": "#93000a",
+            "on-secondary-fixed": "#271900",
+            "primary-fixed-dim": "#8dda58",
+            "primary-fixed": "#a8f771",
+            "on-secondary": "#ffffff",
+            "inverse-surface": "#2d3228",
+            "inverse-on-surface": "#eef3e4",
+            "error": "#ba1a1a",
+            "on-background": "#181d14",
+            "on-primary": "#ffffff",
+            "surface-tint": "#316b00",
+            "on-tertiary-fixed-variant": "#860e60",
+            "on-secondary-container": "#785601",
+            "surface-container": "#ebf0e1",
+            "secondary": "#7b5804",
+            "surface-container-highest": "#e0e4d6",
+            "tertiary-container": "#f46fbd",
+            "surface-dim": "#d7dccd",
+            "on-tertiary": "#ffffff",
+            "on-error": "#ffffff",
+            "on-tertiary-container": "#6b004b",
+            "on-surface": "#181d14",
+            "secondary-container": "#fdcd74",
+            "primary": "#316b00",
+            "on-primary-fixed": "#0a2000",
+            "surface-variant": "#e0e4d6",
+            "surface-bright": "#f7fbec",
+            "error-container": "#ffdad6",
+            "tertiary-fixed-dim": "#ffafd8",
+            "on-secondary-fixed-variant": "#5d4200",
+            "on-surface-variant": "#414939",
+            "surface-container-high": "#e5eadb",
+            "background": "#f7fbec",
+            "on-primary-container": "#193d00",
+            "on-primary-fixed-variant": "#245100",
+            "outline-variant": "#c0cab4",
+            "surface": "#f7fbec"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin-desktop": "48px",
+            "unit": "8px",
+            "gutter": "24px",
+            "container-max": "1280px",
+            "margin-mobile": "16px"
+          },
+          "fontFamily": {
+            "body-md": ["Inter", "sans-serif"],
+            "label-caps": ["Inter", "sans-serif"],
+            "headline-sm": ["Bebas Neue", "sans-serif"],
+            "display-hero": ["Bebas Neue", "sans-serif"],
+            "body-lg": ["Inter", "sans-serif"],
+            "headline-section": ["Bebas Neue", "sans-serif"]
+          },
+          "fontSize": {
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+            "headline-sm": ["24px", { "lineHeight": "1.1", "letterSpacing": "0.05em", "fontWeight": "400" }],
+            "display-hero": ["80px", { "lineHeight": "0.9", "letterSpacing": "-0.02em", "fontWeight": "400" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "headline-section": ["48px", { "lineHeight": "1.0", "letterSpacing": "0.01em", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-background text-on-surface font-body-md antialiased min-h-screen selection:bg-primary-container selection:text-on-primary-container flex flex-col justify-between">
+<!-- ==================== 1. TOP NAVIGATION ==================== -->
+<header class="bg-surface dark:bg-inverse-surface border-b border-outline-variant/30 dark:border-outline/20 docked full-width top-0 sticky z-50 transition-colors duration-200">
+<div class="flex justify-between items-center w-full px-6 lg:px-margin-desktop py-4 max-w-container-max mx-auto">
+<!-- Brand Logo / Wordmark -->
+<a aria-label="Watercraft Startseite" class="flex items-center gap-3 group focus:outline-none" href="#">
+<img alt="WATERCRAFT Emblem" class="h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB3A1BpZdK_bVtO8XOsDHoxwv6mYfbc1vYwWaPpDkaRtFGvO3viHbFII9VFYMCPcaamzdvPrXvh1YKIA_RYsfxEg1OuE9e9ePFvDowicgiTIK2ri2uFiPCw4UXKAQkwcd4xzIr1I4-tlPbBpvUBTweqxo-fcy2XdzMkF62qR3_MUmoerIHox_Givr2r4pH67cTeYgRR4R0YpDRpvUBoNOmWhrF3cEoglnO6-WNwiMn_7dXOmSXroCkE7UwxKThErO3v_e_Jgwz8YEVi"/>
+<span class="font-headline-sm text-headline-sm tracking-wider text-on-surface dark:text-inverse-on-surface uppercase">WATERCRAFT</span>
+</a>
+<!-- Desktop Links (Editorial Shell) -->
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Startseite</a>
+<a class="text-primary dark:text-inverse-primary border-b-2 border-primary dark:border-inverse-primary pb-1 font-label-caps text-label-caps uppercase tracking-wider" href="#">Blog</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Produkte</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Videos</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Team</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">FAQ</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Kontakt</a>
+</nav>
+<!-- Trailing Action Icons & Primary CTA Button -->
+<div class="flex items-center gap-4">
+<button aria-label="Suche" class="p-2 text-on-surface-variant hover:text-on-surface transition-colors focus:outline-none">
+<span class="material-symbols-outlined text-2xl">search</span>
+</button>
+<button aria-label="Warenkorb" class="p-2 text-on-surface-variant hover:text-on-surface transition-colors focus:outline-none relative">
+<span class="material-symbols-outlined text-2xl">shopping_bag</span>
+<span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-primary"></span>
+</button>
+<!-- Primary Action Button: Neon Green with Anthracite Text -->
+<a class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-primary-container text-on-primary-container font-label-caps text-label-caps uppercase font-bold tracking-wider hover:opacity-95 transition duration-150 active:scale-95 shadow-sm" href="#produkte">
+          Shop Now
+        </a>
+</div>
+</div>
+</header>
+<main class="w-full flex-grow">
+<!-- ==================== 2. HERO (KOMPAKT & TEXT-ORIENTIERT) ==================== -->
+<section class="w-full border-b border-outline-variant/20 relative overflow-hidden bg-gradient-to-b from-surface to-surface-container-low/40">
+<div class="max-w-container-max mx-auto px-6 lg:px-margin-desktop py-12 lg:py-16 flex flex-col justify-center items-start min-h-[300px] lg:min-h-[340px]">
+<!-- Category Badge / Breadcrumb -->
+<div class="flex items-center gap-2 mb-3">
+<span class="inline-block w-2 h-2 rounded-full bg-primary-container"></span>
+<span class="font-label-caps text-label-caps text-primary tracking-widest uppercase">
+            WATERCRAFT HUB · TACKLE &amp; METHODEN
+          </span>
+</div>
+<!-- Huge Bebas Headline with Accent Bar -->
+<div class="relative mb-3">
+<h1 class="font-display-hero text-display-hero text-on-surface uppercase tracking-tight select-none">
+            TACKLE
+          </h1>
+<div class="w-20 h-1.5 bg-primary-container rounded-full mt-1"></div>
+</div>
+<!-- Subline & Down CTA -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full gap-6 mt-2">
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl">
+            Montagen, Material &amp; Methoden — redaktionell aufbereitet vom Watercraft-Team für anspruchsvolle Bedingungen.
+          </p>
+<a class="inline-flex items-center gap-2 px-4 py-2 border border-outline-variant/60 rounded-lg text-on-surface font-label-caps text-label-caps hover:bg-surface-container-highest transition-colors duration-150 whitespace-nowrap self-start sm:self-auto" href="#lead-artikel">
+<span>BEITRÄGE ENTDECKEN</span>
+<span class="material-symbols-outlined text-sm">arrow_downward</span>
+</a>
+</div>
+</div>
+</section>
+<!-- ==================== 3. BLOG-LEAD (EDITORIAL MAGAZINE HERO) ==================== -->
+<section class="w-full py-12 lg:py-16" id="lead-artikel">
+<div class="max-w-container-max mx-auto px-6 lg:px-margin-desktop">
+<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-[0_2px_8px_rgba(24,29,20,0.03)] hover:border-outline-variant/60 transition-all duration-300">
+<!-- Bildbereich (ca. 55%) -->
+<div class="lg:col-span-7 relative overflow-hidden group bg-surface-container aspect-[4/3] lg:aspect-auto min-h-[320px] lg:min-h-[460px]">
+<img alt="Watercraft Wide Gape Karpfenhaken auf Schieferplatte" class="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.02]" src="https://lh3.googleusercontent.com/aida/AEtjO1WOpZXmzPVFeRRM62czXLgufDRbda9uMkphdUBWSRy--yw3I6XhbGL41FDnmfyUpgtxTVHQYzv7UZs-fwEjFF20QdB5mDSVWyhFhVdNaLq4gr9xTvHg4P5ZhReeljilLujLoUfjYY9oEC4_MCpKoAO36XlGAxIOds52vQYYNRoe5wm0SO-xQrxy_I6rxzsM1LRaYmQVrS180wrgVHWsRyk7SQbHNqcWd0PJdMYjJWsXyxdqO_ajOxDKirF4"/>
+<div class="absolute top-4 left-4">
+<span class="px-3 py-1 bg-inverse-surface/90 text-inverse-on-surface font-label-caps text-label-caps rounded uppercase backdrop-blur-sm">
+                Fokus-Guide
+              </span>
+</div>
+</div>
+<!-- Contentbereich (ca. 45%) -->
+<div class="lg:col-span-5 p-8 lg:p-12 flex flex-col justify-center items-start bg-surface-container-lowest">
+<div class="flex items-center gap-3 mb-4 flex-wrap">
+<span class="px-2.5 py-1 bg-surface-container text-primary font-label-caps text-label-caps rounded uppercase tracking-wider font-semibold">
+                MONTAGEN &amp; PRAXIS
+              </span>
+<span class="text-outline text-xs">•</span>
+<span class="text-on-surface-variant font-label-caps text-label-caps">
+                18. OKTOBER 2024 · 6 MIN. LESEZEIT
+              </span>
+</div>
+<h2 class="font-headline-section text-headline-section text-on-surface uppercase mb-4 leading-none">
+              Die richtige Montage für jede Situation
+            </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mb-8 leading-relaxed">
+              Ob schlammiger Grund, verkrautetes Wasser oder weite Distanzen: Die Wahl des passenden Vorfachs entscheidet über Biss oder Blank. Unser Guide führt durch bewährte Chod-, Ronnie- und Combi-Rig-Aufbauten und zeigt deren Stärken im Gewässereinsatz.
+            </p>
+<a class="group/link inline-flex items-center gap-2 font-label-caps text-label-caps text-on-surface font-bold uppercase tracking-wider" href="#">
+<span class="border-b-2 border-primary-container pb-0.5 group-hover/link:border-primary transition-colors">WEITERLESEN</span>
+<span class="material-symbols-outlined text-primary group-hover/link:translate-x-1.5 transition-transform duration-200">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- ==================== 4. BLOG-GRID ('MEHR BEITRÄGE') ==================== -->
+<section class="w-full py-8 lg:py-14 bg-surface-container-low/30 border-t border-outline-variant/20">
+<div class="max-w-container-max mx-auto px-6 lg:px-margin-desktop">
+<!-- Header Row -->
+<div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-2">
+<div>
+<h2 class="font-headline-section text-headline-section text-on-surface uppercase tracking-tight">
+              MEHR BEITRÄGE
+            </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+              Praxiswissen, Tackle-Tests und Anleitungen direkt vom Ufer
+            </p>
+</div>
+<div class="hidden sm:block">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">3 AKTUELLE ARTIKEL</span>
+</div>
+</div>
+<!-- 3-Column Grid of Editorial Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+<!-- Card 1 -->
+<article class="bg-surface-container-lowest border border-outline-variant/30 rounded-lg overflow-hidden flex flex-col group hover:border-outline-variant transition-all duration-200 hover:-translate-y-1 shadow-[0_2px_6px_rgba(0,0,0,0.02)]">
+<div class="relative overflow-hidden aspect-[16/10] bg-surface-container">
+<img class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" data-alt="Close up detailed macro photograph of premium carp fishing hook rigs laid out neatly on a textured dark graphite slate with subtle natural lighting and high tactile detail reflecting precision craftsmanship." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpPejJh0RMLNLIz5FiB3HgvXf85f8a3tHTa-jUbRmsaIT48aMHPKAqrBeibE47FCzJK2S7GIJ7nWRB1b8T5s1TG5PKI0LjpYWaalHfemUbf0TXStjajvF9OeGTXtmeVgxDp-Ofj-KmBodDg8frFeh86BFdzVTbB-oLQ30owMY9edjfypIsfxoAK5ZI-p753Ul93HbppVfusUT684eHZXTrVm7YofEWBPfzRN4JWplUUZXYl6TkVjMWb17NPOVd_8fOu8hQf856fSX8"/>
+<span class="absolute top-3 left-3 px-2 py-0.5 bg-surface-container-lowest/90 font-label-caps text-label-caps rounded text-primary uppercase font-bold tracking-wider">
+                RIG-GUIDE
+              </span>
+</div>
+<div class="p-6 flex flex-col flex-grow justify-between">
+<div>
+<p class="font-label-caps text-label-caps text-on-surface-variant/80 mb-2">12. OKTOBER 2024</p>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase mb-3 leading-tight group-hover:text-primary transition-colors">
+                  CHOD RIG VS. RONNIE RIG IM DETAIL
+                </h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-3 mb-6">
+                  Welches Pop-Up-Rig bietet die sauberste Präsentation über dichten Krautbänken und wie beeinflussen Hakenform und Boom-Material die Ausbeute?
+                </p>
+</div>
+<a class="inline-flex items-center gap-1.5 font-label-caps text-label-caps text-on-surface font-semibold group-hover:text-primary transition-colors self-start" href="#">
+<span>Beitrag lesen</span>
+<span class="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- Card 2 -->
+<article class="bg-surface-container-lowest border border-outline-variant/30 rounded-lg overflow-hidden flex flex-col group hover:border-outline-variant transition-all duration-200 hover:-translate-y-1 shadow-[0_2px_6px_rgba(0,0,0,0.02)]">
+<div class="relative overflow-hidden aspect-[16/10] bg-surface-container">
+<img alt="Nebeliger Morgen am stillen Seeufer mit historischem Holzboot im Sonnenaufgang" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" src="https://lh3.googleusercontent.com/aida/AEtjO1XHWCXNXel6SulPGx9h72WxQoN5Rzt_x5fDfpdQv7qukD5l0y-ONUSFqDS0xcnn9g3KUHGKiLQx2j9pNc_IHV0xNPSoo0KKmLy-YTMFuEc6DP2dg4mI3oDXsinTOI-oErr9Ul0QdcK4RqTTzCMVIHFap3xCdEFVikgl7irNPvCSkuqjwnPDRZ1vDn27q4B9FBv5gdwSmHmQBaq5gGo_8kHCN7ywYmTSVI_r6DAxfIxVWRADPnABD_tqGL4"/>
+<span class="absolute top-3 left-3 px-2 py-0.5 bg-surface-container-lowest/90 font-label-caps text-label-caps rounded text-primary uppercase font-bold tracking-wider">
+                MATERIALKUNDE
+              </span>
+</div>
+<div class="p-6 flex flex-col flex-grow justify-between">
+<div>
+<p class="font-label-caps text-label-caps text-on-surface-variant/80 mb-2">05. OKTOBER 2024</p>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase mb-3 leading-tight group-hover:text-primary transition-colors">
+                  FLUOROCARBON ODER GEFLECHT ALS HAUPTSCHNUR?
+                </h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-3 mb-6">
+                  Abriebfestigkeit, Dehnungsverhalten und Sinkrate im schonungslosen Härtetest an anspruchsvollen Schottergruben und Flussufern.
+                </p>
+</div>
+<a class="inline-flex items-center gap-1.5 font-label-caps text-label-caps text-on-surface font-semibold group-hover:text-primary transition-colors self-start" href="#">
+<span>Beitrag lesen</span>
+<span class="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- Card 3 -->
+<article class="bg-surface-container-lowest border border-outline-variant/30 rounded-lg overflow-hidden flex flex-col group hover:border-outline-variant transition-all duration-200 hover:-translate-y-1 shadow-[0_2px_6px_rgba(0,0,0,0.02)]">
+<div class="relative overflow-hidden aspect-[16/10] bg-surface-container">
+<img class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" data-alt="Editorial still life arrangement of technical carp tackle accessories including tungsten sinkers, swivels, and anti-tangle sleeves organized precisely on an aged wooden workbench in soft morning daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-_1IkiM4IKUF6NIKwfFbp1Zj4EpbzCjzJaAT1Zsuq2kFEF8djGrN-jrcVfWewFNMkJxSSb96Ym3hDkyp8nSjwpDsUxMR3Kqwm-jp8JFa2J9tfnNoxOgBAQGcjDO9ngKdXF5u5TS4d3SS1gKWdD_IONd-R2zSAJpoPpqyeVDz97TmTR1phcf4Ts-LAA2TR7xTKwYSMkjYyZ3bQ0hkOgUxRvVz9BBKUy9TBY6zv087Q50NJlwSYhZVfIXEDjD8ffZ41zA6B2WsiUxDK"/>
+<span class="absolute top-3 left-3 px-2 py-0.5 bg-surface-container-lowest/90 font-label-caps text-label-caps rounded text-primary uppercase font-bold tracking-wider">
+                PRAXISTEST
+              </span>
+</div>
+<div class="p-6 flex flex-col flex-grow justify-between">
+<div>
+<p class="font-label-caps text-label-caps text-on-surface-variant/80 mb-2">28. SEPTEMBER 2024</p>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase mb-3 leading-tight group-hover:text-primary transition-colors">
+                  DAS PERFEKTE ENDGAME FÜR DEN SPÄTHERBST
+                </h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-3 mb-6">
+                  Subtile Bleiformen, Safety-Clips und unauffällige Komponenten zur Überlistung vorsichtiger Alt-Karpfen in kristallklaren Herbstgewässern.
+                </p>
+</div>
+<a class="inline-flex items-center gap-1.5 font-label-caps text-label-caps text-on-surface font-semibold group-hover:text-primary transition-colors self-start" href="#">
+<span>Beitrag lesen</span>
+<span class="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
+</a>
+</div>
+</article>
+</div>
+</div>
+</section>
+<!-- ==================== 5. PRODUKT-BAND (PASSGENAUES TACKLE) ==================== -->
+<section class="w-full py-12 lg:py-16 bg-surface-container-low border-t border-outline-variant/30" id="produkte">
+<div class="max-w-container-max mx-auto px-6 lg:px-margin-desktop">
+<!-- Header Zeile -->
+<div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-4 border-b border-outline-variant/20 gap-4">
+<div>
+<div class="flex items-center gap-2 mb-1">
+<span class="material-symbols-outlined text-primary text-sm">verified</span>
+<span class="font-label-caps text-label-caps text-primary tracking-wider uppercase">FELDTEST-EMPFEHLUNGEN</span>
+</div>
+<h2 class="font-headline-section text-headline-section text-on-surface uppercase">
+              PASSGENAUES TACKLE
+            </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+              Von unseren Autoren im Praxiseinsatz empfohlen &amp; geprüft
+            </p>
+</div>
+<a class="inline-flex items-center gap-1.5 font-label-caps text-label-caps text-on-surface font-bold hover:text-primary transition-colors whitespace-nowrap self-start sm:self-auto" href="#">
+<span>ALLE TACKLE-PRODUKTE</span>
+<span class="material-symbols-outlined text-base">arrow_forward</span>
+</a>
+</div>
+<!-- 3 Schlanke Produktkärtchen -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Produkt 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-lg p-5 flex flex-col justify-between group hover:border-outline-variant transition-colors duration-200">
+<div class="flex gap-4 items-center">
+<div class="w-20 h-20 rounded bg-surface-container flex-shrink-0 overflow-hidden">
+<img alt="Wide Gape Hooks Size 6" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" src="https://lh3.googleusercontent.com/aida/AEtjO1WOpZXmzPVFeRRM62czXLgufDRbda9uMkphdUBWSRy--yw3I6XhbGL41FDnmfyUpgtxTVHQYzv7UZs-fwEjFF20QdB5mDSVWyhFhVdNaLq4gr9xTvHg4P5ZhReeljilLujLoUfjYY9oEC4_MCpKoAO36XlGAxIOds52vQYYNRoe5wm0SO-xQrxy_I6rxzsM1LRaYmQVrS180wrgVHWsRyk7SQbHNqcWd0PJdMYjJWsXyxdqO_ajOxDKirF4"/>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-outline uppercase text-[11px]">Haken &amp; Rigs</span>
+<h4 class="font-bold text-on-surface text-base group-hover:text-primary transition-colors">Wide Gape Hooks Size 6</h4>
+<p class="text-xs text-on-surface-variant mt-0.5">Teflon-beschichtete Haken (10 Stk)</p>
+</div>
+</div>
+<div class="flex items-center justify-between mt-5 pt-3 border-t border-outline-variant/20">
+<span class="font-bold text-on-surface text-base">6,90 €</span>
+<button aria-label="Wide Gape Hooks in den Warenkorb" class="px-3 py-1.5 rounded bg-surface-container text-on-surface hover:bg-primary-container hover:text-on-primary-container text-xs font-label-caps uppercase font-bold transition-all duration-150 flex items-center gap-1">
+<span>In den Korb</span>
+<span class="material-symbols-outlined text-xs">add</span>
+</button>
+</div>
+</div>
+<!-- Produkt 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-lg p-5 flex flex-col justify-between group hover:border-outline-variant transition-colors duration-200">
+<div class="flex gap-4 items-center">
+<div class="w-20 h-20 rounded bg-surface-container flex-shrink-0 overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" data-alt="Clean minimalist product studio shot of a ready-tied tungsten carp hook rig with micro swivel on a light neutral background with crisp shadows." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYHvraMmKvwQwmypTnmaLGLlXbth7qygkEBXWa63v2OnHQtE9vzpAzYVB0YtVgTdhn79KA56N2hyRoTbyFSi0GKAtdjGoQolUipgaeAXwp-lMbQlUoZO1m_MsIXLHheyyAir_N7URRF8LMyHa19Ee713RtyHD6hrzUEEj9iZ3hgK7eBQyiVsJ0P9_LQ7LG73uqr_I6SI2crf9M9ncb-X59vXG3WxD9vQ2hKnVtrqxiPZscNIM7-qLaUeqCO_G5S9VVmfWhDzIJQCWJ"/>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-outline uppercase text-[11px]">Vorfächer</span>
+<h4 class="font-bold text-on-surface text-base group-hover:text-primary transition-colors">Tungsten Hook Rig</h4>
+<p class="text-xs text-on-surface-variant mt-0.5">Vorgebundenes Vorfach für Pop-Ups</p>
+</div>
+</div>
+<div class="flex items-center justify-between mt-5 pt-3 border-t border-outline-variant/20">
+<span class="font-bold text-on-surface text-base">12,50 €</span>
+<button aria-label="Tungsten Hook Rig in den Warenkorb" class="px-3 py-1.5 rounded bg-surface-container text-on-surface hover:bg-primary-container hover:text-on-primary-container text-xs font-label-caps uppercase font-bold transition-all duration-150 flex items-center gap-1">
+<span>In den Korb</span>
+<span class="material-symbols-outlined text-xs">add</span>
+</button>
+</div>
+</div>
+<!-- Produkt 3 -->
+<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-lg p-5 flex flex-col justify-between group hover:border-outline-variant transition-colors duration-200">
+<div class="flex gap-4 items-center">
+<div class="w-20 h-20 rounded bg-surface-container flex-shrink-0 overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" data-alt="Matte anthracite engineered carp reel with carbon spool detail shot against an understated studio backdrop reflecting high precision engineering." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqkfoRZ6qZoIDXez-3_8HHGgMAnSUwah0vH0BhYmWAccsSVD_yi3c8Do8goSIRWat618Eig7YG93kbEt39oZHdeWcW24EZwRu64M5BWH0SRcCd5YKHBn-R6XV6fCZwvmmAvp_F9JajWso4dEOuTDmrkVLL4ftpNlRp_1ZFBy1D2b9qyhjJUcQwzPG-y4MWEGCpgPEjWhToZPxwUOpprCo59sADcxIBonqFOjs5WPC_mL7_Ea9Ar20I8Ta8O5Vhwl5cTF1HbIP44qmA"/>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-outline uppercase text-[11px]">Rollen &amp; Spulen</span>
+<h4 class="font-bold text-on-surface text-base group-hover:text-primary transition-colors">Stealth Reel 6000</h4>
+<p class="text-xs text-on-surface-variant mt-0.5">Weitwurf-Rolle mit Quick-Drag</p>
+</div>
+</div>
+<div class="flex items-center justify-between mt-5 pt-3 border-t border-outline-variant/20">
+<span class="font-bold text-on-surface text-base">149,00 €</span>
+<button aria-label="Stealth Reel in den Warenkorb" class="px-3 py-1.5 rounded bg-surface-container text-on-surface hover:bg-primary-container hover:text-on-primary-container text-xs font-label-caps uppercase font-bold transition-all duration-150 flex items-center gap-1">
+<span>In den Korb</span>
+<span class="material-symbols-outlined text-xs">add</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- ==================== 6. FOOTER ==================== -->
+<footer class="bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant/30 dark:border-outline/20 docked full-width bottom">
+<div class="w-full px-6 lg:px-margin-desktop py-12 max-w-container-max mx-auto flex flex-col gap-unit">
+<!-- Top Grid: Brand Statement & Links -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-outline-variant/30">
+<!-- Left: Brand Logo & Editorial Info -->
+<div class="md:col-span-5 flex flex-col gap-4">
+<div class="flex items-center gap-3">
+<img alt="WATERCRAFT Emblem" class="h-9 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB3A1BpZdK_bVtO8XOsDHoxwv6mYfbc1vYwWaPpDkaRtFGvO3viHbFII9VFYMCPcaamzdvPrXvh1YKIA_RYsfxEg1OuE9e9ePFvDowicgiTIK2ri2uFiPCw4UXKAQkwcd4xzIr1I4-tlPbBpvUBTweqxo-fcy2XdzMkF62qR3_MUmoerIHox_Givr2r4pH67cTeYgRR4R0YpDRpvUBoNOmWhrF3cEoglnO6-WNwiMn_7dXOmSXroCkE7UwxKThErO3v_e_Jgwz8YEVi"/>
+<span class="font-headline-section text-headline-section text-on-surface dark:text-inverse-on-surface tracking-tight uppercase">
+              WATERCRAFT
+            </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant dark:text-outline-variant max-w-md">
+            Watercraft Tackle Hub — Redaktionelle Expertise &amp; erprobtes Tackle für passionierte Karpfenangler. Entwickelt an anspruchsvollen europäischen Gewässern.
+          </p>
+</div>
+<!-- Center: Editorial Navigation -->
+<div class="md:col-span-4 flex flex-col gap-3">
+<span class="font-label-caps text-label-caps text-primary tracking-widest uppercase">Navigation</span>
+<div class="grid grid-cols-2 gap-y-2 gap-x-4">
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Startseite</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Blog</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Produkte</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">FAQ</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Team</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Kontakt</a>
+</div>
+</div>
+<!-- Right: Legal & Trust -->
+<div class="md:col-span-3 flex flex-col gap-3">
+<span class="font-label-caps text-label-caps text-primary tracking-widest uppercase">Rechtliches</span>
+<div class="flex flex-col gap-2">
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Datenschutz</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Impressum</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Versand &amp; Zahlung</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">AGB</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Nachhaltigkeit</a>
+</div>
+</div>
+</div>
+<!-- Bottom Bar: Exact JSON Copyright String -->
+<div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-on-surface-variant/80 gap-4">
+<p class="font-body-md text-xs">
+          © 2024 WATERCRAFT TACKLE HUB. ALL RIGHTS RESERVED. TECHNICAL CARP SPECIFICATION &amp; EDITORIAL.
+        </p>
+<div class="flex items-center gap-4">
+<span class="font-label-caps text-[11px] tracking-wider uppercase text-outline">Made with precision for carp anglers</span>
+</div>
+</div>
+</div>
+</footer>
+</body></html>

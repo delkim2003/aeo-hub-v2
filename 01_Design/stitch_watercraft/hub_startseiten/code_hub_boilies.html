@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+
+<html class="light" lang="de"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WATERCRAFT — Boilies &amp; Carp Bait Hub</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts: Bebas Neue & Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline-variant": "#c0cab4",
+            "on-surface": "#181d14",
+            "primary": "#316b00",
+            "inverse-on-surface": "#eef3e4",
+            "surface-container": "#ebf0e1",
+            "surface-bright": "#f7fbec",
+            "on-primary": "#ffffff",
+            "tertiary-fixed-dim": "#ffafd8",
+            "surface-container-highest": "#e0e4d6",
+            "error": "#ba1a1a",
+            "tertiary-container": "#f46fbd",
+            "on-error": "#ffffff",
+            "on-secondary-fixed-variant": "#5d4200",
+            "on-secondary": "#ffffff",
+            "on-background": "#181d14",
+            "surface-container-high": "#e5eadb",
+            "secondary-fixed-dim": "#eec068",
+            "outline": "#717a67",
+            "surface-tint": "#316b00",
+            "surface-container-low": "#f1f5e6",
+            "secondary-container": "#fdcd74",
+            "on-tertiary-container": "#6b004b",
+            "on-primary-container": "#193d00",
+            "inverse-primary": "#8dda58",
+            "on-primary-fixed": "#0a2000",
+            "secondary": "#7b5804",
+            "surface-variant": "#e0e4d6",
+            "primary-fixed-dim": "#8dda58",
+            "on-tertiary-fixed-variant": "#860e60",
+            "primary-fixed": "#a8f771",
+            "on-secondary-fixed": "#271900",
+            "on-primary-fixed-variant": "#245100",
+            "on-secondary-container": "#785601",
+            "tertiary-fixed": "#ffd8e9",
+            "surface-container-lowest": "#ffffff",
+            "primary-container": "#66b032",
+            "on-error-container": "#93000a",
+            "surface": "#f7fbec",
+            "surface-dim": "#d7dccd",
+            "secondary-fixed": "#ffdea6",
+            "error-container": "#ffdad6",
+            "inverse-surface": "#2d3228",
+            "tertiary": "#a52d7a",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-fixed": "#3c0029",
+            "background": "#f7fbec",
+            "on-surface-variant": "#414939"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "unit": "8px",
+            "margin-mobile": "16px",
+            "container-max": "1280px",
+            "gutter": "24px",
+            "margin-desktop": "48px"
+          },
+          "fontFamily": {
+            "display-hero": ["Bebas Neue"],
+            "headline-sm": ["Bebas Neue"],
+            "label-caps": ["Inter"],
+            "body-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-section": ["Bebas Neue"]
+          },
+          "fontSize": {
+            "display-hero": ["80px", { "lineHeight": "0.9", "letterSpacing": "-0.02em", "fontWeight": "400" }],
+            "headline-sm": ["24px", { "lineHeight": "1.1", "letterSpacing": "0.05em", "fontWeight": "400" }],
+            "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "headline-section": ["48px", { "lineHeight": "1.0", "letterSpacing": "0.01em", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- TOP NAV BAR (Shared Component Execution) -->
+<header class="bg-surface dark:bg-inverse-surface border-b border-outline-variant/30 dark:border-outline/20 docked full-width top-0 sticky z-50">
+<div class="flex justify-between items-center w-full px-6 lg:px-margin-desktop py-4 max-w-container-max mx-auto">
+<!-- Brand Logo / Product Name -->
+<a class="flex items-center gap-3 group" href="#">
+<img alt="Watercraft Logo" class="h-10 w-10 object-contain rounded-lg" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDR6t5OfeFJ4W1IxSkMTnvi6PGNwtT0vOupZHIA6RFHmxdvaHR_yWdU7XnVxeOPeVi_KgunOnJ5U771lLKdD1q_VT_FK9Ho-br1fgVcfxljMmrjC14acVVUnORtKULrK98y7rbyuxGfH1OfG2DpE-A_i0zUaO6Ql2U4mDKEUDAgsdgawO0T83Oe288kVY6BQl3rok8hlVc2dcfr7hgQlMYtH9pj2Ni2Yf3MGuMGQXNaQROuZ05rbKt2mMyaXVWcuV06C7cmNLsw9588"/>
+<span class="font-headline-sm text-headline-sm tracking-wider text-on-surface dark:text-inverse-on-surface uppercase group-hover:text-primary transition-colors duration-150">
+          WATERCRAFT
+        </span>
+</a>
+<!-- Desktop Navigation Links -->
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Startseite</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Blog</a>
+<!-- Active link: Produkte (Hub Boilies) -->
+<a class="text-primary dark:text-inverse-primary border-b-2 border-primary dark:border-inverse-primary pb-1 font-label-caps text-label-caps uppercase tracking-wider flex items-center gap-1.5" href="#">
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+          Produkte
+        </a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Videos</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Team</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">FAQ</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider transition-colors duration-150" href="#">Kontakt</a>
+</nav>
+<!-- Right Action Cluster -->
+<div class="flex items-center gap-4">
+<button aria-label="Search" class="p-2 text-on-surface-variant hover:text-primary transition-colors duration-150">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</button>
+<button aria-label="Shopping Bag" class="p-2 text-on-surface-variant hover:text-primary transition-colors duration-150 relative">
+<span class="material-symbols-outlined" data-icon="shopping_bag">shopping_bag</span>
+<span class="absolute top-1.5 right-1 w-2 h-2 rounded-full bg-primary-container"></span>
+</button>
+<a class="hidden sm:inline-flex items-center gap-2 bg-primary-container hover:bg-primary text-on-primary font-label-caps text-label-caps uppercase tracking-wider px-5 py-2.5 rounded-lg transition duration-150 active:scale-95 shadow-sm" href="#produkte">
+<span>Shop Now</span>
+<span class="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>
+</a>
+</div>
+</div>
+</header>
+<main>
+<!-- HERO SECTION (Atmospheric & Technical Carp Editorial) -->
+<section class="max-w-container-max mx-auto px-6 lg:px-margin-desktop pt-8 pb-14">
+<div class="relative w-full rounded-xl overflow-hidden min-h-[540px] flex items-end p-8 md:p-16 border border-outline-variant/30">
+<!-- Hero Background Image -->
+<div class="absolute inset-0 z-0">
+<img alt="Misty carp lake at dawn" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1VFHqjJOWWSGiBvqCAfGUAogNvXhY-uCb5pFH_1upcEJzAWSgHbL8Uyz6tBly_EVS1IH84RPquTTVsBrWD2ra97LaYPe3iJfRTrcxI8_YdYVuxmKuGz-ZfJMcq6LJMgdHud7F3_LrQPI29vTLkDQ-rNJH22lGJLb39dUH8TixtiV1eFCXviI-wfC6xptbwpq9L4lgiziFjMGnnKJHGfzA6iYjxOIOE1ea8Xp3cFp35YFXZCcx0vImNqGJk"/>
+<!-- Subtle Dark/Green Gradient Overlay for readability -->
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/90 via-inverse-surface/40 to-transparent"></div>
+</div>
+<!-- Content Overlay Box -->
+<div class="relative z-10 max-w-2xl text-inverse-on-surface">
+<!-- Quality Badge -->
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-highest/20 backdrop-blur-md border border-outline-variant/40 mb-4">
+<span class="w-2 h-2 rounded-full bg-primary-fixed animate-pulse"></span>
+<span class="font-label-caps text-label-caps text-primary-fixed tracking-wider uppercase">
+              FRISCH GEROLLT · HANDCRAFTED 2024
+            </span>
+</div>
+<!-- Hero Headline -->
+<h1 class="font-display-hero text-display-hero text-inverse-on-surface uppercase mb-3 drop-shadow-sm">
+            BOILIES
+          </h1>
+<!-- Hero Subline -->
+<p class="font-body-lg text-body-lg text-surface-container-low font-normal mb-8 max-w-xl">
+            Handgefertigte Köder in kleinen Chargen — für jede Saison die richtige Kugel. Entwickelt für maximale Attraktorenausschüttung an anspruchsvollen Gewässern.
+          </p>
+<!-- CTAs -->
+<div class="flex flex-wrap items-center gap-4">
+<a class="inline-flex items-center gap-2.5 bg-primary-container hover:bg-primary text-on-primary font-label-caps text-label-caps uppercase tracking-wider px-6 py-3.5 rounded-lg transition duration-150 active:scale-95 shadow-sm" href="#produkte">
+<span class="material-symbols-outlined text-base" data-icon="shopping_cart">shopping_cart</span>
+<span>JETZT KAUFEN</span>
+<span class="material-symbols-outlined text-base" data-icon="arrow_forward">arrow_forward</span>
+</a>
+<a class="inline-flex items-center gap-2 bg-surface-container-lowest/10 hover:bg-surface-container-lowest/20 backdrop-blur-md border border-outline-variant/40 text-inverse-on-surface font-label-caps text-label-caps uppercase tracking-wider px-6 py-3.5 rounded-lg transition duration-150" href="#guide">
+<span class="material-symbols-outlined text-base" data-icon="menu_book">menu_book</span>
+<span>KÖDERBERATUNG</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- SEASON & SITUATION GUIDE / FILTER ROW -->
+<section class="max-w-container-max mx-auto px-6 lg:px-margin-desktop pb-14" id="guide">
+<div class="bg-surface-container-low border border-outline-variant/30 rounded-xl p-5 md:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-xl" data-icon="tune">tune</span>
+<span class="font-label-caps text-label-caps text-on-surface uppercase tracking-wider">
+            KÖDER-GUIDE: NACH SAISON &amp; SITUATION
+          </span>
+</div>
+<!-- 6 Interactive Filter Pills -->
+<div class="flex flex-wrap items-center gap-2">
+<button class="px-4 py-2 rounded-lg text-on-surface-variant hover:text-on-surface bg-surface-container hover:bg-surface-container-high transition-colors font-label-caps text-label-caps">
+            Frühjahr
+          </button>
+<button class="px-4 py-2 rounded-lg text-on-surface-variant hover:text-on-surface bg-surface-container hover:bg-surface-container-high transition-colors font-label-caps text-label-caps">
+            Hochsommer
+          </button>
+<!-- Active Pill: Herbst -->
+<button class="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-caps text-label-caps shadow-sm">
+            Herbst
+          </button>
+<button class="px-4 py-2 rounded-lg text-on-surface-variant hover:text-on-surface bg-surface-container hover:bg-surface-container-high transition-colors font-label-caps text-label-caps">
+            Karpfen-Köderwahl
+          </button>
+<button class="px-4 py-2 rounded-lg text-on-surface-variant hover:text-on-surface bg-surface-container hover:bg-surface-container-high transition-colors font-label-caps text-label-caps">
+            Pop-Ups &amp; Wafter
+          </button>
+<button class="px-4 py-2 rounded-lg text-on-surface-variant hover:text-on-surface bg-surface-container hover:bg-surface-container-high transition-colors font-label-caps text-label-caps">
+            Wintertipps
+          </button>
+</div>
+</div>
+</section>
+<!-- PRODUCT HIGHLIGHTS (3-COL MERCHANDISING GRID) -->
+<section class="max-w-container-max mx-auto px-6 lg:px-margin-desktop pb-20" id="produkte">
+<!-- Section Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 pb-4 border-b border-outline-variant/30">
+<div>
+<div class="inline-flex items-center gap-2 text-primary font-label-caps text-label-caps uppercase mb-1">
+<span class="w-1.5 h-1.5 bg-primary rounded-full"></span>
+            MANUFAKTUR-QUALITÄT
+          </div>
+<h2 class="font-headline-section text-headline-section uppercase text-on-surface tracking-tight">
+            UNSERE BOILIES
+          </h2>
+</div>
+<p class="max-w-xl font-body-md text-body-md text-on-surface-variant">
+          Frisch gerollt aus besten Rohstoffen, reich an Proteinen und wasserlöslichen Attraktoren. Handwerklich getrocknet für optimale Festigkeit und anhaltende Fresssignale.
+        </p>
+</div>
+<!-- 3 Columns Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+<!-- Product Card 1: Signature Squid -->
+<article class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl overflow-hidden flex flex-col justify-between group hover:border-outline transition-all duration-200">
+<div>
+<!-- Image Frame with Cream/Workbench bleed -->
+<div class="relative h-72 w-full bg-surface-container-low overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Technical macro studio photography of dark brown squid carp boilies arranged cleanly on a neutral cream backdrop with soft shadows. The lighting is soft and natural, emphasizing the rough, textured surface of the handmade bait pellets with high-end editorial styling." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC-qB-_tJ1JlUXxopZJnXbx6jFeiBM4VdRdK_HClZte3HBOb2YFImTraVWIRXVHN11uSctuS63Qv2xYaGvOcUo_fdJcy7OlDBiCmBWEE2CvcDpeeqRrqeIt7oLcT6GrIdELhwKqD1tkxqLTSVli86zGY0zw1cwodWvFfQLHYpZCDj_1FBX0wb6pMnddmNhNE4yDCVoV1ZE5s9MK-1gHOG75LY4C_QGoXHrc-9ufm6fP61xt-vYBzjqa7m_soopDFOwQOe20cYxDt9yB"/>
+<div class="absolute top-4 left-4">
+<span class="px-2.5 py-1 bg-surface-container-lowest/90 backdrop-blur-sm border border-outline-variant/40 rounded text-on-surface font-label-caps text-label-caps uppercase">
+                  RAW SERIES
+                </span>
+</div>
+</div>
+<!-- Content Area -->
+<div class="p-6">
+<!-- Chips -->
+<div class="flex flex-wrap gap-2 mb-4">
+<span class="px-2.5 py-1 rounded bg-surface-container font-label-caps text-label-caps text-on-surface">High Protein</span>
+<span class="px-2.5 py-1 rounded bg-surface-container font-label-caps text-label-caps text-on-surface">Slow Breakdown</span>
+<span class="px-2.5 py-1 rounded bg-surface-container font-label-caps text-label-caps text-on-surface">20 mm</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase mb-2">
+                SIGNATURE SQUID BOILIES
+              </h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6">
+                Dunkler Tintenfischmehl-Mix mit flüssigem Krillhydrolysat für konstante Fresssignale über viele Stunden hinweg am Futterplatz.
+              </p>
+</div>
+</div>
+<!-- Bottom Footer / Pricing & CTA -->
+<div class="px-6 pb-6 pt-2 flex items-center justify-between border-t border-outline-variant/20">
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface">19,90 €</div>
+<span class="font-label-caps text-label-caps text-outline">inkl. MwSt. / pro kg</span>
+</div>
+<a class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-on-surface text-on-surface hover:bg-on-surface hover:text-surface font-label-caps text-label-caps uppercase transition-colors duration-150" href="#">
+<span>DETAILS</span>
+<span class="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- Product Card 2: Krill Active (Top-Seller Badge) -->
+<article class="bg-surface-container-lowest border-2 border-primary-container rounded-xl overflow-hidden flex flex-col justify-between group relative transition-all duration-200 shadow-sm">
+<div>
+<!-- Image Frame -->
+<div class="relative h-72 w-full bg-surface-container-low overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Close up photography of vibrant reddish brown krill boilies laid out neatly on a dark slate slab against a warm cream studio setting. Soft directional natural daylight highlights the open texture and soluble crust of the high-protein carp fishing baits." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3gogMangUkzlR5CIL8zOYRLVAZ6Vzs0jicgfKhIL113F5Fw0gMXYtOKA2altosFJ8-rHUxFDyRH2ydZWe-3LfnKKjGdDxXfG4AZfdrurHk-FjyjqSjqgRNsnU_jU9IawUnXaM9MzFCPEyiPknK8GZ5ZM09HWeVpGZQH4Upgopq-4FyVnHDQfoWA5FzJywO85hwwWvN51V7cDHLrCNTiF1heMXjUgJIpSUrzGU6rXRMm7B5XzgIHbKT06TyiYQLZKHZqi8yuq6j-3o"/>
+<!-- Top-Seller Badge -->
+<div class="absolute top-4 left-4">
+<span class="px-3 py-1 bg-primary-container text-on-primary font-label-caps text-label-caps uppercase tracking-wider rounded shadow-sm">
+                  TOP-SELLER
+                </span>
+</div>
+</div>
+<!-- Content Area -->
+<div class="p-6">
+<!-- Chips -->
+<div class="flex flex-wrap gap-2 mb-4">
+<span class="px-2.5 py-1 rounded bg-surface-container font-label-caps text-label-caps text-on-surface">Sofortige Lockwirkung</span>
+<span class="px-2.5 py-1 rounded bg-surface-container font-label-caps text-label-caps text-on-surface">Kaltwassertauglich</span>
+<span class="px-2.5 py-1 rounded bg-surface-container font-label-caps text-label-caps text-on-surface">16 mm</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase mb-2">
+                KRILL ACTIVE BOILIES
+              </h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6">
+                Extrem hohe Löslichkeit natürlicher Aminosäuren — perfekt für kurze Sessions und kalte Tage, an denen Köder sofort arbeiten müssen.
+              </p>
+</div>
+</div>
+<!-- Bottom Footer / Pricing & CTA -->
+<div class="px-6 pb-6 pt-2 flex items-center justify-between border-t border-outline-variant/20">
+<div>
+<div class="font-headline-sm text-headline-sm text-primary">22,50 €</div>
+<span class="font-label-caps text-label-caps text-outline">inkl. MwSt. / pro kg</span>
+</div>
+<a class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary-container text-on-primary hover:bg-primary font-label-caps text-label-caps uppercase transition-colors duration-150 shadow-sm" href="#">
+<span>DETAILS</span>
+<span class="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- Product Card 3: Sweet Tiger Nut -->
+<article class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl overflow-hidden flex flex-col justify-between group hover:border-outline transition-all duration-200">
+<div>
+<!-- Image Frame -->
+<div class="relative h-72 w-full bg-surface-container-low overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Editorial still life photograph of light sandy golden tiger nut boilies spilling gently out of a minimalist kraft paper bag onto a light cream surface. Premium carp fishing product aesthetic with clean organic lighting and rustic tactile detail." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9MyJqqd9m4MaSmJ1WqQf7vQ35MYlOBCArzMPH_L4tuewMTtSiUiKG3JfBtnM6SW1gLRDFzxdlM7zV-31vO5swM7LidW2-EUmxkW3JeyBMDb1H7RMMe9P8SljIHbcjahW4xals66_JFnKdUiuFv6li3ULk20rQ02N7jYHQUL7Ge6nXroihH-vThKz644OjjowD1-JoctNABBxcPlk1f2-9wWJh-yBYvvrpkRfK0frSjYfndXsc_-FFZ1mw39IH-AwTXMW8YUaWtmvz"/>
+<div class="absolute top-4 left-4">
+<span class="px-2.5 py-1 bg-surface-container-lowest/90 backdrop-blur-sm border border-outline-variant/40 rounded text-on-surface font-label-caps text-label-caps uppercase">
+                  NATURAL LINE
+                </span>
+</div>
+</div>
+<!-- Content Area -->
+<div class="p-6">
+<!-- Chips -->
+<div class="flex flex-wrap gap-2 mb-4">
+<span class="px-2.5 py-1 rounded bg-surface-container font-label-caps text-label-caps text-on-surface">Crunch-Effekt</span>
+<span class="px-2.5 py-1 rounded bg-surface-container font-label-caps text-label-caps text-on-surface">Weißfisch-Resistent</span>
+<span class="px-2.5 py-1 rounded bg-surface-container font-label-caps text-label-caps text-on-surface">24 mm</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase mb-2">
+                SWEET TIGER NUT BOILIES
+              </h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6">
+                Fermentiertes Tigernussmehl gepaart mit natürlicher Süße, unwiderstehlich auf scheue Großkarpfen und extrem selektiv am Platz.
+              </p>
+</div>
+</div>
+<!-- Bottom Footer / Pricing & CTA -->
+<div class="px-6 pb-6 pt-2 flex items-center justify-between border-t border-outline-variant/20">
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface">18,50 €</div>
+<span class="font-label-caps text-label-caps text-outline">inkl. MwSt. / pro kg</span>
+</div>
+<a class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-on-surface text-on-surface hover:bg-on-surface hover:text-surface font-label-caps text-label-caps uppercase transition-colors duration-150" href="#">
+<span>DETAILS</span>
+<span class="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>
+</a>
+</div>
+</article>
+</div>
+</section>
+<!-- BLOG TEASER SECTION ("TIPPS VOM UFER") -->
+<section class="max-w-container-max mx-auto px-6 lg:px-margin-desktop pb-24">
+<div class="flex items-center justify-between mb-8 pb-4 border-b border-outline-variant/30">
+<div>
+<span class="font-label-caps text-label-caps text-primary uppercase tracking-wider block mb-1">
+            PRAXISWISSEN
+          </span>
+<h2 class="font-headline-section text-headline-section uppercase text-on-surface">
+            TIPPS VOM UFER
+          </h2>
+</div>
+<a class="inline-flex items-center gap-1 font-label-caps text-label-caps text-on-surface hover:text-primary uppercase tracking-wider transition-colors duration-150" href="#">
+<span>ALLE BEITRÄGE</span>
+<span class="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>
+</a>
+</div>
+<!-- 3 Blog Cards Row -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Blog Article 1 -->
+<article class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl overflow-hidden flex flex-col justify-between group hover:border-outline transition-all duration-200">
+<div class="relative h-48 w-full bg-surface-container-low overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Atmospheric documentary photography of a carp fisherman setting up banksticks beside a calm reed-fringed lake at sunrise. Soft natural light, muted olive greens, and water reflections representing seasonal angling knowledge." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQu_eOLpVK69n8VxDNa9EW4kwgQnjE7id6g6YtJUo6BD8mQN4U9vbefBiORe1O1qbFVVpl6lvFH--Jyk9CfM4eWFGq0OFCUkZSjW_ka-SURRFtJ5kYH3MrtXMDW8vBpuuYj0bvQWAXC8sl9qYfaVbEgaaxh2tvO4f0M9znsi52Ix7aPYZsdigHSK0YVfup0cKLxhQAND7H2LEhxRd3BtfWIXDNM8rPx9Jv2rwt-V7_idXeo-2qjp0Cqc1I5Q0BgthMfC7pASq9Izpe"/>
+</div>
+<div class="p-6 flex-1 flex flex-col justify-between">
+<div>
+<div class="flex items-center gap-3 mb-3">
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-caps text-label-caps text-on-surface uppercase">KÖDERKUNDE</span>
+<span class="font-label-caps text-label-caps text-outline">6 Min. Lesezeit</span>
+</div>
+<h3 class="font-body-lg text-body-lg font-bold text-on-surface mb-2 leading-snug">
+                Welche Boilies zu welcher Jahreszeit?
+              </h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Frühjahr, Sommer oder eisiger Spätherbst: So passt du Nährwert und Löslichkeit an.
+              </p>
+</div>
+<div class="mt-6 pt-4 border-t border-outline-variant/20">
+<a class="inline-flex items-center gap-1.5 font-label-caps text-label-caps text-primary hover:underline uppercase tracking-wider" href="#">
+<span>ARTIKEL LESEN</span>
+<span class="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>
+</a>
+</div>
+</div>
+</article>
+<!-- Blog Article 2 -->
+<article class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl overflow-hidden flex flex-col justify-between group hover:border-outline transition-all duration-200">
+<div class="relative h-48 w-full bg-surface-container-low overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Overhead flatlay photography of an aluminum bait bucket containing a mix of crushed tiger nuts, hemp seed, and halved carp boilies on an outdoor wooden table with soft morning lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPan_JzbQnS_cPZbRkeMpmvi6arZl0lfACRpD7VW-k-mqyEMHh2AJvUgBkYgOwVKk5GaHTw-Qln0ZKoIdc9ftHi6Vv3MivHz_ndt8idP82a8roJBnwdvR5QjTbo3pxL0dVIv4B2zLYC_w0xW3KRK8uMeWnZoqTL3HAAPP-_xCHAQ6Oe5rI5Stb2X6dek50DwsIV9BkW1gBbIlCqY5tqCm1z1SSCSRhLz9NUQRqjfLsudreIlQxU4ibU_QKaMV0sAGcBliarKYfLjYW"/>
+</div>
+<div class="p-6 flex-1 flex flex-col justify-between">
+<div>
+<div class="flex items-center gap-3 mb-3">
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-caps text-label-caps text-on-surface uppercase">FUTTERTAKTIK</span>
+<span class="font-label-caps text-label-caps text-outline">8 Min. Lesezeit</span>
+</div>
+<h3 class="font-body-lg text-body-lg font-bold text-on-surface mb-2 leading-snug">
+                Tigernüsse &amp; Boilies im perfekten Mix
+              </h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Warum die Kombination aus süßem Crunch und proteinreichem Mehl Großfische selektiert.
+              </p>
+</div>
+<div class="mt-6 pt-4 border-t border-outline-variant/20">
+<a class="inline-flex items-center gap-1.5 font-label-caps text-label-caps text-primary hover:underline uppercase tracking-wider" href="#">
+<span>ARTIKEL LESEN</span>
+<span class="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>
+</a>
+</div>
+</div>
+</article>
+<!-- Blog Article 3 -->
+<article class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl overflow-hidden flex flex-col justify-between group hover:border-outline transition-all duration-200">
+<div class="relative h-48 w-full bg-surface-container-low overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Close up photography of a carp angler dipping a dark boilie hooked on a hair rig into a glass jar of thick amino liquid extract. High precision editorial focus, crisp water droplets, subtle outdoor setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhb81TbPH3gPxIlu1VzWRm_-5q1ktmihWt9UqX3PExjcc2hdVzq-_sfT4eIO8pKVCHV7uR4vm5_4jui9RIFhnkImXRDnzAfHPy4Xbbk7LgNlWZjqi1OBsmYCfsNheTmRR8_4n0l-Ht6WlSjS1ljoZXwy6k0v00AiH7G_DSY5xnWOnEW_p6ivnI-FGX40CSelYCqLQRjPOwQ0qL2VXRXGyGL8HBta2QO0TmQJnW8YQZBumPTUICZBrAYwmWCN6YIAa6WlW7kj9Ctvsk"/>
+</div>
+<div class="p-6 flex-1 flex flex-col justify-between">
+<div>
+<div class="flex items-center gap-3 mb-3">
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-caps text-label-caps text-on-surface uppercase">PRAXISTEST</span>
+<span class="font-label-caps text-label-caps text-outline">5 Min. Lesezeit</span>
+</div>
+<h3 class="font-body-lg text-body-lg font-bold text-on-surface mb-2 leading-snug">
+                Attraktoren &amp; Dips gezielt einsetzen
+              </h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Wasserlösliche Extrakte auf Leber- und Tintenfischbasis für misstrauische Karpfen.
+              </p>
+</div>
+<div class="mt-6 pt-4 border-t border-outline-variant/20">
+<a class="inline-flex items-center gap-1.5 font-label-caps text-label-caps text-primary hover:underline uppercase tracking-wider" href="#">
+<span>ARTIKEL LESEN</span>
+<span class="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>
+</a>
+</div>
+</div>
+</article>
+</div>
+</section>
+</main>
+<!-- EDITORIAL FOOTER (Shared Component Execution) -->
+<footer class="bg-inverse-surface text-inverse-on-surface border-t border-outline-variant/20 pt-16 pb-12 docked full-width bottom">
+<div class="w-full px-6 lg:px-margin-desktop max-w-container-max mx-auto flex flex-col gap-unit">
+<!-- 4 Columns Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 pb-12 border-b border-outline/20">
+<!-- Column 1: Brand & Philosophy -->
+<div>
+<div class="flex items-center gap-3 mb-4">
+<img alt="Watercraft Logo" class="h-9 w-9 object-contain rounded brightness-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDR6t5OfeFJ4W1IxSkMTnvi6PGNwtT0vOupZHIA6RFHmxdvaHR_yWdU7XnVxeOPeVi_KgunOnJ5U771lLKdD1q_VT_FK9Ho-br1fgVcfxljMmrjC14acVVUnORtKULrK98y7rbyuxGfH1OfG2DpE-A_i0zUaO6Ql2U4mDKEUDAgsdgawO0T83Oe288kVY6BQl3rok8hlVc2dcfr7hgQlMYtH9pj2Ni2Yf3MGuMGQXNaQROuZ05rbKt2mMyaXVWcuV06C7cmNLsw9588"/>
+<span class="font-headline-section text-headline-section text-inverse-on-surface tracking-tight uppercase">
+              WATERCRAFT
+            </span>
+</div>
+<p class="font-body-md text-body-md text-surface-container-highest/80 leading-relaxed mb-6">
+            Handgefertigte Boilies und erprobtes Tackle für anspruchsvolle Karpfenangler. Echte Leidenschaft am Wasser, ohne Kompromisse bei den Rohstoffen.
+          </p>
+<div class="inline-flex items-center gap-2 text-primary-fixed font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-sm" data-icon="verified">verified</span>
+<span>HANDWERKLICHE QUALITÄT</span>
+</div>
+</div>
+<!-- Column 2: Navigation Links -->
+<div>
+<h4 class="font-label-caps text-label-caps uppercase tracking-wider text-surface-container-low mb-5">
+            NAVIGATION
+          </h4>
+<ul class="space-y-3">
+<li><a class="text-surface-container-highest/70 hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">Startseite</a></li>
+<li><a class="text-surface-container-highest/70 hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">Produkte</a></li>
+<li><a class="text-surface-container-highest/70 hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">Blog</a></li>
+<li><a class="text-surface-container-highest/70 hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">FAQ</a></li>
+<li><a class="text-surface-container-highest/70 hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">Kontakt</a></li>
+<li><a class="text-surface-container-highest/70 hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">Videos</a></li>
+<li><a class="text-surface-container-highest/70 hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">Team</a></li>
+</ul>
+</div>
+<!-- Column 3: Legal & Standards -->
+<div>
+<h4 class="font-label-caps text-label-caps uppercase tracking-wider text-surface-container-low mb-5">
+            RECHTLICHES
+          </h4>
+<ul class="space-y-3">
+<li><a class="text-surface-container-highest/70 hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">Impressum</a></li>
+<li><a class="text-surface-container-highest/70 hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">Datenschutz</a></li>
+<li><a class="text-surface-container-highest/70 hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">AGB</a></li>
+<li><a class="text-surface-container-highest/70 hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">Versand &amp; Retoure</a></li>
+<li><a class="text-surface-container-highest/70 hover:text-primary-fixed transition-colors font-body-md text-body-md" href="#">Nachhaltigkeit</a></li>
+</ul>
+</div>
+<!-- Column 4: Newsletter & Community -->
+<div>
+<h4 class="font-label-caps text-label-caps uppercase tracking-wider text-surface-container-low mb-2">
+            BLEIB AM HAKEN
+          </h4>
+<p class="font-body-md text-body-md text-surface-container-highest/70 mb-4">
+            Frische Rolltermine, neue Köder-Rezepturen und Taktik-Updates direkt ins Postfach.
+          </p>
+<form class="space-y-3" onsubmit="event.preventDefault();">
+<div class="relative">
+<input class="w-full bg-surface-container-highest/10 border border-outline/30 rounded-lg px-3.5 py-2.5 text-inverse-on-surface placeholder:text-outline-variant font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container" placeholder="Deine E-Mail-Adresse" type="email"/>
+</div>
+<button class="w-full bg-primary-container hover:bg-primary text-on-primary font-label-caps text-label-caps uppercase tracking-wider py-2.5 px-4 rounded-lg transition-colors duration-150 flex items-center justify-center gap-2" type="submit">
+<span>ANMELDEN</span>
+<span class="material-symbols-outlined text-sm" data-icon="send">send</span>
+</button>
+</form>
+<!-- Social Icons -->
+<div class="flex items-center gap-4 mt-6">
+<a aria-label="Instagram" class="w-10 h-10 rounded-lg bg-surface-container-highest/10 hover:bg-surface-container-highest/20 flex items-center justify-center text-inverse-on-surface hover:text-primary-fixed transition-colors" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="photo_camera">photo_camera</span>
+</a>
+<a aria-label="YouTube" class="w-10 h-10 rounded-lg bg-surface-container-highest/10 hover:bg-surface-container-highest/20 flex items-center justify-center text-inverse-on-surface hover:text-primary-fixed transition-colors" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="play_circle">play_circle</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Copyright Subline -->
+<div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+<p class="font-label-caps text-label-caps text-surface-container-highest/60 uppercase">
+          © 2024 WATERCRAFT TACKLE HUB. ALL RIGHTS RESERVED. TECHNICAL CARP SPECIFICATION &amp; EDITORIAL.
+        </p>
+<span class="font-label-caps text-label-caps text-surface-container-highest/40 uppercase">
+          Entwickelt für das Ufer · Hergestellt in Bayern
+        </span>
+</div>
+</div>
+</footer>
+</body></html>
