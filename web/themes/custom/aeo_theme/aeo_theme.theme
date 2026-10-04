@@ -435,6 +435,74 @@ function aeo_theme_get_product_items(int $limit = 4, string $hub_id = 'default',
 }
 
 /**
+ * Liefert Node-Items zu explizit konfigurierten Node-IDs in Konfigurationsreihenfolge.
+ *
+ * Ungültige Referenzen (fehlend, nicht publiziert, unbekannter Typ) werden
+ * still übersprungen. Die Rückgabe-Keys entsprechen 1:1 den Items aus
+ * aeo_theme_get_blog_items() (blog) bzw. aeo_theme_get_product_items() (product).
+ *
+ * @param array $ids
+ *   Ziel-Node-IDs (entity_reference target_id) in gewünschter Reihenfolge.
+ * @param int $limit
+ *   Maximale Anzahl der zurückgegebenen Items.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function aeo_theme_get_explicit_items(array $ids, int $limit): array {
+  if (empty($ids) || $limit < 1) {
+    return [];
+  }
+  $nids = [];
+  foreach ($ids as $id) {
+    if (!is_numeric($id)) {
+      continue;
+    }
+    $nid = (int) $id;
+    if ($nid > 0) {
+      $nids[] = $nid;
+    }
+  }
+  if (empty($nids)) {
+    return [];
+  }
+  $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple($nids);
+  $items = [];
+  foreach ($nids as $nid) {
+    $node = $nodes[$nid] ?? NULL;
+    if (!$node instanceof NodeInterface || !$node->isPublished()) {
+      continue;
+    }
+    if ($node->bundle() === 'blog') {
+      $items[] = aeo_theme_build_blog_item($node);
+    }
+    elseif ($node->bundle() === 'product') {
+      $price = (string) ($node->get('field_shopify_price')->value ?? '');
+      $image_url = (string) ($node->get('field_shopify_image_url')->value ?? '');
+      if ($price !== '' && strpos($price, '€') === FALSE) {
+        $price = $price . ' €';
+      }
+      $items[] = [
+        'title' => $node->label(),
+        'price' => $price,
+        'image_url' => $image_url,
+        'image_alt' => $node->label(),
+        'link_url' => $node->toUrl()->toString(),
+        'badge' => (string) ($node->get('field_shopify_product_type')->value ?? ''),
+        'badge_variant' => 'tag',
+        'link_label' => 'DETAILS',
+      ];
+    }
+    else {
+      continue;
+    }
+    if (count($items) >= $limit) {
+      break;
+    }
+  }
+  return $items;
+}
+
+/**
  * Liefert aktive Promotion-Nodes für einen Hub (Cache, 300s max-age).
  *
  * Filtert nach:
@@ -588,10 +656,23 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
     }
   }
 
-  // Content laden.
-  $variables['blog_items'] = aeo_theme_get_blog_items(3);
+  // Content laden: explizite Hub-Kuration (field_featured_*) vor Fallback-Abfragen.
+  $featured_blog_ids = [];
+  if ($hub && $hub->hasField('field_featured_blogs') && !$hub->get('field_featured_blogs')->isEmpty()) {
+    $featured_blog_ids = array_column($hub->get('field_featured_blogs')->getValue(), 'target_id');
+  }
+  $variables['blog_items'] = $featured_blog_ids
+    ? aeo_theme_get_explicit_items($featured_blog_ids, 3)
+    : aeo_theme_get_blog_items(3);
   $variables['featured_products'] = aeo_theme_get_product_items(4, $hub_id, TRUE);
-  $variables['product_items'] = aeo_theme_get_product_items(4, $hub_id, FALSE);
+
+  $featured_product_ids = [];
+  if ($hub && $hub->hasField('field_featured_products') && !$hub->get('field_featured_products')->isEmpty()) {
+    $featured_product_ids = array_column($hub->get('field_featured_products')->getValue(), 'target_id');
+  }
+  $variables['product_items'] = $featured_product_ids
+    ? aeo_theme_get_explicit_items($featured_product_ids, 4)
+    : aeo_theme_get_product_items(4, $hub_id, FALSE);
 
   $promotions = aeo_theme_get_active_promotions($hub_id);
   $variables['promotions'] = $promotions;
@@ -1006,6 +1087,38 @@ function aeo_theme_preprocess_html(array &$variables): void {
     ];
     $variables['page']['#attached']['html_head'][] = [$tw_element, 'aeo_twitter_image'];
   }
+}
+
+/**
+ * Page-Suggestion pro Hub: page--front--{hub_id} (z.B. page--front--tackle).
+ *
+ * $hub_id aus $variables['hub_id'], sonst via hub_resolver; Bindestriche
+ * werden ersetzt (Template-Namen dürfen keine Hyphene enthalten).
+ */
+function aeo_theme_theme_suggestions_page__front_alter(array &$suggestions, array $variables): void {
+  $hub_id = $variables['hub_id'] ?? '';
+  if (!is_string($hub_id) || $hub_id === '') {
+    try {
+      $hub_id = \Drupal::service('aeo_multihub.hub_resolver')->getHubId() ?: 'default';
+    }
+    catch (\Exception) {
+      $hub_id = 'default';
+    }
+  }
+  $suggestions[] = 'page__front__' . str_replace('-', '_', $hub_id);
+}
+
+/**
+ * Liefert die Hub-Suggestion über den Core-Pfad aus (Base-Hook "page").
+ *
+ * Drupal feuert hook_theme_suggestions_HOOK_alter() nur für den Base-Hook,
+ * deshalb reicht page__front_alter allein nicht für die Auflösung.
+ */
+function aeo_theme_theme_suggestions_page_alter(array &$suggestions, array $variables): void {
+  if (!in_array('page__front', $suggestions, TRUE)) {
+    return;
+  }
+  aeo_theme_theme_suggestions_page__front_alter($suggestions, $variables);
 }
 
 /**
