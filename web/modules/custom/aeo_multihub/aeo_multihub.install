@@ -1615,3 +1615,21 @@ function aeo_multihub_update_8025(): void {
   \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
   \Drupal::entityTypeManager()->clearCachedDefinitions();
 }
+
+/**
+ * Install featured blog/product fields for hub start pages (P1 Hub-Startseiten).
+ */
+function aeo_multihub_update_8026(): void {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('aeo_hub');
+  $schema = \Drupal::database()->schema();
+  foreach (['field_featured_blogs', 'field_featured_products'] as $field_name) {
+    if (empty($fields[$field_name]) || $schema->tableExists('aeo_hub__' . $field_name)) {
+      continue;
+    }
+    $manager->installFieldStorageDefinition($field_name, 'aeo_hub', 'aeo_multihub', $fields[$field_name]);
+  }
+
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+}

@@ -210,6 +210,30 @@ final class Hub extends ContentEntityBase {
       ])
       ->setCardinality(1);
 
+    $fields['field_featured_blogs'] = BaseFieldDefinition::create('entity_reference')
+      ->setLabel(t('Featured Beiträge'))
+      ->setDescription(t('Reihenfolge = Anzeige-Reihenfolge auf der Hub-Startseite; leer = die 3 neuesten Beiträge.'))
+      ->setSetting('target_type', 'node')
+      ->setSetting('handler', 'default:node')
+      ->setSetting('handler_settings', ['target_bundles' => ['blog' => 'blog']])
+      ->setDisplayOptions('form', [
+        'type' => 'entity_reference_autocomplete_tags',
+        'weight' => 19,
+      ])
+      ->setCardinality(-1);
+
+    $fields['field_featured_products'] = BaseFieldDefinition::create('entity_reference')
+      ->setLabel(t('Featured Produkte'))
+      ->setDescription(t('Reihenfolge = Anzeige-Reihenfolge; leer = bisheriges Verhalten (neueste/featured).'))
+      ->setSetting('target_type', 'node')
+      ->setSetting('handler', 'default:node')
+      ->setSetting('handler_settings', ['target_bundles' => ['product' => 'product']])
+      ->setDisplayOptions('form', [
+        'type' => 'entity_reference_autocomplete_tags',
+        'weight' => 20,
+      ])
+      ->setCardinality(-1);
+
     // ── CTA ─────────────────────────────────────────────────────
     $fields['cta_label'] = BaseFieldDefinition::create('string')
       ->setLabel(t('CTA Label'))
