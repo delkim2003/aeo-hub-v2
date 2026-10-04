@@ -124,6 +124,17 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'tips' => $this->buildTips('links', $linksScore, 7),
     ];
 
+    $tagsScore = $this->evaluateTags($node);
+    $score += $tagsScore;
+    $factors[] = [
+      'name' => 'Tags',
+      'label' => 'Tags',
+      'score' => $tagsScore,
+      'max' => 8,
+      'weight' => 8,
+      'tips' => $tagsScore > 0 ? [] : ['Mindestens ein thematisches Tag vergeben'],
+    ];
+
     $config = $this->configFactory->get('aeo_hub.settings');
     $greenThreshold = (int) ($config->get('score_threshold_green') ?? 70);
     $yellowThreshold = (int) ($config->get('score_threshold_yellow') ?? 40);
@@ -477,6 +488,16 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       return NULL;
     }
     return strip_tags($html);
+  }
+
+  /**
+   *
+   */
+  private function evaluateTags(NodeInterface $node): int {
+    if (!$node->hasField('field_tags') || $node->get('field_tags')->isEmpty()) {
+      return 0;
+    }
+    return 8;
   }
 
 }

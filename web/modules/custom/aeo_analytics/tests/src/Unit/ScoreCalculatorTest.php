@@ -56,7 +56,7 @@ class ScoreCalculatorTest extends TestCase {
     $this->assertIsString($result['level']);
     $this->assertArrayHasKey('factors', $result);
     $this->assertIsArray($result['factors']);
-    $this->assertCount(9, $result['factors']);
+    $this->assertCount(10, $result['factors']);
   }
 
   /**
@@ -177,6 +177,198 @@ class ScoreCalculatorTest extends TestCase {
       }
     }
     return NULL;
+  }
+
+  /**
+   *
+   */
+  public function testTagsFactorFullScore(): void {
+    $jsonLdGen = $this->createMock(JsonLdGeneratorInterface::class);
+    $jsonLdGen->method('generateForNode')->willReturn('');
+
+    $config = $this->createMock(ImmutableConfig::class);
+    $config->method('get')->willReturnMap([
+      ['score_threshold_green', NULL, NULL],
+      ['score_threshold_yellow', NULL, NULL],
+    ]);
+
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
+
+    $tagsField = new class {
+      public array $items = [];
+
+      /**
+       *
+       */
+      public function isEmpty(): bool {
+        return $this->items === [];
+      }
+
+    };
+    $tagsField->items = ['term-1', 'term-2'];
+
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('hasField')->willReturnCallback(fn(string $field): bool => $field === 'field_tags');
+    $node->method('getTitle')->willReturn('');
+    $node->method('get')->willReturnCallback(fn(string $field) => $tagsField);
+
+    $calc = new ScoreCalculator($jsonLdGen, $configFactory);
+    $result = $calc->calculateNodeScore($node);
+
+    $tagsFactor = $this->findFactor($result, 'Tags');
+    $this->assertNotNull($tagsFactor);
+    $this->assertEquals(8, $tagsFactor['score']);
+    $this->assertEquals(8, $tagsFactor['max']);
+    $this->assertSame([], $tagsFactor['tips']);
+    $this->assertEquals(8, $result['score']);
+    $this->assertEquals('red', $result['level']);
+  }
+
+  /**
+   *
+   */
+  public function testTagsFactorEmptyField(): void {
+    $jsonLdGen = $this->createMock(JsonLdGeneratorInterface::class);
+    $jsonLdGen->method('generateForNode')->willReturn('');
+
+    $config = $this->createMock(ImmutableConfig::class);
+    $config->method('get')->willReturnMap([
+      ['score_threshold_green', NULL, NULL],
+      ['score_threshold_yellow', NULL, NULL],
+    ]);
+
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
+
+    $tagsField = new class {
+      public array $items = [];
+
+      /**
+       *
+       */
+      public function isEmpty(): bool {
+        return $this->items === [];
+      }
+
+    };
+
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('hasField')->willReturnCallback(fn(string $field): bool => $field === 'field_tags');
+    $node->method('getTitle')->willReturn('');
+    $node->method('get')->willReturnCallback(fn(string $field) => $tagsField);
+
+    $calc = new ScoreCalculator($jsonLdGen, $configFactory);
+    $result = $calc->calculateNodeScore($node);
+
+    $tagsFactor = $this->findFactor($result, 'Tags');
+    $this->assertNotNull($tagsFactor);
+    $this->assertEquals(0, $tagsFactor['score']);
+    $this->assertEquals(8, $tagsFactor['max']);
+    $this->assertSame(['Mindestens ein thematisches Tag vergeben'], $tagsFactor['tips']);
+    $this->assertEquals(0, $result['score']);
+    $this->assertEquals('red', $result['level']);
+  }
+
+  /**
+   *
+   */
+  public function testTagsFactorMissingField(): void {
+    $jsonLdGen = $this->createMock(JsonLdGeneratorInterface::class);
+    $jsonLdGen->method('generateForNode')->willReturn('');
+
+    $config = $this->createMock(ImmutableConfig::class);
+    $config->method('get')->willReturnMap([
+      ['score_threshold_green', NULL, NULL],
+      ['score_threshold_yellow', NULL, NULL],
+    ]);
+
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
+
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('hasField')->willReturn(FALSE);
+    $node->method('getTitle')->willReturn('');
+    $node->expects($this->never())->method('get');
+
+    $calc = new ScoreCalculator($jsonLdGen, $configFactory);
+    $result = $calc->calculateNodeScore($node);
+
+    $tagsFactor = $this->findFactor($result, 'Tags');
+    $this->assertNotNull($tagsFactor);
+    $this->assertEquals(0, $tagsFactor['score']);
+    $this->assertEquals(8, $tagsFactor['max']);
+    $this->assertEquals(0, $result['score']);
+    $this->assertEquals('red', $result['level']);
+  }
+
+  /**
+   *
+   */
+  public function testTagsFactorKeepsExistingScoring(): void {
+    $jsonLdGen = $this->createMock(JsonLdGeneratorInterface::class);
+    $jsonLdGen->method('generateForNode')->willReturn('');
+
+    $config = $this->createMock(ImmutableConfig::class);
+    $config->method('get')->willReturnMap([
+      ['score_threshold_green', NULL, NULL],
+      ['score_threshold_yellow', NULL, NULL],
+    ]);
+
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
+
+    $answerField = new class {
+      public mixed $value;
+
+      /**
+       *
+       */
+      public function isEmpty(): bool {
+        return FALSE;
+      }
+
+    };
+    $answerField->value = str_repeat('a', 100);
+
+    $tagsField = new class {
+      public array $items = [];
+
+      /**
+       *
+       */
+      public function isEmpty(): bool {
+        return $this->items === [];
+      }
+
+    };
+    $tagsField->items = ['term-1', 'term-2'];
+
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('hasField')->willReturnCallback(fn(string $field): bool => $field === 'field_aeo_answer' || $field === 'field_tags');
+    $node->method('getTitle')->willReturn('');
+    $node->method('get')->willReturnCallback(fn(string $field) => $field === 'field_tags' ? $tagsField : $answerField);
+
+    $calc = new ScoreCalculator($jsonLdGen, $configFactory);
+    $result = $calc->calculateNodeScore($node);
+
+    $this->assertCount(10, $result['factors']);
+
+    $answerFactor = $this->findFactor($result, 'answer_first');
+    $this->assertNotNull($answerFactor);
+    $this->assertEquals(15, $answerFactor['score']);
+
+    $metaFactor = $this->findFactor($result, 'meta');
+    $this->assertNotNull($metaFactor);
+    $this->assertEquals(5, $metaFactor['score']);
+
+    $tagsFactor = $this->findFactor($result, 'Tags');
+    $this->assertNotNull($tagsFactor);
+    $this->assertEquals(8, $tagsFactor['score']);
+
+    $this->assertEquals(28, $result['score']);
+    $this->assertEquals($result['score'], array_sum(array_column($result['factors'], 'score')));
+    $this->assertEquals('red', $result['level']);
   }
 
 }
