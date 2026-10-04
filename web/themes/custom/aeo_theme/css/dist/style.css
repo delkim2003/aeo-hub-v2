@@ -385,3 +385,11 @@ h1, h2, h3 {
 .hub-hero .hero__title { color: var(--aeo-on-surface, #181d14); font-family: 'Bebas Neue', sans-serif; }
 .hub-hero .hero__subtitle { color: var(--aeo-on-surface-variant, #414939); }
 .hub-hero .hero__eyebrow { color: var(--aeo-primary, #316b00); }
+
+/* Hub-Startseiten: Boilies-Layout (Baseline) */
+.hub-hero--image .hero__title { color: var(--aeo-on-primary, #fff); font-family: 'Bebas Neue', sans-serif; }
+.hub-hero--image .hero__subtitle, .hub-hero--image .hero__eyebrow { color: var(--aeo-on-primary, #fff); }
+.hub-season-band { display: flex; flex-wrap: wrap; gap: 12px; max-width: 1280px; margin: 0 auto 48px; padding: 0 16px; }
+.hub-merch-grid, .hub-teaser-grid { display: grid; grid-template-columns: 1fr; gap: 24px; max-width: 1280px; margin: 0 auto 48px; padding: 0 16px; }
+@media (min-width: 561px) { .hub-merch-grid, .hub-teaser-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 852px) { .hub-merch-grid, .hub-teaser-grid { grid-template-columns: repeat(3, 1fr); padding: 0 32px; } .hub-season-band { padding: 0 32px; } }

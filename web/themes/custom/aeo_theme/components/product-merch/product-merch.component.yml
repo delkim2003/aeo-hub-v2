@@ -1,0 +1,51 @@
+name: Product Merch
+status: stable
+props:
+  type: object
+  required:
+    - title
+  properties:
+    image_url:
+      type: string
+      title: Bild-URL
+      description: URL des Produktbilds
+    image_alt:
+      type: string
+      title: Alt-Text
+      description: Alternativtext für das Produktbild
+    badge:
+      type: string
+      title: Badge
+      description: z.B. TOP-SELLER
+    chips:
+      type: array
+      title: Chips
+      description: Liste der Produkt-Chips
+      items:
+        type: string
+    title:
+      type: string
+      title: Titel
+      description: Produkttitel
+    description:
+      type: string
+      title: Beschreibung
+      description: Kurzbeschreibung des Produkts
+    price:
+      type: string
+      title: Preis
+      description: Preis des Produkts
+    price_note:
+      type: string
+      title: Preis-Hinweis
+      description: Zusatzhinweis zum Preis
+    link_url:
+      type: string
+      title: Link-Ziel
+      description: URL des DETAILS-Links
+      default: '#'
+    link_label:
+      type: string
+      title: Link-Label
+      description: Text des DETAILS-Links
+      default: 'DETAILS'

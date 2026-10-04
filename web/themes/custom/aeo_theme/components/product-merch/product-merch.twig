@@ -1,0 +1,36 @@
+{#
+  Product Merch — Merchandising-Produktkarte (Stitch Design).
+  Leere Props werden nie gerendert.
+#}
+<article class="product-merch" {{ attributes }}>
+  <div class="product-merch__media">
+    {% if badge %}
+      <span class="product-merch__badge aeo-label-caps">{{ badge }}</span>
+    {% endif %}
+    {% if image_url %}
+      <img class="product-merch__image" src="{{ image_url }}" alt="{{ image_alt|default('') }}" loading="lazy">
+    {% endif %}
+  </div>
+  <div class="product-merch__body">
+    {% if chips is not empty %}
+      <ul class="product-merch__chips">
+        {% for chip in chips %}
+          <li class="product-merch__chip aeo-label-caps">{{ chip }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <h3 class="product-merch__title aeo-headline-sm">{{ title }}</h3>
+    {% if description %}
+      <p class="product-merch__desc aeo-body-md">{{ description }}</p>
+    {% endif %}
+    {% if price %}
+      <p class="product-merch__price-row">
+        <span class="product-merch__price aeo-headline-sm">{{ price }}</span>
+        {% if price_note %}
+          <span class="product-merch__note aeo-body-sm">{{ price_note }}</span>
+        {% endif %}
+      </p>
+    {% endif %}
+    <a class="product-merch__link aeo-label-caps" href="{{ link_url|default('#') }}">{{ link_label|default('DETAILS') }} →</a>
+  </div>
+</article>
