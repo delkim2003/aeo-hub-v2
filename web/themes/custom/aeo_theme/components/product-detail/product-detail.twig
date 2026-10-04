@@ -69,6 +69,11 @@
         </div>
       {% endif %}
 
+    </div>
+  </div>
+
+  {% if body|default('') or specs|default([]) %}
+    <div class="product-detail__content">
       {% if body|default('') %}
         <div class="product-detail__body">{{ body }}</div>
       {% endif %}
@@ -84,5 +89,5 @@
         </ul>
       {% endif %}
     </div>
-  </div>
+  {% endif %}
 </div>

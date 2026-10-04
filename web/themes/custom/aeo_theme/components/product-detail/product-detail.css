@@ -187,6 +187,19 @@
   line-height: 24px;
   color: var(--aeo-on-surface-variant, #414939);
 }
+.product-detail__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  margin-top: 48px;
+}
+@media (min-width: 851px) {
+  .product-detail__content {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    gap: 64px;
+    margin-top: 64px;
+  }
+}
 .product-detail__body p {
   line-height: 1.625;
   margin: 0 0 16px;
