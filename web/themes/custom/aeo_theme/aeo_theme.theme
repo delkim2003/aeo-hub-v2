@@ -81,7 +81,7 @@ function aeo_theme_preprocess_node__blog(array &$variables): void {
   }
 
   // Body als SafeMarkup (XSS-gefiltert durch das Text-Format) — NIE |raw.
-  $variables['body'] = '';
+  $variables['body'] = \Drupal\Core\Render\Markup::create('');
   if ($node->hasField('body') && !$node->get('body')->isEmpty()) {
     $variables['body'] = \Drupal\Core\Render\Markup::create(
       (string) $node->get('body')->value
@@ -624,7 +624,7 @@ function aeo_theme_preprocess_node__product(array &$variables): void {
 
   // Body als SafeMarkup (XSS-gefiltert durch Drupals Text-Format).
   // Wichtig: Markup::create verhindert doppeltes Escaping via Twig {{ body }}.
-  $variables['body'] = '';
+  $variables['body'] = \Drupal\Core\Render\Markup::create('');
   if ($node->hasField('field_shopify_body_html') && !$node->get('field_shopify_body_html')->isEmpty()) {
     $variables['body'] = \Drupal\Core\Render\Markup::create(
       (string) $node->get('field_shopify_body_html')->value

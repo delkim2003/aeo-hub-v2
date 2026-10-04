@@ -45,7 +45,7 @@ props:
       description: Alternativtext für das Hero-Bild
       default: ''
     body:
-      type: Drupal\Component\Render\MarkupInterface
+      type: [object, 'string', 'null']
       title: Inhalt
       description: Formatierter Body-Inhalt als SafeMarkup (Markup::create) — NIE |raw
       default: ''

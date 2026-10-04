@@ -35,10 +35,10 @@ props:
       description: Statischer Hinweis unter dem Preis (inkl. MwSt. / pro kg)
       default: ''
     body:
-      type: Drupal\Component\Render\MarkupInterface
+      type: [object, 'string', 'null']
       title: Beschreibung
       description: Formatierter Body-Inhalt als SafeMarkup (Markup::create) — NIE |raw
-      default: ''
+      default: null
     image_url:
       type: string
       title: Bild-URL
