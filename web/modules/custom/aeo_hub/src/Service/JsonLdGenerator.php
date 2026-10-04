@@ -426,6 +426,34 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         $jsonLd['image'] = $imageUrl;
       }
 
+      if ($bundle === 'blog' && $node->hasField('field_product_reference') && !$node->get('field_product_reference')->isEmpty()) {
+        $mentions = [];
+        foreach ($node->get('field_product_reference')->referencedEntities() as $productNode) {
+          if (!($productNode instanceof NodeInterface)) {
+            continue;
+          }
+
+          $mention = [
+            '@type' => 'Product',
+            'name' => $productNode->label(),
+            'url' => $productNode->toUrl('canonical', ['absolute' => TRUE])->toString(),
+          ];
+
+          if ($productNode->hasField('field_shopify_image_url') && !$productNode->get('field_shopify_image_url')->isEmpty()) {
+            $productImage = $productNode->get('field_shopify_image_url')->value;
+            if ($productImage !== NULL && $productImage !== '') {
+              $mention['image'] = $productImage;
+            }
+          }
+
+          $mentions[] = $mention;
+        }
+
+        if ($mentions !== []) {
+          $jsonLd['mentions'] = $mentions;
+        }
+      }
+
       return $jsonLd;
     }
     catch (\Throwable $e) {
