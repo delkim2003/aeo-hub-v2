@@ -272,6 +272,12 @@ function aeo_theme_preprocess_page(array &$variables): void {
     $variables['footer_company_name'] = $hub->get('footer_company_name')->value ?: '';
     $variables['footer_tagline'] = $hub->get('footer_tagline')->value ?: '';
   }
+
+  // Hub-Frontpage-Variablen bewusst aus dem Base-Hook: preprocess_page__front
+  // läuft bei Enkel-Suggestions (page__front__tackle) nie, Registry erbt nur Base.
+  if (\Drupal::service('path.matcher')->isFrontPage()) {
+    aeo_theme_preprocess_page__front($variables);
+  }
 }
 
 /**
@@ -280,7 +286,7 @@ function aeo_theme_preprocess_page(array &$variables): void {
  * @param \Drupal\node\NodeInterface $node
  *   Der publizierte Blog-Node.
  *
- * @return array{image_url: string, image_alt: string, date: string, title: string, excerpt: string, link_url: string}
+ * @return array{image_url: string, image_alt: string, date: string, title: string, excerpt: string, link_url: string, category: string, chip: string, read_time: string}
  *   Blog-Card-Props.
  */
 function aeo_theme_build_blog_item(NodeInterface $node): array {
@@ -305,6 +311,19 @@ function aeo_theme_build_blog_item(NodeInterface $node): array {
   if ($excerpt === '' && $node->hasField('body') && !$node->get('body')->isEmpty()) {
     $excerpt = trim(preg_replace('/\s+/', ' ', strip_tags((string) $node->get('body')->value)));
   }
+  $category = '';
+  if ($node->hasField('field_tags') && !$node->get('field_tags')->isEmpty()) {
+    $tid = $node->get('field_tags')->target_id;
+    $term = $tid ? \Drupal::entityTypeManager()->getStorage('taxonomy_term')->load($tid) : NULL;
+    if ($term) {
+      $category = $term->label();
+    }
+  }
+  $body_text = '';
+  if ($node->hasField('body') && !$node->get('body')->isEmpty()) {
+    $body_text = strip_tags((string) $node->get('body')->value);
+  }
+  $read_time = max(1, (int) ceil(str_word_count($body_text) / 200)) . ' MIN. LESEZEIT';
   return [
     'image_url' => $image_url,
     'image_alt' => $image_alt,
@@ -312,6 +331,9 @@ function aeo_theme_build_blog_item(NodeInterface $node): array {
     'title' => $node->label(),
     'excerpt' => mb_strimwidth($excerpt, 0, 140, '…'),
     'link_url' => $node->toUrl()->toString(),
+    'category' => $category,
+    'chip' => $category,
+    'read_time' => $read_time,
   ];
 }
 
@@ -605,6 +627,10 @@ function aeo_theme_get_active_promotions(string $hub_id = 'default'): array {
  * Page (Front): 3 neueste Blog-Nodes + 4 neueste Produkt-Nodes für die Sektionen.
  */
 function aeo_theme_preprocess_page__front(array &$variables): void {
+  if (isset($variables['blog_items'])) {
+    return;
+  }
+
   $hub_id = 'default';
   try {
     $hubResolver = \Drupal::service('aeo_multihub.hub_resolver');
@@ -617,7 +643,7 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
   $hub = \Drupal::entityTypeManager()->getStorage('aeo_hub')->load($hub_id);
   if ($hub) {
     // Hero-Daten aus Hub.
-    $variables['hero_title'] = $hub->get('hero_title')->value ?: 'WATERCRAFT';
+    $variables['hero_title'] = $hub->get('hero_title')->value ?: '';
     $variables['hero_subtitle'] = $hub->get('hero_subtitle')->value ?: '';
     $variables['hero_image'] = $hub->get('hero_image')->value ?: '/themes/custom/aeo_theme/ref/hero-sunset.webp';
     $variables['cta_label'] = $hub->get('cta_label')->value ?: 'JETZT ENTDECKEN';
@@ -662,7 +688,7 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
     $featured_blog_ids = array_column($hub->get('field_featured_blogs')->getValue(), 'target_id');
   }
   $variables['blog_items'] = $featured_blog_ids
-    ? aeo_theme_get_explicit_items($featured_blog_ids, 3)
+    ? aeo_theme_get_explicit_items($featured_blog_ids, 4)
     : aeo_theme_get_blog_items(3);
   $variables['featured_products'] = aeo_theme_get_product_items(4, $hub_id, TRUE);
 

@@ -1,0 +1,47 @@
+name: Blog Lead
+status: true
+props:
+  type: object
+  required:
+    - title
+  properties:
+    image_url:
+      type: string
+      title: Bild-URL
+      description: URL des großformatigen Lead-Bilds (im Preprocess via file_url_generator auflösen)
+    image_alt:
+      type: string
+      title: Alt-Text
+      description: Alternativtext für das Lead-Bild
+    chip:
+      type: string
+      title: Chip
+      description: Themen-Chip über dem Titel (z.B. MONTAGEN & PRAXIS)
+      default: ''
+    date:
+      type: string
+      title: Datum
+      description: Veröffentlichungsdatum (z.B. 18. Oktober 2024)
+    read_time:
+      type: string
+      title: Lesezeit
+      description: Lesezeit-Angabe (z.B. 6 MIN. LESEZEIT)
+      default: ''
+    title:
+      type: string
+      title: Titel
+      description: Überschrift des Lead-Artikels (Bebas-Neue Headline, headline-section)
+    excerpt:
+      type: string
+      title: Auszug
+      description: Editorialer Teasertext des Lead-Artikels
+    link_url:
+      type: string
+      title: Link-Ziel
+      description: URL des WEITERLESEN-Links
+      default: '#'
+    link_label:
+      type: string
+      title: Link-Label
+      description: Text des WEITERLESEN-Links
+      default: 'WEITERLESEN →'

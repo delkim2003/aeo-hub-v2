@@ -1,0 +1,29 @@
+{#
+  Blog Lead — Editorialer Lead-Artikel (Stitch Design, Split 55/45).
+  Bild links, Text rechts vertikal zentriert. Alle Werte sind Props.
+#}
+<article class="blog-lead" {{ attributes }}>
+  <div class="blog-lead__container">
+    <div class="blog-lead__media">
+      {% if image_url %}
+        <img class="blog-lead__image" src="{{ image_url }}" alt="{{ image_alt|default('') }}" loading="lazy">
+      {% endif %}
+    </div>
+    <div class="blog-lead__body">
+      <div class="blog-lead__meta">
+        {% if chip|default('') %}
+          <span class="blog-lead__chip aeo-label-caps">{{ chip }}</span>
+        {% endif %}
+        {% if date %}
+          <span class="blog-lead__dot aeo-label-caps">•</span>
+          <span class="blog-lead__date aeo-label-caps">{{ date }}{% if read_time|default('') %} · {{ read_time }}{% endif %}</span>
+        {% endif %}
+      </div>
+      <h2 class="blog-lead__title aeo-headline-section">{{ title }}</h2>
+      {% if excerpt %}
+        <p class="blog-lead__excerpt aeo-body-md">{{ excerpt }}</p>
+      {% endif %}
+      <a class="blog-lead__link aeo-label-caps" href="{{ link_url|default('#') }}">{{ link_label|default('WEITERLESEN →') }}</a>
+    </div>
+  </div>
+</article>

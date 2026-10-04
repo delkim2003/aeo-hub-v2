@@ -371,3 +371,17 @@ h1, h2, h3 {
 .thema-page__cta-arrow { font-size: 16px; transition: transform 200ms ease; }
 .thema-page__cta-link:hover .thema-page__cta-arrow { transform: translateX(4px); }
 
+
+/* Hub-Startseiten: Sektions-Header (Baseline) */
+.hub-section-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; max-width: 1280px; margin: 0 auto 32px; padding: 0 16px; }
+.hub-section-header__text { display: flex; flex-direction: column; gap: 8px; }
+.hub-section-header__title { color: var(--aeo-on-surface, #181d14); margin: 0; }
+.hub-section-header__sub { color: var(--aeo-on-surface-variant, #414939); margin: 0; }
+.hub-section-header__count, .hub-section-header__eyebrow { color: var(--aeo-primary, #316b00); }
+.hub-section-header--eyebrow { flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 16px; }
+@media (min-width: 852px) { .hub-section-header { padding: 0 32px; margin-bottom: 48px; } }
+
+/* Hub-Startseiten: Hero-Korrektur (heller Hero ohne Bild = dunkle Typo) */
+.hub-hero .hero__title { color: var(--aeo-on-surface, #181d14); font-family: 'Bebas Neue', sans-serif; }
+.hub-hero .hero__subtitle { color: var(--aeo-on-surface-variant, #414939); }
+.hub-hero .hero__eyebrow { color: var(--aeo-primary, #316b00); }
