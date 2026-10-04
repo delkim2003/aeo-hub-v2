@@ -74,10 +74,6 @@
 
   {% if body|default('') or specs|default([]) %}
     <div class="product-detail__content">
-      {% if body|default('') %}
-        <div class="product-detail__body">{{ body }}</div>
-      {% endif %}
-
       {% if specs|default([]) %}
         <ul class="product-detail__specs">
           {% for spec in specs %}
@@ -87,6 +83,10 @@
             </li>
           {% endfor %}
         </ul>
+      {% endif %}
+
+      {% if body|default('') %}
+        <div class="product-detail__body">{{ body }}</div>
       {% endif %}
     </div>
   {% endif %}
