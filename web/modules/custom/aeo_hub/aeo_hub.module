@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\taxonomy\Entity\Term;
 
 /**
  * Implements hook_theme().
@@ -34,6 +35,81 @@ function aeo_hub_page_attachments(array &$attachments): void {
     return;
   }
   $attachments['#attached']['library'][] = 'aeo_hub/aeo_chat_widget';
+
+  // SEO JSON-LD for taxonomy term pages (entity.taxonomy_term.canonical, View
+  // rendert via view_id/display_id — Erkennung am taxonomy_term-Parameter).
+  $term = \Drupal::routeMatch()->getParameter('taxonomy_term');
+  if (!$term instanceof Term) {
+    return;
+  }
+
+  $tid = $term->id();
+  $blog_items = [];
+  try {
+    $nids = \Drupal::entityTypeManager()->getStorage('node')->getQuery()
+      ->condition('type', 'blog')
+      ->condition('status', 1)
+      ->condition('field_tags', $tid)
+      ->sort('created', 'DESC')
+      ->accessCheck(FALSE)
+      ->execute();
+
+    if (!empty($nids)) {
+      $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple($nids);
+      /** @var \Drupal\node\NodeInterface $node */
+      foreach ($nodes as $node) {
+        $blog_items[] = [
+          'title' => $node->getTitle(),
+          'url' => $node->toUrl('canonical', ['absolute' => TRUE])->toString(),
+          'datePublished' => date('c', (int) $node->getCreatedTime()),
+        ];
+      }
+    }
+  }
+  catch (\Throwable $e) {
+    // Silent fail — JSON-LD is optional.
+  }
+
+  $blog_count = count($blog_items);
+
+  try {
+    $termJsonLd = \Drupal::service('aeo_hub.jsonld_generator')->generateTermJsonLd($term, $blog_items);
+    if (!empty($termJsonLd['@graph'])) {
+      $attachments['#attached']['html_head'][] = [
+        [
+          '#tag' => 'script',
+          '#attributes' => ['type' => 'application/ld+json'],
+          '#value' => json_encode($termJsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+        ],
+        'aeo_jsonld_term_' . $tid,
+      ];
+    }
+  }
+  catch (\Throwable $e) {
+    // Silent fail.
+  }
+
+  // Robots: 1 blog_item → noindex, follow. >= 2 → do nothing (index).
+  if ($blog_count === 1) {
+    if (isset($attachments['#attached']['html_head'])) {
+      foreach ($attachments['#attached']['html_head'] as $key => $item) {
+        if (isset($item[0]['#tag']) && $item[0]['#tag'] === 'meta'
+            && ($item[0]['#attributes']['name'] ?? '') === 'robots') {
+          unset($attachments['#attached']['html_head'][$key]);
+        }
+      }
+    }
+    $attachments['#attached']['html_head'][] = [
+      [
+        '#tag' => 'meta',
+        '#attributes' => [
+          'name' => 'robots',
+          'content' => 'noindex, follow',
+        ],
+      ],
+      'aeo_robots_term_' . $tid,
+    ];
+  }
 }
 
 /**

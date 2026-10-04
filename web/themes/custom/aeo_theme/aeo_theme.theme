@@ -138,6 +138,23 @@ function aeo_theme_preprocess_node__blog(array &$variables): void {
       }
     }
   }
+
+  // Tags: field_tags → [{name, url}] (max 5, für blog-card tags-Prop).
+  $variables['tags'] = [];
+  if ($node->hasField('field_tags') && !$node->get('field_tags')->isEmpty()) {
+    foreach ($node->get('field_tags') as $tag_ref) {
+      $term = $tag_ref->entity ?? NULL;
+      if ($term !== NULL) {
+        $variables['tags'][] = [
+          'name' => (string) ($term->label() ?? ''),
+          'url' => $term->toUrl()->toString(),
+        ];
+        if (count($variables['tags']) >= 5) {
+          break;
+        }
+      }
+    }
+  }
 }
 
 /**
@@ -1394,4 +1411,145 @@ function aeo_theme_build_product_section_items(array &$variables): void {
 
   $variables['product_items'] = aeo_theme_get_product_items(8, $hub_id, FALSE);
   $variables['products_link_url'] = '/produkte/alle';
+}
+
+/**
+ * Views (taxonomy_term, page_1): Alle Props für die Themenseite aufbereiten.
+ *
+ * Wird von views-view--taxonomy-term--page-1.html.twig genutzt.
+ * Liest das Argument-Term aus $variables['view']->args[0] (tid).
+ *
+ * Data-Mapping:
+ *  - thema_name:    Term-Label
+ *  - thema_intro:   field_tag_intro (.value)
+ *  - thema_count:   Anzahl publizierter Blog-Nodes mit field_tags = tid
+ *  - breadcrumb:    'Startseite / Themen / <Name>' (String)
+ *  - rows_data:     pro Row ein Blog-Card-Props-Array (inkl. category, tags)
+ *  - weitere_themen: alle Terms des Vokabulars 'tags' außer dem aktuellen
+ */
+function aeo_theme_preprocess_views_view__taxonomy_term__page_1(array &$variables): void {
+  $view = $variables['view'] ?? NULL;
+  if (!$view instanceof \Drupal\views\ViewExecutable) {
+    return;
+  }
+
+  $tid = isset($view->args[0]) ? (int) $view->args[0] : 0;
+  if ($tid <= 0) {
+    return;
+  }
+
+  $term = \Drupal\taxonomy\Entity\Term::load($tid);
+  if ($term === NULL) {
+    return;
+  }
+
+  $variables['thema_name'] = (string) $term->label();
+
+  // Intro: field_tag_intro.
+  $variables['thema_intro'] = '';
+  if ($term->hasField('field_tag_intro') && !$term->get('field_tag_intro')->isEmpty()) {
+    $variables['thema_intro'] = (string) $term->get('field_tag_intro')->value;
+  }
+
+  // Anzahl publizierter Blog-Nodes mit field_tags = tid.
+  $count_result = \Drupal::entityQuery('node')
+    ->condition('type', 'blog')
+    ->condition('status', 1)
+    ->condition('field_tags', $tid)
+    ->accessCheck(TRUE)
+    ->count()
+    ->execute();
+  $variables['thema_count'] = (int) $count_result;
+
+  // Breadcrumb.
+  $variables['breadcrumb'] = 'Startseite / Themen / ' . $term->label();
+
+  // Rows-Daten: Blog-Card-Props aus den View-Ergebnissen.
+  $file_url_generator = \Drupal::service('file_url_generator');
+  $date_formatter = \Drupal::service('date.formatter');
+  $rows_data = [];
+
+  if (!empty($view->result)) {
+    foreach ($view->result as $row) {
+      $node = $row->_entity ?? NULL;
+      if (!$node instanceof NodeInterface) {
+        continue;
+      }
+
+      // Bild.
+      $image_url = '';
+      $image_alt = '';
+      if ($node->hasField('field_image') && !$node->get('field_image')->isEmpty()) {
+        $image_alt = (string) ($node->get('field_image')->alt ?? '');
+        $fid = $node->get('field_image')->target_id;
+        if ($fid) {
+          $file = \Drupal\file\Entity\File::load($fid);
+          if ($file !== NULL && $file->getFileUri()) {
+            $image_url = $file_url_generator->generateString($file->getFileUri());
+          }
+        }
+      }
+
+      // Excerpt.
+      $excerpt = $node->hasField('field_aeo_answer')
+        ? trim(preg_replace('/\s+/', ' ', strip_tags((string) $node->get('field_aeo_answer')->value)))
+        : '';
+      if ($excerpt === '' && $node->hasField('body') && !$node->get('body')->isEmpty()) {
+        $excerpt = trim(preg_replace('/\s+/', ' ', strip_tags((string) $node->get('body')->value)));
+      }
+
+      // Tags + Category (erstes Tag = category).
+      $tags = [];
+      $category = '';
+      if ($node->hasField('field_tags') && !$node->get('field_tags')->isEmpty()) {
+        $first = TRUE;
+        foreach ($node->get('field_tags') as $tag_ref) {
+          $tag_term = $tag_ref->entity ?? NULL;
+          if ($tag_term !== NULL) {
+            if ($first) {
+              $category = (string) ($tag_term->label() ?? '');
+              $first = FALSE;
+            }
+            $tags[] = [
+              'name' => (string) ($tag_term->label() ?? ''),
+              'url' => $tag_term->toUrl()->toString(),
+            ];
+            if (count($tags) >= 5) {
+              break;
+            }
+          }
+        }
+      }
+
+      $rows_data[] = [
+        'image_url' => $image_url,
+        'image_alt' => $image_alt,
+        'date' => $date_formatter->format($node->getCreatedTime(), 'custom', 'd. F Y'),
+        'title' => $node->label(),
+        'category' => $category,
+        'excerpt' => mb_strimwidth($excerpt, 0, 140, '…'),
+        'link_url' => $node->toUrl()->toString(),
+        'link_label' => 'WEITERLESEN',
+        'tags' => $tags,
+      ];
+    }
+  }
+  $variables['rows_data'] = $rows_data;
+
+  // Weitere Themen: alle Terms des Vokabulars 'tags' außer dem aktuellen.
+  $weitere_themen = [];
+  $all_terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadTree('tags');
+  foreach ($all_terms as $term_data) {
+    if ((int) $term_data->tid === $tid) {
+      continue;
+    }
+    $t = \Drupal\taxonomy\Entity\Term::load($term_data->tid);
+    if ($t !== NULL) {
+      $weitere_themen[] = [
+        'name' => (string) $t->label(),
+        'url' => $t->toUrl()->toString(),
+      ];
+    }
+  }
+  $variables['weitere_themen'] = $weitere_themen;
 }

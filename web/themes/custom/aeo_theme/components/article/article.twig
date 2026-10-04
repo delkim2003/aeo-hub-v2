@@ -1,6 +1,6 @@
 {#
   Article — Blog-Detail-Artikel (Stitch Design).
-  Struktur: Breadcrumb → Header → Hero-Bild → Body → Pro-Tipp → FAQ → Produkte → CTA → Weitere Beiträge.
+  Struktur: Breadcrumb → Header → Hero-Bild → Body → Pro-Tipp → FAQ → Produkte → CTA → Tag-Chips → Weitere Beiträge.
   Alle Werte sind Props — keine fest codierten Inhalte.
   body wird als SafeMarkup (Markup::create) übergeben — niemals über |raw.
 #}
@@ -93,6 +93,10 @@
       <h2 class="article__cta-title">{{ cta_title|default('') }}</h2>
       {% include 'aeo_theme:button' with { label: cta_label, url: cta_url|default('#'), variant: 'primary' } only %}
     </section>
+  {% endif %}
+
+  {% if tags|default([]) is not empty %}
+    {% include 'aeo_theme:topic-chips' with { items: tags } only %}
   {% endif %}
 
   {% if related_items|default([]) %}

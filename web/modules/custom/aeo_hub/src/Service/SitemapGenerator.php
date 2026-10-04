@@ -6,6 +6,7 @@ namespace Drupal\aeo_hub\Service;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Url;
+use Drupal\taxonomy\Entity\Term;
 
 /**
  *
@@ -70,6 +71,57 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
         . '</url>';
     }
 
+    // Taxonomy Terms aus 'tags': nur mit >= 2 publizierten Blog-Nodes.
+    $term_storage = $this->entityTypeManager->getStorage('taxonomy_term');
+    $term_query = $term_storage->getQuery();
+    $term_query->condition('vid', 'tags')
+      ->accessCheck(FALSE);
+    $term_ids = $term_query->execute();
+
+    if (!empty($term_ids)) {
+      $terms = $term_storage->loadMultiple($term_ids);
+      foreach ($terms as $term) {
+        /** @var \Drupal\taxonomy\TermInterface $term */
+        $tid = $term->id();
+        $count = $this->entityTypeManager->getStorage('node')->getQuery()
+          ->condition('type', 'blog')
+          ->condition('status', 1)
+          ->condition('field_tags', $tid)
+          ->accessCheck(FALSE)
+          ->count()
+          ->execute();
+
+        if ($count < 2) {
+          continue;
+        }
+
+        // lastmod = max(changed) der getaggten Blog-Nodes.
+        $nids_tagged = $this->entityTypeManager->getStorage('node')->getQuery()
+          ->condition('type', 'blog')
+          ->condition('status', 1)
+          ->condition('field_tags', $tid)
+          ->sort('changed', 'DESC')
+          ->range(0, 1)
+          ->accessCheck(FALSE)
+          ->execute();
+
+        if (!empty($nids_tagged)) {
+          $latest_node = $this->entityTypeManager->getStorage('node')->load(reset($nids_tagged));
+          $lastmod = $latest_node ? gmdate('Y-m-d', (int) $latest_node->getChangedTime()) : gmdate('Y-m-d', (int) $term->getChangedTime());
+        }
+        else {
+          $lastmod = gmdate('Y-m-d', (int) $term->getChangedTime());
+        }
+
+        $urls[] = '  <url>'
+          . '<loc>' . $term->toUrl('canonical', ['absolute' => TRUE])->toString() . '</loc>'
+          . '<lastmod>' . $lastmod . '</lastmod>'
+          . '<changefreq>' . $this->getChangefreq('taxonomy_term') . '</changefreq>'
+          . '<priority>' . $this->getPriority('taxonomy_term') . '</priority>'
+          . '</url>';
+      }
+    }
+
     return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
       . "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
       . implode("\n", $urls) . "\n"
@@ -97,6 +149,7 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
       'blog', 'article' => '0.8',
       'page' => '0.7',
       'faq' => '0.6',
+      'taxonomy_term' => '0.5',
       default => '0.5',
     };
   }
@@ -109,6 +162,7 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
       'blog', 'article' => 'weekly',
       'product' => 'monthly',
       'page' => 'yearly',
+      'taxonomy_term' => 'weekly',
       default => 'weekly',
     };
   }

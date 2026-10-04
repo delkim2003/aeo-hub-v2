@@ -21,6 +21,11 @@ props:
       type: string
       title: Titel
       description: Beitragstitel (Bebas-Neue Headline)
+    category:
+      type: string
+      title: Kategorie
+      description: Kategorie-Pill über dem Titel (z.B. aus field_tags, erstes Tag, uppercase)
+      default: ''
     excerpt:
       type: string
       title: Auszug
@@ -35,3 +40,19 @@ props:
       title: Link-Label
       description: Text des WEITERLESEN-Links
       default: 'WEITERLESEN'
+    tags:
+      type: array
+      title: Tags
+      description: Liste von Tag-Chips (name, url) am Karten-Ende — field_tags
+      default: []
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+            title: Name
+            description: Label des Tag-Chips
+          url:
+            type: string
+            title: URL
+            description: Ziel des Tag-Chip-Links

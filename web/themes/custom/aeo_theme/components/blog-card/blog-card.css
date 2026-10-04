@@ -31,6 +31,20 @@
   flex: 1;
   padding: 24px;
 }
+.blog-card__category {
+  align-self: flex-start;
+  background: var(--aeo-surface-container-low, #f1f5e6);
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-family: var(--hub-body-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--aeo-primary, #316b00);
+  margin-bottom: 8px;
+}
 .blog-card__date {
   display: block;
   font-family: var(--hub-body-font);
@@ -88,4 +102,7 @@
 }
 .blog-card__link:hover .blog-card__link-arrow {
   transform: translateX(4px);
+}
+.blog-card__body .topic-chips {
+  margin-top: 12px;
 }

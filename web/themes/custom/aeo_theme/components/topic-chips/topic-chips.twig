@@ -1,0 +1,9 @@
+{#
+  Topic Chips — Tag-Chips (Stitch Design).
+  Alle Werte sind Props — keine fest codierten Inhalte.
+#}
+<div {{ attributes }} class="topic-chips">
+  {% for item in items|default([]) %}
+    <a class="topic-chips__item" href="{{ item.url|default('#') }}">{{ item.name|default('') }}</a>
+  {% endfor %}
+</div>

@@ -1,0 +1,77 @@
+{#
+  Themenseite /thema/<tag> (Views page_1 Display des taxonomy_term Views).
+  Breadcrumb · Hero · Blog-Card-Grid · Pager · Weitere Themen · CTA.
+  Layout-Baseline (.thema-page) kommt aus global-styling/dist/style.css.
+  Props (thema_name, thema_intro, thema_count, breadcrumb, rows_data,
+  weitere_themen) werden im Preprocess
+  aeo_theme_preprocess_views_view__taxonomy_term__page_1 gebaut.
+#}
+<div class="thema-page">
+  <main class="thema-page__main">
+    {# Breadcrumb #}
+    <nav class="thema-page__breadcrumb" aria-label="Breadcrumb">
+      {{ breadcrumb }}
+    </nav>
+
+    {# Hero #}
+    <section class="thema-page__hero">
+      <div class="thema-page__hero-inner">
+        <div class="thema-page__pill">
+          <span class="thema-page__pill-dot"></span>
+          <span class="thema-page__pill-label">THEMA</span>
+        </div>
+        <h1 class="thema-page__title">{{ thema_name }}</h1>
+        {% if thema_intro %}
+          <p class="thema-page__intro">{{ thema_intro }}</p>
+        {% endif %}
+        <div class="thema-page__count">
+          <span class="thema-page__count-icon" aria-hidden="true">&#9776;</span>
+          <span>{{ thema_count }} BEITRÄGE</span>
+        </div>
+      </div>
+    </section>
+
+    {# Beitrags-Grid #}
+    <section class="thema-page__grid-section">
+      <div class="thema-page__grid">
+        {% for item in rows_data %}
+          {% include 'aeo_theme:blog-card' with {
+            image_url: item.image_url|default(''),
+            image_alt: item.image_alt|default(''),
+            date: item.date|default(''),
+            title: item.title|default(''),
+            category: item.category|default(''),
+            excerpt: item.excerpt|default(''),
+            link_url: item.link_url|default('#'),
+            link_label: item.link_label|default('WEITERLESEN'),
+            tags: item.tags|default([]),
+          } only %}
+        {% endfor %}
+      </div>
+    </section>
+
+    {# Pagination #}
+    <div class="thema-page__pager">
+      {{ pager }}
+    </div>
+
+    {# Weitere Themen #}
+    {% if weitere_themen is not empty %}
+      <section class="thema-page__more">
+        <div class="thema-page__more-header">
+          <h3 class="thema-page__more-title">Weitere Themen</h3>
+          <div class="thema-page__more-divider"></div>
+        </div>
+        {% include 'aeo_theme:topic-chips' with { items: weitere_themen } only %}
+      </section>
+    {% endif %}
+
+    {# CTA #}
+    <section class="thema-page__cta">
+      <a class="thema-page__cta-link" href="/blog">
+        <span>Alle Beiträge ansehen</span>
+        <span class="thema-page__cta-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </section>
+  </main>
+</div>

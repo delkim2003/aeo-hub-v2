@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_hub\Service;
 
 use Drupal\node\NodeInterface;
+use Drupal\taxonomy\Entity\Term;
 
 /**
  *
@@ -45,5 +46,18 @@ interface JsonLdGeneratorInterface {
    *
    */
   public function generateForNode(NodeInterface $node): string;
+
+  /**
+   * Generates CollectionPage + BreadcrumbList JSON-LD for a taxonomy term page.
+   *
+   * @param \Drupal\taxonomy\Entity\Term $term
+   *   The taxonomy term entity.
+   * @param array $blog_items
+   *   Array of blog node data, each with keys: title, url, datePublished.
+   *
+   * @return array
+   *   JSON-LD graph array.
+   */
+  public function generateTermJsonLd(Term $term, array $blog_items): array;
 
 }

@@ -1,0 +1,20 @@
+name: Topic Chips
+status: stable
+props:
+  type: object
+  properties:
+    items:
+      type: array
+      title: Chips
+      description: Liste von Tag-Chips (name, url)
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+            title: Name
+            description: Label des Chips
+          url:
+            type: string
+            title: URL
+            description: Ziel des Chip-Links

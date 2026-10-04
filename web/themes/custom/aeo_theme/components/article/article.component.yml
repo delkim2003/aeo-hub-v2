@@ -92,6 +92,22 @@ props:
       title: CTA-Button-URL
       description: Ziel des CTA-Buttons
       default: '#'
+    tags:
+      type: array
+      title: Tags
+      description: Liste von Tag-Chips (name, url) — field_tags
+      default: []
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+            title: Name
+            description: Label des Tag-Chips
+          url:
+            type: string
+            title: URL
+            description: Ziel des Tag-Chip-Links
     related_title:
       type: string
       title: Weitere-Beiträge-Überschrift

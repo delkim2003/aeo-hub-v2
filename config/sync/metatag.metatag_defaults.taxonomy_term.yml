@@ -7,6 +7,6 @@ _core:
 id: taxonomy_term
 label: Taxonomie-Begriff
 tags:
+  title: '[term:name] – Themen | [site:name]'
+  description: '[term:field_tag_intro]'
   canonical_url: '[term:url]'
-  description: '[term:description]'
-  title: '[term:name] | [site:name]'

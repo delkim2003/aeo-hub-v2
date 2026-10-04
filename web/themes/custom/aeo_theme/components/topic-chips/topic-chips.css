@@ -1,0 +1,25 @@
+/* Topic Chips — Tag-Chips (Stitch Design). Mobile-first, BEM, var(--aeo-*) Tokens. */
+
+.topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.topic-chips__item {
+  display: inline-flex;
+  align-items: center;
+  background: var(--aeo-surface-container-low, #f1f5e6);
+  color: var(--aeo-on-surface, #181d14);
+  font-family: var(--hub-body-font);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
+  border-radius: 4px;
+  padding: 6px 12px;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.topic-chips__item:hover {
+  background: var(--aeo-primary-container, #66b032);
+  color: var(--aeo-on-primary-container, #193d00);
+}

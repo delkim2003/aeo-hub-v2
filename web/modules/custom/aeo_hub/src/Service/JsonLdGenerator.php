@@ -13,6 +13,7 @@ use Drupal\Core\Path\PathMatcherInterface;
 use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
 use Drupal\paragraphs\ParagraphInterface;
+use Drupal\taxonomy\Entity\Term;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
@@ -210,7 +211,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
 
       // BreadcrumbList (falls Elemente vorhanden)
       $breadcrumb = $this->generateBreadcrumbList();
-      if (!empty($breadcrumb['itemListElement'])) {
+      if (!empty($breadcrumb['itemListElement']) && count($breadcrumb['itemListElement']) > 1) {
         $graph[] = $breadcrumb;
       }
 
@@ -516,13 +517,22 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
    */
   public function generateBreadcrumbList(): array {
     try {
+      // Auf Themenseiten (Taxonomy Term) keinen generischen Breadcrumb ausgeben —
+      // die bringt der Term-Block selbst als 3-stufigen Breadcrumb.
+      // Route ist entity.taxonomy_term.canonical (View rendert via view_id/display_id),
+      // daher an der Parameter-Erkennung hängen (wie der Term-Block in aeo_hub.module).
+      $request = $this->requestStack->getCurrentRequest();
+      if ($request !== NULL && $request->attributes->get('taxonomy_term') !== NULL) {
+        return [];
+      }
+
       $baseUrl = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
 
       $items = [
         [
           '@type' => 'ListItem',
           'position' => 1,
-          'name' => 'Home',
+          'name' => 'Startseite',
           'item' => $baseUrl,
         ],
       ];
@@ -865,6 +875,96 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     catch (\Throwable $e) {
       $this->loggerFactory->get('aeo_hub')->error('JSON-LD Promotion generation failed for node @nid: @message', [
         '@nid' => $node->id(),
+        '@message' => $e->getMessage(),
+      ]);
+      return [];
+    }
+  }
+
+  /**
+   * Generates CollectionPage + BreadcrumbList JSON-LD for a taxonomy term page.
+   *
+   * @param \Drupal\taxonomy\Entity\Term $term
+   *   The taxonomy term entity.
+   * @param array $blog_items
+   *   Array of blog node data, each with keys: title, url, datePublished.
+   *
+   * @return array
+   *   JSON-LD graph array with CollectionPage and BreadcrumbList.
+   */
+  public function generateTermJsonLd(Term $term, array $blog_items): array {
+    try {
+      $termUrl = $term->toUrl()->setAbsolute(TRUE)->toString();
+      $baseUrl = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
+
+      $description = '';
+      if ($term->hasField('field_tag_intro') && !$term->get('field_tag_intro')->isEmpty()) {
+        $description = strip_tags((string) ($term->get('field_tag_intro')->value ?? ''));
+      }
+
+      $hasPart = [];
+      foreach ($blog_items as $item) {
+        $blogPosting = [
+          '@type' => 'BlogPosting',
+          'headline' => $item['title'],
+          'url' => $item['url'],
+          'datePublished' => $item['datePublished'],
+        ];
+        $hasPart[] = $blogPosting;
+      }
+
+      $collectionPage = [
+        '@type' => 'CollectionPage',
+        'name' => $term->label(),
+        'url' => $termUrl,
+        'isPartOf' => [
+          '@type' => 'WebPage',
+          '@id' => $termUrl,
+        ],
+      ];
+
+      if ($description !== '') {
+        $collectionPage['description'] = $description;
+      }
+
+      if ($hasPart !== []) {
+        $collectionPage['hasPart'] = $hasPart;
+      }
+
+      $breadcrumbList = [
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+          [
+            '@type' => 'ListItem',
+            'position' => 1,
+            'name' => 'Startseite',
+            'item' => $baseUrl,
+          ],
+          [
+            '@type' => 'ListItem',
+            'position' => 2,
+            'name' => 'Themen',
+          ],
+          [
+            '@type' => 'ListItem',
+            'position' => 3,
+            'name' => $term->label(),
+            'item' => $termUrl,
+          ],
+        ],
+      ];
+
+      return [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+          $collectionPage,
+          $breadcrumbList,
+        ],
+      ];
+    }
+    catch (\Throwable $e) {
+      $this->loggerFactory->get('aeo_hub')->error('JSON-LD Term generation failed for term @tid: @message', [
+        '@tid' => $term->id(),
         '@message' => $e->getMessage(),
       ]);
       return [];
