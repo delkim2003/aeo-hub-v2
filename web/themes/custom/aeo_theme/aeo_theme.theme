@@ -133,7 +133,7 @@ function aeo_theme_preprocess_node__blog(array &$variables): void {
           'price' => (string) ($product_node->get('field_shopify_price')->value ?? ''),
           'badge' => (string) ($product_node->get('field_shopify_product_type')->value ?? ''),
           'link_url' => $product_node->toUrl()->toString(),
-          'link_label' => 'JETZT ANSEHEN',
+          'link_label' => 'DETAILS',
         ];
       }
     }
@@ -439,19 +439,15 @@ function aeo_theme_get_product_items(int $limit = 4, string $hub_id = 'default',
     if ($price !== '' && strpos($price, '€') === FALSE) {
       $price = $price . ' €';
     }
-    $handle = $node->hasField('field_shopify_handle') && !$node->get('field_shopify_handle')->isEmpty() ? (string) $node->get('field_shopify_handle')->value : '';
-    $hub = \Drupal::entityTypeManager()->getStorage('aeo_hub')->load($hub_id);
-    $shopify_domain = ($hub !== NULL && $hub->hasField('shopify_domain') && !$hub->get('shopify_domain')->isEmpty()) ? (string) $hub->get('shopify_domain')->value : '';
-    $buy_url = ($shopify_domain !== '' && $handle !== '') ? 'https://' . $shopify_domain . '/products/' . $handle : $node->toUrl()->toString();
     $items[] = [
       'title' => $node->label(),
       'price' => $price,
       'image_url' => $image_url,
       'image_alt' => $node->label(),
-      'link_url' => $buy_url,
+      'link_url' => $node->toUrl()->toString(),
       'badge' => (string) ($node->get('field_shopify_product_type')->value ?? ''),
       'badge_variant' => 'tag',
-      'link_label' => 'JETZT KAUFEN',
+      'link_label' => 'DETAILS',
     ];
   }
 
@@ -1695,4 +1691,60 @@ function aeo_theme_preprocess_views_view__taxonomy_term__page_1(array &$variable
     }
   }
   $variables['weitere_themen'] = $weitere_themen;
+}
+
+/**
+ * Builds grouped collection items for a hub.
+ */
+function aeo_theme_get_collection_items(string $hub_id): array {
+  $nids = \Drupal::entityQuery('node')
+    ->condition('type', 'product')
+    ->condition('status', 1)
+    ->condition('field_hub_reference', $hub_id)
+    ->accessCheck(TRUE)
+    ->execute();
+  $nodes = $nids ? \Drupal::entityTypeManager()->getStorage('node')->loadMultiple($nids) : [];
+  $groups = [];
+  foreach ($nodes as $node) {
+    $title = trim((string) $node->get('field_shopify_product_type')->value);
+    if ($title === '') {
+      continue;
+    }
+    $price = (string) $node->get('field_shopify_price')->value ?? '';
+    if ($price !== '' && strpos($price, '€') === FALSE) {
+      $price = $price . ' €';
+    }
+    $item = ['title' => $node->label(), 'price' => $price, 'image_url' => (string) $node->get('field_shopify_image_url')->value ?? '', 'image_alt' => $node->label(), 'link_url' => $node->toUrl()->toString(), 'badge' => (string) ($node->get('field_shopify_product_type')->value ?? ''), 'badge_variant' => 'tag', 'link_label' => 'DETAILS'];
+    if (!isset($groups[$title])) {
+      $groups[$title] = ['title' => $title, 'machine_name' => mb_strtolower($title), 'count' => 0, 'image_url' => $item['image_url'], 'items' => []];
+      $groups[$title]['machine_name'] = preg_replace('/[^a-z0-9-]/', '-', $groups[$title]['machine_name']);
+    }
+    $groups[$title]['items'][] = $item;
+    $groups[$title]['count']++;
+  }
+  $groups = array_values($groups);
+  usort($groups, function ($a, $b) {
+    if ($a['count'] === $b['count']) {
+      return strcmp($a['title'], $b['title']);
+    }
+    return $b['count'] <=> $a['count'];
+  });
+  return $groups;
+}
+
+/**
+ * Kollektions-Übersicht für Hub-Subdomains (View "produktbereiche", /de/produkte).
+ *
+ * Base-Hook bewusst: für das Enkel-Template views-view--produktbereiche--page-1
+ * lauten nur Base + eigene Ebene — Zwischen-Preprocesss sterben still (Lektion).
+ */
+function aeo_theme_preprocess_views_view(array &$variables): void {
+  $view = $variables['view'] ?? NULL;
+  if (!$view || $view->id() !== 'produktbereiche') {
+    return;
+  }
+  $hub_id = \Drupal::service('aeo_multihub.hub_resolver')->getHubId() ?: 'default';
+  if ($hub_id !== 'default') {
+    $variables['collections'] = aeo_theme_get_collection_items($hub_id);
+  }
 }

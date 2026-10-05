@@ -1,0 +1,26 @@
+name: Collection Card
+status: stable
+props:
+  type: object
+  required:
+    - title
+    - machine_name
+  properties:
+    image_url:
+      type: string
+      title: Bild-URL
+      description: URL des Kollektions-Bilds (16:10, object-fit cover)
+      default: ''
+    title:
+      type: string
+      title: Titel
+      description: Name der Kollektion
+    count:
+      type: integer
+      title: Produktanzahl
+      description: Anzahl der Produkte in der Kollektion
+      default: 0
+    machine_name:
+      type: string
+      title: Machine-Name
+      description: Anker-Kennung für den Link #kollektion-<machine_name>

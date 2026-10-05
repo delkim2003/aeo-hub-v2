@@ -1,0 +1,44 @@
+{#
+  Produktbereiche-Übersicht (Views-Seite /produkte) — NUR page_1-Display.
+
+  Auf Hub-Subdomains liefert der Preprocess $variables['collections'] mit
+  [{title, machine_name, count, image_url, items: [product-merch-Props]}]:
+  Kollektions-Übersicht (collection-card-SDCs) + je Kollektion ein
+  Produkt-Grid (product-merch-SDCs) mit Sprunganker #kollektion-<machine_name>.
+  Auf 'default' ist collections NICHT gesetzt → {{ rows }} (kein Doppel-Titel).
+#}
+<div class="produktbereiche-view" {{ attributes }}>
+  {% if collections|default([]) is not empty %}
+    <section class="collections-overview">
+      <header class="collections-overview__header">
+        <span class="collections-overview__eyebrow aeo-label-caps">KOLLEKTIONEN</span>
+        <h2 class="collections-overview__title aeo-headline-section">UNSERE KOLLEKTIONEN</h2>
+      </header>
+      <div class="collections-overview__grid">
+        {% for c in collections %}
+          {% include 'aeo_theme:collection-card' with {
+            image_url: c.image_url|default(''),
+            title: c.title|default(''),
+            count: c.count|default(0),
+            machine_name: c.machine_name|default(''),
+          } only %}
+        {% endfor %}
+      </div>
+    </section>
+    {% for c in collections %}
+      {% if c.items|default([]) is not empty %}
+        <section id="kollektion-{{ c.machine_name }}" class="collection-products">
+          <h3 class="collection-products__title aeo-headline-sm">{{ c.title|default('') }}</h3>
+          <div class="collection-products__grid">
+            {% for item in c.items %}
+              {% include 'aeo_theme:product-merch' with item only %}
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+    {% endfor %}
+  {% else %}
+    {{ rows }}
+    {{ pager }}
+  {% endif %}
+</div>
