@@ -645,7 +645,19 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
     // Hero-Daten aus Hub.
     $variables['hero_title'] = $hub->get('hero_title')->value ?: '';
     $variables['hero_subtitle'] = $hub->get('hero_subtitle')->value ?: '';
-    $variables['hero_image'] = $hub->get('hero_image')->value ?: '/themes/custom/aeo_theme/ref/hero-sunset.webp';
+    // hero_image = Media-Referenz (entity_reference!) → File-URL; Fallback pro Hub.
+    $hero_image = '';
+    $hid = $hub->get('hero_image')->target_id ?? NULL;
+    if ($hid) {
+      $m = \Drupal\media\Entity\Media::load($hid);
+      $fid = ($m && $m->hasField('field_media_image')) ? $m->get('field_media_image')->target_id : NULL;
+      $f = $fid ? \Drupal\file\Entity\File::load($fid) : NULL;
+      if ($f && $f->getFileUri()) {
+        $hero_image = \Drupal::service('file_url_generator')->generateString($f->getFileUri());
+      }
+    }
+    $hero_fb = ['tackle' => '/themes/custom/aeo_theme/ref/hero-tackle.jpg', 'boilies' => '/themes/custom/aeo_theme/ref/hero-boilies.jpg'];
+    $variables['hero_image'] = $hero_image ?: ($hero_fb[$hub_id] ?? '/themes/custom/aeo_theme/ref/hero-sunset.webp');
     $variables['cta_label'] = $hub->get('cta_label')->value ?: 'JETZT ENTDECKEN';
     $variables['cta_url'] = $hub->get('cta_url')->value ?: '/produkte';
     $variables['cta_secondary_label'] = $hub->get('cta_secondary_label')->value ?: '';
@@ -1441,9 +1453,9 @@ function aeo_theme_build_area_card(\Drupal\aeo_multihub\Entity\Hub $hub): array 
   // Temporärer Stitch-Bild-Fallback, bis hero_image je Hub gepflegt ist (07.08.).
   if ($image_url === '') {
     $fallbacks = [
-      'boilies' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuBxnRpnCRW24j-ctV6dPHUtNlBUMODbc4A4Ox2pPiCPxkXW5eKt_h2RY7lz1YMOvetClODcsXIOpf2RPgO0PeC7H11sEC_2d53WLCfe9x5vgV_AhkVGoI2KcsAzAm4J9kiwYXIdV3yYsCsGvygRzZqgazTuplk5lsU3lISIAHQuxaVz277uIu138tj8UTf2H8rLa9bL6u43he0OLQc-H4ikYvIQlowusWaPHbnSiFPZpo98gwyOT-IlVe5PEJ5rLGeROXbQvkOX6eZF',
-      'tackle' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuAlUfJ0nVxWtZSZsRjUoMfOP2fCqxLnurMRR1u30AUmR1V5S-PdG_M2cU7b519cqu3yNpi9GAmFVlskDKLW5BVXh-43iRV11dyZb-NQh1KILimEgY_8rnDLO2BJw8NBuGm-NrprMmIgF0-l6Yz_j8BzAh_3wc2phVoJg3vhYOKGSFJRZDKHEb8e1r2HHWO-RC_HtQJLe6VvDgcCLltWJh5AwmzCxE1avk5_3k_I_o7bMVYFnxfOcd3tEbKAJV1RGCFJ2w0uC_9v2amH',
-      'bekleidung' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuA6pN1U2NBObKW8wZfrmyyL8mtLJj1pB9MN6hju3K5yiEJVGEAC_biRrb4gi3JFXFbuoc4_QFXDFkuFBi1q7cy07P0XN9XFK81L5ckh8dDqtbSURWY5lIhhwFBPjsXhlb0oNV9VHB24Rf9Gr702NL1Y7w_JDtvP5BgtKOlgkIOdLrbR2NNMNk2mIvtqY5T7ouHw209AjszmRTUmpceYnWrH8_qqipW6Ot2NnjpIrUnsSV3tBcNQIF-1fAlXTniPq6_Y4OFV867xbjI-',
+      'boilies' => '/themes/custom/aeo_theme/ref/hero-boilies.jpg',
+      'tackle' => '/themes/custom/aeo_theme/ref/hero-tackle.jpg',
+      'bekleidung' => '/themes/custom/aeo_theme/ref/hero-sunset.webp',
     ];
     if (isset($fallbacks[$hub->id()])) {
       $image_url = $fallbacks[$hub->id()];

@@ -389,6 +389,8 @@ h1, h2, h3 {
 /* Hub-Startseiten: Boilies-Layout (Baseline) */
 .hub-hero--image .hero__title { color: var(--aeo-on-primary, #fff); font-family: 'Bebas Neue', sans-serif; }
 .hub-hero--image .hero__subtitle, .hub-hero--image .hero__eyebrow { color: var(--aeo-on-primary, #fff); }
+.hub-hero__eyebrow { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; letter-spacing: 0.12em; }
+.hub-hero--image .hub-hero__eyebrow { color: var(--aeo-on-primary, #fff); }
 .hub-season-band { display: flex; flex-wrap: wrap; gap: 12px; max-width: 1280px; margin: 0 auto 48px; padding: 0 16px; }
 .hub-merch-grid, .hub-teaser-grid { display: grid; grid-template-columns: 1fr; gap: 24px; max-width: 1280px; margin: 0 auto 48px; padding: 0 16px; }
 @media (min-width: 561px) { .hub-merch-grid, .hub-teaser-grid { grid-template-columns: repeat(2, 1fr); } }

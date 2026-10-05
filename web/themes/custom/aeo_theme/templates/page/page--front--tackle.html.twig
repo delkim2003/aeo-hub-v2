@@ -20,13 +20,15 @@
   } only %}
 </header>
 
-<div class="hub-hero">
+<div class="hub-hero hub-hero--image">
 <div class="js-fade-in">
+<div class="hub-hero__eyebrow aeo-label-caps">WATERCRAFT HUB · TACKLE &amp; METHODEN</div>
 {% include 'aeo_theme:hero' with {
   title: hero_title|default('TACKLE'),
   subtitle: hero_subtitle|default('Montagen, Material & Methoden — redaktionell aufbereitet vom Watercraft-Team für anspruchsvolle Bedingungen.'),
   hero_title_classes: 'aeo-display-hero',
   hero_subtitle_classes: 'aeo-body-lg',
+  image_url: hero_image|default('/themes/custom/aeo_theme/ref/hero-tackle.jpg'),
   cta_label: 'BEITRÄGE ENTDECKEN',
   cta_url: '/blog',
 } only %}
