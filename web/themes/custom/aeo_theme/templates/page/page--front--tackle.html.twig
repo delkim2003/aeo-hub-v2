@@ -39,6 +39,7 @@
 {% include 'aeo_theme:blog-lead' with {
   image_url: lead.image_url|default(''),
   image_alt: lead.image_alt|default(''),
+  image_label: 'FOKUS-GUIDE',
   chip: lead.chip|default(''),
   date: lead.date|default(''),
   read_time: lead.read_time|default(''),
@@ -59,17 +60,9 @@
   </div>
   <span class="hub-section-header__count aeo-label-caps">{{ blog_items|slice(1, 4)|length }} AKTUELLE ARTIKEL</span>
 </div>
-<div class="blog-section__grid">
+<div class="hub-teaser-grid">
   {% for item in blog_items|slice(1, 4) %}
-    {% include 'aeo_theme:blog-card' with {
-      image_url: item.image_url|default(''),
-      image_alt: item.image_alt|default(''),
-      category: item.category|default(''),
-      date: item.date|default(''),
-      title: item.title|default(''),
-      excerpt: item.excerpt|default(''),
-      link_url: item.link_url|default('#'),
-    } only %}
+    {% include 'aeo_theme:blog-teaser' with item %}
   {% endfor %}
 </div>
 </div>

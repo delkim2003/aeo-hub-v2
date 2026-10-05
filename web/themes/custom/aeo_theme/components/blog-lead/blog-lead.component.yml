@@ -13,6 +13,11 @@ props:
       type: string
       title: Alt-Text
       description: Alternativtext für das Lead-Bild
+    image_label:
+      type: string
+      title: Bild-Label
+      description: Kleines Overlay-Label auf dem Lead-Bild
+      default: ''
     chip:
       type: string
       title: Chip

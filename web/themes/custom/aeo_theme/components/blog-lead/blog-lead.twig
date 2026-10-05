@@ -7,6 +7,9 @@
     <div class="blog-lead__media">
       {% if image_url %}
         <img class="blog-lead__image" src="{{ image_url }}" alt="{{ image_alt|default('') }}" loading="lazy">
+        {% if image_label|default('') %}
+          <span class="blog-lead__image-label aeo-label-caps">{{ image_label }}</span>
+        {% endif %}
       {% endif %}
     </div>
     <div class="blog-lead__body">

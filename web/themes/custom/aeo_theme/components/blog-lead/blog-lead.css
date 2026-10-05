@@ -31,6 +31,16 @@
 .blog-lead:hover .blog-lead__image {
   transform: scale(1.02);
 }
+.blog-lead__image-label {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  background: var(--aeo-primary-container);
+  color: var(--aeo-on-primary-container);
+  padding: 4px 10px;
+  border-radius: var(--aeo-radius-sm);
+}
 .blog-lead__body {
   display: flex;
   flex-direction: column;

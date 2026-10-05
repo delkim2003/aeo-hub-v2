@@ -1,0 +1,72 @@
+/* Blog Teaser — helle Editorial-Karte (Stitch Design). Kein Grid hier — Grid macht die Section (.hub-teaser-grid). */
+.blog-teaser {
+  display: flex;
+  flex-direction: column;
+  background: var(--aeo-surface);
+  border-radius: var(--aeo-radius-md);
+  overflow: hidden;
+  transition: all 300ms ease;
+}
+.blog-teaser:hover {
+  box-shadow: var(--aeo-hover-shadow);
+}
+.blog-teaser__media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--aeo-surface-container);
+}
+.blog-teaser__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms ease;
+}
+.blog-teaser:hover .blog-teaser__image {
+  transform: scale(1.05);
+}
+.blog-teaser__cat {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 4px 12px;
+  border-radius: var(--aeo-radius-sm);
+  background: var(--aeo-primary-container);
+  color: var(--aeo-on-primary-container);
+}
+.blog-teaser__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 24px;
+}
+.blog-teaser__date {
+  display: block;
+  color: var(--aeo-primary);
+  margin-bottom: 8px;
+}
+.blog-teaser__title {
+  font-family: var(--hub-headline-font);
+  color: var(--aeo-on-surface);
+  margin: 0 0 12px;
+  transition: color 300ms ease;
+}
+.blog-teaser:hover .blog-teaser__title {
+  color: var(--aeo-primary);
+}
+.blog-teaser__excerpt {
+  color: var(--aeo-on-surface-variant);
+  margin: 0 0 24px;
+}
+.blog-teaser__link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: auto;
+  color: var(--aeo-primary);
+  text-decoration: none;
+}
+.blog-teaser__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

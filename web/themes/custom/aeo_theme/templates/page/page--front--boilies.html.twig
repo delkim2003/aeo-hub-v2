@@ -88,16 +88,8 @@
   <a class="hub-section-header__count aeo-label-caps" href="/blog">ALLE BEITRÄGE →</a>
 </div>
 <div class="hub-teaser-grid">
-  {% for item in blog_items|slice(0, 3) %}
-    {% include 'aeo_theme:blog-card' with {
-      image_url: item.image_url|default(''),
-      image_alt: item.image_alt|default(''),
-      category: item.category|default(''),
-      date: item.date|default(''),
-      title: item.title|default(''),
-      excerpt: item.excerpt|default(''),
-      link_url: item.link_url|default('#'),
-    } only %}
+  {% for item in blog_items %}
+    {% include 'aeo_theme:blog-teaser' with item %}
   {% endfor %}
 </div>
 </div>

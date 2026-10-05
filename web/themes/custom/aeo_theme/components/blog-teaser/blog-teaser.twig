@@ -1,0 +1,26 @@
+{#
+  Blog Teaser — helle Editorial-Karte (Stitch Design).
+  Alle Werte sind Props — keine fest codierten Inhalte. Leere Props werden nie gerendert.
+#}
+<article class="blog-teaser" {{ attributes }}>
+  {% if image_url|default('') %}
+    <div class="blog-teaser__media">
+      <img class="blog-teaser__image" src="{{ image_url }}" alt="{{ image_alt|default('') }}" loading="lazy">
+      {% if category|default('') %}
+        <span class="blog-teaser__cat aeo-label-caps">{{ category }}</span>
+      {% endif %}
+    </div>
+  {% endif %}
+  <div class="blog-teaser__body">
+    {% if date|default('') %}
+      <span class="blog-teaser__date aeo-label-caps">{{ date }}{% if read_time|default('') %} · {{ read_time }}{% endif %}</span>
+    {% endif %}
+    <h3 class="blog-teaser__title aeo-headline-sm">{{ title }}</h3>
+    {% if excerpt|default('') %}
+      <p class="blog-teaser__excerpt aeo-body-sm">{{ excerpt }}</p>
+    {% endif %}
+    {% if link_url|default('') %}
+      <a class="blog-teaser__link aeo-label-caps" href="{{ link_url }}">{{ link_label|default('Beitrag lesen →') }}</a>
+    {% endif %}
+  </div>
+</article>
