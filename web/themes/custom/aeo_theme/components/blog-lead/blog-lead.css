@@ -89,6 +89,7 @@
   padding-bottom: 2px;
   transition: border-color 200ms ease, color 200ms ease;
 }
+.blog-lead__link { display: inline-flex; align-items: center; min-height: 44px; }
 .blog-lead__link:hover {
   border-color: var(--aeo-primary, #316b00);
   color: var(--aeo-primary, #316b00);

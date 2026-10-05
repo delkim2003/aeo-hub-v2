@@ -393,5 +393,10 @@ h1, h2, h3 {
 .hub-hero--image .hub-hero__eyebrow { color: var(--aeo-on-primary, #fff); }
 .hub-season-band { display: flex; flex-wrap: wrap; gap: 12px; max-width: 1280px; margin: 0 auto 48px; padding: 0 16px; }
 .hub-merch-grid, .hub-teaser-grid { display: grid; grid-template-columns: 1fr; gap: 24px; max-width: 1280px; margin: 0 auto 48px; padding: 0 16px; }
+/* P4: Touch-Targets (44px) + Sektions-Rhythmus — gemessen 375/390px, nur Text-CTAs (Bild-Links bleiben!) */
+.blog-teaser__body a, .blog-lead__body a, .product-merch__body a, .product-merch__link, .hub-section-header__count a, a.hub-section-header__count, footer a { display: inline-flex; align-items: center; min-height: 44px; }
+footer a { padding: 0 6px; }
+a.hub-cta-link { display: inline-flex; align-items: center; min-height: 44px; }
+.hub-section-header { margin-bottom: clamp(20px, 4vw, 32px); }
 @media (min-width: 561px) { .hub-merch-grid, .hub-teaser-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 852px) { .hub-merch-grid, .hub-teaser-grid { grid-template-columns: repeat(3, 1fr); padding: 0 32px; } .hub-season-band { padding: 0 32px; } }

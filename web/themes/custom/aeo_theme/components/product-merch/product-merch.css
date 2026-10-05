@@ -59,7 +59,9 @@
   margin: 0;
 }
 .product-merch__link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 8px 16px;
   border: 1px solid var(--aeo-outline);
   border-radius: var(--aeo-radius-md);
