@@ -11,11 +11,15 @@
       const STEP = 6;
       const sections = Array.from(document.querySelectorAll('section.collection-products'));
       sections.forEach((section) => {
+        if (section.dataset.collectionExpandBound) {
+          return;
+        }
         const grid = section.querySelector('.collection-products__grid');
         const button = section.querySelector('.collection-products__more');
         if (!grid || !button) {
           return;
         }
+        section.dataset.collectionExpandBound = '1';
         const hiddenItems = () => Array.from(grid.children).filter((el) => el.hidden);
         const syncButton = () => {
           const done = hiddenItems().length === 0;
