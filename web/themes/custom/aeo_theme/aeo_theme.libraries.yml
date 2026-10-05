@@ -59,3 +59,10 @@ promotion-slider:
     components/promotion-slider/promotion-slider.js: {}
   dependencies:
     - core/drupal
+
+collection-expand:
+  version: 1.x
+  js:
+    js/collection-expand.js: {}
+  dependencies:
+    - core/drupal

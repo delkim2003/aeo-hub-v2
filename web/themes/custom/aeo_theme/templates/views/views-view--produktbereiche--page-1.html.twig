@@ -1,3 +1,4 @@
+{{ attach_library('aeo_theme/collection-expand') }}
 {#
   Produktbereiche-Übersicht (Views-Seite /produkte) — NUR page_1-Display.
 
@@ -31,9 +32,18 @@
           <h3 class="collection-products__title aeo-headline-sm">{{ c.title|default('') }}</h3>
           <div class="collection-products__grid">
             {% for item in c.items %}
-              {% include 'aeo_theme:product-merch' with item only %}
+              {% if loop.index <= 6 %}
+                {% include 'aeo_theme:product-merch' with item only %}
+              {% else %}
+                <div class="collection-products__grid-item" hidden>
+                  {% include 'aeo_theme:product-merch' with item only %}
+                </div>
+              {% endif %}
             {% endfor %}
           </div>
+          {% if c.items|length > 6 %}
+            <button type="button" class="collection-products__more" aria-expanded="false">MEHR LADEN</button>
+          {% endif %}
         </section>
       {% endif %}
     {% endfor %}

@@ -93,3 +93,28 @@
     padding-top: 96px;
   }
 }
+
+/* MEHR LADEN je Kollektions-Grid (views-view--produktbereiche--page-1) */
+.collection-products__grid-item[hidden] {
+  display: none;
+}
+.collection-products__more {
+  align-self: center;
+  min-height: 44px;
+  padding: 12px clamp(24px, 4vw, 40px);
+  border: 1px solid #181d14;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--aeo-on-surface);
+  font: inherit;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: box-shadow 200ms ease, background-color 200ms ease;
+}
+.collection-products__more:hover,
+.collection-products__more:focus-visible {
+  background: var(--aeo-surface-container-low);
+  box-shadow: var(--aeo-hover-shadow);
+}
