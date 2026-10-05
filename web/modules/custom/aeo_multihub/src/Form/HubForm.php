@@ -75,7 +75,6 @@ final class HubForm extends ContentEntityForm {
     $this->moveFieldInto($form, 'cta_url', 'group_cta');
     $this->moveFieldInto($form, 'cta_secondary_label', 'group_cta');
     $this->moveFieldInto($form, 'cta_secondary_url', 'group_cta');
-    $this->moveFieldInto($form, 'nav_cta_label', 'group_cta');
 
     // ── Social ─────────────────────────────────────────────────
     $form['group_social'] = [
@@ -100,7 +99,6 @@ final class HubForm extends ContentEntityForm {
     ];
     $this->moveFieldInto($form, 'footer_company_name', 'group_footer');
     $this->moveFieldInto($form, 'footer_tagline', 'group_footer');
-    $this->moveFieldInto($form, 'footer_links_json', 'group_footer');
     $this->moveFieldInto($form, 'footer_copyright', 'group_footer');
     $this->moveFieldInto($form, 'footer_email', 'group_footer');
     $this->moveFieldInto($form, 'footer_phone', 'group_footer');
@@ -112,9 +110,6 @@ final class HubForm extends ContentEntityForm {
       '#group' => 'tabs',
       '#weight' => 10,
     ];
-    $this->moveFieldInto($form, 'field_featured_count', 'group_frontpage');
-    $this->moveFieldInto($form, 'field_promotions_enabled', 'group_frontpage');
-    $this->moveFieldInto($form, 'field_frontpage_hero_style', 'group_frontpage');
     $this->moveFieldInto($form, 'show_products', 'group_frontpage');
     $this->moveFieldInto($form, 'products_title', 'group_frontpage');
     $this->moveFieldInto($form, 'show_promotions', 'group_frontpage');
@@ -132,14 +127,7 @@ final class HubForm extends ContentEntityForm {
       '#group' => 'tabs',
       '#weight' => 20,
     ];
-    $this->moveFieldInto($form, 'google_analytics_id', 'group_advanced');
-    $this->moveFieldInto($form, 'google_tag_manager_id', 'group_advanced');
     $this->moveFieldInto($form, 'google_site_verification', 'group_advanced');
-    $this->moveFieldInto($form, 'cookie_banner_title', 'group_advanced');
-    $this->moveFieldInto($form, 'cookie_banner_text', 'group_advanced');
-    $this->moveFieldInto($form, 'cookie_privacy_page', 'group_advanced');
-    $this->moveFieldInto($form, 'custom_css', 'group_advanced');
-    $this->moveFieldInto($form, 'hub_brand_voice', 'group_advanced');
     $this->moveFieldInto($form, 'robots_txt', 'group_advanced');
     $this->moveFieldInto($form, 'subdomain', 'group_advanced');
     $this->moveFieldInto($form, 'shopify_domain', 'group_advanced');

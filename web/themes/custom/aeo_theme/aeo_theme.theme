@@ -271,6 +271,9 @@ function aeo_theme_preprocess_page(array &$variables): void {
     $variables['footer_phone'] = $hub->get('footer_phone')->value ?: '';
     $variables['footer_company_name'] = $hub->get('footer_company_name')->value ?: '';
     $variables['footer_tagline'] = $hub->get('footer_tagline')->value ?: '';
+    // Copyright: Hub-Feld footer_copyright (bislang TOT) verdrahtet, sonst dynamisches Jahr.
+    $variables['copyright'] = $hub->get('footer_copyright')->value
+      ?: ('© ' . date('Y') . ' WATERCRAFT. Alle Rechte vorbehalten.');
   }
 
   // Hub-Frontpage-Variablen bewusst aus dem Base-Hook: preprocess_page__front
