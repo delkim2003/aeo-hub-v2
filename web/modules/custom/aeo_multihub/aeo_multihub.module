@@ -646,6 +646,13 @@ function aeo_multihub_views_query_alter(ViewExecutable $view, QueryPluginBase $q
     return;
   }
 
+  // Team/Autoren ist GLOBAL (Auftrag 05.10.: „die Team Seite mit den Autoren
+  // ist global"). Opt-out NUR für diese View — alle anderen Views (inkl.
+  // autor_articles) behalten die volle Hub-Isolation.
+  if ($view->id() === 'autoren') {
+    return;
+  }
+
   try {
     $hubId = \Drupal::service('aeo_multihub.hub_resolver')->getHubId();
   }
@@ -749,6 +756,13 @@ function aeo_multihub_entity_access(EntityInterface $entity, string $operation, 
   // Brand-Content (bundle 'page', default/ohne Hub-Tag) ist hub-übergreifend:
   // Front-Scaffold + Rechtstexte (Impressum, Datenschutz, AGB …) auf allen Hubs.
   if ($entity->bundle() === 'page' && ($ref === NULL || $ref === '' || $ref === 'default')) {
+    return AccessResult::neutral();
+  }
+
+  // Team-Profile (bundle 'autor') sind Identitäts-Content wie Brand-Pages:
+  // global sichtbar, damit die globale Team-Seite (/autoren) keine toten
+  // Links hat (Auftrag 05.10.: „die Team Seite mit den Autoren ist global").
+  if ($entity->bundle() === 'autor') {
     return AccessResult::neutral();
   }
 
