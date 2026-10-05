@@ -1,6 +1,6 @@
 .product-merch {
-  background: var(--aeo-surface-container-low, #f3f4ee);
-  border: 1px solid var(--aeo-outline-variant, #c2c8bb);
+  background: var(--aeo-surface-container-low);
+  border: 1px solid var(--aeo-outline-variant);
   border-radius: 16px;
   overflow: hidden;
   display: flex;
@@ -19,8 +19,8 @@
   position: absolute;
   top: 12px;
   left: 12px;
-  background: var(--aeo-primary, #316b00);
-  color: var(--aeo-on-primary, #fff);
+  background: var(--aeo-primary);
+  color: var(--aeo-on-primary);
   padding: 4px 12px;
   border-radius: 999px;
 }
@@ -39,17 +39,17 @@
   padding: 0;
 }
 .product-merch__chip {
-  border: 1px solid var(--aeo-outline-variant, #c2c8bb);
+  border: 1px solid var(--aeo-outline-variant);
   border-radius: 999px;
   padding: 4px 12px;
-  color: var(--aeo-on-surface-variant, #414939);
+  color: var(--aeo-on-surface-variant);
 }
 .product-merch__title, .product-merch__price {
-  color: var(--aeo-on-surface, #181d14);
+  color: var(--aeo-on-surface);
   margin: 0;
 }
 .product-merch__desc, .product-merch__note {
-  color: var(--aeo-on-surface-variant, #414939);
+  color: var(--aeo-on-surface-variant);
   margin: 0;
 }
 .product-merch__price-row {
@@ -59,8 +59,19 @@
   margin: 0;
 }
 .product-merch__link {
-  color: var(--aeo-primary, #316b00);
+  display: inline-block;
+  padding: 8px 16px;
+  border: 1px solid var(--aeo-outline);
+  border-radius: var(--aeo-radius-md);
+  color: var(--aeo-on-surface);
+  background: transparent;
   text-decoration: none;
+}
+.product-merch__link:hover,
+.product-merch__link:focus {
+  color: var(--aeo-surface);
+  background: var(--aeo-on-surface);
+  border-color: var(--aeo-on-surface);
 }
 @media (min-width: 852px) {
   .product-merch__body {

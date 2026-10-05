@@ -439,15 +439,19 @@ function aeo_theme_get_product_items(int $limit = 4, string $hub_id = 'default',
     if ($price !== '' && strpos($price, '€') === FALSE) {
       $price = $price . ' €';
     }
+    $handle = $node->hasField('field_shopify_handle') && !$node->get('field_shopify_handle')->isEmpty() ? (string) $node->get('field_shopify_handle')->value : '';
+    $hub = \Drupal::entityTypeManager()->getStorage('aeo_hub')->load($hub_id);
+    $shopify_domain = ($hub !== NULL && $hub->hasField('shopify_domain') && !$hub->get('shopify_domain')->isEmpty()) ? (string) $hub->get('shopify_domain')->value : '';
+    $buy_url = ($shopify_domain !== '' && $handle !== '') ? 'https://' . $shopify_domain . '/products/' . $handle : $node->toUrl()->toString();
     $items[] = [
       'title' => $node->label(),
       'price' => $price,
       'image_url' => $image_url,
       'image_alt' => $node->label(),
-      'link_url' => $node->toUrl()->toString(),
+      'link_url' => $buy_url,
       'badge' => (string) ($node->get('field_shopify_product_type')->value ?? ''),
       'badge_variant' => 'tag',
-      'link_label' => 'DETAILS',
+      'link_label' => 'JETZT KAUFEN',
     ];
   }
 

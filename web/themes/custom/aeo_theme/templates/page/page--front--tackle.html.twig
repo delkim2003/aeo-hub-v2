@@ -76,18 +76,26 @@
 {% endif %}
 
 {% if product_items|default([]) is not empty %}
-<div class="js-fade-in">
-<div class="hub-section-header hub-section-header--eyebrow js-fade-in">
-  <span class="hub-section-header__eyebrow aeo-label-caps">FELDTEST-EMPFEHLUNGEN</span>
-  <p class="hub-section-header__sub aeo-body-md">Von unseren Autoren im Praxiseinsatz empfohlen &amp; geprüft</p>
-</div>
-{% include 'aeo_theme:product-section' with {
-  title: products_title|default('PASSGENAUES TACKLE'),
-  link_label: 'ALLE TACKLE-PRODUKTE',
-  link_url: cta_url|default('/produkte'),
-  items: product_items|slice(0, 3),
-} only %}
-</div>
+<section class="hub-merch" id="produkte">
+  <div class="hub-section-header hub-section-header--eyebrow js-fade-in">
+    <span class="hub-section-header__eyebrow aeo-label-caps">FELDTEST-EMPFEHLUNGEN</span>
+    <h2 class="hub-section-header__title aeo-headline-section" id="hub-merch-title">PASSGENAUES TACKLE</h2>
+    <p class="hub-section-header__sub aeo-body-md">Von unseren Autoren im Praxiseinsatz empfohlen &amp; geprüft</p>
+  </div>
+  <div class="hub-merch-grid">
+    {% for item in product_items %}
+      {% include 'aeo_theme:product-merch' with {
+        image_url: item.image_url|default(''),
+        image_alt: item.image_alt|default(''),
+        badge: item.badge|default(''),
+        title: item.title|default(''),
+        price: item.price|default(''),
+        link_url: item.link_url|default('#'),
+        link_label: item.link_label|default('JETZT KAUFEN'),
+      } only %}
+    {% endfor %}
+  </div>
+</section>
 {% endif %}
 
 <div class="js-fade-in">
