@@ -1,5 +1,5 @@
 name: Blog Lead
-status: true
+status: stable
 props:
   type: object
   required:
