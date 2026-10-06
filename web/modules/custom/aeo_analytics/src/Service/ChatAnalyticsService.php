@@ -274,7 +274,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       $result = $this->llmClient->chat($messages, [
         'model' => $model,
         'temperature' => 0.1,
-        'max_tokens' => 1200,
+        'max_tokens' => 2048,
         'json_mode' => TRUE,
       ]);
       $decoded = json_decode($result['content'], TRUE, 512, JSON_THROW_ON_ERROR);
