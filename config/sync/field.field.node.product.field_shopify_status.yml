@@ -1,0 +1,19 @@
+uuid: 793f1530-6ff8-44b6-aa31-a5d8e485b933
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_shopify_status
+    - node.type.product
+id: node.product.field_shopify_status
+field_name: field_shopify_status
+entity_type: node
+bundle: product
+label: Status
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string
