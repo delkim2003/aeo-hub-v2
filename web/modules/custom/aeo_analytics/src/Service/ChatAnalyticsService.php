@@ -315,7 +315,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
           'intent_categories' => $intentCategories,
           'top_themes' => $this->fallbackTopThemes($topQuestionsLl),
           'product_interest' => $this->fallbackProductInterest($topQuestionsLl),
-          'sentiment' => 'Überwiegend sachlich und produktbezogen: Die Kunden fragen gezielt nach Produkten, Zubereitung und Angel-Strategien.',
+          'sentiment' => $this->fallbackSentiment($topQuestionsLl, $stats),
           'knowledge_gaps' => $this->fallbackKnowledgeGaps($knowledgeGapsLl),
           'recommendations' => $this->fallbackRecommendations($topQuestionsLl, $knowledgeGapsLl, $stats),
         ],
@@ -327,6 +327,49 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     $this->cleanupOldReportKeys();
 
     return $report;
+  }
+
+  /**
+   * Heuristisches Sentiment aus answered_ok_rate und Keyword-Indizien.
+   *
+   * @param list<array{stem: string, count: int, answered_ok_rate: float}> $topQuestions
+   * @param array<string, mixed> $stats
+   *
+   * @return string
+   */
+  private function fallbackSentiment(array $topQuestions, array $stats): string {
+    $rate = (float) ($stats['success_rate'] ?? 0);
+    $negativeKeywords = ['problem', 'geht nicht', 'fehler', 'kaputt', 'ärger', 'reklamation', 'teuer'];
+    $positiveKeywords = ['danke', 'super', 'gut', 'toll'];
+
+    $negHits = 0;
+    $posHits = 0;
+    foreach ($topQuestions as $q) {
+      $stem = mb_strtolower((string) ($q['stem'] ?? ''));
+      foreach ($negativeKeywords as $kw) {
+        if (mb_strpos($stem, $kw) !== FALSE) {
+          $negHits += (int) ($q['count'] ?? 0);
+          break;
+        }
+      }
+      foreach ($positiveKeywords as $kw) {
+        if (mb_strpos($stem, $kw) !== FALSE) {
+          $posHits += (int) ($q['count'] ?? 0);
+          break;
+        }
+      }
+    }
+
+    if ($rate >= 70 && $negHits === 0) {
+      return 'Überwiegend positiv: Die Kunden sind mit den Antworten zufrieden (Beantwortungsquote ' . number_format($rate, 1, ',', '.') . ' %) und es gibt kaum negative Signalwörter in den Fragen.';
+    }
+    if ($rate < 50 || $negHits > $posHits * 3) {
+      return 'Eher negativ: Die Beantwortungsquote liegt bei ' . number_format($rate, 1, ',', '.') . ' %, und es häufen sich Formulierungen wie „Problem", „Fehler" oder „Reklamation" in den Anfragen. Hier besteht dringender Handlungsbedarf.';
+    }
+    if ($rate >= 50 && $rate < 70) {
+      return 'Gemischt, tendenziell sachlich: Die Beantwortungsquote (' . number_format($rate, 1, ',', '.') . ' %) liegt im mittleren Bereich. Die Kunden fragen gezielt nach, teils mit kritischen Untertönen. Verbesserung der Wissensbasis empfohlen.';
+    }
+    return 'Überwiegend sachlich und produktbezogen: Die Kunden fragen gezielt nach Produkten, Zubereitung und Angel-Strategien.';
   }
 
   /**
