@@ -56,3 +56,12 @@ Regel (User-Entscheidung 05.10.): **Audit-Funde werden GESAMMELT, nicht einzeln 
 - PATCH-2026-10-06-008 `3f8a701c`: FIX-R1-04 phpcs 353→344 Errors — verify Read-Back
 - PATCH-2026-10-06-009 `15a11766`: FIX-R0-01 env-Priority + getenv-Settings — verify 0 Klartexte
 - Verifikation durch Hermes: 4/4 Commits, Secret-Check 0, Gates 🟢
+
+### PROD-DEPLOY PATCH-2026-10-06-010 (06.10. Abend, Freigabe „Ja/Nochmal")
+- Backup: `~/backups/aeo-hub-20261006_p010/` (code tar 2,0 MB + DB-Dump 2,7 MB) ✓
+- Code rsync + **md5-Parität 481↔481 = 0 Diff** ✓ (PATCH-012–017 + 001–009 live)
+- DB-Deltas: refs 0 ✓ · 8 stale pathauto weg ✓ · promotion `/aktion/` + 3 Aliase ✓ · og_image promotion ✓ · **14 fehlende Aliase generiert → Sitemap node/XX = 0** ✓
+- Live: beta-gate 403 ✓ · front/aktion 200 ✓ · favicon.svg+ico 200 ✓ · core-Icon 0 ✓
+- **P014 field_shopify_* = NICHT gelöscht (GUARD!):** auf PROD 166/165/166 belebte rows (DEV = leer!) — Entscheidung Philipp offen
+- **FIX-R2-03-Nachtrag:** auf PROD existieren 13 product-Nodes (nid 99–111, „WATERCRAFT Pro Range …") + 1 autor (nid 98) — DEV-Annahne „kein Modell" trifft PROD nur teilweise zu
+- **Messartefakte 9–11:** #9 `grep -c` 0-Match = exit 1 = &&-Ketten-Killer · #10 `drush uli` ohne `--uri` = falscher Host (curl exit 6) · #11 pathauto generiert Aliase nur bei Save (API = `createEntityAlias`, NICHT `updateOrCreateAlias`)
