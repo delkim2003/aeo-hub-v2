@@ -1,0 +1,19 @@
+uuid: d494ffab-3361-4370-a6e7-416fbc713e94
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_tag_intro
+    - taxonomy.vocabulary.tags
+id: taxonomy_term.tags.field_tag_intro
+field_name: field_tag_intro
+entity_type: taxonomy_term
+bundle: tags
+label: 'Themen-Intro (GEO, 40-70 Woerter)'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

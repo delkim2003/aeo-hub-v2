@@ -19,3 +19,4 @@ web/core/
 __pycache__/
 .twig-cs-fixer.cache
 .oc-prompts/
+config/sync/aeo_sov.settings.yml

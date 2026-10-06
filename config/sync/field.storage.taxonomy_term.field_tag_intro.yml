@@ -1,0 +1,19 @@
+uuid: 98922901-bb8d-4ade-8a44-74b85a79921b
+langcode: de
+status: true
+dependencies:
+  module:
+    - taxonomy
+id: taxonomy_term.field_tag_intro
+field_name: field_tag_intro
+entity_type: taxonomy_term
+type: string_long
+settings:
+  case_sensitive: false
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false
