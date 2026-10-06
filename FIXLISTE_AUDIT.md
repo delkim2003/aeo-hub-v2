@@ -8,7 +8,7 @@ Regel (User-Entscheidung 05.10.): **Audit-Funde werden GESAMMELT, nicht einzeln 
 |----|-------|--------|--------|---------------|--------|
 | FIX-R1-01 | 1 | `\Drupal::` in Services/Controllern statt DI (4×) | grep `\Drupal::` src/: DashboardDataService, SovReportController, TeamChallenge, DashboardController | Constructor Injection nachrüsten | gesammelt |
 | FIX-R1-02 | 1 | `methods: [POST]` in 4 routing YAMLs = latentes D11.4-Risiko (Method-Check wird bei `allowed()`-`_custom_access` umgangen) | Arch-Check 6.3 | Method-Check explizit in Controller + Comment | gesammelt |
-| FIX-R1-03 | 1 | `aeo_analytics_page_attachments` (Z. 214) ohne CLI-Guard | Arch-Check 7.3 | `\Drupal::service('console.kernel')`- bzw. `drupal_is_cli()`-Guard | gesammelt |
+| FIX-R1-03 | 1 | ~~CLI-Guard~~ ✅ **GEFIXT (PATCH-005 `b45578ff`):** `PHP_SAPI === "cli"`-Guard Z. 215 | | | ✅ erledigt 06.10. |
 | FIX-R1-04 | 1 | phpcs 353 Errors + 43 Warnings (23 auto-fixable) | Runde 0 Baseline | `phpcbf` Auto-Fix + Rest manuell | gesammelt |
 | FIX-R0-01 | 0 | Config-Drift-Reste: `drush cex` schreibt Secrets in `aeo_sov.settings.yml` (untracked, aber CEX reproduziert sie) | 68828c68 | settings.php-Override/Env statt Config-Feld | gesammelt |
 | FIX-R1-05 | 1 | `drupal-dev-pitfalls` über 100K-Limit (101.713 Chars) → nicht patchbar | skill_manage Fehler | Aufteilung in 2 Skills (Zusage offen) | gesammelt |
@@ -25,6 +25,11 @@ Regel (User-Entscheidung 05.10.): **Audit-Funde werden GESAMMELT, nicht einzeln 
 | FIX-R4-01 | 4 | ~~WebSite-Schema fehlt~~ **ENTKRÄFTET (Messartefakt #7):** WebSite 1× im Graph (grep-Regex verschluckt JSON-Form) | p5-gegencheck: WebSite-raw-count=1 | — | ✅ entkräftet |
 | FIX-R4-02 | 4 | ~~field_shopify_* Relikte~~ ✅ **GEFIXT (PATCH-014):** 4 Felder entfernt (0 Rows bewiesen) | | | ✅ erledigt 06.10. |
 | FIX-R4-03 | 4 | P5.5 🟡: Score-Basis verändert: `structure`(6) weg, `Tags`(8) da → Max 102 statt 100; nid 33 live=80 vs Runde-2-Endstand=72 | p5_db | Score-Doku + Checklisten-Update; Max-Basis klären | gesammelt |
+| FIX-R5-01 | 5 | ~~viewport-Duplikat~~ ✅ **GEFIXT (PATCH-004 `ab3dc39a`):** live `grep -c` = 1 (vorher 2) | | | ✅ erledigt 06.10. |
+| FIX-R5-02 | 5 | ✅ NOTIZ: robots.txt = 200 + Sitemap-Zeile OK → WAITING-179 (robots/sitemap) inhaltlich ERFÜLLT, schließbar bis Go-Live-Aktivierung | gate2_audit.sh B9 | WAITING prüfen/schließen | ✅ erfüllt |
+| FIX-R6-01 | 6 | ~~max_tokens 1200~~ ✅ **GEFIXT (PATCH-001 `d66e94e3`):** Z. 292 = 2048 | | | ✅ erledigt 06.10. |
+| FIX-R6-02 | 6 | ~~answer-P0-Gap~~ ✅ **GEFIXT (PATCH-002 `99da8746`):** `answer_samples` (letzte 15 answered_ok, gemaskt) im input + Prompt-Hinweis Antwort-Güte | | | ✅ erledigt 06.10. |
+| FIX-R6-03 | 6 | ~~Fallback-sentiment statisch~~ ✅ **GEFIXT (PATCH-003 `260e7d38`):** `fallbackSentiment()` (ok-rate + Keywords), Standalone-Test 2/2; Betriebsnotiz Chat-DB 3 rows offen | | | ✅ erledigt 06.10. |
 | FIX-R2-04 | 2 | mega-feature-audit-checklist.md veraltet (Port 80, Marker `primary-nav__…`, „Add FAQ Item"/„DeepSeek"-Labels, `url_alias`) | Runde 2 Messartefakte | Skill-Referenz updaten | gesammelt |
 
 ## Erledigt (Fix-Blöcke)
@@ -36,3 +41,11 @@ Regel (User-Entscheidung 05.10.): **Audit-Funde werden GESAMMELT, nicht einzeln 
 - PATCH-016: **ENTFÄLLT** (Base Field by Design, entkräftet)
 - PATCH-017 `342a9ae6`: Watercraft-Favicon SVG+ICO — verify Head sauber, 200/200
 - Verifikation durch Hermes: git-Read-Back 4/4 Commits, Secret-Scan gesamt = 0
+
+### Fix-Block 2 (06.10. Nachmittag, Freigabe „Los")
+- PATCH-2026-10-06-001 `d66e94e3`: FIX-R6-01 max_tokens 2048 — verify grep Z. 292
+- PATCH-2026-10-06-002 `99da8746`: FIX-R6-02 answer_samples ins Prompt — verify Code+Prompt
+- PATCH-2026-10-06-003 `260e7d38`: FIX-R6-03 fallbackSentiment — verify 2/2 Szenarien
+- PATCH-2026-10-06-004 `ab3dc39a`: FIX-R5-01 viewport = 1 — verify live grep
+- PATCH-2026-10-06-005 `b45578ff`: FIX-R1-03 CLI-Guard — verify grep + drush exit 0
+- Verifikation durch Hermes: 5/5 Commits + Greps + Live-Read-Back
