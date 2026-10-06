@@ -49,6 +49,18 @@ final class AeoChatService implements AeoChatServiceInterface {
       return [];
     }
 
+    // Price keyword detection for price-aware retrieval and sorting
+    $queryLower = mb_strtolower($query);
+    $priceKeywords = ['günstig', 'billig', 'teuer', 'preis', 'kosten', 'kostet'];
+    $isPriceQuery = FALSE;
+    foreach ($priceKeywords as $pk) {
+      if (str_contains($queryLower, $pk)) {
+        $isPriceQuery = TRUE;
+        break;
+      }
+    }
+    $priceSortAsc = !preg_match('/teuer/', $queryLower);
+
     $hubId = $this->hubResolver->getHubId();
 
     $config = $this->configFactory->get('aeo_hub.settings');
@@ -93,6 +105,20 @@ final class AeoChatService implements AeoChatServiceInterface {
     }
 
     $nids = array_values(array_unique(array_merge($productNids, $contentNids)));
+
+    // Price query: zusätzlich günstigste Produkte direkt per Preis holen
+    $cheapestNids = [];
+    if ($isPriceQuery && !empty($productBundles)) {
+      $cheapestQuery = $this->entityTypeManager->getStorage('node')->getQuery();
+      $cheapestQuery->condition('type', $productBundles, 'IN')
+        ->condition('status', 1)
+        ->sort('field_shopify_price', 'ASC')
+        ->accessCheck(FALSE);
+      $allByPrice = $cheapestQuery->execute();
+      $cheapestNids = array_slice($allByPrice, 0, 5);
+      $nids = array_values(array_unique(array_merge($nids, $cheapestNids)));
+    }
+
     if (empty($nids)) {
       return [];
     }
@@ -144,6 +170,27 @@ final class AeoChatService implements AeoChatServiceInterface {
         $score += count(array_intersect($tokens, $tagsStems));
       }
 
+      // Price query: Substring-Matching für zusammengesetzte Wörter (z.B. "boili" in "futterboili")
+      if ($isPriceQuery) {
+        foreach ($tokens as $token) {
+          if (mb_strlen($token) >= 3) {
+            foreach ($titleStems as $ts) {
+              if (str_contains($ts, $token)) {
+                $score += 1;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      // Boost für günstigste Produkte bei Preis-Fragen
+      if ($isPriceQuery && $node->hasField('field_shopify_price') && !$node->get('field_shopify_price')->isEmpty()) {
+        if (in_array($node->id(), $cheapestNids, TRUE)) {
+          $score += 50;
+        }
+      }
+
       if ($score <= 0) {
         continue;
       }
@@ -163,22 +210,31 @@ final class AeoChatService implements AeoChatServiceInterface {
           : $bodyRaw;
       }
 
+      // Price-tracking vars for price-aware sorting
+      $productPriceFloat = 0.0;
+      $productKgPrice = NULL;
+
       // FIX 2: Product metadata in LLM context (price + kg-Preis + vendor)
       if ($node->bundle() === 'product') {
         $productMeta = '';
         $price = '';
         if ($node->hasField('field_shopify_price') && !$node->get('field_shopify_price')->isEmpty()) {
           $price = $node->get('field_shopify_price')->value;
+          $productPriceFloat = (float) $price;
           $productMeta .= 'Preis: ' . $price . ' €';
         }
         // kg-Preis aus Titel oder Variants-JSON ermitteln
         $weightKg = 0.0;
         $title = $node->getTitle();
-        if (preg_match('/\\b(\\d+[\\.,]?\\d*)\\s*kg\\b/i', $title, $m)) {
-          $weightKg = (float) str_replace(',', '.', $m[1]);
-        }
-        elseif (preg_match('/\\b(\\d+[\\.,]?\\d*)\\s*g\\b/i', $title, $m)) {
-          $weightKg = (float) str_replace(',', '.', $m[1]) / 1000.0;
+        // Bündel-Erkennung (3+1, 2+1, Aktion, Set): Titel-Gewicht NICHT verwenden
+        $isBundle = preg_match('/3\\+1|2\\+1|aktion|set/iu', $title);
+        if (!$isBundle) {
+          if (preg_match('/\\b(\\d+[\\.,]?\\d*)\\s*kg\\b/i', $title, $m)) {
+            $weightKg = (float) str_replace(',', '.', $m[1]);
+          }
+          elseif (preg_match('/\\b(\\d+[\\.,]?\\d*)\\s*g\\b/i', $title, $m)) {
+            $weightKg = (float) str_replace(',', '.', $m[1]) / 1000.0;
+          }
         }
         if ($weightKg <= 0.0 && $node->hasField('field_shopify_variants_json') && !$node->get('field_shopify_variants_json')->isEmpty()) {
           $variants = json_decode($node->get('field_shopify_variants_json')->value, TRUE);
@@ -193,11 +249,17 @@ final class AeoChatService implements AeoChatServiceInterface {
           $priceFloat = (float) $price;
           if ($priceFloat > 0.0) {
             $kgPrice = $priceFloat / $weightKg;
+            $productKgPrice = $kgPrice;
             $productMeta .= ' | kg-Preis: ' . number_format($kgPrice, 2) . ' €/kg';
           }
         }
         elseif ($price !== '') {
-          $productMeta .= ' | kg-Preis: (Packungspreis)';
+          if ($isBundle) {
+            $productMeta .= ' | kg-Preis: (Packungspreis, Aktions-Bündel)';
+          }
+          else {
+            $productMeta .= ' | kg-Preis: (Packungspreis)';
+          }
         }
         if ($node->hasField('field_shopify_vendor') && !$node->get('field_shopify_vendor')->isEmpty()) {
           $vendor = $node->get('field_shopify_vendor')->value;
@@ -229,10 +291,22 @@ final class AeoChatService implements AeoChatServiceInterface {
         'url' => $url,
         'excerpt' => $excerpt,
         'score' => $score,
+        'price' => $productPriceFloat,
+        'kg_price' => $productKgPrice,
       ];
     }
 
-    usort($scored, fn(array $a, array $b) => $b['score'] <=> $a['score']);
+    if ($isPriceQuery && count($scored) > 0) {
+      if ($priceSortAsc) {
+        usort($scored, fn(array $a, array $b) => ($a['kg_price'] ?: $a['price'] ?: 999999.0) <=> ($b['kg_price'] ?: $b['price'] ?: 999999.0));
+      }
+      else {
+        usort($scored, fn(array $a, array $b) => ($b['kg_price'] ?: $b['price'] ?: 999999.0) <=> ($a['kg_price'] ?: $a['price'] ?: 999999.0));
+      }
+    }
+    else {
+      usort($scored, fn(array $a, array $b) => $b['score'] <=> $a['score']);
+    }
 
     return array_slice($scored, 0, $limit);
   }
