@@ -61,7 +61,7 @@ final class AeoChatService implements AeoChatServiceInterface {
     $query->condition('type', $bundles, 'IN')
       ->condition('status', 1)
       ->sort('changed', 'DESC')
-      ->range(0, 50)
+      // TODO: Bei >1000 published Nodes spaeter Paginierung/Limit einfuehren.
       ->accessCheck(FALSE);
 
     if ($hubId === 'default') {
@@ -106,6 +106,25 @@ final class AeoChatService implements AeoChatServiceInterface {
       $score += count(array_intersect($tokens, $titleStems)) * 3;
       $score += count(array_intersect($tokens, $aeoAnswerStems)) * 2;
       $score += count(array_intersect($tokens, $bodyStems)) * 1;
+
+      // Shopify product fields (weight ×2 for price/vendor)
+      if ($node->hasField('field_shopify_price') && !$node->get('field_shopify_price')->isEmpty()) {
+        $priceStems = $this->stemText($node->get('field_shopify_price')->value);
+        $score += count(array_intersect($tokens, $priceStems)) * 2;
+      }
+      if ($node->hasField('field_shopify_vendor') && !$node->get('field_shopify_vendor')->isEmpty()) {
+        $vendorStems = $this->stemText($node->get('field_shopify_vendor')->value);
+        $score += count(array_intersect($tokens, $vendorStems)) * 2;
+      }
+      // Additional product fields for text matching (weight ×1)
+      if ($node->hasField('field_shopify_image_url') && !$node->get('field_shopify_image_url')->isEmpty()) {
+        $imageUrlStems = $this->stemText($node->get('field_shopify_image_url')->value);
+        $score += count(array_intersect($tokens, $imageUrlStems));
+      }
+      if ($node->hasField('field_shopify_tags') && !$node->get('field_shopify_tags')->isEmpty()) {
+        $tagsStems = $this->stemText($node->get('field_shopify_tags')->value);
+        $score += count(array_intersect($tokens, $tagsStems));
+      }
 
       if ($score <= 0) {
         continue;
