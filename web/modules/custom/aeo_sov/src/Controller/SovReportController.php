@@ -22,19 +22,24 @@ final class SovReportController extends ControllerBase {
    *   The SoV aggregator service.
    * @param \Drupal\Core\Template\TwigEnvironment $twig
    *   The Twig environment.
+   * @param string $appRoot
+   *   The app root directory path.
    */
   public function __construct(
     private readonly SovAggregatorInterface $aggregator,
     private readonly TwigEnvironment $twig,
+    private readonly string $appRoot,
   ) {}
 
   /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): static {
+    $appRoot = defined('DRUPAL_APP_ROOT') ? DRUPAL_APP_ROOT : $container->getParameter('app.root');
     return new static(
       $container->get(SovAggregatorInterface::class),
       $container->get('twig'),
+      $appRoot,
     );
   }
 
@@ -78,7 +83,7 @@ final class SovReportController extends ControllerBase {
    *   A render array.
    */
   public function methodik(): array {
-    $appRoot = defined('DRUPAL_APP_ROOT') ? DRUPAL_APP_ROOT : \Drupal::root();
+    $appRoot = defined('DRUPAL_APP_ROOT') ? DRUPAL_APP_ROOT : $this->appRoot;
     $path = dirname($appRoot) . '/01_Design/P14_SHARE_OF_VOICE_MESSPLAN.md';
 
     if (!is_file($path) || !is_readable($path)) {

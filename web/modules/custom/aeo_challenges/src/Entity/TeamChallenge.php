@@ -196,28 +196,6 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setDisplayConfigurable('form', TRUE)
       ->setDisplayConfigurable('view', TRUE);
 
-    $fields['created_by'] = BaseFieldDefinition::create('entity_reference')
-      ->setLabel(t('Created By'))
-      ->setDescription(t('The user who created this challenge.'))
-      ->setSetting('target_type', 'user')
-      ->setSetting('handler', 'default')
-      ->setDefaultValueCallback('Drupal\aeo_challenges\Entity\TeamChallenge::getCurrentUserId')
-      ->setDisplayOptions('form', [
-        'type' => 'entity_reference_autocomplete',
-        'weight' => 40,
-        'settings' => [
-          'match_operator' => 'CONTAINS',
-          'size' => 60,
-          'placeholder' => '',
-        ],
-      ])
-      ->setDisplayOptions('view', [
-        'type' => 'entity_reference_label',
-        'weight' => 40,
-      ])
-      ->setDisplayConfigurable('form', TRUE)
-      ->setDisplayConfigurable('view', TRUE);
-
     $fields['created'] = BaseFieldDefinition::create('created')
       ->setLabel(t('Created'))
       ->setDescription(t('Timestamp when the challenge was created.'));
@@ -227,16 +205,6 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setDescription(t('Timestamp when the challenge was last updated.'));
 
     return $fields;
-  }
-
-  /**
-   * Default value callback for created_by.
-   *
-   * @return int[]
-   *   Array containing current user ID.
-   */
-  public static function getCurrentUserId(): array {
-    return [\Drupal::currentUser()->id()];
   }
 
   /**

@@ -11,6 +11,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\aeo_analytics\Form\ChatReportPdfForm;
+use Drupal\aeo_sov\Service\SovAggregatorInterface;
 use Drupal\aeo_analytics\Service\ChatAnalyticsServiceInterface;
 use Drupal\aeo_analytics\Service\DashboardDataServiceInterface;
 use Drupal\Core\State\StateInterface;
@@ -26,6 +27,7 @@ final class DashboardController extends ControllerBase {
 
   public function __construct(
     private readonly DashboardDataServiceInterface $dashboardData,
+    private readonly SovAggregatorInterface $sovAggregator,
     private readonly ChatAnalyticsServiceInterface $chatAnalytics,
     private readonly StateInterface $state,
     private readonly DateFormatterInterface $dateFormatter,
@@ -41,6 +43,7 @@ final class DashboardController extends ControllerBase {
   public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('aeo_analytics.dashboard_data'),
+      $container->get('aeo_sov.sov_aggregator'),
       $container->get('aeo_analytics.chat_analytics'),
       $container->get('state'),
       $container->get('date.formatter'),
@@ -955,7 +958,7 @@ final class DashboardController extends ControllerBase {
   private function buildSovSection(): array {
     try {
       /** @var \Drupal\aeo_sov\Service\SovAggregatorInterface $aggregator */
-      $aggregator = \Drupal::service('aeo_sov.sov_aggregator');
+      $aggregator = $this->sovAggregator;
       $result = $aggregator->aggregate(['weeks' => 4]);
 
       $sovWc = 0;

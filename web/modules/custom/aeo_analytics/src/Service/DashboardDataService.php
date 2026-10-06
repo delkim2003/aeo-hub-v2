@@ -10,6 +10,7 @@ use Drupal\aeo_hub\Service\LlmsTxtGeneratorInterface;
 use Drupal\aeo_hub\Service\SitemapGeneratorInterface;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Cache\CacheBackendInterface;
+use Drupal\Core\Database\Connection;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityRepositoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -38,6 +39,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     private readonly SitemapGeneratorInterface $sitemapGenerator,
     private readonly CacheBackendInterface $cacheBackend,
     private readonly ChatAnalyticsServiceInterface $chatAnalytics,
+    private readonly Connection $database,
   ) {}
 
   private function cached(string $key, callable $fn) {
@@ -70,7 +72,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
    */
   public function getStats(): array {
     return $this->cached(__METHOD__, function () {
-      $db = \Drupal::database();
+      $db = $this->database;
 
       $query = $db->select('node_field_data', 'n');
       $query->leftJoin('content_moderation_state_field_data', 'cms',
@@ -148,7 +150,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
    */
   public function getScoreDistribution(): array {
     return $this->cached(__METHOD__, function () {
-      $db = \Drupal::database();
+      $db = $this->database;
       $nodeStorage = $this->entityTypeManager->getStorage('node');
       $bundles = $this->entityTypeManager->getStorage('node_type')->loadMultiple();
 
@@ -274,7 +276,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
    */
   public function getContentTypes(): array {
     return $this->cached(__METHOD__, function () {
-      $db = \Drupal::database();
+      $db = $this->database;
 
       $query = $db->select('node_field_data', 'n');
       $query->fields('n', ['type']);
@@ -307,7 +309,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
    */
   public function getHubs(): array {
     return $this->cached(__METHOD__, function () {
-      $db = \Drupal::database();
+      $db = $this->database;
 
       $query = $db->select('node__field_hub_reference', 'hr');
       $query->join('node_field_data', 'n', 'n.nid = hr.entity_id');

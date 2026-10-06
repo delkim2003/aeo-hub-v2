@@ -4,13 +4,39 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_sov\Form;
 
+use Drupal\aeo_sov\Service\SovRunner;
+use Drupal\aeo_sov\Service\SovScorer;
+use Drupal\aeo_sov\Service\SovRunState;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Messenger\MessengerInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Form to trigger a manual SOV measurement run.
  */
-class SovRunForm extends FormBase {
+final class SovRunForm extends FormBase {
+
+  private static SovRunner $batchRunner;
+  private static SovScorer $batchScorer;
+  private static SovRunState $batchRunState;
+  private static MessengerInterface $batchMessenger;
+
+  public function __construct(
+    private readonly SovRunner $runner,
+    private readonly SovScorer $scorer,
+  ) {}
+
+  public static function create(ContainerInterface $container): static {
+    $runner = $container->get('aeo_sov.sov_runner');
+    $scorer = $container->get('aeo_sov.sov_scorer');
+    $state = $container->get('aeo_sov.sov_run_state');
+    static::$batchRunner = $runner;
+    static::$batchScorer = $scorer;
+    static::$batchRunState = $state;
+    static::$batchMessenger = $container->get('messenger');
+    return new static($runner, $scorer);
+  }
 
   /**
    * {@inheritdoc}
@@ -53,7 +79,7 @@ class SovRunForm extends FormBase {
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $n = (int) $form_state->getValue('n');
 
-    $runner = \Drupal::service('aeo_sov.sov_runner');
+    $runner = $this->runner;
     $runId = $runner->startRun($n);
 
     $steps = $runner->steps($n);
@@ -66,7 +92,7 @@ class SovRunForm extends FormBase {
       ];
     }
 
-    $scorer = \Drupal::service('aeo_sov.sov_scorer');
+    $scorer = $this->scorer;
     $pending = $scorer->pending($runId);
     foreach ($pending as $row) {
       $operations[] = [
@@ -92,7 +118,7 @@ class SovRunForm extends FormBase {
    * Batch callback: execute a single measurement step.
    */
   public static function batchStep(int $runId, array $step, array &$context): void {
-    $runner = \Drupal::service('aeo_sov.sov_runner');
+    $runner = static::$batchRunner;
     $ok = $runner->executeStep($runId, $step);
     $context['message'] = $step['engine_id'] . '/' . $step['prompt_id'] . ($ok ? ' ok' : ' FEHLER');
     $context['results'][] = $ok ? 1 : 0;
@@ -102,7 +128,7 @@ class SovRunForm extends FormBase {
    * Batch callback: score a single pending row.
    */
   public static function batchScore(int $runId, array $row, array &$context): void {
-    $scorer = \Drupal::service('aeo_sov.sov_scorer');
+    $scorer = static::$batchScorer;
     $ok = $scorer->scoreRow((object) $row);
     $context['message'] = 'Score ' . $row['prompt_id'];
     $context['results'][] = $ok ? 1 : 0;
@@ -112,16 +138,17 @@ class SovRunForm extends FormBase {
    * Batch callback: finalize the run.
    */
   public static function batchFinish(int $runId, array &$context): void {
-    $runner = \Drupal::service('aeo_sov.sov_runner');
+    $runner = static::$batchRunner;
     $runner->completeRun($runId);
 
-    $scorer = \Drupal::service('aeo_sov.sov_scorer');
+    $scorer = static::$batchScorer;
     $scorer->markRunScored([$runId]);
 
-    $state = \Drupal::service('aeo_sov.sov_run_state');
+    $state = static::$batchRunState;
     $s = $state->status($runId);
 
-    \Drupal::messenger()->addStatus(
+    $messenger = static::$batchMessenger;
+    $messenger->addStatus(
       'Messlauf fertig: ' . $s['saved'] . '/' . $s['planned'] . ' gespeichert, '
       . $s['scored'] . ' gescored — Report: /admin/reports/share-of-voice'
     );
@@ -132,7 +159,8 @@ class SovRunForm extends FormBase {
    */
   public static function batchFinished(bool $success, array $results, array $operations): void {
     if (!$success) {
-      \Drupal::messenger()->addError('Abgebrochen — Teilresultate bleiben, neuer Lauf ergänzt Scoring.');
+      $messenger = static::$batchMessenger;
+      $messenger->addError('Abgebrochen — Teilresultate bleiben, neuer Lauf ergänzt Scoring.');
     }
   }
 
