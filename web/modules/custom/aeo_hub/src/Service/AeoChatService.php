@@ -163,6 +163,22 @@ final class AeoChatService implements AeoChatServiceInterface {
           : $bodyRaw;
       }
 
+      // FIX 1: Product metadata in LLM context (price + vendor)
+      if ($node->bundle() === 'product') {
+        $productMeta = '';
+        if ($node->hasField('field_shopify_price') && !$node->get('field_shopify_price')->isEmpty()) {
+          $price = $node->get('field_shopify_price')->value;
+          $productMeta .= 'Preis: ' . $price . ' €';
+        }
+        if ($node->hasField('field_shopify_vendor') && !$node->get('field_shopify_vendor')->isEmpty()) {
+          $vendor = $node->get('field_shopify_vendor')->value;
+          $productMeta .= ($productMeta !== '' ? ' | ' : '') . 'Vendor: ' . $vendor;
+        }
+        if ($productMeta !== '') {
+          $excerpt .= ' [Produktinfo: ' . trim($productMeta) . ']';
+        }
+      }
+
       $excerptLower = mb_strtolower($excerpt);
       foreach (self::INJECTION_PATTERNS as $pattern) {
         if (str_contains($excerptLower, $pattern)) {
