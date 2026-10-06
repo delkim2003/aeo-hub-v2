@@ -24,13 +24,13 @@ Regel (User-Entscheidung 05.10.): **Audit-Funde werden GESAMMELT, nicht einzeln 
 | FIX-R3-03 | 3 | ~~Pathauto-Duplikate + promotion-Pattern~~ ✅ **GEFIXT (PATCH-013):** 8 stale cdel, /aktion/[node:title] angelegt | | | ✅ erledigt 06.10. |
 | FIX-R4-01 | 4 | ~~WebSite-Schema fehlt~~ **ENTKRÄFTET (Messartefakt #7):** WebSite 1× im Graph (grep-Regex verschluckt JSON-Form) | p5-gegencheck: WebSite-raw-count=1 | — | ✅ entkräftet |
 | FIX-R4-02 | 4 | ~~field_shopify_* Relikte~~ ✅ **GEFIXT (PATCH-014):** 4 Felder entfernt (0 Rows bewiesen) | | | ✅ erledigt 06.10. |
-| FIX-R4-03 | 4 | P5.5 🟡: Score-Basis verändert: `structure`(6) weg, `Tags`(8) da → Max 102 statt 100; nid 33 live=80 vs Runde-2-Endstand=72 | p5_db | Score-Doku + Checklisten-Update; Max-Basis klären | gesammelt |
+| FIX-R4-03 | 4 | ~~Score-Basis-Doku~~ ✅ **GEFIXT (Skill):** `references/score-basis-notiz.md` (Max 102, structure(6)→Tags(8), nid 33 = 80 vs 72, Persistenz-Regel) | | | ✅ erledigt 06.10. |
 | FIX-R5-01 | 5 | ~~viewport-Duplikat~~ ✅ **GEFIXT (PATCH-004 `ab3dc39a`):** live `grep -c` = 1 (vorher 2) | | | ✅ erledigt 06.10. |
 | FIX-R5-02 | 5 | ✅ NOTIZ: robots.txt = 200 + Sitemap-Zeile OK → WAITING-179 (robots/sitemap) inhaltlich ERFÜLLT, schließbar bis Go-Live-Aktivierung | gate2_audit.sh B9 | WAITING prüfen/schließen | ✅ erfüllt |
 | FIX-R6-01 | 6 | ~~max_tokens 1200~~ ✅ **GEFIXT (PATCH-001 `d66e94e3`):** Z. 292 = 2048 | | | ✅ erledigt 06.10. |
 | FIX-R6-02 | 6 | ~~answer-P0-Gap~~ ✅ **GEFIXT (PATCH-002 `99da8746`):** `answer_samples` (letzte 15 answered_ok, gemaskt) im input + Prompt-Hinweis Antwort-Güte | | | ✅ erledigt 06.10. |
 | FIX-R6-03 | 6 | ~~Fallback-sentiment statisch~~ ✅ **GEFIXT (PATCH-003 `260e7d38`):** `fallbackSentiment()` (ok-rate + Keywords), Standalone-Test 2/2; Betriebsnotiz Chat-DB 3 rows offen | | | ✅ erledigt 06.10. |
-| FIX-R2-04 | 2 | mega-feature-audit-checklist.md veraltet (Port 80, Marker `primary-nav__…`, „Add FAQ Item"/„DeepSeek"-Labels, `url_alias`) | Runde 2 Messartefakte | Skill-Referenz updaten | gesammelt |
+| FIX-R2-04 | 2 | ~~Checkliste veraltet~~ ✅ **GEFIXT (Skill):** mega-feature-audit-checklist.md — BASE-URL :8088, 8-Messartefakt-Katalog, Marker/Labels deutsch (Add FAQ Item/DeepSeek/primary-nav tot) | | | ✅ erledigt 06.10. |
 
 ## Erledigt (Fix-Blöcke)
 ### Fix-Block 06.10.2026 (Freigabe „Fix block")
