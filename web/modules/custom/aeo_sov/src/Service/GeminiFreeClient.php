@@ -128,12 +128,12 @@ final class GeminiFreeClient {
    *
    */
   private function getApiKey(): string {
-    $key = $this->configFactory->get('aeo_sov.settings')->get('gemini_api_key');
+    $key = getenv('GEMINI_API_KEY');
     if (!empty($key)) {
       return $key;
     }
 
-    $key = getenv('GEMINI_API_KEY');
+    $key = $this->configFactory->get('aeo_sov.settings')->get('gemini_api_key');
     if (!empty($key)) {
       return $key;
     }
