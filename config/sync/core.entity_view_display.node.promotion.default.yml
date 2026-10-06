@@ -4,6 +4,7 @@ status: true
 dependencies:
   config:
     - field.field.node.promotion.field_hub_reference
+    - field.field.node.promotion.field_og_image
     - field.field.node.promotion.field_promo_active
     - field.field.node.promotion.field_promo_cta_label
     - field.field.node.promotion.field_promo_cta_url
@@ -81,7 +82,12 @@ content:
     third_party_settings: {  }
     weight: 100
     region: content
+  field_og_image:
+    type: image_image
+    label: hidden
+    settings: {  }
 hidden:
   field_hub_reference: true
+  field_og_image: true
   field_promo_active: true
   langcode: true

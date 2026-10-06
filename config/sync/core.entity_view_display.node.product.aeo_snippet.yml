@@ -21,7 +21,6 @@ dependencies:
     - field.field.node.product.field_shopify_tags
     - field.field.node.product.field_shopify_updated_at
     - field.field.node.product.field_shopify_variants_json
-    - field.field.node.product.field_shopify_vendor
     - node.type.product
   module:
     - user
@@ -61,6 +60,5 @@ hidden:
   field_shopify_tags: true
   field_shopify_updated_at: true
   field_shopify_variants_json: true
-  field_shopify_vendor: true
   langcode: true
   links: true

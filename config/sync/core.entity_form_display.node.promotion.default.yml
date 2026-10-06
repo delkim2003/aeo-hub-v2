@@ -4,6 +4,7 @@ status: true
 dependencies:
   config:
     - field.field.node.promotion.field_hub_reference
+    - field.field.node.promotion.field_og_image
     - field.field.node.promotion.field_promo_active
     - field.field.node.promotion.field_promo_cta_label
     - field.field.node.promotion.field_promo_cta_url
@@ -110,6 +111,11 @@ content:
     region: content
     settings: {  }
     third_party_settings: {  }
+  simple_sitemap:
+    weight: 10
+    region: content
+    settings: {  }
+    third_party_settings: {  }
   status:
     type: boolean_checkbox
     weight: 120
@@ -141,5 +147,6 @@ content:
     settings: {  }
     third_party_settings: {  }
 hidden:
+  field_og_image: true
   promote: true
   sticky: true
