@@ -1,0 +1,23 @@
+uuid: f98d6495-a819-4ca4-a4c6-afdcb6c787a0
+langcode: de
+status: true
+dependencies:
+  config:
+    - node.type.promotion
+  module:
+    - node
+id: promotion
+label: Aktion
+type: 'canonical_entities:node'
+pattern: '/aktion/[node:title]'
+selection_criteria:
+  c99b8839-b28a-4795-8027-c10360a36a94:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      promotion: promotion
+selection_logic: and
+weight: 0
+relationships: {  }
