@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_sov\Controller;
 
+use Drupal\Core\Render\Markup;
 use Drupal\aeo_sov\Service\SovAggregatorInterface;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Controller\ControllerBase;
@@ -70,7 +71,7 @@ final class SovReportController extends ControllerBase {
     $html = $this->twig->load('@aeo_sov/sov-report.html.twig')->render(['aggregate' => $data]);
 
     return [
-      '#markup' => \Drupal\Core\Render\Markup::create($html),
+      '#markup' => Markup::create($html),
       '#attached' => ['library' => ['aeo_sov/report']],
       '#cache' => ['max-age' => 0],
     ];

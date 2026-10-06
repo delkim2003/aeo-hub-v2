@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Controller;
 
+use Drupal\aeo_challenges\Entity\TeamRedemption;
 use Drupal\aeo_challenges\Service\CreditServiceInterface;
 use Drupal\aeo_challenges\Service\LeaderboardService;
 use Drupal\Core\Access\CsrfTokenGenerator;
@@ -118,7 +119,7 @@ final class ChallengeAdminController extends ControllerBase implements Container
 
     // Sort: pending first.
     /** @var \Drupal\aeo_challenges\Entity\TeamRedemption[] $entities */
-    uasort($entities, function (\Drupal\aeo_challenges\Entity\TeamRedemption $a, \Drupal\aeo_challenges\Entity\TeamRedemption $b) {
+    uasort($entities, function (TeamRedemption $a, TeamRedemption $b) {
       $order = ['pending' => 0, 'approved' => 1, 'rejected' => 2];
       return ($order[$a->get('status')->value] ?? 3) <=> ($order[$b->get('status')->value] ?? 3);
     });

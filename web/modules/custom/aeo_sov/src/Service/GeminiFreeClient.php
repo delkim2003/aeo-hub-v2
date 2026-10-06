@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_sov\Service;
 
+use GuzzleHttp\Exception\ServerException;
+use GuzzleHttp\Exception\ClientException;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use GuzzleHttp\Exception\GuzzleException;
 
+/**
+ *
+ */
 final class GeminiFreeClient {
 
   public function __construct(
@@ -18,6 +23,9 @@ final class GeminiFreeClient {
     private readonly LoggerChannelFactoryInterface $loggerFactory,
   ) {}
 
+  /**
+   *
+   */
   public function chat(string $prompt, array $options = []): array {
     $promptText = $prompt;
     $model = $options['model'] ?? '';
@@ -65,6 +73,9 @@ final class GeminiFreeClient {
     return $result;
   }
 
+  /**
+   *
+   */
   private function doRequest(string $url, array $body, int $attempt = 0): array {
     /** @var \GuzzleHttp\ClientInterface $client */
     $client = $this->httpClientFactory->fromOptions([
@@ -93,7 +104,7 @@ final class GeminiFreeClient {
     }
     catch (GuzzleException $e) {
       $code = 0;
-      if ($e instanceof \GuzzleHttp\Exception\ClientException || $e instanceof \GuzzleHttp\Exception\ServerException) {
+      if ($e instanceof ClientException || $e instanceof ServerException) {
         $code = $e->getResponse()->getStatusCode();
       }
 
@@ -113,6 +124,9 @@ final class GeminiFreeClient {
     }
   }
 
+  /**
+   *
+   */
   private function getApiKey(): string {
     $key = $this->configFactory->get('aeo_sov.settings')->get('gemini_api_key');
     if (!empty($key)) {

@@ -179,7 +179,8 @@ final class SovAggregator implements SovAggregatorInterface {
           'min' => min($lastFour),
           'max' => max($lastFour),
         ];
-      } else {
+      }
+      else {
         $baselineMissing = max(0, 4 - max(0, $rateCount - 1));
         $noiseBand = [
           'min' => NULL,
@@ -285,7 +286,8 @@ final class SovAggregator implements SovAggregatorInterface {
       $i++;
       if ($i <= $limit) {
         $top[] = ['brand' => $brand, 'count' => $count];
-      } else {
+      }
+      else {
         $otherCount += $count;
       }
     }

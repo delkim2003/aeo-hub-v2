@@ -8,7 +8,6 @@ use Drupal\aeo_hub\Service\JsonLdGeneratorInterface;
 use Drupal\aeo_hub\Service\LlmTrackerInterface;
 use Drupal\aeo_hub\Service\LlmsTxtGeneratorInterface;
 use Drupal\aeo_hub\Service\SitemapGeneratorInterface;
-use Drupal\Core\Cache\Cache;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Datetime\DateFormatterInterface;
@@ -42,6 +41,9 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     private readonly Connection $database,
   ) {}
 
+  /**
+   *
+   */
   private function cached(string $key, callable $fn) {
     if (array_key_exists($key, $this->requestCache)) {
       return $this->requestCache[$key];

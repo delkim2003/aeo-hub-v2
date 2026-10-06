@@ -6,7 +6,6 @@ namespace Drupal\aeo_hub\Service;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Url;
-use Drupal\taxonomy\Entity\Term;
 
 /**
  *
@@ -95,7 +94,7 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
           continue;
         }
 
-        // lastmod = max(changed) der getaggten Blog-Nodes.
+        // Lastmod = max(changed) der getaggten Blog-Nodes.
         $nids_tagged = $this->entityTypeManager->getStorage('node')->getQuery()
           ->condition('type', 'blog')
           ->condition('status', 1)

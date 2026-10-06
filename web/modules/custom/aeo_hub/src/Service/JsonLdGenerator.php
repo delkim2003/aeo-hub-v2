@@ -828,6 +828,9 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     ];
   }
 
+  /**
+   *
+   */
   public function generatePromotionJsonLd(NodeInterface $node): array {
     try {
       $canonicalUrl = $this->getNodeUrl($node);
