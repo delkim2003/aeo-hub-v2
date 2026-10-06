@@ -219,6 +219,20 @@ function aeo_analytics_page_attachments(array &$attachments): void {
 }
 
 /**
+ * Implements hook_page_attachments_alter().
+ * Entfernt das Core-auto-generierte viewport-Meta, da das Theme es
+ * bereits in html.html.twig hartcodiert hat (FIX-R5-01).
+ */
+function aeo_analytics_page_attachments_alter(array &$page): void {
+  $meta_tags_to_remove = ['viewport'];
+  foreach ($page['#attached']['html_head'] as $index => $parts) {
+    if (in_array($parts[1], $meta_tags_to_remove)) {
+      unset($page['#attached']['html_head'][$index]);
+    }
+  }
+}
+
+/**
  * Submit handler for user_login_form: redirects Teamer to their dashboard.
  */
 function aeo_analytics_user_login_redirect_submit(array &$form, FormStateInterface $form_state) {
