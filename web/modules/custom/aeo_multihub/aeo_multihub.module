@@ -36,7 +36,7 @@ use Drupal\views\Views;
  *  - <meta property="og:site_name">  from hub_name
  *  - <link rel="icon">  from logo_path (Media entity → field_media_image)
  *
- * Added in addition to—not instead of—Drupal's default favicon.
+ * Replaces Drupal's default favicon with the hub's custom favicon.
  *
  * Uses hub_resolver with a loadByProperties fallback for robustness.
  */
@@ -146,13 +146,21 @@ function aeo_multihub_preprocess_html(array &$variables): void {
         '#tag' => 'link',
         '#attributes' => [
           'rel' => 'icon',
-          'type' => 'image/webp',
-          'href' => '/themes/custom/aeo_theme/ref/logo-transparent.webp',
+          'type' => 'image/svg+xml',
+          'href' => '/themes/custom/aeo_theme/favicon.svg',
         ],
         '#weight' => -100,
       ],
       'aeo_favicon_fallback',
     ];
+  }
+
+  // Remove Drupal default favicon.ico (/core/misc/favicon.ico)
+  if (isset($variables['page']['#attached']['html_head'])) {
+    $variables['page']['#attached']['html_head'] = array_filter(
+      $variables['page']['#attached']['html_head'],
+      fn ($h) => ($h[0]['#attributes']['href'] ?? '') !== '/core/misc/favicon.ico'
+    );
   }
 
   // 4. llms.txt-Link (GEO/AEO)
