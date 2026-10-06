@@ -23,6 +23,7 @@ services:
       - '@aeo_hub.sitemap_generator'
       - '@cache.default'
       - '@aeo_analytics.chat_analytics'
+      - '@database'
 
   aeo_analytics.teamer_login_redirect:
     class: Drupal\aeo_analytics\EventSubscriber\TeamerLoginRedirect
