@@ -57,24 +57,42 @@ final class AeoChatService implements AeoChatServiceInterface {
       $bundles = ['blog', 'product', 'faq', 'article', 'promotion'];
     }
 
-    $query = $this->entityTypeManager->getStorage('node')->getQuery();
-    $query->condition('type', $bundles, 'IN')
-      ->condition('status', 1)
-      ->sort('changed', 'DESC')
-      // TODO: Bei >1000 published Nodes spaeter Paginierung/Limit einfuehren.
-      ->accessCheck(FALSE);
-
-    if ($hubId === 'default') {
-      $orGroup = $query->orConditionGroup();
-      $orGroup->notExists('field_hub_reference');
-      $orGroup->condition('field_hub_reference', 'default');
-      $query->condition($orGroup);
-    }
-    else {
-      $query->condition('field_hub_reference', $hubId);
+    // Produkte: hub-uebergreifend sichtbar (Design-Entscheidung Philipp)
+    $productBundles = array_values(array_filter($bundles, fn(string $b) => $b === 'product'));
+    $productNids = [];
+    if (!empty($productBundles)) {
+      $productQuery = $this->entityTypeManager->getStorage('node')->getQuery();
+      $productQuery->condition('type', $productBundles, 'IN')
+        ->condition('status', 1)
+        ->sort('changed', 'DESC')
+        ->accessCheck(FALSE);
+      $productNids = $productQuery->execute();
     }
 
-    $nids = $query->execute();
+    // Content-Bundles (blog, faq, article, promotion): hub-isoliert.
+    $contentBundles = array_values(array_filter($bundles, fn(string $b) => $b !== 'product'));
+    $contentNids = [];
+    if (!empty($contentBundles)) {
+      $contentQuery = $this->entityTypeManager->getStorage('node')->getQuery();
+      $contentQuery->condition('type', $contentBundles, 'IN')
+        ->condition('status', 1)
+        ->sort('changed', 'DESC')
+        ->accessCheck(FALSE);
+
+      if ($hubId === 'default') {
+        $orGroup = $contentQuery->orConditionGroup();
+        $orGroup->notExists('field_hub_reference');
+        $orGroup->condition('field_hub_reference', 'default');
+        $contentQuery->condition($orGroup);
+      }
+      else {
+        $contentQuery->condition('field_hub_reference', $hubId);
+      }
+
+      $contentNids = $contentQuery->execute();
+    }
+
+    $nids = array_values(array_unique(array_merge($productNids, $contentNids)));
     if (empty($nids)) {
       return [];
     }
