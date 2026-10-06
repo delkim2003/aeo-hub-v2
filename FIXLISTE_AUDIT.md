@@ -6,11 +6,11 @@ Regel (User-Entscheidung 05.10.): **Audit-Funde werden GESAMMELT, nicht einzeln 
 
 | ID | Runde | Befund | Beweis | Fix-Vorschlag | Status |
 |----|-------|--------|--------|---------------|--------|
-| FIX-R1-01 | 1 | `\Drupal::` in Services/Controllern statt DI (4×) | grep `\Drupal::` src/: DashboardDataService, SovReportController, TeamChallenge, DashboardController | Constructor Injection nachrüsten | gesammelt |
-| FIX-R1-02 | 1 | `methods: [POST]` in 4 routing YAMLs = latentes D11.4-Risiko (Method-Check wird bei `allowed()`-`_custom_access` umgangen) | Arch-Check 6.3 | Method-Check explizit in Controller + Comment | gesammelt |
+| FIX-R1-01 | 1 | ~~`\Drupal::` in Services/Controllern~~ ✅ **GEFIXT (PATCH-006 `b9aa0c9a`):** DI in 5 Dateien — grep = 0 Treffer | | | ✅ erledigt 06.10. |
+| FIX-R1-02 | 1 | ~~`methods: [POST]`~~ ✅ **GEFIXT (PATCH-007 `010585cc`):** POST-Guards (405) in LiveScore/ShopifyWebhook/AnswerController — 5 Guard-Dateien verifiziert | | | ✅ erledigt 06.10. |
 | FIX-R1-03 | 1 | ~~CLI-Guard~~ ✅ **GEFIXT (PATCH-005 `b45578ff`):** `PHP_SAPI === "cli"`-Guard Z. 215 | | | ✅ erledigt 06.10. |
-| FIX-R1-04 | 1 | phpcs 353 Errors + 43 Warnings (23 auto-fixable) | Runde 0 Baseline | `phpcbf` Auto-Fix + Rest manuell | gesammelt |
-| FIX-R0-01 | 0 | Config-Drift-Reste: `drush cex` schreibt Secrets in `aeo_sov.settings.yml` (untracked, aber CEX reproduziert sie) | 68828c68 | settings.php-Override/Env statt Config-Feld | gesammelt |
+| FIX-R1-04 | 1 | ~~phpcs 353E/43W~~ ✅ **REDUZIERT (PATCH-008 `3f8a701c`):** 344 Errors (Read-Back bestätigt), 25 auto-fix in 13 Files; Rest = Baseline | | | ✅ erledigt 06.10. |
+| FIX-R0-01 | 0 | ~~cex-Secret-Handling~~ ✅ **GEFIXT (PATCH-009 `15a11766`):** env-Priority `GEMINI_API_KEY` in GeminiFreeClient, settings.php = reine getenv-Muster (0 Klartexte), settings.yml bleibt untracked | | | ✅ erledigt 06.10. |
 | FIX-R1-05 | 1 | `drupal-dev-pitfalls` über 100K-Limit (101.713 Chars) → nicht patchbar | skill_manage Fehler | Aufteilung in 2 Skills (Zusage offen) | gesammelt |
 | FIX-R1-06 | 1 | Offene Passwort-Rotation (165-Verwandt: MP + 3 Klartext-PWs via Redaction-Bug exponiert) | Vaultwarden-Extracts | Rotation durch User | WARTET AUF PHILIPP |
 | FIX-R1-07 | 1 | GAP-TRACKING 10.3/10.4 als ⬜ markiert obwohl fertig (Promotion CT „Aktion" + 8 Felder) | sprint_deep.php 05.10. | Doc-Korrektur | ✅ erledigt 05.10. |
@@ -49,3 +49,10 @@ Regel (User-Entscheidung 05.10.): **Audit-Funde werden GESAMMELT, nicht einzeln 
 - PATCH-2026-10-06-004 `ab3dc39a`: FIX-R5-01 viewport = 1 — verify live grep
 - PATCH-2026-10-06-005 `b45578ff`: FIX-R1-03 CLI-Guard — verify grep + drush exit 0
 - Verifikation durch Hermes: 5/5 Commits + Greps + Live-Read-Back
+
+### Fix-Block 3 (06.10. Spätnachmittag, Freigabe „Rest fixes")
+- PATCH-2026-10-06-006 `b9aa0c9a`: FIX-R1-01 DI statt \Drupal:: (5 Dateien) — verify grep = 0
+- PATCH-2026-10-06-007 `010585cc`: FIX-R1-02 POST-Guards 405 — verify 5 Dateien
+- PATCH-2026-10-06-008 `3f8a701c`: FIX-R1-04 phpcs 353→344 Errors — verify Read-Back
+- PATCH-2026-10-06-009 `15a11766`: FIX-R0-01 env-Priority + getenv-Settings — verify 0 Klartexte
+- Verifikation durch Hermes: 4/4 Commits, Secret-Check 0, Gates 🟢
