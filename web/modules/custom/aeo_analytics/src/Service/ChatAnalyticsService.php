@@ -256,6 +256,21 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       'top_sources' => array_slice($stats['top_sources'] ?? [], 0, 10),
     ];
 
+    // FIX-R6-02: Letzte 15 beantwortete Chat-Antworten als Beispiele ins Prompt.
+    $answerSamples = [];
+    foreach ($this->database->query(
+      'SELECT question_stem, answer FROM {aeo_chat_log} WHERE answered_ok = 1 ORDER BY timestamp DESC LIMIT 15',
+      []
+    )->fetchAll(FetchAs::Associative) as $row) {
+      $stem = $maskIds((string) ($row['question_stem'] ?? ''));
+      $answer = $maskIds((string) ($row['answer'] ?? ''));
+      if (strlen($answer) > 300) {
+        $answer = substr($answer, 0, 300) . '…';
+      }
+      $answerSamples[] = ['question_stem' => $stem, 'answer_excerpt' => $answer];
+    }
+    $input['answer_samples'] = $answerSamples;
+
     $config = $this->configFactory->get('aeo_hub.settings');
     $model = $config->get('chat_model') ?: 'mistralai/mistral-small-3.2-24b-instruct';
 
@@ -266,7 +281,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       ],
       [
         'role' => 'user',
-        'content' => json_encode($input, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n\nAnalysiere die Daten. Beruecksichtige auch den Trend (current vs previous), die taegliche Verteilung der letzten 7 Tage und die durchschnittliche Antwortlaenge bei deinen Empfehlungen. Antworte NUR als JSON-Objekt mit:\n- intent_categories: EXAKT 5 Kategorien mit anteil % — verwende NUR diese feste Liste: Produkt, Zubereitung, Strategie, Preis, Sonstiges (jede mit share_pct, Summe ~100)\n- top_themes: Top-5 Kundenthemen mit begruendung\n- knowledge_gaps: Top-5 Wissensluecken mit content_empfehlung\n- product_interest: Welche Produkte werden gesucht, verkaufschance\n- sentiment: ueberwiegende Stimmung aus Fragen\n- recommendations: 3-5 konkrete Handlungsempfehlungen",
+        'content' => json_encode($input, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n\nAnalysiere die Daten. Beruecksichtige auch den Trend (current vs previous), die taegliche Verteilung der letzten 7 Tage und die durchschnittliche Antwortlaenge bei deinen Empfehlungen. answer_samples = echte Antworten des Chat-Bots — bewerte deren Antwort-Güte in knowledge_gaps/recommendations. Antworte NUR als JSON-Objekt mit:\n- intent_categories: EXAKT 5 Kategorien mit anteil % — verwende NUR diese feste Liste: Produkt, Zubereitung, Strategie, Preis, Sonstiges (jede mit share_pct, Summe ~100)\n- top_themes: Top-5 Kundenthemen mit begruendung\n- knowledge_gaps: Top-5 Wissensluecken mit content_empfehlung\n- product_interest: Welche Produkte werden gesucht, verkaufschance\n- sentiment: ueberwiegende Stimmung aus Fragen\n- recommendations: 3-5 konkrete Handlungsempfehlungen",
       ],
     ];
 
