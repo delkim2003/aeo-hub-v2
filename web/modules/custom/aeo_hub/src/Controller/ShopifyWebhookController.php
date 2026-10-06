@@ -38,6 +38,10 @@ final class ShopifyWebhookController extends ControllerBase {
    *
    */
   public function receive(Request $request): JsonResponse {
+    // Route restricted to POST via routing YAML; explicit guard for D11.4 method-check bypass.
+    if (!$request->isMethod('POST')) {
+      return new JsonResponse(['error' => 'Method not allowed'], 405);
+    }
     $domain = $request->headers->get('X-Shopify-Shop-Domain');
     if (!$domain) {
       $this->getLogger('aeo_hub')->warning('Webhook received without X-Shopify-Shop-Domain header');

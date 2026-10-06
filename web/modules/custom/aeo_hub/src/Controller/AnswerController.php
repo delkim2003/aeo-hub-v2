@@ -55,6 +55,10 @@ final class AnswerController extends ControllerBase {
    *   JSON response with the answer or an error.
    */
   public function generate(Request $request, int $node): JsonResponse {
+    // Route restricted to POST via routing YAML; explicit guard for D11.4 method-check bypass.
+    if (!$request->isMethod('POST')) {
+      return new JsonResponse(['error' => 'Method not allowed'], 405);
+    }
     if ($err = $this->validateCsrf($request)) {
       return $err;
     }
@@ -82,6 +86,10 @@ final class AnswerController extends ControllerBase {
    *   JSON response with the answer or an error.
    */
   public function generateFromForm(Request $request): JsonResponse {
+    // Route restricted to POST via routing YAML; explicit guard for D11.4 method-check bypass.
+    if (!$request->isMethod('POST')) {
+      return new JsonResponse(['error' => 'Method not allowed'], 405);
+    }
     if ($err = $this->validateCsrf($request)) {
       return $err;
     }

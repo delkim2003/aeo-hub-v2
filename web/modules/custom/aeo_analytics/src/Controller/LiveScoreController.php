@@ -40,6 +40,10 @@ final class LiveScoreController extends ControllerBase {
    *
    */
   public function analyze(Request $request): JsonResponse {
+    // Route restricted to POST via routing YAML; explicit guard for D11.4 method-check bypass.
+    if (!$request->isMethod('POST')) {
+      return new JsonResponse(['error' => 'Method not allowed'], 405);
+    }
     $token = $request->headers->get('X-CSRF-Token', '');
     if (!$this->csrfTokenGenerator->validate($token)) {
       return new JsonResponse(['error' => 'Invalid CSRF token'], 403);
