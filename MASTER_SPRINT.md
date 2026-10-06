@@ -257,8 +257,8 @@
 |---|------|------|-----|
 | 10.1 | B0a: field_featured (Boolean) via FieldStorageConfig + hook_update_N 8018 | — | 1 ✅ |
 | 10.2 | B0b: Featured-Filter + Cache in aeo_theme_get_product_items() | 10.1 | 1 ✅ |
-| 10.3 | B1a: Promotion CT via NodeType::create() + 4 Felder (hook_update_N 8019) | — | 2 |
-| 10.4 | B1b: Promotion restliche 4 Felder + Displays (hook_update_N 8020) | 10.3 | 1 |
+| 10.3 | B1a: Promotion CT via NodeType::create() + 4 Felder (hook_update_N 8019) | — | 2 ✅ (verifiziert 05.10.: CT „Aktion" + 8/8 Felder) |
+| 10.4 | B1b: Promotion restliche 4 Felder + Displays (hook_update_N 8020) | 10.3 | 1 ✅ (verifiziert 05.10.: 8 Felder live) |
 | 10.5 | B2: Hub-Entity 3 BaseFields + Vertical Tabs (hook_update_N 8021) | 10.1 | 2 ✅ |
 | 10.6 | B3: Promotion-Logik + Auto-Ausblenden + Cache | 10.4 | 2 ✅ |
 | 10.7 | B4: promotion-slider SDC + Splide.js Vendor-Library | 10.2, 10.6 | 3 ✅ |

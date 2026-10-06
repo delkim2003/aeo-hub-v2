@@ -1,0 +1,38 @@
+# FIX-SAMMELLISTE GESAMT-AUDIT (aeo-hub-v2)
+
+Regel (User-Entscheidung 05.10.): **Audit-Funde werden GESAMMELT, nicht einzeln gefixt.** Eintrag = Beweis + Vorschlag. Freigabe + Fix-Block (1 Fix = 1 Commit = 1 Verify) gebündelt. Fortschreibung über alle Runden (0–7).
+
+## Offene Fixes
+
+| ID | Runde | Befund | Beweis | Fix-Vorschlag | Status |
+|----|-------|--------|--------|---------------|--------|
+| FIX-R1-01 | 1 | `\Drupal::` in Services/Controllern statt DI (4×) | grep `\Drupal::` src/: DashboardDataService, SovReportController, TeamChallenge, DashboardController | Constructor Injection nachrüsten | gesammelt |
+| FIX-R1-02 | 1 | `methods: [POST]` in 4 routing YAMLs = latentes D11.4-Risiko (Method-Check wird bei `allowed()`-`_custom_access` umgangen) | Arch-Check 6.3 | Method-Check explizit in Controller + Comment | gesammelt |
+| FIX-R1-03 | 1 | `aeo_analytics_page_attachments` (Z. 214) ohne CLI-Guard | Arch-Check 7.3 | `\Drupal::service('console.kernel')`- bzw. `drupal_is_cli()`-Guard | gesammelt |
+| FIX-R1-04 | 1 | phpcs 353 Errors + 43 Warnings (23 auto-fixable) | Runde 0 Baseline | `phpcbf` Auto-Fix + Rest manuell | gesammelt |
+| FIX-R0-01 | 0 | Config-Drift-Reste: `drush cex` schreibt Secrets in `aeo_sov.settings.yml` (untracked, aber CEX reproduziert sie) | 68828c68 | settings.php-Override/Env statt Config-Feld | gesammelt |
+| FIX-R1-05 | 1 | `drupal-dev-pitfalls` über 100K-Limit (101.713 Chars) → nicht patchbar | skill_manage Fehler | Aufteilung in 2 Skills (Zusage offen) | gesammelt |
+| FIX-R1-06 | 1 | Offene Passwort-Rotation (165-Verwandt: MP + 3 Klartext-PWs via Redaction-Bug exponiert) | Vaultwarden-Extracts | Rotation durch User | WARTET AUF PHILIPP |
+| FIX-R1-07 | 1 | GAP-TRACKING 10.3/10.4 als ⬜ markiert obwohl fertig (Promotion CT „Aktion" + 8 Felder) | sprint_deep.php 05.10. | Doc-Korrektur | ✅ erledigt 05.10. |
+| FIX-R2-01 | 2 | ~~P1 node-Views leer~~ **ENTKRÄFTET (Messartefakt #6):** falsche Row-Marker (`faq-overview__list` rendert ohne `views-row`-Klasse) — Titel-Beweis: 5/5 FAQ-Titel + 22 Blog-Titel sichtbar | mega_audit-2e Titel-Grep | — | ✅ entkräftet |
+| FIX-R2-02 | 2 | ~~node/XX in Sitemap~~ ✅ **GEFIXT (PATCH-013):** 3× /aktion/-Aliase, Sitemap node/XX=0 | | | ✅ erledigt 06.10. |
+| FIX-R2-03 | 2 | ~~0 product-Nodes~~ **GEKLÄRT (Besprechung 05.10.):** Produkte = Shopify-Spiegelung (166), product-Nodes = bewusst kein Modell | session_search: „Testshop 50–53+96 gelöscht, 171→166" | — | ✅ geklärt |
+| FIX-R2-05 | 2 | ~~Broken References~~ ✅ **GEFIXT (PATCH-012):** refs geleert, 0 rows verifiziert | | | ✅ erledigt 06.10. |
+| FIX-R2-06 | 2 | ~~Kein watercraft-favicon~~ ✅ **GEFIXT (PATCH-017):** favicon.svg+ico aus logo-transparent.webp, Core-Default ersetzt | | | ✅ erledigt 06.10. |
+| FIX-R3-01 | 3 | ~~og_image promotion~~ ✅ **GEFIXT (PATCH-015):** 11/11 Bundles verifiziert | | | ✅ erledigt 06.10. |
+| FIX-R3-02 | 3 | ~~Secret-Storage-Config fehlt~~ **ENTKRÄFTET (Messartefakt #8):** shopify_api_secret = BaseFieldDefinition (Hub.php:568) + preSave-Guard — Base Field by Design, Check 7 nur für Content-Felder anwendbar | Hub.php:568/626 | — | ✅ entkräftet |
+| FIX-R3-03 | 3 | ~~Pathauto-Duplikate + promotion-Pattern~~ ✅ **GEFIXT (PATCH-013):** 8 stale cdel, /aktion/[node:title] angelegt | | | ✅ erledigt 06.10. |
+| FIX-R4-01 | 4 | ~~WebSite-Schema fehlt~~ **ENTKRÄFTET (Messartefakt #7):** WebSite 1× im Graph (grep-Regex verschluckt JSON-Form) | p5-gegencheck: WebSite-raw-count=1 | — | ✅ entkräftet |
+| FIX-R4-02 | 4 | ~~field_shopify_* Relikte~~ ✅ **GEFIXT (PATCH-014):** 4 Felder entfernt (0 Rows bewiesen) | | | ✅ erledigt 06.10. |
+| FIX-R4-03 | 4 | P5.5 🟡: Score-Basis verändert: `structure`(6) weg, `Tags`(8) da → Max 102 statt 100; nid 33 live=80 vs Runde-2-Endstand=72 | p5_db | Score-Doku + Checklisten-Update; Max-Basis klären | gesammelt |
+| FIX-R2-04 | 2 | mega-feature-audit-checklist.md veraltet (Port 80, Marker `primary-nav__…`, „Add FAQ Item"/„DeepSeek"-Labels, `url_alias`) | Runde 2 Messartefakte | Skill-Referenz updaten | gesammelt |
+
+## Erledigt (Fix-Blöcke)
+### Fix-Block 06.10.2026 (Freigabe „Fix block")
+- PATCH-012 (Daten): Broken-Refs 38→50, 97→51 geleert — verify 0 rows
+- PATCH-013 `7666df71`: Pathauto-Set (8 stale weg, /aktion/ angelegt, Aliase 83–85) — verify Sitemap node/XX=0
+- PATCH-014 `54937ecd`: field_shopify_* (4) entfernt — verify 0 Rows + Field-Map sauber
+- PATCH-015 `d125bbb6`: field_og_image auf promotion — verify 11/11
+- PATCH-016: **ENTFÄLLT** (Base Field by Design, entkräftet)
+- PATCH-017 `342a9ae6`: Watercraft-Favicon SVG+ICO — verify Head sauber, 200/200
+- Verifikation durch Hermes: git-Read-Back 4/4 Commits, Secret-Scan gesamt = 0
