@@ -52,9 +52,9 @@ final class AeoChatService implements AeoChatServiceInterface {
     $hubId = $this->hubResolver->getHubId();
 
     $config = $this->configFactory->get('aeo_hub.settings');
-    $bundles = $config->get('chat_content_types') ?: ['blog', 'product', 'faq', 'article'];
+    $bundles = $config->get('chat_content_types') ?: ['blog', 'product', 'faq', 'article', 'promotion'];
     if (!is_array($bundles)) {
-      $bundles = ['blog', 'product', 'faq', 'article'];
+      $bundles = ['blog', 'product', 'faq', 'article', 'promotion'];
     }
 
     $query = $this->entityTypeManager->getStorage('node')->getQuery();
