@@ -190,6 +190,37 @@ final class AeoChatService implements AeoChatServiceInterface {
 
     $systemContent = $systemPrompt . "\n\n" . $rules;
 
+    // Hub-Kontext: Shop-Profil aus der aktiven Hub-Entity in den Prompt.
+    $hubProfile = '';
+    $hubId = $this->hubResolver->getHubId();
+    if ($hubId !== 'default') {
+      $hubEntity = $this->hubResolver->getHubEntity();
+      if ($hubEntity !== NULL) {
+        $hubName = '';
+        $hubTagline = '';
+        $hubBrandVoice = '';
+        if ($hubEntity->hasField('hub_name') && !$hubEntity->get('hub_name')->isEmpty()) {
+          $hubName = (string) $hubEntity->get('hub_name')->value;
+        }
+        if ($hubEntity->hasField('tagline') && !$hubEntity->get('tagline')->isEmpty()) {
+          $hubTagline = (string) $hubEntity->get('tagline')->value;
+        }
+        if ($hubEntity->hasField('hub_brand_voice') && !$hubEntity->get('hub_brand_voice')->isEmpty()) {
+          $hubBrandVoice = (string) $hubEntity->get('hub_brand_voice')->value;
+        }
+        if ($hubName !== '') {
+          $hubProfile = "\n\nUnser Shop: " . $hubName;
+          if ($hubTagline !== '') {
+            $hubProfile .= ' — ' . $hubTagline;
+          }
+          if ($hubBrandVoice !== '') {
+            $hubProfile .= ' (' . $hubBrandVoice . ')';
+          }
+        }
+      }
+    }
+    $systemContent .= $hubProfile;
+
     $contextBlocks = '';
     foreach ($validContexts as $i => $ctx) {
       $n = $i + 1;
