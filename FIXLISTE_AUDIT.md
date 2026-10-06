@@ -23,7 +23,7 @@ Regel (User-Entscheidung 05.10.): **Audit-Funde werden GESAMMELT, nicht einzeln 
 | FIX-R3-02 | 3 | ~~Secret-Storage-Config fehlt~~ **ENTKRÄFTET (Messartefakt #8):** shopify_api_secret = BaseFieldDefinition (Hub.php:568) + preSave-Guard — Base Field by Design, Check 7 nur für Content-Felder anwendbar | Hub.php:568/626 | — | ✅ entkräftet |
 | FIX-R3-03 | 3 | ~~Pathauto-Duplikate + promotion-Pattern~~ ✅ **GEFIXT (PATCH-013):** 8 stale cdel, /aktion/[node:title] angelegt | | | ✅ erledigt 06.10. |
 | FIX-R4-01 | 4 | ~~WebSite-Schema fehlt~~ **ENTKRÄFTET (Messartefakt #7):** WebSite 1× im Graph (grep-Regex verschluckt JSON-Form) | p5-gegencheck: WebSite-raw-count=1 | — | ✅ entkräftet |
-| FIX-R4-02 | 4 | ~~field_shopify_* Relikte~~ ✅ **GEFIXT (PATCH-014):** 4 Felder entfernt (0 Rows bewiesen) | | | ✅ erledigt 06.10. |
+| FIX-R4-02 | 4 | ~~field_shopify_* Relikte~~ **ENTKRÄFTET (Messartefakt #12):** Felder = LESENDE Webhook-Schnittstelle (ShopifyWebhookController schreibt vendor/price/image_url/status); DEV-Messung 0 rows = weil DEV keine Webhooks empfängt. PROD = 166 belebte rows (Guard rettete). **PATCH-014 (`54937ecd`) auf DEV REVERTIERT** | Philipp 06.10.: „das sind doch diese Produkte?" | — | ✅ entkräftet |
 | FIX-R4-03 | 4 | ~~Score-Basis-Doku~~ ✅ **GEFIXT (Skill):** `references/score-basis-notiz.md` (Max 102, structure(6)→Tags(8), nid 33 = 80 vs 72, Persistenz-Regel) | | | ✅ erledigt 06.10. |
 | FIX-R5-01 | 5 | ~~viewport-Duplikat~~ ✅ **GEFIXT (PATCH-004 `ab3dc39a`):** live `grep -c` = 1 (vorher 2) | | | ✅ erledigt 06.10. |
 | FIX-R5-02 | 5 | ✅ NOTIZ: robots.txt = 200 + Sitemap-Zeile OK → WAITING-179 (robots/sitemap) inhaltlich ERFÜLLT, schließbar bis Go-Live-Aktivierung | gate2_audit.sh B9 | WAITING prüfen/schließen | ✅ erfüllt |
