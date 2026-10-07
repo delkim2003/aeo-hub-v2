@@ -13,6 +13,7 @@ declare(strict_types=1);
  */
 
 use Drupal\node\NodeInterface;
+use Drupal\Core\Url;
 
 /**
  * Blog-Detail: Alle Props für die article-SDC (node--blog.html.twig) aufbereiten.
@@ -256,6 +257,7 @@ function aeo_theme_preprocess_page(array &$variables): void {
   $variables['items'] = aeo_theme_get_main_menu_items();
   $variables['footer_nav_links'] = aeo_theme_get_main_footer_links();
   $variables['footer_legal_links'] = aeo_theme_get_legal_footer_links();
+  $variables['login_url'] = Url::fromRoute('user.login', [], ['absolute' => FALSE])->toString();
 
   // Footer-Kontaktdaten aus Hub-Entity (auf ALLEN Seiten, nicht nur front).
   $hub_id = 'default';

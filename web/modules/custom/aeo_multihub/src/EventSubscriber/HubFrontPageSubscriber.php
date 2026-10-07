@@ -53,7 +53,9 @@ class HubFrontPageSubscriber implements EventSubscriberInterface {
     }
 
     // Don't redirect admin routes.
-    if (str_starts_with($path, '/admin') || str_starts_with($path, '/de/admin')) {
+    // The path is already confirmed as front page — cannot be admin.
+    // Guard kept for path-based safety.
+    if (str_starts_with($path, '/admin')) {
       return;
     }
 
