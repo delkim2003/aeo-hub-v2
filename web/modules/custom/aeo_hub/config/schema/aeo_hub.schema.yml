@@ -49,3 +49,6 @@ aeo_hub.settings:
     chat_budget_global_monthly:
       type: integer
       label: 'Budget global monatlich'
+    proofreading_endpoint:
+      type: string
+      label: 'LanguageTool API Base URL'

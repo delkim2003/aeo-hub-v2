@@ -6,6 +6,13 @@ answer_generator:
     - core/drupal.ajax
     - core/once
 
+aeo_recheck:
+  js:
+    js/recheck.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
 aeo_chat_test:
   version: 1.x
   js:

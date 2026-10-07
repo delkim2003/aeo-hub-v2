@@ -5,6 +5,7 @@ core_version_requirement: ^11
 package: AEO
 dependencies:
   - aeo_multihub:aeo_multihub
+  - aeo_sov:aeo_sov
   - block_content
   - image
   - file

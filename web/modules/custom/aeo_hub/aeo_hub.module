@@ -178,6 +178,41 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
     : '/aeo-api/generate-answer/' . $node->id();
   $form['#attached']['drupalSettings']['aeo_hub']['csrfToken'] = \Drupal::csrfToken()->get();
   $form['#attached']['drupalSettings']['aeo_hub']['isNew'] = $isNew;
+
+  // ── Rechtschreibprüfung-Button ──
+  // Füge einen Button in die Actions-Leiste, der die LanguageTool-Prüfung
+  // des Body-Textes anstößt. Die Logik liegt in js/recheck.js.
+  // Button in $form['actions'] gemäß Claro-Regel (kein Field-Widget).
+  $form['actions']['recheck'] = [
+    '#type' => 'button',
+    '#value' => t('✍️ Rechtschreibung prüfen'),
+    '#weight' => -3,
+    '#attributes' => [
+      'data-drupal-selector' => 'edit-recheck-button',
+    ],
+  ];
+
+  // Container für die Ergebnisliste (wird von JS befüllt).
+  $form['actions']['recheck_results'] = [
+    '#type' => 'container',
+    '#attributes' => [
+      'data-drupal-selector' => 'recheck-results',
+      'style' => 'margin-top:4px;font-size:0.9em;',
+    ],
+  ];
+
+  // DSGVO-Hinweis unter dem Button.
+  $form['actions']['recheck_notice'] = [
+    '#type' => 'container',
+    '#attributes' => [
+      'style' => 'margin-top:2px;font-size:0.8em;color:#666;',
+    ],
+    'notice_text' => [
+      '#markup' => 'Hinweis: Der Text wird zur Prüfung an die Gemini-API (Google, US-Server) gesendet. Mit Klick stimmen Sie zu. Ein self-hosted LanguageTool ist für die Produktion geplant.',
+    ],
+  ];
+
+  $form['#attached']['library'][] = 'aeo_hub/aeo_recheck';
 }
 
 /**

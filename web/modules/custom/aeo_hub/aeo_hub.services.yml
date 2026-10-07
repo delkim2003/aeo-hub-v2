@@ -45,6 +45,12 @@ services:
     class: Drupal\aeo_hub\Service\LlmTracker
     arguments: ['@database', '@state', '@request_stack', '@flood', '@datetime.time']
 
+  aeo_hub.proofreading:
+    class: Drupal\aeo_hub\Service\LlmProofreadingService
+    arguments: ['@aeo_sov.gemini_client']
+
+  Drupal\aeo_hub\Service\ProofreadingServiceInterface: '@aeo_hub.proofreading'
+
   media.oembed.resource_fetcher.nocookie:
     class: Drupal\aeo_hub\OEmbed\NocookieResourceFetcher
     decorates: media.oembed.resource_fetcher

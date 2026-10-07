@@ -1,3 +1,7 @@
 'use aeo answer generator':
   title: 'Use AEO answer generator'
   description: 'Allow users to generate AI answers via the AEO API (answer-first content).'
+
+'use aeo proofreading':
+  title: 'Use AEO proofreading'
+  description: 'Allow users to check spelling/grammar via the proofreading endpoint.'

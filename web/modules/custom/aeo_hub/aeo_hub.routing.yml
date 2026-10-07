@@ -124,6 +124,16 @@ aeo_hub.generate_answer_from_form:
   options:
     no_cache: TRUE
 
+aeo_hub.recheck_text:
+  path: '/aeo-api/recheck-text'
+  defaults:
+    _controller: '\Drupal\aeo_hub\Controller\RecheckController::check'
+  requirements:
+    _permission: 'use aeo proofreading'
+  methods: [POST]
+  options:
+    no_cache: TRUE
+
 aeo_hub.crawler_report:
   path: '/admin/reports/aeo-crawlers'
   defaults:
