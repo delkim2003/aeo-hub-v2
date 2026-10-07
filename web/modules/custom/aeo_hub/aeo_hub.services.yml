@@ -47,7 +47,7 @@ services:
 
   aeo_hub.proofreading:
     class: Drupal\aeo_hub\Service\LlmProofreadingService
-    arguments: ['@aeo_sov.gemini_client']
+    arguments: ['@ai.provider']
 
   Drupal\aeo_hub\Service\ProofreadingServiceInterface: '@aeo_hub.proofreading'
 

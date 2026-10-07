@@ -4,25 +4,32 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_hub\Service;
 
-use Drupal\aeo_sov\Service\GeminiFreeClient;
+use Drupal\ai\AiProviderInterface;
+use Drupal\ai\AiProviderPluginManager;
 
 /**
- * LLM-based proofreading service using GeminiFreeClient.
+ * LLM-based proofreading service using Drupal AI provider system.
  *
- * Calls the existing GeminiFreeClient with a targeted proofreading
- * prompt and returns matches in the same JSON format as the
- * ProofreadingServiceInterface expects.
+ * Uses the configured AI provider (OpenRouter via OpenAI-compatible API)
+ * with a targeted proofreading prompt and returns matches in the same
+ * JSON format as the ProofreadingServiceInterface expects.
  *
  * The LanguageToolProofreadingService remains available as an
  * alternative backend if needed.
  */
 final class LlmProofreadingService implements ProofreadingServiceInterface {
 
+  /** The full provider+model simple option string (provider__model). */
+  const string PROVIDER_OPTION = 'openai__google/gemma-4-31b-it:free';
+
+  /** The model ID passed to the provider's chat method. */
+  const string MODEL_ID = 'google/gemma-4-31b-it:free';
+
   /**
    *
    */
   public function __construct(
-    private readonly GeminiFreeClient $geminiClient,
+    private readonly AiProviderPluginManager $aiProviderManager,
   ) {
   }
 
@@ -49,21 +56,30 @@ TEXT:
 ' . $text;
 
     try {
-      $result = $this->geminiClient->chat($prompt, [
-        'model' => 'gemini:gemini-2.5-flash',
-        'json_mode' => TRUE,
-        'temperature' => 0.1,
-        'max_tokens' => 4096,
+      $provider = $this->aiProviderManager->loadProviderFromSimpleOption(static::PROVIDER_OPTION);
+      if ($provider === NULL) {
+        throw new \RuntimeException('AI provider not available: ' . static::PROVIDER_OPTION);
+      }
+
+      // Enable JSON response format for this call.
+      $provider->setConfiguration([
+        'response_format' => [
+          'type' => 'json_object',
+        ],
       ]);
 
-      $content = (string) ($result['content'] ?? '');
+      $result = $provider->chat([
+        ['role' => 'user', 'content' => $prompt],
+      ], static::MODEL_ID, ['skip_moderation']);
+
+      $content = (string) ($result->getNormalized()->getText() ?? '');
       if ($content === '') {
         return ['matches' => []];
       }
 
       // Extract JSON from the response (handle possible markdown code fences).
       $jsonStr = $content;
-      if (preg_match('/```(?:json)?\\s*([\\s\\S]*?)\\s*```/', $content, $m)) {
+      if (preg_match('/```(?:json)?\s*([\s\S]*?)\s*```/', $content, $m)) {
         $jsonStr = $m[1];
       }
 

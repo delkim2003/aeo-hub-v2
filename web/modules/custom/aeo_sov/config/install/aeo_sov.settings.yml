@@ -1,7 +1,7 @@
 engines:
   gemini_free:
     label: 'Gemini Free (Google Search)'
-    model: 'gemini:gemini-2.5-flash'
+    model: 'openai__google/gemma-4-31b-it:free'
     provider: 'gemini_free'
   chatgpt:
     label: 'ChatGPT (OpenAI)'

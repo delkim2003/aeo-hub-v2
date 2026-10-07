@@ -29,6 +29,7 @@ parameters:
         -
             identifier: method.notFound
             paths:
+                - web/modules/custom/aeo_hub/src/Service/LlmProofreadingService.php
                 - web/modules/custom/aeo_analytics/src/Controller/TeamerDashboardController.php
                 - web/modules/custom/aeo_hub/src/Controller/CrawlerReportController.php
         # Injected dependencies stored for future use

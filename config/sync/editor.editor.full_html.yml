@@ -47,11 +47,11 @@ settings:
       plugins:
         ai_ckeditor_help:
           enabled: true
-          provider: 'openai:gemini-2.5-flash'
+          provider: 'openai__google/gemma-4-31b-it:free'
         ai_ckeditor_spellfix:
           enabled: true
-          provider: 'openai:gemini-2.5-flash'
-      provider: 'openai:gemini-2.5-flash'
+          provider: 'openai__google/gemma-4-31b-it:free'
+      provider: 'openai__google/gemma-4-31b-it:free'
     ai_ckeditor_balloon_menu: {}
     ckeditor5_codeBlock:
       languages:
