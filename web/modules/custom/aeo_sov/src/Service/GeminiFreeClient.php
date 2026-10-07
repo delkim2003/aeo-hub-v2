@@ -37,7 +37,7 @@ final class GeminiFreeClient {
     }
 
     $apiKey = $this->getApiKey();
-    $model = preg_replace('/^gemini:/', '', $model) ?: 'gemini-2.0-flash';
+    $model = preg_replace('/^gemini:/', '', $model) ?: 'gemini-2.5-flash';
     $maxTokens = $options['max_tokens'] ?? 4096;
     $temperature = $options['temperature'] ?? 0.7;
 

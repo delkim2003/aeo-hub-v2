@@ -50,7 +50,7 @@ TEXT:
 
     try {
       $result = $this->geminiClient->chat($prompt, [
-        'model' => 'gemini:gemini-2.0-flash',
+        'model' => 'gemini:gemini-2.5-flash',
         'json_mode' => TRUE,
         'temperature' => 0.1,
         'max_tokens' => 4096,

@@ -47,11 +47,11 @@ settings:
       plugins:
         ai_ckeditor_help:
           enabled: true
-          provider: 'openai:gemini-2.0-flash'
+          provider: 'openai:gemini-2.5-flash'
         ai_ckeditor_spellfix:
           enabled: true
-          provider: 'openai:gemini-2.0-flash'
-      provider: 'openai:gemini-2.0-flash'
+          provider: 'openai:gemini-2.5-flash'
+      provider: 'openai:gemini-2.5-flash'
     ckeditor5_codeBlock:
       languages:
         -
