@@ -6,6 +6,7 @@ dependencies:
     - filter.format.full_html
   module:
     - ckeditor5
+    - ai_ckeditor
 _core:
   default_config_hash: 4mmJmN8kEiUf9aytnx0QPOORBNL5JaF_ijXRwOm2stg
 format: full_html
@@ -34,7 +35,23 @@ settings:
       - codeBlock
       - '|'
       - sourceEditing
+      - '|'
+      - aickeditor
   plugins:
+    ai_ckeditor_ai:
+      dialog:
+        autoresize: 'min-width: 600px'
+        height: '750'
+        width: '900'
+        dialog_class: ai-ckeditor-modal
+      plugins:
+        ai_ckeditor_help:
+          enabled: true
+          provider: 'openai:gemini-2.0-flash'
+        ai_ckeditor_spellfix:
+          enabled: true
+          provider: 'openai:gemini-2.0-flash'
+      provider: 'openai:gemini-2.0-flash'
     ckeditor5_codeBlock:
       languages:
         -

@@ -22,5 +22,6 @@ permissions:
   - 'access site-wide contact form'
   - 'delete own files'
   - 'opt-in or out of matomo tracking'
+  - 'use ai ckeditor'
   - 'use text format basic_html'
   - 'view media'

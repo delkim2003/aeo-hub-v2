@@ -1,0 +1,21 @@
+uuid: 01d5e60c-70c4-40b2-89eb-a9d68e9475cb
+langcode: de
+status: true
+dependencies:
+  enforced:
+    module:
+      - ai_ckeditor
+_core:
+  default_config_hash: e7IFiVOD88JJELdj1eEZ4SGQ54VBosXXZpqizSMgMOY
+id: ai_ckeditor_modify
+label: 'KI CKEditor-Änderungsaufforderung'
+variables:
+  -
+    name: modifyPrompt
+    help_text: 'User-provided prompt, instructing how to modify the selected text'
+    required: true
+  -
+    name: inputText
+    help_text: 'The input text to modify'
+    required: true
+tokens: {  }

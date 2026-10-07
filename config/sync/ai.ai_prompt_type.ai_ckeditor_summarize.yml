@@ -1,0 +1,17 @@
+uuid: e51d9bf9-a1b9-4ff8-ba4c-918c3c7cd6a5
+langcode: de
+status: true
+dependencies:
+  enforced:
+    module:
+      - ai_ckeditor
+_core:
+  default_config_hash: KCDIr2tFfDB15evqCQpDN4HO69u-vReV0jnZWSjYF_o
+id: ai_ckeditor_summarize
+label: 'KI CKEditor-Zusammenfassungsaufforderung'
+variables:
+  -
+    name: inputText
+    help_text: 'The input text to summarize'
+    required: true
+tokens: {  }

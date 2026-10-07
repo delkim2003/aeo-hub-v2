@@ -26,6 +26,7 @@ permissions:
   - 'edit own blog content'
   - 'edit own faq content'
   - 'use aeo answer generator'
+  - 'use aeo proofreading'
   - 'use editorial transition draft_needs_review'
   - 'use editorial transition needs_review_draft'
   - 'use text format basic_html'

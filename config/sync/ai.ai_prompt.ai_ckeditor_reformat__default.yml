@@ -1,0 +1,13 @@
+uuid: 3835e9cb-5d80-4d2d-af61-c697bf8ca36f
+langcode: de
+status: true
+dependencies:
+  enforced:
+    module:
+      - ai_ckeditor
+_core:
+  default_config_hash: szKJp7jVTmKQGtoZs8-qqkkMLA3Y9VQzJPTHWKfPwc8
+id: ai_ckeditor_reformat__default
+label: 'Standardaufforderung zum Neuformatieren von CKEditor-Text'
+type: ai_ckeditor_reformat
+prompt: "Bitte korrigieren Sie diesen Text so, dass er mit semantischem HTML markiert wird und nur Listen, Überschriften oder Absatz-Tags verwendet:\r\n{inputText}\n"

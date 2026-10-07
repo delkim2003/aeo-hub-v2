@@ -6,6 +6,9 @@ module:
   aeo_hub: 0
   aeo_multihub: 0
   aeo_sov: 0
+  ai: 0
+  ai_ckeditor: 0
+  ai_provider_openai: 0
   announcements_feed: 0
   big_pipe: 0
   block: 0
@@ -30,6 +33,7 @@ module:
   honeypot: 0
   hreflang: 0
   image: 0
+  key: 0
   language: 0
   layout_builder: 0
   layout_discovery: 0

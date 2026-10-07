@@ -63,6 +63,7 @@ permissions:
   - 'revert all revisions'
   - 'use aeo answer generator'
   - 'use aeo live score'
+  - 'use aeo proofreading'
   - 'use editorial transition draft_needs_review'
   - 'use editorial transition needs_review_draft'
   - 'view all revisions'

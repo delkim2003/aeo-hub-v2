@@ -6,7 +6,7 @@ dependencies:
     - editor
 _core:
   default_config_hash: vpZysv3RHJjhYzq7O_q5q8mVlHdrSzKELmXyiX6RtV0
-name: 'Vollständiges HTML'
+name: 'Vollständiges HTML — inkl. KI-Korrektorat (ai_ckeditor)'
 format: full_html
 weight: 2
 filters:
@@ -40,3 +40,4 @@ filters:
     status: true
     weight: 15
     settings: {  }
+description: 'Die KI-Textprüfung sendet den Text zur Verarbeitung an die Google Gemini API (kostenlos). Bei sensiblen Inhalten bitte nicht nutzen.'

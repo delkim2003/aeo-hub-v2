@@ -17,6 +17,9 @@
     "require": {
         "composer/installers": "^2.3",
         "dompdf/dompdf": "^3.0",
+        "drupal/ai": "^1.5",
+        "drupal/ai_ckeditor": "^1.4",
+        "drupal/ai_provider_openai": "^1.2",
         "drupal/contact_storage": "^1.5",
         "drupal/core-composer-scaffold": "^11.4",
         "drupal/core-project-message": "^11.4",

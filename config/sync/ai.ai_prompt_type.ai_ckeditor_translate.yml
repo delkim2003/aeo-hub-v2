@@ -1,0 +1,25 @@
+uuid: a4b99dfe-ff1d-4101-bff6-e14b991a3ec2
+langcode: de
+status: true
+dependencies:
+  enforced:
+    module:
+      - ai_ckeditor
+_core:
+  default_config_hash: Gbqe_f_D2o6CQHs3Iqyij57vju6AFnkiGWgwg65qqAw
+id: ai_ckeditor_translate
+label: 'KI CKEditor-Übersetzungsaufforderung'
+variables:
+  -
+    name: lang
+    help_text: 'The language name to translate the selected text to'
+    required: true
+  -
+    name: context
+    help_text: 'Optional translation context'
+    required: false
+  -
+    name: inputText
+    help_text: 'The input text to translate'
+    required: true
+tokens: {  }
