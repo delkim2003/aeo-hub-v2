@@ -20,10 +20,10 @@ use Drupal\ai\AiProviderPluginManager;
 final class LlmProofreadingService implements ProofreadingServiceInterface {
 
   /** The full provider+model simple option string (provider__model). */
-  const string PROVIDER_OPTION = 'openai__google/gemma-4-31b-it:free';
+  const string PROVIDER_OPTION = 'openai__openai/gpt-4o-mini';
 
   /** The model ID passed to the provider's chat method. */
-  const string MODEL_ID = 'google/gemma-4-31b-it:free';
+  const string MODEL_ID = 'openai/gpt-4o-mini';
 
   /**
    *

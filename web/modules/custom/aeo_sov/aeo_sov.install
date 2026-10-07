@@ -198,7 +198,7 @@ function aeo_sov_update_8002(&$sandbox): void {
   \Drupal::configFactory()->getEditable('aeo_sov.settings')
     ->set('engines.gemini_free', [
       'label' => 'Gemini Free (Google Search)',
-      'model' => 'openai__google/gemma-4-31b-it:free',
+      'model' => 'openai__openai/gpt-4o-mini',
       'provider' => 'gemini_free',
     ])
     ->set('gemini_api_key', '')
