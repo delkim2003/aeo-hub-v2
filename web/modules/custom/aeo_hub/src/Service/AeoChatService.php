@@ -223,20 +223,13 @@ final class AeoChatService implements AeoChatServiceInterface {
           $productPriceFloat = (float) $price;
           $productMeta .= 'Preis: ' . $price . ' €';
         }
-        // kg-Preis aus Titel oder Variants-JSON ermitteln
+        // kg-Preis aus Variants-JSON oder Titel ermitteln
+        // Reihenfolge: 1. variants_json.grams (höchste Präzision), 2. Titel-Regex, 3. Fallback
         $weightKg = 0.0;
         $title = $node->getTitle();
-        // Bündel-Erkennung (3+1, 2+1, Aktion, Set): Titel-Gewicht NICHT verwenden
-        $isBundle = preg_match('/3\\+1|2\\+1|aktion|set/iu', $title);
-        if (!$isBundle) {
-          if (preg_match('/\\b(\\d+[\\.,]?\\d*)\\s*kg\\b/i', $title, $m)) {
-            $weightKg = (float) str_replace(',', '.', $m[1]);
-          }
-          elseif (preg_match('/\\b(\\d+[\\.,]?\\d*)\\s*g\\b/i', $title, $m)) {
-            $weightKg = (float) str_replace(',', '.', $m[1]) / 1000.0;
-          }
-        }
-        if ($weightKg <= 0.0 && $node->hasField('field_shopify_variants_json') && !$node->get('field_shopify_variants_json')->isEmpty()) {
+
+        // 1. variants_json.grams hat IMMER Vorrang (Shopify liefert präzises Gewicht)
+        if ($node->hasField('field_shopify_variants_json') && !$node->get('field_shopify_variants_json')->isEmpty()) {
           $variants = json_decode($node->get('field_shopify_variants_json')->value, TRUE);
           if (is_array($variants) && count($variants) > 0 && isset($variants[0]['grams'])) {
             $grams = (float) $variants[0]['grams'];
@@ -244,6 +237,23 @@ final class AeoChatService implements AeoChatServiceInterface {
               $weightKg = $grams / 1000.0;
             }
           }
+        }
+
+        // 2. Fallback: Titel-Regex, aber NICHT bei Bündeln (3+1, 2+1, Aktion, Set)
+        if ($weightKg <= 0.0) {
+          $isBundle = preg_match('/3\\+1|2\\+1|aktion|set/iu', $title);
+          if (!$isBundle) {
+            if (preg_match('/\\b(\\d+[\\.,]?\\d*)\\s*kg\\b/i', $title, $m)) {
+              $weightKg = (float) str_replace(',', '.', $m[1]);
+            }
+            elseif (preg_match('/\\b(\\d+[\\.,]?\\d*)\\s*g\\b/i', $title, $m)) {
+              $weightKg = (float) str_replace(',', '.', $m[1]) / 1000.0;
+            }
+          }
+        }
+        else {
+          // Already have weight from variants_json — check bundle flag for fallback text
+          $isBundle = preg_match('/3\\+1|2\\+1|aktion|set/iu', $title);
         }
         if ($weightKg > 0.0 && $price !== '') {
           $priceFloat = (float) $price;
