@@ -10,4 +10,4 @@ _core:
 id: ai_ckeditor_spellfix__default
 label: 'Standardaufforderung zum Korrigieren der Rechtschreibung von CKEditor-Text'
 type: ai_ckeditor_spellfix
-prompt: "Bewerten Sie nur die technische Grammatik, keine Stilvorschläge.\r\nIch ziehe den Stecker aus der Steckdose, wenn Sie die Grenzen dieses Bereichs überschreiten.\r\nKorrigieren Sie die Rechtschreibung und Interpunktion im folgenden Text.\r\nErklären Sie nicht, was Sie behoben haben oder warum Sie es behoben haben.\r\nGeben Sie nur den korrigierten Text zurück (in derselben Sprache wie der Quelltext):\r\n{inputText}\n"
+prompt: "Korrigieren Sie ausschließlich Rechtschreibfehler, Grammatik und Zeichensetzung im folgenden Text.\r\nNehmen Sie KEINE stilistischen Änderungen vor.\r\nÄndern Sie NICHT den Satzbau, falls er grammatikalisch korrekt ist.\r\nFühren Sie KEINE Umschreibungen, Kürzungen oder Erweiterungen durch.\r\nErklären Sie nicht, was Sie behoben haben oder warum.\r\nGeben Sie NUR den korrigierten Text zurück (in derselben Sprache wie der Quelltext):\r\n{inputText}\n"

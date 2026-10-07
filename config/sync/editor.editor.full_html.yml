@@ -45,14 +45,10 @@ settings:
         width: '900'
         dialog_class: ai-ckeditor-modal
       plugins:
-        ai_ckeditor_help:
-          enabled: true
-          provider: 'openai__openai/gpt-4o-mini'
         ai_ckeditor_spellfix:
           enabled: true
           provider: 'openai__openai/gpt-4o-mini'
       provider: 'openai__openai/gpt-4o-mini'
-    ai_ckeditor_balloon_menu: {}
     ckeditor5_codeBlock:
       languages:
         -
