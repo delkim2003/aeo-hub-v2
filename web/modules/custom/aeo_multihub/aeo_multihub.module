@@ -373,84 +373,170 @@ function aeo_multihub_preprocess_node__blog(array &$variables): void {
     return;
   }
 
-  if (!$node->hasField('field_faq_items') || $node->get('field_faq_items')->isEmpty()) {
-    return;
+  // ── Feature A: FAQ-Accordion-Block ──
+  if ($node->hasField('field_faq_items') && !$node->get('field_faq_items')->isEmpty()) {
+    $faqItems = $node->get('field_faq_items')->referencedEntities();
+    if (!empty($faqItems)) {
+      $items = [];
+      $cacheTags = $node->getCacheTags();
+
+      foreach ($faqItems as $faqItem) {
+        if (!($faqItem instanceof ParagraphInterface)) {
+          continue;
+        }
+        if ($faqItem->bundle() !== 'faq_item') {
+          continue;
+        }
+
+        $question = '';
+        if ($faqItem->hasField('field_question') && !$faqItem->get('field_question')->isEmpty()) {
+          $question = $faqItem->get('field_question')->value;
+        }
+
+        $answer = '';
+        if ($faqItem->hasField('field_answer') && !$faqItem->get('field_answer')->isEmpty()) {
+          $answer = $faqItem->get('field_answer')->value;
+        }
+
+        if ($question === '' || $answer === '') {
+          continue;
+        }
+
+        $cacheTags = array_merge($cacheTags, $faqItem->getCacheTags());
+
+        $items[] = [
+          '#type' => 'html_tag',
+          '#tag' => 'details',
+          '#attributes' => ['class' => ['aeo-faq-item']],
+          'summary' => [
+            '#type' => 'html_tag',
+            '#tag' => 'summary',
+            '#value' => $question,
+          ],
+          'answer' => [
+            '#type' => 'html_tag',
+            '#tag' => 'div',
+            '#attributes' => ['class' => ['aeo-faq-answer']],
+            '#value' => $answer,
+          ],
+        ];
+      }
+
+      if (!empty($items)) {
+        $variables['content']['faq_block'] = [
+          '#theme' => 'container',
+          '#children' => [
+            'heading' => [
+              '#type' => 'html_tag',
+              '#tag' => 'h2',
+              '#value' => t('Häufige Fragen'),
+              '#attributes' => ['class' => ['aeo-faq-heading']],
+            ],
+            'items' => $items,
+          ],
+          '#attributes' => ['class' => ['aeo-faq-block']],
+          '#weight' => 10,
+          '#cache' => ['tags' => array_unique($cacheTags)],
+        ];
+        $variables['#attached']['library'][] = 'aeo_multihub/aeo-faq';
+      }
+    }
   }
 
-  $faqItems = $node->get('field_faq_items')->referencedEntities();
-  if (empty($faqItems)) {
-    return;
+  // ── Feature B: Author Bio Block ──
+  // Show author name, bio, photo, and link when the blog has a reference.
+  if ($node->hasField('field_autor_reference') && !$node->get('field_autor_reference')->isEmpty()) {
+    $autorNodes = $node->get('field_autor_reference')->referencedEntities();
+    if (!empty($autorNodes)) {
+      $autorNode = reset($autorNodes);
+      if ($autorNode instanceof NodeInterface) {
+        $cacheTags = $node->getCacheTags();
+        $children = [];
+
+        // Author name (linked)
+        $autorUrl = $autorNode->toUrl('canonical', ['absolute' => FALSE]);
+        $name = $autorNode->getTitle();
+        $children['name'] = [
+          '#type' => 'html_tag',
+          '#tag' => 'h3',
+          '#value' => [
+            '#type' => 'link',
+            '#title' => $name,
+            '#url' => $autorUrl,
+            '#options' => ['attributes' => ['rel' => 'author']],
+          ],
+          '#attributes' => ['class' => ['aeo-author-name']],
+        ];
+
+        // Role
+        if ($autorNode->hasField('field_autor_rolle') && !$autorNode->get('field_autor_rolle')->isEmpty()) {
+          $children['role'] = [
+            '#type' => 'html_tag',
+            '#tag' => 'div',
+            '#value' => $autorNode->get('field_autor_rolle')->value,
+            '#attributes' => ['class' => ['aeo-author-role']],
+          ];
+        }
+
+        // Author bio
+        if ($autorNode->hasField('field_autor_bio') && !$autorNode->get('field_autor_bio')->isEmpty()) {
+          $children['bio'] = [
+            '#type' => 'html_tag',
+            '#tag' => 'p',
+            '#value' => $autorNode->get('field_autor_bio')->value,
+            '#attributes' => ['class' => ['aeo-author-bio']],
+          ];
+        }
+
+        // Author image
+        if ($autorNode->hasField('field_autor_image') && !$autorNode->get('field_autor_image')->isEmpty()) {
+          /** @var \Drupal\file\FileInterface|null $imgEntity */
+          $imgEntity = $autorNode->get('field_autor_image')->entity;
+          if ($imgEntity) {
+            try {
+              $imgUrl = \Drupal::service('file_url_generator')
+                ->generateAbsoluteString($imgEntity->getFileUri());
+              $children['image'] = [
+                '#type' => 'html_tag',
+                '#tag' => 'img',
+                '#attributes' => [
+                  'src' => $imgUrl,
+                  'alt' => $name,
+                  'class' => ['aeo-author-image'],
+                  'loading' => 'lazy',
+                ],
+              ];
+            }
+            catch (\Throwable) {
+              // Image URL generation failed — skip image.
+            }
+          }
+        }
+
+        $cacheTags = array_merge($cacheTags, $autorNode->getCacheTags());
+
+        $variables['content']['author_bio'] = [
+          '#theme' => 'container',
+          '#children' => [
+            'heading' => [
+              '#type' => 'html_tag',
+              '#tag' => 'h2',
+              '#value' => t('Über den Autor'),
+              '#attributes' => ['class' => ['aeo-author-heading']],
+            ],
+            'info' => [
+              '#theme' => 'container',
+              '#children' => $children,
+              '#attributes' => ['class' => ['aeo-author-info']],
+            ],
+          ],
+          '#attributes' => ['class' => ['aeo-author-block']],
+          '#weight' => 15,
+          '#cache' => ['tags' => array_unique($cacheTags)],
+        ];
+      }
+    }
   }
-
-  $items = [];
-  $cacheTags = $node->getCacheTags();
-
-  foreach ($faqItems as $faqItem) {
-    if (!($faqItem instanceof ParagraphInterface)) {
-      continue;
-    }
-    if ($faqItem->bundle() !== 'faq_item') {
-      continue;
-    }
-
-    $question = '';
-    if ($faqItem->hasField('field_question') && !$faqItem->get('field_question')->isEmpty()) {
-      $question = $faqItem->get('field_question')->value;
-    }
-
-    $answer = '';
-    if ($faqItem->hasField('field_answer') && !$faqItem->get('field_answer')->isEmpty()) {
-      $answer = $faqItem->get('field_answer')->value;
-    }
-
-    if ($question === '' || $answer === '') {
-      continue;
-    }
-
-    $cacheTags = array_merge($cacheTags, $faqItem->getCacheTags());
-
-    $items[] = [
-      '#type' => 'html_tag',
-      '#tag' => 'details',
-      '#attributes' => ['class' => ['aeo-faq-item']],
-      'summary' => [
-        '#type' => 'html_tag',
-        '#tag' => 'summary',
-        '#value' => $question,
-      ],
-      'answer' => [
-        '#type' => 'html_tag',
-        '#tag' => 'div',
-        '#attributes' => ['class' => ['aeo-faq-answer']],
-        '#value' => $answer,
-      ],
-    ];
-  }
-
-  if (empty($items)) {
-    return;
-  }
-
-  $block = [
-    '#theme' => 'container',
-    '#children' => [
-      'heading' => [
-        '#type' => 'html_tag',
-        '#tag' => 'h2',
-        '#value' => t('Häufige Fragen'),
-        '#attributes' => ['class' => ['aeo-faq-heading']],
-      ],
-      'items' => $items,
-    ],
-    '#attributes' => ['class' => ['aeo-faq-block']],
-    '#weight' => 10,
-    '#cache' => [
-      'tags' => array_unique($cacheTags),
-    ],
-  ];
-
-  $variables['content']['faq_block'] = $block;
-  $variables['#attached']['library'][] = 'aeo_multihub/aeo-faq';
 }
 
 /**

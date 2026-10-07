@@ -1633,3 +1633,86 @@ function aeo_multihub_update_8026(): void {
   \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
   \Drupal::entityTypeManager()->clearCachedDefinitions();
 }
+
+/**
+ * PATCH-2026-10-07-006: Add field_autor_rolle (string) to autor content type.
+ */
+function aeo_multihub_update_8027(&$sandbox): void {
+  $etm = \Drupal::entityTypeManager();
+  $fs_storage = $etm->getStorage('field_storage_config');
+  $fc_storage = $etm->getStorage('field_config');
+
+  // ── 1. Field storage: field_autor_rolle (string) ──
+  if ($fs_storage->load('node.field_autor_rolle') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_autor_rolle',
+      'entity_type' => 'node',
+      'type' => 'string',
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── 2. Field config on node.autor ──
+  if ($fc_storage->load('node.autor.field_autor_rolle') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('node.field_autor_rolle'),
+      'bundle' => 'autor',
+      'label' => 'Rolle',
+      'description' => 'z.B. Chefredakteur, Köder-Experte',
+      'required' => FALSE,
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── 3. Form display: add field_autor_rolle ──
+  $fd = $etm->getStorage('entity_form_display')->load('node.autor.default');
+  if ($fd) {
+    $fd->setComponent('field_autor_rolle', [
+      'type' => 'string_textfield',
+      'weight' => 10,
+      'region' => 'content',
+    ]);
+    $fd->save();
+  }
+
+  // ── 4. View display: show field_autor_rolle ──
+  $vd = $etm->getStorage('entity_view_display')->load('node.autor.default');
+  if ($vd) {
+    $vd->setComponent('field_autor_rolle', [
+      'type' => 'string',
+      'weight' => 0.5,
+      'label' => 'inline',
+      'region' => 'content',
+    ]);
+    $vd->save();
+  }
+
+  // ── 5. Verify: create a test autor node and show field values ──
+  $existing_test = $etm->getStorage('node')->loadByProperties(['title' => 'Test-Autor-Profil']);
+  if (empty($existing_test)) {
+    $test_autor = $etm->getStorage('node')->create([
+      'type' => 'autor',
+      'title' => 'Test-Autor-Profil',
+      'field_autor_bio' => 'Das ist ein Test-Autor für die Entwicklungsverifikation.',
+      'field_autor_rolle' => 'Chefredakteur',
+      'status' => 1,
+    ]);
+    $test_autor->save();
+
+    $loaded = $etm->getStorage('node')->load($test_autor->id());
+    if ($loaded instanceof NodeInterface) {
+      $bio = $loaded->hasField('field_autor_bio') ? $loaded->get('field_autor_bio')->value : '';
+      $rolle = $loaded->hasField('field_autor_rolle') ? $loaded->get('field_autor_rolle')->value : '';
+      \Drupal::messenger()->addStatus(t('Test-Autor angelegt: @title — Bio: @bio — Rolle: @rolle', [
+        '@title' => $loaded->getTitle(),
+        '@bio' => mb_substr($bio, 0, 50),
+        '@rolle' => $rolle,
+      ]));
+    }
+  }
+
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+}
+
