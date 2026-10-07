@@ -109,7 +109,7 @@ final class ChatApiController extends ControllerBase {
 
     // Skip flood control for debug/localhost requests (127.0.0.1, ::1)
     // Prevents debug/test sessions from filling the flood table.
-    if (!$this->isPrivateIp($ip)) {
+    if (!(PHP_SAPI === 'cli' || $this->isPrivateIp($ip))) {
       $floodKey = 'aeo_chat_' . $clientKey;
       if (!$this->flood->isAllowed($floodKey, 3, 30)) {
         return new JsonResponse(['error' => 'Too many requests'], 429);
