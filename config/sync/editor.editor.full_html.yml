@@ -52,6 +52,7 @@ settings:
           enabled: true
           provider: 'openai:gemini-2.5-flash'
       provider: 'openai:gemini-2.5-flash'
+    ai_ckeditor_balloon_menu: {}
     ckeditor5_codeBlock:
       languages:
         -

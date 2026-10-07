@@ -1,0 +1,20 @@
+diff --git a/web/modules/contrib/ai_ckeditor/src/AiCKEditorPluginBase.php b/web/modules/contrib/ai_ckeditor/src/AiCKEditorPluginBase.php
+index 69d9c4c..a8f3e1a 100644
+--- a/web/modules/contrib/ai_ckeditor/src/AiCKEditorPluginBase.php
++++ b/web/modules/contrib/ai_ckeditor/src/AiCKEditorPluginBase.php
+@@ -259,6 +259,15 @@
+       if (is_string($selected_text) && $selected_text !== '') {
+         $selected_text = Html::decodeEntities($selected_text);
+         $selected_text = str_replace("\xC2\xA0", ' ', $selected_text);
++        // Sanitize selected text: CKEditor stringify() returns raw HTML
++        // with internal data-list-item-id/data-marker-* attributes that
++        // are useless for the LLM and waste tokens. Strip all HTML to
++        // plaintext so the AI receives clean content.
++        $selected_text = strip_tags($selected_text);
++        $selected_text = preg_replace('/\\s{3,}/', ' ', $selected_text);
++        $selected_text = trim($selected_text);
++        // Update storage so ajaxGenerate() also receives sanitized text.
++        $form_state->setStorage(['selected_text' => $selected_text]);
+       }
+
+       $form['selected_text'] = [
