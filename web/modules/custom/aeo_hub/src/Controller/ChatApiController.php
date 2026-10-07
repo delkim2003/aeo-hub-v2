@@ -107,18 +107,22 @@ final class ChatApiController extends ControllerBase {
     $ip = $request->getClientIp() ?? 'unknown';
     $clientKey = $this->aggregateIpv6($ip);
 
-    $floodKey = 'aeo_chat_' . $clientKey;
-    if (!$this->flood->isAllowed($floodKey, 3, 30)) {
-      return new JsonResponse(['error' => 'Too many requests'], 429);
-    }
-    $this->flood->register($floodKey, 30);
+    // Skip flood control for debug/localhost requests (127.0.0.1, ::1)
+    // Prevents debug/test sessions from filling the flood table.
+    if (!$this->isPrivateIp($ip)) {
+      $floodKey = 'aeo_chat_' . $clientKey;
+      if (!$this->flood->isAllowed($floodKey, 3, 30)) {
+        return new JsonResponse(['error' => 'Too many requests'], 429);
+      }
+      $this->flood->register($floodKey, 30);
 
-    $minuteKey = 'aeo_chat_global_minute_' . date('YmdHi');
-    $minuteCount = (int) $this->state->get($minuteKey, 0);
-    if ($minuteCount > 50) {
-      return new JsonResponse(['error' => 'Too many requests'], 429);
+      $minuteKey = 'aeo_chat_global_minute_' . date('YmdHi');
+      $minuteCount = (int) $this->state->get($minuteKey, 0);
+      if ($minuteCount > 50) {
+        return new JsonResponse(['error' => 'Too many requests'], 429);
+      }
+      $this->state->set($minuteKey, $minuteCount + 1);
     }
-    $this->state->set($minuteKey, $minuteCount + 1);
 
     if (!$this->budget->isAllowed($clientKey)) {
       return new JsonResponse([
@@ -246,6 +250,25 @@ final class ChatApiController extends ControllerBase {
       }
     }
     return $ip;
+  }
+
+  /**
+   * Check if an IP is private/localhost (debug session detection).
+   *
+   * Prevents debug/CLI/test sessions from filling the flood table.
+   * Same pattern as LlmTracker::isPrivateIp().
+   */
+  private function isPrivateIp(string $ip): bool {
+    if ($ip === '127.0.0.1' || $ip === '::1' || $ip === 'unknown') {
+      return TRUE;
+    }
+    $long = ip2long($ip);
+    if ($long === FALSE) {
+      return FALSE;
+    }
+    return ($long >= ip2long('10.0.0.0') && $long <= ip2long('10.255.255.255'))
+      || ($long >= ip2long('172.16.0.0') && $long <= ip2long('172.31.255.255'))
+      || ($long >= ip2long('192.168.0.0') && $long <= ip2long('192.168.255.255'));
   }
 
 }
