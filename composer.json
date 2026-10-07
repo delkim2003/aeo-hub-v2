@@ -68,7 +68,8 @@
             "php-tuf/composer-integration": true,
             "symfony/runtime": true
         },
-        "sort-packages": true
+        "sort-packages": true,
+        "platform-check": false
     },
     "extra": {
         "drupal-scaffold": {
