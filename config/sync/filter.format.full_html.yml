@@ -40,4 +40,3 @@ filters:
     status: true
     weight: 15
     settings: {  }
-description: 'Die KI-Textprüfung sendet den Text zur Verarbeitung an OpenRouter (USA) und wird dort mit dem Modell gpt-4o-mini verarbeitet. Bei sensiblen Inhalten bitte nicht nutzen.'
