@@ -7,3 +7,6 @@
 |---|--------|-----|-------------|---------------|
 | 1 | T4 XSS | `$g['stem']` escaped (`htmlspecialchars`, Datei-Standard) | `DashboardController.php:178` | Readback Z.178 ✓ · Gegenprobe raw=0 ✓ · php -l ok · phpstan [OK] 0 errors · drush cr ok |
 | 2 | T24 Exception-Leak | getMessage() nur noch ins Log (`logger(aeo_challenges)` via LoggerChannelTrait), User-seitig generische Meldung | `ChallengeAdminController.php:207,235` · `ChallengeTeamerController.php:151` | 3/3 Edits asserted ✓ · Gegenprobe Alt-Text=0 ✓ · php -l ok · phpstan [OK] 0 errors |
+| 2b | T24 Korrektur | 2a nutzte Trait-Methode `logger()` (gibt es nicht — Core heißt `getLogger()`) → phpstan 3 errors; korrigiert zu `getLogger()` | gleiche 3 Stellen | 3/3 Ersetzungen asserted ✓ · **phpstan-Gate VOR Commit: exit 0 [OK] 0 errors** · php -l ok |
+
+> **Prozess-Lektion 2a:** Commit lief trotz phpstan exit 1 raus (Verify-Skript ohne Gate-Assert). Ab Fix 2b: phpstan-Assert VOR jedem Commit.

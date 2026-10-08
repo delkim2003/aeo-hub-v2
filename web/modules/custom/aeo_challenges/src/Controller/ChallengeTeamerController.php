@@ -148,7 +148,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
             $balance = $this->creditService->getBalance($userId);
           }
           catch (\Throwable $e) {
-            $this->logger('aeo_challenges')->error('Credit redeem fehlgeschlagen: @msg', ['@msg' => $e->getMessage()]);
+            $this->getLogger('aeo_challenges')->error('Credit redeem fehlgeschlagen: @msg', ['@msg' => $e->getMessage()]);
             $this->messenger()->addError(t('Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen oder den Administrator kontaktieren.'));
           }
         }
