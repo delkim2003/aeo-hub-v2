@@ -10,3 +10,4 @@
 | 2b | T24 Korrektur | 2a nutzte Trait-Methode `logger()` (gibt es nicht — Core heißt `getLogger()`) → phpstan 3 errors; korrigiert zu `getLogger()` | gleiche 3 Stellen | 3/3 Ersetzungen asserted ✓ · **phpstan-Gate VOR Commit: exit 0 [OK] 0 errors** · php -l ok |
 
 > **Prozess-Lektion 2a:** Commit lief trotz phpstan exit 1 raus (Verify-Skript ohne Gate-Assert). Ab Fix 2b: phpstan-Assert VOR jedem Commit.
+| 3a | T23 Robustheit | `queryStats()` als try/catch-Wrapper (Fallback `[]` + Log), Roh-DB in `queryStatsRaw()` — Body 1:1 unveraendert | ChatAnalyticsService.php:53ff | Anker-Assert ✓ · Readback ✓ · php -l ok · phpstan 0 VOR Commit · drush cr s.u. |

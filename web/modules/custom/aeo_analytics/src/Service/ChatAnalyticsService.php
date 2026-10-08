@@ -51,6 +51,19 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
    *
    */
   private function queryStats(int $start, int $end, int $days): array {
+    try {
+      return $this->queryStatsRaw($start, $end, $days);
+    }
+    catch (\Throwable $e) {
+      $this->loggerFactory->get('aeo_analytics')->error('queryStats fehlgeschlagen: @msg', ['@msg' => $e->getMessage()]);
+      return [];
+    }
+  }
+
+  /**
+   * Roh-DB-Abfrage — nur ueber queryStats() (mit Absicherung) aufrufen.
+   */
+  private function queryStatsRaw(int $start, int $end, int $days): array {
     $totals = $this->database->query(
       'SELECT COUNT(*) AS total, SUM(CASE WHEN answered_ok = 1 THEN 1 ELSE 0 END) AS answered, SUM(CASE WHEN degraded = 1 THEN 1 ELSE 0 END) AS degraded, AVG(LENGTH(answer)) AS avg_len, SUM(tokens) AS total_tokens FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end',
       [':start' => $start, ':end' => $end]
