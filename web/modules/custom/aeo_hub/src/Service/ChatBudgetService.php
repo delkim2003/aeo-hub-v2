@@ -7,16 +7,27 @@ namespace Drupal\aeo_hub\Service;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Site\Settings;
 use Drupal\Core\State\StateInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  *
  */
 final class ChatBudgetService implements ChatBudgetServiceInterface {
 
+  /**
+   * The logger.
+   *
+   * @var \Psr\Log\LoggerInterface
+   */
+  private readonly LoggerInterface $logger;
+
   public function __construct(
     private readonly StateInterface $state,
     private readonly ConfigFactoryInterface $configFactory,
-  ) {}
+    LoggerInterface $logger,
+  ) {
+    $this->logger = $logger;
+  }
 
   /**
    * Pseudonymisierter Key-Hash: SHA-256+HMAC mit Drupal-Hash-Salt
@@ -31,51 +42,64 @@ final class ChatBudgetService implements ChatBudgetServiceInterface {
    *
    */
   public function isAllowed(string $clientKey): bool {
-    $config = $this->configFactory->get('aeo_hub.settings');
-    $ipDailyLimit = (int) ($config->get('chat_budget_ip_daily') ?: 5000);
-    $globalDailyLimit = (int) ($config->get('chat_budget_global_daily') ?: 100000);
-    $globalMonthlyLimit = (int) ($config->get('chat_budget_global_monthly') ?: 1000000);
+    try {
+      $config = $this->configFactory->get('aeo_hub.settings');
+      $ipDailyLimit = (int) ($config->get('chat_budget_ip_daily') ?: 5000);
+      $globalDailyLimit = (int) ($config->get('chat_budget_global_daily') ?: 100000);
+      $globalMonthlyLimit = (int) ($config->get('chat_budget_global_monthly') ?: 1000000);
 
-    $date = date('Ymd');
-    $month = date('Ym');
+      $date = date('Ymd');
+      $month = date('Ym');
 
-    $hash = $this->hashKey($clientKey);
-    $ipKey = 'aeo_chat_budget_' . $date . '_' . $hash;
-    $globalDayKey = 'aeo_chat_budget_global_' . $date;
-    $globalMonthKey = 'aeo_chat_budget_month_' . $month;
+      $hash = $this->hashKey($clientKey);
+      $ipKey = 'aeo_chat_budget_' . $date . '_' . $hash;
+      $globalDayKey = 'aeo_chat_budget_global_' . $date;
+      $globalMonthKey = 'aeo_chat_budget_month_' . $month;
 
-    $ipUsed = (int) $this->state->get($ipKey, 0);
-    $globalDayUsed = (int) $this->state->get($globalDayKey, 0);
-    $globalMonthUsed = (int) $this->state->get($globalMonthKey, 0);
+      $ipUsed = (int) $this->state->get($ipKey, 0);
+      $globalDayUsed = (int) $this->state->get($globalDayKey, 0);
+      $globalMonthUsed = (int) $this->state->get($globalMonthKey, 0);
 
-    if ($ipUsed >= $ipDailyLimit) {
-      return FALSE;
+      if ($ipUsed >= $ipDailyLimit) {
+        return FALSE;
+      }
+      if ($globalDayUsed >= $globalDailyLimit) {
+        return FALSE;
+      }
+      if ($globalMonthUsed >= $globalMonthlyLimit) {
+        return FALSE;
+      }
+
+      return TRUE;
     }
-    if ($globalDayUsed >= $globalDailyLimit) {
-      return FALSE;
+    catch (\Throwable $e) {
+      // Fail-open + Log: State-Ausfall darf den Chat nicht hart abschalten.
+      $this->logger->error('Chat-Budget isAllowed fehlgeschlagen (fail-open): @msg', ['@msg' => $e->getMessage()]);
+      return TRUE;
     }
-    if ($globalMonthUsed >= $globalMonthlyLimit) {
-      return FALSE;
-    }
-
-    return TRUE;
   }
 
   /**
    *
    */
   public function increment(string $clientKey, int $tokens): void {
-    $date = date('Ymd');
-    $month = date('Ym');
+    try {
+      $date = date('Ymd');
+      $month = date('Ym');
 
-    $hash = $this->hashKey($clientKey);
-    $ipKey = 'aeo_chat_budget_' . $date . '_' . $hash;
-    $globalDayKey = 'aeo_chat_budget_global_' . $date;
-    $globalMonthKey = 'aeo_chat_budget_month_' . $month;
+      $hash = $this->hashKey($clientKey);
+      $ipKey = 'aeo_chat_budget_' . $date . '_' . $hash;
+      $globalDayKey = 'aeo_chat_budget_global_' . $date;
+      $globalMonthKey = 'aeo_chat_budget_month_' . $month;
 
-    $this->state->set($ipKey, (int) $this->state->get($ipKey, 0) + $tokens);
-    $this->state->set($globalDayKey, (int) $this->state->get($globalDayKey, 0) + $tokens);
-    $this->state->set($globalMonthKey, (int) $this->state->get($globalMonthKey, 0) + $tokens);
+      $this->state->set($ipKey, (int) $this->state->get($ipKey, 0) + $tokens);
+      $this->state->set($globalDayKey, (int) $this->state->get($globalDayKey, 0) + $tokens);
+      $this->state->set($globalMonthKey, (int) $this->state->get($globalMonthKey, 0) + $tokens);
+    }
+    catch (\Throwable $e) {
+      // Log-only: Inkrement darf nach erfolgreichem LLM-Call keinen 500 ausloesen.
+      $this->logger->error('Chat-Budget increment fehlgeschlagen: @msg', ['@msg' => $e->getMessage()]);
+    }
   }
 
   /**

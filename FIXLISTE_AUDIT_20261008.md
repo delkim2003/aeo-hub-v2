@@ -11,3 +11,5 @@
 
 > **Prozess-Lektion 2a:** Commit lief trotz phpstan exit 1 raus (Verify-Skript ohne Gate-Assert). Ab Fix 2b: phpstan-Assert VOR jedem Commit.
 | 3a | T23 Robustheit | `queryStats()` als try/catch-Wrapper (Fallback `[]` + Log), Roh-DB in `queryStatsRaw()` — Body 1:1 unveraendert | ChatAnalyticsService.php:53ff | Anker-Assert ✓ · Readback ✓ · php -l ok · phpstan 0 VOR Commit · drush cr s.u. |
+| 3b | T23 Robustheit | ChatBudgetService: Logger-DI + `isAllowed` fail-open+Log + `increment` log-only; services.yml `@logger.channel.aeo_hub` | ChatBudgetService.php + aeo_hub.services.yml | 4/4 Edits asserted ✓ · php -l ok · phpstan 0 VOR Commit · drush cr = Container-Validierung ok |
+| 3b+ | T23 Nachtrag | Container-Fehler `logger.channel.aeo_hub` fehlte — Channel-Definition nach Muster `aeo_challenges.services.yml:11-13` ergaenzt (`parent: logger.channel_base`) | aeo_hub.services.yml | 1/1 Edit asserted ✓ · **drush cr = Container-Validierung ok** · bootstrap Successful |

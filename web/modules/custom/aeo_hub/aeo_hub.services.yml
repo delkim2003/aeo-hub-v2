@@ -33,7 +33,10 @@ services:
 
   aeo_hub.chat_budget:
     class: Drupal\aeo_hub\Service\ChatBudgetService
-    arguments: ['@state', '@config.factory']
+    arguments: ['@state', '@config.factory', '@logger.channel.aeo_hub']
+  logger.channel.aeo_hub:
+    parent: logger.channel_base
+    arguments: ['aeo_hub']
 
   Drupal\aeo_hub\Service\ChatBudgetServiceInterface: '@aeo_hub.chat_budget'
 
