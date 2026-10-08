@@ -204,7 +204,8 @@ final class ChallengeAdminController extends ControllerBase implements Container
       $this->messenger()->addStatus(t('Redemption #%id wurde bestätigt.', ['%id' => $team_redemption->id()]));
     }
     catch (\Throwable $e) {
-      $this->messenger()->addError(t('Fehler: @msg', ['@msg' => $e->getMessage()]));
+      $this->logger('aeo_challenges')->error('Redemption approve fehlgeschlagen: @msg', ['@msg' => $e->getMessage()]);
+      $this->messenger()->addError(t('Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen oder den Administrator kontaktieren.'));
     }
 
     return new RedirectResponse('/admin/team-challenges/manage-redemptions');
@@ -232,7 +233,8 @@ final class ChallengeAdminController extends ControllerBase implements Container
       $this->messenger()->addStatus(t('Redemption #%id wurde abgelehnt.', ['%id' => $team_redemption->id()]));
     }
     catch (\Throwable $e) {
-      $this->messenger()->addError(t('Fehler: @msg', ['@msg' => $e->getMessage()]));
+      $this->logger('aeo_challenges')->error('Redemption reject fehlgeschlagen: @msg', ['@msg' => $e->getMessage()]);
+      $this->messenger()->addError(t('Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen oder den Administrator kontaktieren.'));
     }
 
     return new RedirectResponse('/admin/team-challenges/manage-redemptions');

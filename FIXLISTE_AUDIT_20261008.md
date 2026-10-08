@@ -6,3 +6,4 @@
 | # | Befund | Fix | Datei:Zeile | Verify-Beweis |
 |---|--------|-----|-------------|---------------|
 | 1 | T4 XSS | `$g['stem']` escaped (`htmlspecialchars`, Datei-Standard) | `DashboardController.php:178` | Readback Z.178 ✓ · Gegenprobe raw=0 ✓ · php -l ok · phpstan [OK] 0 errors · drush cr ok |
+| 2 | T24 Exception-Leak | getMessage() nur noch ins Log (`logger(aeo_challenges)` via LoggerChannelTrait), User-seitig generische Meldung | `ChallengeAdminController.php:207,235` · `ChallengeTeamerController.php:151` | 3/3 Edits asserted ✓ · Gegenprobe Alt-Text=0 ✓ · php -l ok · phpstan [OK] 0 errors |
