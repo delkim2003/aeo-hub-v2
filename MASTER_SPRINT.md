@@ -1,6 +1,6 @@
 # 🚀 Watercraft HUB v2.0 — MASTER SPRINT
 
-> **Stand:** 02.10.2026 | **Drupal 11.4.7 | Dev: Optiplex :8088 | PROD: World4You www94 (`www.watercraft-fishing.com`) | 4 Hubs (bekleidung unpublished 02.10.)** | Session-Status: Closed-Beta BB1–BB7 ✅ · Login-Pflicht ✅ · **Closed-Beta-Gate ✅ (`page--403`)** · **Vorfall „kaputte Seite" ✅ GESCHLOSSEN 01.10.** (Vision-verified ANON+LOGIN mobil) · **qa-gate 🟢 GRÜN** · **BETA-GO erteilt 30.09. 23:09 (`449e8334`)** · **Sprint 2: SOV-01–07 ✅ `173367f5` (Karten+Metrik+Messwerk v2.0+Manuell-Button+Gemini-Free 0 €+Qualitäts-Fixes+Laien-Report/Widget, Minerva 4× VERIFIZIERT) · Wasser-Ebene 0.4 + Zahlenformat DE ✅ · Kernwerte: Perplexity 56,7 % / Gemini-Free 83,3 % / Claude 23,3 % (AEO-Lücke) · offen: Billing-Verknüpfung (0 €) → 0-€-Messläufe, Claude-AEO-Optimierung** · offen: Blog-Daten 2020 + Logo-Cover, WAITING 179 robots/llms/sitemap vor Go-LIVE
+> **Stand:** 08.10.2026 | **Drupal 11.4.7 | Dev: Optiplex :8088 | PROD: World4You www94 (`www.watercraft-fishing.com`) | 4 Hubs (bekleidung unpublished 02.10.)** | Session-Status: Closed-Beta BB1–BB7 ✅ · Login-Pflicht ✅ · **Closed-Beta-Gate ✅ (`page--403`)** · **Vorfall „kaputte Seite" ✅ GESCHLOSSEN 01.10.** (Vision-verified ANON+LOGIN mobil) · **qa-gate 🟢 GRÜN** · **BETA-GO erteilt 30.09. 23:09 (`449e8334`)** · **Sprint 2: SOV-01–07 ✅ `173367f5` (Karten+Metrik+Messwerk v2.0+Manuell-Button+Gemini-Free 0 €+Qualitäts-Fixes+Laien-Report/Widget, Minerva 4× VERIFIZIERT) · Wasser-Ebene 0.4 + Zahlenformat DE ✅ · Kernwerte: Perplexity 56,7 % / Gemini-Free 83,3 % / Claude 23,3 % (AEO-Lücke) · offen: Billing-Verknüpfung (0 €) → 0-€-Messläufe, Claude-AEO-Optimierung** · offen: Blog-Daten 2020 + Logo-Cover, WAITING 179 robots/llms/sitemap vor Go-LIVE · **04.10.–08.10. abgeschlossen: Tags-Themenwelt ✅ · Hub-Startseiten (Stitch) ✅ · Produkt-/Blog-500-Fix ✅ · Gesamt-Audit + Fix-Block 1–4 ✅ · KI-Assistent-Audit ✅ · KI-Sprachprüfung ✅ (OpenRouter/gpt-4o-mini) · Autorenprofil ✅ · Offizieller Weg ✅ · Spellfix-Regression behoben ✅ (PATCH-005, E2E bewiesen) · DSGVO-Texte ✅ · Config-Drift ✅**
 > **Doku-Basis:** Architektur-Handbuch, API-Referenz, Admin-Handbuch, Deployment-Guide (3-fach auditiert R1→R3, 2× Gemini-Review)
 
 ---
@@ -976,6 +976,59 @@ Nach JEDEM erfolgreichen Fix:
 | R3.10 | DNS/SSL-Checks fehlen | 🔴 | Deployment 3 |
 | R3.11 | Post-Deploy-Automatisierung fehlt | 🟡 | Deployment 3 |
 | R3.12 | Wartungsmodus 503-Status nicht geprüft | 🟡 | Deployment 3 |
+
+## Phase 18 — Tags-Themenwelt, Produkt-Fix & Hub-Startseiten (04.–05.10.2026)
+
+| # | Task | Beweis | Status |
+|---|------|--------|--------|
+| 18.1 | Tags-Themenwelt /thema/<slug>: Vokabular tags (14 Terms) + field_tag_intro + topic-chips-SDC + SEO-Layer (JSON-LD BreadcrumbList, Sitemap-Regel ab 2 Beitraegen, Metatag-Intro) | 7900521a | ✅ |
+| 18.2 | AEO-Score-Faktor Tags (8 Punkte, TDD phpunit 8/8 / 52 Assertions) | b4ac7ab4 | ✅ |
+| 18.3 | Produkt-/Blog-Detail-500-Fix: body-Prop [object,string,null] + Twig-Mapper (leere Import-Produkte) — PROD 4/4 gruen | c20b617e | ✅ |
+| 18.4 | Navbar Admin-Chrome-Offset mobil (Logo-Clip) + A11y Topic-Chips Touch-Target 44px (WCAG 2.5.5) | 789381f8, 4d363c20 | ✅ |
+| 18.5 | Produkt-Detail: 2-spaltige Content-Zone + Specs-Leiste, Kaufen-Button unter Preis, Shopify-Dummy-Option gefiltert | 05aab8c7, 7be6b7e2, 77be8672, 56e9464e | ✅ |
+| 18.6 | Blog: Produkt-Sektion Multi (Stitch) + BlogPosting.mentions = referenzierte Produkte (JSON-LD) | e87301b3, 94a4f03c, e273f296 | ✅ |
+| 18.7 | Hub-Startseiten Tackle (Blog-first, blog-lead-SDC) + Boilies (Produkt-first, product-merch-SDC) — Stitch-Screens, Vision-QA freigegeben | d1cefa73, 2deb97cb | ✅ |
+| 18.8 | Kollektions-Uebersicht + Produkt-Detail-Badge + Mehr-laden-Button (Once-Guard, Cache-Bust v1.1) | 391a676e, fd53d908, 3ca7986c, 0fdecf2d, 0c8fd96f | ✅ |
+| 18.9 | Autoren global (/autoren hub-uebergreifend) + pro-Hub Hero-Bilder + mobile Abstaende/Touch-Targets | 5ed87785, eb3a0336, 7daf030a | ✅ |
+| 18.10 | Footer: Copyright dynamisch (footer_copyright verdrahtet) + 12 tote Hub-Formularfelder entfernt (F10/F13) | c0b30514 | ✅ |
+| 18.11 | Test-Abnahme Philipp (7-Punkte-Checkliste, TASK_CONTEXT.md v22) | — | ⬜ |
+
+## Phase 19 — Gesamt-Audit + KI-Assistent (06.10.2026)
+
+| # | Task | Beweis | Status |
+|---|------|--------|--------|
+| 19.1 | Gesamt-Audit Runde 0: PLAN_AUDIT_GESAMT + FIXLISTE_AUDIT (18 Eintraege) + phpstan-Baseline 0 errors, Paritaet DEV=PROD 479 | 959dae62, 599cd714 | ✅ |
+| 19.2 | Fix-Block 1: DI statt statischer Calls (5 Dateien), POST-Guards LiveScore/ShopifyWebhook/AnswerController (405), CLI-Guard, doppeltes viewport-Meta entfernt | b9aa0c9a, 010585cc, b45578ff, ab3dc39a | ✅ |
+| 19.3 | Fix-Block 2: max_tokens 1200->2048, answer_samples ins Prompt, fallbackSentiment heuristisch, phpcs auto-fix (362->344 Errors) | d66e94e3, 99da8746, 260e7d38, 3f8a701c | ✅ |
+| 19.4 | Fix-Block 3: Config-Drift cex (203-Feld-Configs), Pathauto (8 stale Duplikate + /aktion/-Pattern), Favicon SVG, og_image auf promotion (11/11 Bundles) | 68828c68, 7666df71, 342a9ae6, d125bbb6 | ✅ |
+| 19.5 | Fix-Block 4: KI-Retrieval (Shopify-Felder ins Scoring, Shop-Profil ins Prompt, promotion in chat_content_types, Dashboard-500 DI-Fix @database) | 85ac94b6, a96b8c07, 5edd31de, 87871145 | ✅ |
+| 19.6 | KI-Assistent-Audit (Antwortkette + Datenquellen-Matrix + Bauplan) + Anti-Halluzinations-Prompt + kg-Preis + serverseitiges Preis-Ranking (Futterboilies guenstigste = Philipp-Ground-Truth) | eee1404c, 8ab0e32e, e03fe6ef, c90b14f2, 1531d597 | ✅ |
+| 19.7 | Relikt-Feld-Fund entkraeftet (Messartefakt 12): PATCH-2026-10-05-014 revertiert — Webhook-Felder leben | 43436a50, 93c251a9 | ✅ |
+
+## Phase 20 — KI-Sprachprüfung & Autorenprofil (07.10.2026)
+
+| # | Task | Beweis | Status |
+|---|------|--------|--------|
+| 20.1 | KI-Rechtschreibpruefung Blog-Formular: LlmProofreadingService + AJAX-Button mit Diff-Vorschlaegen + DSGVO-Hinweis | b08b75e7 | ✅ |
+| 20.2 | ai_ckeditor: Spell-fix im CKEditor (spaeter auf reine Rechtschreib-/Grammatikpruefung reduziert) + DSGVO-Hinweis | 2a5d8b2f, b48f9a47 | ✅ |
+| 20.3 | Autorenprofil-Ausbau: field_autor_rolle + Bio-Block (Name/Rolle/Bio/Bild) in Blog-Artikeln | cdce2b1b | ✅ |
+| 20.4 | Provider-Wechsel Gemini -> OpenRouter (Root Cause + Modell-Config) + Modell gpt-4o-mini (429-Rate-Limit-Fix) | 82845f5c, 4c50eb0d | ✅ |
+| 20.5 | ai_ckeditor selected_text als Klartext + Balloon-Menue aktiviert | 358765fd | ✅ |
+| 20.6 | Twig-3.30 escape-compat: Core-Patch revertiert -> Twig 3.28-Downgrade (doppeltes Escaping beseitigt) | d1316870, 859ca2ef | ✅ |
+| 20.7 | Code-Audit-Fix: hardcoded /de/-Locale-Pfade -> Route-URLs; Flood-Guard PHP_SAPI cli; kg-Parsing Reihenfolge (variants_json vor Titel-Regex) | f52de718, 2a5a145a, 93097927 | ✅ |
+| 20.8 | Team-Onboarding-Plan + Autorenprofil/KI-Korrektur-Analyse (3 Experten) | dd1b5dd6 | ✅ |
+
+## Phase 21 — Offizieller Weg & Spellfix-Regression (08.10.2026)
+
+| # | Task | Beweis | Status |
+|---|------|--------|--------|
+| 21.1 | Offizieller Weg: ai_ckeditor-Einzel-Button-Patch revertiert (Upstream 1.4.3 1:1), Beschriftung nur via locale (lid 14739) | 78bbcf41, PATCH-001/002 | ✅ |
+| 21.2 | recheck.js: Selektoren an gerendertes Markup angepasst (edit-recheck/-results, input.value) | 03ad8c44 | ✅ |
+| 21.3 | Blog-Body-Default = Vollstaendiges HTML (field default + filter.format.full_html weight -1) | 67f4e1f8, PATCH-003/004 | ✅ |
+| 21.4 | Spellfix-Regression behoben: key.key.openrouter_api_key (Root Cause: config:import loescht Only-in-DB-Config) + Modell gpt-4o-mini — E2E bewiesen (Response from AI = Koeder) | 600b6f79, PATCH-005 | ✅ |
+| 21.5 | DSGVO-Texte korrigiert: Empfaenger = OpenRouter (USA) / gpt-4o-mini — alt: Gemini/kostenlos war falsch (Consent-Hinweis + Config) | 06f5eb42, PATCH-006 | ✅ |
+| 21.6 | Config-Drift aufgeraeumt: Phantom description:-Feld aus filter.format.full_html entfernt — config:status meldet keine Differenzen | df0bf708 | ✅ |
+| 21.7 | Rest offen: robots/llms/sitemap vor Go-LIVE (WAITING 179) · Kontakt-Empfaenger-Mail · Footer F3 Tel + F4 Mail-Wahrheit · TikTok-/YouTube-echte URL (WAITING 197) | — | ⬜ |
 
 ## 📊 Zusammenfassung
 
