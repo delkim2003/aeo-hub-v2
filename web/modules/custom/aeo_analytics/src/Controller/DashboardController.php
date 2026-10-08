@@ -175,7 +175,7 @@ final class DashboardController extends ControllerBase {
     $gapRows = [];
     foreach (array_slice($chatData['knowledge_gaps'] ?? [], 0, 5) as $g) {
       $gapRows[] = [
-        ['data' => ['#markup' => '<span class="aeo-check aeo-check-fail">&#10060;</span> ' . ($g['stem'] ?? '')]],
+        ['data' => ['#markup' => '<span class="aeo-check aeo-check-fail">&#10060;</span> ' . htmlspecialchars($g['stem'] ?? '')]],
         ['data' => (int) ($g['count'] ?? 0)],
       ];
     }
