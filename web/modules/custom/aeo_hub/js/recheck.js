@@ -12,8 +12,8 @@
 
   Drupal.behaviors.aeoHubRecheck = {
     attach: function (context, settings) {
-      once('aeo-hub-recheck', '[data-drupal-selector="edit-recheck-button"]', context).forEach(function (button) {
-        var resultsContainer = context.querySelector('[data-drupal-selector="recheck-results"]');
+      once('aeo-hub-recheck', '[data-drupal-selector="edit-recheck"]', context).forEach(function (button) {
+        var resultsContainer = context.querySelector('[data-drupal-selector="edit-recheck-results"]');
         if (!resultsContainer) {
           return;
         }
@@ -31,7 +31,7 @@
           }
 
           button.disabled = true;
-          button.textContent = '✍️ Prüfe…';
+          button.value = '✍️ Prüfe…';
           resultsContainer.innerHTML = '<div style="color:#666;padding:8px;">Prüfe Rechtschreibung…</div>';
 
           fetch('/aeo-api/recheck-text', {
@@ -112,7 +112,7 @@
             })
             .finally(function () {
               button.disabled = false;
-              button.textContent = '✍️ Rechtschreibung prüfen';
+              button.value = '✍️ Rechtschreibung prüfen';
             });
         });
       });
