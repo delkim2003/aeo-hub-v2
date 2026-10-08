@@ -208,7 +208,7 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
       'style' => 'margin-top:2px;font-size:0.8em;color:#666;',
     ],
     'notice_text' => [
-      '#markup' => 'Hinweis: Der Text wird zur Prüfung an die Gemini-API (Google, US-Server) gesendet. Mit Klick stimmen Sie zu. Ein self-hosted LanguageTool ist für die Produktion geplant.',
+      '#markup' => 'Hinweis: Der Text wird zur Prüfung an OpenRouter (USA) gesendet und dort mit dem Modell gpt-4o-mini (OpenAI) verarbeitet. Mit Klick stimmen Sie zu. Ein self-hosted LanguageTool ist für die Produktion geplant.',
     ],
   ];
 
