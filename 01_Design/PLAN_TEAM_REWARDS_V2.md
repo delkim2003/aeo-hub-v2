@@ -37,8 +37,11 @@ wenn Philipp die Challenge als „fertig" erklärt. Credits können gegen **Guts
 | 15 | Unpublish-Regel | Einmal veröffentlicht = **Credits bleiben**; Contribution bleibt bei Unpublish erhalten (Negativ-Test P7) |
 | 16 | Freigabe-Qualität (R2 E3-F3) | **3-Punkte-Checkliste** im Prüfbereich (Qualität/Text/Unterschiedlichkeit) vor Freigabe; **10 %-Nachprüfung** nach 7 Tagen (Dashboard-Liste) |
 | 17 | Werte-Kalibrierung (R2 E3-F7) | Vor der Präsentation: **3 Beispiel-Challenges durchrechnen** + Faustformel **Bonus ≥ 20–30 %** des Durchschnittsverdienstes; Ergebnis = Reward-Katalog (P6) |
+| 18 | Stellvertreter/Flaschenhals (R2 E3-F10) | **kein Stellvertreter-Feature nötig** — der Admin-Zugang wird von mehreren Personen genutzt (Philipp 09.10.). Statuszeile „abwesend bis …" bleibt als Minimum. *Hinweis: Aktionen erscheinen unter einem Konto (keine Personen-Attribution).* |
+| 19 | Mix-Faktor gegen Farming (R2 E3-F2) | **JA — aber einstellbar, NICHT Default** (Standard = aus). Ein/Aus + Faktor im Admin frei konfigurierbar |
+| 20 | Startwerte (Philipp 09.10.) | Blog-Post 200 · Social 50 · Reel 150 · Story 50 Credits; Boni 600/450/750; Gutscheine 10 € = 1.000 Cr, 20 € = 1.900 Cr — **alles frei einstellbar** (Architektur: `credits_per_unit`, `bonus_credits`, `credits_cost` = editierbare Felder) |
 
-**Defaults (anpassbar):** bis **10 Bilder** je Einreichung (jpg/png/webp, je max 10 MB); Reel zusätzlich **Video** (mp4/mov; max. Größe = PROD-Limit, P0 klärt); Text max. 500 Zeichen (Plain-Text); Aufbewahrung 6 Monate.
+**Defaults (anpassbar):** bis **10 Bilder** je Einreichung (jpg/png/webp, je max 10 MB); Reel zusätzlich **Video** (mp4/mov; max. Größe = PROD-Limit, P0 klärt); Text max. 500 Zeichen (Plain-Text); Aufbewahrung 6 Monate. Startwerte Credit-Werte/Gutscheine siehe Entscheidung 20.
 
 ---
 
@@ -120,8 +123,12 @@ challenge_id, user_id, **images** (mehrere, `private://`), **video** (optional, 
 - Teamer darf eigene `pending` löschen (R1 E2-F13). **Doppel-Submit (R1 E2-F3, R2 E1-5):** **`#once`-Button + Applikations-Dedup (nur 1 `pending` pro User/Challenge) + Rate-Limit** — KEIN selbstgebautes One-Time-Token.
 
 ### `team_credit` (Ledger)
-user_id, amount, source (`challenge_unit`|`challenge_bonus`|`social_unit`|`redeem_debit`|`redeem_refund`), challenge_id, expires_at, created.
+user_id, amount, source (`challenge_unit`|`challenge_bonus`|`social_unit`|`mix_bonus`|`redeem_debit`|`redeem_refund`), challenge_id, expires_at, created.
 Guthaben = `SUM(Gutschriften) − SUM(Einlösungen)`; negatives Guthaben unmöglich (atomarer Check).
+
+### Mix-Bonus (R2 E3-F2 · Entscheidung 19: einstellbar, Standard = AUS)
+- **Konfiguration (global, Admin):** Ein/Aus + Faktor (z. B. 1.3). **Standard: aus.**
+- **Regel (wenn an):** User mit Beiträgen in **≥ 2 Challenge-Typen** im laufenden Monat erhält den Faktor auf **alle** Beitrag-Credits des Monats — **nachschüssig** zum Monatsende als Ausgleichs-Gutschrift (`mix_bonus`). Keine Echtzeit-Berechnung.
 
 ### `team_reward` (bleibt)
 Titel, Beschreibung, credits_cost, **is_active** (bestehendes Feld), sort_weight.
@@ -223,9 +230,9 @@ user_id, reward_id, credits_cost (Snapshot), status (`pending`|`approved`|`rejec
 | **P2** | Typ-A: Post-Save-Hook, Challenge-Dropdown im Node-Form (+Pflicht), Gutschrift atomar, Zähler, Freeze, Unpublish-Regel | 1.5 T | 11.10. | E2E: Beitrag→Credits sofort in DB; Re-Publish = KEIN 2. Credit; Freeze bei 0 |
 | **P3a** | Typ-B-Upload: **Spike image-Feld auf Custom-Entity (0.25 T)**, Upload-Formular (MIME/EXIF/private/Hash/Honeypot/Rate-Limit/Checkbox), pending-Dedup | 2 T | 12.10. | Upload-E2E + Fuzzing (falsche Endung/0-Byte/übergroß) abgewiesen; EXIF-Strip bewiesen (Vorher/Nachher-Metadaten) |
 | **P3b** | Admin-Prüfbereich (Checkliste + Referenz-Freigaben + Nachprüfung), Freigeben/Ablehnen, Downloads/ZIP (ZipArchive-Temp, 150-MB-Grenze) | 1.5 T | 13.10. | Freigabe→Credits+Zähler; Ablehnung→Grund-Mail; ZIP-Download funktioniert (Datei landet auf Disk) |
-| **P4** | „Fertig erklären" (atomar) + Bonus (equal/proportional/Rest) + **Mail-Verdrahtung komplett** (inkl. Entity-Hooks) | 1 T | 13.10. | Race-Test doppelter Klick = 1× Bonus; Mails im Posteingang; 0-Mitwirkende-Fall |
+| **P4** | „Fertig erklären" (atomar) + Bonus (equal/proportional/Rest) + **Mix-Bonus** (einstellbar, Standard aus, nachschüssig Monat, Quelle `mix_bonus`) + **Mail-Verdrahtung komplett** (inkl. Entity-Hooks) | 1 T | 13.10. | Race-Test doppelter Klick = 1× Bonus; Mails im Posteingang; 0-Mitwirkende-Fall; Mix-Bonus: Monat mit 2 Typen = Gutschrift ×Faktor, mit 1 Typ = keine |
 | **P5** | Einlösen (Sofort-Abbuchung/Rückbuchung) + Ranglisten (Gesamt/Woche) + Teamer-Dashboard-UI + Prüf-Statuszeile | 1.5 T | 14.10. | Einlösen→Debit; reject→Refund (Ledger-Summe = 0); Rangliste zeigt Namen |
-| **P6** | **Präsentationspaket (R2 E3-F8 — kritischer Pfad 15.10.!):** 1-Seiten-Regelblatt (Team-Sprache, 10 Bullets), **Reward-Katalog mit Beispielrechnung** (3 Beispiel-Challenges durchgerechnet, Faustformel Bonus 20–30 %), Story-Beispiel („Mona: 5 Posts + 3 Bilder → 1.600 Credits → 15-€-Gutschein") | 0.5 T | 14.10. | Philipp gibt 3 Zahlenwerte frei (§13-2); Regelblatt ≤ 1 Seite |
+| **P6** | **Präsentationspaket (R2 E3-F8 — kritischer Pfad 15.10.!):** 1-Seiten-Regelblatt (Team-Sprache, 10 Bullets), **Reward-Katalog mit Beispielrechnung** (3 Beispiel-Challenges durchgerechnet, Faustformel Bonus 20–30 %), Story-Beispiel („Mona: 5 Posts + 3 Bilder → 1.600 Credits → 15-€-Gutschein") | 0.5 T | 14.10. | Zahlen = Startwerte aus Entscheidung 20 (Philipp justiert); Regelblatt ≤ 1 Seite |
 | **P7** | E2E (Redakteur+Admin) + Race (Re-Publish, doppelte Freigabe, doppelter Klick) + **Unpublish-Negativtest** + Upload-Fuzzing + Mail-Echtzustellung + **Backup-Restore inkl. private://** + Rollback-Übung | 1 T | 14.10. | Alle E2E grün mit Beweisen; Restore läuft |
 | **P8** | PROD-Deploy (Backup → Deploy → md5-Verify → updb+cr → Render-Probes → Beta-Gate-Readback) | 0.5 T | 14.10. spät | Philipp testet auf PROD |
 
@@ -271,9 +278,9 @@ user_id, reward_id, credits_cost (Snapshot), status (`pending`|`approved`|`rejec
 | E3-F12 | Serien/Level = reine Konfiguration (Ausbaustufe) | §8 |
 | — | **False Positives verworfen (verifiziert):** „uuid/created_by fehlt" (existiert, E2E-Beweis 09.10.) · „Revisions-Parität nötig" (Entity nicht revisionable) · R1-E3-F7 „PHP 7.2 = nicht deploybar" (CLI ≠ Web-PHP) | §5, §12 |
 
-## 13. Offene Punkte (Sammelfragen an Philipp)
+## 13. Offene Punkte — ALLE ENTSCHEIDEN (Philipp, 09.10.)
 
-1. **SPOF Philipp (R2 E3-F10):** Bleibst du alleiniger Gatekeeper für Freigaben + „Fertig erklären"? Optionen: (a) alles bei dir + Statuszeile „abwesend bis …" (Minimum, im Plan), (b) **Stellvertreter** (Senior-Redakteur darf Social freigeben + Einlösungen bestätigen, NICHT fertig erklären), (c) Auto-Freigabe nach 48 h + Rücknahme-Button. *(Empfehlung: (b) — schützt die 15.10.-Woche.)*
-2. **Werte-Festlegung für P6:** 3 Beispiel-Challenges mit echten Zahlen (Credits/Post, Ziel, Bonus, Reward-Preise) — Vorgaben nötig bis 13.10.
-3. **Mix-Faktor gegen Farming (R2 E3-F2):** MVP ohne (Faustformel + Checkliste reichen bei ~8 Leuten)? Ausbaustufe = Bonus-Multiplikator für mehrere Challenge-Typen.
-4. **Defaults:** 10 Bilder à 10 MB, Reel-Video = PROD-Limit, Text 500 Z., Aufbewahrung 6 Monate — ok?
+1. **SPOF/Stellvertreter** → entschieden: kein Extra-Feature (Zugang wird geteilt), Statuszeile bleibt → Entscheidung 18.
+2. **Werte** → entschieden: Startwerte übernommen (Entscheidung 20), **alles frei einstellbar**. Konkrete Katalog-Texte entstehen mit P6 (Reward-Katalog); Philipp justiert dort die Preise.
+3. **Mix-Faktor** → entschieden: **einbauen, aber einstellbar (Standard aus)** → Entscheidung 19, spezifiziert §5, gebaut in P4.
+4. **Defaults** → entschieden: OK (10 Bilder à 10 MB, Reel-Video = PROD-Limit, Text 500 Z., Aufbewahrung 6 Monate).
