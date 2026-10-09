@@ -19,6 +19,12 @@ final class ChallengeForm extends ContentEntityForm {
   public function form(array $form, FormStateInterface $form_state): array {
     $form = parent::form($form, $form_state);
 
+    foreach (['metric', 'target', 'credits', 'difficulty', 'is_template', 'reward_id', 'unit', 'completed_at'] as $hidden_field) {
+      if (isset($form[$hidden_field])) {
+        $form[$hidden_field]['#access'] = FALSE;
+      }
+    }
+
     $form['tabs'] = [
       '#type' => 'vertical_tabs',
       '#weight' => -100,
@@ -27,28 +33,35 @@ final class ChallengeForm extends ContentEntityForm {
     // ── Challenge Details ──────────────────────────────────────────
     $form['group_details'] = [
       '#type' => 'details',
-      '#title' => $this->t('Challenge Details'),
+      '#title' => $this->t('Challenge-Details'),
       '#group' => 'tabs',
       '#weight' => -50,
       '#open' => TRUE,
     ];
     $this->moveFieldInto($form, 'title', 'group_details');
     $this->moveFieldInto($form, 'description', 'group_details');
-    $this->moveFieldInto($form, 'metric', 'group_details');
-    $this->moveFieldInto($form, 'target', 'group_details');
-    $this->moveFieldInto($form, 'credits', 'group_details');
+    $this->moveFieldInto($form, 'content_types', 'group_details');
+    $this->moveFieldInto($form, 'target_units', 'group_details');
+    $this->moveFieldInto($form, 'credits_per_unit', 'group_details');
+    $this->moveFieldInto($form, 'bonus_credits', 'group_details');
+    $this->moveFieldInto($form, 'bonus_mode', 'group_details');
 
     // ── Settings ───────────────────────────────────────────────────
     $form['group_settings'] = [
       '#type' => 'details',
-      '#title' => $this->t('Settings'),
+      '#title' => $this->t('Einstellungen'),
       '#group' => 'tabs',
       '#weight' => -10,
     ];
-    $this->moveFieldInto($form, 'difficulty', 'group_settings');
     $this->moveFieldInto($form, 'month', 'group_settings');
     $this->moveFieldInto($form, 'status', 'group_settings');
-    $this->moveFieldInto($form, 'is_template', 'group_settings');
+    $this->moveFieldInto($form, 'mix_enabled', 'group_settings');
+    $this->moveFieldInto($form, 'mix_factor_percent', 'group_settings');
+    $form['group_settings']['mix_factor_percent']['#states'] = [
+      'visible' => [
+        ':input[name="mix_enabled"]' => ['checked' => TRUE],
+      ],
+    ];
 
     // Move owner field into settings.
     $this->moveFieldInto($form, 'created_by', 'group_settings');
@@ -74,7 +87,7 @@ final class ChallengeForm extends ContentEntityForm {
     $entity = $this->getEntity();
     $status = parent::save($form, $form_state);
 
-    $this->messenger()->addStatus($this->t('Challenge %label has been saved.', [
+    $this->messenger()->addStatus($this->t('Challenge %label gespeichert.', [
       '%label' => $entity->label(),
     ]));
 

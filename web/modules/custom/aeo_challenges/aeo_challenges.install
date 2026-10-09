@@ -149,3 +149,38 @@ function aeo_challenges_update_8002(&$sandbox) {
 
   return t('team_challenge migriert: 9 neue Felder installiert, Alt-Credits nach bonus_credits übernommen.');
 }
+
+/**
+ * Register new team_challenge form display components and configure selects.
+ */
+function aeo_challenges_update_8003(&$sandbox) {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('team_challenge');
+  foreach (['status', 'bonus_mode'] as $field_name) {
+    if (!empty($fields[$field_name])) {
+      $manager->updateFieldStorageDefinition($fields[$field_name]);
+    }
+  }
+
+  $fd = \Drupal::entityTypeManager()->getStorage('entity_form_display')->load('team_challenge.default');
+  if ($fd) {
+    $components = [
+      'content_types' => ['type' => 'string_textarea', 'weight' => 5],
+      'target_units' => ['type' => 'number', 'weight' => 6],
+      'credits_per_unit' => ['type' => 'number', 'weight' => 7],
+      'bonus_credits' => ['type' => 'number', 'weight' => 8],
+      'bonus_mode' => ['type' => 'options_select', 'weight' => 9],
+      'month' => ['type' => 'string_textfield', 'weight' => 20],
+      'status' => ['type' => 'options_select', 'weight' => 21],
+      'mix_enabled' => ['type' => 'boolean_checkbox', 'weight' => 30],
+      'mix_factor_percent' => ['type' => 'number', 'weight' => 31],
+    ];
+    foreach ($components as $name => $config) {
+      $fd->setComponent($name, $config);
+    }
+    $fd->save();
+  }
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+
+  return t('Neue Challenge-Felder im Formular registriert (9 Components) und Auswahlfelder konfiguriert.');
+}

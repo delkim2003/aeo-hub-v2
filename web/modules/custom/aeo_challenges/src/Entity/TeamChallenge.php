@@ -151,7 +151,7 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setDisplayConfigurable('view', TRUE);
 
     $fields['month'] = BaseFieldDefinition::create('string')
-      ->setLabel(t('Month'))
+      ->setLabel(t('Monat (optional)'))
       ->setDescription(t('The month this challenge is active for.'))
       ->setSetting('max_length', 7)
       ->setDisplayOptions('form', [
@@ -165,10 +165,11 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setDisplayConfigurable('form', TRUE)
       ->setDisplayConfigurable('view', TRUE);
 
-    $fields['status'] = BaseFieldDefinition::create('string')
+    $fields['status'] = BaseFieldDefinition::create('list_string')
       ->setLabel(t('Status'))
       ->setDescription(t('The challenge status.'))
       ->setSetting('max_length', 50)
+      ->setSetting('allowed_values', ['draft' => 'Entwurf', 'active' => 'Aktiv', 'frozen' => 'Eingefroren', 'completed' => 'Abgeschlossen', 'archived' => 'Archiviert'])
       ->setDefaultValue('draft')
       ->setDisplayOptions('form', [
         'type' => 'options_select',
@@ -205,18 +206,18 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setDescription(t('Timestamp when the challenge was last updated.'));
 
     $fields['credits_per_unit'] = BaseFieldDefinition::create('integer')
-      ->setLabel(t('Credits per unit'))
+      ->setLabel(t('Credits pro Beitrag'))
       ->setDescription(t('Credits awarded per completed unit.'))
       ->setRequired(TRUE)
       ->setDefaultValue(200);
 
     $fields['bonus_credits'] = BaseFieldDefinition::create('integer')
-      ->setLabel(t('Bonus credits'))
+      ->setLabel(t('Bonus-Credits (Gesamttopf)'))
       ->setDescription(t('One-time bonus credits awarded upon challenge completion.'))
       ->setDefaultValue(0);
 
     $fields['target_units'] = BaseFieldDefinition::create('integer')
-      ->setLabel(t('Target units'))
+      ->setLabel(t('Ziel (Beiträge)'))
       ->setDescription(t('The number of units required to complete the challenge.'))
       ->setDefaultValue(0);
 
@@ -226,14 +227,15 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setSetting('max_length', 32)
       ->setDefaultValue('beitrag');
 
-    $fields['bonus_mode'] = BaseFieldDefinition::create('string')
-      ->setLabel(t('Bonus mode'))
+    $fields['bonus_mode'] = BaseFieldDefinition::create('list_string')
+      ->setLabel(t('Bonus-Modus'))
       ->setDescription(t('How bonus credits are distributed.'))
       ->setSetting('max_length', 16)
+      ->setSetting('allowed_values', ['equal' => 'Gleichmäßig (Topf geteilt)', 'proportional' => 'Proportional nach Anteil'])
       ->setDefaultValue('equal');
 
     $fields['content_types'] = BaseFieldDefinition::create('string_long')
-      ->setLabel(t('Content types'))
+      ->setLabel(t('Content-Typen'))
       ->setDescription(t('Comma-separated list of content types that count towards the challenge.'));
 
     $fields['completed_at'] = BaseFieldDefinition::create('integer')
@@ -241,12 +243,12 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setDescription(t('Timestamp when the challenge was completed.'));
 
     $fields['mix_enabled'] = BaseFieldDefinition::create('boolean')
-      ->setLabel(t('Mix enabled'))
+      ->setLabel(t('Mix-Bonus aktivieren'))
       ->setDescription(t('Whether credit mix mode is enabled.'))
       ->setDefaultValue(FALSE);
 
     $fields['mix_factor_percent'] = BaseFieldDefinition::create('integer')
-      ->setLabel(t('Mix factor percent'))
+      ->setLabel(t('Mix-Faktor in %'))
       ->setDescription(t('The mix factor in percent.'))
       ->setDefaultValue(30);
 
