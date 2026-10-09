@@ -8,11 +8,20 @@ use Drupal\Core\Entity\EntityInterface;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Service for managing team credits.
  */
 final class CreditService implements CreditServiceInterface {
+
+  /**
+   * The logger channel for this module.
+   *
+   * @var \Psr\Log\LoggerInterface
+   */
+  private readonly LoggerInterface $logger;
 
   /**
    * Constructs a CreditService.
@@ -21,7 +30,10 @@ final class CreditService implements CreditServiceInterface {
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly Connection $database,
     private readonly TimeInterface $time,
-  ) {}
+    LoggerChannelFactoryInterface $loggerFactory,
+  ) {
+    $this->logger = $loggerFactory->get('aeo_challenges');
+  }
 
   /**
    * {@inheritdoc}
@@ -63,24 +75,36 @@ final class CreditService implements CreditServiceInterface {
     $entities = $storage->loadMultiple($ids);
     $remaining = $amount;
 
-    foreach ($entities as $entity) {
-      /** @var \Drupal\Core\Entity\ContentEntityInterface $entity */
-      if ($remaining <= 0) {
-        break;
-      }
+    $transaction = $this->database->transaction();
+    try {
+      foreach ($entities as $entity) {
+        /** @var \Drupal\Core\Entity\ContentEntityInterface $entity */
+        if ($remaining <= 0) {
+          break;
+        }
 
-      $recordAmount = (int) $entity->get('amount')->value;
+        $recordAmount = (int) $entity->get('amount')->value;
 
-      if ($recordAmount <= $remaining) {
-        $remaining -= $recordAmount;
-        $entity->set('amount', 0);
-        $entity->save();
+        if ($recordAmount <= $remaining) {
+          $remaining -= $recordAmount;
+          $entity->set('amount', 0);
+          $entity->save();
+        }
+        else {
+          $entity->set('amount', $recordAmount - $remaining);
+          $entity->save();
+          $remaining = 0;
+        }
       }
-      else {
-        $entity->set('amount', $recordAmount - $remaining);
-        $entity->save();
-        $remaining = 0;
-      }
+    }
+    catch (\Exception $e) {
+      $transaction->rollBack();
+      $this->logger->error('Failed to subtract @amount credits from user @uid: @message', [
+        '@amount' => $amount,
+        '@uid' => $userId,
+        '@message' => $e->getMessage(),
+      ]);
+      throw $e;
     }
 
     return TRUE;
@@ -103,42 +127,61 @@ final class CreditService implements CreditServiceInterface {
    * {@inheritdoc}
    */
   public function expireCredits(int $expiryTimestamp): int {
-    $query = $this->database->select('team_credit', 'c');
+    $query = $this->database->update('team_credit');
+    $query->fields(['amount' => 0]);
     $query->condition('expires_at', $expiryTimestamp, '<=');
     $query->condition('amount', 0, '>');
-    $query->addExpression('COUNT(*)', 'cnt');
-    $result = $query->execute()->fetchField();
 
-    return (int) $result;
+    return (int) $query->execute();
   }
 
   /**
    * Redeem credits for a reward.
+   *
+   * The credit cost is never taken from the caller; it is loaded from the
+   * reward entity's credits_cost field.
    *
    * @param int $userId
    *   The user ID.
    * @param int $rewardId
    *   The reward entity ID.
    * @param int $cost
-   *   The credit cost.
+   *   Ignored. The cost is determined by the reward's credits_cost field.
    *
    * @return \Drupal\Core\Entity\EntityInterface
    *   The team_redemption entity.
    *
    * @throws \Exception
-   *   If insufficient credits.
+   *   If the reward does not exist or the user has insufficient credits.
    */
   public function redeemCredits(int $userId, int $rewardId, int $cost): EntityInterface {
+    $reward = $this->entityTypeManager->getStorage('team_reward')->load($rewardId);
+    if (!$reward) {
+      $this->logger->error('Cannot redeem credits for user @uid: reward #@rid not found.', [
+        '@uid' => $userId,
+        '@rid' => $rewardId,
+      ]);
+      throw new \Exception("Reward {$rewardId} not found");
+    }
+
+    $rewardCost = (int) $reward->get('credits_cost')->value;
+
     $balance = $this->getBalance($userId);
-    if ($balance < $cost) {
-      throw new \Exception("Insufficient credits: has {$balance}, needs {$cost}");
+    if ($balance < $rewardCost) {
+      $this->logger->error('Cannot redeem reward #@rid for user @uid: insufficient credits (has @has, needs @needs).', [
+        '@rid' => $rewardId,
+        '@uid' => $userId,
+        '@has' => $balance,
+        '@needs' => $rewardCost,
+      ]);
+      throw new \Exception("Insufficient credits: has {$balance}, needs {$rewardCost}");
     }
 
     $storage = $this->entityTypeManager->getStorage('team_redemption');
     $redemption = $storage->create([
-      'uid' => $userId,
+      'user_id' => $userId,
       'reward_id' => $rewardId,
-      'credits_cost' => $cost,
+      'credits_cost' => $rewardCost,
       'status' => 'pending',
       'created' => $this->time->getRequestTime(),
     ]);
@@ -162,16 +205,29 @@ final class CreditService implements CreditServiceInterface {
       return;
     }
 
-    /** @var \Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem $uid_item */
-    $uid_item = $redemption->get('uid')->first();
-    $userId = (int) ($uid_item ? $uid_item->get('target_id')->getValue() : 0);
+    /** @var \Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem $user_item */
+    $user_item = $redemption->get('user_id')->first();
+    $userId = (int) ($user_item ? $user_item->target_id : 0);
     $cost = (int) $redemption->get('credits_cost')->value;
 
-    $redemption->set('status', 'approved');
-    $redemption->set('approved_time', $this->time->getRequestTime());
-    $redemption->save();
+    $transaction = $this->database->transaction();
+    try {
+      if (!$this->subtractCredits($userId, $cost, 'Redemption approved #' . $redemptionId)) {
+        throw new \RuntimeException("Insufficient credits to approve redemption #{$redemptionId}");
+      }
 
-    $this->subtractCredits($userId, $cost, 'Redemption approved #' . $redemptionId);
+      $redemption->set('status', 'approved');
+      $redemption->set('resolved_at', $this->time->getRequestTime());
+      $redemption->save();
+    }
+    catch (\Exception $e) {
+      $transaction->rollBack();
+      $this->logger->error('Failed to approve redemption #@id: @message', [
+        '@id' => $redemptionId,
+        '@message' => $e->getMessage(),
+      ]);
+      throw $e;
+    }
   }
 
   /**
@@ -193,7 +249,7 @@ final class CreditService implements CreditServiceInterface {
 
     $redemption->set('status', 'rejected');
     if ($reason) {
-      $redemption->set('rejected_reason', $reason);
+      $redemption->set('admin_note', ['value' => $reason]);
     }
     $redemption->save();
   }
