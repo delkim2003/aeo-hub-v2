@@ -88,3 +88,64 @@ function aeo_challenges_update_8001(&$sandbox): void {
     $schema->createTable('aeo_challenge_completions', aeo_challenges_schema()['aeo_challenge_completions']);
   }
 }
+
+/**
+ * Install new team_challenge fields and migrate legacy data.
+ */
+function aeo_challenges_update_8002(&$sandbox) {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('team_challenge');
+  $schema = \Drupal::database()->schema();
+  foreach (['credits_per_unit', 'bonus_credits', 'target_units', 'unit', 'bonus_mode', 'content_types', 'completed_at', 'mix_enabled', 'mix_factor_percent'] as $field_name) {
+    if (empty($fields[$field_name]) || $schema->fieldExists('team_challenge', $field_name)) {
+      continue;
+    }
+    $manager->installFieldStorageDefinition($field_name, 'team_challenge', 'aeo_challenges', $fields[$field_name]);
+  }
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+
+  $db = \Drupal::database();
+
+  $db->query("UPDATE {team_challenge} SET bonus_credits = COALESCE(credits, 0)");
+  $db->query("UPDATE {team_challenge} SET target_units = COALESCE(target, 0)");
+  $db->query("UPDATE {team_challenge} SET unit = 'beitrag'");
+  if ($schema->fieldExists('team_challenge', 'content_type')) {
+    $db->query("UPDATE {team_challenge} SET content_types = COALESCE(NULLIF(content_type, ''), '') WHERE content_types IS NULL OR content_types = ''");
+  }
+  if ($schema->fieldExists('team_challenge', 'metric')) {
+    $metric_map = ['blog_posts' => 'blog'];
+    $empty_rows = $db->query("SELECT id, metric FROM {team_challenge} WHERE metric IS NOT NULL AND metric <> ''")->fetchAll();
+    foreach ($empty_rows as $row) {
+      $mapped = $metric_map[$row->metric] ?? '';
+      if ($mapped !== '') {
+        $db->query('UPDATE {team_challenge} SET content_types = :ct WHERE id = :id', [':ct' => $mapped, ':id' => $row->id]);
+      }
+    }
+  }
+  $db->query("UPDATE {team_challenge} SET content_types = 'blog,product,promotion,event' WHERE content_types IS NULL OR content_types = ''");
+
+  $status_map = ['draft' => 'draft', 'active' => 'active', 'frozen' => 'frozen', 'completed' => 'completed', 'archived' => 'archived', 'expired' => 'archived'];
+  $rows = $db->query('SELECT id, status FROM {team_challenge}')->fetchAll();
+  foreach ($rows as $row) {
+    if (isset($status_map[$row->status])) {
+      $new_status = $status_map[$row->status];
+    }
+    else {
+      $new_status = 'archived';
+      \Drupal::logger('aeo_challenges')->warning('Challenge @id hat einen ungültigen Status @status und wurde auf archived gesetzt.', ['@id' => $row->id, '@status' => $row->status]);
+    }
+    $db->query('UPDATE {team_challenge} SET status = :status WHERE id = :id', [':status' => $new_status, ':id' => $row->id]);
+  }
+
+  $db->query("UPDATE {team_challenge} SET bonus_mode = 'equal', mix_enabled = 0, mix_factor_percent = 30");
+
+  if ($schema->fieldExists('team_challenge', 'reward_id')) {
+    $reward_rows = $db->query('SELECT id, reward_id FROM {team_challenge} WHERE reward_id <> 0')->fetchAll();
+    foreach ($reward_rows as $row) {
+      \Drupal::logger('aeo_challenges')->warning('Challenge @id verweist auf reward_id @reward_id; bitte manuell prüfen.', ['@id' => $row->id, '@reward_id' => $row->reward_id]);
+    }
+  }
+
+  return t('team_challenge migriert: 9 neue Felder installiert, Alt-Credits nach bonus_credits übernommen.');
+}

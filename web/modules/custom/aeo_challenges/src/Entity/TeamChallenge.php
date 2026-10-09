@@ -204,6 +204,52 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setLabel(t('Changed'))
       ->setDescription(t('Timestamp when the challenge was last updated.'));
 
+    $fields['credits_per_unit'] = BaseFieldDefinition::create('integer')
+      ->setLabel(t('Credits per unit'))
+      ->setDescription(t('Credits awarded per completed unit.'))
+      ->setRequired(TRUE)
+      ->setDefaultValue(200);
+
+    $fields['bonus_credits'] = BaseFieldDefinition::create('integer')
+      ->setLabel(t('Bonus credits'))
+      ->setDescription(t('One-time bonus credits awarded upon challenge completion.'))
+      ->setDefaultValue(0);
+
+    $fields['target_units'] = BaseFieldDefinition::create('integer')
+      ->setLabel(t('Target units'))
+      ->setDescription(t('The number of units required to complete the challenge.'))
+      ->setDefaultValue(0);
+
+    $fields['unit'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Unit'))
+      ->setDescription(t('The unit counted towards the target.'))
+      ->setSetting('max_length', 32)
+      ->setDefaultValue('beitrag');
+
+    $fields['bonus_mode'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Bonus mode'))
+      ->setDescription(t('How bonus credits are distributed.'))
+      ->setSetting('max_length', 16)
+      ->setDefaultValue('equal');
+
+    $fields['content_types'] = BaseFieldDefinition::create('string_long')
+      ->setLabel(t('Content types'))
+      ->setDescription(t('Comma-separated list of content types that count towards the challenge.'));
+
+    $fields['completed_at'] = BaseFieldDefinition::create('integer')
+      ->setLabel(t('Completed at'))
+      ->setDescription(t('Timestamp when the challenge was completed.'));
+
+    $fields['mix_enabled'] = BaseFieldDefinition::create('boolean')
+      ->setLabel(t('Mix enabled'))
+      ->setDescription(t('Whether credit mix mode is enabled.'))
+      ->setDefaultValue(FALSE);
+
+    $fields['mix_factor_percent'] = BaseFieldDefinition::create('integer')
+      ->setLabel(t('Mix factor percent'))
+      ->setDescription(t('The mix factor in percent.'))
+      ->setDefaultValue(30);
+
     return $fields;
   }
 
