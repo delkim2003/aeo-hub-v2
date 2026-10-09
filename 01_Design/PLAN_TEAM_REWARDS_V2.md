@@ -1,7 +1,7 @@
-# PLAN — TEAM REWARDS v2: Globale Challenges + Social-Media-Challenges
+# PLAN — TEAM REWARDS v2: Globale Challenges + Social-Media-Content + Einlösen
 
-> Stand: 09.10.2026 · Konzept-Entscheidungen Philipp (09.10.) · Ziel: 100 % funktionsfähig für Team-Präsentation **15.10.2026**
-> Ersetzt das alte `aeo_challenges`-Konzept (persönliche Metrik-Challenges) vollständig — Komplett-Umbau.
+> Stand: 09.10.2026 (R2 — nach Idee-Runde 2, Entscheidungen Philipp 09.10.) · Ziel: 100 % funktionsfähig für Team-Präsentation **15.10.2026**
+> Ersetzt das alte `aeo_challenges`-Konzept vollständig — Komplett-Umbau.
 
 ---
 
@@ -9,8 +9,10 @@
 
 Challenges sind **globale Gemeinschaftsaufgaben** (z. B. „50 Blog Posts", „20 Social-Media-Beiträge"),
 die das ganze Team gemeinsam abarbeitet. Jeder Beitrag zählt, senkt den Zähler und wird direkt
-gutgeschrieben. Ist das Ziel erreicht, bekommen alle Mitwirkenden einen Bonus — ausbezahlt,
-wenn Philipp die Challenge als „fertig" erklärt.
+gutgeschrieben. Social-Media-Challenges sind **Content-Produktion für echte Posts**: Teamer liefern
+Bild(er)/Video + kurzen Text, **Philipp lädt das Material im Admin Panel herunter und verwendet es
+für echte Posts**. Ist das Ziel erreicht, bekommen alle Mitwirkenden einen Bonus — ausbezahlt,
+wenn Philipp die Challenge als „fertig" erklärt. Credits können gegen **Gutscheine/Rabatt eingelöst** werden.
 
 ---
 
@@ -18,15 +20,20 @@ wenn Philipp die Challenge als „fertig" erklärt.
 
 | # | Thema | Entscheidung |
 |---|-------|--------------|
-| 1 | Gutschrift der Beitrag-Credits | **erst nach Veröffentlichung/Freigabe** (keine Credits bei Einreichung/Entwurf) |
+| 1 | Gutschrift der Beitrag-Credits | **erst nach Veröffentlichung/Freigabe** (nie bei Einreichung/Entwurf) |
 | 2 | Credit-Wert pro Beitrag | **pro Challenge einstellbar** (z. B. 200 Credits/Blog-Post) |
-| 3 | Bonus bei Zielerreichung | **Höhe pro Challenge einstellbar** (Verteilungsmodus siehe offene Punkte O-2) |
+| 3 | Bonus bei Zielerreichung | **Höhe pro Challenge einstellbar**, **Verteilungsmodus einstellbar** (gleich / anteilig) |
 | 4 | Beitragstypen (Content) | **alle Content-Arten möglich** (Blog, Produkt, Aktion … pro Challenge wählbar) |
-| 5 | Zustand nach Zielerreichung | **Challenge friert ein** — keine neuen Beiträge mehr, bis Philipp „fertig" erklärt |
+| 5 | Zustand nach Zielerreichung | **Challenge friert ein** — keine neuen Beiträge, bis Philipp „fertig" erklärt |
 | 6 | Parallelität | **beliebig viele Challenges parallel aktiv** |
-| 7 | Social-Media-Challenges | **JA — 2. Challenge-Typ:** Social-Media-Beitrag / Reel / Story. Teamer reichen **Bilder + kurzen Text** ein, **Philipp prüft im Admin-Panel und gibt frei** → Credits werden gutgeschrieben |
-| 8 | Admin-Challenges-Panel | bekommt einen **eigenen Bereich für Social-Media-Prüfungen** |
+| 7 | Social-Media-Challenges | **JA — 2. Challenge-Typ** (Beitrag / Reel / Story): Teamer laden **Content hoch (Bilder + kurzer Text, bei Reel zusätzlich Video)**, **Philipp prüft im Admin Panel, lädt den Content herunter und verwendet ihn für echte Posts** |
+| 8 | Admin-Challenges-Panel | eigener Bereich **„Social-Media-Prüfungen"** inkl. **Download-Funktion** |
 | 9 | Rangliste | jeder erscheint mit **User-Namen** (+ Credits) |
+| 10 | Einlösen von Credits | **BLEIBT** (Runde 2): Gutscheine/Rabatt einlösen, sauber neu gebaut |
+| 11 | Zweck Social-Uploads | **Content-Produktion/Materiallieferung** (KEINE Nachweise eigener Posts): Teamer erstellen Post-Material, Philipp nutzt es für echte Posts |
+
+**Defaults (nicht ausdrücklich gesetzt, anpassbar):** bis **10 Bilder** je Einreichung (jpg/png/webp, je max 10 MB);
+Reel zusätzlich **Video-Upload** (mp4/mov; max. Größe = PROD-Upload-Limit, P3 verifiziert); Text max. 500 Zeichen.
 
 ---
 
@@ -34,20 +41,19 @@ wenn Philipp die Challenge als „fertig" erklärt.
 
 ### Typ A — Content-Challenge
 - Konfiguration: **Inhaltstyp(en)** (blog / product / promotion / …), **Zielanzahl** (z. B. 50),
-  **Credits pro Beitrag** (z. B. 200), **Bonus** (z. B. 5.000), optional Monat.
-- Gutschrift: beim **Veröffentlichen** des Beitrags (Moderations-Workflow unverändert:
-  Teamer reicht ein → Needs Review → Admin veröffentlicht → **200 Credits + Zähler −1**).
+  **Credits pro Beitrag** (einstellbar), **Bonus** + **Bonus-Modus**, optional Monat.
+- Gutschrift: beim **Veröffentlichen** des Beitrags (Moderation unverändert:
+  Teamer reicht ein → Needs Review → Admin veröffentlicht → **Credits + Zähler −1**).
 
-### Typ B — Social-Media-Challenge
-- Konfiguration: **Format** (Beitrag / Reel / Story), **Zielanzahl**, **Credits pro Freigabe**,
-  **Bonus**, optional Monat.
-- **Upload-Möglichkeit für Teammitglieder:** Bild(er) hochladen + **kurzer Text** (z. B. max. 500 Zeichen)
-  + optional Link zum veröffentlichten Post.
-- **Prüfflow:** Einreichung = `pending` → **Philipp prüft im Admin-Panel** →
-  **freigegeben** = Credits + Zähler −1 · **abgelehnt** = mit Begründung, keine Credits
-  (Teamer kann korrigiert erneut einreichen).
-- Formate sind getrennte Challenge-Typen, damit „50 Beiträge", „10 Reels", „30 Stories"
-  als eigene globale Challenges laufen können.
+### Typ B — Social-Media-Challenge (Content-Produktion)
+- Konfiguration: **Format** (`post` | `reel` | `story`), **Zielanzahl**, **Credits pro Freigabe**,
+  **Bonus** + **Bonus-Modus**, optional Monat.
+- **Upload für Teammitglieder:** Bild(er) + **kurzer Text** (+ bei Reel zusätzlich **Video**).
+- **Prüfflow:** Einreichung = `pending` → **Philipp prüft im Admin Panel**:
+  - **freigegeben/übernommen** = Credits + Zähler −1 · Material wird von Philipp **heruntergeladen
+    und für echte Posts verwendet**
+  - **abgelehnt** = mit Begründung, keine Credits (korrigiert erneut einreichbar)
+- Formate sind getrennte Challenges („50 Beiträge", „10 Reels", „30 Stories" laufen parallel).
 
 ---
 
@@ -57,13 +63,13 @@ wenn Philipp die Challenge als „fertig" erklärt.
 ACTIVE ── Zähler erreicht 0 ──> FROZEN („erreicht") ── Philipp klickt „Fertig erklären" ──> COMPLETED
   │                                     │                              │
   │ Beiträge zählen,                   │ keine neuen Beiträge,        │ Bonus wird AUTOMATISCH
-  │ Credits laufend                    │ Anzeige „wartet auf          │ gutgeschrieben an ALLE
+  │ Credits laufend                    │ Badge „wartet auf             │ gutgeschrieben an ALLE
   │                                    │  Fertig-Erklärung"           │ Mitwirkenden (≥1 Beitrag)
 ```
 
-- **Zähler zählt runter:** Anzeige „Noch X von Y" (Beitrag senkt um 1).
-- **„Fertig erklären"** nur durch Philipp (Admin), mit Bestätigungs-Dialog + Bonus-Vorschau
-  (Anzahl Mitwirkende × Bonus).
+- **Zähler zählt runter:** Anzeige „Noch X von Y".
+- **„Fertig erklären"** nur Philipp (Admin), Bestätigungs-Dialog + Bonus-Vorschau
+  (Mitwirkende × Bonus bzw. Summe anteilig).
 - Nach COMPLETED: Challenge bleibt als Archiv/Rückblick sichtbar.
 
 ---
@@ -72,27 +78,36 @@ ACTIVE ── Zähler erreicht 0 ──> FROZEN („erreicht") ── Philipp kl
 
 ### `team_challenge` (umbauen)
 Titel, Beschreibung, **typ** (`content` | `social`), **content_types** (Liste, nur Typ content),
-**social_format** (`post` | `reel` | `story`, nur Typ social), **target** (50),
-**credits_per_unit** (200), **bonus_credits** (einstellbar), **bonus_mode** (`equal` | `proportional`),
-status (`active` | `frozen` | `completed` | `archived`), month, created_by, created/changed.
+**social_format** (`post` | `reel` | `story`, nur Typ social), **target**, **credits_per_unit**,
+**bonus_credits**, **bonus_mode** (`equal` | `proportional`), status (`active` | `frozen` | `completed` | `archived`),
+month, created_by, created/changed.
 
 ### `team_contribution` (NEU — Nachweis + Zähler)
 challenge_id, user_id, **ref_type** (`node` | `social_submission`), ref_id,
-**credits_awarded**, created (= Zeitpunkt der Freigabe/Veröffentlichung).
-- Zähler = `target − COUNT(contributions)` der Challenge (runterzählend dargestellt).
+**credits_awarded**, created (= Freigabe/Veröffentlichung).
+- Zähler = `target − COUNT(contributions)` (runterzählend „Noch X von Y").
 - „Mitwirkende" = DISTINCT user_id über Contributions der Challenge.
 
-### `team_social_submission` (NEU — Social-Uploads)
-challenge_id, user_id, **images** (Datei-Referenzen, siehe offene Punkte O-3),
-**text** (kurzer Text), **post_url** (optional), status (`pending` | `approved` | `rejected`),
+### `team_social_submission` (NEU — Content-Material)
+challenge_id, user_id, **images** (Datei-Referenzen, mehrere), **video** (optional, Reel),
+**text** (kurzer Text, max. 500 Z.), status (`pending` | `approved` | `rejected`),
 **admin_note** (Grund bei Ablehnung), created, reviewed_at, reviewed_by.
 
 ### `team_credit` (Bleibt — Kontobuch/Ledger)
 user_id, amount, source, challenge_id, expires_at. Jede Gutschrift =1 Zeile
-(`challenge_unit` / `challenge_bonus` / `social_unit`), Abzug/Einlösung wie bisher vorgesehen.
+(`challenge_unit` | `challenge_bonus` | `social_unit` | `redeem_debit` …).
+Guthaben = `SUM(Gutschriften) − SUM(Einlösungen)`.
+
+### `team_reward` (bleibt — Gutschein/Rabatt-Prämie)
+Titel, Beschreibung, **credits_cost**, status (active/inactive).
+
+### `team_redemption` (bleibt — Felder sauber neu)
+user_id, reward_id, credits_cost (Snapshot), status (`pending` | `approved` | `rejected`),
+resolved_at, admin_note. **Flow:** Teamer löst ein → Guthaben wird sofort abgebucht (`pending`) →
+Admin bestätigt (Gutschein ausgehändigt) `approved` · oder `rejected` + **automatische Rückbuchung**.
 
 ### Rangliste
-`SUM(credits)` pro User aus `team_credit`, **dargestellt mit User-Namen** (+ ggf. Anzahl Beiträge).
+`SUM(credits)` pro User aus `team_credit`, dargestellt mit **User-Namen** (+ Anzahl Beiträge).
 
 ---
 
@@ -102,25 +117,30 @@ user_id, amount, source, challenge_id, expires_at. Jede Gutschrift =1 Zeile
 1. Teamer schreibt Beitrag → reicht ein (Needs Review).
 2. Admin veröffentlicht (bestehender Moderations-Flow / Dashboard-Button).
 3. **Post-Save-Hook erkennt Veröffentlichung** (unpublished→published):
-   Contribution anlegen + `credits_per_unit` gutschreiben + Zähler prüfen.
-4. Bei Zähler 0: Status → `frozen`, Info an Philipp (Mail + Badge im Panel).
-> Hinweis (Alt-Defekt): Credits kommen SOFORT beim Veröffentlichungs-Ereignis —
-> NICHT erst per Cron (altes `presave`-Timing wird ersetzt).
+   Contribution + Credits (`credits_per_unit`) + Zähler prüfen. **Sofort — nicht per Cron.**
+4. Bei Zähler 0: Status → `frozen`, Mail an Philipp + Badge im Panel.
 
-### B) Social-Einreichung → Freigabe → Credits
-1. Teamer: Upload-Formular (Challenge wählen → Bild(er) + Text + optional Link) → `pending`.
+### B) Social-Einreichung → Prüfung → Credits + Download
+1. Teamer: Upload-Formular (Challenge wählen → Bild(er) [+ Video bei Reel] + Text) → `pending`.
 2. Mail an Philipp: „Neue Social-Einreichung zur Prüfung".
-3. Admin-Panel → Bereich **„Social-Media-Prüfungen"**: Vorschau (Bild + Text + User),
-   **Freigeben** / **Ablehnen** (mit Begründung).
+3. Admin-Panel → **„Social-Media-Prüfungen":** Vorschau (Bilder/Video + Text + User),
+   **Freigeben/Übernehmen** oder **Ablehnen** (mit Begründung).
 4. Freigabe: `approved` + Contribution + Credits + Zähler −1 + Mail an User.
-   Ablehnung: `rejected` + Grund-Mail an User (keine Credits).
-5. Zähler 0 → `frozen` wie bei Typ A.
+   Ablehnung: `rejected` + Grund-Mail an User.
+5. **Download für echte Posts:** pro Datei, **Einreichung als ZIP** (Bilder/Video + Textdatei),
+   **„Material einer Challenge als ZIP"** (alle freigegebenen Einreichungen).
+6. Zähler 0 → `frozen` wie Typ A.
 
 ### C) Fertig erklären → Bonus
-1. Philipp klickt „Fertig erklären" (Bestätigung mit Bonus-Vorschau).
-2. **Automatisch:** Bonus an alle DISTINCT-Mitwirkenden gutschreiben (Modus equal/proportional),
+1. Philipp klickt „Fertig erklären" (Bestätigung + Bonus-Vorschau).
+2. **Automatisch in EINER Transaktion:** Bonus an alle DISTINCT-Mitwirkenden
+   (Modus `equal` = jeder gleich viel / `proportional` = nach Anzahl seiner Beiträge),
    Status → `completed`, Mail an alle Mitwirkenden.
-3. Alles in **einer Transaktion** (kein Teil-Gutschrift-Chaos).
+
+### D) Einlösen (bleibt — sauber neu)
+1. Teamer: Reward wählen (Gutschein/Rabatt) → „Einlösen" → Guthaben wird abgebucht, Status `pending`.
+2. Mail an Philipp („Neue Einlösung"), Mail an User (Bestätigung).
+3. Admin bestätigt (Gutschein übergeben) `approved` — oder `rejected` (Grund) → **Rückbuchung automatisch**.
 
 ---
 
@@ -128,17 +148,17 @@ user_id, amount, source, challenge_id, expires_at. Jede Gutschrift =1 Zeile
 
 - **Übersicht:** alle Challenges (Typ, Format/Inhaltstyp, Zähler „Noch X von Y", Status, Credits/Bonus),
   Aktionen: bearbeiten, **„Fertig erklären"** (nur frozen), archivieren.
-- **Challenge anlegen/bearbeiten:** Typ A oder B, Ziel, Credit-Wert, Bonus (+Modus), Format bzw. Inhaltstyp(en).
-- **NEU: Bereich „Social-Media-Prüfungen":** Liste der Einreichungen (pending zuerst),
-  Prüf-View mit Bild(er) + Text + User, **Freigeben / Ablehnen mit Begründung**.
+- **Challenge anlegen/bearbeiten:** Typ A oder B, Ziel, Credit-Wert, Bonus + Modus, Format bzw. Inhaltstyp(en).
+- **NEU: „Social-Media-Prüfungen":** pending-Liste, Prüf-View (Bild/Video/Text/User),
+  **Freigeben / Ablehnen mit Begründung**, **Download** (Datei, ZIP, Challenge-Sammel-ZIP).
+- **Einlösungen:** offene Redemptions bestätigen/ablehnen (bleibt, sauber neu).
 - **Rangliste** (User-Namen).
-- Bestehende Seiten Credits/Redemptions: siehe offene Punkt O-1 (Einlögen).
 
 ## 8. Teamer-UI
 
-- Teamer-Dashboard: laufende globale Challenges mit Zähler („Noch X von Y") + eigener Beitrag,
+- Teamer-Dashboard: laufende globale Challenges mit Zähler („Noch X von Y") + eigene Beiträge,
   **Upload-Button** bei aktiven Social-Challenges, Status eigener Einreichungen
-  (pending/freigegeben/abgelehnt + Grund), eigenes Guthaben, Rangliste.
+  (pending/freigegeben/abgelehnt + Grund), eigenes Guthaben, **Einlösen-Button** (Rewards), Rangliste.
 - Challenge-Übersicht: alle aktiven Challenges global sichtbar (nicht persönlich).
 
 ## 9. Mails (Notification — wird vollständig verdrahtet)
@@ -146,37 +166,37 @@ user_id, amount, source, challenge_id, expires_at. Jede Gutschrift =1 Zeile
 | Ereignis | Empfänger |
 |----------|-----------|
 | Beitrag veröffentlicht → Credits | User |
-| Social-Einreichung eingegangen | **Philipp (Admin)** |
+| Neue Social-Einreichung | **Philipp (Admin)** |
 | Social freigegeben / abgelehnt (+Grund) | User |
 | Challenge erreicht (frozen) | Philipp + alle Mitwirkenden |
 | Bonus gutgeschrieben (nach „Fertig") | alle Mitwirkenden |
+| Neue Einlösung / bestätigt-abgelehnt | Philipp / User |
 
-## 10. Ablösung Alt-System (was ersatzlos wegfällt)
+## 10. Ablösung Alt-System
 
-- Persönliche Metrik-Challenges (`nodes_published`, `blog_posts` pro User …) + Cron-Completion.
-- Alter per-User-Progress (`ChallengeProgressService`) → ersetzt durch globalen Contribution-Zähler.
-- Totstand Alt-Code (E2E-Beweise 09.10.): Einlösen-Formular (#markup gefiltert), Feldnamen-Fehler
-  (`uid`/`approved_time`/`rejected_reason`), Notification = 0 Aufrufer — wird im Umbau sauber neu gebaut.
+- Persönliche Metrik-Challenges (`nodes_published`, `blog_posts` pro User …) + Cron-Completion → ersetzt durch globalen Contribution-Zähler (Post-Save, sofort).
+- Alter per-User-Progress (`ChallengeProgressService`) → entfällt.
+- Alt-Defekte (E2E-Beweise 09.10.): Einlösen-Formular (#markup gefiltert), Feldnamen-Fehler
+  (`uid`/`approved_time`/`rejected_reason`), Notification = 0 Aufrufer — werden sauber neu gebaut.
 - 2 uncommittete Legacy-Fixes im Worktree (CreditService + services.yml) gehen in P1 als Basis ein.
 
 ## 11. Phasenplan (bis Präsentation 15.10.)
 
 | Phase | Inhalt | Ziel-Termin |
 |-------|--------|-------------|
-| **P1** | Datenmodell: `team_challenge` umbauen, `team_contribution` + `team_social_submission` anlegen (Update-Hooks, installFieldStorageDefinition-Muster), CreditService = Ledger sauber (Transaktionen/Logger) | 10.10. |
+| **P1** | Datenmodell: `team_challenge` umbauen, `team_contribution` + `team_social_submission` anlegen, `team_reward`/`team_redemption` sauber ziehen (Update-Hooks, installFieldStorageDefinition-Muster), CreditService = Ledger (Transaktionen/Logger) | 10.10. |
 | **P2** | Typ-A-Flow: Post-Save-Veröffentlichungs-Hook, Gutschrift, Zähler, Freeze | 10./11.10. |
-| **P3** | Typ-B-Flow: Teamer-Upload (Bild+Text) + Admin-Bereich „Social-Media-Prüfungen" (Freigeben/Ablehnen) | 11./12.10. |
+| **P3** | Typ-B-Flow: Teamer-Upload (Bilder + Text + Video-Option) + Admin-Bereich „Social-Media-Prüfungen" (Freigeben/Ablehnen + Downloads). **P3-Check: PROD-Upload-Limits (`upload_max_filesize`/`post_max_size`) verifizieren und Video-Max ableiten.** | 11./12.10. |
 | **P4** | „Fertig erklären" + Bonus (Transaktion) + Mail-Verdrahtung komplett | 12.10. |
-| **P5** | Teamer-Dashboard-UI + Rangliste (Username) + Zähler-Anzeigen | 13.10. |
+| **P5** | **Einlösen (Rewards/Redemption)** + Rangliste (Username) + Teamer-Dashboard-UI + Zähler-Anzeigen | 13.10. |
 | **P6** | E2E-Test als Redakteur + Admin (echte Beweise, wie 09.10.), Testdaten-Aufräumen | 13./14.10. |
 | **P7** | PROD-Deploy (Backup → Deploy → Verify) — **Philipp testet auf PROD** | 14.10. (Puffer) |
 
 Pro Phase: 1 Fix = 1 Commit · php -l + phpstan 0 + drush cr vor Commit · Funktionsbeweis (DB/DOM).
 
-## 12. Offene Punkte (kleine Restfragen)
+## 12. Entschiedene Restfragen (Runde 2, 09.10.)
 
-- **O-1** Einlösen von Credits gegen Rewards (Gutschein/Rabatt) — **bleibt bestehen oder raus?** (Frage 09.10. unbeantwortet.)
-- **O-2** Bonus-Verteilung: **gleich** für jeden Mitwirkenden oder **anteilig** nach Beitragsanzahl? (Vorschlag: beides als Modus einstellbar, Default `equal`.)
-- **O-3** Social-Upload: **max. wie viele Bilder** pro Einreichung? (Vorschlag: 1–3, max 5 MB, jpg/png/webp.)
-- **O-4** Reel = **Video-Upload** oder reicht **Cover-Bild + Text + Link**? (Video-Upload auf Shared Hosting = aufwendig; Vorschlag Cover + Link, Video liegt auf der Plattform.)
-- **O-5** Zweck der Einreichung: **Nachweis des eigenen Posts** (Link) oder **Content-Vorschlag zur Freigabe vor dem Posten**? (Betrifft nur Texte im UI — Datenmodell deckt beides ab.)
+- **Einlösen:** bleibt (Gutschein/Rabatt) ✅
+- **Bonus-Modus:** einstellbar (`equal` / `proportional`) ✅
+- **Social-Zweck:** Content-Produktion — Philipp lädt Material herunter für echte Posts ✅
+- **Defaults (anpassbar):** max. 10 Bilder/Einreichung (je 10 MB), Reel zusätzlich Video (mp4/mov, Limit = PROD-Limit), Text max. 500 Z.
