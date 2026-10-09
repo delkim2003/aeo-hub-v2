@@ -644,6 +644,11 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
   catch (\Exception) {
   }
 
+  // Cache-Tag: Hub-Felder (show_*, Titel, Hero...) muessen bei Hub-Aenderungen den
+  // Page-Cache invalidieren (Beweis: 0 dynamic_page_cache-Eintraege mit aeo_hub-Tag,
+  // Symptom: Admin-Aenderungen wirkten erst nach drush cr).
+  $variables['#cache']['tags'][] = 'aeo_hub:' . ($hub_id ?: 'default');
+
   // Hub-Entity laden für Frontpage-Konfiguration.
   $hub = \Drupal::entityTypeManager()->getStorage('aeo_hub')->load($hub_id);
   if ($hub) {
