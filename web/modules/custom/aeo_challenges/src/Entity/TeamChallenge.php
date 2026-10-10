@@ -209,17 +209,32 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setLabel(t('Credits pro Beitrag'))
       ->setDescription(t('Credits awarded per completed unit.'))
       ->setRequired(TRUE)
-      ->setDefaultValue(200);
+      ->setDefaultValue(200)
+      ->setDisplayOptions('form', [
+        'type' => 'number',
+        'weight' => 7,
+      ])
+      ->setDisplayConfigurable('form', TRUE);
 
     $fields['bonus_credits'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Bonus-Credits (Gesamttopf)'))
       ->setDescription(t('One-time bonus credits awarded upon challenge completion.'))
-      ->setDefaultValue(0);
+      ->setDefaultValue(0)
+      ->setDisplayOptions('form', [
+        'type' => 'number',
+        'weight' => 8,
+      ])
+      ->setDisplayConfigurable('form', TRUE);
 
     $fields['target_units'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Ziel (Beiträge)'))
       ->setDescription(t('The number of units required to complete the challenge.'))
-      ->setDefaultValue(0);
+      ->setDefaultValue(0)
+      ->setDisplayOptions('form', [
+        'type' => 'number',
+        'weight' => 6,
+      ])
+      ->setDisplayConfigurable('form', TRUE);
 
     $fields['unit'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Unit'))
@@ -232,11 +247,21 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setDescription(t('How bonus credits are distributed.'))
       ->setSetting('max_length', 16)
       ->setSetting('allowed_values', ['equal' => 'Gleichmäßig (Topf geteilt)', 'proportional' => 'Proportional nach Anteil'])
-      ->setDefaultValue('equal');
+      ->setDefaultValue('equal')
+      ->setDisplayOptions('form', [
+        'type' => 'options_select',
+        'weight' => 9,
+      ])
+      ->setDisplayConfigurable('form', TRUE);
 
     $fields['content_types'] = BaseFieldDefinition::create('string_long')
       ->setLabel(t('Content-Typen'))
-      ->setDescription(t('Comma-separated list of content types that count towards the challenge.'));
+      ->setDescription(t('Comma-separated list of content types that count towards the challenge.'))
+      ->setDisplayOptions('form', [
+        'type' => 'string_textarea',
+        'weight' => 5,
+      ])
+      ->setDisplayConfigurable('form', TRUE);
 
     $fields['completed_at'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Completed at'))
@@ -245,12 +270,22 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
     $fields['mix_enabled'] = BaseFieldDefinition::create('boolean')
       ->setLabel(t('Mix-Bonus aktivieren'))
       ->setDescription(t('Whether credit mix mode is enabled.'))
-      ->setDefaultValue(FALSE);
+      ->setDefaultValue(FALSE)
+      ->setDisplayOptions('form', [
+        'type' => 'boolean_checkbox',
+        'weight' => 30,
+      ])
+      ->setDisplayConfigurable('form', TRUE);
 
     $fields['mix_factor_percent'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Mix-Faktor in %'))
       ->setDescription(t('The mix factor in percent.'))
-      ->setDefaultValue(30);
+      ->setDefaultValue(30)
+      ->setDisplayOptions('form', [
+        'type' => 'number',
+        'weight' => 31,
+      ])
+      ->setDisplayConfigurable('form', TRUE);
 
     return $fields;
   }
