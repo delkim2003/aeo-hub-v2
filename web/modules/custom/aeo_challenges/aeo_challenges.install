@@ -154,11 +154,14 @@ function aeo_challenges_update_8002(&$sandbox) {
  * Register new team_challenge form display components and configure selects.
  */
 function aeo_challenges_update_8003(&$sandbox) {
-  $manager = \Drupal::entityDefinitionUpdateManager();
   $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('team_challenge');
+  $schema_repo = \Drupal::service('entity.last_installed_schema.repository');
   foreach (['status', 'bonus_mode'] as $field_name) {
     if (!empty($fields[$field_name])) {
-      $manager->updateFieldStorageDefinition($fields[$field_name]);
+      // Spalten bleiben varchar(50)/(16) — nur die Definition (list_string +
+      // allowed_values) ohne DDL nachtragen. updateFieldStorageDefinition()
+      // wuerde hier "cannot change the schema ... with data" werfen.
+      $schema_repo->setLastInstalledFieldStorageDefinition($fields[$field_name]);
     }
   }
 
@@ -183,4 +186,76 @@ function aeo_challenges_update_8003(&$sandbox) {
   \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
 
   return t('Neue Challenge-Felder im Formular registriert (9 Components) und Auswahlfelder konfiguriert.');
+}
+
+/**
+ * Spalten status/bonus_mode verlustfrei auf varchar(255) erweitern,
+ * Schema-Daten aktualisieren und Form-Display mit korrekter ID anlegen.
+ */
+function aeo_challenges_update_8004(&$sandbox) {
+  $schema = \Drupal::database()->schema();
+  $schema->changeField('team_challenge', 'status', 'status', ['type' => 'varchar', 'length' => 255, 'not null' => FALSE]);
+  $schema->changeField('team_challenge', 'bonus_mode', 'bonus_mode', ['type' => 'varchar', 'length' => 255, 'not null' => FALSE]);
+
+  $repo = \Drupal::service('entity.last_installed_schema.repository');
+  $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('team_challenge');
+  $kv = \Drupal::keyValue('entity.storage_schema.sql');
+  foreach (['status', 'bonus_mode'] as $n) {
+    $repo->setLastInstalledFieldStorageDefinition($fields[$n]);
+    $kv->set('team_challenge.field_schema_data.' . $n, [
+      'team_challenge' => [
+        'fields' => [$n => ['type' => 'varchar', 'length' => 255, 'not null' => FALSE]],
+        'indexes' => ['team_challenge_field__' . $n . '__value' => [$n]],
+      ],
+    ]);
+  }
+
+  $storage = \Drupal::entityTypeManager()->getStorage('entity_form_display');
+  $fd = $storage->load('team_challenge.team_challenge.default');
+  if (!$fd) {
+    $fd = $storage->create([
+      'id' => 'team_challenge.team_challenge.default',
+      'targetEntityType' => 'team_challenge',
+      'bundle' => 'team_challenge',
+      'mode' => 'default',
+    ]);
+  }
+  $components = [
+    'content_types' => ['type' => 'string_textarea', 'weight' => 5],
+    'target_units' => ['type' => 'number', 'weight' => 6],
+    'credits_per_unit' => ['type' => 'number', 'weight' => 7],
+    'bonus_credits' => ['type' => 'number', 'weight' => 8],
+    'bonus_mode' => ['type' => 'options_select', 'weight' => 9],
+    'month' => ['type' => 'string_textfield', 'weight' => 20],
+    'status' => ['type' => 'options_select', 'weight' => 21],
+    'mix_enabled' => ['type' => 'boolean_checkbox', 'weight' => 30],
+    'mix_factor_percent' => ['type' => 'number', 'weight' => 31],
+  ];
+  foreach ($components as $name => $config) {
+    $fd->setComponent($name, $config);
+  }
+  $fd->save();
+
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+
+  return t('team_challenge Spalten auf 255 erweitert, Schema-Daten aktualisiert, Form-Display mit 9 Components angelegt.');
+}
+
+/**
+ * Schema-Daten für status/bonus_mode ins Ziel-Format bringen (Korrektur).
+ */
+function aeo_challenges_update_8005(&$sandbox) {
+  $repo = \Drupal::service('entity.last_installed_schema.repository');
+  $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('team_challenge');
+  $kv = \Drupal::keyValue('entity.storage_schema.sql');
+  foreach (['status', 'bonus_mode'] as $n) {
+    $repo->setLastInstalledFieldStorageDefinition($fields[$n]);
+    $kv->set('team_challenge.field_schema_data.' . $n, [
+      'team_challenge' => [
+        'fields' => [$n => ['type' => 'varchar', 'length' => 255, 'not null' => FALSE]],
+        'indexes' => ['team_challenge_field__' . $n . '__value' => [$n]],
+      ],
+    ]);
+  }
+  return t('Schema-Daten status/bonus_mode ins Ziel-Format gebracht.');
 }
