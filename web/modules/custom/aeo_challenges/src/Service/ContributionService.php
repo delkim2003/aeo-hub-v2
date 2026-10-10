@@ -105,9 +105,10 @@ final class ContributionService implements ContributionServiceInterface {
         $challenge->set('total_credits', (int) $challenge->get('target_units')->value * (int) $challenge->get('credits_per_unit')->value);
       }
       $remaining = (int) $challenge->get('total_credits')->value - $credits;
+      $remaining_before = (int) $challenge->get('total_credits')->value;
       $challenge->set('total_credits', $remaining);
       $frozen = FALSE;
-      if ($remaining <= 0 && $challenge->get('status')->value === 'active') {
+      if ($remaining_before > 0 && $remaining <= 0 && $challenge->get('status')->value === 'active') {
         $challenge->set('status', 'frozen');
         $challenge->set('frozen_at', $this->time->getRequestTime());
         $frozen = TRUE;

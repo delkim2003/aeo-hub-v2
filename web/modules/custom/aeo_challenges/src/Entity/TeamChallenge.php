@@ -209,6 +209,7 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setLabel(t('Credits pro Beitrag'))
       ->setDescription(t('Credits awarded per completed unit.'))
       ->setRequired(TRUE)
+      ->setSetting('min', 1)
       ->setDefaultValue(200)
       ->setDisplayOptions('form', [
         'type' => 'number',
@@ -229,7 +230,8 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
     $fields['target_units'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Ziel (Beiträge)'))
       ->setDescription(t('The number of units required to complete the challenge.'))
-      ->setDefaultValue(0)
+      ->setSetting('min', 1)
+      ->setDefaultValue(1)
       ->setDisplayOptions('form', [
         'type' => 'number',
         'weight' => 6,
