@@ -11,7 +11,7 @@ declare(strict_types=1);
  *
  * Instead of dropping, rename with timestamp suffix. Data survives.
  */
-function aeo_challenges_uninstall(): void {
+function aeo_challenges_uninstall() {
   $db = \Drupal::database();
   $schema = $db->schema();
   $timestamp = date('Ymd_His');
@@ -23,6 +23,10 @@ function aeo_challenges_uninstall(): void {
     'team_credit',
     'team_redemption',
     'aeo_challenge_completions',
+    'team_contribution',
+    'team_social_submission',
+    'team_social_submission__images',
+    'team_submission_file_hash',
   ];
 
   foreach ($protected_tables as $table) {
@@ -74,6 +78,41 @@ function aeo_challenges_schema() {
       'user_id',
       'challenge_id',
     ],
+  ];
+  $schema['team_submission_file_hash'] = [
+    'description' => 'File hashes of social submission uploads per user (duplicate detection).',
+    'fields' => [
+      'submission_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'The team_social_submission entity ID the file belongs to.',
+      ],
+      'user_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'The user ID that uploaded the file.',
+      ],
+      'file_hash' => [
+        'type' => 'varchar',
+        'length' => 64,
+        'not null' => TRUE,
+        'description' => 'The hash of the uploaded file.',
+      ],
+      'created' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Unix timestamp of when the hash was recorded.',
+      ],
+    ],
+    'indexes' => [
+      'team_submission_file_hash__user_id_file_hash' => ['user_id', 'file_hash'],
+      'team_submission_file_hash__file_hash' => ['file_hash'],
+    ],
+    'mysql_engine' => 'InnoDB',
+    'mysql_character_set' => 'utf8mb4',
   ];
   return $schema;
 }
@@ -258,4 +297,60 @@ function aeo_challenges_update_8005(&$sandbox) {
     ]);
   }
   return t('Schema-Daten status/bonus_mode ins Ziel-Format gebracht.');
+}
+
+/**
+ * S3 Team-Rewards: team_contribution + team_social_submission installieren.
+ */
+function aeo_challenges_update_8006(&$sandbox) {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  $schema = \Drupal::database()->schema();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+
+  foreach (['team_contribution', 'team_social_submission'] as $entity_type_id) {
+    $entity_type = \Drupal::entityTypeManager()->getDefinition($entity_type_id);
+    $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions($entity_type_id);
+    if (!$schema->tableExists($entity_type->getBaseTable())) {
+      // Neuer Entity-Typ: Basis-Tabelle + alle Base-Field-Spalten + Schema-
+      // Daten in einem Schritt. installFieldStorageDefinition() allein wuerde
+      // scheitern, solange die Basis-Tabelle noch nicht existiert.
+      $manager->installFieldableEntityType($entity_type, $fields);
+    }
+    // Muster aeo_multihub_update_8026: fehlende Base-Field-Spalten einzeln
+    // installieren. NIE updateFieldStorageDefinition() fuer neue Felder.
+    $installed = \Drupal::service('entity.last_installed_schema.repository')->getLastInstalledFieldStorageDefinitions($entity_type_id);
+    foreach ($fields as $field_name => $field_storage_definition) {
+      if (isset($installed[$field_name])) {
+        continue;
+      }
+      $manager->installFieldStorageDefinition($field_name, $entity_type_id, 'aeo_challenges', $field_storage_definition);
+    }
+  }
+
+  if (!$schema->tableExists('team_submission_file_hash')) {
+    $schema->createTable('team_submission_file_hash', aeo_challenges_schema()['team_submission_file_hash']);
+  }
+
+  // Composite-UNIQUE (ref_type, ref_id) auf team_contribution.
+  if (!$schema->indexExists('team_contribution', 'team_contribution__ref_type__ref_id')) {
+    $schema->addUniqueKey('team_contribution', 'team_contribution__ref_type__ref_id', ['ref_type', 'ref_id']);
+  }
+  if (!$schema->indexExists('team_contribution', 'team_contribution__challenge_id')) {
+    $schema->addIndex('team_contribution', 'team_contribution__challenge_id', ['challenge_id'], [
+      'type' => 'normal',
+      'fields' => ['challenge_id' => ['type' => 'int', 'unsigned' => TRUE]],
+    ]);
+  }
+  if (!$schema->indexExists('team_contribution', 'team_contribution__user_id')) {
+    $schema->addIndex('team_contribution', 'team_contribution__user_id', ['user_id'], [
+      'type' => 'normal',
+      'fields' => ['user_id' => ['type' => 'int', 'unsigned' => TRUE]],
+    ]);
+  }
+
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+
+  return t('S3: team_contribution + team_social_submission installiert, team_submission_file_hash angelegt, UNIQUE (ref_type, ref_id) + Indizes (challenge_id)/(user_id) gesetzt.');
 }
