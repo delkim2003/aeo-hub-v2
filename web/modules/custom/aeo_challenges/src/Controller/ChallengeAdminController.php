@@ -90,14 +90,30 @@ final class ChallengeAdminController extends ControllerBase implements Container
     $rows = [];
     /** @var \Drupal\aeo_challenges\Entity\TeamChallenge $challenge */
     foreach ($entities as $challenge) {
+      $status = $challenge->get('status')->value ?? 'draft';
+      $actions = '';
+      if (in_array($status, ['frozen', 'active'], TRUE)) {
+        $completeUrl = Url::fromRoute('aeo_challenges.team_challenge_complete', [
+          'team_challenge' => $challenge->id(),
+        ]);
+        $actions = '<a href="' . $completeUrl->toString() . '" class="btn btn-sm btn-primary">' . $this->t('Challenge abschliessen') . '</a>';
+        if ($status === 'active') {
+          $earlyUrl = Url::fromRoute('aeo_challenges.team_challenge_complete', [
+            'team_challenge' => $challenge->id(),
+          ], ['query' => ['early' => 1]]);
+          $actions .= ' <a href="' . $earlyUrl->toString() . '" class="btn btn-sm btn-danger">' . $this->t('Vorzeitig beenden') . '</a>';
+        }
+      }
+
       $rows[] = [
         ['data' => $challenge->toLink()],
         ['data' => $challenge->get('metric')->value ?? '-'],
         ['data' => $challenge->get('target')->value ?? 0],
         ['data' => $challenge->get('credits')->value ?? 0],
         ['data' => $challenge->get('difficulty')->value ?? '-'],
-        ['data' => $challenge->get('status')->value ?? 'draft'],
+        ['data' => $status],
         ['data' => $challenge->get('month')->value ?? '-'],
+        ['data' => ['#markup' => $actions ?: '-']],
       ];
     }
 
@@ -111,6 +127,7 @@ final class ChallengeAdminController extends ControllerBase implements Container
         $this->t('Difficulty'),
         $this->t('Status'),
         $this->t('Month'),
+        $this->t('Aktion'),
       ],
       '#rows' => $rows,
       '#empty' => $this->t('No challenges found. Add one now.'),
@@ -485,6 +502,7 @@ final class ChallengeAdminController extends ControllerBase implements Container
       : NULL;
 
     $granted = 0;
+    $frozen = FALSE;
     $transaction = $this->database->startTransaction('aeo_challenges_social_approve');
     try {
       if ($challenge instanceof TeamChallenge && $challenge->get('status')->value === 'active') {
@@ -518,6 +536,7 @@ final class ChallengeAdminController extends ControllerBase implements Container
           if ($remaining_before > 0 && $remaining <= 0 && $challenge->get('status')->value === 'active') {
             $challenge->set('status', 'frozen');
             $challenge->set('frozen_at', $now);
+            $frozen = TRUE;
             $this->getLogger('aeo_challenges')->warning('Challenge frozen: Challenge @cid durch Social-Einreichung @sid auf den Zählerstand 0 gesetzt.', [
               '@cid' => $challenge_id,
               '@sid' => $submission_id,
@@ -559,6 +578,22 @@ final class ChallengeAdminController extends ControllerBase implements Container
         '@uid' => $user_id,
         '@msg' => $e->getMessage(),
       ]);
+    }
+
+    if ($frozen) {
+      try {
+        $this->notificationService->notifyAdmin('challenge_frozen', [
+          'challenge_id' => $challenge_id,
+          'title' => $challenge instanceof TeamChallenge ? (string) $challenge->label() : '',
+          'trigger' => 'Social-Einreichung #' . $submission_id,
+        ]);
+      }
+      catch (\Throwable $e) {
+        $this->getLogger('aeo_challenges')->error('Freeze-Mail für Challenge @cid fehlgeschlagen: @msg', [
+          '@cid' => $challenge_id,
+          '@msg' => $e->getMessage(),
+        ]);
+      }
     }
 
     if ($granted > 0) {

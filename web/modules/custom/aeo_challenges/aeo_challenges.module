@@ -207,6 +207,64 @@ function aeo_challenges_mail($key, &$message, array $params) {
         '@reason' => $params['reason'] ?? '-',
       ]);
       break;
+
+    case 'challenge_frozen':
+      $message['subject'] = t('Challenge eingefroren: @title', [
+        '@title' => $params['title'] ?? $params['challenge_id'] ?? '',
+      ]);
+      $message['body'][] = t('Die Challenge @title (ID @cid) wurde eingefroren (Auslöser: @trigger). Es gibt keine weiteren Gutschriften, bis die Challenge abgeschlossen wird.', [
+        '@title' => $params['title'] ?? '',
+        '@cid' => $params['challenge_id'] ?? '',
+        '@trigger' => $params['trigger'] ?? '-',
+      ]);
+      break;
+
+    case 'challenge_completed_admin':
+      $message['subject'] = t('Challenge abgeschlossen: @title', [
+        '@title' => $params['title'] ?? $params['challenge_id'] ?? '',
+      ]);
+      $message['body'][] = t('Die Challenge @title (ID @cid) wurde abgeschlossen. Bonus-Topf: @bonus Credits. Details: @details', [
+        '@title' => $params['title'] ?? '',
+        '@cid' => $params['challenge_id'] ?? '',
+        '@bonus' => $params['bonus'] ?? 0,
+        '@details' => $params['details'] ?? '-',
+      ]);
+      break;
+
+    case 'challenge_completed_early':
+      $message['subject'] = t('Challenge vorzeitig beendet: @title', [
+        '@title' => $params['title'] ?? $params['challenge_id'] ?? '',
+      ]);
+      $message['body'][] = t('Die Challenge @title (ID @cid) wurde vorzeitig beendet. Bonus-Topf: @bonus Credits. Details: @details', [
+        '@title' => $params['title'] ?? '',
+        '@cid' => $params['challenge_id'] ?? '',
+        '@bonus' => $params['bonus'] ?? 0,
+        '@details' => $params['details'] ?? '-',
+      ]);
+      break;
+
+    case 'challenge_bonus_payout':
+      $message['subject'] = t('Challenge-Bonus verteilt: @title', [
+        '@title' => $params['title'] ?? $params['challenge_id'] ?? '',
+      ]);
+      $message['body'][] = t('Zur Challenge @title (ID @cid) wurde der Bonus-Topf @bonus an @count Mitwirkende verteilt. Details: @details', [
+        '@title' => $params['title'] ?? '',
+        '@cid' => $params['challenge_id'] ?? '',
+        '@bonus' => $params['bonus'] ?? 0,
+        '@count' => $params['count'] ?? 0,
+        '@details' => $params['details'] ?? '-',
+      ]);
+      break;
+
+    case 'challenge_bonus':
+      $message['subject'] = t('Dein Challenge-Bonus: @title', [
+        '@title' => $params['title'] ?? '',
+      ]);
+      $message['body'][] = t('Die Challenge @title wurde abgeschlossen. Du erhältst einen Bonus von @amount Credits. Vielen Dank für deinen Beitrag!', [
+        '@title' => $params['title'] ?? '',
+        '@amount' => $params['amount'] ?? 0,
+      ]);
+      break;
   }
 }
 

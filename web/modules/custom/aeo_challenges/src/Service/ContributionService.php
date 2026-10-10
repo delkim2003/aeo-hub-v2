@@ -149,6 +149,21 @@ final class ContributionService implements ContributionServiceInterface {
         '@cid' => $challenge_id,
         '@nid' => $node->id(),
       ]);
+      if ($this->notificationService !== NULL) {
+        try {
+          $this->notificationService->notifyAdmin('challenge_frozen', [
+            'challenge_id' => $challenge_id,
+            'title' => (string) $challenge->label(),
+            'trigger' => 'Beitrag #' . $node->id(),
+          ]);
+        }
+        catch (\Throwable $e) {
+          $this->logger->error('Freeze-Mail für Challenge @cid fehlgeschlagen: @message', [
+            '@cid' => $challenge_id,
+            '@message' => $e->getMessage(),
+          ]);
+        }
+      }
     }
 
     return ['status' => 'granted', 'contribution_id' => (int) $contribution->id(), 'credits' => $credits];

@@ -30,6 +30,14 @@ entity.team_challenge.delete_form:
   requirements:
     _entity_access: team_challenge.delete
 
+aeo_challenges.team_challenge_complete:
+  path: '/admin/team-challenges/{team_challenge}/complete'
+  defaults:
+    _form: '\Drupal\aeo_challenges\Form\ChallengeCompleteForm'
+    _title: 'Challenge abschliessen'
+  requirements:
+    _permission: 'administer team challenges'
+
 aeo_challenges.teamer_challenges:
   path: '/teamer/challenges'
   defaults:
