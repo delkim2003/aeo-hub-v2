@@ -287,6 +287,14 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ])
       ->setDisplayConfigurable('form', TRUE);
 
+    $fields['total_credits'] = BaseFieldDefinition::create('integer')
+      ->setLabel(t('Verbleibende Credits'))
+      ->setDescription(t('Verbleibendes Credit-Budget der Challenge (Zähler). Wird beim Freeze auf <= 0 gesetzt.'));
+
+    $fields['frozen_at'] = BaseFieldDefinition::create('timestamp')
+      ->setLabel(t('Eingefroren am'))
+      ->setDescription(t('Timestamp when the challenge was frozen.'));
+
     return $fields;
   }
 

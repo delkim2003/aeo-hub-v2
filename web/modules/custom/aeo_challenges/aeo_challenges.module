@@ -9,10 +9,15 @@ declare(strict_types=1);
 use Drupal\Core\Url;
 use Drupal\Core\Entity\Query\QueryInterface;
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\node\NodeInterface;
 
 /**
  * Implements hook_cron().
+ *
+ * Der Monthly-Reset wurde in S4 entfernt (Monat ist nur noch
+ * Beschriftung/Filter, kein Auto-Reset). Credit-Ablauf und Completion-Check
+ * laufen bis zur Lifecycle-Umstellung weiter.
  */
 function aeo_challenges_cron(): void {
   try {
@@ -48,71 +53,79 @@ function aeo_challenges_cron(): void {
   catch (\Throwable $e) {
     \Drupal::logger('aeo_challenges')->error('Challenge completion cron failed: @message', ['@message' => $e->getMessage()]);
   }
+}
 
-  // Monthly challenge reset: expire active challenges from previous months.
+/**
+ * Implements hook_entity_base_field_info().
+ */
+function aeo_challenges_entity_base_field_info($entity_type) {
+  $fields = [];
+  if ($entity_type->id() !== 'node') {
+    return $fields;
+  }
+
+  $fields['team_challenge_id'] = BaseFieldDefinition::create('entity_reference')
+    ->setLabel(t('Challenge'))
+    ->setDescription(t('Die Team-Challenge, für die dieser Beitrag zählt.'))
+    ->setSetting('target_type', 'team_challenge')
+    ->setSetting('handler', 'default')
+    ->setCardinality(1)
+    ->setRequired(FALSE)
+    ->setDisplayOptions('form', [
+      'type' => 'options_select',
+      'weight' => 20,
+    ])
+    ->setDisplayOptions('view', [
+      'type' => 'entity_reference_label',
+      'weight' => 20,
+    ])
+    ->setDisplayConfigurable('form', TRUE)
+    ->setDisplayConfigurable('view', TRUE);
+
+  return $fields;
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_insert() for nodes.
+ */
+function aeo_challenges_node_insert(EntityInterface $entity) {
+  if (!$entity instanceof NodeInterface || !$entity->isPublished()) {
+    return;
+  }
+
   try {
-    $now = \Drupal::time()->getRequestTime();
-    $current_month = date('Y-m', $now);
-    $state = \Drupal::state();
-    $last_reset = $state->get('aeo_challenges.last_monthly_reset', '');
-
-    if ($last_reset !== $current_month) {
-      $storage = \Drupal::entityTypeManager()->getStorage('team_challenge');
-      $ids = $storage->getQuery()
-        ->accessCheck(FALSE)
-        ->condition('status', 'active')
-        ->execute();
-
-      if (!empty($ids)) {
-        $challenges = $storage->loadMultiple($ids);
-        $expired = 0;
-        foreach ($challenges as $challenge) {
-          $challenge_month = $challenge->get('month')->value ?? '';
-          if ($challenge_month && $challenge_month !== $current_month) {
-            $challenge->set('status', 'expired');
-            $challenge->save();
-            $expired++;
-          }
-        }
-        if ($expired > 0) {
-          \Drupal::logger('aeo_challenges')->info('Monthly reset: @count challenges expired for month @month', [
-            '@count' => $expired,
-            '@month' => $current_month,
-          ]);
-        }
-      }
-
-      $state->set('aeo_challenges.last_monthly_reset', $current_month);
-    }
+    \Drupal::service('aeo_challenges.contribution')->grantForPublishedNode($entity);
   }
   catch (\Throwable $e) {
-    \Drupal::logger('aeo_challenges')->error('Monthly challenge reset failed: @message', ['@message' => $e->getMessage()]);
+    \Drupal::logger('aeo_challenges')->error('Gutschrift-Prüfung bei insert für Beitrag @nid fehlgeschlagen: @message', [
+      '@nid' => $entity->id(),
+      '@message' => $e->getMessage(),
+    ]);
   }
 }
 
 /**
- * Implements hook_ENTITY_TYPE_presave() for nodes.
+ * Implements hook_ENTITY_TYPE_update() for nodes.
+ *
+ * Gutschrift nur beim Wechsel unpublished -> published. Unpublish loescht
+ * nichts; Re-Publish erzeugt keine zweite Gutschrift (Idempotenz-Check).
  */
-function aeo_challenges_node_presave(EntityInterface $entity): void {
-  if (!$entity instanceof NodeInterface) {
+function aeo_challenges_node_update(EntityInterface $entity) {
+  if (!$entity instanceof NodeInterface || !$entity->isPublished()) {
     return;
   }
 
-  if (!$entity->isPublished()) {
-    return;
-  }
-
-  if (!$entity->hasField('field_aeo_answer')) {
+  $original = $entity->getOriginal();
+  if ($original instanceof NodeInterface && $original->isPublished()) {
     return;
   }
 
   try {
-    $completion_service = \Drupal::service('aeo_challenges.completion_service');
-    $completion_service->checkAndComplete((int) $entity->getOwnerId());
+    \Drupal::service('aeo_challenges.contribution')->grantForPublishedNode($entity);
   }
   catch (\Throwable $e) {
-    \Drupal::logger('aeo_challenges')->error('Challenge completion check on presave failed for user @uid: @message', [
-      '@uid' => $entity->getOwnerId(),
+    \Drupal::logger('aeo_challenges')->error('Gutschrift-Prüfung bei update für Beitrag @nid fehlgeschlagen: @message', [
+      '@nid' => $entity->id(),
       '@message' => $e->getMessage(),
     ]);
   }
@@ -142,8 +155,7 @@ function aeo_challenges_query_alter($query): void {
 /**
  * Implements hook_mail().
  */
-function aeo_challenges_mail(string &$message, array $params): void {
-  $key = $message['key'];
+function aeo_challenges_mail($key, &$message, array $params) {
   switch ($key) {
     case 'redemption_created':
       $message['subject'] = t('Neue Einlösung');
@@ -163,6 +175,15 @@ function aeo_challenges_mail(string &$message, array $params): void {
     case 'challenge_completed':
       $message['subject'] = t('Challenge abgeschlossen');
       $message['body'][] = t('Herzlichen Glückwunsch! Du hast eine Challenge abgeschlossen und Credits erhalten.');
+      break;
+
+    case 'credit_grant_failed':
+      $message['subject'] = t('Gutschrift fehlgeschlagen (Beitrag #@nid)', ['@nid' => $params['node_id'] ?? '']);
+      $message['body'][] = t('Die Credit-Gutschrift für Beitrag #@nid (Challenge @cid) ist fehlgeschlagen: @error. Der Beitrag bleibt veröffentlicht; bitte die Gutschrift manuell per Admin-Credit nachtragen.', [
+        '@nid' => $params['node_id'] ?? '',
+        '@cid' => $params['challenge_id'] ?? '',
+        '@error' => $params['error'] ?? '',
+      ]);
       break;
   }
 }

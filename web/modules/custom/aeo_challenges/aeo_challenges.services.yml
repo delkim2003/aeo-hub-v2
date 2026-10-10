@@ -17,3 +17,6 @@ services:
   aeo_challenges.leaderboard_service:
     class: Drupal\aeo_challenges\Service\LeaderboardService
     arguments: ['@database']
+  aeo_challenges.contribution:
+    class: Drupal\aeo_challenges\Service\ContributionService
+    arguments: ['@entity_type.manager', '@database', '@aeo_challenges.credit_service', '@datetime.time', '@logger.channel.aeo_challenges', '@aeo_challenges.notification_service']

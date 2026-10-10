@@ -49,4 +49,16 @@ interface NotificationServiceInterface {
    */
   public function notifyChallengeCompleted(int $userId, int $challengeId): void;
 
+  /**
+   * Sends a failure notification to the admin (Philipp, user 1).
+   *
+   * @param int $nodeId
+   *   The node ID whose credit grant failed.
+   * @param int $challengeId
+   *   The challenge entity ID.
+   * @param string $errorMessage
+   *   The error message to include in the mail.
+   */
+  public function notifyCreditGrantFailed(int $nodeId, int $challengeId, string $errorMessage): void;
+
 }

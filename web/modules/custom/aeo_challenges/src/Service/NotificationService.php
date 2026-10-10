@@ -108,6 +108,26 @@ final class NotificationService implements NotificationServiceInterface {
   }
 
   /**
+   * {@inheritdoc}
+   */
+  public function notifyCreditGrantFailed(int $nodeId, int $challengeId, string $errorMessage): void {
+    try {
+      $params = [
+        'node_id' => $nodeId,
+        'challenge_id' => $challengeId,
+        'error' => $errorMessage,
+      ];
+      $this->sendMail(1, 'credit_grant_failed', $params);
+    }
+    catch (\Throwable $e) {
+      $this->logger->error('Failed to send credit_grant_failed notification for node @nid: @message', [
+        '@nid' => $nodeId,
+        '@message' => $e->getMessage(),
+      ]);
+    }
+  }
+
+  /**
    * Sends a mail to a user.
    *
    * @param int $userId

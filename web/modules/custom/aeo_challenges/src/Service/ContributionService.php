@@ -1,0 +1,156 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\aeo_challenges\Service;
+
+use Drupal\Component\Datetime\TimeInterface;
+use Drupal\Core\Database\Connection;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\aeo_challenges\Entity\TeamChallenge;
+use Drupal\node\NodeInterface;
+use Psr\Log\LoggerInterface;
+
+/**
+ * Service for managing challenge contributions (Typ A: Content-Beitrag).
+ */
+final class ContributionService implements ContributionServiceInterface {
+
+  /**
+   * The logger channel for this module.
+   *
+   * @var \Psr\Log\LoggerInterface
+   */
+  private readonly LoggerInterface $logger;
+
+  /**
+   * Constructs a ContributionService.
+   */
+  public function __construct(
+    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly Connection $database,
+    private readonly CreditServiceInterface $creditService,
+    private readonly TimeInterface $time,
+    LoggerInterface $logger,
+    private readonly ?NotificationServiceInterface $notificationService = NULL,
+  ) {
+    $this->logger = $logger;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function grantForPublishedNode(NodeInterface $node): array {
+    $result = ['status' => 'skipped', 'contribution_id' => NULL, 'credits' => 0];
+
+    if ($node->get('team_challenge_id')->isEmpty() || !$node->isPublished()) {
+      return $result;
+    }
+
+    /** @var \Drupal\Core\Field\FieldItemListInterface $challenge_items */
+    $challenge_items = $node->get('team_challenge_id');
+    /** @var \Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem $challenge_item */
+    $challenge_item = $challenge_items->first();
+    $challenge_id = (int) $challenge_item->get('target_id')->getValue();
+
+    $challenge_storage = $this->entityTypeManager->getStorage('team_challenge');
+    $challenge = $challenge_storage->load($challenge_id);
+    if (!$challenge instanceof TeamChallenge) {
+      $this->logger->warning('Challenge @cid für Beitrag @nid nicht mehr vorhanden – keine Gutschrift.', [
+        '@cid' => $challenge_id,
+        '@nid' => $node->id(),
+      ]);
+      return $result;
+    }
+    if ($challenge->get('status')->value !== 'active') {
+      $this->logger->warning('Challenge @cid ist nicht aktiv (Status @status) – Beitrag @nid wird nicht gutgeschrieben.', [
+        '@cid' => $challenge_id,
+        '@status' => $challenge->get('status')->value,
+        '@nid' => $node->id(),
+      ]);
+      return $result;
+    }
+
+    $contribution_storage = $this->entityTypeManager->getStorage('team_contribution');
+    $existing_ids = $contribution_storage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('ref_type', 'node')
+      ->condition('ref_id', $node->id())
+      ->range(0, 1)
+      ->execute();
+    if (!empty($existing_ids)) {
+      $result['status'] = 'exists';
+      $result['contribution_id'] = (int) reset($existing_ids);
+      return $result;
+    }
+
+    $credits = (int) $challenge->get('credits_per_unit')->value;
+    $author_id = (int) $node->getOwnerId();
+
+    $transaction = $this->database->startTransaction('aeo_challenges_contribution');
+    try {
+      $contribution = $contribution_storage->create([
+        'ref_type' => 'node',
+        'ref_id' => $node->id(),
+        'user_id' => $author_id,
+        'challenge_id' => $challenge_id,
+        'credits_awarded' => $credits,
+        'created' => $this->time->getRequestTime(),
+      ]);
+      $contribution->save();
+
+      $this->creditService->addCredits($author_id, $challenge_id, $credits, 'Beitrag #' . $node->id());
+
+      if ($challenge->get('total_credits')->value === NULL) {
+        $challenge->set('total_credits', (int) $challenge->get('target_units')->value * (int) $challenge->get('credits_per_unit')->value);
+      }
+      $remaining = (int) $challenge->get('total_credits')->value - $credits;
+      $challenge->set('total_credits', $remaining);
+      $frozen = FALSE;
+      if ($remaining <= 0 && $challenge->get('status')->value === 'active') {
+        $challenge->set('status', 'frozen');
+        $challenge->set('frozen_at', $this->time->getRequestTime());
+        $frozen = TRUE;
+      }
+      $challenge->save();
+    }
+    catch (\Throwable $e) {
+      $transaction->rollBack();
+      $challenge_storage->resetCache([$challenge_id]);
+      $contribution_storage->resetCache();
+
+      $existing_ids = $contribution_storage->getQuery()
+        ->accessCheck(FALSE)
+        ->condition('ref_type', 'node')
+        ->condition('ref_id', $node->id())
+        ->range(0, 1)
+        ->execute();
+      if (!empty($existing_ids)) {
+        $result['status'] = 'exists';
+        $result['contribution_id'] = (int) reset($existing_ids);
+        return $result;
+      }
+
+      $this->logger->error('Gutschrift für Beitrag @nid (Challenge @cid) fehlgeschlagen: @message', [
+        '@nid' => $node->id(),
+        '@cid' => $challenge_id,
+        '@message' => $e->getMessage(),
+      ]);
+      if ($this->notificationService !== NULL) {
+        $this->notificationService->notifyCreditGrantFailed((int) $node->id(), $challenge_id, $e->getMessage());
+      }
+      $result['status'] = 'credit_failed';
+      return $result;
+    }
+
+    if ($frozen) {
+      $this->logger->warning('Challenge frozen: Challenge @cid durch Beitrag @nid auf den Zählerstand 0 gesetzt.', [
+        '@cid' => $challenge_id,
+        '@nid' => $node->id(),
+      ]);
+    }
+
+    return ['status' => 'granted', 'contribution_id' => (int) $contribution->id(), 'credits' => $credits];
+  }
+
+}

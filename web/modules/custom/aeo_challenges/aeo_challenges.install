@@ -354,3 +354,37 @@ function aeo_challenges_update_8006(&$sandbox) {
 
   return t('S3: team_contribution + team_social_submission installiert, team_submission_file_hash angelegt, UNIQUE (ref_type, ref_id) + Indizes (challenge_id)/(user_id) gesetzt.');
 }
+
+/**
+ * S4 Typ-A: Node-Feld team_challenge_id + Zaehler-Felder total_credits/frozen_at.
+ */
+function aeo_challenges_update_8007(&$sandbox) {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  $schema_repo = \Drupal::service('entity.last_installed_schema.repository');
+  $field_manager = \Drupal::service('entity_field.manager');
+
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+  $field_manager->clearCachedFieldDefinitions();
+
+  $targets = [
+    'node' => ['team_challenge_id'],
+    'team_challenge' => ['total_credits', 'frozen_at'],
+  ];
+  foreach ($targets as $entity_type_id => $field_names) {
+    $fields = $field_manager->getFieldStorageDefinitions($entity_type_id);
+    $installed = $schema_repo->getLastInstalledFieldStorageDefinitions($entity_type_id);
+    foreach ($field_names as $field_name) {
+      if (empty($fields[$field_name]) || isset($installed[$field_name])) {
+        continue;
+      }
+      // Muster aeo_multihub_update_8026: NIE updateFieldStorageDefinition()
+      // fuer neue Felder, immer installFieldStorageDefinition().
+      $manager->installFieldStorageDefinition($field_name, $entity_type_id, 'aeo_challenges', $fields[$field_name]);
+    }
+  }
+
+  $field_manager->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+
+  return t('S4: team_challenge_id auf node installiert, Zaehler total_credits/frozen_at auf team_challenge installiert.');
+}
