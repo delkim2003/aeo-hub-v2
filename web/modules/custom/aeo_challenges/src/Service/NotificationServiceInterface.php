@@ -61,4 +61,26 @@ interface NotificationServiceInterface {
    */
   public function notifyCreditGrantFailed(int $nodeId, int $challengeId, string $errorMessage): void;
 
+  /**
+   * Sends a notification mail to the admin (Philipp, user 1).
+   *
+   * @param string $key
+   *   The mail key (see hook_mail() in aeo_challenges.module).
+   * @param array $params
+   *   Additional parameters for the mail.
+   */
+  public function notifyAdmin(string $key, array $params = []): void;
+
+  /**
+   * Sends a notification mail to a user.
+   *
+   * @param int $userId
+   *   The recipient user ID.
+   * @param string $key
+   *   The mail key (see hook_mail() in aeo_challenges.module).
+   * @param array $params
+   *   Additional parameters for the mail.
+   */
+  public function notifyUser(int $userId, string $key, array $params = []): void;
+
 }

@@ -128,6 +128,20 @@ final class NotificationService implements NotificationServiceInterface {
   }
 
   /**
+   * {@inheritdoc}
+   */
+  public function notifyAdmin(string $key, array $params = []): void {
+    $this->sendMail(1, $key, $params);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function notifyUser(int $userId, string $key, array $params = []): void {
+    $this->sendMail($userId, $key, $params);
+  }
+
+  /**
    * Sends a mail to a user.
    *
    * @param int $userId
@@ -148,7 +162,13 @@ final class NotificationService implements NotificationServiceInterface {
 
     /** @var \Drupal\user\UserInterface $account */
     $langcode = $account->getPreferredLangcode();
-    $this->mailManager->mail('aeo_challenges', $key, $account->getEmail(), $langcode, $params);
+    $result = $this->mailManager->mail('aeo_challenges', $key, $account->getEmail(), $langcode, $params);
+    if (($result['result'] ?? NULL) === FALSE) {
+      $this->logger->error('Mail @key an User @uid fehlgeschlagen.', [
+        '@key' => $key,
+        '@uid' => $userId,
+      ]);
+    }
   }
 
 }

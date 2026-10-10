@@ -1,0 +1,313 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\aeo_challenges\Form;
+
+use Drupal\aeo_challenges\Service\NotificationServiceInterface;
+use Drupal\Component\Datetime\TimeInterface;
+use Drupal\Core\Database\Connection;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Form\FormBase;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\file\FileInterface;
+use Drupal\file\FileUsage\FileUsageInterface;
+use Drupal\file\Validation\FileValidatorInterface;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+
+/**
+ * Social upload form for teamers.
+ */
+final class SocialSubmissionForm extends FormBase {
+
+  /**
+   * The logger channel for this module.
+   *
+   * @var \Psr\Log\LoggerInterface
+   */
+  private readonly LoggerInterface $logger;
+
+  /**
+   * Constructs a SocialSubmissionForm.
+   */
+  public function __construct(
+    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly Connection $database,
+    private readonly TimeInterface $time,
+    private readonly FileValidatorInterface $fileValidator,
+    private readonly FileUsageInterface $fileUsage,
+    private readonly NotificationServiceInterface $notificationService,
+    LoggerInterface $logger,
+  ) {
+    $this->logger = $logger;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container): static {
+    return new static(
+      $container->get('entity_type.manager'),
+      $container->get('database'),
+      $container->get('datetime.time'),
+      $container->get('file.validator'),
+      $container->get('file.usage'),
+      $container->get('aeo_challenges.notification_service'),
+      $container->get('logger.channel.aeo_challenges'),
+    );
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getFormId(): string {
+    return 'social_submission_form';
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function buildForm(array $form, FormStateInterface $form_state): array {
+    $challenge_storage = $this->entityTypeManager->getStorage('team_challenge');
+    $ids = $challenge_storage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('status', 'active')
+      ->sort('title')
+      ->execute();
+
+    $options = [0 => $this->t('Keine passende Challenge')];
+    foreach ($challenge_storage->loadMultiple($ids) as $challenge) {
+      $options[(int) $challenge->id()] = $challenge->label();
+    }
+
+    $form['challenge_id'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Challenge'),
+      '#options' => $options,
+      '#default_value' => 0,
+    ];
+
+    $form['images'] = [
+      '#type' => 'managed_file',
+      '#title' => $this->t('Bilder'),
+      '#multiple' => TRUE,
+      '#upload_location' => 'private://social-submissions/',
+      '#description' => $this->t('JPG, PNG oder WebP, max. 10 MB pro Datei.'),
+      '#upload_validators' => [
+        'FileExtension' => ['extensions' => 'jpg jpeg png webp'],
+        'FileSizeLimit' => ['fileLimit' => 10 * 1024 * 1024],
+      ],
+    ];
+
+    $form['video'] = [
+      '#type' => 'managed_file',
+      '#title' => $this->t('Video (optional)'),
+      '#upload_location' => 'private://social-submissions/',
+      '#description' => $this->t('MP4 oder MOV, max. 100 MB.'),
+      '#upload_validators' => [
+        'FileExtension' => ['extensions' => 'mp4 mov'],
+        'FileSizeLimit' => ['fileLimit' => 100 * 1024 * 1024],
+      ],
+    ];
+
+    $form['text'] = [
+      '#type' => 'textarea',
+      '#title' => $this->t('Text'),
+      '#maxlength' => 500,
+      '#rows' => 4,
+    ];
+
+    $form['consent_checkbox'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Ich bestätige: Ich besitze alle Rechte an den hochgeladenen Medien und darf sie veröffentlichen (Rechte-Erklärung). Alle abgebildeten Personen haben eingewilligt, ich handle fair und einvernehmlich (Fairness-Erklärung) und ich akzeptiere die AGB.'),
+      '#required' => TRUE,
+    ];
+
+    $form['actions'] = [
+      '#type' => 'actions',
+    ];
+    $form['actions']['submit'] = [
+      '#type' => 'submit',
+      '#value' => $this->t('Einreichen'),
+      '#attributes' => [
+        'class' => ['social-submit-button'],
+      ],
+    ];
+
+    $form['#attributes']['class'][] = 'social-submit-form';
+    $form['#attached']['library'][] = 'aeo_challenges/social_submit_once';
+
+    return $form;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
+    $image_validators = [
+      'FileExtension' => ['extensions' => 'jpg jpeg png webp'],
+      'FileSizeLimit' => ['fileLimit' => 10 * 1024 * 1024],
+    ];
+    $video_validators = [
+      'FileExtension' => ['extensions' => 'mp4 mov'],
+      'FileSizeLimit' => ['fileLimit' => 100 * 1024 * 1024],
+    ];
+
+    /** @var \Drupal\file\FileInterface[] $files */
+    $files = [];
+    $files += $this->loadFieldFiles($form_state, 'images', $image_validators);
+    $files += $this->loadFieldFiles($form_state, 'video', $video_validators);
+
+    $seen_hashes = [];
+    foreach ($files as $file) {
+      $hash = hash_file('sha256', $file->getFileUri());
+      if (!$hash) {
+        $form_state->setErrorByName('images', $this->t('Hash für Datei @name konnte nicht berechnet werden.', [
+          '@name' => $file->getFilename(),
+        ]));
+        continue;
+      }
+      if (isset($seen_hashes[$hash])) {
+        $form_state->setErrorByName('images', $this->t('Datei bereits eingereicht (@name).', [
+          '@name' => $file->getFilename(),
+        ]));
+        continue;
+      }
+      $seen_hashes[$hash] = TRUE;
+
+      $existing = $this->database->select('team_submission_file_hash', 'h')
+        ->fields('h', ['submission_id'])
+        ->condition('file_hash', $hash)
+        ->range(0, 1)
+        ->execute()
+        ->fetchField();
+      if ($existing) {
+        $form_state->setErrorByName('images', $this->t('Datei bereits eingereicht (@name).', [
+          '@name' => $file->getFilename(),
+        ]));
+      }
+    }
+  }
+
+  /**
+   * Loads the uploaded files of a managed_file element and validates them.
+   *
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state.
+   * @param string $field_name
+   *   The managed_file element key.
+   * @param array $validators
+   *   The upload validators to apply.
+   *
+   * @return \Drupal\file\FileInterface[]
+   *   The loaded file entities, keyed by file ID.
+   */
+  private function loadFieldFiles(FormStateInterface $form_state, string $field_name, array $validators): array {
+    $fids = array_filter((array) $form_state->getValue($field_name));
+    if (empty($fids)) {
+      return [];
+    }
+
+    /** @var \Drupal\file\FileInterface[] $files */
+    $files = [];
+    $loaded = $this->entityTypeManager->getStorage('file')->loadMultiple($fids);
+    foreach ($fids as $fid) {
+      $file = $loaded[$fid] ?? NULL;
+      if (!$file instanceof FileInterface) {
+        $form_state->setErrorByName($field_name, $this->t('Die hochgeladene Datei konnte nicht geladen werden.'));
+        continue;
+      }
+      if ($validators) {
+        $violations = $this->fileValidator->validate($file, $validators);
+        if (count($violations) > 0) {
+          foreach ($violations as $violation) {
+            $form_state->setErrorByName($field_name, $this->t('Datei @name: @message', [
+              '@name' => $file->getFilename(),
+              '@message' => $violation->getMessage(),
+            ]));
+          }
+          continue;
+        }
+      }
+      $files[(int) $fid] = $file;
+    }
+    return $files;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
+    $account = $this->currentUser();
+    $uid = (int) $account->id();
+    $now = $this->time->getRequestTime();
+    $challenge_id = (int) $form_state->getValue('challenge_id');
+
+    $image_fids = array_filter((array) $form_state->getValue('images'));
+    $video_fids = array_filter((array) $form_state->getValue('video'));
+    /** @var \Drupal\file\FileInterface[] $all_files */
+    $all_files = $this->entityTypeManager->getStorage('file')->loadMultiple($image_fids + $video_fids);
+
+    $storage = $this->entityTypeManager->getStorage('team_social_submission');
+    /** @var \Drupal\aeo_challenges\Entity\TeamSocialSubmission $submission */
+    $submission = $storage->create([
+      'challenge_id' => $challenge_id,
+      'user_id' => $uid,
+      'text' => (string) $form_state->getValue('text'),
+      'status' => 'pending',
+      'terms_version' => 'v1',
+      'consent_given' => TRUE,
+      'consent_at' => $now,
+      'created' => $now,
+    ]);
+    $submission->set('images', array_values($image_fids));
+    if ($video_fids) {
+      $submission->set('video', [reset($video_fids)]);
+    }
+    $submission->save();
+
+    $hash_rows = [];
+    foreach ($all_files as $file) {
+      $file->setPermanent();
+      $file->save();
+      $this->fileUsage->add($file, 'aeo_challenges', 'team_social_submission', $submission->id(), 1);
+      $hash_rows[] = [
+        'submission_id' => (int) $submission->id(),
+        'user_id' => $uid,
+        'file_hash' => hash_file('sha256', $file->getFileUri()),
+        'created' => $now,
+      ];
+    }
+    if ($hash_rows) {
+      $insert = $this->database->insert('team_submission_file_hash')
+        ->fields(['submission_id', 'user_id', 'file_hash', 'created']);
+      foreach ($hash_rows as $row) {
+        $insert->values($row);
+      }
+      $insert->execute();
+    }
+
+    try {
+      $this->notificationService->notifyAdmin('social_submission_created', [
+        'submission_id' => (int) $submission->id(),
+        'user_id' => $uid,
+      ]);
+    }
+    catch (\Throwable $e) {
+      $this->logger->error('Social-Upload: Mail an Philipp fehlgeschlagen (Einreichung @sid): @message', [
+        '@sid' => $submission->id(),
+        '@message' => $e->getMessage(),
+      ]);
+    }
+
+    $this->messenger()->addStatus($this->t('Danke! Deine Einreichung wurde gespeichert und wird geprüft.'));
+
+    if ($challenge_id === 0) {
+      $this->messenger()->addStatus($this->t('Hinweis: Es wurde keine passende Challenge ausgewählt. Deine Einreichung wird manuell zugeordnet.'));
+    }
+
+    $form_state->setRedirect('aeo_challenges.social_submit');
+  }
+
+}

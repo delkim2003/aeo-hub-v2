@@ -196,3 +196,43 @@ aeo_challenges.leaderboard:
     _title: 'Rangliste'
   requirements:
     _permission: 'view own challenges'
+
+aeo_challenges.social_submit:
+  path: '/teamer/social-submit'
+  defaults:
+    _form: '\Drupal\aeo_challenges\Form\SocialSubmissionForm'
+    _title: 'Social einreichen'
+  requirements:
+    _permission: 'view own challenges'
+
+aeo_challenges.admin_social_reviews:
+  path: '/admin/team-challenges/social-reviews'
+  defaults:
+    _controller: '\Drupal\aeo_challenges\Controller\ChallengeAdminController::socialReviews'
+    _title: 'Social Reviews'
+  requirements:
+    _permission: 'administer team challenges'
+
+aeo_challenges.admin_social_approve:
+  path: '/admin/team-challenges/social-reviews/{team_social_submission}/approve'
+  defaults:
+    _controller: '\Drupal\aeo_challenges\Controller\ChallengeAdminController::socialApprove'
+  requirements:
+    _permission: 'administer team challenges'
+    _method: POST
+
+aeo_challenges.admin_social_reject:
+  path: '/admin/team-challenges/social-reviews/{team_social_submission}/reject'
+  defaults:
+    _form: '\Drupal\aeo_challenges\Form\SocialSubmissionRejectForm'
+    _title: 'Einreichung ablehnen'
+  requirements:
+    _permission: 'administer team challenges'
+
+aeo_challenges.admin_social_delete:
+  path: '/admin/team-challenges/social-reviews/{team_social_submission}/delete'
+  defaults:
+    _controller: '\Drupal\aeo_challenges\Controller\ChallengeAdminController::socialDelete'
+  requirements:
+    _permission: 'administer team challenges'
+    _method: POST

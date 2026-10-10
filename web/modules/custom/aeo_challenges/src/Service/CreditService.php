@@ -75,7 +75,7 @@ final class CreditService implements CreditServiceInterface {
     $entities = $storage->loadMultiple($ids);
     $remaining = $amount;
 
-    $transaction = $this->database->transaction();
+    $transaction = $this->database->startTransaction('aeo_challenges_subtract');
     try {
       foreach ($entities as $entity) {
         /** @var \Drupal\Core\Entity\ContentEntityInterface $entity */
@@ -163,6 +163,7 @@ final class CreditService implements CreditServiceInterface {
       ]);
       throw new \Exception("Reward {$rewardId} not found");
     }
+    /** @var \Drupal\aeo_challenges\Entity\TeamReward $reward */
 
     $rewardCost = (int) $reward->get('credits_cost')->value;
 
@@ -210,7 +211,7 @@ final class CreditService implements CreditServiceInterface {
     $userId = (int) ($user_item ? $user_item->target_id : 0);
     $cost = (int) $redemption->get('credits_cost')->value;
 
-    $transaction = $this->database->transaction();
+    $transaction = $this->database->startTransaction('aeo_challenges_redemption');
     try {
       if (!$this->subtractCredits($userId, $cost, 'Redemption approved #' . $redemptionId)) {
         throw new \RuntimeException("Insufficient credits to approve redemption #{$redemptionId}");

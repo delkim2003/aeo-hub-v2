@@ -1,0 +1,6 @@
+social_submit_once:
+  js:
+    js/social-submit-once.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
