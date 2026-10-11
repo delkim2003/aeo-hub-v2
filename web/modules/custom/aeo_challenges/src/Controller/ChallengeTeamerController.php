@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Controller;
 
+use Drupal\aeo_challenges\Form\RewardRedeemForm;
 use Drupal\aeo_challenges\Service\CreditServiceInterface;
 use Drupal\aeo_challenges\Service\NotificationServiceInterface;
 use Drupal\Component\Datetime\TimeInterface;
@@ -11,7 +12,6 @@ use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Drupal\Core\Access\CsrfTokenGenerator;
@@ -36,13 +36,6 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
   private readonly NotificationServiceInterface $notificationService;
 
   /**
-   * The request stack.
-   *
-   * @var \Symfony\Component\HttpFoundation\RequestStack
-   */
-  private readonly RequestStack $requestStack;
-
-  /**
    * The CSRF token generator.
    *
    * @var \Drupal\Core\Access\CsrfTokenGenerator
@@ -61,13 +54,11 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
    */
   public function __construct(
     CreditServiceInterface $creditService,
-    RequestStack $requestStack,
     CsrfTokenGenerator $csrfToken,
     NotificationServiceInterface $notificationService,
     TimeInterface $time,
   ) {
     $this->creditService = $creditService;
-    $this->requestStack = $requestStack;
     $this->csrfToken = $csrfToken;
     $this->notificationService = $notificationService;
     $this->time = $time;
@@ -79,7 +70,6 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
   public static function create(ContainerInterface $container): self {
     return new self(
       $container->get('aeo_challenges.credit_service'),
-      $container->get('request_stack'),
       $container->get('csrf_token'),
       $container->get('aeo_challenges.notification_service'),
       $container->get('datetime.time'),
@@ -151,61 +141,8 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
    *   A render array.
    */
   public function redeem(): array {
-    $account = $this->currentUser();
-    $userId = (int) $account->id();
-
+    $userId = (int) $this->currentUser()->id();
     $balance = $this->creditService->getBalance($userId);
-
-    // Handle POST submission with CSRF validation.
-    $request = $this->requestStack->getCurrentRequest();
-    if ($request->isMethod('POST')) {
-      $token = $request->request->get('form_token', '');
-      if (!$this->csrfToken->validate($token, 'aeo_challenges_redeem')) {
-        $this->messenger()->addError(t('Ungültiges Sicherheitstoken. Bitte laden Sie die Seite neu.'));
-      }
-      else {
-        $rewardId = (int) $request->request->get('reward_id');
-        $cost = (int) $request->request->get('cost');
-
-        if ($rewardId > 0 && $cost > 0) {
-          try {
-            $redemption = $this->creditService->redeemCredits($userId, $rewardId, $cost);
-            $this->messenger()->addStatus(t('Anfrage gesendet! Deine Einlösung #%id wird vom Admin geprüft.', [
-              '%id' => $redemption->id(),
-            ]));
-            $balance = $this->creditService->getBalance($userId);
-          }
-          catch (\Throwable $e) {
-            $this->getLogger('aeo_challenges')->error('Credit redeem fehlgeschlagen: @msg', ['@msg' => $e->getMessage()]);
-            $this->messenger()->addError($e->getMessage());
-          }
-        }
-      }
-    }
-
-    $csrfToken = $this->csrfToken->get('aeo_challenges_redeem');
-
-    // Build rewards table.
-    $rewardStorage = $this->entityTypeManager()->getStorage('team_reward');
-    $rewards = $rewardStorage->loadMultiple();
-
-    $rows = [];
-    /** @var \Drupal\aeo_challenges\Entity\TeamReward $reward */
-    foreach ($rewards as $reward) {
-      $cost = (int) ($reward->get('credits_cost')->value ?? 0);
-      $canAfford = $balance >= $cost;
-      $button = $canAfford
-        ? '<button type="submit" name="reward_id" value="' . $reward->id() . '">' . t('Einlösen') . '</button>'
-        : '<span style="color:#999;">' . t('Nicht genug Credits') . '</span>';
-
-      $rows[] = [
-        ['data' => $reward->label()],
-        ['data' => $reward->get('description')->value ?? ''],
-        ['data' => $cost],
-        ['data' => ['#markup' => $button]],
-        ['data' => ['#markup' => '<input type="hidden" name="cost" value="' . $cost . '"/>']],
-      ];
-    }
 
     // Fetch pending redemptions for the current user.
     $redemptionStorage = $this->entityTypeManager()->getStorage('team_redemption');
@@ -227,7 +164,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
         $ageDays = (int) floor($ageSeconds / 86400);
         $rewardIdField = $r->get('reward_id')->first();
         $rid = $rewardIdField ? (int) $rewardIdField->get('target_id')->getValue() : 0;
-        $reward = $rid ? $rewardStorage->load($rid) : NULL;
+        $reward = $rid ? $this->entityTypeManager()->getStorage('team_reward')->load($rid) : NULL;
         $rewardName = $reward ? $reward->label() : 'Reward #' . $rid;
 
         $actions = t('Offene Einlösung seit @days Tagen', ['@days' => $ageDays]);
@@ -260,23 +197,11 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
 
     $build = [
       'balance' => [
-        '#markup' => '<h3>' . t('Dein Guthaben: @credits Credits', ['@credits' => $balance]) . '</h3>',
+        '#type' => 'html_tag',
+        '#tag' => 'h3',
+        '#value' => $this->t('Dein Guthaben: @credits Credits', ['@credits' => $balance]),
       ],
-      'form_open' => [
-        '#markup' => '<form method="post"><input type="hidden" name="form_token" value="' . $csrfToken . '">',
-      ],
-      'rewards' => [
-        '#theme' => 'table',
-        '#header' => [
-          $this->t('Belohnung'),
-          $this->t('Beschreibung'),
-          $this->t('Kosten'),
-          $this->t('Aktion'),
-        ],
-        '#rows' => $rows,
-        '#empty' => $this->t('Keine Belohnungen verfügbar.'),
-      ],
-      'form_close' => ['#markup' => '</form>'],
+      'redeem_form' => $this->formBuilder()->getForm(RewardRedeemForm::class),
     ];
 
     if ($pendingSection) {

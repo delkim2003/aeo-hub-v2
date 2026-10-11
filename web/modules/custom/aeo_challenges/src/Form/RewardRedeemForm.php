@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\aeo_challenges\Form;
+
+use Drupal\aeo_challenges\Service\CreditServiceInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Form\FormBase;
+use Drupal\Core\Form\FormStateInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+
+final class RewardRedeemForm extends FormBase {
+
+  public function __construct(
+    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly CreditServiceInterface $creditService,
+  ) {
+  }
+
+  public static function create(ContainerInterface $container): static {
+    return new static(
+      $container->get('entity_type.manager'),
+      $container->get('aeo_challenges.credit_service'),
+    );
+  }
+
+  public function getFormId(): string {
+    return 'aeo_reward_redeem';
+  }
+
+  public function buildForm(array $form, FormStateInterface $form_state): array {
+    $account = $this->currentUser();
+    $userId = (int) $account->id();
+    $balance = $this->creditService->getBalance($userId);
+
+    $rewardStorage = $this->entityTypeManager->getStorage('team_reward');
+    $rewards = $rewardStorage->loadMultiple();
+
+    $rows = [];
+    foreach ($rewards as $reward) {
+      /** @var \Drupal\aeo_challenges\Entity\TeamReward $reward */
+      $cost = (int) ($reward->get('credits_cost')->value ?? 0);
+      $rows[] = [
+        ['data' => $reward->label()],
+        ['data' => $reward->get('description')->value ?? ''],
+        ['data' => $cost],
+      ];
+    }
+
+    $form['rewards'] = [
+      '#theme' => 'table',
+      '#header' => [
+        $this->t('Belohnung'),
+        $this->t('Beschreibung'),
+        $this->t('Kosten'),
+      ],
+      '#rows' => $rows,
+      '#empty' => $this->t('Keine Belohnungen verfügbar.'),
+    ];
+
+    foreach ($rewards as $reward) {
+      /** @var \Drupal\aeo_challenges\Entity\TeamReward $reward */
+      $cost = (int) ($reward->get('credits_cost')->value ?? 0);
+      $canAfford = $balance >= $cost;
+
+      if ($canAfford) {
+        $form['redeem_' . $reward->id()] = [
+          '#type' => 'submit',
+          '#name' => 'reward_id',
+          '#value' => (string) $reward->id(),
+          '#prefix' => '<div class="reward-row">' . $reward->label() . ' — ' . $cost . ' Credits ',
+          '#suffix' => $this->t('Einlösen') . '</div>',
+        ];
+      }
+    }
+
+    $form['#attributes']['class'][] = 'reward-redeem-form';
+
+    return $form;
+  }
+
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
+    $account = $this->currentUser();
+    $userId = (int) $account->id();
+    $rewardId = (int) $form_state->getValue('reward_id');
+
+    if ($rewardId <= 0) {
+      return;
+    }
+
+    $rewardStorage = $this->entityTypeManager->getStorage('team_reward');
+    /** @var \Drupal\aeo_challenges\Entity\TeamReward|null $reward */
+    $reward = $rewardStorage->load($rewardId);
+    $cost = $reward ? (int) ($reward->get('credits_cost')->value ?? 0) : 0;
+
+    try {
+      $redemption = $this->creditService->redeemCredits($userId, $rewardId, $cost);
+      $this->messenger()->addStatus($this->t('Anfrage gesendet! Deine Einlösung #%id wird vom Admin geprüft.', [
+        '%id' => $redemption->id(),
+      ]));
+    }
+    catch (\Throwable $e) {
+      \Drupal::service('logger.channel.aeo_challenges')->error('Credit redeem fehlgeschlagen: @msg', ['@msg' => $e->getMessage()]);
+      $this->messenger()->addError($e->getMessage());
+    }
+
+    $form_state->setRedirect('aeo_challenges.teamer_redeem');
+  }
+}
