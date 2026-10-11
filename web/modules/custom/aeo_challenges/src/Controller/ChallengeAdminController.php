@@ -175,19 +175,44 @@ final class ChallengeAdminController extends ControllerBase implements Container
       }
       $date = $created ? date('d.m.Y H:i', (int) $created) : '-';
 
-      $actions = '';
+      $actions = ['-'];
       if ($status === 'pending') {
         $approveUrl = '/admin/team-challenges/redemptions/' . $redemption->id() . '/approve';
         $rejectUrl = '/admin/team-challenges/redemptions/' . $redemption->id() . '/reject';
         $csrfApprove = $this->csrfToken->get('aeo_redemption_' . $redemption->id());
         $csrfReject = $this->csrfToken->get('aeo_redemption_' . $redemption->id());
-        $actions = '<form method="post" action="' . $approveUrl . '" style="display:inline">';
-        $actions .= '<input type="hidden" name="form_token" value="' . $csrfApprove . '">';
-        $actions .= '<button type="submit" class="btn btn-sm btn-success">' . t('Bestätigen (SLA 2 Werktage)') . '</button></form> ';
-        $actions .= '<form method="post" action="' . $rejectUrl . '" style="display:inline">';
-        $actions .= '<input type="text" name="reason" placeholder="' . t('Grund') . '" style="width:120px"> ';
-        $actions .= '<input type="hidden" name="form_token" value="' . $csrfReject . '">';
-        $actions .= '<button type="submit" class="btn btn-sm btn-danger">' . t('Ablehnen') . '</button></form>';
+        $actions = [
+          [
+            '#type' => 'form',
+            '#action' => $approveUrl,
+            '#method' => 'post',
+            '#attributes' => ['style' => 'display:inline;margin-right:4px'],
+            'form_token' => ['#type' => 'hidden', '#value' => $csrfApprove],
+            'submit' => [
+              '#type' => 'submit',
+              '#value' => $this->t('Bestätigen (SLA 2 Werktage)'),
+              '#attributes' => ['class' => ['btn', 'btn-sm', 'btn-success']],
+            ],
+          ],
+          ' ',
+          [
+            '#type' => 'form',
+            '#action' => $rejectUrl,
+            '#method' => 'post',
+            '#attributes' => ['style' => 'display:inline'],
+            'reason' => [
+              '#type' => 'textfield',
+              '#title_display' => 'invisible',
+              '#attributes' => ['placeholder' => $this->t('Grund'), 'style' => 'width:120px'],
+            ],
+            'form_token' => ['#type' => 'hidden', '#value' => $csrfReject],
+            'submit' => [
+              '#type' => 'submit',
+              '#value' => $this->t('Ablehnen'),
+              '#attributes' => ['class' => ['btn', 'btn-sm', 'btn-danger']],
+            ],
+          ],
+        ];
       }
 
       $rows[] = [
@@ -196,7 +221,7 @@ final class ChallengeAdminController extends ControllerBase implements Container
         ['data' => $cost],
         ['data' => $status],
         ['data' => $date],
-        ['data' => ['#markup' => $actions ?: '-']],
+        ['data' => $actions],
       ];
     }
 
