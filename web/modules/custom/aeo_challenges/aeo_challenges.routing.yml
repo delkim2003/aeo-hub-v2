@@ -244,3 +244,11 @@ aeo_challenges.admin_social_delete:
   requirements:
     _permission: 'administer team challenges'
     _method: POST
+
+aeo_challenges.teamer_redemption_reversal_request:
+  path: '/teamer/redemption/{team_redemption}/reversal-request'
+  defaults:
+    _controller: '\Drupal\aeo_challenges\Controller\ChallengeTeamerController::reversalRequest'
+  requirements:
+    _permission: 'redeem credits'
+    _method: POST

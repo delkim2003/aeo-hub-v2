@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace Drupal\aeo_challenges\Controller;
 
 use Drupal\aeo_challenges\Service\CreditServiceInterface;
+use Drupal\aeo_challenges\Service\NotificationServiceInterface;
+use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Drupal\Core\Access\CsrfTokenGenerator;
 
 /**
@@ -22,6 +26,13 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
    * @var \Drupal\aeo_challenges\Service\CreditServiceInterface
    */
   private readonly CreditServiceInterface $creditService;
+
+  /**
+   * The notification service.
+   *
+   * @var \Drupal\aeo_challenges\Service\NotificationServiceInterface
+   */
+  private readonly NotificationServiceInterface $notificationService;
 
   /**
    * The request stack.
@@ -38,16 +49,27 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
   private readonly CsrfTokenGenerator $csrfToken;
 
   /**
+   * The time service.
+   *
+   * @var \Drupal\Component\Datetime\TimeInterface
+   */
+  private readonly TimeInterface $time;
+
+  /**
    * Constructs a ChallengeTeamerController.
    */
   public function __construct(
     CreditServiceInterface $creditService,
     RequestStack $requestStack,
     CsrfTokenGenerator $csrfToken,
+    NotificationServiceInterface $notificationService,
+    TimeInterface $time,
   ) {
     $this->creditService = $creditService;
     $this->requestStack = $requestStack;
     $this->csrfToken = $csrfToken;
+    $this->notificationService = $notificationService;
+    $this->time = $time;
   }
 
   /**
@@ -58,6 +80,8 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       $container->get('aeo_challenges.credit_service'),
       $container->get('request_stack'),
       $container->get('csrf_token'),
+      $container->get('aeo_challenges.notification_service'),
+      $container->get('datetime.time'),
     );
   }
 
@@ -149,7 +173,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
           }
           catch (\Throwable $e) {
             $this->getLogger('aeo_challenges')->error('Credit redeem fehlgeschlagen: @msg', ['@msg' => $e->getMessage()]);
-            $this->messenger()->addError(t('Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen oder den Administrator kontaktieren.'));
+            $this->messenger()->addError($e->getMessage());
           }
         }
       }
@@ -179,6 +203,57 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       ];
     }
 
+    // Fetch pending redemptions for the current user.
+    $redemptionStorage = $this->entityTypeManager()->getStorage('team_redemption');
+    $pendingIds = $redemptionStorage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('user_id', $userId)
+      ->condition('status', 'pending')
+      ->sort('created', 'ASC')
+      ->execute();
+    $pendingSection = [];
+    if (!empty($pendingIds)) {
+      $pendingRedemptions = $redemptionStorage->loadMultiple($pendingIds);
+      $now = $this->time->getRequestTime();
+      $pendingRows = [];
+      foreach ($pendingRedemptions as $r) {
+        /** @var \Drupal\aeo_challenges\Entity\TeamRedemption $r */
+        $created = (int) $r->get('created')->value;
+        $ageSeconds = max(0, $now - $created);
+        $ageDays = (int) floor($ageSeconds / 86400);
+        $rewardIdField = $r->get('reward_id')->first();
+        $rid = $rewardIdField ? (int) $rewardIdField->get('target_id')->getValue() : 0;
+        $reward = $rid ? $rewardStorage->load($rid) : NULL;
+        $rewardName = $reward ? $reward->label() : 'Reward #' . $rid;
+
+        $actions = t('Offene Einlösung seit @days Tagen', ['@days' => $ageDays]);
+        if ($ageSeconds >= 172800) {
+          $csrfReversal = $this->csrfToken->get('aeo_reversal_' . $r->id());
+          $actions .= ' <form method="post" action="/teamer/redemption/' . $r->id() . '/reversal-request" style="display:inline">';
+          $actions .= '<input type="hidden" name="form_token" value="' . $csrfReversal . '">';
+          $actions .= '<button type="submit" class="btn btn-sm btn-warning">Rückbuchung verlangen</button></form>';
+        }
+
+        $pendingRows[] = [
+          ['data' => $rewardName],
+          ['data' => $r->get('credits_cost')->value ?? 0],
+          ['data' => $ageDays],
+          ['data' => ['#markup' => $actions]],
+        ];
+      }
+      $pendingSection = [
+        '#prefix' => '<h3>' . t('Deine offenen Einlösungen') . '</h3>',
+        '#theme' => 'table',
+        '#header' => [
+          $this->t('Belohnung'),
+          $this->t('Kosten'),
+          $this->t('Tage offen'),
+          $this->t('Status'),
+        ],
+        '#rows' => $pendingRows,
+      ];
+    }
+
     $build = [
       'balance' => [
         '#markup' => '<h3>' . t('Dein Guthaben: @credits Credits', ['@credits' => $balance]) . '</h3>',
@@ -200,7 +275,60 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       'form_close' => ['#markup' => '</form>'],
     ];
 
+    if ($pendingSection) {
+      $build['pending'] = $pendingSection;
+    }
+
     return $build;
+  }
+
+  /**
+   * Handles a teamer reversal request for a pending redemption.
+   *
+   * @param \Drupal\aeo_challenges\Entity\TeamRedemption $team_redemption
+   *   The redemption entity.
+   * @param \Symfony\Component\HttpFoundation\Request $request
+   *   The current request.
+   *
+   * @return \Symfony\Component\HttpFoundation\RedirectResponse
+   *   Redirect back to the redeem page.
+   */
+  public function reversalRequest($team_redemption, Request $request): RedirectResponse {
+    /** @var \Drupal\aeo_challenges\Entity\TeamRedemption $team_redemption */
+    $redirect = new RedirectResponse('/admin/team-challenges/redeem');
+
+    $token = $request->request->get('form_token', '');
+    if (!$this->csrfToken->validate($token, 'aeo_reversal_' . $team_redemption->id())) {
+      $this->messenger()->addError(t('Ungültiges Sicherheitstoken.'));
+      return $redirect;
+    }
+
+    $userId = (int) $this->currentUser()->id();
+    $ownerIdField = $team_redemption->get('user_id')->first();
+    $ownerId = (int) ($ownerIdField ? $ownerIdField->get('target_id')->getValue() : 0);
+    if ($ownerId !== $userId) {
+      $this->messenger()->addError(t('Diese Einlösung gehört nicht zu Ihrem Konto.'));
+      return $redirect;
+    }
+
+    if ($team_redemption->get('status')->value !== 'pending') {
+      $this->messenger()->addError(t('Diese Einlösung ist nicht mehr offen.'));
+      return $redirect;
+    }
+
+    try {
+      $this->notificationService->notifyAdmin('redemption_reversal_requested', [
+        'user_id' => $userId,
+        'redemption_id' => $team_redemption->id(),
+      ]);
+      $this->messenger()->addStatus(t('Rückbuchung wurde angefordert. Der Admin wurde benachrichtigt.'));
+    }
+    catch (\Throwable $e) {
+      $this->getLogger('aeo_challenges')->error('Reversal request failed: @msg', ['@msg' => $e->getMessage()]);
+      $this->messenger()->addError(t('Die Rückbuchungs-Anfrage ist fehlgeschlagen. Bitte erneut versuchen.'));
+    }
+
+    return $redirect;
   }
 
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Service;
 
+use Drupal\aeo_challenges\Service\NotificationServiceInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
@@ -31,6 +32,7 @@ final class CreditService implements CreditServiceInterface {
     private readonly Connection $database,
     private readonly TimeInterface $time,
     LoggerChannelFactoryInterface $loggerFactory,
+    private readonly NotificationServiceInterface $notificationService,
   ) {
     $this->logger = $loggerFactory->get('aeo_challenges');
   }
@@ -155,38 +157,75 @@ final class CreditService implements CreditServiceInterface {
    *   If the reward does not exist or the user has insufficient credits.
    */
   public function redeemCredits(int $userId, int $rewardId, int $cost): EntityInterface {
-    $reward = $this->entityTypeManager->getStorage('team_reward')->load($rewardId);
+    $rewardStorage = $this->entityTypeManager->getStorage('team_reward');
+    $reward = $rewardStorage->load($rewardId);
     if (!$reward) {
-      $this->logger->error('Cannot redeem credits for user @uid: reward #@rid not found.', [
-        '@uid' => $userId,
-        '@rid' => $rewardId,
-      ]);
-      throw new \Exception("Reward {$rewardId} not found");
+      throw new \Exception('Reward nicht verfuegbar');
     }
     /** @var \Drupal\aeo_challenges\Entity\TeamReward $reward */
 
+    $isActive = $reward->get('is_active')->value;
+    if ($isActive !== NULL && !$isActive) {
+      throw new \Exception('Reward nicht verfuegbar');
+    }
+
     $rewardCost = (int) $reward->get('credits_cost')->value;
+
+    $redemptionStorage = $this->entityTypeManager->getStorage('team_redemption');
+    $existingIds = $redemptionStorage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('user_id', $userId)
+      ->condition('reward_id', $rewardId)
+      ->condition('status', 'pending')
+      ->range(0, 1)
+      ->execute();
+    if (!empty($existingIds)) {
+      throw new \Exception('Einloesung bereits offen');
+    }
 
     $balance = $this->getBalance($userId);
     if ($balance < $rewardCost) {
-      $this->logger->error('Cannot redeem reward #@rid for user @uid: insufficient credits (has @has, needs @needs).', [
-        '@rid' => $rewardId,
-        '@uid' => $userId,
-        '@has' => $balance,
-        '@needs' => $rewardCost,
-      ]);
-      throw new \Exception("Insufficient credits: has {$balance}, needs {$rewardCost}");
+      throw new \Exception('Zu wenig Guthaben (' . $balance . ' von ' . $rewardCost . ')');
     }
 
-    $storage = $this->entityTypeManager->getStorage('team_redemption');
-    $redemption = $storage->create([
-      'user_id' => $userId,
-      'reward_id' => $rewardId,
-      'credits_cost' => $rewardCost,
-      'status' => 'pending',
-      'created' => $this->time->getRequestTime(),
-    ]);
-    $redemption->save();
+    $transaction = $this->database->startTransaction('aeo_challenges_redeem');
+    try {
+      $subCredits = $this->subtractCredits($userId, $rewardCost, 'redeem');
+      if (!$subCredits) {
+        throw new \RuntimeException('Zu wenig Guthaben (' . $balance . ' von ' . $rewardCost . ')');
+      }
+
+      $redemption = $redemptionStorage->create([
+        'user_id' => $userId,
+        'reward_id' => $rewardId,
+        'credits_cost' => $rewardCost,
+        'status' => 'pending',
+        'created' => $this->time->getRequestTime(),
+      ]);
+      $redemption->save();
+    }
+    catch (\Exception $e) {
+      $transaction->rollBack();
+      $this->logger->error('Failed to redeem credits for user @uid: @message', [
+        '@uid' => $userId,
+        '@message' => $e->getMessage(),
+      ]);
+      throw $e;
+    }
+
+    $redemptionId = (int) $redemption->id();
+    try {
+      $this->logger->info('Redeem credits for user @uid: reward @rid, redemption @redid', [
+        '@uid' => $userId,
+        '@rid' => $rewardId,
+        '@redid' => $redemptionId,
+      ]);
+    }
+    catch (\Throwable $e) {
+      $this->logger->error('Failed to log redeem notification: @message', [
+        '@message' => $e->getMessage(),
+      ]);
+    }
 
     return $redemption;
   }
@@ -206,28 +245,22 @@ final class CreditService implements CreditServiceInterface {
       return;
     }
 
+    $redemption->set('status', 'approved');
+    $redemption->set('resolved_at', $this->time->getRequestTime());
+    $redemption->save();
+
     /** @var \Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem $user_item */
     $user_item = $redemption->get('user_id')->first();
     $userId = (int) ($user_item ? $user_item->target_id : 0);
-    $cost = (int) $redemption->get('credits_cost')->value;
 
-    $transaction = $this->database->startTransaction('aeo_challenges_redemption');
     try {
-      if (!$this->subtractCredits($userId, $cost, 'Redemption approved #' . $redemptionId)) {
-        throw new \RuntimeException("Insufficient credits to approve redemption #{$redemptionId}");
-      }
-
-      $redemption->set('status', 'approved');
-      $redemption->set('resolved_at', $this->time->getRequestTime());
-      $redemption->save();
+      $this->notificationService->notifyRedemptionApproved($userId, $redemptionId);
     }
-    catch (\Exception $e) {
-      $transaction->rollBack();
-      $this->logger->error('Failed to approve redemption #@id: @message', [
+    catch (\Throwable $e) {
+      $this->logger->error('Failed to send approval notification for redemption @id: @message', [
         '@id' => $redemptionId,
         '@message' => $e->getMessage(),
       ]);
-      throw $e;
     }
   }
 
@@ -248,11 +281,47 @@ final class CreditService implements CreditServiceInterface {
       return;
     }
 
-    $redemption->set('status', 'rejected');
-    if ($reason) {
-      $redemption->set('admin_note', ['value' => $reason]);
+    /** @var \Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem $user_item */
+    $user_item = $redemption->get('user_id')->first();
+    $userId = (int) ($user_item ? $user_item->target_id : 0);
+    $cost = (int) $redemption->get('credits_cost')->value;
+
+    $transaction = $this->database->startTransaction('aeo_challenges_reject');
+    try {
+      $creditStorage = $this->entityTypeManager->getStorage('team_credit');
+      $reversal = $creditStorage->create([
+        'user_id' => $userId,
+        'amount' => $cost,
+        'source' => 'redeem_reversal',
+        'expires_at' => $this->time->getRequestTime() + 31536000,
+      ]);
+      $reversal->save();
+
+      $redemption->set('status', 'rejected');
+      if ($reason) {
+        $redemption->set('admin_note', ['value' => $reason]);
+      }
+      $redemption->set('resolved_at', $this->time->getRequestTime());
+      $redemption->save();
     }
-    $redemption->save();
+    catch (\Exception $e) {
+      $transaction->rollBack();
+      $this->logger->error('Failed to reject redemption #@id: @message', [
+        '@id' => $redemptionId,
+        '@message' => $e->getMessage(),
+      ]);
+      throw $e;
+    }
+
+    try {
+      $this->notificationService->notifyRedemptionRejected($userId, $redemptionId);
+    }
+    catch (\Throwable $e) {
+      $this->logger->error('Failed to send rejection notification for redemption @id: @message', [
+        '@id' => $redemptionId,
+        '@message' => $e->getMessage(),
+      ]);
+    }
   }
 
 }

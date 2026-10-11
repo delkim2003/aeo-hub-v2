@@ -158,16 +158,21 @@ final class ChallengeAdminController extends ControllerBase implements Container
     /** @var \Drupal\aeo_challenges\Entity\TeamRedemption $redemption */
     foreach ($entities as $redemption) {
       $status = $redemption->get('status')->value;
-      /** @var \Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem $uid_field_item */
-      $uid_field_item = $redemption->get('uid')->first();
-      $uid = $uid_field_item ? $uid_field_item->get('target_id')->getValue() : NULL;
+      $uid_field_item = $redemption->get('user_id')->first();
+      $uid = $uid_field_item ? (int) $uid_field_item->get('target_id')->getValue() : NULL;
       /** @var \Drupal\user\Entity\User|null $user */
       $user = $uid ? $this->entityTypeManager()->getStorage('user')->load($uid) : NULL;
       $userName = $user ? $user->getDisplayName() : "UID {$uid}";
 
-      $rewardId = $redemption->get('reward_id')->value ?? '-';
+      $rewardIdField = $redemption->get('reward_id')->first();
+      $rewardId = $rewardIdField ? (int) $rewardIdField->get('target_id')->getValue() : 0;
       $cost = $redemption->get('credits_cost')->value ?? 0;
       $created = $redemption->get('created')->value;
+      $ageSeconds = $created ? max(0, $this->time->getRequestTime() - (int) $created) : 0;
+      $slaNotice = '';
+      if ($status === 'pending' && $ageSeconds > 172800) {
+        $slaNotice = ' <span style="color:#c00;font-weight:bold;">(' . $this->t('SLA-Überzug') . ')</span>';
+      }
       $date = $created ? date('d.m.Y H:i', (int) $created) : '-';
 
       $actions = '';
@@ -178,10 +183,11 @@ final class ChallengeAdminController extends ControllerBase implements Container
         $csrfReject = $this->csrfToken->get('aeo_redemption_' . $redemption->id());
         $actions = '<form method="post" action="' . $approveUrl . '" style="display:inline">';
         $actions .= '<input type="hidden" name="form_token" value="' . $csrfApprove . '">';
-        $actions .= '<button type="submit" class="btn btn-sm btn-success">' . t('Bestätigen') . '</button></form> ';
+        $actions .= '<button type="submit" class="btn btn-sm btn-success">' . t('Bestätigen (SLA 2 Werktage)') . '</button></form> ';
         $actions .= '<form method="post" action="' . $rejectUrl . '" style="display:inline">';
+        $actions .= '<input type="text" name="reason" placeholder="' . t('Grund') . '" style="width:120px"> ';
         $actions .= '<input type="hidden" name="form_token" value="' . $csrfReject . '">';
-        $actions .= '<button type="submit" class="btn btn-sm btn-danger">' . t('Lehnen') . '</button></form>';
+        $actions .= '<button type="submit" class="btn btn-sm btn-danger">' . t('Ablehnen') . '</button></form>';
       }
 
       $rows[] = [
@@ -202,7 +208,7 @@ final class ChallengeAdminController extends ControllerBase implements Container
         $this->t('Credits'),
         $this->t('Status'),
         $this->t('Datum'),
-        $this->t('Aktion'),
+        $this->t('Aktion (SLA 2 Werktage)'),
       ],
       '#rows' => $rows,
       '#empty' => $this->t('Keine Redemptions vorhanden.'),
@@ -231,7 +237,7 @@ final class ChallengeAdminController extends ControllerBase implements Container
     try {
       $this->creditService
         ->approveRedemption((int) $team_redemption->id());
-      $this->messenger()->addStatus(t('Redemption #%id wurde bestätigt.', ['%id' => $team_redemption->id()]));
+      $this->messenger()->addStatus(t('Redemption #%id wurde bestätigt (SLA 2 Werktage).', ['%id' => $team_redemption->id()]));
     }
     catch (\Throwable $e) {
       $this->getLogger('aeo_challenges')->error('Redemption approve fehlgeschlagen: @msg', ['@msg' => $e->getMessage()]);
@@ -258,9 +264,10 @@ final class ChallengeAdminController extends ControllerBase implements Container
       return new RedirectResponse('/admin/team-challenges/manage-redemptions');
     }
     try {
+      $reason = $request->request->get('reason', '');
       $this->creditService
-        ->rejectRedemption((int) $team_redemption->id());
-      $this->messenger()->addStatus(t('Redemption #%id wurde abgelehnt.', ['%id' => $team_redemption->id()]));
+        ->rejectRedemption((int) $team_redemption->id(), $reason);
+      $this->messenger()->addStatus(t('Redemption #%id wurde abgelehnt und Credits zurückgebucht.', ['%id' => $team_redemption->id()]));
     }
     catch (\Throwable $e) {
       $this->getLogger('aeo_challenges')->error('Redemption reject fehlgeschlagen: @msg', ['@msg' => $e->getMessage()]);

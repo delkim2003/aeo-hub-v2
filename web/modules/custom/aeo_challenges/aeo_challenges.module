@@ -172,6 +172,14 @@ function aeo_challenges_mail($key, &$message, array $params) {
       $message['body'][] = t('Deine Reward-Einlösung wurde leider abgelehnt. Deine Credits wurden zurückerstattet.');
       break;
 
+    case 'redemption_reversal_requested':
+      $message['subject'] = t('Rückbuchung angefordert');
+      $message['body'][] = t('Ein Teamer hat eine Rückbuchung für Redemption #@rid (User #@uid) angefordert. Bitte prüfen.', [
+        '@rid' => $params['redemption_id'] ?? '',
+        '@uid' => $params['user_id'] ?? '',
+      ]);
+      break;
+
     case 'challenge_completed':
       $message['subject'] = t('Challenge abgeschlossen');
       $message['body'][] = t('Herzlichen Glückwunsch! Du hast eine Challenge abgeschlossen und Credits erhalten.');

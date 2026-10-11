@@ -1,7 +1,7 @@
 services:
   aeo_challenges.credit_service:
     class: Drupal\aeo_challenges\Service\CreditService
-    arguments: ['@entity_type.manager', '@database', '@datetime.time', '@logger.factory']
+    arguments: ['@entity_type.manager', '@database', '@datetime.time', '@logger.factory', '@aeo_challenges.notification_service']
   aeo_challenges.progress_service:
     class: Drupal\aeo_challenges\Service\ChallengeProgressService
     arguments: ['@entity_type.manager', '@database', '@aeo_analytics.score_calculator']
