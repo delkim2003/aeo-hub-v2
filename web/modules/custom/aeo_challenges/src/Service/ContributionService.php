@@ -84,6 +84,28 @@ final class ContributionService implements ContributionServiceInterface {
       return $result;
     }
 
+    if (!$challenge->get('content_types')->isEmpty()) {
+      $allowed = explode(',', (string) $challenge->get('content_types')->value);
+      $bundle = (string) $node->bundle();
+      $matched = FALSE;
+      foreach ($allowed as $ct) {
+        if (mb_strtolower(trim($ct)) === mb_strtolower($bundle)) {
+          $matched = TRUE;
+          break;
+        }
+      }
+      if (!$matched) {
+        $this->logger->warning('Challenge @cid: Content-Typ @bundle ist nicht in content_types (@ct) – Beitrag @nid wird nicht gutgeschrieben.', [
+          '@cid' => $challenge_id,
+          '@bundle' => $bundle,
+          '@ct' => $challenge->get('content_types')->value,
+          '@nid' => $node->id(),
+        ]);
+        $result['status'] = 'skipped_type';
+        return $result;
+      }
+    }
+
     $credits = (int) $challenge->get('credits_per_unit')->value;
     $author_id = (int) $node->getOwnerId();
 
