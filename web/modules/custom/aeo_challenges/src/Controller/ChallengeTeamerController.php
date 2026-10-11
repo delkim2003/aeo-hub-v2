@@ -9,6 +9,7 @@ use Drupal\aeo_challenges\Service\NotificationServiceInterface;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
+use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -102,7 +103,8 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     $ids = $query->execute();
     if (empty($ids)) {
       return [
-        '#markup' => '<p>' . $this->t('No active challenges at the moment. Check back later!') . '</p>',
+        'rules_link' => $this->rulesLink(),
+        'content' => ['#markup' => '<p>' . $this->t('No active challenges at the moment. Check back later!') . '</p>'],
       ];
     }
 
@@ -122,20 +124,22 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     }
 
     $build = [
-      '#theme' => 'table',
-      '#header' => [
-        $this->t('Challenge'),
-        $this->t('Description'),
-        $this->t('Metric'),
-        $this->t('Target'),
-        $this->t('Credits'),
-        $this->t('Difficulty'),
+      'rules_link' => $this->rulesLink(),
+      'table' => [
+        '#theme' => 'table',
+        '#header' => [
+          $this->t('Challenge'),
+          $this->t('Description'),
+          $this->t('Metric'),
+          $this->t('Target'),
+          $this->t('Credits'),
+          $this->t('Difficulty'),
+        ],
+        '#rows' => $rows,
+        '#empty' => $this->t('No active challenges.'),
       ],
-      '#rows' => $rows,
-      '#empty' => $this->t('No active challenges.'),
+      'pager' => ['#type' => 'pager'],
     ];
-
-    $build['pager'] = ['#type' => 'pager'];
 
     return $build;
   }
@@ -329,6 +333,21 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     }
 
     return $redirect;
+  }
+
+  /**
+   * Builds a link to the rulebook page.
+   *
+   * @return array
+   *   A render array for the link.
+   */
+  private function rulesLink(): array {
+    $url = Url::fromRoute('aeo_challenges.teamer_rules');
+    return [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => '<a href="' . $url->toString() . '">' . $this->t('Regelblatt') . '</a>',
+    ];
   }
 
 }

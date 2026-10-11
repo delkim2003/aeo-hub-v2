@@ -46,6 +46,14 @@ aeo_challenges.teamer_challenges:
   requirements:
     _permission: 'view own challenges'
 
+aeo_challenges.teamer_rules:
+  path: '/teamer/rules'
+  defaults:
+    _controller: '\Drupal\aeo_challenges\Controller\RulesController::rules'
+    _title: 'Regelblatt'
+  requirements:
+    _permission: 'view own challenges'
+
 entity.team_reward.collection:
   path: '/admin/team-challenges/rewards'
   defaults:
