@@ -121,6 +121,12 @@ final class TeamerDashboardController extends ControllerBase {
       '#url' => Url::fromRoute('aeo_challenges.teamer_redeem'),
       '#attributes' => ['class' => ['button']],
     ];
+    $build['challenges']['rules_link'] = [
+      '#type' => 'link',
+      '#title' => '📜 Regeln & Ablauf →',
+      '#url' => Url::fromRoute('aeo_challenges.teamer_rules'),
+      '#attributes' => ['class' => ['button']],
+    ];
     $build['challenges']['challenges_link'] = [
       '#type' => 'link',
       '#title' => 'Alle Challenges anzeigen →',
