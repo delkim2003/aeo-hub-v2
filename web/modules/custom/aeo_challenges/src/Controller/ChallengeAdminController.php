@@ -182,36 +182,8 @@ final class ChallengeAdminController extends ControllerBase implements Container
         $csrfApprove = $this->csrfToken->get('aeo_redemption_' . $redemption->id());
         $csrfReject = $this->csrfToken->get('aeo_redemption_' . $redemption->id());
         $actions = [
-          [
-            '#type' => 'form',
-            '#action' => $approveUrl,
-            '#method' => 'post',
-            '#attributes' => ['style' => 'display:inline;margin-right:4px'],
-            'form_token' => ['#type' => 'hidden', '#value' => $csrfApprove],
-            'submit' => [
-              '#type' => 'submit',
-              '#value' => $this->t('Bestätigen (SLA 2 Werktage)'),
-              '#attributes' => ['class' => ['btn', 'btn-sm', 'btn-success']],
-            ],
-          ],
-          ' ',
-          [
-            '#type' => 'form',
-            '#action' => $rejectUrl,
-            '#method' => 'post',
-            '#attributes' => ['style' => 'display:inline'],
-            'reason' => [
-              '#type' => 'textfield',
-              '#title_display' => 'invisible',
-              '#attributes' => ['placeholder' => $this->t('Grund'), 'style' => 'width:120px'],
-            ],
-            'form_token' => ['#type' => 'hidden', '#value' => $csrfReject],
-            'submit' => [
-              '#type' => 'submit',
-              '#value' => $this->t('Ablehnen'),
-              '#attributes' => ['class' => ['btn', 'btn-sm', 'btn-danger']],
-            ],
-          ],
+          \Drupal::service('form_builder')->getForm(\Drupal\aeo_challenges\Form\RedemptionApproveForm::class, $redemption->id()),
+          \Drupal::service('form_builder')->getForm(\Drupal\aeo_challenges\Form\RedemptionRejectForm::class, $redemption->id()),
         ];
       }
 
