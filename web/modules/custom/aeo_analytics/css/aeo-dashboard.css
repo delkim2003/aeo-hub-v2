@@ -255,11 +255,16 @@
   gap: 0.25rem;
   font-size: 0.8rem;
   color: #374151;
+  overflow-wrap: anywhere;
 }
 .aeo-donut-legend-item {
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
 }
 .aeo-donut-dot {
   width: 10px;
@@ -442,13 +447,9 @@
   .aeo-dashboard thead th,
   .aeo-dashboard tbody td {
     padding: 0.5rem 0.625rem;
-    white-space: nowrap;
-  }
-
-  /* Latest content table — hide less important columns */
-  .aeo-dashboard .aeo-latest-table th:nth-child(n+7),
-  .aeo-dashboard .aeo-latest-table td:nth-child(n+7) {
-    display: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 }
 
@@ -456,12 +457,6 @@
   /* KPI grid single column on very small screens */
   .aeo-dashboard .aeo-chat-kpi-grid {
     grid-template-columns: 1fr;
-  }
-
-  /* Hide more columns on very small screens */
-  .aeo-dashboard .aeo-latest-table th:nth-child(n+5),
-  .aeo-dashboard .aeo-latest-table td:nth-child(n+5) {
-    display: none;
   }
 }
 
@@ -569,30 +564,30 @@
 
 /* Mobile Card-Layout für die Chat-Tabellen (data-label pro Zelle). */
 @media (max-width: 600px) {
-  .aeo-chat-table {
+  .aeo-dashboard table {
     display: block;
     width: 100%;
     max-width: 100%;
   }
-  .aeo-chat-table thead {
+  .aeo-dashboard table thead {
     display: none;
   }
-  .aeo-chat-table tbody,
-  .aeo-chat-table tr,
-  .aeo-chat-table td {
+  .aeo-dashboard table tbody,
+  .aeo-dashboard table tr,
+  .aeo-dashboard table td {
     display: block;
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
   }
-  .aeo-chat-table tr {
+  .aeo-dashboard table tr {
     border: 1px solid #d0d7de;
     border-radius: 8px;
     margin: 0 0 10px;
     padding: 10px 12px;
     background: #fff;
   }
-  .aeo-chat-table td {
+  .aeo-dashboard table td {
     padding: 4px 0;
     border: none;
     text-align: left;
@@ -601,7 +596,7 @@
     overflow-wrap: anywhere;
     hyphens: none;
   }
-  .aeo-chat-table td::before {
+  .aeo-dashboard table td::before {
     content: attr(data-label);
     display: block;
     margin-bottom: 1px;
@@ -611,7 +606,7 @@
     text-transform: uppercase;
     color: #57606a;
   }
-  .aeo-chat-table td:empty {
+  .aeo-dashboard table td:empty {
     display: none;
   }
 }
