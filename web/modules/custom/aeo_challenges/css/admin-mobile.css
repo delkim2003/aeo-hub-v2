@@ -1,0 +1,58 @@
+/**
+ * @file
+ * Mobile-Optimierung für Admin-Listen des Moduls aeo_challenges.
+ *
+ * Stellt horizontales Scrollen breiter Tabellen sicher, verhindert
+ * hässliche Silbentrennungs-Umbrüche in Titel-Zellen und stackt
+ * Action-Buttons auf Mobilgeräten untereinander.
+ */
+
+/* Basis: Tabellen-Wrapper mit horizontalem Scroll bei Überlauf */
+.aeo-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.aeo-table-scroll table {
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  /* Numerische Spalten (2., 3., 4.) – kein Zeilenumbruch */
+  .aeo-table-scroll td:nth-child(2),
+  .aeo-table-scroll td:nth-child(3),
+  .aeo-table-scroll td:nth-child(4) {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .aeo-table-scroll td,
+  .aeo-table-scroll th {
+    padding: 8px 6px;
+    font-size: 14px;
+  }
+
+  /* Titel-Zelle – kein Silbentrennungs-Umbruch wie 'Test Be-reicht' */
+  .aeo-table-scroll td:first-child,
+  .aeo-table-scroll th:first-child {
+    white-space: normal;
+    word-break: normal;
+    hyphens: none;
+    overflow-wrap: normal;
+  }
+
+  /* Aktion-Links (letzte Spalte) – untereinander statt nebeneinander */
+  .aeo-table-scroll td:last-child a {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Buttons auf volle Breite gestapelt */
+  .aeo-table-scroll .button,
+  .aeo-table-scroll a.button {
+    width: 100%;
+    margin-bottom: 8px;
+    box-sizing: border-box;
+  }
+}

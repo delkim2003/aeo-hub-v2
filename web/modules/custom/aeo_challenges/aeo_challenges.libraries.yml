@@ -1,3 +1,10 @@
+admin_mobile:
+  css:
+    theme:
+      css/admin-mobile.css: {}
+  dependencies:
+    - core/drupal
+
 social_submit_once:
   js:
     js/social-submit-once.js: {}

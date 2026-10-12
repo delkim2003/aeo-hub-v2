@@ -121,7 +121,7 @@ final class ChallengeAdminController extends ControllerBase implements Container
       ];
     }
 
-    return [
+    $table = [
       '#theme' => 'table',
       '#header' => [
         $this->t('Title'),
@@ -135,8 +135,14 @@ final class ChallengeAdminController extends ControllerBase implements Container
       ],
       '#rows' => $rows,
       '#empty' => $this->t('No challenges found. Add one now.'),
+    ];
+
+    return [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['aeo-table-scroll']],
+      'table' => $table,
       '#attached' => [
-        'library' => ['aeo_theme/admin-css'],
+        'library' => ['aeo_challenges/admin_mobile'],
       ],
     ];
   }
@@ -201,7 +207,7 @@ final class ChallengeAdminController extends ControllerBase implements Container
       ];
     }
 
-    return [
+    $table = [
       '#theme' => 'table',
       '#header' => [
         $this->t('Teamer'),
@@ -213,8 +219,14 @@ final class ChallengeAdminController extends ControllerBase implements Container
       ],
       '#rows' => $rows,
       '#empty' => $this->t('Keine Redemptions vorhanden.'),
+    ];
+
+    return [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['aeo-table-scroll']],
+      'table' => $table,
       '#attached' => [
-        'library' => ['aeo_theme/admin-css'],
+        'library' => ['aeo_challenges/admin_mobile'],
       ],
     ];
   }
@@ -344,7 +356,7 @@ final class ChallengeAdminController extends ControllerBase implements Container
       return [
         '#markup' => '<p>' . $this->t('Keine offenen Social-Einreichungen.') . '</p>',
         '#attached' => [
-          'library' => ['aeo_theme/admin-css'],
+          'library' => ['aeo_challenges/admin_mobile'],
         ],
       ];
     }
@@ -456,7 +468,7 @@ final class ChallengeAdminController extends ControllerBase implements Container
       ];
     }
 
-    return [
+    $table = [
       '#theme' => 'table',
       '#header' => [
         $this->t('Medien'),
@@ -470,8 +482,14 @@ final class ChallengeAdminController extends ControllerBase implements Container
       ],
       '#rows' => $rows,
       '#empty' => $this->t('Keine offenen Social-Einreichungen.'),
+    ];
+
+    return [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['aeo-table-scroll']],
+      'table' => $table,
       '#attached' => [
-        'library' => ['aeo_theme/admin-css'],
+        'library' => ['aeo_challenges/admin_mobile'],
       ],
     ];
   }
