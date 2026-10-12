@@ -19,7 +19,7 @@ final class ChallengeForm extends ContentEntityForm {
   public function form(array $form, FormStateInterface $form_state): array {
     $form = parent::form($form, $form_state);
 
-    foreach (['metric', 'target', 'credits', 'difficulty', 'is_template', 'reward_id', 'unit', 'completed_at', 'month'] as $hidden_field) {
+    foreach (['metric', 'target', 'credits', 'difficulty', 'is_template', 'reward_id', 'unit', 'completed_at', 'month', 'mix_enabled', 'mix_factor_percent'] as $hidden_field) {
       if (isset($form[$hidden_field])) {
         $form[$hidden_field]['#access'] = FALSE;
       }
@@ -56,13 +56,6 @@ final class ChallengeForm extends ContentEntityForm {
     $this->moveFieldInto($form, 'start_date', 'group_settings');
     $this->moveFieldInto($form, 'end_date', 'group_settings');
     $this->moveFieldInto($form, 'status', 'group_settings');
-    $this->moveFieldInto($form, 'mix_enabled', 'group_settings');
-    $this->moveFieldInto($form, 'mix_factor_percent', 'group_settings');
-    $form['group_settings']['mix_factor_percent']['#states'] = [
-      'visible' => [
-        ':input[name="mix_enabled"]' => ['checked' => TRUE],
-      ],
-    ];
 
     // Move owner field into settings.
     $this->moveFieldInto($form, 'created_by', 'group_settings');
