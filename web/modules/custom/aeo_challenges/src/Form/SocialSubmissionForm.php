@@ -81,13 +81,11 @@ final class SocialSubmissionForm extends FormBase {
     foreach ($challenge_storage->loadMultiple($ids) as $challenge) {
       $start = $challenge->get('start_date')->value;
       $end = $challenge->get('end_date')->value;
-      if ($start && !$end && $now >= strtotime((string) $start)) {
-        $options[(int) $challenge->id()] = $challenge->label();
-      }
-      elseif (!$start && !$end) {
-        $options[(int) $challenge->id()] = $challenge->label();
-      }
-      elseif ($start && $end && $now >= strtotime((string) $start) && $now <= strtotime((string) $end)) {
+      // Fensterlogik: Challenge gehoert ins Dropdown, wenn jetzt in [start, end]
+      // (offene Enden inklusive) — deckt alle 4 Faelle ab, auch "nur end_date".
+      $in_window = (!$start || $now >= strtotime((string) $start))
+        && (!$end || $now <= strtotime((string) $end));
+      if ($in_window) {
         $options[(int) $challenge->id()] = $challenge->label();
       }
     }
