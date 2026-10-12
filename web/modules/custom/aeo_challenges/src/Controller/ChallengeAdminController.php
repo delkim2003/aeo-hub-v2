@@ -369,8 +369,14 @@ final class ChallengeAdminController extends ControllerBase implements Container
     $rows = [];
     foreach ($submissions as $submission) {
       $previews = [];
+      $submissionId = (int) $submission->id();
       /** @var \Drupal\file\FileInterface $image */
       foreach ($submission->get('images')->referencedEntities() as $image) {
+        $fid = (int) $image->id();
+        $downloadUrl = Url::fromRoute('aeo_challenges.admin_social_file', [
+          'team_social_submission' => $submissionId,
+          'fid' => $fid,
+        ])->toString();
         $previews[] = [
           '#theme' => 'image_style',
           '#style_name' => 'thumbnail',
@@ -378,12 +384,17 @@ final class ChallengeAdminController extends ControllerBase implements Container
           '#alt' => $image->getFilename(),
           '#attributes' => ['style' => 'max-width:80px;max-height:80px;display:block;margin:2px 0;'],
         ];
+        $previews[] = ['#markup' => ' <a href="' . $downloadUrl . '" class="btn btn-sm btn-outline-primary">' . $this->t('Herunterladen') . '</a>'];
       }
       $video_items = $submission->get('video')->referencedEntities();
       if ($video_items) {
         /** @var \Drupal\file\FileInterface $video */
         $video = reset($video_items);
-        $previews[] = ['#markup' => '<div>' . $this->t('Video: @name', ['@name' => $video->getFilename()]) . '</div>'];
+        $videoDownloadUrl = Url::fromRoute('aeo_challenges.admin_social_file', [
+          'team_social_submission' => $submissionId,
+          'fid' => (int) $video->id(),
+        ])->toString();
+        $previews[] = ['#markup' => '<div>' . $this->t('Video: @name', ['@name' => $video->getFilename()]) . ' <a href="' . $videoDownloadUrl . '" class="btn btn-sm btn-outline-primary">' . $this->t('Herunterladen') . '</a></div>'];
       }
 
       $user_id = (int) $submission->get('user_id')->value;
@@ -455,6 +466,10 @@ final class ChallengeAdminController extends ControllerBase implements Container
       $actions .= '<form method="post" action="' . $deleteUrl . '" style="display:inline">';
       $actions .= '<input type="hidden" name="form_token" value="' . $csrfDelete . '">';
       $actions .= '<button type="submit" class="btn btn-sm btn-danger">' . $this->t('Löschen') . '</button></form>';
+      $zipUrl = Url::fromRoute('aeo_challenges.admin_social_zip', [
+        'team_social_submission' => $submissionId,
+      ])->toString();
+      $actions .= ' <a href="' . $zipUrl . '" class="btn btn-sm btn-primary">' . $this->t('ZIP') . '</a>';
 
       $rows[] = [
         ['data' => $previews ?: '-', 'data-label' => $this->t('Medien')],
@@ -468,7 +483,11 @@ final class ChallengeAdminController extends ControllerBase implements Container
       ];
     }
 
+    $zipAllUrl = Url::fromRoute('aeo_challenges.admin_social_zip_all')->toString();
+    $zipAllLink = '<a href="' . $zipAllUrl . '" class="btn btn-primary">' . $this->t('Alle als ZIP') . '</a>';
+
     $table = [
+      '#prefix' => $zipAllLink,
       '#theme' => 'table',
       '#header' => [
         $this->t('Medien'),
