@@ -110,14 +110,14 @@ final class ChallengeAdminController extends ControllerBase implements Container
       }
 
       $rows[] = [
-        ['data' => $challenge->toLink()],
-        ['data' => $challenge->get('metric')->value ?? '-'],
-        ['data' => $challenge->get('target')->value ?? 0],
-        ['data' => $challenge->get('credits')->value ?? 0],
-        ['data' => $challenge->get('difficulty')->value ?? '-'],
-        ['data' => $status],
-        ['data' => $challenge->get('month')->value ?? '-'],
-        ['data' => ['#markup' => $actions ?: '-']],
+        ['data' => $challenge->toLink(), 'data-label' => $this->t('Title')],
+        ['data' => $challenge->get('metric')->value ?? '-', 'data-label' => $this->t('Metric')],
+        ['data' => $challenge->get('target')->value ?? 0, 'data-label' => $this->t('Target')],
+        ['data' => $challenge->get('credits')->value ?? 0, 'data-label' => $this->t('Credits')],
+        ['data' => $challenge->get('difficulty')->value ?? '-', 'data-label' => $this->t('Difficulty')],
+        ['data' => $status, 'data-label' => $this->t('Status')],
+        ['data' => $challenge->get('month')->value ?? '-', 'data-label' => $this->t('Month')],
+        ['data' => ['#markup' => $actions ?: '-'], 'data-label' => $this->t('Aktion')],
       ];
     }
 
@@ -198,12 +198,12 @@ final class ChallengeAdminController extends ControllerBase implements Container
       }
 
       $rows[] = [
-        ['data' => $userName],
-        ['data' => $rewardId],
-        ['data' => $cost],
-        ['data' => $status],
-        ['data' => $date],
-        ['data' => $actions],
+        ['data' => $userName, 'data-label' => $this->t('Teamer')],
+        ['data' => $rewardId, 'data-label' => $this->t('Reward')],
+        ['data' => $cost, 'data-label' => $this->t('Credits')],
+        ['data' => $status, 'data-label' => $this->t('Status')],
+        ['data' => $date, 'data-label' => $this->t('Datum')],
+        ['data' => $actions, 'data-label' => $this->t('Aktion (SLA 2 Werktage)')],
       ];
     }
 
@@ -457,14 +457,14 @@ final class ChallengeAdminController extends ControllerBase implements Container
       $actions .= '<button type="submit" class="btn btn-sm btn-danger">' . $this->t('Löschen') . '</button></form>';
 
       $rows[] = [
-        ['data' => $previews ?: '-'],
-        ['data' => ['#markup' => nl2br(Html::escape((string) $submission->get('text')->value)) ?: '-']],
-        ['data' => $user_name],
-        ['data' => $age],
-        ['data' => ['#markup' => $checklist]],
-        ['data' => ['#markup' => $reference]],
-        ['data' => ['#markup' => $cross_warning ?: '-']],
-        ['data' => ['#markup' => $actions]],
+        ['data' => $previews ?: '-', 'data-label' => $this->t('Medien')],
+        ['data' => ['#markup' => nl2br(Html::escape((string) $submission->get('text')->value)) ?: '-'], 'data-label' => $this->t('Text')],
+        ['data' => $user_name, 'data-label' => $this->t('User')],
+        ['data' => $age, 'data-label' => $this->t('Alter')],
+        ['data' => ['#markup' => $checklist], 'data-label' => $this->t('Prüfung')],
+        ['data' => ['#markup' => $reference], 'data-label' => $this->t('Letzte Freigaben')],
+        ['data' => ['#markup' => $cross_warning ?: '-'], 'data-label' => $this->t('Hash-Warnung')],
+        ['data' => ['#markup' => $actions], 'data-label' => $this->t('Aktion')],
       ];
     }
 

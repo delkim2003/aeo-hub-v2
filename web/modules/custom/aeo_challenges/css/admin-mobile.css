@@ -1,56 +1,97 @@
 /**
  * @file
- * Mobile-Optimierung für Admin-Listen des Moduls aeo_challenges.
+ * Mobile Card-Layout für Admin-Tabellen des Moduls aeo_challenges.
  *
- * Stellt horizontales Scrollen breiter Tabellen sicher, verhindert
- * hässliche Silbentrennungs-Umbrüche in Titel-Zellen und stackt
- * Action-Buttons auf Mobilgeräten untereinander.
+ * Zeigt Tabellen als Cards mit Spalten-Labels (data-label) statt
+ * horizontalem Tabellen-Scroll auf schmalen Viewports.
  */
 
-/* Basis: Tabellen-Wrapper mit horizontalem Scroll bei Überlauf */
-.aeo-table-scroll {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+.aeo-table-scroll th,
+.aeo-table-scroll td {
+  padding: 8px 6px;
 }
 
-.aeo-table-scroll table {
-  width: 100%;
-}
-
-@media (max-width: 768px) {
-  /* Numerische Spalten (2., 3., 4.) – kein Zeilenumbruch */
-  .aeo-table-scroll td:nth-child(2),
-  .aeo-table-scroll td:nth-child(3),
-  .aeo-table-scroll td:nth-child(4) {
-    white-space: nowrap;
-  }
+.aeo-table-scroll td {
+  word-break: normal;
+  hyphens: none;
+  overflow-wrap: normal;
 }
 
 @media (max-width: 600px) {
-  .aeo-table-scroll td,
-  .aeo-table-scroll th {
-    padding: 8px 6px;
-    font-size: 14px;
+  .aeo-table-scroll table {
+    display: block;
+    width: 100%;
   }
 
-  /* Titel-Zelle – kein Silbentrennungs-Umbruch wie 'Test Be-reicht' */
-  .aeo-table-scroll td:first-child,
-  .aeo-table-scroll th:first-child {
+  .aeo-table-scroll thead {
+    display: none;
+  }
+
+  .aeo-table-scroll tbody,
+  .aeo-table-scroll tr,
+  .aeo-table-scroll td {
+    display: block;
+    width: 100%;
+  }
+
+  .aeo-table-scroll tr {
+    border: 1px solid #d0d7de;
+    border-radius: 8px;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0,0,0,.06);
+  }
+
+  .aeo-table-scroll td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 6px 0;
+    border: none;
+    text-align: right;
     white-space: normal;
     word-break: normal;
     hyphens: none;
-    overflow-wrap: normal;
   }
 
-  /* Aktion-Links (letzte Spalte) – untereinander statt nebeneinander */
-  .aeo-table-scroll td:last-child a {
+  .aeo-table-scroll td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    color: #57606a;
+    text-align: left;
+    flex: 0 0 42%;
+  }
+
+  .aeo-table-scroll td:empty {
+    display: none;
+  }
+
+  .aeo-table-scroll td:last-child {
+    display: block;
+    text-align: left;
+  }
+
+  .aeo-table-scroll td:last-child::before {
     display: block;
     margin-bottom: 4px;
   }
 
-  /* Buttons auf volle Breite gestapelt */
-  .aeo-table-scroll .button,
-  .aeo-table-scroll a.button {
+  .aeo-table-scroll td:last-child a {
+    display: inline-block;
+    margin: 0 8px 6px 0;
+    padding: 8px 14px;
+    background: #0969da;
+    color: #fff;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  a.button,
+  .button,
+  form input[type=submit] {
     width: 100%;
     margin-bottom: 8px;
     box-sizing: border-box;
