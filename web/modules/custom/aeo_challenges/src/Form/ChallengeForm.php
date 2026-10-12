@@ -82,7 +82,7 @@ final class ChallengeForm extends ContentEntityForm {
     $start = $form_state->getValue('start_date');
     $end = $form_state->getValue('end_date');
 
-    if ($start && $end && (int) $end < (int) $start) {
+    if ($start && $end && strtotime((string) $end) < strtotime((string) $start)) {
       $form_state->setErrorByName('end_date', $this->t('Das End-Datum darf nicht vor dem Start-Datum liegen.'));
     }
   }

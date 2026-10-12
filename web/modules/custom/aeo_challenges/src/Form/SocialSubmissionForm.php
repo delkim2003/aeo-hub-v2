@@ -81,13 +81,13 @@ final class SocialSubmissionForm extends FormBase {
     foreach ($challenge_storage->loadMultiple($ids) as $challenge) {
       $start = $challenge->get('start_date')->value;
       $end = $challenge->get('end_date')->value;
-      if ($start && !$end && $now >= (int) $start) {
+      if ($start && !$end && $now >= strtotime((string) $start)) {
         $options[(int) $challenge->id()] = $challenge->label();
       }
       elseif (!$start && !$end) {
         $options[(int) $challenge->id()] = $challenge->label();
       }
-      elseif ($start && $end && $now >= (int) $start && $now <= (int) $end) {
+      elseif ($start && $end && $now >= strtotime((string) $start) && $now <= strtotime((string) $end)) {
         $options[(int) $challenge->id()] = $challenge->label();
       }
     }

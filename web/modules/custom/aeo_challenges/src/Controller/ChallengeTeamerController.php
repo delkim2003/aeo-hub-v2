@@ -101,10 +101,10 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
         $filtered[] = $challenge;
         continue;
       }
-      if ($start && $now < (int) $start) {
+      if ($start && $now < strtotime((string) $start)) {
         continue;
       }
-      if ($end && $now > (int) $end) {
+      if ($end && $now > strtotime((string) $end)) {
         continue;
       }
       $filtered[] = $challenge;
@@ -124,15 +124,15 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       $lauf = '';
       if ($start && $end) {
         $lauf = $this->t('Läuft @start – @end', [
-          '@start' => date('d.m.Y', (int) $start),
-          '@end' => date('d.m.Y', (int) $end),
+          '@start' => date('d.m.Y', strtotime((string) $start)),
+          '@end' => date('d.m.Y', strtotime((string) $end)),
         ]);
       }
       elseif ($start) {
-        $lauf = $this->t('Läuft @start – unbefristet', ['@start' => date('d.m.Y', (int) $start)]);
+        $lauf = $this->t('Läuft @start – unbefristet', ['@start' => date('d.m.Y', strtotime((string) $start))]);
       }
       elseif ($end) {
-        $lauf = $this->t('Läuft bis @end', ['@end' => date('d.m.Y', (int) $end)]);
+        $lauf = $this->t('Läuft bis @end', ['@end' => date('d.m.Y', strtotime((string) $end))]);
       }
 
       $rows[] = [
