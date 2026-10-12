@@ -106,6 +106,22 @@ final class ContributionService implements ContributionServiceInterface {
       }
     }
 
+    // Fenster-Check: Gutschrift nur innerhalb [start_date, end_date].
+    // Feldwerte sind Datums-Strings (Y-m-d\TH:i:s) -> strtotime(), nie (int)-Cast.
+    $now = $this->time->getRequestTime();
+    $start_raw = $challenge->get('start_date')->value;
+    $end_raw = $challenge->get('end_date')->value;
+    $start_ts = $start_raw ? strtotime((string) $start_raw) : FALSE;
+    $end_ts = $end_raw ? strtotime((string) $end_raw) : FALSE;
+    if (($start_ts !== FALSE && $now < $start_ts) || ($end_ts !== FALSE && $now > $end_ts)) {
+      $this->logger->warning('Challenge @cid: Beitrag @nid liegt ausserhalb des Zeitfensters – keine Gutschrift.', [
+        '@cid' => $challenge_id,
+        '@nid' => $node->id(),
+      ]);
+      $result['status'] = 'skipped_window';
+      return $result;
+    }
+
     $credits = (int) $challenge->get('credits_per_unit')->value;
     $author_id = (int) $node->getOwnerId();
 
