@@ -385,16 +385,24 @@ function aeo_challenges_update_8008(&$sandbox) {
  */
 function aeo_challenges_update_8009(&$sandbox) {
   $repo = \Drupal::service('entity.last_installed_schema.repository');
+  $manager = \Drupal::entityDefinitionUpdateManager();
   \Drupal::entityTypeManager()->clearCachedDefinitions();
   $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('team_challenge');
+  $schema = \Drupal::database()->schema();
   foreach (['start_date', 'end_date'] as $field_name) {
-    if (!empty($fields[$field_name])) {
-      $repo->setLastInstalledFieldStorageDefinition($fields[$field_name]);
+    if (empty($fields[$field_name])) {
+      continue;
     }
+    // Alte Spalte (int) entfernen, falls vorhanden — Daten sind leer.
+    if ($schema->fieldExists('team_challenge', $field_name)) {
+      $schema->dropField('team_challenge', $field_name);
+    }
+    $manager->installFieldStorageDefinition($field_name, 'team_challenge', 'aeo_challenges', $fields[$field_name]);
+    $repo->setLastInstalledFieldStorageDefinition($fields[$field_name]);
   }
   \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
   \Drupal::entityTypeManager()->clearCachedDefinitions();
-  return t('S6: start_date/end_date → datetime (date-only), Schema-Mapping nachgetragen.');
+  return t('S6: start_date/end_date → datetime (date-only), Spalte neu angelegt.');
 }
 function aeo_challenges_update_8007(&$sandbox) {
   $manager = \Drupal::entityDefinitionUpdateManager();
