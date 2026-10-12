@@ -113,6 +113,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     if (empty($filtered)) {
       return [
         'rules_link' => $this->rulesLink(),
+        'social_submissions' => $this->socialSubmissionLinks(),
         'content' => ['#markup' => '<p>' . $this->t('No active challenges at the moment. Check back later!') . '</p>'],
       ];
     }
@@ -148,6 +149,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
 
     $build = [
       'rules_link' => $this->rulesLink(),
+      'social_submissions' => $this->socialSubmissionLinks(),
       'table' => [
         '#theme' => 'table',
         '#header' => [
@@ -306,6 +308,43 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       '#type' => 'html_tag',
       '#tag' => 'p',
       '#value' => '<a href="' . $url->toString() . '">' . $this->t('Regelblatt') . '</a>',
+    ];
+  }
+
+  /**
+   * Builds delete links for the current user's pending social submissions.
+   *
+   * @return array
+   *   A render array (empty when there are no pending submissions).
+   */
+  private function socialSubmissionLinks(): array {
+    $userId = (int) $this->currentUser()->id();
+    $storage = $this->entityTypeManager()->getStorage('team_social_submission');
+    $ids = $storage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('user_id', $userId)
+      ->condition('status', 'pending')
+      ->sort('created', 'DESC')
+      ->execute();
+
+    if (empty($ids)) {
+      return [];
+    }
+
+    $items = [];
+    foreach ($storage->loadMultiple($ids) as $submission) {
+      $delete_url = Url::fromRoute('aeo_challenges.teamer_social_delete', [
+        'team_social_submission' => $submission->id(),
+      ]);
+      $items[] = [
+        '#markup' => '<a href="' . $delete_url->toString() . '">' . $this->t('Einreichung #@id löschen', ['@id' => $submission->id()]) . '</a>',
+      ];
+    }
+
+    return [
+      '#prefix' => '<h3>' . $this->t('Deine offenen Social-Einreichungen') . '</h3>',
+      '#theme' => 'item_list',
+      '#items' => $items,
     ];
   }
 

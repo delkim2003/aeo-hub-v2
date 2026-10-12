@@ -282,3 +282,11 @@ aeo_challenges.teamer_redemption_reversal_request:
   requirements:
     _permission: 'redeem credits'
     _method: POST
+
+aeo_challenges.teamer_social_delete:
+  path: '/teamer/social-submission/{team_social_submission}/delete'
+  defaults:
+    _form: '\Drupal\aeo_challenges\Form\SocialSubmissionTeamerDeleteForm'
+    _title: 'Einreichung löschen'
+  requirements:
+    _permission: 'view own challenges'
