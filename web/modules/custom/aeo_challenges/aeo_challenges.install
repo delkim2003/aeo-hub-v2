@@ -356,8 +356,29 @@ function aeo_challenges_update_8006(&$sandbox) {
 }
 
 /**
- * S4 Typ-A: Node-Feld team_challenge_id + Zaehler-Felder total_credits/frozen_at.
+ * S5: Install start_date and end_date on team_challenge.
  */
+function aeo_challenges_update_8008(&$sandbox) {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  $field_manager = \Drupal::service('entity_field.manager');
+  $schema = \Drupal::database()->schema();
+
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+  $field_manager->clearCachedFieldDefinitions();
+
+  $fields = $field_manager->getFieldStorageDefinitions('team_challenge');
+  foreach (['start_date', 'end_date'] as $field_name) {
+    if (empty($fields[$field_name]) || $schema->fieldExists('team_challenge', $field_name)) {
+      continue;
+    }
+    $manager->installFieldStorageDefinition($field_name, 'team_challenge', 'aeo_challenges', $fields[$field_name]);
+  }
+
+  $field_manager->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+
+  return t('S5: start_date/end_date auf team_challenge installiert.');
+}
 function aeo_challenges_update_8007(&$sandbox) {
   $manager = \Drupal::entityDefinitionUpdateManager();
   $schema_repo = \Drupal::service('entity.last_installed_schema.repository');

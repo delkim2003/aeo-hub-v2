@@ -84,25 +84,57 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
    */
   public function challenges(): array {
     $storage = $this->entityTypeManager()->getStorage('team_challenge');
-    $query = $storage->getQuery()
+    $now = $this->time->getRequestTime();
+    $ids = $storage->getQuery()
       ->accessCheck(TRUE)
       ->condition('status', 'active')
       ->sort('created', 'DESC')
-      ->pager(20);
+      ->pager(50)
+      ->execute();
 
-    $ids = $query->execute();
-    if (empty($ids)) {
+    $entities = $storage->loadMultiple($ids);
+    $filtered = [];
+    foreach ($entities as $challenge) {
+      $start = $challenge->get('start_date')->value;
+      $end = $challenge->get('end_date')->value;
+      if (!$start && !$end) {
+        $filtered[] = $challenge;
+        continue;
+      }
+      if ($start && $now < (int) $start) {
+        continue;
+      }
+      if ($end && $now > (int) $end) {
+        continue;
+      }
+      $filtered[] = $challenge;
+    }
+
+    if (empty($filtered)) {
       return [
         'rules_link' => $this->rulesLink(),
         'content' => ['#markup' => '<p>' . $this->t('No active challenges at the moment. Check back later!') . '</p>'],
       ];
     }
 
-    $entities = $storage->loadMultiple($ids);
-
-    $rows = [];
     /** @var \Drupal\aeo_challenges\Entity\TeamChallenge $challenge */
-    foreach ($entities as $challenge) {
+    foreach ($filtered as $challenge) {
+      $start = $challenge->get('start_date')->value;
+      $end = $challenge->get('end_date')->value;
+      $lauf = '';
+      if ($start && $end) {
+        $lauf = $this->t('Läuft @start – @end', [
+          '@start' => date('d.m.Y', (int) $start),
+          '@end' => date('d.m.Y', (int) $end),
+        ]);
+      }
+      elseif ($start) {
+        $lauf = $this->t('Läuft @start – unbefristet', ['@start' => date('d.m.Y', (int) $start)]);
+      }
+      elseif ($end) {
+        $lauf = $this->t('Läuft bis @end', ['@end' => date('d.m.Y', (int) $end)]);
+      }
+
       $rows[] = [
         ['data' => $challenge->label()],
         ['data' => $challenge->get('description')->value ?? ''],
@@ -110,6 +142,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
         ['data' => $challenge->get('target')->value ?? 0],
         ['data' => $challenge->get('credits')->value ?? 0],
         ['data' => $challenge->get('difficulty')->value ?? '-'],
+        ['data' => $lauf],
       ];
     }
 
@@ -124,6 +157,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
           $this->t('Target'),
           $this->t('Credits'),
           $this->t('Difficulty'),
+          $this->t('Läuft'),
         ],
         '#rows' => $rows,
         '#empty' => $this->t('No active challenges.'),

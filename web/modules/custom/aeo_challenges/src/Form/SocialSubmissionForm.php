@@ -69,6 +69,7 @@ final class SocialSubmissionForm extends FormBase {
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
+    $now = $this->time->getRequestTime();
     $challenge_storage = $this->entityTypeManager->getStorage('team_challenge');
     $ids = $challenge_storage->getQuery()
       ->accessCheck(FALSE)
@@ -78,7 +79,17 @@ final class SocialSubmissionForm extends FormBase {
 
     $options = [0 => $this->t('Keine passende Challenge')];
     foreach ($challenge_storage->loadMultiple($ids) as $challenge) {
-      $options[(int) $challenge->id()] = $challenge->label();
+      $start = $challenge->get('start_date')->value;
+      $end = $challenge->get('end_date')->value;
+      if ($start && !$end && $now >= (int) $start) {
+        $options[(int) $challenge->id()] = $challenge->label();
+      }
+      elseif (!$start && !$end) {
+        $options[(int) $challenge->id()] = $challenge->label();
+      }
+      elseif ($start && $end && $now >= (int) $start && $now <= (int) $end) {
+        $options[(int) $challenge->id()] = $challenge->label();
+      }
     }
 
     $form['challenge_id'] = [

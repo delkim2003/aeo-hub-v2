@@ -82,6 +82,20 @@ final class ChallengeForm extends ContentEntityForm {
   /**
    * {@inheritdoc}
    */
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
+    parent::validateForm($form, $form_state);
+
+    $start = $form_state->getValue('start_date');
+    $end = $form_state->getValue('end_date');
+
+    if ($start && $end && (int) $end < (int) $start) {
+      $form_state->setErrorByName('end_date', $this->t('Das End-Datum darf nicht vor dem Start-Datum liegen.'));
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function save(array $form, FormStateInterface $form_state): int {
     /** @var \Drupal\aeo_challenges\Entity\TeamChallenge $entity */
     $entity = $this->getEntity();

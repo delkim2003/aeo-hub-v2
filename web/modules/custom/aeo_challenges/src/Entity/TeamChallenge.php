@@ -165,6 +165,34 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setDisplayConfigurable('form', TRUE)
       ->setDisplayConfigurable('view', TRUE);
 
+    $fields['start_date'] = BaseFieldDefinition::create('timestamp')
+      ->setLabel(t('Start (optional)'))
+      ->setDescription(t('The start date of the challenge.'))
+      ->setDisplayOptions('form', [
+        'type' => 'datetime',
+        'weight' => 9,
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'timestamp',
+        'weight' => 9,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
+    $fields['end_date'] = BaseFieldDefinition::create('timestamp')
+      ->setLabel(t('Ende (optional)'))
+      ->setDescription(t('The end date of the challenge.'))
+      ->setDisplayOptions('form', [
+        'type' => 'datetime',
+        'weight' => 9.5,
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'timestamp',
+        'weight' => 9.5,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
     $fields['status'] = BaseFieldDefinition::create('list_string')
       ->setLabel(t('Status'))
       ->setDescription(t('The challenge status.'))
