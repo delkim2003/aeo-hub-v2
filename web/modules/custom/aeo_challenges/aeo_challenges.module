@@ -132,9 +132,13 @@ function aeo_challenges_node_update(EntityInterface $entity) {
 }
 
 /**
- * Implements hook_query_alter().
+ * Implements hook_entity_query_alter().
+ *
+ * User-Isolation: Nicht-Admins sehen nur eigene team_credit/team_redemption.
+ * (Der fruehere hook_query_alter war Dead Code: Core feuert bei Entity-Queries
+ * hook_entity_query_alter, und instanceof QueryInterface traf auf DB-Queries nie zu.)
  */
-function aeo_challenges_query_alter($query): void {
+function aeo_challenges_entity_query_alter($query) {
   if (!($query instanceof QueryInterface)) {
     return;
   }
