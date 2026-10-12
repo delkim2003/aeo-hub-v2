@@ -92,11 +92,15 @@ final class ChallengeAdminController extends ControllerBase implements Container
     foreach ($entities as $challenge) {
       $status = $challenge->get('status')->value ?? 'draft';
       $actions = '';
+      $editUrl = Url::fromRoute('entity.team_challenge.edit_form', ['team_challenge' => $challenge->id()]);
+      $deleteUrl = Url::fromRoute('entity.team_challenge.delete_form', ['team_challenge' => $challenge->id()]);
+      $actions .= '<a href="' . $editUrl->toString() . '" class="btn btn-sm btn-secondary">' . $this->t('Bearbeiten') . '</a> ';
+      $actions .= '<a href="' . $deleteUrl->toString() . '" class="btn btn-sm btn-danger">' . $this->t('Löschen') . '</a>';
       if (in_array($status, ['frozen', 'active'], TRUE)) {
         $completeUrl = Url::fromRoute('aeo_challenges.team_challenge_complete', [
           'team_challenge' => $challenge->id(),
         ]);
-        $actions = '<a href="' . $completeUrl->toString() . '" class="btn btn-sm btn-primary">' . $this->t('Challenge abschliessen') . '</a>';
+        $actions .= ' <a href="' . $completeUrl->toString() . '" class="btn btn-sm btn-primary">' . $this->t('Challenge abschliessen') . '</a>';
         if ($status === 'active') {
           $earlyUrl = Url::fromRoute('aeo_challenges.team_challenge_complete', [
             'team_challenge' => $challenge->id(),
