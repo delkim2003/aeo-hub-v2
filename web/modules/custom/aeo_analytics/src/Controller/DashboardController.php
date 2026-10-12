@@ -582,20 +582,20 @@ final class DashboardController extends ControllerBase {
   private function buildStatsTable(array $stats): array {
     $rows = [
       [
-        ['data' => $this->t('Gesamt'), 'class' => ['aeo-stat-label']],
-        ['data' => $stats['total'], 'class' => ['aeo-stat-value']],
+        ['data' => $this->t('Gesamt'), 'data-label' => 'Status', 'class' => ['aeo-stat-label']],
+        ['data' => $stats['total'], 'data-label' => 'Anzahl', 'class' => ['aeo-stat-value']],
       ],
       [
-        ['data' => $this->t('Veröffentlicht'), 'class' => ['aeo-stat-label']],
-        ['data' => $stats['published'], 'class' => ['aeo-stat-value']],
+        ['data' => $this->t('Veröffentlicht'), 'data-label' => 'Status', 'class' => ['aeo-stat-label']],
+        ['data' => $stats['published'], 'data-label' => 'Anzahl', 'class' => ['aeo-stat-value']],
       ],
       [
-        ['data' => $this->t('Needs Review'), 'class' => ['aeo-stat-label']],
-        ['data' => $stats['needs_review'], 'class' => ['aeo-stat-value']],
+        ['data' => $this->t('Needs Review'), 'data-label' => 'Status', 'class' => ['aeo-stat-label']],
+        ['data' => $stats['needs_review'], 'data-label' => 'Anzahl', 'class' => ['aeo-stat-value']],
       ],
       [
-        ['data' => $this->t('Entwurf'), 'class' => ['aeo-stat-label']],
-        ['data' => $stats['draft'], 'class' => ['aeo-stat-value']],
+        ['data' => $this->t('Entwurf'), 'data-label' => 'Status', 'class' => ['aeo-stat-label']],
+        ['data' => $stats['draft'], 'data-label' => 'Anzahl', 'class' => ['aeo-stat-value']],
       ],
     ];
 
@@ -613,20 +613,20 @@ final class DashboardController extends ControllerBase {
   private function buildScoreTable(array $distribution): array {
     $rows = [
       [
-        ['data' => $this->t('Grün (≥ 70)'), 'class' => ['aeo-score-green']],
-        ['data' => $distribution['green'], 'class' => ['aeo-score-value']],
+        ['data' => $this->t('Grün (≥ 70)'), 'data-label' => 'Kategorie', 'class' => ['aeo-score-green']],
+        ['data' => $distribution['green'], 'data-label' => 'Anzahl', 'class' => ['aeo-score-value']],
       ],
       [
-        ['data' => $this->t('Gelb (40–69)'), 'class' => ['aeo-score-yellow']],
-        ['data' => $distribution['yellow'], 'class' => ['aeo-score-value']],
+        ['data' => $this->t('Gelb (40–69)'), 'data-label' => 'Kategorie', 'class' => ['aeo-score-yellow']],
+        ['data' => $distribution['yellow'], 'data-label' => 'Anzahl', 'class' => ['aeo-score-value']],
       ],
       [
-        ['data' => $this->t('Rot (< 40)'), 'class' => ['aeo-score-red']],
-        ['data' => $distribution['red'], 'class' => ['aeo-score-value']],
+        ['data' => $this->t('Rot (< 40)'), 'data-label' => 'Kategorie', 'class' => ['aeo-score-red']],
+        ['data' => $distribution['red'], 'data-label' => 'Anzahl', 'class' => ['aeo-score-value']],
       ],
       [
-        ['data' => $this->t('Durchschnitt'), 'class' => ['aeo-score-label']],
-        ['data' => $distribution['average'], 'class' => ['aeo-score-value']],
+        ['data' => $this->t('Durchschnitt'), 'data-label' => 'Kategorie', 'class' => ['aeo-score-label']],
+        ['data' => $distribution['average'], 'data-label' => 'Anzahl', 'class' => ['aeo-score-value']],
       ],
     ];
 
@@ -644,34 +644,34 @@ final class DashboardController extends ControllerBase {
   private function buildCrawlerTable(array $crawlerStats): array {
     $rows = [
       [
-        ['data' => $this->t('Gesamt-Anfragen'), 'class' => ['aeo-stat-label']],
-        ['data' => $crawlerStats['total_requests'], 'class' => ['aeo-stat-value']],
+        ['data' => $this->t('Gesamt-Anfragen'), 'data-label' => 'Metrik', 'class' => ['aeo-stat-label']],
+        ['data' => $crawlerStats['total_requests'], 'data-label' => 'Wert', 'class' => ['aeo-stat-value']],
       ],
       [
-        ['data' => $this->t('JSON-LD'), 'class' => ['aeo-stat-label']],
-        ['data' => $crawlerStats['total_jsonld'], 'class' => ['aeo-stat-value']],
+        ['data' => $this->t('JSON-LD'), 'data-label' => 'Metrik', 'class' => ['aeo-stat-label']],
+        ['data' => $crawlerStats['total_jsonld'], 'data-label' => 'Wert', 'class' => ['aeo-stat-value']],
       ],
       [
-        ['data' => $this->t('llms.txt'), 'class' => ['aeo-stat-label']],
-        ['data' => $crawlerStats['total_llmstxt'], 'class' => ['aeo-stat-value']],
+        ['data' => $this->t('llms.txt'), 'data-label' => 'Metrik', 'class' => ['aeo-stat-label']],
+        ['data' => $crawlerStats['total_llmstxt'], 'data-label' => 'Wert', 'class' => ['aeo-stat-value']],
       ],
       [
-        ['data' => $this->t('Sitemap'), 'class' => ['aeo-stat-label']],
-        ['data' => $crawlerStats['total_sitemap'], 'class' => ['aeo-stat-value']],
+        ['data' => $this->t('Sitemap'), 'data-label' => 'Metrik', 'class' => ['aeo-stat-label']],
+        ['data' => $crawlerStats['total_sitemap'], 'data-label' => 'Wert', 'class' => ['aeo-stat-value']],
       ],
       [
-        ['data' => $this->t('Tage erfasst'), 'class' => ['aeo-stat-label']],
-        ['data' => $crawlerStats['tracked_days'], 'class' => ['aeo-stat-value']],
+        ['data' => $this->t('Tage erfasst'), 'data-label' => 'Metrik', 'class' => ['aeo-stat-label']],
+        ['data' => $crawlerStats['tracked_days'], 'data-label' => 'Wert', 'class' => ['aeo-stat-value']],
       ],
       [
-        ['data' => $this->t('Tages-Durchschnitt'), 'class' => ['aeo-stat-label']],
-        ['data' => $crawlerStats['daily_average'], 'class' => ['aeo-stat-value']],
+        ['data' => $this->t('Tages-Durchschnitt'), 'data-label' => 'Metrik', 'class' => ['aeo-stat-label']],
+        ['data' => $crawlerStats['daily_average'], 'data-label' => 'Wert', 'class' => ['aeo-stat-value']],
       ],
     ];
 
     if (!empty($crawlerStats['crawler_breakdown'])) {
       $rows[] = [
-        ['data' => $this->t('Crawler-Verteilung'), 'class' => ['aeo-stat-label']],
+        ['data' => $this->t('Crawler-Verteilung'), 'data-label' => 'Metrik', 'class' => ['aeo-stat-label']],
         ['data' => [
           '#theme' => 'item_list',
           '#items' => array_map(
@@ -679,7 +679,7 @@ final class DashboardController extends ControllerBase {
             array_keys(array_slice($crawlerStats['crawler_breakdown'], 0, 5, TRUE)),
             array_slice($crawlerStats['crawler_breakdown'], 0, 5),
           ),
-        ]],
+        ], 'data-label' => 'Wert'],
       ];
     }
 
@@ -781,16 +781,16 @@ final class DashboardController extends ControllerBase {
         : ['#markup' => '<span class="aeo-check aeo-check-fail">❌</span>'];
 
       $row = [
-        ['data' => $titleLink],
-        ['data' => $node['type']],
-        ['data' => $node['status']],
-        ['data' => $node['score']],
-        ['data' => $node['changed']],
-        ['data' => $node['author']],
-        ['data' => $jsonLdCell],
-        ['data' => $answerCell],
-        ['data' => $llmsCell],
-        ['data' => $sitemapCell],
+        ['data' => $titleLink, 'data-label' => 'Titel'],
+        ['data' => $node['type'], 'data-label' => 'Typ'],
+        ['data' => $node['status'], 'data-label' => 'Status'],
+        ['data' => $node['score'], 'data-label' => 'Score'],
+        ['data' => $node['changed'], 'data-label' => 'Geändert'],
+        ['data' => $node['author'], 'data-label' => 'Autor'],
+        ['data' => $jsonLdCell, 'data-label' => 'JSON-LD'],
+        ['data' => $answerCell, 'data-label' => 'Answer'],
+        ['data' => $llmsCell, 'data-label' => 'llms.txt'],
+        ['data' => $sitemapCell, 'data-label' => 'Sitemap'],
       ];
 
       $canPublish = ($node['moderationState'] === 'needs_review'
@@ -808,10 +808,11 @@ final class DashboardController extends ControllerBase {
             ]),
             '#attributes' => ['class' => ['button', 'button--small']],
           ],
+          'data-label' => 'Aktion',
         ];
       }
       else {
-        $row[] = ['data' => ''];
+        $row[] = ['data' => '', 'data-label' => 'Aktion'];
       }
 
       $rows[] = $row;
@@ -857,10 +858,10 @@ final class DashboardController extends ControllerBase {
       }
 
       $rows[] = [
-        ['data' => $hub['label']],
-        ['data' => $hub['nodeCount']],
-        ['data' => $hub['publishedCount']],
-        ['data' => $latestCell],
+        ['data' => $hub['label'], 'data-label' => 'Hub'],
+        ['data' => $hub['nodeCount'], 'data-label' => 'Nodes gesamt'],
+        ['data' => $hub['publishedCount'], 'data-label' => 'Published'],
+        ['data' => $latestCell, 'data-label' => 'Letzter Beitrag'],
       ];
     }
 
@@ -915,20 +916,20 @@ final class DashboardController extends ControllerBase {
 
     $rows = [
       [
-        ['data' => $this->t('Aktive Challenges'), 'header' => TRUE],
-        ['data' => (string) $activeChallenges],
+        ['data' => $this->t('Aktive Challenges'), 'data-label' => 'Metrik', 'header' => TRUE],
+        ['data' => (string) $activeChallenges, 'data-label' => 'Wert'],
       ],
       [
-        ['data' => $this->t('Gesamt Credits vergeben'), 'header' => TRUE],
-        ['data' => (string) $totalCredits],
+        ['data' => $this->t('Gesamt Credits vergeben'), 'data-label' => 'Metrik', 'header' => TRUE],
+        ['data' => (string) $totalCredits, 'data-label' => 'Wert'],
       ],
       [
-        ['data' => $this->t('Offene Redemptions'), 'header' => TRUE],
-        ['data' => (string) $pendingRedemptions],
+        ['data' => $this->t('Offene Redemptions'), 'data-label' => 'Metrik', 'header' => TRUE],
+        ['data' => (string) $pendingRedemptions, 'data-label' => 'Wert'],
       ],
       [
-        ['data' => $this->t('Verwaltung'), 'header' => TRUE],
-        ['data' => ['#markup' => '<a href="/admin/team-challenges">' . $this->t('Challenges verwalten') . '</a> | <a href="/admin/team-challenges/manage-redemptions">' . $this->t('Redemptions') . '</a>']],
+        ['data' => $this->t('Verwaltung'), 'data-label' => 'Metrik', 'header' => TRUE],
+        ['data' => ['#markup' => '<a href="/admin/team-challenges">' . $this->t('Challenges verwalten') . '</a> | <a href="/admin/team-challenges/manage-redemptions">' . $this->t('Redemptions') . '</a>'], 'data-label' => 'Wert'],
       ],
     ];
 
