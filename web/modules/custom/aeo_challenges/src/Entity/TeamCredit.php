@@ -149,6 +149,11 @@ final class TeamCredit extends ContentEntityBase {
       ->setLabel(t('Changed'))
       ->setDescription(t('Timestamp when the credit was last updated.'));
 
+    $fields['expiry_warning_sent'] = BaseFieldDefinition::create('integer')
+      ->setLabel(t('Expiry Warning Sent'))
+      ->setDescription(t('Flag whether the credit expiry warning mail has been sent (1 = sent).'))
+      ->setDefaultValue(0);
+
     return $fields;
   }
 

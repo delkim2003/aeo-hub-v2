@@ -318,7 +318,7 @@ function aeo_challenges_update_8006(&$sandbox) {
       $manager->installFieldableEntityType($entity_type, $fields);
     }
     // Muster aeo_multihub_update_8026: fehlende Base-Field-Spalten einzeln
-    // installieren. NIE updateFieldStorageDefinition() fuer neue Felder.
+    // installieren. NIE updateFieldStorageDefinition() für neue Felder.
     $installed = \Drupal::service('entity.last_installed_schema.repository')->getLastInstalledFieldStorageDefinitions($entity_type_id);
     foreach ($fields as $field_name => $field_storage_definition) {
       if (isset($installed[$field_name])) {
@@ -424,7 +424,7 @@ function aeo_challenges_update_8007(&$sandbox) {
         continue;
       }
       // Muster aeo_multihub_update_8026: NIE updateFieldStorageDefinition()
-      // fuer neue Felder, immer installFieldStorageDefinition().
+      // für neue Felder, immer installFieldStorageDefinition().
       $manager->installFieldStorageDefinition($field_name, $entity_type_id, 'aeo_challenges', $fields[$field_name]);
     }
   }
@@ -433,4 +433,30 @@ function aeo_challenges_update_8007(&$sandbox) {
   \Drupal::entityTypeManager()->clearCachedDefinitions();
 
   return t('S4: team_challenge_id auf node installiert, Zaehler total_credits/frozen_at auf team_challenge installiert.');
+}
+
+/**
+ * Install expiry_warning_sent on team_credit (Vorab-Warnung Credit-Ablauf).
+ */
+function aeo_challenges_update_8010(&$sandbox) {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  $field_manager = \Drupal::service('entity_field.manager');
+  $schema = \Drupal::database()->schema();
+
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+  $field_manager->clearCachedFieldDefinitions();
+
+  // Muster aeo_multihub_update_8026: NIE updateFieldStorageDefinition() für
+  // neue Felder, immer installFieldStorageDefinition().
+  $fields = $field_manager->getFieldStorageDefinitions('team_credit');
+  if (!empty($fields['expiry_warning_sent']) && !$schema->fieldExists('team_credit', 'expiry_warning_sent')) {
+    $manager->installFieldStorageDefinition('expiry_warning_sent', 'team_credit', 'aeo_challenges', $fields['expiry_warning_sent']);
+  }
+
+  \Drupal::database()->query("UPDATE {team_credit} SET expiry_warning_sent = 0 WHERE expiry_warning_sent IS NULL");
+
+  $field_manager->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+
+  return t('expiry_warning_sent auf team_credit installiert (Vorab-Warnung Credit-Ablauf).');
 }

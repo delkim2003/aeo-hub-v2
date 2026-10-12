@@ -22,7 +22,11 @@ use Drupal\node\NodeInterface;
 function aeo_challenges_cron(): void {
   try {
     $credit_service = \Drupal::service('aeo_challenges.credit_service');
-    $expiry_timestamp = \Drupal::time()->getRequestTime() - (365 * 24 * 60 * 60);
+    $credit_expiry_months = (int) \Drupal::config('aeo_challenges.settings')->get('credit_expiry_months');
+    if ($credit_expiry_months <= 0) {
+      $credit_expiry_months = 12;
+    }
+    $expiry_timestamp = \Drupal::time()->getRequestTime() - ($credit_expiry_months * 30 * 86400);
     $credit_service->expireCredits($expiry_timestamp);
   }
   catch (\Throwable $e) {
@@ -53,6 +57,9 @@ function aeo_challenges_cron(): void {
   catch (\Throwable $e) {
     \Drupal::logger('aeo_challenges')->error('Challenge completion cron failed: @message', ['@message' => $e->getMessage()]);
   }
+
+  aeo_challenges_send_credit_expiry_warnings();
+  aeo_challenges_purge_expired_social_submissions();
 }
 
 /**
@@ -277,6 +284,14 @@ function aeo_challenges_mail($key, &$message, array $params) {
         '@amount' => $params['amount'] ?? 0,
       ]);
       break;
+
+    case 'credit_expiry_warning':
+      $message['subject'] = t('Deine Credits laufen in Kürze ab');
+      $message['body'][] = t('Deine @amount Credits laufen am @expires ab. Setze sie rechtzeitig ein, sonst verfallen sie!', [
+        '@amount' => $params['amount'] ?? 0,
+        '@expires' => date('d.m.Y', (int) ($params['expires'] ?? 0)),
+      ]);
+      break;
   }
 }
 
@@ -301,4 +316,139 @@ function aeo_challenges_toolbar_alter(&$items): void {
     ],
     '#weight' => -85,
   ];
+}
+
+/**
+ * Schickt Vorab-Warnungen für Credits, die in 14 Tagen ablaufen.
+ *
+ * Deduplizierung über team_credit.expiry_warning_sent (0 = keine Warnung
+ * versendet, 1 = Warnung versendet).
+ */
+function aeo_challenges_send_credit_expiry_warnings(): void {
+  try {
+    $now = \Drupal::time()->getRequestTime();
+    $warning_window = 14 * 86400;
+
+    // Direkte DB-Query: hook_entity_query_alter schraenkt team_credit-Queries
+    // auf den aktuellen User ein; Cron laeuft als Anonymous.
+    $query = \Drupal::database()->select('team_credit', 'c');
+    $query->fields('c', ['id']);
+    $query->condition('c.amount', 0, '>');
+    $query->condition('c.expires_at', $now, '>');
+    $query->condition('c.expires_at', $now + $warning_window, '<');
+    $ids = $query->execute()->fetchCol();
+
+    if (empty($ids)) {
+      return;
+    }
+
+    $storage = \Drupal::entityTypeManager()->getStorage('team_credit');
+    $notification_service = \Drupal::service('aeo_challenges.notification_service');
+    $logger = \Drupal::logger('aeo_challenges');
+
+    foreach ($storage->loadMultiple($ids) as $credit) {
+      try {
+        $warning_sent = $credit->get('expiry_warning_sent')->value;
+        if ($warning_sent !== NULL && (int) $warning_sent > 0) {
+          continue;
+        }
+
+        /** @var \Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem|null $user_item */
+        $user_item = $credit->get('user_id')->first();
+        $user_id = (int) ($user_item ? $user_item->target_id : 0);
+        if ($user_id <= 0) {
+          continue;
+        }
+
+        $notification_service->notifyUser($user_id, 'credit_expiry_warning', [
+          'amount' => (int) $credit->get('amount')->value,
+          'expires' => (int) $credit->get('expires_at')->value,
+        ]);
+
+        $credit->set('expiry_warning_sent', 1);
+        $credit->save();
+      }
+      catch (\Throwable $e) {
+        $logger->error('Credit-Ablauf-Warnung für Credit @cid fehlgeschlagen: @message', [
+          '@cid' => $credit->id(),
+          '@message' => $e->getMessage(),
+        ]);
+      }
+    }
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_challenges')->error('Credit-Ablauf-Warnung-Cron fehlgeschlagen: @message', ['@message' => $e->getMessage()]);
+  }
+}
+
+/**
+ * Loescht Social-Einreichungen von Challenges, die laenger als 6 Monate
+ * abgeschlossen sind (Aufbewahrungsfrist).
+ */
+function aeo_challenges_purge_expired_social_submissions(): void {
+  try {
+    $now = \Drupal::time()->getRequestTime();
+    $retention = 180 * 86400;
+
+    $challenge_storage = \Drupal::entityTypeManager()->getStorage('team_challenge');
+    $challenge_ids = $challenge_storage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('completed_at', 0, '>')
+      ->condition('completed_at', $now - $retention, '<')
+      ->execute();
+
+    if (empty($challenge_ids)) {
+      return;
+    }
+
+    $submission_storage = \Drupal::entityTypeManager()->getStorage('team_social_submission');
+    $file_usage = \Drupal::service('file.usage');
+    $database = \Drupal::database();
+    $logger = \Drupal::logger('aeo_challenges');
+
+    $submission_count = 0;
+    $file_count = 0;
+    $hash_count = 0;
+
+    foreach ($challenge_ids as $challenge_id) {
+      try {
+        $submission_ids = $submission_storage->getQuery()
+          ->accessCheck(FALSE)
+          ->condition('challenge_id', (int) $challenge_id)
+          ->execute();
+
+        foreach ($submission_storage->loadMultiple($submission_ids) as $submission) {
+          foreach (['images', 'video'] as $field_name) {
+            foreach ($submission->get($field_name)->referencedEntities() as $file) {
+              $file_usage->delete($file, 'aeo_challenges', 'team_social_submission', $submission->id());
+              $file->delete();
+              $file_count++;
+            }
+          }
+
+          $hash_count += (int) $database->delete('team_submission_file_hash')
+            ->condition('submission_id', $submission->id())
+            ->execute();
+
+          $submission->delete();
+          $submission_count++;
+        }
+      }
+      catch (\Throwable $e) {
+        $logger->error('Aufbewahrungs-Löschung für Challenge @cid fehlgeschlagen: @message', [
+          '@cid' => $challenge_id,
+          '@message' => $e->getMessage(),
+        ]);
+      }
+    }
+
+    $logger->info('Aufbewahrungs-Löschung: @submissions Einreichungen, @files Dateien und @hashes Hash-Zeilen gelöscht.', [
+      '@submissions' => $submission_count,
+      '@files' => $file_count,
+      '@hashes' => $hash_count,
+    ]);
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_challenges')->error('Aufbewahrungs-Löschung-Cron fehlgeschlagen: @message', ['@message' => $e->getMessage()]);
+  }
 }

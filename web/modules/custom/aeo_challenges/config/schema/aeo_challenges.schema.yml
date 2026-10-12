@@ -1,4 +1,7 @@
 aeo_challenges.settings:
   type: config_object
   label: 'AEO Challenges settings'
-  mapping: {}
+  mapping:
+    credit_expiry_months:
+      type: integer
+      label: 'Credit-Gueltigkeit in Monaten'
