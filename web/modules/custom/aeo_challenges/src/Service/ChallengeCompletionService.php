@@ -152,6 +152,7 @@ final class ChallengeCompletionService implements ChallengeCompletionServiceInte
       '@details' => $this->formatPayouts($payouts),
     ]);
     $this->sendCompletionMails($challengeId, $result, $early);
+    $this->sendParticipantMails($challengeId, $result);
 
     return $result;
   }
@@ -349,6 +350,43 @@ final class ChallengeCompletionService implements ChallengeCompletionServiceInte
         '@bonus' => (int) $result['bonus'],
         '@details' => $mail_params['details'],
       ]);
+    }
+  }
+
+  /**
+   * Sends the completion mail to every involved teamer.
+   *
+   * One 'challenge_completed' mail per contributor (the payouts mapping
+   * contains all contributors as keys). Mail failures are logged and never
+   * break the completion run.
+   *
+   * @param int $challengeId
+   *   The team_challenge entity ID.
+   * @param array $result
+   *   The complete() result array.
+   */
+  private function sendParticipantMails(int $challengeId, array $result): void {
+    if ($this->notificationService === NULL) {
+      return;
+    }
+
+    $challenge = $this->entityTypeManager->getStorage('team_challenge')->load($challengeId);
+    $title = $challenge ? (string) $challenge->label() : 'Challenge ' . $challengeId;
+
+    foreach (array_keys($result['payouts']) as $uid) {
+      try {
+        $this->notificationService->notifyUser((int) $uid, 'challenge_completed', [
+          'challenge_id' => $challengeId,
+          'title' => $title,
+        ]);
+      }
+      catch (\Throwable $e) {
+        $this->logger->error('Abschluss-Mail an User @uid (Challenge @cid) fehlgeschlagen: @message', [
+          '@uid' => $uid,
+          '@cid' => $challengeId,
+          '@message' => $e->getMessage(),
+        ]);
+      }
     }
   }
 
