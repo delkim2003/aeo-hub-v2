@@ -105,7 +105,7 @@ final class DashboardController extends ControllerBase {
         'max-age' => 300,
       ],
       '#attached' => [
-        'library' => ['aeo_analytics/aeo_dashboard', 'aeo_theme/admin-css'],
+        'library' => ['aeo_analytics/aeo_dashboard'],
       ],
     ];
 
@@ -166,17 +166,17 @@ final class DashboardController extends ControllerBase {
       $rateClass = $rate >= 70 ? 'aeo-check-ok' : ($rate >= 40 ? 'aeo-check-na' : 'aeo-check-fail');
       $stem = $q['stem'] ?? '';
       $topQuestionRows[] = [
-        ['data' => $stem],
-        ['data' => (int) ($q['count'] ?? 0)],
-        ['data' => ['#markup' => '<span class="aeo-check ' . $rateClass . '">' . $rate . '%</span>']],
+        ['data' => $stem, 'data-label' => 'Frage'],
+        ['data' => (int) ($q['count'] ?? 0), 'data-label' => 'Anzahl'],
+        ['data' => ['#markup' => '<span class="aeo-check ' . $rateClass . '">' . $rate . '%</span>'], 'data-label' => 'Erfolgsquote'],
       ];
     }
 
     $gapRows = [];
     foreach (array_slice($chatData['knowledge_gaps'] ?? [], 0, 5) as $g) {
       $gapRows[] = [
-        ['data' => ['#markup' => '<span class="aeo-check aeo-check-fail">&#10060;</span> ' . htmlspecialchars($g['stem'] ?? '')]],
-        ['data' => (int) ($g['count'] ?? 0)],
+        ['data' => ['#markup' => '<span class="aeo-check aeo-check-fail">&#10060;</span> ' . htmlspecialchars($g['stem'] ?? '')], 'data-label' => 'Frage'],
+        ['data' => (int) ($g['count'] ?? 0), 'data-label' => 'Anzahl'],
       ];
     }
 
