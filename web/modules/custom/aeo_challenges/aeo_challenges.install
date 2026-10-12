@@ -379,6 +379,23 @@ function aeo_challenges_update_8008(&$sandbox) {
 
   return t('S5: start_date/end_date auf team_challenge installiert.');
 }
+
+/**
+ * S6: Typ-Wechsel start_date/end_date timestamp → datetime (date-only).
+ */
+function aeo_challenges_update_8009(&$sandbox) {
+  $repo = \Drupal::service('entity.last_installed_schema.repository');
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+  $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('team_challenge');
+  foreach (['start_date', 'end_date'] as $field_name) {
+    if (!empty($fields[$field_name])) {
+      $repo->setLastInstalledFieldStorageDefinition($fields[$field_name]);
+    }
+  }
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+  return t('S6: start_date/end_date → datetime (date-only), Schema-Mapping nachgetragen.');
+}
 function aeo_challenges_update_8007(&$sandbox) {
   $manager = \Drupal::entityDefinitionUpdateManager();
   $schema_repo = \Drupal::service('entity.last_installed_schema.repository');

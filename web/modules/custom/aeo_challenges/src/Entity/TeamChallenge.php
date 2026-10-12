@@ -165,29 +165,33 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setDisplayConfigurable('form', TRUE)
       ->setDisplayConfigurable('view', TRUE);
 
-    $fields['start_date'] = BaseFieldDefinition::create('timestamp')
+    $fields['start_date'] = BaseFieldDefinition::create('datetime')
       ->setLabel(t('Start (optional)'))
       ->setDescription(t('The start date of the challenge.'))
+      ->setSetting('datetime_type', 'date')
       ->setDisplayOptions('form', [
-        'type' => 'datetime',
+        'type' => 'datetime_default',
         'weight' => 9,
       ])
       ->setDisplayOptions('view', [
-        'type' => 'timestamp',
+        'type' => 'datetime_default',
+        'settings' => ['format_type' => 'medium'],
         'weight' => 9,
       ])
       ->setDisplayConfigurable('form', TRUE)
       ->setDisplayConfigurable('view', TRUE);
 
-    $fields['end_date'] = BaseFieldDefinition::create('timestamp')
+    $fields['end_date'] = BaseFieldDefinition::create('datetime')
       ->setLabel(t('Ende (optional)'))
       ->setDescription(t('The end date of the challenge.'))
+      ->setSetting('datetime_type', 'date')
       ->setDisplayOptions('form', [
-        'type' => 'datetime',
+        'type' => 'datetime_default',
         'weight' => 9.5,
       ])
       ->setDisplayOptions('view', [
-        'type' => 'timestamp',
+        'type' => 'datetime_default',
+        'settings' => ['format_type' => 'medium'],
         'weight' => 9.5,
       ])
       ->setDisplayConfigurable('form', TRUE)
