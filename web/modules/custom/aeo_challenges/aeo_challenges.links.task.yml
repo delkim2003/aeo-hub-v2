@@ -33,6 +33,12 @@ aeo_challenges.leaderboard_tab:
   title: 'Rangliste'
   weight: 4
 
+aeo_challenges.social_reviews_tab:
+  route_name: aeo_challenges.admin_social_reviews
+  base_route: aeo_challenges.admin_overview
+  title: 'Social Reviews'
+  weight: 5
+
 entity.team_challenge.edit_form:
   route_name: entity.team_challenge.edit_form
   base_route: entity.team_challenge.canonical
