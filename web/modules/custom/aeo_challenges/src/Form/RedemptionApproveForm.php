@@ -13,8 +13,8 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 final class RedemptionApproveForm extends FormBase {
 
   public function __construct(
-    private readonly CreditServiceInterface $creditService,
-    private readonly LoggerInterface $logger,
+    private CreditServiceInterface $creditService,
+    private LoggerInterface $logger,
   ) {
   }
 

@@ -13,8 +13,8 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 final class RewardRedeemForm extends FormBase {
 
   public function __construct(
-    private readonly EntityTypeManagerInterface $entityTypeManager,
-    private readonly CreditServiceInterface $creditService,
+    private EntityTypeManagerInterface $entityTypeManager,
+    private CreditServiceInterface $creditService,
   ) {
   }
 

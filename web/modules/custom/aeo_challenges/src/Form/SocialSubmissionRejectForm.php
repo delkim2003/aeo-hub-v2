@@ -24,15 +24,15 @@ final class SocialSubmissionRejectForm extends FormBase {
    *
    * @var \Psr\Log\LoggerInterface
    */
-  private readonly LoggerInterface $logger;
+  private LoggerInterface $logger;
 
   /**
    * Constructs a SocialSubmissionRejectForm.
    */
   public function __construct(
-    private readonly EntityTypeManagerInterface $entityTypeManager,
-    private readonly TimeInterface $time,
-    private readonly NotificationServiceInterface $notificationService,
+    private EntityTypeManagerInterface $entityTypeManager,
+    private TimeInterface $time,
+    private NotificationServiceInterface $notificationService,
     LoggerInterface $logger,
   ) {
     $this->logger = $logger;

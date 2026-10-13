@@ -23,7 +23,7 @@ final class SocialSubmissionTeamerDeleteForm extends ConfirmFormBase {
    *
    * @var \Psr\Log\LoggerInterface
    */
-  private readonly LoggerInterface $logger;
+  private LoggerInterface $logger;
 
   /**
    * The social submission to delete.
@@ -36,8 +36,8 @@ final class SocialSubmissionTeamerDeleteForm extends ConfirmFormBase {
    * Constructs a SocialSubmissionTeamerDeleteForm.
    */
   public function __construct(
-    private readonly Connection $database,
-    private readonly FileUsageInterface $fileUsage,
+    private Connection $database,
+    private FileUsageInterface $fileUsage,
     LoggerInterface $logger,
   ) {
     $this->logger = $logger;
