@@ -16,6 +16,7 @@ use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
+use Drupal\Core\Render\Markup;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -476,10 +477,10 @@ final class ChallengeAdminController extends ControllerBase implements Container
         ['data' => ['#markup' => nl2br(Html::escape((string) $submission->get('text')->value)) ?: '-'], 'data-label' => $this->t('Text')],
         ['data' => $user_name, 'data-label' => $this->t('User')],
         ['data' => $age, 'data-label' => $this->t('Alter')],
-        ['data' => ['#markup' => $checklist], 'data-label' => $this->t('Prüfung')],
+        ['data' => ['#markup' => Markup::create($checklist)], 'data-label' => $this->t('Prüfung')],
         ['data' => ['#markup' => $reference], 'data-label' => $this->t('Letzte Freigaben')],
         ['data' => ['#markup' => $cross_warning ?: '-'], 'data-label' => $this->t('Hash-Warnung')],
-        ['data' => ['#markup' => $actions], 'data-label' => $this->t('Aktion')],
+        ['data' => ['#markup' => Markup::create($actions)], 'data-label' => $this->t('Aktion')],
       ];
     }
 
