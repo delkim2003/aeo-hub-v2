@@ -61,6 +61,10 @@
     word-break: break-word;
     overflow-wrap: anywhere;
     hyphens: none;
+    /* tables.css setzt td { height: 4rem } — bei display:block wird das
+       hier zur Fixhoehe und der Inhalt ragt aus der Zelle (Ueberlappung
+       der Folge-Labels). Auto = Inhalt bestimmt die Hoehe. */
+    height: auto;
   }
 
   .aeo-table-scroll td::before {
@@ -88,15 +92,37 @@
     margin-bottom: 4px;
   }
 
-  .aeo-table-scroll td:last-child a {
-    display: inline-block;
+  /* Aktionen einheitlich stylen: <a>-Links UND <button>-Elemente.
+     Vorher traf die Regel nur <a> — die Buttons (Freigeben/Loeschen)
+     blieben ungestylt und wirkten wie „tot" (2 verschiedene Designs). */
+  .aeo-table-scroll td:last-child a,
+  .aeo-table-scroll td:last-child button {
+    display: inline-flex;
+    align-items: center;
     margin: 0 8px 6px 0;
     padding: 8px 14px;
     background: #0969da;
     color: #fff;
+    border: none;
     border-radius: 6px;
     text-decoration: none;
     font-weight: 600;
+    font-family: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+    min-height: 36px;
+    cursor: pointer;
+    line-height: 1.3;
+    white-space: normal;
+  }
+
+  /* Semantische Farben: Erfolg und Gefahr unterscheidbar. */
+  .aeo-table-scroll td:last-child .btn-success {
+    background: #1a7f37;
+  }
+
+  .aeo-table-scroll td:last-child .btn-danger {
+    background: #cf222e;
   }
 
   a.button,
