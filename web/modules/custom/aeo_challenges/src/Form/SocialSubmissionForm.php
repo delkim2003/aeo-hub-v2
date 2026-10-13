@@ -66,6 +66,21 @@ final class SocialSubmissionForm extends FormBase {
   }
 
   /**
+   * Form-Cache serialisiert Instanzen; typisierte DI-Properties bleiben sonst
+   * uninitialized (Fatal) — nach jeder Unserialisierung neu aus dem Container setzen.
+   */
+  public function __wakeup(): void {
+    $c = \Drupal::getContainer();
+    $this->entityTypeManager = $c->get('entity_type.manager');
+    $this->database = $c->get('database');
+    $this->time = $c->get('datetime.time');
+    $this->fileValidator = $c->get('file.validator');
+    $this->fileUsage = $c->get('file.usage');
+    $this->notificationService = $c->get('aeo_challenges.notification_service');
+    $this->logger = $c->get('logger.channel.aeo_challenges');
+  }
+
+  /**
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {

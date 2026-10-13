@@ -62,6 +62,17 @@ final class SocialSubmissionTeamerDeleteForm extends ConfirmFormBase {
   }
 
   /**
+   * Form-Cache serialisiert Instanzen; typisierte DI-Properties bleiben sonst
+   * uninitialized (Fatal) — nach jeder Unserialisierung neu aus dem Container setzen.
+   */
+  public function __wakeup(): void {
+    $c = \Drupal::getContainer();
+    $this->database = $c->get('database');
+    $this->fileUsage = $c->get('file.usage');
+    $this->logger = $c->get('logger.channel.aeo_challenges');
+  }
+
+  /**
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state, ?TeamSocialSubmission $team_social_submission = NULL): array {

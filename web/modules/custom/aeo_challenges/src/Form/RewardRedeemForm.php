@@ -29,6 +29,16 @@ final class RewardRedeemForm extends FormBase {
     return 'aeo_reward_redeem';
   }
 
+  /**
+   * Form-Cache serialisiert Instanzen; typisierte DI-Properties bleiben sonst
+   * uninitialized (Fatal) — nach jeder Unserialisierung neu aus dem Container setzen.
+   */
+  public function __wakeup(): void {
+    $c = \Drupal::getContainer();
+    $this->entityTypeManager = $c->get('entity_type.manager');
+    $this->creditService = $c->get('aeo_challenges.credit_service');
+  }
+
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $account = $this->currentUser();
     $userId = (int) $account->id();

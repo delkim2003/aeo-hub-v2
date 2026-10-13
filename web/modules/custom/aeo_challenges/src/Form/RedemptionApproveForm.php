@@ -29,6 +29,16 @@ final class RedemptionApproveForm extends FormBase {
     return 'redemption_approve_form';
   }
 
+  /**
+   * Form-Cache serialisiert Instanzen; typisierte DI-Properties bleiben sonst
+   * uninitialized (Fatal) — nach jeder Unserialisierung neu aus dem Container setzen.
+   */
+  public function __wakeup(): void {
+    $c = \Drupal::getContainer();
+    $this->creditService = $c->get('aeo_challenges.credit_service');
+    $this->logger = $c->get('logger.channel.aeo_challenges');
+  }
+
   public function buildForm(array $form, FormStateInterface $form_state, ?int $redemption_id = NULL): array {
     $form['redemption_id'] = [
       '#type' => 'value',
