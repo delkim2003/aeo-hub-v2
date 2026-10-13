@@ -1,0 +1,38 @@
+# AGENTS.md — AEO Hub V2 (Drupal 11.4.7)
+
+Regeln für automatisierte Builds (OpenCode/Subagenten) in diesem Repo. Verbindlich.
+
+## Datenbank / Entities
+- **Neue Base-Field-Spalten:** `installFieldStorageDefinition()` in `hook_update_N` (Muster: `aeo_multihub_update_8026` / `aeo_challenges_update_8002`). NIE `updateFieldStorageDefinition()` für neue Felder — wirft `TypeError: Argument #2 ($original) must be FieldStorageDefinitionInterface, null given`.
+- **Typ-Wechsel bei vorhandenen Daten (z. B. `string` → `list_string`), Spaltentyp bleibt gleich:** NIE `updateFieldStorageDefinition()` — wirft „The SQL storage cannot change the schema for an existing field … with data". Stattdessen Schema-Mapping ohne DDL nachtragen:
+  ```php
+  \Drupal::service('entity.last_installed_schema.repository')
+    ->setLastInstalledFieldStorageDefinition($fields['feldname']);
+  ```
+  Danach `drush cr`. Beweis: `\Drupal::entityDefinitionUpdateManager()->getChangeList()` muss für die Entity leer sein.
+- **NIE Entity-Felder per rohem SQL anlegen** (`db_add_field`, `Schema::addField`) — Entity-Storage ignoriert sie still. Immer FieldStorageConfig/BaseFieldDefinition + Update-Hook.
+- `entity_reference`-Felder: `->target_id` / `referencedEntities()`, NIE `->value`.
+- `$query->count()->execute()` mutiert die Query — Count und IDs mit zwei getrennten Query-Objekten holen.
+- `hook_update_N` nur mit `$sandbox`-Batch, wenn viele Zeilen; vorher Schema-Version prüfen (`key_value`, collection `system.schema`) — bei Exception ist das Update NICHT markiert und läuft beim nächsten `updb` erneut.
+
+## Hooks & Formulare
+- **Hooks OHNE Return-Type-Deklaration** (`: void`, `: array`) — Drupal erkennt sie sonst nicht (still, kein Fehler).
+- `#after_build` MUSS `$form` an JEDEM Exit-Point returnieren — sonst bricht das gesamte Formular still.
+- Drupal-11-Form-IDs: `node_blog_form` (Create) / `node_blog_edit_form` (Edit) — Guard mit `str_starts_with($form_id, 'node_')`.
+- Feld-Widgets existieren in `hook_form_alter` NOCH NICHT — `isset($form['field_x'])` dort immer FALSE.
+- `ContentEntityForm::save()`: Erfolgsmeldung + Redirect; `toUrl('collection')` crasht ohne `collection`-Link-Template → Route-Redirect nutzen.
+- View-/Form-Display-Components: `setComponent()` / `removeComponent()` — `unset($display->content[...])` persistiert NIE. Display-IDs = `{entity_type}.{bundle}.{mode}` (z. B. `team_challenge.team_challenge.default`).
+- Buttons in Claro: `$form['actions']`, nicht in Widget-Deltas.
+
+## Verify (nach JEDEM Edit)
+1. `php -l <Datei>` — muss „No syntax errors" melden.
+2. `drush cr` vor Funktions-Tests.
+3. DB/Config-Beweis: geänderten Zustand per `drush sqlq` / `drush ev` / Read-Back prüfen — „updb durchgelaufen" beweist nur Lauf, nicht Korrektheit.
+4. Browser-Probe für Formulare (Vollständiges HTML, Klick-Delta), nicht nur curl.
+5. Erst wenn alle Beweise grün: Commit (eine fachliche Änderung pro Commit, gezielt stagen, kein `git add -A`).
+
+## Projekt-Gegebenheiten
+- DEV: `100.93.250.103:8088`, DB `aeo_hub_v2`. PROD: www94.world4you.com (MySQL 5.7, PHP-CLI 7.2, `cd ~/web && ~/bin/php vendor/drush/drush/drush.php`).
+- Hubs: `www.` + `tackle.` + `boilies.` — Beta-Sperre (403 anonym) ist by Design, kein Bug.
+- `vendor/bin/php` existiert NICHT — PHPStan: `php vendor/phpstan/phpstan/phpstan.phar analyse --no-progress --memory-limit=1G`. `drush` = `./vendor/bin/drush`.
+- DEV = Sandbox ohne Shopify-Daten (leere `field_shopify_*`); PROD = 166 belebte Produkt-Nodes.
