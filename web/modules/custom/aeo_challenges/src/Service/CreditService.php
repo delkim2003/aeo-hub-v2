@@ -14,6 +14,10 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Service for managing team credits.
+ *
+ * The team_credit rows form an immutable booking journal: rows are never
+ * mutated after creation (amount stays untouched); corrections are always
+ * new rows (redeem_debit, redeem_refund, expiry_debit).
  */
 final class CreditService implements CreditServiceInterface {
 
@@ -47,69 +51,9 @@ final class CreditService implements CreditServiceInterface {
       'challenge_id' => $challengeId,
       'amount' => $amount,
       'source' => $description ?: 'challenge:' . $challengeId,
-      'expires_at' => $this->time->getRequestTime() + 31536000,
+      'expires_at' => $this->time->getRequestTime() + $this->getCreditExpirySeconds(),
     ]);
     $entity->save();
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function subtractCredits(int $userId, int $amount, string $description = ''): bool {
-    $balance = $this->getBalance($userId);
-    if ($balance < $amount) {
-      return FALSE;
-    }
-
-    $storage = $this->entityTypeManager->getStorage('team_credit');
-    $query = $storage->getQuery()
-      ->accessCheck(FALSE)
-      ->condition('user_id', $userId)
-      ->condition('amount', 0, '>')
-      ->condition('expires_at', $this->time->getRequestTime(), '>')
-      ->sort('created', 'ASC');
-    $ids = $query->execute();
-
-    if (empty($ids)) {
-      return FALSE;
-    }
-
-    $entities = $storage->loadMultiple($ids);
-    $remaining = $amount;
-
-    $transaction = $this->database->startTransaction('aeo_challenges_subtract');
-    try {
-      foreach ($entities as $entity) {
-        /** @var \Drupal\Core\Entity\ContentEntityInterface $entity */
-        if ($remaining <= 0) {
-          break;
-        }
-
-        $recordAmount = (int) $entity->get('amount')->value;
-
-        if ($recordAmount <= $remaining) {
-          $remaining -= $recordAmount;
-          $entity->set('amount', 0);
-          $entity->save();
-        }
-        else {
-          $entity->set('amount', $recordAmount - $remaining);
-          $entity->save();
-          $remaining = 0;
-        }
-      }
-    }
-    catch (\Exception $e) {
-      $transaction->rollBack();
-      $this->logger->error('Failed to subtract @amount credits from user @uid: @message', [
-        '@amount' => $amount,
-        '@uid' => $userId,
-        '@message' => $e->getMessage(),
-      ]);
-      throw $e;
-    }
-
-    return TRUE;
   }
 
   /**
@@ -118,7 +62,6 @@ final class CreditService implements CreditServiceInterface {
   public function getBalance(int $userId): int {
     $query = $this->database->select('team_credit', 'c');
     $query->condition('user_id', $userId);
-    $query->condition('expires_at', $this->time->getRequestTime(), '>');
     $query->addExpression('COALESCE(SUM(amount), 0)', 'balance');
     $result = $query->execute()->fetchField();
 
@@ -129,12 +72,91 @@ final class CreditService implements CreditServiceInterface {
    * {@inheritdoc}
    */
   public function expireCredits(int $expiryTimestamp): int {
-    $query = $this->database->update('team_credit');
-    $query->fields(['amount' => 0]);
-    $query->condition('expires_at', $expiryTimestamp, '<=');
-    $query->condition('amount', 0, '>');
+    $rows = $this->database->select('team_credit', 'c')
+      ->fields('c', ['id', 'user_id', 'amount', 'source', 'expires_at', 'reverses_id'])
+      ->orderBy('created', 'ASC')
+      ->orderBy('id', 'ASC')
+      ->execute()
+      ->fetchAll();
 
-    return (int) $query->execute();
+    $rows_by_user = [];
+    $has_expiry_debit = [];
+    foreach ($rows as $row) {
+      $rows_by_user[(int) $row->user_id][] = $row;
+      if ($row->source === 'expiry_debit' && !empty($row->reverses_id)) {
+        $has_expiry_debit[(int) $row->reverses_id] = TRUE;
+      }
+    }
+
+    $expired = 0;
+    $transaction = $this->database->startTransaction('aeo_challenges_expire');
+    try {
+      $creditStorage = $this->entityTypeManager->getStorage('team_credit');
+      foreach ($rows_by_user as $user_id => $user_rows) {
+        $queue = [];
+        $remaining = [];
+        foreach ($user_rows as $row) {
+          $row_id = (int) $row->id;
+          $amount = (int) $row->amount;
+          if ($amount > 0) {
+            $queue[] = $row_id;
+            $remaining[$row_id] = $amount;
+          }
+          elseif ($amount < 0) {
+            if ($row->source === 'expiry_debit' && !empty($row->reverses_id)) {
+              $remaining[(int) $row->reverses_id] = 0;
+              continue;
+            }
+            $need = -$amount;
+            while ($need > 0 && !empty($queue)) {
+              $front = $queue[0];
+              $take = min($remaining[$front], $need);
+              $remaining[$front] -= $take;
+              $need -= $take;
+              if ($remaining[$front] <= 0) {
+                array_shift($queue);
+              }
+            }
+          }
+        }
+
+        foreach ($user_rows as $row) {
+          $row_id = (int) $row->id;
+          if ((int) $row->amount <= 0) {
+            continue;
+          }
+          if ((int) $row->expires_at > $expiryTimestamp) {
+            continue;
+          }
+          if (($remaining[$row_id] ?? 0) <= 0) {
+            continue;
+          }
+          if (!empty($has_expiry_debit[$row_id])) {
+            continue;
+          }
+          $rest = $remaining[$row_id];
+          $debit = $creditStorage->create([
+            'user_id' => (int) $row->user_id,
+            'amount' => -$rest,
+            'source' => 'expiry_debit',
+            'reverses_id' => $row_id,
+            'expires_at' => 0,
+          ]);
+          $debit->save();
+          $remaining[$row_id] = 0;
+          $expired++;
+        }
+      }
+    }
+    catch (\Exception $e) {
+      $transaction->rollBack();
+      $this->logger->error('Failed to expire credits: @message', [
+        '@message' => $e->getMessage(),
+      ]);
+      throw $e;
+    }
+
+    return $expired;
   }
 
   /**
@@ -183,16 +205,11 @@ final class CreditService implements CreditServiceInterface {
       throw new \Exception('Einloesung bereits offen');
     }
 
-    $balance = $this->getBalance($userId);
-    if ($balance < $rewardCost) {
-      throw new \Exception('Zu wenig Guthaben (' . $balance . ' von ' . $rewardCost . ')');
-    }
-
     $transaction = $this->database->startTransaction('aeo_challenges_redeem');
     try {
-      $subCredits = $this->subtractCredits($userId, $rewardCost, 'redeem');
-      if (!$subCredits) {
-        throw new \RuntimeException('Zu wenig Guthaben (' . $balance . ' von ' . $rewardCost . ')');
+      $balance = $this->getBalance($userId);
+      if ($balance < $rewardCost) {
+        throw new \Exception('Zu wenig Guthaben (' . $balance . ' von ' . $rewardCost . ')');
       }
 
       $redemption = $redemptionStorage->create([
@@ -203,6 +220,16 @@ final class CreditService implements CreditServiceInterface {
         'created' => $this->time->getRequestTime(),
       ]);
       $redemption->save();
+
+      $creditStorage = $this->entityTypeManager->getStorage('team_credit');
+      $debit = $creditStorage->create([
+        'user_id' => $userId,
+        'amount' => -$rewardCost,
+        'source' => 'redeem_debit',
+        'redemption_id' => $redemption->id(),
+        'expires_at' => 0,
+      ]);
+      $debit->save();
     }
     catch (\Exception $e) {
       $transaction->rollBack();
@@ -289,13 +316,14 @@ final class CreditService implements CreditServiceInterface {
     $transaction = $this->database->startTransaction('aeo_challenges_reject');
     try {
       $creditStorage = $this->entityTypeManager->getStorage('team_credit');
-      $reversal = $creditStorage->create([
+      $refund = $creditStorage->create([
         'user_id' => $userId,
         'amount' => $cost,
-        'source' => 'redeem_reversal',
-        'expires_at' => $this->time->getRequestTime() + 31536000,
+        'source' => 'redeem_refund',
+        'redemption_id' => $redemptionId,
+        'expires_at' => $this->time->getRequestTime() + $this->getCreditExpirySeconds(),
       ]);
-      $reversal->save();
+      $refund->save();
 
       $redemption->set('status', 'rejected');
       if ($reason) {
@@ -322,6 +350,21 @@ final class CreditService implements CreditServiceInterface {
         '@message' => $e->getMessage(),
       ]);
     }
+  }
+
+  /**
+   * Returns the credit expiry period in seconds (credit_expiry_months * 30 days).
+   *
+   * @return int
+   *   The expiry period in seconds.
+   */
+  private function getCreditExpirySeconds(): int {
+    $months = (int) \Drupal::config('aeo_challenges.settings')->get('credit_expiry_months');
+    if ($months <= 0) {
+      $months = 12;
+    }
+
+    return $months * 30 * 86400;
   }
 
 }

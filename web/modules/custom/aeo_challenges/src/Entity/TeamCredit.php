@@ -127,6 +127,48 @@ final class TeamCredit extends ContentEntityBase {
       ->setDisplayConfigurable('form', TRUE)
       ->setDisplayConfigurable('view', TRUE);
 
+    $fields['redemption_id'] = BaseFieldDefinition::create('entity_reference')
+      ->setLabel(t('Redemption'))
+      ->setDescription(t('The redemption this booking belongs to (only redeem_debit/redeem_refund rows).'))
+      ->setSetting('target_type', 'team_redemption')
+      ->setSetting('handler', 'default')
+      ->setDisplayOptions('form', [
+        'type' => 'entity_reference_autocomplete',
+        'weight' => -15,
+        'settings' => [
+          'match_operator' => 'CONTAINS',
+          'size' => 60,
+          'placeholder' => '',
+        ],
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'entity_reference_label',
+        'weight' => -15,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
+    $fields['reverses_id'] = BaseFieldDefinition::create('entity_reference')
+      ->setLabel(t('Reverses'))
+      ->setDescription(t('The credit booking this expiry_debit reverses (only expiry_debit rows).'))
+      ->setSetting('target_type', 'team_credit')
+      ->setSetting('handler', 'default')
+      ->setDisplayOptions('form', [
+        'type' => 'entity_reference_autocomplete',
+        'weight' => -14,
+        'settings' => [
+          'match_operator' => 'CONTAINS',
+          'size' => 60,
+          'placeholder' => '',
+        ],
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'entity_reference_label',
+        'weight' => -14,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
     $fields['expires_at'] = BaseFieldDefinition::create('timestamp')
       ->setLabel(t('Expires At'))
       ->setDescription(t('Timestamp when this credit expires.'))

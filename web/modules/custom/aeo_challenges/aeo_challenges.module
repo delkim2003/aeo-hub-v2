@@ -25,12 +25,10 @@ use Drupal\node\NodeInterface;
 function aeo_challenges_cron(): void {
   try {
     $credit_service = \Drupal::service('aeo_challenges.credit_service');
-    $credit_expiry_months = (int) \Drupal::config('aeo_challenges.settings')->get('credit_expiry_months');
-    if ($credit_expiry_months <= 0) {
-      $credit_expiry_months = 12;
-    }
-    $expiry_timestamp = \Drupal::time()->getRequestTime() - ($credit_expiry_months * 30 * 86400);
-    $credit_service->expireCredits($expiry_timestamp);
+    // Laufzeit steckt in expires_at (created + credit_expiry_months); abgelaufen
+    // ist damit expires_at <= requestTime. (requestTime minus Laufzeit hier waere
+    // ein zweiter Laufzeit-Abschlag: 24 statt 12 Monate — DoD: 12 Monate.)
+    $credit_service->expireCredits(\Drupal::time()->getRequestTime());
   }
   catch (\Throwable $e) {
     \Drupal::logger('aeo_challenges')->error('Credit expiry failed: @message', ['@message' => $e->getMessage()]);

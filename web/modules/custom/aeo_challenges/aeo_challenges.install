@@ -460,3 +460,35 @@ function aeo_challenges_update_8010(&$sandbox) {
 
   return t('expiry_warning_sent auf team_credit installiert (Vorab-Warnung Credit-Ablauf).');
 }
+
+/**
+ * T22.7a Ledger-Journal: team_credit redemption_id/reverses_id installieren
+ * und Alt-Daten-Abgleich (expireCredits-Logik 2f) einmalig ausfuehren.
+ */
+function aeo_challenges_update_8011(&$sandbox) {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  $field_manager = \Drupal::service('entity_field.manager');
+  $schema = \Drupal::database()->schema();
+
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+  $field_manager->clearCachedFieldDefinitions();
+
+  // Muster aeo_multihub_update_8026: NIE updateFieldStorageDefinition() für
+  // neue Felder, immer installFieldStorageDefinition().
+  $fields = $field_manager->getFieldStorageDefinitions('team_credit');
+  foreach (['redemption_id', 'reverses_id'] as $field_name) {
+    if (empty($fields[$field_name]) || $schema->fieldExists('team_credit', $field_name)) {
+      continue;
+    }
+    $manager->installFieldStorageDefinition($field_name, 'team_credit', 'aeo_challenges', $fields[$field_name]);
+  }
+
+  $field_manager->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+
+  // Alt-Daten-Abgleich: einmalig expireCredits-Logik (2f) mit requestTime.
+  $credit_service = \Drupal::service('aeo_challenges.credit_service');
+  $expired = $credit_service->expireCredits(\Drupal::time()->getRequestTime());
+
+  return t('team_credit: redemption_id/reverses_id installiert, @count Alt-Zeilen per expiry_debit abgelaufen.', ['@count' => $expired]);
+}

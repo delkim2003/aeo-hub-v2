@@ -26,22 +26,10 @@ interface CreditServiceInterface {
   public function addCredits(int $userId, int $challengeId, int $amount, string $description = ''): void;
 
   /**
-   * Subtracts credits for a user.
-   *
-   * @param int $userId
-   *   The user ID.
-   * @param int $amount
-   *   The number of credits to subtract.
-   * @param string $description
-   *   Optional description for the credit transaction.
-   *
-   * @return bool
-   *   TRUE if sufficient credits were available, FALSE otherwise.
-   */
-  public function subtractCredits(int $userId, int $amount, string $description = ''): bool;
-
-  /**
    * Returns the current credit balance for a user.
+   *
+   * The balance is the sum of all booking rows of the user (no expires_at
+   * filter); expiry runs via expiry_debit rows.
    *
    * @param int $userId
    *   The user ID.
@@ -52,13 +40,14 @@ interface CreditServiceInterface {
   public function getBalance(int $userId): int;
 
   /**
-   * Expires credits older than the given timestamp.
+   * Expires credits by writing expiry_debit rows (FIFO, immutable journal).
    *
    * @param int $expiryTimestamp
-   *   Unix timestamp. Credits created before this are expired.
+   *   Unix timestamp. Positive rows with expires_at <= this and remaining
+   *   FIFO rest get an expiry_debit row. Idempotent.
    *
    * @return int
-   *   The number of credit records expired.
+   *   The number of expired rows.
    */
   public function expireCredits(int $expiryTimestamp): int;
 
