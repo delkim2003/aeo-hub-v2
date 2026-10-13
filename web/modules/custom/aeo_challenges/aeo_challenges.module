@@ -7,9 +7,12 @@
 declare(strict_types=1);
 
 use Drupal\Core\Url;
+use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Entity\Query\QueryInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
 use Drupal\node\NodeInterface;
 
 /**
@@ -141,17 +144,27 @@ function aeo_challenges_node_update(EntityInterface $entity) {
 /**
  * Implements hook_entity_query_alter().
  *
- * User-Isolation: Nicht-Admins sehen nur eigene team_credit/team_redemption.
- * (Der fruehere hook_query_alter war Dead Code: Core feuert bei Entity-Queries
- * hook_entity_query_alter, und instanceof QueryInterface traf auf DB-Queries nie zu.)
+ * User-Isolation: Nicht-Admins sehen nur eigene team_credit/team_redemption/
+ * team_social_submission. (Der fruehere hook_query_alter war Dead Code: Core
+ * feuert bei Entity-Queries hook_entity_query_alter, und instanceof
+ * QueryInterface traf auf DB-Queries nie zu.)
  */
 function aeo_challenges_entity_query_alter($query) {
   if (!($query instanceof QueryInterface)) {
     return;
   }
 
+  // Cron-Ausnahme: Die Aufbewahrungs-Löschung
+  // (aeo_challenges_purge_expired_social_submissions) queryt ueber alle Teamer
+  // hinweg ohne User-Kontext. Ohne diesen Ausstieg wuerde die Whitelist
+  // user_id=0 (Cron = Anonymous) injizieren und die Loeschung verstummt still
+  // (Audit-Fund R2-1). Der Query traegt dazu den Tag 'aeo_challenges_purge'.
+  if ($query->hasTag('aeo_challenges_purge')) {
+    return;
+  }
+
   $entity_type = $query->getEntityTypeId();
-  if (!in_array($entity_type, ['team_credit', 'team_redemption'], TRUE)) {
+  if (!in_array($entity_type, ['team_credit', 'team_redemption', 'team_social_submission'], TRUE)) {
     return;
   }
 
@@ -161,6 +174,37 @@ function aeo_challenges_entity_query_alter($query) {
   }
 
   $query->condition('user_id', $account->id());
+}
+
+/**
+ * Implements hook_entity_access().
+ *
+ * User-Isolation team_social_submission (Audit-Fund R2-2): Detail-Zugriff
+ * 'view' nur fuer den einreichenden Teamer oder Admins. Schliesst
+ * Direct-Loads und Route-Upcasting, die den Query-Filter aus
+ * aeo_challenges_entity_query_alter() umgehen (T22.4-Muster). update/delete
+ * bleibt Admin-Reservat — die Teamer-Löschung laeuft bewusst ueber
+ * SocialSubmissionTeamerDeleteForm (ohne entity_access-Abfrage).
+ */
+function aeo_challenges_entity_access(EntityInterface $entity, string $operation, AccountInterface $account) {
+  if (!$entity instanceof TeamSocialSubmission) {
+    return AccessResult::neutral();
+  }
+  // Admins: neutral lassen — die Admin-Permission-Pruefung des
+  // EntityAccessControlHandler entscheidet (forbidden wuerde sie kippen,
+  // siehe Core: Hook-Forbidden setzt checkAccess aus).
+  if ($account->hasPermission('administer team challenges')) {
+    return AccessResult::neutral();
+  }
+  $owner = (int) $entity->get('user_id')->value;
+  $is_owner = $owner > 0 && $owner === (int) $account->id();
+  if ($operation === 'view' && $is_owner) {
+    return AccessResult::allowed()->addCacheContexts(['user']);
+  }
+  if (in_array($operation, ['view', 'update', 'delete'], TRUE)) {
+    return AccessResult::forbidden()->addCacheContexts(['user']);
+  }
+  return AccessResult::neutral();
 }
 
 /**
@@ -413,6 +457,7 @@ function aeo_challenges_purge_expired_social_submissions(): void {
     foreach ($challenge_ids as $challenge_id) {
       try {
         $submission_ids = $submission_storage->getQuery()
+          ->addTag('aeo_challenges_purge')
           ->accessCheck(FALSE)
           ->condition('challenge_id', (int) $challenge_id)
           ->execute();

@@ -290,3 +290,7 @@ aeo_challenges.teamer_social_delete:
     _title: 'Einreichung löschen'
   requirements:
     _permission: 'view own challenges'
+  options:
+    parameters:
+      team_social_submission:
+        type: no_conversion

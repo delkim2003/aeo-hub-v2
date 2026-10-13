@@ -74,9 +74,19 @@ final class SocialSubmissionTeamerDeleteForm extends ConfirmFormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * Der Route-Parameter kommt als Raw-ID (no_conversion, kein Entity-Upcasting:
+   * ein Upcasting-404 wuerde die ID-Existenz verraten). Die Entity wird hier
+   * geladen, und nicht existierende IDs erhalten exakt dieselbe Antwort wie
+   * fremde Einreichungen — kein Existenz-Orakel (Audit-Fund R2-3).
    */
-  public function buildForm(array $form, FormStateInterface $form_state, ?TeamSocialSubmission $team_social_submission = NULL): array {
-    $this->submission = $team_social_submission instanceof TeamSocialSubmission ? $team_social_submission : NULL;
+  public function buildForm(array $form, FormStateInterface $form_state, $team_social_submission = NULL): array {
+    $this->submission = NULL;
+    if ($team_social_submission !== NULL && $team_social_submission !== '') {
+      $storage = \Drupal::entityTypeManager()->getStorage('team_social_submission');
+      $loaded = $storage->load((int) $team_social_submission);
+      $this->submission = $loaded instanceof TeamSocialSubmission ? $loaded : NULL;
+    }
 
     if (!$this->submission) {
       $this->messenger()->addError($this->t('Einreichung nicht gefunden.'));
@@ -85,7 +95,9 @@ final class SocialSubmissionTeamerDeleteForm extends ConfirmFormBase {
 
     $userId = (int) $this->currentUser()->id();
     if ((int) $this->submission->get('user_id')->value !== $userId) {
-      $this->messenger()->addError($this->t('Diese Einreichung gehört nicht zu Ihrem Konto.'));
+      // Identische Meldung wie bei nicht existierender ID: kein
+      // Existenz-Orakel ueber ID-Proben (Audit-Fund R2-3).
+      $this->messenger()->addError($this->t('Einreichung nicht gefunden.'));
       $this->submission = NULL;
       return $this->buildUnavailableForm($form);
     }
