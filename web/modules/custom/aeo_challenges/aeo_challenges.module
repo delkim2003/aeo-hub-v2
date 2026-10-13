@@ -452,3 +452,17 @@ function aeo_challenges_purge_expired_social_submissions(): void {
     \Drupal::logger('aeo_challenges')->error('Aufbewahrungs-Löschung-Cron fehlgeschlagen: @message', ['@message' => $e->getMessage()]);
   }
 }
+
+/**
+ * Implements hook_file_download().
+ *
+ * Erlaubt den Zugriff auf private://social-submissions/-Dateien (Originale
+ * UND Image-Style-Derivate) ausschliesslich fuer berechtigte Admins. Ohne
+ * diesen Hook antwortet kein Modul auf file_download(), und Core wirft fuer
+ * private://-Derivate (Vorschaubilder im Social-Review-Panel) einen 403.
+ */
+function aeo_challenges_file_download($uri) {
+  if (str_starts_with((string) $uri, 'private://social-submissions/') && \Drupal::currentUser()->hasPermission('administer team challenges')) {
+    return ['Content-Type' => \Drupal::service('file.mime_type.guesser')->guessMimeType($uri)];
+  }
+}
