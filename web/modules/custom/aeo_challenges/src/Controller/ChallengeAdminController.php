@@ -298,45 +298,72 @@ final class ChallengeAdminController extends ControllerBase implements Container
    *   A render array.
    */
   public function leaderboard(): array {
-    $entries = $this->leaderboardService->getLeaderboard();
+    $progress = $this->leaderboardService->getUserWeeklyProgress((int) $this->currentUser()->id());
 
-    $rows = [];
-    foreach ($entries as $entry) {
-      /** @var \Drupal\user\Entity\User|null $user */
-      $user = $this->entityTypeManager()->getStorage('user')->load($entry['uid']);
-      $name = $user ? $user->getDisplayName() : $entry['name'];
+    $build = [];
+    $build['progress'] = [
+      '#markup' => '<p>' . $this->t('Dein Fortschritt: diese Woche @this_week — letzte Woche @last_week', [
+        '@this_week' => $progress['this_week'],
+        '@last_week' => $progress['last_week'],
+      ]) . '</p>',
+    ];
 
-      $medal = '';
-      if ($entry['rank'] === 1) {
-        $medal = '🥇 ';
-      }
-      elseif ($entry['rank'] === 2) {
-        $medal = '🥈 ';
-      }
-      elseif ($entry['rank'] === 3) {
-        $medal = '🥉 ';
+    $tables = [
+      'overall' => [
+        'caption' => $this->t('Gesamt'),
+        'entries' => $this->leaderboardService->getLeaderboard(),
+      ],
+      'weekly' => [
+        'caption' => $this->t('Diese Woche (Mo–So)'),
+        'entries' => $this->leaderboardService->getWeeklyLeaderboard(),
+      ],
+    ];
+
+    foreach ($tables as $key => $table) {
+      $rows = [];
+      foreach ($table['entries'] as $entry) {
+        /** @var \Drupal\user\Entity\User|null $user */
+        $user = $this->entityTypeManager()->getStorage('user')->load($entry['uid']);
+        $name = $user ? $user->getDisplayName() : $entry['name'];
+
+        $medal = '';
+        if ($entry['rank'] === 1) {
+          $medal = '🥇 ';
+        }
+        elseif ($entry['rank'] === 2) {
+          $medal = '🥈 ';
+        }
+        elseif ($entry['rank'] === 3) {
+          $medal = '🥉 ';
+        }
+
+        $rows[] = [
+          ['data' => $medal . $entry['rank']],
+          ['data' => $name],
+          ['data' => $entry['credits']],
+          ['data' => $entry['contributions']],
+        ];
       }
 
-      $rows[] = [
-        ['data' => $medal . $entry['rank']],
-        ['data' => $name],
-        ['data' => $entry['credits']],
+      $build[$key] = [
+        '#theme' => 'table',
+        '#caption' => $table['caption'],
+        '#header' => [
+          $this->t('Rang'),
+          $this->t('Name'),
+          $this->t('Credits'),
+          $this->t('Beitraege'),
+        ],
+        '#rows' => $rows,
+        '#empty' => $this->t('Noch keine Eintraege.'),
       ];
     }
 
-    return [
-      '#theme' => 'table',
-      '#header' => [
-        $this->t('Rang'),
-        $this->t('Teamer'),
-        $this->t('Credits'),
-      ],
-      '#rows' => $rows,
-      '#empty' => $this->t('Noch keine Credits vergeben.'),
-      '#attached' => [
-        'library' => ['aeo_analytics/aeo_dashboard', 'aeo_theme/admin-css'],
-      ],
+    $build['#attached'] = [
+      'library' => ['aeo_analytics/aeo_dashboard', 'aeo_theme/admin-css'],
     ];
+
+    return $build;
   }
 
   /**
