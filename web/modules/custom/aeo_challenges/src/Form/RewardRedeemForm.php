@@ -69,20 +69,29 @@ final class RewardRedeemForm extends FormBase {
       '#empty' => $this->t('Keine Belohnungen verfügbar.'),
     ];
 
+    $form['actions']['#type'] = 'actions';
+
     foreach ($rewards as $reward) {
       /** @var \Drupal\aeo_challenges\Entity\TeamReward $reward */
       $cost = (int) ($reward->get('credits_cost')->value ?? 0);
-      $canAfford = $balance >= $cost;
+      $missing = $cost - $balance;
 
-      if ($canAfford) {
-        $form['redeem_' . $reward->id()] = [
-          '#type' => 'submit',
-          '#name' => 'reward_id',
-          '#value' => (string) $reward->id(),
-          '#prefix' => '<div class="reward-row">' . $reward->label() . ' — ' . $cost . ' Credits ',
-          '#suffix' => $this->t('Einlösen') . '</div>',
-        ];
+      $button = [
+        '#type' => 'submit',
+        '#name' => 'reward_id',
+        '#value' => (string) $reward->id(),
+        '#prefix' => '<div class="reward-row">' . $reward->label() . ' — ' . $cost . ' Credits ',
+        '#suffix' => $this->t('Einlösen') . '</div>',
+      ];
+
+      if ($missing > 0) {
+        $button['#disabled'] = TRUE;
+        $button['#description'] = $this->t('Dir fehlen @n Credits.', ['@n' => $missing]);
+        $button['#description_display'] = 'after';
+        $button['#theme_wrappers'] = ['input__submit', 'form_element'];
       }
+
+      $form['actions']['redeem_' . $reward->id()] = $button;
     }
 
     $form['#attributes']['class'][] = 'reward-redeem-form';

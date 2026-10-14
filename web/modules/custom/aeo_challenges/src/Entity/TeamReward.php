@@ -25,7 +25,7 @@ use Drupal\Core\Entity\EntityChangedTrait;
  *       "edit" = "Drupal\aeo_challenges\Form\RewardForm",
  *       "delete" = "Drupal\aeo_challenges\Form\RewardDeleteForm",
  *     },
- *     "list_builder" = "Drupal\Core\Entity\EntityListBuilder",
+ *     "list_builder" = "Drupal\aeo_challenges\Entity\TeamRewardListBuilder",
  *   },
  *   admin_permission = "administer team challenges",
  *   base_table = "team_reward",
