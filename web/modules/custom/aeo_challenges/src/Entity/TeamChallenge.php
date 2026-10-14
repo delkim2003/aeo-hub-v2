@@ -30,7 +30,6 @@ use Drupal\user\EntityOwnerTrait;
  *   },
  *   admin_permission = "administer team challenges",
  *   base_table = "team_challenge",
- *   data_table = "team_challenge_field_data",
  *   links = {
  *     "canonical" = "/admin/team-challenges/{team_challenge}",
  *     "add-form" = "/admin/team-challenges/add",

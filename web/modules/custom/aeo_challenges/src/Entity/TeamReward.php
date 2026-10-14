@@ -29,7 +29,6 @@ use Drupal\Core\Entity\EntityChangedTrait;
  *   },
  *   admin_permission = "administer team challenges",
  *   base_table = "team_reward",
- *   data_table = "team_reward_field_data",
  *   links = {
  *     "canonical" = "/admin/team-challenges/rewards/{team_reward}",
  *     "add-form" = "/admin/team-challenges/rewards/add",

@@ -29,7 +29,6 @@ use Drupal\Core\Entity\EntityChangedTrait;
  *   },
  *   admin_permission = "administer team challenges",
  *   base_table = "team_credit",
- *   data_table = "team_credit_field_data",
  *   links = {
  *     "canonical" = "/admin/team-challenges/credits/{team_credit}",
  *     "add-form" = "/admin/team-challenges/credits/add",

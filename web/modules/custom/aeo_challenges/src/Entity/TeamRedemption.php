@@ -29,7 +29,6 @@ use Drupal\Core\Entity\EntityChangedTrait;
  *   },
  *   admin_permission = "administer team challenges",
  *   base_table = "team_redemption",
- *   data_table = "team_redemption_field_data",
  *   links = {
  *     "canonical" = "/admin/team-challenges/redemptions/{team_redemption}",
  *     "add-form" = "/admin/team-challenges/redemptions/add",

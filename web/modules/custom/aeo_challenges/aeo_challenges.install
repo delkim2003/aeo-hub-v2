@@ -545,3 +545,35 @@ function aeo_challenges_update_8012(&$sandbox) {
     '@markers' => $sandbox['completion_markers'],
   ]);
 }
+
+/**
+ * T25.7: Entfernte data_table-Annotationen auf Entity-Definitionen anwenden.
+ */
+function aeo_challenges_update_8013(&$sandbox) {
+  aeo_challenges_apply_entity_definition_updates($sandbox);
+}
+
+/**
+ * T25.7 Wiederholung: 8013 wurde ohne Wirkung markiert (falsche Definition).
+ *
+ * Idempotent — ruft dieselbe Logik erneut auf.
+ */
+function aeo_challenges_update_8014(&$sandbox) {
+  aeo_challenges_apply_entity_definition_updates($sandbox);
+}
+
+/**
+ * Wendet ausstehende Entity-Definition-Änderungen an (D11, Batch-Kontext).
+ */
+function aeo_challenges_apply_entity_definition_updates(&$sandbox) {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  $type_manager = \Drupal::entityTypeManager();
+  $field_manager = \Drupal::service('entity_field.manager');
+  foreach (array_keys($manager->getChangeList()) as $entity_type_id) {
+    $manager->updateFieldableEntityType(
+      $type_manager->getDefinition($entity_type_id),
+      $field_manager->getFieldStorageDefinitions($entity_type_id),
+      $sandbox
+    );
+  }
+}
