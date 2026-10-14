@@ -76,7 +76,27 @@ final class SettingsForm extends ConfigFormBase {
       '#config_target' => 'aeo_hub.settings:score_threshold_yellow',
     ];
 
-    return parent::buildForm($form, $form_state);
+    // Wartung — Cron manuell auslösen.
+    $form['maintenance'] = [
+      '#type' => 'fieldset',
+      '#title' => $this->t('Wartung'),
+      '#description' => $this->t('Löst den Drupal-Cron manuell aus (verarbeitet u.a. die Shopify-Import-Queue).'),
+    ];
+    $form['maintenance']['run_cron'] = [
+      '#type' => 'submit',
+      '#value' => $this->t('Cron-Trigger (jetzt ausführen)'),
+      '#submit' => ['::submitFormRunCron'],
+    ];
+
+    $form = parent::buildForm($form, $form_state);
+
+    // Explicitly keep the save button's submit handler so the cron button's
+    // #submit doesn't replace it (FAPI: any button with #submit replaces all).
+    if (isset($form['actions']['submit'])) {
+      $form['actions']['submit']['#submit'] = ['::submitForm'];
+    }
+
+    return $form;
   }
 
   /**
@@ -110,6 +130,19 @@ final class SettingsForm extends ConfigFormBase {
     else {
       $this->messenger()->addStatus($this->t('Einstellungen gespeichert (kein API-Key hinterlegt).'));
     }
+  }
+
+  /**
+   * Submit handler for the cron trigger button.
+   */
+  public function submitFormRunCron(array &$form, FormStateInterface $form_state): void {
+    $queue_before = (int) \Drupal::database()->query('SELECT COUNT(*) FROM queue')->fetchField();
+    \Drupal::service('cron')->run();
+    $queue_after = (int) \Drupal::database()->query('SELECT COUNT(*) FROM queue')->fetchField();
+    $this->messenger()->addStatus($this->t('Cron ausgeführt. Queue-Items: vorher @before, nachher @after.', [
+      '@before' => $queue_before,
+      '@after' => $queue_after,
+    ]));
   }
 
   /**
