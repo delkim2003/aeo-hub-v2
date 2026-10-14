@@ -52,7 +52,7 @@ final class RulesController extends ControllerBase implements ContainerInjection
       [
         '#type' => 'html_tag',
         '#tag' => 'p',
-        '#value' => $this->t('Pro anerkanntem Beitrag erhältst du die in der Challenge festgelegten Credits (credits_per_unit). Dein Guthaben berechnet sich aus allen Gutschriften abzüglich aller Einlösungen. Ein negatives Guthaben ist ausgeschlossen.'),
+        '#value' => $this->t('Pro anerkanntem Beitrag erhältst du die in der Challenge festgelegten Credits (credits_per_unit). Dein Guthaben berechnet sich aus allen Gutschriften abzüglich aller Einlösungen. Ein negatives Guthaben ist ausgeschlossen. Der Kurs ist wertstabil: 10 Credits = 1 EUR.'),
       ],
       [
         '#type' => 'html_tag',
@@ -239,8 +239,8 @@ final class RulesController extends ControllerBase implements ContainerInjection
       'vouchers_list' => [
         '#theme' => 'item_list',
         '#items' => [
-          $this->t('10 EUR = 1.000 Credits'),
-          $this->t('20 EUR = 1.900 Credits'),
+          $this->t('10 EUR = 100 Credits'),
+          $this->t('20 EUR = 190 Credits (5 % Mengenbonus)'),
         ],
       ],
       'example_heading' => [
@@ -251,7 +251,7 @@ final class RulesController extends ControllerBase implements ContainerInjection
       'example_text' => [
         '#type' => 'html_tag',
         '#tag' => 'p',
-        '#value' => $this->t('Story 50 Credits/Story, 4 anerkannte Stories = 200 Credits; Bonus-Topf 450 Credits, 3 Mitwirkende (equal) = je 150; Gesamt 350 Credits (1.000 Cr = 10 EUR).'),
+        '#value' => $this->t('Story 50 Credits/Story, 4 anerkannte Stories = 200 Credits; Bonus-Topf 450 Credits, 3 Mitwirkende (equal) = je 150; Gesamt 350 Credits (= 35 EUR; 10 Credits = 1 EUR).'),
       ],
       'hint' => [
         '#type' => 'html_tag',
