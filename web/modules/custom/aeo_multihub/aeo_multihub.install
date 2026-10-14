@@ -1716,3 +1716,19 @@ function aeo_multihub_update_8027(&$sandbox): void {
   \Drupal::entityTypeManager()->clearCachedDefinitions();
 }
 
+
+/**
+ * P-Schnuere: Hub 'tackle' -> Anzeigename 'Schnuere', Subdomain angleichen.
+ */
+function aeo_multihub_update_8028(&$sandbox): void {
+  $storage = \Drupal::entityTypeManager()->getStorage('aeo_hub');
+  /** @var \Drupal\aeo_multihub\Entity\Hub|null $hub */
+  $hub = $storage->load('tackle');
+  if ($hub) {
+    $hub->set('hub_name', 'Schnüre');
+    if ($hub->get('subdomain')->value === 'tackle') {
+      $hub->set('subdomain', 'schnuere');
+    }
+    $hub->save();
+  }
+}

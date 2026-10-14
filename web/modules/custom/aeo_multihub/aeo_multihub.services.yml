@@ -9,6 +9,12 @@ services:
     tags:
       - { name: event_subscriber }
 
+  aeo_multihub.hub_redirect_subscriber:
+    class: Drupal\aeo_multihub\EventSubscriber\HubRedirectSubscriber
+    arguments: []
+    tags:
+      - { name: event_subscriber }
+
   aeo_multihub.hub_front_page_subscriber:
     class: Drupal\aeo_multihub\EventSubscriber\HubFrontPageSubscriber
     arguments: ['@aeo_multihub.hub_resolver', '@entity_type.manager']
