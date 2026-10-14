@@ -10,7 +10,7 @@ entity.team_challenge.canonical:
   path: '/admin/team-challenges/{team_challenge}'
   defaults:
     _entity_view: team_challenge.full
-    _title_callback: '\Drupal\Core\Entity\EntityController::getTitle'
+    _title_callback: '\Drupal\Core\Entity\Controller\EntityController::title'
   requirements:
     _entity_access: team_challenge.view
 
@@ -90,7 +90,7 @@ entity.team_reward.canonical:
   path: '/admin/team-challenges/rewards/{team_reward}'
   defaults:
     _entity_view: team_reward.full
-    _title_callback: '\Drupal\Core\Entity\EntityController::getTitle'
+    _title_callback: '\Drupal\Core\Entity\Controller\EntityController::title'
   requirements:
     _entity_access: team_reward.view
 
@@ -130,7 +130,7 @@ entity.team_credit.canonical:
   path: '/admin/team-challenges/credits/{team_credit}'
   defaults:
     _entity_view: team_credit.full
-    _title_callback: '\Drupal\Core\Entity\EntityController::getTitle'
+    _title_callback: '\Drupal\Core\Entity\Controller\EntityController::title'
   requirements:
     _entity_access: team_credit.view
 
@@ -170,7 +170,7 @@ entity.team_redemption.canonical:
   path: '/admin/team-challenges/redemptions/{team_redemption}'
   defaults:
     _entity_view: team_redemption.full
-    _title_callback: '\Drupal\Core\Entity\EntityController::getTitle'
+    _title_callback: '\Drupal\Core\Entity\Controller\EntityController::title'
   requirements:
     _entity_access: team_redemption.view
 

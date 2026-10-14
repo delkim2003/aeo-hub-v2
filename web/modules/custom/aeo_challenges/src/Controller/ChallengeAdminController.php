@@ -186,15 +186,15 @@ final class ChallengeAdminController extends ControllerBase implements Container
       }
       $date = $created ? date('d.m.Y H:i', (int) $created) : '-';
 
-      $actions = ['-'];
+      $actions = '-';
       if ($status === 'pending') {
         $approveUrl = '/admin/team-challenges/redemptions/' . $redemption->id() . '/approve';
         $rejectUrl = '/admin/team-challenges/redemptions/' . $redemption->id() . '/reject';
         $csrfApprove = $this->csrfToken->get('aeo_redemption_' . $redemption->id());
         $csrfReject = $this->csrfToken->get('aeo_redemption_' . $redemption->id());
         $actions = [
-          \Drupal::service('form_builder')->getForm(\Drupal\aeo_challenges\Form\RedemptionApproveForm::class, $redemption->id()),
-          \Drupal::service('form_builder')->getForm(\Drupal\aeo_challenges\Form\RedemptionRejectForm::class, $redemption->id()),
+          'approve' => \Drupal::service('form_builder')->getForm(\Drupal\aeo_challenges\Form\RedemptionApproveForm::class, $redemption->id()),
+          'reject' => \Drupal::service('form_builder')->getForm(\Drupal\aeo_challenges\Form\RedemptionRejectForm::class, $redemption->id()),
         ];
       }
 
