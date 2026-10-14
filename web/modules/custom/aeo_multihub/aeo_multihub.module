@@ -754,6 +754,14 @@ function aeo_multihub_views_query_alter(ViewExecutable $view, QueryPluginBase $q
     return;
   }
 
+  // T25.8: frontpage_products — Produkte per category_mapping statt
+  // field_hub_reference filtern. Produkte haben kein Hub-Referenz-Feld.
+  if ($view->id() === 'frontpage_products') {
+    $baseTable = $view->storage->get('base_table');
+    _aeo_multihub_filter_frontpage_products($view, $query, $baseTable, $hubId);
+    return;
+  }
+
   $alias = 'aeo_hub_ref';
   $baseTable = $view->storage->get('base_table');
   if (!isset($query->tables[$baseTable][$alias])) {
@@ -981,4 +989,128 @@ function aeo_multihub_aeo_hub_delete(EntityInterface $entity): void {
   Cache::invalidateTags([
     'aeo_hub:' . $entity->id(),
   ]);
+}
+
+/**
+ * Filtert die frontpage_products View nach dem category_mapping des aktiven Hubs.
+ *
+ * Produkte haben kein field_hub_reference — die Zuordnung erfolgt via
+ * field_shopify_product_type (string) und field_shopify_tags (kommagetrennt).
+ *
+ * @param \Drupal\views\ViewExecutable $view
+ * @param \Drupal\views\Plugin\views\query\QueryPluginBase $query
+ * @param string $baseTable
+ * @param string $hubId
+ */
+function _aeo_multihub_filter_frontpage_products(ViewExecutable $view, QueryPluginBase $query, string $baseTable, string $hubId): void {
+  // Default-Hub: alle Produkte zeigen.
+  if ($hubId === 'default') {
+    return;
+  }
+
+  try {
+    $hub = \Drupal::entityTypeManager()->getStorage('aeo_hub')->load($hubId);
+  }
+  catch (\Exception) {
+    return;
+  }
+
+  if (!$hub || !$hub->hasField('category_mapping')) {
+    return;
+  }
+
+  $raw = $hub->get('category_mapping')->value;
+  if ($raw === NULL || $raw === '' || !json_validate($raw)) {
+    return;
+  }
+
+  $mapping = json_decode($raw, TRUE);
+  if (!is_array($mapping)) {
+    return;
+  }
+
+  $productTypes = isset($mapping['product_types']) && is_array($mapping['product_types'])
+    ? array_filter(array_map('strval', $mapping['product_types']), fn ($v) => $v !== '')
+    : [];
+  $tags = isset($mapping['tags']) && is_array($mapping['tags'])
+    ? array_filter(array_map('strval', $mapping['tags']), fn ($v) => $v !== '')
+    : [];
+
+  // Leeres Mapping → alle Produkte (wie default).
+  if (empty($productTypes) && empty($tags)) {
+    return;
+  }
+
+  // JOIN node__field_shopify_product_type.
+  $ptAlias = 'aeo_hub_pt';
+  if (!isset($query->tables[$baseTable][$ptAlias])) {
+    try {
+      $ptJoin = Views::pluginManager('join')->createInstance('standard', [
+        'table' => 'node__field_shopify_product_type',
+        'field' => 'entity_id',
+        'left_table' => $baseTable,
+        'left_field' => 'nid',
+        'type' => 'LEFT',
+      ]);
+      $query->addRelationship($ptAlias, $ptJoin, 'node__field_shopify_product_type');
+    }
+    catch (\Exception) {
+      return;
+    }
+  }
+
+  // JOIN node__field_shopify_tags.
+  $tagAlias = 'aeo_hub_tags';
+  if (!isset($query->tables[$baseTable][$tagAlias])) {
+    try {
+      $tagJoin = Views::pluginManager('join')->createInstance('standard', [
+        'table' => 'node__field_shopify_tags',
+        'field' => 'entity_id',
+        'left_table' => $baseTable,
+        'left_field' => 'nid',
+        'type' => 'LEFT',
+      ]);
+      $query->addRelationship($tagAlias, $tagJoin, 'node__field_shopify_tags');
+    }
+    catch (\Exception) {
+      return;
+    }
+  }
+
+  // OR-Gruppe: product_type match ODER tags match.
+  $query->setWhereGroup('OR', 'aeo_hub_products');
+
+  // Bedingung 1: field_shopify_product_type IN (product_types).
+  if (!empty($productTypes)) {
+    $placeholders = [];
+    $values = [];
+    foreach ($productTypes as $i => $pt) {
+      $key = ':aeo_pt_' . $i;
+      $placeholders[] = $key;
+      $values[$key] = $pt;
+    }
+    $query->addWhereExpression('aeo_hub_products',
+      $ptAlias . '.field_shopify_product_type_value IN (' . implode(', ', $placeholders) . ')',
+      $values,
+    );
+  }
+
+  // Bedingung 2: field_shopify_tags enthält eines der mapping.tags.
+  // Tags sind kommagetrennt — Komma-Wrapping für Rand-Präzision.
+  if (!empty($tags)) {
+    $tagConditions = [];
+    $tagValues = [];
+    foreach ($tags as $i => $tag) {
+      $key = ':aeo_tag_' . $i;
+      $tagConditions[] = 'LOWER(CONCAT(\',\', ' . $tagAlias . '.field_shopify_tags_value, \',\')) LIKE LOWER(' . $key . ')';
+      $tagValues[$key] = '%,' . $tag . ',%';
+    }
+    $query->addWhereExpression('aeo_hub_products',
+      '(' . implode(' OR ', $tagConditions) . ')',
+      $tagValues,
+    );
+  }
+
+  // Zurück zur AND-Gruppe.
+  $query->setWhereGroup('AND', 0);
 }
