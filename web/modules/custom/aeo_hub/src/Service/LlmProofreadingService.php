@@ -41,16 +41,19 @@ final class LlmProofreadingService implements ProofreadingServiceInterface {
       return ['matches' => []];
     }
 
-    $prompt = 'Du bist ein deutscher Korrektor. Prüfe den folgenden Text auf Rechtschreib-, Grammatik- und Zeichensetzungsfehler.
+    $prompt = 'Du bist ein deutscher Korrektor. Prüfe den folgenden Text auf Rechtschreib-, Grammatik-, Zeichensetzungs- und Satzstellungsfehler.
+
 Gib NUR ein JSON-Objekt zurück mit einem "matches"-Array. Jeder Match hat:
-- "message": Beschreibung des Fehlers auf Deutsch
+- "message": Ausführliche Beschreibung des Fehlers auf Deutsch
 - "shortMessage": Kurzlabel (max 30 Zeichen)
-- "replacements": Array mit max 5 Korrekturvorschlägen
+- "replacements": Array mit max 5 Korrekturvorschlägen (als Strings)
 - "offset": Zeichenposition (0-basiert) im Originaltext
 - "length": Länge des fehlerhaften Bereichs
-- "rule_id": String "spelling", "grammar", oder "punctuation"
+- "rule_id": Einer dieser Werte: "spelling" (Rechtschreibung), "grammar" (Grammatik: Konjugation, Deklination, Kongruenz, Kasus, Artikel, Zeitform), "punctuation" (Zeichensetzung), "sentence_structure" (Satzstellung/Wortstellung/Satzbau)
 
-Erfinde NICHTS. Ändere den Stil nicht. Wenn der Text fehlerfrei ist, gib {"matches": []} zurück.
+Wichtig bei "sentence_structure": Markiere den gesamten betroffenen Satz(teil) als Span (offset/length), das replacement ist die umgestellte Fassung. Beispiel: "Heute gehe ich morgen einkaufen." → Match mit rule_id "sentence_structure", offset=0, length=31, replacements=["Morgen gehe ich einkaufen. Heute bin ich fertig."] (oder die korrekte Umstellung).
+
+Erfinde NICHTS. Ändere den Stil nicht. Wenn der Text fehlerfrei ist oder du keinen Fehler sicher erkennen kannst, gib {"matches": []} zurück.
 
 TEXT:
 ' . $text;

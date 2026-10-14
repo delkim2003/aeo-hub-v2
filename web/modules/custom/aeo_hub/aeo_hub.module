@@ -179,30 +179,32 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
   $form['#attached']['drupalSettings']['aeo_hub']['csrfToken'] = \Drupal::csrfToken()->get();
   $form['#attached']['drupalSettings']['aeo_hub']['isNew'] = $isNew;
 
-  // ── Rechtschreibprüfung-Button ──
-  // Füge einen Button in die Actions-Leiste, der die LanguageTool-Prüfung
-  // des Body-Textes anstößt. Die Logik liegt in js/recheck.js.
-  // Button in $form['actions'] gemäß Claro-Regel (kein Field-Widget).
-  $form['actions']['recheck'] = [
+  // ── Rechtschreibprüfung-UI ──
+  // Container nach dem body-Feld (vor field_tags) platziert via #weight.
+  $form['recheck_ui'] = [
+    '#type' => 'container',
+    '#weight' => 1.5,
+  ];
+
+  $form['recheck_ui']['recheck'] = [
     '#type' => 'button',
     '#value' => t('✍️ Rechtschreibung prüfen'),
-    '#weight' => -3,
     '#attributes' => [
-      'data-drupal-selector' => 'edit-recheck-button',
+      'data-drupal-selector' => 'edit-recheck',
     ],
   ];
 
   // Container für die Ergebnisliste (wird von JS befüllt).
-  $form['actions']['recheck_results'] = [
+  $form['recheck_ui']['recheck_results'] = [
     '#type' => 'container',
     '#attributes' => [
-      'data-drupal-selector' => 'recheck-results',
+      'data-drupal-selector' => 'edit-recheck-results',
       'style' => 'margin-top:4px;font-size:0.9em;',
     ],
   ];
 
   // DSGVO-Hinweis unter dem Button.
-  $form['actions']['recheck_notice'] = [
+  $form['recheck_ui']['recheck_notice'] = [
     '#type' => 'container',
     '#attributes' => [
       'style' => 'margin-top:2px;font-size:0.8em;color:#666;',
