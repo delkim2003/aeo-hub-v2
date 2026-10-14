@@ -420,27 +420,75 @@ function aeo_theme_get_product_items(int $limit = 4, string $hub_id = 'default',
     ->condition('status', 1)
     ->sort('field_featured', 'DESC')
     ->sort('created', 'DESC')
-    ->range(0, $limit)
+    // Eigener Mapping-Filter unten: generelle Hub-Isolation per Tag ausschalten.
+    ->addTag('aeo_hub_cross_hub')
     ->accessCheck(TRUE);
-  if ($hub_id === 'default') {
-    $query->condition('field_featured', 1);
-    $query->addTag('aeo_hub_cross_hub');
-  }
-  else {
-    $query->condition('field_hub_reference', $hub_id);
-    if ($featured_only) {
-      $query->condition('field_featured', 1);
+
+  // Build hub-specific filter from category_mapping for non-default hubs.
+  $hub_filter = NULL;
+  if ($hub_id !== 'default') {
+    try {
+      $hub = \Drupal::entityTypeManager()->getStorage('aeo_hub')->load($hub_id);
+      if ($hub) {
+        $mapping_raw = $hub->get('category_mapping')->value;
+        if (!empty($mapping_raw)) {
+          $decoded = json_decode($mapping_raw, TRUE);
+          if (is_array($decoded)) {
+            $product_types = array_map('strtolower', $decoded['product_types'] ?? []);
+            $tags = array_map('strtolower', $decoded['tags'] ?? []);
+            if (!empty($product_types) || !empty($tags)) {
+              $hub_filter = [
+                'product_types' => $product_types,
+                'tags' => $tags,
+              ];
+            }
+          }
+        }
+      }
+    }
+    catch (\Exception $e) {
+      // Hub not found or invalid mapping; fall through to no filter.
     }
   }
+
   $nids = $query->execute();
   if (empty($nids)) {
     return [];
   }
+
   $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple($nids);
   $items = [];
+
   foreach ($nodes as $node) {
-    $price = (string) $node->get('field_shopify_price')->value ?? '';
-    $image_url = (string) $node->get('field_shopify_image_url')->value ?? '';
+    // Apply featured_only filter (for both default and non-default hubs).
+    if ($featured_only && empty($node->get('field_featured')->value)) {
+      continue;
+    }
+
+    // Hub-specific filtering via category_mapping for non-default hubs.
+    if ($hub_filter !== NULL) {
+      $product_type = strtolower((string) ($node->get('field_shopify_product_type')->value ?? ''));
+      $matches_product_type = in_array($product_type, $hub_filter['product_types'], TRUE);
+
+      $matches_tags = FALSE;
+      if (!$matches_product_type) {
+        $tags_raw = strtolower((string) ($node->get('field_shopify_tags')->value ?? ''));
+        $tags_wrapped = ',' . $tags_raw . ',';
+        foreach ($hub_filter['tags'] as $tag) {
+          if ($tag !== '' && strpos($tags_wrapped, ',' . $tag . ',') !== FALSE) {
+            $matches_tags = TRUE;
+            break;
+          }
+        }
+      }
+
+      if (!$matches_product_type && !$matches_tags) {
+        continue;
+      }
+    }
+
+    $price = (string) ($node->get('field_shopify_price')->value ?? '');
+    $image_url = (string) ($node->get('field_shopify_image_url')->value ?? '');
     if ($price !== '' && strpos($price, '€') === FALSE) {
       $price = $price . ' €';
     }
@@ -454,6 +502,10 @@ function aeo_theme_get_product_items(int $limit = 4, string $hub_id = 'default',
       'badge_variant' => 'tag',
       'link_label' => 'DETAILS',
     ];
+
+    if (count($items) >= $limit) {
+      break;
+    }
   }
 
   $cache->set($cache_key, $items, time() + 300, ['node_list:product', 'aeo_hub:' . $hub_id]);
