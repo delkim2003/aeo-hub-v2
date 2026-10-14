@@ -121,6 +121,7 @@ final class SocialSubmissionForm extends FormBase {
       '#upload_validators' => [
         'FileExtension' => ['extensions' => 'jpg jpeg png webp'],
         'FileSizeLimit' => ['fileLimit' => 10 * 1024 * 1024],
+        'FileIsImage' => [],
       ],
     ];
 
@@ -172,6 +173,7 @@ final class SocialSubmissionForm extends FormBase {
     $image_validators = [
       'FileExtension' => ['extensions' => 'jpg jpeg png webp'],
       'FileSizeLimit' => ['fileLimit' => 10 * 1024 * 1024],
+      'FileIsImage' => [],
     ];
     $video_validators = [
       'FileExtension' => ['extensions' => 'mp4 mov'],
@@ -181,7 +183,19 @@ final class SocialSubmissionForm extends FormBase {
     /** @var \Drupal\file\FileInterface[] $files */
     $files = [];
     $files += $this->loadFieldFiles($form_state, 'images', $image_validators);
-    $files += $this->loadFieldFiles($form_state, 'video', $video_validators);
+    $video_files = $this->loadFieldFiles($form_state, 'video', $video_validators);
+    $files += $video_files;
+
+    // Video-MIME-Check (Polyglot-Schutz): echter INHALT muss passen (finfo, nicht Extension).
+    foreach ($video_files as $video_file) {
+      $real = (string) \Drupal::service('file_system')->realpath($video_file->getFileUri());
+      $mime = function_exists('finfo_open') ? (string) (new \finfo(FILEINFO_MIME_TYPE))->file($real) : (string) mime_content_type($real);
+      if (!in_array($mime, ['video/mp4', 'video/quicktime'], TRUE)) {
+        $form_state->setErrorByName('video', $this->t('Datei @name: Videotyp nicht erlaubt.', [
+          '@name' => $video_file->getFilename(),
+        ]));
+      }
+    }
 
     $seen_hashes = [];
     foreach ($files as $file) {
