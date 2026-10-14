@@ -20,7 +20,7 @@ final class ChallengeForm extends ContentEntityForm {
   public function form(array $form, FormStateInterface $form_state): array {
     $form = parent::form($form, $form_state);
 
-    foreach (['credits', 'difficulty', 'is_template', 'reward_id', 'unit', 'completed_at', 'month', 'mix_enabled', 'mix_factor_percent'] as $hidden_field) {
+    foreach (['difficulty', 'is_template', 'reward_id', 'unit', 'completed_at', 'month', 'mix_enabled', 'mix_factor_percent'] as $hidden_field) {
       if (isset($form[$hidden_field])) {
         $form[$hidden_field]['#access'] = FALSE;
       }
@@ -43,6 +43,11 @@ final class ChallengeForm extends ContentEntityForm {
       $form['target']['widget'][0]['value']['#description'] = $this->t('Zielwert (z. B. 5 Blog-Posts), muss > 0 sein.');
     }
 
+    if (isset($form['credits']['widget'][0]['value'])) {
+      $form['credits']['widget'][0]['value']['#title'] = $this->t('Abschluss-Belohnung (optional)');
+      $form['credits']['widget'][0]['value']['#description'] = $this->t('Credits für den Teamer, wenn das Ziel erreicht wird. Leer lassen = „Credits pro Beitrag“ gilt als Belohnung.');
+    }
+
     $form['tabs'] = [
       '#type' => 'vertical_tabs',
       '#weight' => -100,
@@ -60,6 +65,7 @@ final class ChallengeForm extends ContentEntityForm {
     $this->moveFieldInto($form, 'description', 'group_details');
     $this->moveFieldInto($form, 'metric', 'group_details');
     $this->moveFieldInto($form, 'target', 'group_details');
+    $this->moveFieldInto($form, 'credits', 'group_details');
     $this->moveFieldInto($form, 'content_types', 'group_details');
     $this->moveFieldInto($form, 'target_units', 'group_details');
     $this->moveFieldInto($form, 'credits_per_unit', 'group_details');
