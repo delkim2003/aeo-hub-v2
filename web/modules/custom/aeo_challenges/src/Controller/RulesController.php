@@ -240,7 +240,7 @@ final class RulesController extends ControllerBase implements ContainerInjection
         '#theme' => 'item_list',
         '#items' => [
           $this->t('10 EUR = 100 Credits'),
-          $this->t('20 EUR = 190 Credits (5 % Mengenbonus)'),
+          $this->t('20 EUR = 200 Credits'),
         ],
       ],
       'example_heading' => [

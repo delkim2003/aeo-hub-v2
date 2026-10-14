@@ -39,7 +39,7 @@ wenn Philipp die Challenge als „fertig" erklärt. Credits können gegen **Guts
 | 17 | Werte-Kalibrierung (R2 E3-F7) | Faustformel **Bonus ≥ 20–30 %** des Durchschnittsverdienstes; Beispielrechnung = Reward-Katalog (P6) |
 | 18 | Stellvertreter/Flaschenhals (R2 E3-F10) | **kein Stellvertreter-Feature** — Admin-Zugang wird geteilt (Philipp 09.10.). Statuszeile „abwesend bis …" bleibt |
 | 19 | Mix-Faktor gegen Farming (R2 E3-F2) | **JA — einstellbar, Standard = aus** (Ein/Aus + Faktor, Admin-Config) |
-| 20 | Startwerte (Philipp 09.10., **Kurs bestätigt 14.10.: 10 Cr = 1 €**) | Blog-Post 200 · Social 50 · Reel 150 · Story 50 Credits; Boni 600/450/750; Gutscheine **10 € = 100 Cr, 20 € = 190 Cr (5 % Mengenbonus)** — alles frei einstellbar |
+| 20 | Startwerte (Philipp 09.10., **Kurs bestätigt 14.10.: 10 Cr = 1 €**) | Blog-Post 200 · Social 50 · Reel 150 · Story 50 Credits; Boni 600/450/750; Gutscheine **10 € = 100 Cr, 20 € = 200 Cr (glatt, kein Mengenbonus — vereinfacht 14.10.)** — alles frei einstellbar |
 | 21 | Bonus-Semantik (R3 E1-F7) | **`bonus_credits` = GESAMTTOPF** pro Challenge: `equal` = Topf/N je Mitwirkendem, `proportional` = Anteil nach Contributions — je mit Rest-Credits reihum, Summe = exakt Topf |
 | 22 | Upload-Granularität (R3 E1-F5) | **pro Datei eigener Request** (Drupal-seitige Fehlermeldungen); keine 110-MB-Formulare |
 | 23 | Zeiten/Kalender (R3 E1-F17, E3-F20) | Wochen = **Mo 00:00–So 23:59 Europe/Berlin**, alle Zeiten `\Drupal::time()` |
