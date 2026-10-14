@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Controller;
 
+use Drupal\aeo_challenges\Entity\TeamReward;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -81,12 +82,42 @@ final class RulesController extends ControllerBase implements ContainerInjection
       [
         '#type' => 'html_tag',
         '#tag' => 'p',
-        '#value' => $this->t('Die Abbuchung der Credits erfolgt sofort bei Klick auf "Einlösen". Die Freigabe oder Ablehnung durch den Admin erfolgt binnen 2 Werktagen. Bei Ablehnung werden die Credits automatisch zurückgebucht. Preisänderungen an Belohnungen werden mindestens 7 Tage vorher angekündigt.'),
+        '#value' => $this->t('Die Abbuchung der Credits erfolgt sofort bei Klick auf "Einlösen". Bei Ablehnung werden die Credits automatisch zurückgebucht.'),
       ],
       [
         '#type' => 'html_tag',
         '#tag' => 'p',
         '#value' => $this->t('Beispiel: Du löst eine Prämie für 50 Credits ein. Nach 1 Tag lehnt der Admin ab – du erhältst 50 Credits sofort zurück.'),
+      ],
+      [
+        '#type' => 'html_tag',
+        '#tag' => 'h2',
+        '#value' => $this->t('Prüfung & SLA'),
+      ],
+      [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t('Freigabe, Ablehnung und Einlösung erfolgen binnen 2 Werktagen. Offene Einlösungen zeigen dir an, seit wie vielen Tagen sie offen sind ("seit X Tagen").'),
+      ],
+      [
+        '#type' => 'html_tag',
+        '#tag' => 'h2',
+        '#value' => $this->t('Wertstabilität'),
+      ],
+      [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t('Preisänderungen an Belohnungen (Rewards) werden nur mit einer Ankündigung von mindestens 7 Tagen umgesetzt.'),
+      ],
+      [
+        '#type' => 'html_tag',
+        '#tag' => 'h2',
+        '#value' => $this->t('Credit-Ablauf'),
+      ],
+      [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t('Gutschriften verfallen 12 Monate nach der Gutschrift. Es verfallen nur positive Quellen (Debits verfallen nie). Das Ablaufdatum ist im Guthaben sichtbar. Eine E-Mail erinnert dich 14 Tage vorher.'),
       ],
       [
         '#type' => 'html_tag',
@@ -142,6 +173,92 @@ final class RulesController extends ControllerBase implements ContainerInjection
     ];
 
     return $sections;
+  }
+
+  /**
+   * Renders the reward catalog page.
+   *
+   * @return array
+   *   A render array.
+   */
+  public function catalog(): array {
+    $storage = $this->entityTypeManager()->getStorage('team_reward');
+    $ids = $storage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('is_active', 1)
+      ->sort('sort_weight', 'ASC')
+      ->sort('name', 'ASC')
+      ->execute();
+
+    $rows = [];
+    foreach ($storage->loadMultiple($ids) as $reward) {
+      if (!$reward instanceof TeamReward) {
+        continue;
+      }
+      $description = trim(strip_tags((string) ($reward->get('description')->value ?? '')));
+      $rows[] = [
+        ['data' => (string) $reward->label()],
+        ['data' => $description],
+        ['data' => $this->t('@credits Credits', [
+          '@credits' => number_format((int) ($reward->get('credits_cost')->value ?? 0), 0, ',', '.'),
+        ])],
+      ];
+    }
+
+    return [
+      'rewards_heading' => [
+        '#type' => 'html_tag',
+        '#tag' => 'h2',
+        '#value' => $this->t('Belohnungen'),
+      ],
+      'rewards_table' => [
+        '#theme' => 'table',
+        '#header' => [
+          $this->t('Titel'),
+          $this->t('Beschreibung'),
+          $this->t('Credits'),
+        ],
+        '#rows' => $rows,
+        '#empty' => $this->t('Zurzeit sind keine Belohnungen verfügbar.'),
+      ],
+      'start_heading' => [
+        '#type' => 'html_tag',
+        '#tag' => 'h2',
+        '#value' => $this->t('Startwerte (anpassbar)'),
+      ],
+      'start_text' => [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t('Blog-Post 200 · Social 50 · Reel 150 · Story 50 Credits; Boni (Gesamttopf je Challenge) 600 / 450 / 750 Credits.'),
+      ],
+      'vouchers_heading' => [
+        '#type' => 'html_tag',
+        '#tag' => 'h2',
+        '#value' => $this->t('Gutscheine'),
+      ],
+      'vouchers_list' => [
+        '#theme' => 'item_list',
+        '#items' => [
+          $this->t('10 EUR = 1.000 Credits'),
+          $this->t('20 EUR = 1.900 Credits'),
+        ],
+      ],
+      'example_heading' => [
+        '#type' => 'html_tag',
+        '#tag' => 'h2',
+        '#value' => $this->t('Beispielrechnung Story'),
+      ],
+      'example_text' => [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t('Story 50 Credits/Story, 4 anerkannte Stories = 200 Credits; Bonus-Topf 450 Credits, 3 Mitwirkende (equal) = je 150; Gesamt 350 Credits (1.000 Cr = 10 EUR).'),
+      ],
+      'hint' => [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t('Hinweis: Faustformel Bonus >= 20-30 % des Durchschnittsverdienstes.'),
+      ],
+    ];
   }
 
 }

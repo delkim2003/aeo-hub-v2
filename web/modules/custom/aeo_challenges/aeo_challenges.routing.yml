@@ -54,6 +54,14 @@ aeo_challenges.teamer_rules:
   requirements:
     _permission: 'view own challenges'
 
+aeo_challenges.teamer_catalog:
+  path: '/teamer/katalog'
+  defaults:
+    _controller: '\Drupal\aeo_challenges\Controller\RulesController::catalog'
+    _title: 'Reward-Katalog'
+  requirements:
+    _permission: 'view own challenges'
+
 aeo_challenges.teamer_credits:
   path: '/teamer/credits'
   defaults:
