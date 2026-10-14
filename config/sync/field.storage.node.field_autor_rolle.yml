@@ -1,0 +1,21 @@
+uuid: 998851be-88f6-435c-9c76-772e39818645
+langcode: de
+status: true
+dependencies:
+  module:
+    - node
+id: node.field_autor_rolle
+field_name: field_autor_rolle
+entity_type: node
+type: string
+settings:
+  max_length: 255
+  case_sensitive: false
+  is_ascii: false
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

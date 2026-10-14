@@ -1,0 +1,19 @@
+uuid: b13beb20-8e18-419c-b658-45eb895bd06e
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_autor_rolle
+    - node.type.autor
+id: node.autor.field_autor_rolle
+field_name: field_autor_rolle
+entity_type: node
+bundle: autor
+label: Rolle
+description: 'z.B. Chefredakteur, Köder-Experte'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

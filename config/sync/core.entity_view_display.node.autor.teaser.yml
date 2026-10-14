@@ -7,8 +7,16 @@ dependencies:
     - field.field.node.autor.field_aeo_answer
     - field.field.node.autor.field_autor_bio
     - field.field.node.autor.field_autor_image
+    - field.field.node.autor.field_autor_rolle
+    - field.field.node.autor.field_autor_social_facebook
+    - field.field.node.autor.field_autor_social_instagram
+    - field.field.node.autor.field_autor_social_linkedin
+    - field.field.node.autor.field_autor_social_tiktok
+    - field.field.node.autor.field_autor_social_twitter
+    - field.field.node.autor.field_autor_social_youtube
     - field.field.node.autor.field_hub_reference
     - field.field.node.autor.field_og_image
+    - image.style.large
     - node.type.autor
   module:
     - image
@@ -46,6 +54,13 @@ content:
     region: content
 hidden:
   field_autor_bio: true
+  field_autor_rolle: true
+  field_autor_social_facebook: true
+  field_autor_social_instagram: true
+  field_autor_social_linkedin: true
+  field_autor_social_tiktok: true
+  field_autor_social_twitter: true
+  field_autor_social_youtube: true
   field_og_image: true
   langcode: true
   links: true

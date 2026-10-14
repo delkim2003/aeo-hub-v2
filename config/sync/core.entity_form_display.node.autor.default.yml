@@ -6,6 +6,7 @@ dependencies:
     - field.field.node.autor.field_aeo_answer
     - field.field.node.autor.field_autor_bio
     - field.field.node.autor.field_autor_image
+    - field.field.node.autor.field_autor_rolle
     - field.field.node.autor.field_autor_social_facebook
     - field.field.node.autor.field_autor_social_instagram
     - field.field.node.autor.field_autor_social_linkedin
@@ -17,6 +18,7 @@ dependencies:
     - image.style.thumbnail
     - node.type.autor
   module:
+    - content_moderation
     - image
     - link
     - path
@@ -55,6 +57,14 @@ content:
     settings:
       progress_indicator: throbber
       preview_image_style: thumbnail
+    third_party_settings: {  }
+  field_autor_rolle:
+    type: string_textfield
+    weight: 10
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
     third_party_settings: {  }
   field_autor_social_facebook:
     type: link_default
@@ -134,6 +144,11 @@ content:
   path:
     type: path
     weight: 30
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  simple_sitemap:
+    weight: 10
     region: content
     settings: {  }
     third_party_settings: {  }

@@ -6,6 +6,7 @@ dependencies:
     - field.field.node.autor.field_aeo_answer
     - field.field.node.autor.field_autor_bio
     - field.field.node.autor.field_autor_image
+    - field.field.node.autor.field_autor_rolle
     - field.field.node.autor.field_autor_social_facebook
     - field.field.node.autor.field_autor_social_instagram
     - field.field.node.autor.field_autor_social_linkedin
@@ -48,6 +49,15 @@ content:
       image_style: large
       image_loading:
         attribute: lazy
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_autor_rolle:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+      link_rel: canonical
     third_party_settings: {  }
     weight: 0
     region: content
