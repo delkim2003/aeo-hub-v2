@@ -86,6 +86,9 @@ final class SettingsForm extends ConfigFormBase {
       '#type' => 'submit',
       '#value' => $this->t('Cron-Trigger (jetzt ausführen)'),
       '#submit' => ['::submitFormRunCron'],
+      // Aktions-Button: fremde Pflichtfelder des Settings-Formulars nicht
+      // erzwingen (sonst blockt die Validierung den Handler).
+      '#limit_validation_errors' => [],
     ];
 
     $form = parent::buildForm($form, $form_state);
