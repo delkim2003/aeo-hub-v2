@@ -182,10 +182,10 @@ display:
             default_group: All
             default_group_multiple: {  }
             group_items: {  }
-          hierarchy: false
-          type: select
-          limit: true
           vid: tags
+          type: select
+          hierarchy: false
+          limit: true
           dependent: false
       style:
         type: default
@@ -271,3 +271,4 @@ display:
         - 'user.node_grants:view'
         - user.permissions
       tags: {  }
+
