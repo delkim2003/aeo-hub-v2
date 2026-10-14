@@ -1,15 +1,16 @@
 {#
   Blog Header — Seiten-Header der Blog-Übersicht (Stitch Design).
   Alle Werte sind Props — keine fest codierten Inhalte.
+  chips: Themen-Filter-Chips (name, url, active) — echte Links, keine toten Buttons.
 #}
 <header class="blog-header" {{ attributes }}>
   <h1 class="blog-header__title">{{ title }}</h1>
   <div class="blog-header__rule"></div>
-  {% if categories %}
-    <div class="blog-header__chips">
-      {% for category in categories %}
-        <button class="blog-header__chip" type="button">{{ category }}</button>
+  {% if chips %}
+    <nav class="blog-header__chips" aria-label="Blog nach Themen filtern">
+      {% for chip in chips %}
+        <a class="blog-header__chip{% if chip.active %} blog-header__chip--active{% endif %}" href="{{ chip.url }}"{% if chip.active %} aria-current="page"{% endif %}>{{ chip.name }}</a>
       {% endfor %}
-    </div>
+    </nav>
   {% endif %}
 </header>

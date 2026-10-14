@@ -38,6 +38,8 @@
 .blog-header__chip {
   flex: 0 0 auto;
   white-space: normal;
+  display: inline-block;
+  text-decoration: none;
   font-family: var(--hub-body-font);
   font-size: 12px;
   font-weight: 700;
@@ -53,6 +55,15 @@
   transition: border-color 200ms ease;
 }
 .blog-header__chip:hover {
+  border-color: var(--aeo-primary-container, #66b032);
+}
+.blog-header__chip:focus-visible {
+  outline: 2px solid var(--aeo-primary-container, #66b032);
+  outline-offset: 2px;
+}
+.blog-header__chip--active {
+  color: var(--aeo-on-primary-container, #ffffff);
+  background: var(--aeo-primary-container, #66b032);
   border-color: var(--aeo-primary-container, #66b032);
 }
 @media (min-width: 851px) {

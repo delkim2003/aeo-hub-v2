@@ -9,9 +9,22 @@ props:
       type: string
       title: Titel
       description: Seitentitel der Blog-Übersicht (z.B. BLOG)
-    categories:
+    chips:
       type: array
-      title: Kategorien
-      description: Liste von Kategorie-Namen als Filter-Chips
+      title: Themen-Chips
+      description: Themen-Filter-Chips (name, url, active) — erster Chip ist "Alle"
       items:
-        type: string
+        type: object
+        properties:
+          name:
+            type: string
+            title: Name
+            description: Label des Chips
+          url:
+            type: string
+            title: URL
+            description: Ziel des Chip-Links (Blog-Übersicht mit Themen-Filter)
+          active:
+            type: boolean
+            title: Aktiv
+            description: TRUE wenn dieser Filter gerade aktiv ist

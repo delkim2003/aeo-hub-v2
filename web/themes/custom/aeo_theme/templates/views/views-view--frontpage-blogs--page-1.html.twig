@@ -2,12 +2,13 @@
   Blog-Übersicht (Views-Seite /blog) — NUR page_1-Display.
   Header (blog-header-SDC) + Grid + Pager. Der Frontpage-Block (block_1)
   nutzt weiterhin das Default-Views-Wrapper-Template und bekommt KEINEN Header.
+  chips: Themen-Filter-Chips aus aeo_theme_preprocess_views_view__frontpage_blogs__page_1.
   Layout-Baseline (.blog-overview) kommt aus global-styling/dist/style.css.
 #}
 <div class="blog-overview" {{ attributes }}>
   {% include 'aeo_theme:blog-header' with {
     title: 'BLOG',
-    categories: ['Angeltipps', 'Köder', 'Tackle', 'Technik'],
+    chips: blog_filter_chips,
   } only %}
   <main class="blog-overview__main">
     <div class="blog-overview__grid">

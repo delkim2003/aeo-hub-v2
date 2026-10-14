@@ -1770,3 +1770,126 @@ function aeo_theme_preprocess_views_view(array &$variables): void {
     $variables['collections'] = aeo_theme_get_collection_items($hub_id);
   }
 }
+/**
+ * Preprocess für die Blog-Übersicht (/blog, Views frontpage_blogs page_1):
+ * Themen-Filter-Chips aus dem 'tags'-Vokabular.
+ *
+ * - "Alle"-Chip + 1 Chip je Tag mit >=1 publiziertem Blog des AKTUELLEN Hubs.
+ * - Aktiver Chip = ?tags=<tid> Query-Arg.
+ * - Hub-Filter EXPLIZIT: /blog steht NICHT in der Whititelist von
+ *   aeo_multihub_entity_query_alter (Prefix '/blog/' matcht Pfad '/blog' nicht)
+ *   — ohne eigene Bedingung waeren die Chips hub-uebergreifend (Hub-Test-B-Falle).
+ *
+ * Data-Mapping: [{name, url, active}] -> blog-header-SDC chips-Prop.
+ */
+function aeo_theme_preprocess_views_view__frontpage_blogs__page_1(&$variables) {
+  $route = 'view.frontpage_blogs.page_1';
+  $request = \Drupal::requestStack()->getCurrentRequest();
+  $activeTid = $request ? $request->query->get('tags') : NULL;
+  $activeTid = is_scalar($activeTid) ? (int) $activeTid : 0;
+
+  $chips = [];
+  // DEV-Override ?hub=<subdomain> in Chip-Links mitfuehren (HubResolver-
+  // Query-Override). Auf PROD (echte Subdomains) ist der Param nie gesetzt.
+  $extraQuery = [];
+  if ($request && $request->query->has('hub')) {
+    $extraQuery['hub'] = (string) $request->query->get('hub');
+  }
+  $chips[] = [
+    'name' => (string) t('Alle'),
+    'url' => Url::fromRoute($route, [], ['query' => $extraQuery])->toString(),
+    'active' => $activeTid === 0,
+  ];
+
+  // Hub-ID auflösen (wie aeo_multihub_views_query_alter).
+  $hubId = 'default';
+  try {
+    $hubId = \Drupal::service('aeo_multihub.hub_resolver')->getHubId();
+  }
+  catch (\Exception) {
+  }
+
+  // Publizierte Blogs des Hubs laden (expliziter Hub-Filter, siehe Docblock).
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $query = $storage->getQuery();
+  $query->condition('type', 'blog')
+    ->condition('status', 1)
+    ->accessCheck(FALSE);
+  if ($hubId === 'default') {
+    $or = $query->orConditionGroup()
+      ->condition('field_hub_reference', 'default')
+      ->condition('field_hub_reference', NULL, 'IS NULL');
+    $query->condition($or);
+  }
+  else {
+    $query->condition('field_hub_reference', $hubId);
+  }
+  $nids = $query->execute();
+
+  // Tag-Vorkommen zählen.
+  $counts = [];
+  if ($nids) {
+    foreach ($storage->loadMultiple($nids) as $node) {
+      if (!$node->hasField('field_tags') || $node->get('field_tags')->isEmpty()) {
+        continue;
+      }
+      foreach ($node->get('field_tags') as $tag_ref) {
+        $tid = (int) ($tag_ref->target_id ?? 0);
+        if ($tid > 0) {
+          $counts[$tid] = ($counts[$tid] ?? 0) + 1;
+        }
+      }
+    }
+  }
+
+  // Chips: meistgenutzte Themen zuerst, Gleichstand nach Name.
+  $terms = [];
+  if ($counts) {
+    $terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadMultiple(array_keys($counts));
+    uasort($terms, static function ($a, $b) use ($counts) {
+      $cmp = ($counts[$b->id()] ?? 0) <=> ($counts[$a->id()] ?? 0);
+      return $cmp !== 0 ? $cmp : strcasecmp($a->label(), $b->label());
+    });
+  }
+  foreach ($terms as $term) {
+    $chips[] = [
+      'name' => (string) $term->label(),
+      'url' => Url::fromRoute($route, [], ['query' => $extraQuery + ['tags' => $term->id()]])->toString(),
+      'active' => (int) $term->id() === $activeTid,
+    ];
+  }
+
+  $variables['blog_filter_chips'] = $chips;
+}
+
+/**
+ * Implements hook_page_attachments_alter().
+ *
+ * (NUR Module bekommen hook_page_attachments — Themes muessen _alter nutzen,
+ * siehe HtmlRenderer::invokePageAttachmentHooks().)
+ *
+ * SEO: gefilterte /blog-Ansichten (?tags=) sind Varianten der Blog-Übersicht —
+ * robots noindex,follow gegen Doppel-Content (SEO-Landing = /thema/<slug>).
+ */
+function aeo_theme_page_attachments_alter(&$attachments) {
+  if (PHP_SAPI === 'cli') {
+    return;
+  }
+  $request = \Drupal::requestStack()->getCurrentRequest();
+  if ($request === NULL) {
+    return;
+  }
+  if (\Drupal::routeMatch()->getRouteName() !== 'view.frontpage_blogs.page_1') {
+    return;
+  }
+  if ($request->query->has('tags')) {
+    $attachments['#attached']['html_head'][] = [
+      [
+        '#type' => 'html_tag',
+        '#tag' => 'meta',
+        '#attributes' => ['name' => 'robots', 'content' => 'noindex, follow'],
+      ],
+      'aeo_blog_filter_noindex',
+    ];
+  }
+}
