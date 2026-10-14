@@ -40,6 +40,37 @@ interface CreditServiceInterface {
   public function getBalance(int $userId): int;
 
   /**
+   * Returns the full booking history of a user (all rows, also negative ones).
+   *
+   * @param int $userId
+   *   The user ID.
+   *
+   * @return array
+   *   A list of booking rows sorted by created DESC, id DESC. Every row is an
+   *   array with the keys id (int), amount (int), source (string),
+   *   challenge_id (int), challenge_title (string), created (int),
+   *   expires_at (int) and redemption_id (int). challenge_title is the title
+   *   of the referenced challenge or '—' when challenge_id is 0 or unknown.
+   */
+  public function getHistory(int $userId): array;
+
+  /**
+   * Returns the expiring credits summary for a user.
+   *
+   * The amount is the sum of the FIFO remaining rests of all active positive
+   * booking rows that have no own expiry_debit booking (reverses_id) and an
+   * expiry date; date is the earliest expires_at of these rows.
+   *
+   * @param int $userId
+   *   The user ID.
+   *
+   * @return array
+   *   An array with the keys amount (int) and date (int|null). amount is 0
+   *   and date is NULL when no credits expire.
+   */
+  public function getExpiringSummary(int $userId): array;
+
+  /**
    * Expires credits by writing expiry_debit rows (FIFO, immutable journal).
    *
    * @param int $expiryTimestamp

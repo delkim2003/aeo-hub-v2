@@ -8,6 +8,7 @@ use Drupal\aeo_challenges\Form\RewardRedeemForm;
 use Drupal\aeo_challenges\Service\CreditServiceInterface;
 use Drupal\aeo_challenges\Service\NotificationServiceInterface;
 use Drupal\Component\Datetime\TimeInterface;
+use Drupal\Component\Utility\Html;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Url;
@@ -171,6 +172,69 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
   }
 
   /**
+   * Displays the credit booking history for the current teamer.
+   *
+   * @return array
+   *   A render array.
+   */
+  public function credits(): array {
+    $userId = (int) $this->currentUser()->id();
+    $balance = $this->creditService->getBalance($userId);
+    $history = $this->creditService->getHistory($userId);
+
+    $sourceLabels = [
+      'challenge_unit' => 'Beitrag',
+      'challenge_bonus' => 'Challenge-Bonus',
+      'social_unit' => 'Social-Beitrag',
+      'mix_bonus' => 'Mix-Bonus',
+      'redeem_debit' => 'Einloesung',
+      'redeem_refund' => 'Rueckbuchung',
+      'expiry_debit' => 'Verfall',
+    ];
+
+    $rows = [];
+    foreach ($history as $entry) {
+      $source = $sourceLabels[$entry['source']] ?? $entry['source'];
+      $expiry = '—';
+      if ($entry['amount'] > 0 && $entry['expires_at'] > 0) {
+        $expiry = date('d.m.Y', (int) $entry['expires_at']);
+      }
+      $rows[] = [
+        ['data' => date('d.m.Y', (int) $entry['created'])],
+        ['data' => Html::escape((string) $source)],
+        ['data' => Html::escape((string) $entry['challenge_title'])],
+        ['data' => sprintf('%+d', (int) $entry['amount'])],
+        ['data' => $expiry],
+      ];
+    }
+
+    return [
+      'balance' => [
+        '#type' => 'html_tag',
+        '#tag' => 'h3',
+        '#value' => $this->t('Guthaben: @credits Credits', ['@credits' => $balance]),
+      ],
+      'heading' => [
+        '#type' => 'html_tag',
+        '#tag' => 'h3',
+        '#value' => $this->t('Meine Credits'),
+      ],
+      'table' => [
+        '#theme' => 'table',
+        '#header' => [
+          $this->t('Datum'),
+          $this->t('Quelle'),
+          $this->t('Challenge'),
+          $this->t('Betrag'),
+          $this->t('Ablaufdatum'),
+        ],
+        '#rows' => $rows,
+        '#empty' => $this->t('Noch keine Buchungen.'),
+      ],
+    ];
+  }
+
+  /**
    * Displays the redemption page for teamers.
    *
    * @return array
@@ -179,6 +243,8 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
   public function redeem(): array {
     $userId = (int) $this->currentUser()->id();
     $balance = $this->creditService->getBalance($userId);
+    $now = $this->time->getRequestTime();
+    $expiring = $this->creditService->getExpiringSummary($userId);
 
     // Fetch pending redemptions for the current user.
     $redemptionStorage = $this->entityTypeManager()->getStorage('team_redemption');
@@ -189,13 +255,17 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       ->sort('created', 'ASC')
       ->execute();
     $pendingSection = [];
+    $openDays = NULL;
     if (!empty($pendingIds)) {
       $pendingRedemptions = $redemptionStorage->loadMultiple($pendingIds);
-      $now = $this->time->getRequestTime();
       $pendingRows = [];
+      $oldestCreated = NULL;
       foreach ($pendingRedemptions as $r) {
         /** @var \Drupal\aeo_challenges\Entity\TeamRedemption $r */
         $created = (int) $r->get('created')->value;
+        if ($oldestCreated === NULL || $created < $oldestCreated) {
+          $oldestCreated = $created;
+        }
         $ageSeconds = max(0, $now - $created);
         $ageDays = (int) floor($ageSeconds / 86400);
         $rewardIdField = $r->get('reward_id')->first();
@@ -218,6 +288,9 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
           ['data' => ['#markup' => $actions]],
         ];
       }
+      if ($oldestCreated !== NULL) {
+        $openDays = (int) ceil(max(0, $now - $oldestCreated) / 86400);
+      }
       $pendingSection = [
         '#prefix' => '<h3>' . t('Deine offenen Einlösungen') . '</h3>',
         '#theme' => 'table',
@@ -237,8 +310,33 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
         '#tag' => 'h3',
         '#value' => $this->t('Dein Guthaben: @credits Credits', ['@credits' => $balance]),
       ],
-      'redeem_form' => $this->formBuilder()->getForm(RewardRedeemForm::class),
     ];
+
+    if ($expiring['date'] !== NULL) {
+      $build['expiring'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t('davon laufen @amount Credits am @date ab', [
+          '@amount' => (int) $expiring['amount'],
+          '@date' => date('d.m.Y', (int) $expiring['date']),
+        ]),
+      ];
+    }
+
+    if ($openDays !== NULL) {
+      $build['pending_note'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t('Offene Einloesung seit @days Tagen', ['@days' => $openDays]),
+      ];
+    }
+
+    $build['credits_link'] = [
+      '#type' => 'link',
+      '#title' => $this->t('Meine Credits'),
+      '#url' => Url::fromRoute('aeo_challenges.teamer_credits'),
+    ];
+    $build['redeem_form'] = $this->formBuilder()->getForm(RewardRedeemForm::class);
 
     if ($pendingSection) {
       $build['pending'] = $pendingSection;

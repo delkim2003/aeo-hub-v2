@@ -71,6 +71,129 @@ final class CreditService implements CreditServiceInterface {
   /**
    * {@inheritdoc}
    */
+  public function getHistory(int $userId): array {
+    $rows = $this->database->select('team_credit', 'c')
+      ->fields('c', ['id', 'amount', 'source', 'challenge_id', 'created', 'expires_at', 'redemption_id'])
+      ->condition('user_id', $userId)
+      ->orderBy('created', 'DESC')
+      ->orderBy('id', 'DESC')
+      ->execute()
+      ->fetchAll();
+
+    $titles = [];
+    $history = [];
+    foreach ($rows as $row) {
+      $challengeId = (int) ($row->challenge_id ?? 0);
+      if ($challengeId > 0 && !array_key_exists($challengeId, $titles)) {
+        $challenge = $this->entityTypeManager->getStorage('team_challenge')->load($challengeId);
+        $title = $challenge ? (string) $challenge->label() : '';
+        $titles[$challengeId] = $title !== '' ? $title : '—';
+      }
+      $history[] = [
+        'id' => (int) $row->id,
+        'amount' => (int) $row->amount,
+        'source' => (string) $row->source,
+        'challenge_id' => $challengeId,
+        'challenge_title' => $challengeId > 0 ? ($titles[$challengeId] ?? '—') : '—',
+        'created' => (int) $row->created,
+        'expires_at' => (int) $row->expires_at,
+        'redemption_id' => (int) ($row->redemption_id ?? 0),
+      ];
+    }
+
+    return $history;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getExpiringSummary(int $userId): array {
+    $rows = $this->database->select('team_credit', 'c')
+      ->fields('c', ['id', 'amount', 'source', 'expires_at', 'reverses_id'])
+      ->condition('user_id', $userId)
+      ->orderBy('created', 'ASC')
+      ->orderBy('id', 'ASC')
+      ->execute()
+      ->fetchAll();
+
+    $remaining = $this->computeFifoRemaining($rows);
+    $has_expiry_debit = [];
+    foreach ($rows as $row) {
+      if ($row->source === 'expiry_debit' && !empty($row->reverses_id)) {
+        $has_expiry_debit[(int) $row->reverses_id] = TRUE;
+      }
+    }
+
+    $amount = 0;
+    $date = NULL;
+    foreach ($rows as $row) {
+      $row_id = (int) $row->id;
+      if ((int) $row->amount <= 0) {
+        continue;
+      }
+      $rest = (int) ($remaining[$row_id] ?? 0);
+      if ($rest <= 0) {
+        continue;
+      }
+      if (!empty($has_expiry_debit[$row_id])) {
+        continue;
+      }
+      $expires_at = (int) $row->expires_at;
+      if ($expires_at <= 0) {
+        continue;
+      }
+      $amount += $rest;
+      if ($date === NULL || $expires_at < $date) {
+        $date = $expires_at;
+      }
+    }
+
+    return ['amount' => $amount, 'date' => $date];
+  }
+
+  /**
+   * Computes the FIFO remaining rest for each positive booking row.
+   *
+   * @param array $user_rows
+   *   The booking rows of one user, sorted created ASC, id ASC.
+   *
+   * @return array
+   *   Map of row ID => remaining rest.
+   */
+  private function computeFifoRemaining(array $user_rows): array {
+    $queue = [];
+    $remaining = [];
+    foreach ($user_rows as $row) {
+      $row_id = (int) $row->id;
+      $amount = (int) $row->amount;
+      if ($amount > 0) {
+        $queue[] = $row_id;
+        $remaining[$row_id] = $amount;
+      }
+      elseif ($amount < 0) {
+        if ($row->source === 'expiry_debit' && !empty($row->reverses_id)) {
+          $remaining[(int) $row->reverses_id] = 0;
+          continue;
+        }
+        $need = -$amount;
+        while ($need > 0 && !empty($queue)) {
+          $front = $queue[0];
+          $take = min($remaining[$front], $need);
+          $remaining[$front] -= $take;
+          $need -= $take;
+          if ($remaining[$front] <= 0) {
+            array_shift($queue);
+          }
+        }
+      }
+    }
+
+    return $remaining;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function expireCredits(int $expiryTimestamp): int {
     $rows = $this->database->select('team_credit', 'c')
       ->fields('c', ['id', 'user_id', 'amount', 'source', 'expires_at', 'reverses_id'])
@@ -93,32 +216,7 @@ final class CreditService implements CreditServiceInterface {
     try {
       $creditStorage = $this->entityTypeManager->getStorage('team_credit');
       foreach ($rows_by_user as $user_id => $user_rows) {
-        $queue = [];
-        $remaining = [];
-        foreach ($user_rows as $row) {
-          $row_id = (int) $row->id;
-          $amount = (int) $row->amount;
-          if ($amount > 0) {
-            $queue[] = $row_id;
-            $remaining[$row_id] = $amount;
-          }
-          elseif ($amount < 0) {
-            if ($row->source === 'expiry_debit' && !empty($row->reverses_id)) {
-              $remaining[(int) $row->reverses_id] = 0;
-              continue;
-            }
-            $need = -$amount;
-            while ($need > 0 && !empty($queue)) {
-              $front = $queue[0];
-              $take = min($remaining[$front], $need);
-              $remaining[$front] -= $take;
-              $need -= $take;
-              if ($remaining[$front] <= 0) {
-                array_shift($queue);
-              }
-            }
-          }
-        }
+        $remaining = $this->computeFifoRemaining($user_rows);
 
         foreach ($user_rows as $row) {
           $row_id = (int) $row->id;
