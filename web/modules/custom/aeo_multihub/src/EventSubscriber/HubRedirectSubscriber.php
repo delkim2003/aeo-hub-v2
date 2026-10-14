@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_multihub\EventSubscriber;
 
+use Drupal\Core\Routing\TrustedRedirectResponse;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -48,14 +48,14 @@ class HubRedirectSubscriber implements EventSubscriberInterface {
     // a) Legacy hub subdomain 'tackle' → canonical subdomain 'schnuere'.
     if ($host === 'tackle.watercraft-fishing.com') {
       $url = 'https://schnuere.watercraft-fishing.com' . $request->getRequestUri();
-      $event->setResponse(new RedirectResponse($url, 301));
+      $event->setResponse(new TrustedRedirectResponse($url, 301));
       return;
     }
 
     // b) Force HTTPS on the production domain.
     if (!$request->isSecure()) {
       $url = 'https://' . $host . $request->getRequestUri();
-      $event->setResponse(new RedirectResponse($url, 301));
+      $event->setResponse(new TrustedRedirectResponse($url, 301));
     }
   }
 
