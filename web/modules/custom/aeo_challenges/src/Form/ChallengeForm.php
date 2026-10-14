@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Form;
 
+use Drupal\aeo_challenges\Service\ChallengeProgressService;
 use Drupal\Core\Entity\ContentEntityForm;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
@@ -19,10 +20,27 @@ final class ChallengeForm extends ContentEntityForm {
   public function form(array $form, FormStateInterface $form_state): array {
     $form = parent::form($form, $form_state);
 
-    foreach (['metric', 'target', 'credits', 'difficulty', 'is_template', 'reward_id', 'unit', 'completed_at', 'month', 'mix_enabled', 'mix_factor_percent'] as $hidden_field) {
+    foreach (['credits', 'difficulty', 'is_template', 'reward_id', 'unit', 'completed_at', 'month', 'mix_enabled', 'mix_factor_percent'] as $hidden_field) {
       if (isset($form[$hidden_field])) {
         $form[$hidden_field]['#access'] = FALSE;
       }
+    }
+
+    $metric_options = [];
+    foreach (ChallengeProgressService::getMetricDefinitions() as $machine_name => $definition) {
+      $metric_options[$machine_name] = $definition['label'] . ' – ' . $definition['description'];
+    }
+    if (isset($form['metric']['widget'][0]['value'])) {
+      $form['metric']['widget'][0]['value']['#type'] = 'select';
+      $form['metric']['widget'][0]['value']['#options'] = $metric_options;
+      $form['metric']['widget'][0]['value']['#required'] = TRUE;
+      $form['metric']['widget'][0]['value']['#description'] = $this->t('Metrik wählen – die Beschreibung zeigt, was gezählt wird.');
+      unset($form['metric']['widget'][0]['value']['#size']);
+      unset($form['metric']['widget'][0]['value']['#maxlength']);
+      unset($form['metric']['widget'][0]['value']['#placeholder']);
+    }
+    if (isset($form['target']['widget'][0]['value'])) {
+      $form['target']['widget'][0]['value']['#description'] = $this->t('Zielwert (z. B. 5 Blog-Posts), muss > 0 sein.');
     }
 
     $form['tabs'] = [
@@ -40,6 +58,8 @@ final class ChallengeForm extends ContentEntityForm {
     ];
     $this->moveFieldInto($form, 'title', 'group_details');
     $this->moveFieldInto($form, 'description', 'group_details');
+    $this->moveFieldInto($form, 'metric', 'group_details');
+    $this->moveFieldInto($form, 'target', 'group_details');
     $this->moveFieldInto($form, 'content_types', 'group_details');
     $this->moveFieldInto($form, 'target_units', 'group_details');
     $this->moveFieldInto($form, 'credits_per_unit', 'group_details');

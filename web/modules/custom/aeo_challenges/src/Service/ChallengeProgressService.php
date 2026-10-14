@@ -24,6 +24,41 @@ final class ChallengeProgressService implements ChallengeProgressServiceInterfac
   ) {}
 
   /**
+   * Returns the metric definitions for team challenges.
+   *
+   * @return array<string, array{label: string, description: string}>
+   *   The metric definitions keyed by machine name.
+   */
+  public static function getMetricDefinitions(): array {
+    return [
+      'nodes_published' => [
+        'label' => 'Veröffentlichte Beiträge',
+        'description' => 'Anzahl aller veröffentlichten Inhalte des Users.',
+      ],
+      'blog_posts' => [
+        'label' => 'Blog-Posts',
+        'description' => 'Anzahl veröffentlichter Blog-Artikel.',
+      ],
+      'products' => [
+        'label' => 'Produkte',
+        'description' => 'Anzahl veröffentlichter Produkt-Inhalte.',
+      ],
+      'promotions' => [
+        'label' => 'Aktionen',
+        'description' => 'Anzahl aktiver Aktions-Inhalte.',
+      ],
+      'high_score_nodes' => [
+        'label' => 'High-Score-Beiträge',
+        'description' => 'Anzahl Beiträge mit AEO-Score ≥ 70.',
+      ],
+      'total_score' => [
+        'label' => 'Gesamtscore',
+        'description' => 'Summe aller AEO-Scores der Beiträge.',
+      ],
+    ];
+  }
+
+  /**
    * {@inheritdoc}
    */
   public function getProgress(int $userId, int $challengeId): array {

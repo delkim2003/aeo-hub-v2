@@ -62,9 +62,18 @@ final class ChallengeCompletionService implements ChallengeCompletionServiceInte
         continue;
       }
 
+      $metric = $challenge->get('metric')->value ?? '';
+      $target = (int) $challenge->get('target')->value;
+      if ($metric === '' || $target <= 0) {
+        continue;
+      }
+
       $progress = $this->progressService->getProgress($userId, $challengeId);
       if ($progress['current'] >= $progress['target']) {
         $credits = (int) $challenge->get('credits')->value;
+        if ($credits === 0) {
+          $credits = (int) $challenge->get('credits_per_unit')->value;
+        }
         $this->creditService->addCredits(
           $userId,
           $challengeId,

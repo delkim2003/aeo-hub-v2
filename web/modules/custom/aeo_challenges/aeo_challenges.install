@@ -492,3 +492,56 @@ function aeo_challenges_update_8011(&$sandbox) {
 
   return t('team_credit: redemption_id/reverses_id installiert, @count Alt-Zeilen per expiry_debit abgelaufen.', ['@count' => $expired]);
 }
+
+/**
+ * T25.3/T25.4: Alt-Metriken migrieren und 0-Credit-Abschluss-Artefakte bereinigen.
+ */
+function aeo_challenges_update_8012(&$sandbox) {
+  $db = \Drupal::database();
+  $definitions = \Drupal\aeo_challenges\Service\ChallengeProgressService::getMetricDefinitions();
+
+  $sandbox['metrics_migrated'] = 0;
+  $sandbox['zero_credit_rows'] = 0;
+  $sandbox['completion_markers'] = 0;
+
+  // a) Ungueltige Alt-Metriken migrieren: 'blog_post' -> 'blog_posts',
+  // 'beitraege' -> 'nodes_published', alle uebrigen nicht-leeren Werte ohne
+  // gueltigen Maschinennamen -> 'nodes_published'. Leere Werte (''/NULL)
+  // bleiben unangetastet.
+  $metric_map = ['blog_post' => 'blog_posts', 'beitraege' => 'nodes_published'];
+  $rows = $db->query("SELECT id, metric FROM {team_challenge} WHERE metric IS NOT NULL AND metric <> ''")->fetchAll();
+  foreach ($rows as $row) {
+    if (isset($definitions[$row->metric])) {
+      continue;
+    }
+    $new_metric = $metric_map[$row->metric] ?? 'nodes_published';
+    $db->query('UPDATE {team_challenge} SET metric = :metric WHERE id = :id', [
+      ':metric' => $new_metric,
+      ':id' => $row->id,
+    ]);
+    $sandbox['metrics_migrated']++;
+  }
+
+  // b) 0-Credit-Artefakte aus automatischen Challenge-Abschluessen entfernen:
+  // team_credit-Buchungen ohne Betrag plus passende Completion-Marker.
+  $artifacts = $db->query("SELECT id, user_id, challenge_id FROM {team_credit} WHERE amount = 0 AND source LIKE :source", [
+    ':source' => 'Challenge completed:%',
+  ])->fetchAll();
+  foreach ($artifacts as $row) {
+    if ($row->user_id && $row->challenge_id) {
+      $sandbox['completion_markers'] += (int) $db->delete('aeo_challenge_completions')
+        ->condition('user_id', $row->user_id)
+        ->condition('challenge_id', $row->challenge_id)
+        ->execute();
+    }
+    $sandbox['zero_credit_rows'] += (int) $db->delete('team_credit')
+      ->condition('id', $row->id)
+      ->execute();
+  }
+
+  return t('@metrics Metriken migriert, @credits 0-Credit-Buchungen + @markers Marker entfernt.', [
+    '@metrics' => $sandbox['metrics_migrated'],
+    '@credits' => $sandbox['zero_credit_rows'],
+    '@markers' => $sandbox['completion_markers'],
+  ]);
+}
