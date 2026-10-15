@@ -159,14 +159,19 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
     $transaction = $this->database->startTransaction('aeo_challenges_social_approve');
     try {
       if ($challenge instanceof TeamChallenge && (string) $challenge->get('status')->value === 'active') {
-        // PATCH-2026-10-15-027: content_types beachten – 'social' muss erlaubt sein.
+        // PATCH-V1: content_types beachten – 'social' für reine Bild-Einreichungen,
+        // 'video' für Einreichungen mit Video. Leeres content_types = alle Typen.
         $type_allowed = TRUE;
         if (!$challenge->get('content_types')->isEmpty()) {
           $allowed = array_map('trim', explode(',', mb_strtolower((string) $challenge->get('content_types')->value)));
-          $type_allowed = in_array('social', $allowed, TRUE);
+          // Prüfen ob die Einreichung ein Video hat.
+          $has_video = !$this->submission->get('video')->isEmpty();
+          $expected_type = $has_video ? 'video' : 'social';
+          $type_allowed = in_array($expected_type, $allowed, TRUE);
           if (!$type_allowed) {
-            $this->logger->warning('Challenge @cid: Content-Typ social ist nicht in content_types (@ct) – Einreichung @sid wird nicht gutgeschrieben.', [
+            $this->logger->warning('Challenge @cid: Content-Typ @expected ist nicht in content_types (@ct) – Einreichung @sid wird nicht gutgeschrieben.', [
               '@cid' => $challenge_id,
+              '@expected' => $expected_type,
               '@ct' => (string) $challenge->get('content_types')->value,
               '@sid' => $submission_id,
             ]);

@@ -100,14 +100,15 @@ final class SocialSubmissionForm extends FormBase {
       // (offene Enden inklusive) — deckt alle 4 Faelle ab, auch "nur end_date".
       $in_window = (!$start || $now >= strtotime((string) $start))
         && (!$end || $now <= strtotime((string) $end));
-      // PATCH-2026-10-15-027: Nur Challenges, die auch Social zaehlen
-      // (content_types leer = alle Typen, sonst muss 'social' dabei sein).
-      $social_ok = TRUE;
+      // PATCH-2026-10-15-027 / PATCH-V1: content_types = zentrale Filter-Dimension.
+      // Dropdown zeigt ALLE Challenges mit 'social' ODER 'video'
+      // (content_types leer = alle Typen, ungefiltert zeigen).
+      $type_ok = TRUE;
       if (!$challenge->get('content_types')->isEmpty()) {
         $cts = array_map('trim', explode(',', mb_strtolower((string) $challenge->get('content_types')->value)));
-        $social_ok = in_array('social', $cts, TRUE);
+        $type_ok = in_array('social', $cts, TRUE) || in_array('video', $cts, TRUE);
       }
-      if ($in_window && $social_ok) {
+      if ($in_window && $type_ok) {
         $options[(int) $challenge->id()] = $challenge->label();
       }
     }
@@ -228,6 +229,53 @@ final class SocialSubmissionForm extends FormBase {
         $form_state->setErrorByName('video', $this->t('Datei @name: Videotyp nicht erlaubt.', [
           '@name' => $video_file->getFilename(),
         ]));
+      }
+    }
+
+    // PATCH-V1: Cross-Validation Video ↔ Challenge content_types.
+    // Video-Einreichung → Challenge muss 'video' in content_types haben.
+    // Nur-Bilder → Challenge muss 'social' in content_types haben.
+    // Leeres content_types = alle Typen erlaubt (kein Block).
+    $challenge_id = (int) $form_state->getValue('challenge_id');
+    if ($challenge_id > 0) {
+      $challenge = $this->entityTypeManager->getStorage('team_challenge')->load($challenge_id);
+      if ($challenge && !$challenge->get('content_types')->isEmpty()) {
+        $allowed_cts = array_map('trim', explode(',', mb_strtolower((string) $challenge->get('content_types')->value)));
+        $has_video = !empty($video_files);
+        if ($has_video && !in_array('video', $allowed_cts, TRUE)) {
+          $form_state->setErrorByName('video', $this->t('Diese Challenge (@title) akzeptiert keine Video-Einreichungen. Bitte wähle eine Challenge mit Video-Unterstützung.', [
+            '@title' => $challenge->label(),
+          ]));
+        }
+        elseif (!$has_video && !in_array('social', $allowed_cts, TRUE)) {
+          $form_state->setErrorByName('video', $this->t('Diese Challenge (@title) akzeptiert nur Video-Einreichungen. Bitte lade ein Video hoch oder wähle eine andere Challenge.', [
+            '@title' => $challenge->label(),
+          ]));
+        }
+      }
+    }
+
+    // PATCH-V2: Video-Dauer-Warnung (30-60s). Warnung via Messenger,
+    // Upload geht IMMER durch — KEIN form_error.
+    foreach ($video_files as $video_file) {
+      $real = (string) \Drupal::service('file_system')->realpath($video_file->getFileUri());
+      $duration = \Drupal\aeo_challenges\VideoDuration::getDuration($real);
+      if ($duration !== NULL) {
+        if ($duration < 30.0 || $duration > 60.0) {
+          $this->messenger()->addWarning($this->t(
+            'Video "@name" ist @duration Sekunden lang — Reels brauchen 30–60 Sekunden.',
+            [
+              '@name' => $video_file->getFilename(),
+              '@duration' => number_format($duration, 1),
+            ]
+          ));
+        }
+      }
+      else {
+        \Drupal::logger('aeo_challenges')->notice(
+          'Video-Dauer für "@name" (Submission) nicht lesbar — kein MP4/MOV?',
+          ['@name' => $video_file->getFilename()]
+        );
       }
     }
 

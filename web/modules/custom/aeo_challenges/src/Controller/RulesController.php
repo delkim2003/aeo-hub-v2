@@ -46,6 +46,11 @@ final class RulesController extends ControllerBase implements ContainerInjection
       ],
       [
         '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t('Videos & Reels: Videos müssen 30–60 Sekunden lang sein, um als Reels verarbeitet werden zu können. Kürzere oder längere Videos kannst du einreichen (das System warnt dich), sie eignen sich aber nicht als Reels. Video-Challenges werden mit eigenen Credits gewertet.'),
+      ],
+      [
+        '#type' => 'html_tag',
         '#tag' => 'h2',
         '#value' => $this->t('Credits'),
       ],
