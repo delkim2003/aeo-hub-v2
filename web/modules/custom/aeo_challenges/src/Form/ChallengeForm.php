@@ -122,12 +122,32 @@ final class ChallengeForm extends ContentEntityForm {
   public function validateForm(array &$form, FormStateInterface $form_state): void {
     parent::validateForm($form, $form_state);
 
-    $start = $form_state->getValue('start_date');
-    $end = $form_state->getValue('end_date');
+    $start = self::normalizeDateValue($form_state->getValue('start_date'));
+    $end = self::normalizeDateValue($form_state->getValue('end_date'));
 
-    if ($start && $end && strtotime((string) $end) < strtotime((string) $start)) {
+    if ($start && $end && strtotime($end) < strtotime($start)) {
       $form_state->setErrorByName('end_date', $this->t('Das End-Datum darf nicht vor dem Start-Datum liegen.'));
     }
+  }
+
+  /**
+   * Normalisiert den Form-Wert eines datetime-Feldes (Widget liefert Arrays).
+   *
+   * @param mixed $raw
+   *   Der Form-Wert: Array ['value' => ['date' => ..., 'time' => ...]] oder String.
+   *
+   * @return string
+   *   Datums-String fuer strtotime() (leer, wenn unvollstaendig).
+   */
+  private static function normalizeDateValue($raw): string {
+    if (!is_array($raw)) {
+      return trim((string) $raw);
+    }
+    $value = $raw['value'] ?? $raw;
+    if (is_array($value)) {
+      return trim(($value['date'] ?? '') . ' ' . ($value['time'] ?? ''));
+    }
+    return trim((string) $value);
   }
 
   /**
