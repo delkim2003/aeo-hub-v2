@@ -7,6 +7,8 @@ namespace Drupal\aeo_challenges\Controller;
 use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
+use Drupal\Core\File\FileSystemInterface;
+use Drupal\Core\Messenger\MessengerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\Core\Url;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -21,10 +23,31 @@ use ZipArchive;
 final class SocialDownloadController extends ControllerBase implements ContainerInjectionInterface {
 
   /**
+   * The file system service.
+   *
+   * @var \Drupal\Core\File\FileSystemInterface
+   */
+  private readonly FileSystemInterface $fileSystem;
+
+  /**
+   * Constructs a SocialDownloadController.
+   */
+  public function __construct(
+    FileSystemInterface $fileSystem,
+    MessengerInterface $messenger,
+  ) {
+    $this->fileSystem = $fileSystem;
+    $this->messenger = $messenger;
+  }
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): self {
-    return new self();
+    return new self(
+      $container->get('file_system'),
+      $container->get('messenger'),
+    );
   }
 
   /**
@@ -77,16 +100,17 @@ final class SocialDownloadController extends ControllerBase implements Container
    */
   public function zip(TeamSocialSubmission $team_social_submission): Response {
     $submissionId = (int) $team_social_submission->id();
-    $fileSystem = \Drupal::service('file_system');
-    $zipPath = $fileSystem->getTempDirectory() . '/social-zip-' . $submissionId . '-' . uniqid() . '.zip';
+    $zipPath = $this->fileSystem->getTempDirectory() . '/social-zip-' . $submissionId . '-' . uniqid() . '.zip';
     $zip = new ZipArchive();
-    $zip->open($zipPath, ZipArchive::CREATE);
+    if ($zip->open($zipPath, ZipArchive::CREATE) !== TRUE) {
+      throw new NotFoundHttpException('ZIP konnte nicht erstellt werden.');
+    }
 
     $submissionDir = 'submission-' . $submissionId;
 
     // ZipArchive kann keine Stream-Wrapper -> echte Pfade via realpath().
     foreach ($team_social_submission->get('images')->referencedEntities() as $image) {
-      $real = $fileSystem->realpath($image->getFileUri());
+      $real = $this->fileSystem->realpath($image->getFileUri());
       if (!$real || !$zip->addFile($real, $submissionDir . '/' . $image->getFilename())) {
         $zip->close();
         unlink($zipPath);
@@ -94,7 +118,7 @@ final class SocialDownloadController extends ControllerBase implements Container
       }
     }
     foreach ($team_social_submission->get('video')->referencedEntities() as $video) {
-      $real = $fileSystem->realpath($video->getFileUri());
+      $real = $this->fileSystem->realpath($video->getFileUri());
       if (!$real || !$zip->addFile($real, $submissionDir . '/' . $video->getFilename())) {
         $zip->close();
         unlink($zipPath);
@@ -106,7 +130,7 @@ final class SocialDownloadController extends ControllerBase implements Container
     if ($zip->numFiles === 0) {
       $zip->close();
       @unlink($zipPath);
-      \Drupal::messenger()->addStatus($this->t('Diese Einreichung enthält keine Dateien.'));
+      $this->messenger->addStatus($this->t('Diese Einreichung enthält keine Dateien.'));
       return new RedirectResponse(Url::fromRoute('aeo_challenges.admin_social_reviews')->toString());
     }
 
@@ -131,16 +155,17 @@ final class SocialDownloadController extends ControllerBase implements Container
       ->condition('status', 'pending')
       ->execute();
 
-    $fileSystem = \Drupal::service('file_system');
-    $zipPath = $fileSystem->getTempDirectory() . '/social-zip-all-' . uniqid() . '.zip';
+    $zipPath = $this->fileSystem->getTempDirectory() . '/social-zip-all-' . uniqid() . '.zip';
     $zip = new ZipArchive();
-    $zip->open($zipPath, ZipArchive::CREATE);
+    if ($zip->open($zipPath, ZipArchive::CREATE) !== TRUE) {
+      throw new NotFoundHttpException('ZIP konnte nicht erstellt werden.');
+    }
 
     /** @var \Drupal\aeo_challenges\Entity\TeamSocialSubmission $submission */
     foreach ($storage->loadMultiple($ids) as $submission) {
       $submissionDir = 'submission-' . $submission->id();
       foreach ($submission->get('images')->referencedEntities() as $image) {
-        $real = $fileSystem->realpath($image->getFileUri());
+        $real = $this->fileSystem->realpath($image->getFileUri());
         if (!$real || !$zip->addFile($real, $submissionDir . '/' . $image->getFilename())) {
           $zip->close();
           unlink($zipPath);
@@ -148,7 +173,7 @@ final class SocialDownloadController extends ControllerBase implements Container
         }
       }
       foreach ($submission->get('video')->referencedEntities() as $video) {
-        $real = $fileSystem->realpath($video->getFileUri());
+        $real = $this->fileSystem->realpath($video->getFileUri());
         if (!$real || !$zip->addFile($real, $submissionDir . '/' . $video->getFilename())) {
           $zip->close();
           unlink($zipPath);
@@ -161,7 +186,7 @@ final class SocialDownloadController extends ControllerBase implements Container
     if ($zip->numFiles === 0) {
       $zip->close();
       @unlink($zipPath);
-      \Drupal::messenger()->addStatus($this->t('Keine herunterladbaren Dateien vorhanden.'));
+      $this->messenger->addStatus($this->t('Keine herunterladbaren Dateien vorhanden.'));
       return new RedirectResponse(Url::fromRoute('aeo_challenges.admin_social_reviews')->toString());
     }
 
