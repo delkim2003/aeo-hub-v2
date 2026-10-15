@@ -161,7 +161,8 @@ final class ChatApiController extends ControllerBase {
           0,
         );
       }
-      catch (\Throwable) {
+      catch (\Throwable $e) {
+        \Drupal::logger('aeo_hub')->warning('Chat logging failed (no contexts): @msg', ['@msg' => $e->getMessage()]);
       }
       return new JsonResponse([
         'answer' => 'Zu diesem Thema habe ich leider keine Informationen. Versuche eine andere Formulierung.',
@@ -180,7 +181,8 @@ final class ChatApiController extends ControllerBase {
           0,
         );
       }
-      catch (\Throwable) {
+      catch (\Throwable $e) {
+        \Drupal::logger('aeo_hub')->warning('Chat logging failed (low score): @msg', ['@msg' => $e->getMessage()]);
       }
       return new JsonResponse([
         'answer' => 'Zu diesem Thema habe ich leider keine Informationen. Versuche eine andere Formulierung.',
@@ -226,8 +228,9 @@ final class ChatApiController extends ControllerBase {
         $degraded,
       );
     }
-    catch (\Throwable) {
-    }
+    catch (\Throwable $e) {
+        \Drupal::logger('aeo_hub')->warning('Chat logging failed (answer): @msg', ['@msg' => $e->getMessage()]);
+      }
 
     $history[] = ['role' => 'user', 'content' => $question];
     $history[] = ['role' => 'assistant', 'content' => $result['answer']];

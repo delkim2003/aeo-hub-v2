@@ -454,7 +454,8 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       $json = $this->jsonLdGenerator->generateForNode($node);
       return $json !== '' && json_decode($json) !== NULL;
     }
-    catch (\Throwable) {
+    catch (\Throwable $e) {
+      \Drupal::logger('aeo_analytics')->warning('JSON-LD check failed: @msg', ['@msg' => $e->getMessage()]);
       return FALSE;
     }
   }
@@ -487,7 +488,8 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       try {
         return $this->chatAnalytics->getStats(30);
       }
-      catch (\Throwable) {
+      catch (\Throwable $e) {
+        \Drupal::logger('aeo_analytics')->warning('Chat analytics stats failed: @msg', ['@msg' => $e->getMessage()]);
         return [];
       }
     });
@@ -501,7 +503,8 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       try {
         return $this->chatAnalytics->generateBusinessReport(30);
       }
-      catch (\Throwable) {
+      catch (\Throwable $e) {
+        \Drupal::logger('aeo_analytics')->warning('Chat analytics stats failed: @msg', ['@msg' => $e->getMessage()]);
         return [];
       }
     });
@@ -515,7 +518,8 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       try {
         return $this->llmTracker->getStats();
       }
-      catch (\Throwable) {
+      catch (\Throwable $e) {
+        \Drupal::logger('aeo_analytics')->warning('LLM tracker stats failed: @msg', ['@msg' => $e->getMessage()]);
         return ['total_calls' => 0, 'total_tokens' => 0, 'avg_duration' => 0.0];
       }
     });
@@ -529,7 +533,8 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       try {
         return array_slice($this->llmTracker->getRecords(), 0, $limit);
       }
-      catch (\Throwable) {
+      catch (\Throwable $e) {
+        \Drupal::logger('aeo_analytics')->warning('Chat analytics stats failed: @msg', ['@msg' => $e->getMessage()]);
         return [];
       }
     });

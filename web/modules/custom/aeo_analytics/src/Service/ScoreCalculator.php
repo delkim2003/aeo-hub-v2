@@ -179,7 +179,8 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
         return 15;
       }
     }
-    catch (\Throwable) {
+    catch (\Throwable $e) {
+      \Drupal::logger('aeo_analytics')->warning('JSON-LD generation failed: @msg', ['@msg' => $e->getMessage()]);
     }
     return 0;
   }

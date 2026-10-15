@@ -335,6 +335,7 @@ function aeo_multihub_page_attachments(array &$attachments): void {
       }
     }
     catch (\Exception $e) {
+      \Drupal::logger('aeo_multihub')->warning('Node JSON-LD generation failed: @msg', ['@msg' => $e->getMessage()]);
       // Silently skip if JSON-LD generation fails.
     }
   }
@@ -354,6 +355,7 @@ function aeo_multihub_page_attachments(array &$attachments): void {
       }
     }
     catch (\Exception $e) {
+      \Drupal::logger('aeo_multihub')->warning('Site JSON-LD generation failed: @msg', ['@msg' => $e->getMessage()]);
       // Silently skip if JSON-LD generation fails.
     }
   }

@@ -163,7 +163,8 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
         ];
       }
     }
-    catch (\Throwable) {
+    catch (\Throwable $e) {
+      \Drupal::logger('aeo_hub')->warning('llms.txt generation failed while listing nodes: @msg', ['@msg' => $e->getMessage()]);
     }
 
     return $items;
