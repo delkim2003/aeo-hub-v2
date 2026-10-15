@@ -57,3 +57,35 @@ body {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Status-Messages GLOBAL (alle Frontend-Seiten via preprocess_page):
+   Formular-Fehler (FormErrorHandler -> Messenger) + Erfolgsmeldungen.
+   Vorher nur auf der Contact-Seite sichtbar = stiller Stillstand sonst. */
+.page__messages {
+  max-width: 40rem;
+  margin: 1.5rem auto 1rem;
+  text-align: center;
+}
+.page__messages [data-drupal-messages] > div {
+  background: var(--aeo-surface-container-high, #e5eadb);
+  color: #181d14;
+  padding: 1rem 1.25rem;
+  border-radius: var(--aeo-radius, 8px);
+  border: var(--aeo-hairline, 1px solid rgba(0, 0, 0, 0.12));
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 0.5rem;
+}
+.page__messages .messages--error {
+  background: #7f1d1d;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+.page__messages h2.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

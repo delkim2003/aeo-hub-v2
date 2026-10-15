@@ -19,6 +19,9 @@
   </header>
   <main role="main" class="page__main">
     <a id="main-content" tabindex="-1"></a>
+    {% if status_messages %}
+      <div class="page__messages">{{ status_messages }}</div>
+    {% endif %}
     {{ page.content }}
   </main>
   {% include '@aeo_theme/layout/_footer_shared.html.twig' %}

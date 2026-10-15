@@ -21,6 +21,9 @@
     <div class="login-page__box">
       <h1 class="login-page__title">ANMELDEN</h1>
       <div class="login-page__divider"></div>
+      {% if status_messages %}
+        <div class="page__messages">{{ status_messages }}</div>
+      {% endif %}
       {{ page.content }}
       <a href="/user/password" class="login-page__link">Passwort vergessen?</a>
     </div>

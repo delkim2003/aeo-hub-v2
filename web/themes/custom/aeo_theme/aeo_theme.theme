@@ -259,6 +259,11 @@ function aeo_theme_preprocess_page(array &$variables): void {
   $variables['footer_legal_links'] = aeo_theme_get_legal_footer_links();
   $variables['login_url'] = Url::fromRoute('user.login', [], ['absolute' => FALSE])->toString();
 
+  // Status-Messages (Messenger + Formular-Fehler via FormErrorHandler) auf ALLEN
+  // Frontend-Seiten rendern — das Theme hat keine 'messages'-Region; ohne diesen
+  // Block bleiben Erfolgs- und Fehlermeldungen unsichtbar (stiller Stillstand).
+  $variables['status_messages'] = ['#type' => 'status_messages'];
+
   // Footer-Kontaktdaten aus Hub-Entity (auf ALLEN Seiten, nicht nur front).
   $hub_id = 'default';
   try {
