@@ -38,6 +38,13 @@ final class ShopifyWebhookController extends ControllerBase {
    *
    */
   public function receive(Request $request): JsonResponse {
+    // Rate limiting: max 120 requests per minute per client IP.
+    // High threshold to accommodate Shopify retries.
+    $ip = $request->getClientIp();
+    if (!\Drupal::flood()->isAllowed('aeo_shopify_webhook', 120, 60, $ip)) {
+      return new JsonResponse(['error' => 'Too many requests'], 429);
+    }
+    \Drupal::flood()->register('aeo_shopify_webhook', 60, $ip);
     // Route restricted to POST via routing YAML; explicit guard for D11.4 method-check bypass.
     if (!$request->isMethod('POST')) {
       return new JsonResponse(['error' => 'Method not allowed'], 405);

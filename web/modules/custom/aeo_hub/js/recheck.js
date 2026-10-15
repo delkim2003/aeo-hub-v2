@@ -36,7 +36,10 @@
 
           fetch('/aeo-api/recheck-text', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-Token': drupalSettings.aeo_hub.recheckToken || '',
+            },
             body: JSON.stringify({ text: text }),
           })
             .then(function (response) {

@@ -44,6 +44,12 @@ final class LiveScoreController extends ControllerBase {
     if (!$request->isMethod('POST')) {
       return new JsonResponse(['error' => 'Method not allowed'], 405);
     }
+    // Flood protection: max 30 requests per minute per client IP.
+    $floodId = $request->getClientIp();
+    if (!\Drupal::flood()->isAllowed('aeo_live_score', 30, 60, $floodId)) {
+      return new JsonResponse(['error' => 'Zu viele Anfragen, bitte kurz warten.'], 429);
+    }
+    \Drupal::flood()->register('aeo_live_score', 60, $floodId);
     $token = $request->headers->get('X-CSRF-Token', '');
     if (!$this->csrfTokenGenerator->validate($token)) {
       return new JsonResponse(['error' => 'Invalid CSRF token'], 403);

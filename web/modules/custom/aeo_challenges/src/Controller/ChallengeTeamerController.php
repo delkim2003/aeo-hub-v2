@@ -425,6 +425,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     $userId = (int) $this->currentUser()->id();
     $storage = $this->entityTypeManager()->getStorage('team_social_submission');
     $ids = $storage->getQuery()
+      // Query is user-scoped: accessCheck(FALSE) safe because filtered by current user_id.
       ->accessCheck(FALSE)
       ->condition('user_id', $userId)
       ->condition('status', 'pending')
