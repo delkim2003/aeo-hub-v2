@@ -1,0 +1,4 @@
+services:
+  logger.channel.aeo_feedback:
+    parent: logger.channel_base
+    arguments: ['aeo_feedback']
