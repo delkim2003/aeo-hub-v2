@@ -100,7 +100,14 @@ final class SocialSubmissionForm extends FormBase {
       // (offene Enden inklusive) — deckt alle 4 Faelle ab, auch "nur end_date".
       $in_window = (!$start || $now >= strtotime((string) $start))
         && (!$end || $now <= strtotime((string) $end));
-      if ($in_window) {
+      // PATCH-2026-10-15-027: Nur Challenges, die auch Social zaehlen
+      // (content_types leer = alle Typen, sonst muss 'social' dabei sein).
+      $social_ok = TRUE;
+      if (!$challenge->get('content_types')->isEmpty()) {
+        $cts = array_map('trim', explode(',', mb_strtolower((string) $challenge->get('content_types')->value)));
+        $social_ok = in_array('social', $cts, TRUE);
+      }
+      if ($in_window && $social_ok) {
         $options[(int) $challenge->id()] = $challenge->label();
       }
     }

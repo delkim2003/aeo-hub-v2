@@ -579,6 +579,19 @@ final class ChallengeAdminController extends ControllerBase implements Container
     $transaction = $this->database->startTransaction('aeo_challenges_social_approve');
     try {
       if ($challenge instanceof TeamChallenge && $challenge->get('status')->value === 'active') {
+        // PATCH-2026-10-15-027: content_types beachten – 'social' muss erlaubt sein.
+        $type_allowed = TRUE;
+        if (!$challenge->get('content_types')->isEmpty()) {
+          $allowed = array_map('trim', explode(',', mb_strtolower((string) $challenge->get('content_types')->value)));
+          $type_allowed = in_array('social', $allowed, TRUE);
+          if (!$type_allowed) {
+            $this->getLogger('aeo_challenges')->warning('Challenge @cid: Content-Typ social ist nicht in content_types (@ct) – Einreichung @sid wird nicht gutgeschrieben.', [
+              '@cid' => $challenge_id,
+              '@ct' => (string) $challenge->get('content_types')->value,
+              '@sid' => $submission_id,
+            ]);
+          }
+        }
         $contribution_storage = $this->entityTypeManager()->getStorage('team_contribution');
         $existing_ids = $contribution_storage->getQuery()
           ->accessCheck(FALSE)
@@ -586,7 +599,7 @@ final class ChallengeAdminController extends ControllerBase implements Container
           ->condition('ref_id', $submission_id)
           ->range(0, 1)
           ->execute();
-        if (empty($existing_ids)) {
+        if (empty($existing_ids) && $type_allowed) {
           $credits = (int) $challenge->get('credits_per_unit')->value;
           $contribution = $contribution_storage->create([
             'ref_type' => 'social',
