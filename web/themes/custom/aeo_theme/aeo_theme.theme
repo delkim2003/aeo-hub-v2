@@ -1423,62 +1423,161 @@ function aeo_theme_preprocess_views_view_unformatted__autoren(array &$variables)
  * Produktbereiche (Views-Seite /produkte): area_cards für die product-area-card-SDC bauen.
  *
  * Wird von views-view-unformatted--produktbereiche.html.twig genutzt.
- * Backend-changeable: Alle Werte kommen aus den aeo_hub-Entities (loadMultiple),
- * der 'default'-Hub wird rausgefiltert, dann wird nach hub_id sortiert (ksort).
- * KEINE Hardcodes — jeder Card-Prop ist aus einem Hub-Feld abgeleitet.
+ * Nur publizierte/aktive Hubs (boilies, tackle) — KEIN default, KEIN bekleidung.
+ * Produkt-Sektion wird auf dem Haupt-Hub NICHT gerendert.
+ *
+ * @see aeo_theme_build_area_card()
  */
 function aeo_theme_preprocess_views_view_unformatted__produktbereiche(array &$variables): void {
+  // Nur die beiden aktiven Sub-Hubs — feste Reihenfolge, feste Editorial-Texte.
+  $active_hub_ids = ['boilies', 'tackle'];
+
+  // Editoriale Kicker + Beschreibungen aus dem Stitch-Design (1:1).
+  $hub_editorial = [
+    'boilies' => [
+      'kicker' => 'KÖDER & ATTRACTORS',
+      'title' => 'BOILIES & CO.',
+      'description' => 'Handgefertigte Nährstoffbomben, enzymatisch aufgeschlossene Boilies und intensive Attraktoren – abgestimmt auf jede Jahreszeit und Wassertemperatur.',
+    ],
+    'tackle' => [
+      'kicker' => 'TERMINAL TACKLE & MAINLINES',
+      'title' => 'SCHNÜRE & ENDGAME',
+      'description' => 'Extrem abriebfeste Hauptschnüre, geschmeidiges Hooklink-Material und teflonbeschichtete Haken für maximale Tragkraft und unauffällige Präsentation.',
+    ],
+  ];
+
+  $storage = \Drupal::entityTypeManager()->getStorage('aeo_hub');
   $cards = [];
-  $hubs = \Drupal::entityTypeManager()->getStorage('aeo_hub')->loadMultiple();
-  usort($hubs, static function ($a, $b): int {
-    $weight_a = (int) ($a->hasField('sort_weight') ? $a->get('sort_weight')->value : 100);
-    $weight_b = (int) ($b->hasField('sort_weight') ? $b->get('sort_weight')->value : 100);
-    return $weight_a <=> $weight_b ?: strcmp($a->id(), $b->id());
-  });
-  foreach ($hubs as $hub) {
-    if (!$hub instanceof \Drupal\aeo_multihub\Entity\Hub || $hub->id() === 'default') {
+  foreach ($active_hub_ids as $hub_id) {
+    $hub = $storage->load($hub_id);
+    if (!$hub instanceof \Drupal\aeo_multihub\Entity\Hub) {
       continue;
     }
-    $cards[] = aeo_theme_build_area_card($hub);
+    $editorial = $hub_editorial[$hub_id] ?? [];
+    $cards[] = aeo_theme_build_area_card($hub, $editorial['kicker'] ?? '', $editorial['title'] ?? '', $editorial['description'] ?? '');
   }
-  // Index 0,1,2 … → Template alterniert reversed über loop.index0.
-  $variables['area_cards'] = array_values($cards);
-  aeo_theme_build_product_section_items($variables);
+  $variables['area_cards'] = $cards;
+
+  // Produkt-Sektion auf dem Haupt-Hub NICHT rendern.
+  $variables['product_items'] = [];
+
+  // Abschluss-Bereich (Stitch-Design).
+  $variables['closing_headline'] = 'HÖCHSTE PRÄZISION. KEINE KOMPROMISSE.';
+  $variables['closing_text'] = 'Jedes Produkt wird unter härtesten Bedingungen von unseren Teamanglern getestet und verfeinert.';
+  $variables['closing_link_label'] = 'Alle Produktwelten im Überblick ansehen';
+  $variables['closing_link_url'] = '/produkte';
+}
+
+/**
+ * Liefert das Produktfoto (field_shopify_image_url) des neuesten publizierten
+ * Produkt-Nodes, der per category_mapping zu diesem Hub passt.
+ *
+ * Filter-Logik identisch zu aeo_theme_get_product_items().
+ *
+ * @param string $hub_id
+ *   Die Hub-ID (z.B. 'boilies').
+ *
+ * @return string
+ *   Bild-URL oder leerer String.
+ */
+function _aeo_theme_get_hub_product_image(string $hub_id): string {
+  try {
+    $hub = \Drupal::entityTypeManager()->getStorage('aeo_hub')->load($hub_id);
+    if (!$hub) {
+      return '';
+    }
+    $mapping_raw = $hub->get('category_mapping')->value ?? '';
+    if (empty($mapping_raw)) {
+      return '';
+    }
+    $decoded = json_decode($mapping_raw, TRUE);
+    if (!is_array($decoded)) {
+      return '';
+    }
+    $product_types = array_map('strtolower', $decoded['product_types'] ?? []);
+    $tags = array_map('strtolower', $decoded['tags'] ?? []);
+    if (empty($product_types) && empty($tags)) {
+      return '';
+    }
+
+    $query = \Drupal::entityQuery('node')
+      ->condition('type', 'product')
+      ->condition('status', 1)
+      ->sort('created', 'DESC')
+      ->addTag('aeo_hub_cross_hub')
+      ->accessCheck(TRUE);
+
+    $nids = $query->execute();
+    if (empty($nids)) {
+      return '';
+    }
+
+    $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple($nids);
+    foreach ($nodes as $node) {
+      $product_type = strtolower((string) ($node->get('field_shopify_product_type')->value ?? ''));
+      $matches_product_type = in_array($product_type, $product_types, TRUE);
+
+      $matches_tags = FALSE;
+      if (!$matches_product_type) {
+        $tags_raw = strtolower((string) ($node->get('field_shopify_tags')->value ?? ''));
+        $tags_wrapped = ',' . $tags_raw . ',';
+        foreach ($tags as $tag) {
+          if ($tag !== '' && strpos($tags_wrapped, ',' . $tag . ',') !== FALSE) {
+            $matches_tags = TRUE;
+            break;
+          }
+        }
+      }
+
+      if ($matches_product_type || $matches_tags) {
+        $image_url = (string) ($node->get('field_shopify_image_url')->value ?? '');
+        if ($image_url !== '') {
+          return $image_url;
+        }
+      }
+    }
+  }
+  catch (\Exception) {
+  }
+
+  return '';
 }
 
 /**
  * Baut aus einer Hub-Entity ein Product-Area-Card-Props-Array (SDC-Props).
  *
- * Data-Mapping (Stitch produktbereiche, Z.132-143):
- *  - title:       hub_name, in Großbuchstaben (mb_strtoupper)
- *  - description: hero_subtitle
- *  - chips:       category_mapping (JSON) → product_types, Fallback tags, max. 6, uppercase
- *  - image_url:   hero_image (media) → field_media_image (File) via file_url_generator
+ * Data-Mapping (Stitch produktbereiche):
+ *  - kicker:      übergeben (fest aus Stitch-Design)
+ *  - title:       übergeben (fest aus Stitch-Design)
+ *  - description: übergeben (fest aus Stitch-Design)
+ *  - chips:       category_mapping (JSON) → product_types, max. 5, uppercase
+ *  - image_url:   field_shopify_image_url des neuesten passenden Produkts
+ *                 (Fallback: hero_image, dann statische ref/)
  *  - image_alt:   hub_name
- *  - link_url:    https://[subdomain].watercraft.com (leer → '#')
- *  - link_label:  'ZUM HUB'
+ *  - link_url:    https://[subdomain].watercraft-fishing.com (leer → '#')
+ *  - link_label:  'ZUM HUB →'
+ *  - cta_style:   'primary'
+ *  - reversed:    wird im Template über loop.index0 gesteuert
  *
  * @param \Drupal\aeo_multihub\Entity\Hub $hub
  *   Die Hub-Entity (nicht 'default').
+ * @param string $kicker
+ *   Editorial-Kicker aus dem Stitch-Design.
+ * @param string $title
+ *   Editorial-Titel aus dem Stitch-Design.
+ * @param string $description
+ *   Editorial-Beschreibung aus dem Stitch-Design.
  *
- * @return array{title: string, description: string, chips: array<int, string>, image_url: string, image_alt: string, link_url: string, link_label: string}
+ * @return array
  *   Product-Area-Card-Props.
  */
-function aeo_theme_build_area_card(\Drupal\aeo_multihub\Entity\Hub $hub): array {
-  // Titel: hub_name in Großbuchstaben (Kopfzeilen-Stil aus dem Stitch).
+function aeo_theme_build_area_card(\Drupal\aeo_multihub\Entity\Hub $hub, string $kicker = '', string $title = '', string $description = ''): array {
   $hub_name = '';
   if ($hub->hasField('hub_name') && !$hub->get('hub_name')->isEmpty()) {
     $hub_name = (string) $hub->get('hub_name')->value;
   }
-  $title = $hub_name !== '' ? mb_strtoupper($hub_name) : '';
 
-  // Beschreibung: hero_subtitle.
-  $description = '';
-  if ($hub->hasField('hero_subtitle') && !$hub->get('hero_subtitle')->isEmpty()) {
-    $description = (string) $hub->get('hero_subtitle')->value;
-  }
-
-  // Chips: category_mapping (JSON) → product_types, Fallback tags, max. 6, uppercase.
+  // Chips: category_mapping (JSON) → product_types, max. 5, uppercase.
   $chips = [];
   if ($hub->hasField('category_mapping') && !$hub->get('category_mapping')->isEmpty()) {
     $raw = $hub->get('category_mapping')->value;
@@ -1488,7 +1587,7 @@ function aeo_theme_build_area_card(\Drupal\aeo_multihub\Entity\Hub $hub): array 
         $chip_list = (isset($mapping['product_types']) && is_array($mapping['product_types']))
           ? $mapping['product_types']
           : ((isset($mapping['tags']) && is_array($mapping['tags'])) ? $mapping['tags'] : []);
-        foreach (array_slice($chip_list, 0, 6) as $chip) {
+        foreach (array_slice($chip_list, 0, 5) as $chip) {
           $chip = mb_strtoupper(trim((string) $chip));
           if ($chip !== '') {
             $chips[] = $chip;
@@ -1498,9 +1597,11 @@ function aeo_theme_build_area_card(\Drupal\aeo_multihub\Entity\Hub $hub): array 
     }
   }
 
-  // Bild: hero_image (media) → field_media_image (File) → file_url_generator.
-  $image_url = '';
-  if ($hub->hasField('hero_image') && !$hub->get('hero_image')->isEmpty()) {
+  // Bild: echtes Produktfoto (field_shopify_image_url des neuesten passenden Produkts).
+  $image_url = _aeo_theme_get_hub_product_image($hub->id());
+
+  // Fallback: hero_image (media).
+  if ($image_url === '' && $hub->hasField('hero_image') && !$hub->get('hero_image')->isEmpty()) {
     $media_id = $hub->get('hero_image')->target_id;
     $media = $media_id ? \Drupal\media\Entity\Media::load($media_id) : NULL;
     if ($media !== NULL && $media->hasField('field_media_image') && !$media->get('field_media_image')->isEmpty()) {
@@ -1512,33 +1613,32 @@ function aeo_theme_build_area_card(\Drupal\aeo_multihub\Entity\Hub $hub): array 
     }
   }
 
-  // Temporärer Stitch-Bild-Fallback, bis hero_image je Hub gepflegt ist (07.08.).
+  // Fallback: statische ref/-Datei.
   if ($image_url === '') {
     $fallbacks = [
       'boilies' => '/themes/custom/aeo_theme/ref/hero-boilies.jpg',
       'tackle' => '/themes/custom/aeo_theme/ref/hero-tackle.jpg',
-      'bekleidung' => '/themes/custom/aeo_theme/ref/hero-sunset.webp',
     ];
-    if (isset($fallbacks[$hub->id()])) {
-      $image_url = $fallbacks[$hub->id()];
-    }
+    $image_url = $fallbacks[$hub->id()] ?? '';
   }
 
-  // Link: https://[subdomain].watercraft.com (leer → '#').
+  // Link: https://[subdomain].watercraft-fishing.com (leer → '#').
   $subdomain = '';
   if ($hub->hasField('subdomain') && !$hub->get('subdomain')->isEmpty()) {
     $subdomain = (string) $hub->get('subdomain')->value;
   }
-  $link_url = $subdomain !== '' ? 'https://' . $subdomain . '.watercraft.com' : '#';
+  $link_url = $subdomain !== '' ? 'https://' . $subdomain . '.watercraft-fishing.com' : '#';
 
   return [
+    'kicker' => $kicker,
     'title' => $title,
     'description' => $description,
     'chips' => $chips,
     'image_url' => $image_url,
     'image_alt' => $hub_name !== '' ? $hub_name : $hub->label(),
     'link_url' => $link_url,
-    'link_label' => 'ZUM HUB',
+    'link_label' => 'ZUM HUB →',
+    'cta_style' => 'primary',
   ];
 }
 

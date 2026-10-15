@@ -5,6 +5,10 @@ props:
   required:
     - title
   properties:
+    kicker:
+      type: string
+      title: Kicker
+      description: Kleine Über-Überschrift über dem Titel (z.B. KÖDER & ATTRACTORS)
     title:
       type: string
       title: Bereichs-Titel
@@ -37,6 +41,11 @@ props:
       title: Link-Label
       description: Text des ZUM-HUB-Links
       default: 'ZUM HUB'
+    cta_style:
+      type: string
+      title: CTA-Stil
+      description: primary oder ghost
+      default: primary
     reversed:
       type: boolean
       title: Bild rechts

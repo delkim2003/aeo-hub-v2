@@ -288,8 +288,8 @@ h1, h2, h3 {
 .page-header__breadcrumb a { color: var(--aeo-on-surface-variant, #414939); text-decoration: none; transition: color 200ms ease; }
 .page-header__breadcrumb a:hover { color: var(--aeo-primary, #316b00); }
 .page-header__title-wrap { display: inline-block; }
-.page-header__title { font-family: var(--hub-headline-font); font-size: clamp(36px, 5vw, 48px); font-weight: 400; line-height: 1.0; letter-spacing: 0.01em; text-transform: uppercase; margin: 0 0 16px; color: var(--aeo-on-surface, #181d14); }
-.page-header__divider { width: 96px; height: 4px; background: var(--aeo-primary, #316b00); border-radius: 9999px; margin: 0 0 24px; }
+.page-header__title { font-family: var(--hub-headline-font); font-size: clamp(48px, 8vw, 80px); font-weight: 400; line-height: 0.9; letter-spacing: -0.02em; text-transform: uppercase; margin: 0 0 16px; color: var(--aeo-on-surface, #181d14); }
+.page-header__divider { width: 96px; height: 4px; background: var(--aeo-primary-container, #66b032); border-radius: 9999px; margin: 0 0 24px; }
 .page-header__subline { font-family: var(--hub-body-font); font-size: 18px; line-height: 28px; color: var(--aeo-on-surface-variant, #414939); max-width: 640px; margin: 0; }
 
 /* === Produktbereiche-Übersicht (/produkte) — Layout-Baseline (BEM, globale Theme-Baseline) === */
@@ -301,6 +301,15 @@ h1, h2, h3 {
 
 .produktbereiche-overview__list { display: flex; flex-direction: column; gap: 48px; margin: 0; padding: 0; }
 @media (min-width: 851px) { .produktbereiche-overview__list { gap: 64px; } }
+
+/* === Editorial Abschluss-Bereich (/produkte Verteiler) === */
+.produktbereiche-overview__closing { text-align: center; padding-top: 64px; margin-top: 48px; border-top: 1px solid rgba(24, 29, 20, 0.1); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+@media (min-width: 851px) { .produktbereiche-overview__closing { padding-top: 80px; margin-top: 64px; } }
+.produktbereiche-overview__closing-headline { font-family: var(--hub-headline-font); font-size: clamp(20px, 3vw, 24px); font-weight: 400; line-height: 1.1; letter-spacing: 0.05em; text-transform: uppercase; color: var(--aeo-on-surface, #181d14); margin: 0; }
+.produktbereiche-overview__closing-text { font-family: var(--hub-body-font); font-size: 16px; line-height: 24px; color: var(--aeo-on-surface-variant, #414939); max-width: 480px; margin: 0; }
+.produktbereiche-overview__closing-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-family: var(--hub-body-font); font-size: 12px; font-weight: 700; line-height: 16px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--aeo-on-surface, #181d14); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--aeo-outline-variant, #c0cab4); transition: color 200ms ease, text-decoration-color 200ms ease; }
+.produktbereiche-overview__closing-link:hover { color: var(--aeo-primary, #316b00); text-decoration-color: var(--aeo-primary, #316b00); }
+.produktbereiche-overview__closing-link span { font-size: 14px; line-height: 1; }
 
 /* === Video-Node: Klaro-Consent-Guard (YouTube-Embed) — globale Theme-Baseline === */
 .video-node__media-consent { position: relative; }

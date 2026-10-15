@@ -1,7 +1,8 @@
 {#
-  Product Area Card — Bereichs-Karte für die /produkte Übersicht (Stitch Design).
+  Product Area Card — Bereichs-Karte für die /produkte Übersicht (Stitch Lookbook-Design).
   Alle Werte sind Props — keine fest codierten Inhalte.
   reversed: true = Bild rechts auf Desktop.
+  kicker: optionale Über-Überschrift (label-caps, primary).
 #}
 <article class="product-area-card{% if reversed %} product-area-card--reversed{% endif %}" {{ attributes }}>
   <div class="product-area-card__media">
@@ -10,17 +11,28 @@
     {% endif %}
   </div>
   <div class="product-area-card__body">
-    <h2 class="product-area-card__title">{{ title|default('') }}</h2>
-    {% if description %}
-      <p class="product-area-card__desc">{{ description|default('') }}</p>
-    {% endif %}
-    {% if chips %}
-      <div class="product-area-card__chips">
-        {% for chip in chips|default([]) %}
-          <span class="product-area-card__chip">{{ chip }}</span>
-        {% endfor %}
-      </div>
-    {% endif %}
-    <a class="product-area-card__link" href="{{ link_url|default('#') }}">{{ link_label|default('ZUM HUB') }} <span class="product-area-card__link-arrow" aria-hidden="true">→</span></a>
+    <div class="product-area-card__content">
+      {% if kicker|default('') %}
+        <span class="product-area-card__kicker">{{ kicker }}</span>
+      {% endif %}
+      <h2 class="product-area-card__title">{{ title|default('') }}</h2>
+      {% if description %}
+        <p class="product-area-card__desc">{{ description|default('') }}</p>
+      {% endif %}
+      {% if chips %}
+        <div class="product-area-card__chips">
+          {% for chip in chips|default([]) %}
+            <span class="product-area-card__chip">{{ chip }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+    <div class="product-area-card__cta">
+      {% include 'aeo_theme:button' with {
+        label: link_label|default('ZUM HUB'),
+        url: link_url|default('#'),
+        variant: cta_style|default('primary'),
+      } only %}
+    </div>
   </div>
 </article>

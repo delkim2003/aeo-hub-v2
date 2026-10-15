@@ -1,5 +1,7 @@
 {#
   Produktbereiche-Übersicht (Views-Seite /produkte) — NUR page_1-Display.
+  Reine Verteiler-Seite für den Haupt-Hub: Zwei Destination-Karten + Abschluss.
+  KEINE Produktkataloge, KEINE Preise, KEINE Badges.
 #}
 <div class="produktbereiche-overview" {{ attributes }}>
   <header class="page-header">
@@ -10,30 +12,31 @@
       <h1 class="page-header__title">{{ 'PRODUKTE'|t }}</h1>
       <div class="page-header__divider" aria-hidden="true"></div>
     </div>
-    <p class="page-header__subline">{{ 'Drei Welten. Ein Standard. Entdecke unsere Produktbereiche.'|t }}</p>
+    <p class="page-header__subline">{{ 'Zwei Spezialwelten. Entwickelt für anspruchsvolle Sessions am Wasser.'|t }}</p>
   </header>
   <main class="produktbereiche-overview__main">
     <div class="produktbereiche-overview__list">
       {% for card in area_cards|default([]) %}
         {% include 'aeo_theme:product-area-card' with {
+          kicker: card.kicker|default(''),
           title: card.title,
           description: card.description|default(''),
           chips: card.chips|default([]),
           image_url: card.image_url|default(''),
           image_alt: card.image_alt|default(''),
           link_url: card.link_url|default('#'),
-          link_label: card.link_label|default('ZUM HUB')|t,
+          link_label: card.link_label|default('ZUM HUB →'),
+          cta_style: card.cta_style|default('primary'),
           reversed: loop.index0 is odd,
         } only %}
       {% endfor %}
     </div>
-    {% if product_items|default([]) is not empty %}
-      {% include 'aeo_theme:product-section' with {
-        title: 'UNSERE PRODUKTE'|t,
-        link_label: 'ALLE PRODUKTE'|t,
-        link_url: products_link_url|default('/produkte/alle'),
-        items: product_items,
-      } only %}
-    {% endif %}
+
+    {# Editorial Abschluss-Bereich (Stitch-Design) #}
+    <section class="produktbereiche-overview__closing">
+      <h3 class="produktbereiche-overview__closing-headline">{{ closing_headline|default('HÖCHSTE PRÄZISION. KEINE KOMPROMISSE.') }}</h3>
+      <p class="produktbereiche-overview__closing-text">{{ closing_text|default('Jedes Produkt wird unter härtesten Bedingungen von unseren Teamanglern getestet und verfeinert.') }}</p>
+      <a class="produktbereiche-overview__closing-link" href="{{ closing_link_url|default('/produkte') }}">{{ closing_link_label|default('Alle Produktwelten im Überblick ansehen') }} <span aria-hidden="true">→</span></a>
+    </section>
   </main>
 </div>
