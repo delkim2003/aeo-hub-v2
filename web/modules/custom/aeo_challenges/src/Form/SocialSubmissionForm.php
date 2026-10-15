@@ -160,6 +160,14 @@ final class SocialSubmissionForm extends FormBase {
       ],
     ];
 
+    // PATCH-2026-10-15-026: "Auswahl entfernen" ohne Core-Ajax senden.
+    // Der uploadAjaxCallback/insert-Flow ersetzt den Ajax-Wrapper mit einer
+    // pro Request zufaellig neu generierten ID (Html::getUniqueId), wodurch
+    // das replaceWith im DOM danebenlief und die Auswahl sichtbar blieb.
+    // Ein normales Formular-POST rendert das Widget deterministisch neu.
+    $form['images']['#after_build'][] = [static::class, 'stripRemoveButtonAjax'];
+    $form['video']['#after_build'][] = [static::class, 'stripRemoveButtonAjax'];
+
     $form['#attributes']['class'][] = 'social-submit-form';
     $form['#attached']['library'][] = 'aeo_challenges/social_submit_once';
 
@@ -167,9 +175,28 @@ final class SocialSubmissionForm extends FormBase {
   }
 
   /**
+   * After-Build: Entfernt den Core-Ajax-Pfad der Managed-File-Remove-Buttons.
+   *
+   * @return array
+   *   Das (ggf. geänderte) Element.
+   */
+  public static function stripRemoveButtonAjax(array $element, FormStateInterface $form_state): array {
+    if (isset($element['remove_button'])) {
+      unset($element['remove_button']['#ajax']);
+    }
+    return $element;
+  }
+
+  /**
    * {@inheritdoc}
    */
   public function validateForm(array &$form, FormStateInterface $form_state): void {
+    // PATCH-2026-10-15-026: "Auswahl entfernen" soll NUR entfernen — die
+    // Duplikat-/Feld-Validierung darf diesen Vorgang nicht blockieren.
+    $trigger = $form_state->getTriggeringElement();
+    if ($trigger && isset($trigger['#name']) && substr($trigger['#name'], -13) === '_remove_button') {
+      return;
+    }
     $image_validators = [
       'FileExtension' => ['extensions' => 'jpg jpeg png webp'],
       'FileSizeLimit' => ['fileLimit' => 10 * 1024 * 1024],
