@@ -20,7 +20,7 @@ final class ChallengeForm extends ContentEntityForm {
   public function form(array $form, FormStateInterface $form_state): array {
     $form = parent::form($form, $form_state);
 
-    foreach (['difficulty', 'is_template', 'reward_id', 'unit', 'completed_at', 'month', 'mix_enabled', 'mix_factor_percent'] as $hidden_field) {
+    foreach (['difficulty', 'is_template', 'reward_id', 'unit', 'completed_at', 'month', 'mix_enabled', 'mix_factor_percent', 'target_units'] as $hidden_field) {
       if (isset($form[$hidden_field])) {
         $form[$hidden_field]['#access'] = FALSE;
       }
@@ -46,6 +46,23 @@ final class ChallengeForm extends ContentEntityForm {
     if (isset($form['credits']['widget'][0]['value'])) {
       $form['credits']['widget'][0]['value']['#title'] = $this->t('Abschluss-Belohnung (optional)');
       $form['credits']['widget'][0]['value']['#description'] = $this->t('Credits für den Teamer, wenn das Ziel erreicht wird. Leer lassen = „Credits pro Beitrag“ gilt als Belohnung.');
+      $form['credits']['widget'][0]['value']['#required'] = FALSE;
+    }
+
+    if (isset($form['credits_per_unit']['widget'][0]['value'])) {
+      $form['credits_per_unit']['widget'][0]['value']['#description'] = $this->t('Credits, die pro abgeschlossener Einheit (Beitrag) vergeben werden.');
+    }
+
+    if (isset($form['bonus_credits']['widget'][0]['value'])) {
+      $form['bonus_credits']['widget'][0]['value']['#description'] = $this->t('Einmalige Bonus-Credits bei Abschluss der Challenge. Wird nach Bonus-Modus verteilt.');
+    }
+
+    if (isset($form['bonus_mode']['widget'])) {
+      $form['bonus_mode']['widget']['#description'] = $this->t('Wie die Bonus-Credits verteilt werden: gleichmäßig auf alle Teilnehmer oder proportional nach Beitragsanteil.');
+    }
+
+    if (isset($form['content_types']['widget'][0]['value'])) {
+      $form['content_types']['widget'][0]['value']['#description'] = $this->t('Gültige Werte (durch Komma getrennt): autor, blog, event, faq, howto, localbusiness, page, promotion, video. Beispiel: blog,promotion — Leer = alle Typen zählen.');
     }
 
     $form['tabs'] = [
@@ -67,7 +84,7 @@ final class ChallengeForm extends ContentEntityForm {
     $this->moveFieldInto($form, 'target', 'group_details');
     $this->moveFieldInto($form, 'credits', 'group_details');
     $this->moveFieldInto($form, 'content_types', 'group_details');
-    $this->moveFieldInto($form, 'target_units', 'group_details');
+    // target_units wird automatisch aus target gesetzt (siehe save()).
     $this->moveFieldInto($form, 'credits_per_unit', 'group_details');
     $this->moveFieldInto($form, 'bonus_credits', 'group_details');
     $this->moveFieldInto($form, 'bonus_mode', 'group_details');

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_challenges\Entity;
 
 use Drupal\Core\Entity\ContentEntityBase;
+use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\Entity\EntityChangedTrait;
@@ -59,7 +60,7 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
 
     $fields['title'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Title'))
-      ->setDescription(t('The challenge title.'))
+      ->setDescription(t('Der Titel der Challenge.'))
       ->setRequired(TRUE)
       ->setSetting('max_length', 255)
       ->addPropertyConstraints('value', ['Length' => ['max' => 255]])
@@ -75,8 +76,8 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setDisplayConfigurable('view', TRUE);
 
     $fields['description'] = BaseFieldDefinition::create('text_long')
-      ->setLabel(t('Description'))
-      ->setDescription(t('A detailed description of the challenge.'))
+      ->setLabel(t('Beschreibung'))
+      ->setDescription(t('Eine ausführliche Beschreibung der Challenge.'))
       ->setDisplayOptions('form', [
         'type' => 'text_textarea',
         'weight' => -40,
@@ -89,8 +90,8 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setDisplayConfigurable('view', TRUE);
 
     $fields['metric'] = BaseFieldDefinition::create('string')
-      ->setLabel(t('Metric'))
-      ->setDescription(t('The metric used to track progress.'))
+      ->setLabel(t('Metrik'))
+      ->setDescription(t('Die Metrik, mit der der Fortschritt gemessen wird.'))
       ->setSetting('max_length', 255)
       ->setDisplayOptions('form', [
         'type' => 'string_textfield',
@@ -105,7 +106,7 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
 
     $fields['target'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Target'))
-      ->setDescription(t('The target value to complete the challenge.'))
+      ->setDescription(t('Der Zielwert, um die Challenge abzuschließen.'))
       ->setRequired(TRUE)
       ->setDisplayOptions('form', [
         'type' => 'number',
@@ -120,8 +121,8 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
 
     $fields['credits'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Credits'))
-      ->setDescription(t('Credits awarded upon challenge completion.'))
-      ->setRequired(TRUE)
+      ->setDescription(t('Credits für den Teamer, wenn das Ziel erreicht wird. Leer lassen = „Credits pro Beitrag" gilt als Belohnung.'))
+      ->setRequired(FALSE)
       ->setDisplayOptions('form', [
         'type' => 'number',
         'weight' => -10,
@@ -135,7 +136,7 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
 
     $fields['difficulty'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Difficulty'))
-      ->setDescription(t('The difficulty level of the challenge.'))
+      ->setDescription(t('Schwierigkeitsgrad der Challenge.'))
       ->setSetting('max_length', 50)
       ->setDefaultValue('medium')
       ->setDisplayOptions('form', [
@@ -151,7 +152,7 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
 
     $fields['month'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Monat (optional)'))
-      ->setDescription(t('The month this challenge is active for.'))
+      ->setDescription(t('Der Monat, für den diese Challenge aktiv ist.'))
       ->setSetting('max_length', 7)
       ->setDisplayOptions('form', [
         'type' => 'string_textfield',
@@ -166,7 +167,7 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
 
     $fields['start_date'] = BaseFieldDefinition::create('datetime')
       ->setLabel(t('Start (optional)'))
-      ->setDescription(t('The start date of the challenge.'))
+      ->setDescription(t('Startdatum der Challenge.'))
       ->setSetting('datetime_type', 'date')
       ->setDisplayOptions('form', [
         'type' => 'datetime_default',
@@ -182,7 +183,7 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
 
     $fields['end_date'] = BaseFieldDefinition::create('datetime')
       ->setLabel(t('Ende (optional)'))
-      ->setDescription(t('The end date of the challenge.'))
+      ->setDescription(t('Enddatum der Challenge.'))
       ->setSetting('datetime_type', 'date')
       ->setDisplayOptions('form', [
         'type' => 'datetime_default',
@@ -198,7 +199,7 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
 
     $fields['status'] = BaseFieldDefinition::create('list_string')
       ->setLabel(t('Status'))
-      ->setDescription(t('The challenge status.'))
+      ->setDescription(t('Status der Challenge.'))
       ->setSetting('max_length', 50)
       ->setSetting('allowed_values', ['draft' => 'Entwurf', 'active' => 'Aktiv', 'frozen' => 'Eingefroren', 'completed' => 'Abgeschlossen', 'archived' => 'Archiviert'])
       ->setDefaultValue('draft')
@@ -215,7 +216,7 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
 
     $fields['is_template'] = BaseFieldDefinition::create('boolean')
       ->setLabel(t('Is Template'))
-      ->setDescription(t('Whether this challenge serves as a reusable template.'))
+      ->setDescription(t('Ob diese Challenge als wiederverwendbare Vorlage dient.'))
       ->setDefaultValue(FALSE)
       ->setDisplayOptions('form', [
         'type' => 'boolean_checkbox',
@@ -238,7 +239,7 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
 
     $fields['credits_per_unit'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Credits pro Beitrag'))
-      ->setDescription(t('Credits awarded per completed unit.'))
+      ->setDescription(t('Credits, die pro abgeschlossener Einheit vergeben werden.'))
       ->setRequired(TRUE)
       ->setSetting('min', 1)
       ->setDefaultValue(200)
@@ -250,7 +251,7 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
 
     $fields['bonus_credits'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Bonus-Credits (Gesamttopf)'))
-      ->setDescription(t('One-time bonus credits awarded upon challenge completion.'))
+      ->setDescription(t('Einmalige Bonus-Credits bei Abschluss der Challenge.'))
       ->setDefaultValue(0)
       ->setDisplayOptions('form', [
         'type' => 'number',
@@ -260,7 +261,7 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
 
     $fields['target_units'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Ziel (Beiträge)'))
-      ->setDescription(t('The number of units required to complete the challenge.'))
+      ->setDescription(t('Anzahl der Einheiten, die zum Abschluss der Challenge erforderlich sind.'))
       ->setSetting('min', 1)
       ->setDefaultValue(1)
       ->setDisplayOptions('form', [
@@ -271,13 +272,13 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
 
     $fields['unit'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Unit'))
-      ->setDescription(t('The unit counted towards the target.'))
+      ->setDescription(t('Die Einheit, die zum Ziel beiträgt.'))
       ->setSetting('max_length', 32)
       ->setDefaultValue('beitrag');
 
     $fields['bonus_mode'] = BaseFieldDefinition::create('list_string')
       ->setLabel(t('Bonus-Modus'))
-      ->setDescription(t('How bonus credits are distributed.'))
+      ->setDescription(t('Wie die Bonus-Credits verteilt werden.'))
       ->setSetting('max_length', 16)
       ->setSetting('allowed_values', ['equal' => 'Gleichmäßig (Topf geteilt)', 'proportional' => 'Proportional nach Anteil'])
       ->setDefaultValue('equal')
@@ -289,7 +290,7 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
 
     $fields['content_types'] = BaseFieldDefinition::create('string_long')
       ->setLabel(t('Content-Typen'))
-      ->setDescription(t('Comma-separated list of content types that count towards the challenge.'))
+      ->setDescription(t('Gültige Werte (durch Komma getrennt): autor, blog, event, faq, howto, localbusiness, page, promotion, video. Beispiel: blog,promotion — Leer = alle Typen zählen.'))
       ->setDisplayOptions('form', [
         'type' => 'string_textarea',
         'weight' => 5,
@@ -302,7 +303,7 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
 
     $fields['mix_enabled'] = BaseFieldDefinition::create('boolean')
       ->setLabel(t('Mix-Bonus aktivieren'))
-      ->setDescription(t('Whether credit mix mode is enabled.'))
+      ->setDescription(t('Ob der Credit-Mix-Modus aktiviert ist.'))
       ->setDefaultValue(FALSE)
       ->setDisplayOptions('form', [
         'type' => 'boolean_checkbox',
@@ -312,7 +313,7 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
 
     $fields['mix_factor_percent'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Mix-Faktor in %'))
-      ->setDescription(t('The mix factor in percent.'))
+      ->setDescription(t('Der Mix-Faktor in Prozent.'))
       ->setDefaultValue(30)
       ->setDisplayOptions('form', [
         'type' => 'number',
@@ -329,6 +330,19 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setDescription(t('Timestamp when the challenge was frozen.'));
 
     return $fields;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function preSave(EntityStorageInterface $storage): void {
+    parent::preSave($storage);
+    // target_units wird automatisch aus target gesetzt
+    // (robuster als form save — deckt API/Import/Formular ab).
+    $target = $this->get('target')->value;
+    if ($target !== NULL && $target !== '') {
+      $this->set('target_units', (int) $target);
+    }
   }
 
   /**
