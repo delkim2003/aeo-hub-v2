@@ -8,7 +8,10 @@ use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Drupal\Core\Url;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use ZipArchive;
 
@@ -69,10 +72,10 @@ final class SocialDownloadController extends ControllerBase implements Container
    * @param \Drupal\aeo_challenges\Entity\TeamSocialSubmission $team_social_submission
    *   The submission entity.
    *
-   * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
-   *   The ZIP file as a download response.
+   * @return \Symfony\Component\HttpFoundation\Response
+   *   The ZIP file as a download response, or a redirect when no files exist.
    */
-  public function zip(TeamSocialSubmission $team_social_submission): BinaryFileResponse {
+  public function zip(TeamSocialSubmission $team_social_submission): Response {
     $submissionId = (int) $team_social_submission->id();
     $fileSystem = \Drupal::service('file_system');
     $zipPath = $fileSystem->getTempDirectory() . '/social-zip-' . $submissionId . '-' . uniqid() . '.zip';
@@ -99,6 +102,14 @@ final class SocialDownloadController extends ControllerBase implements Container
       }
     }
 
+    // Libzip verwirft leere Archive (close() erzeugt KEINE Datei) -> kein 500.
+    if ($zip->numFiles === 0) {
+      $zip->close();
+      @unlink($zipPath);
+      \Drupal::messenger()->addStatus($this->t('Diese Einreichung enthält keine Dateien.'));
+      return new RedirectResponse(Url::fromRoute('aeo_challenges.admin_social_reviews')->toString());
+    }
+
     $zip->close();
 
     $response = new BinaryFileResponse($zipPath, 200, [], TRUE, 'attachment');
@@ -110,10 +121,10 @@ final class SocialDownloadController extends ControllerBase implements Container
   /**
    * Downloads all pending submissions as a single ZIP archive.
    *
-   * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
-   *   The ZIP file as a download response.
+   * @return \Symfony\Component\HttpFoundation\Response
+   *   The ZIP file as a download response, or a redirect when no files exist.
    */
-  public function zipAll(): BinaryFileResponse {
+  public function zipAll(): Response {
     $storage = $this->entityTypeManager()->getStorage('team_social_submission');
     $ids = $storage->getQuery()
       ->accessCheck(FALSE)
@@ -144,6 +155,14 @@ final class SocialDownloadController extends ControllerBase implements Container
           throw new NotFoundHttpException();
         }
       }
+    }
+
+    // Libzip verwirft leere Archive (close() erzeugt KEINE Datei) -> kein 500.
+    if ($zip->numFiles === 0) {
+      $zip->close();
+      @unlink($zipPath);
+      \Drupal::messenger()->addStatus($this->t('Keine herunterladbaren Dateien vorhanden.'));
+      return new RedirectResponse(Url::fromRoute('aeo_challenges.admin_social_reviews')->toString());
     }
 
     $zip->close();
