@@ -770,9 +770,18 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
   if ($hub && $hub->hasField('field_featured_products') && !$hub->get('field_featured_products')->isEmpty()) {
     $featured_product_ids = array_column($hub->get('field_featured_products')->getValue(), 'target_id');
   }
-  $variables['product_items'] = $featured_product_ids
-    ? aeo_theme_get_explicit_items($featured_product_ids, 4)
-    : aeo_theme_get_product_items(4, $hub_id, FALSE);
+  if ($featured_product_ids) {
+    // Explizite Hub-Kuration (Reihenfolge wie eingestellt).
+    $variables['product_items'] = aeo_theme_get_explicit_items($featured_product_ids, 4);
+  }
+  else {
+    // Auswahl des Teams ueber die Checkbox "Auf der Startseite zeigen" (field_featured=1).
+    $variables['product_items'] = aeo_theme_get_product_items(4, $hub_id, TRUE);
+    if (!$variables['product_items']) {
+      // Fallback, solange nichts markiert ist: neueste Produkte.
+      $variables['product_items'] = aeo_theme_get_product_items(4, $hub_id, FALSE);
+    }
+  }
 
   $promotions = aeo_theme_get_active_promotions($hub_id);
   $variables['promotions'] = $promotions;

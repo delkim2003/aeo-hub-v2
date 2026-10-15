@@ -9,8 +9,8 @@ id: node.product.field_featured
 field_name: field_featured
 entity_type: node
 bundle: product
-label: Hervorgehoben
-description: ''
+label: 'Auf der Startseite zeigen (Featured)'
+description: 'Markierte Produkte erscheinen in der Produkt-Sektion der Startseite (bis 4, neueste zuerst).'
 required: false
 translatable: true
 default_value: {  }
