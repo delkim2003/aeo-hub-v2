@@ -57,6 +57,13 @@ window.klaroConfig = {
   ],
   cookieName: 'klaro',
   storageMethod: 'cookie',
+  // Consent pro Domain-Familie: einmal akzeptiert gilt es fuer www./boilies./tackle.
+  // Ohne Domain-Cookie fragt JEDE Subdomain neu (Overlay blockiert Formulare = Bug 15.10.).
+  // WICHTIG: Klaro 0.7 liest cookieDomain/cookieExpiresAfterDays TOP-LEVEL (config.cookieDomain),
+  // NICHT in storageOptions (bewiesen im Vendor: this.config.cookieDomain || void 0).
+  // Auf DEV (IP-Host) bleibt der Cookie host-only (undefined), sonst wird Consent nie gespeichert.
+  cookieDomain: (/\.watercraft-fishing\.com$/.test(window.location.hostname) ? '.watercraft-fishing.com' : undefined),
+  cookieExpiresAfterDays: 180,
   privacyPolicyUrl: '/datenschutz',
   styling: { theme: ['light'], background: '#f7fbec', text: '#181d14' },
   acceptAll: true,
