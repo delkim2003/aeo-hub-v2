@@ -1,0 +1,8 @@
+name: 'AEO Feedback'
+type: module
+description: 'Team-Feedback: Anregungen, Bugs, Produktprobleme und Fragen vom Teamer-Dashboard direkt ans Admin-Team schicken.'
+core_version_requirement: ^10 || ^11
+package: AEO
+dependencies:
+  - drupal:user
+  - aeo_multihub:aeo_multihub

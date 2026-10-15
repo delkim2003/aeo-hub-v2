@@ -1,0 +1,42 @@
+<?php
+
+/**
+ * @file
+ * Hook implementations for the aeo_feedback module.
+ */
+
+use Drupal\Core\Entity\EntityInterface;
+
+/**
+ * Implements hook_mail().
+ */
+function aeo_feedback_mail($key, &$message, $params) {
+  $subject = '[Team-Feedback] ' . ($params['category_label'] ?? '') . ': ' . ($params['subject'] ?? '');
+  $message['subject'] = $subject;
+  $message['body'] = [];
+
+  $lines = [];
+  $lines[] = '=== Team-Feedback ===';
+  $lines[] = '';
+  $lines[] = 'Kategorie: ' . ($params['category_label'] ?? '-');
+  $lines[] = 'Betreff: ' . ($params['subject'] ?? '-');
+  $lines[] = '';
+  $lines[] = 'Nachricht:';
+  $lines[] = $params['message'] ?? '-';
+  $lines[] = '';
+  $lines[] = '---';
+  $lines[] = 'Eingereicht von: ' . ($params['username'] ?? '-') . ' (UID ' . ($params['uid'] ?? '-') . ')';
+  $lines[] = 'Hub: ' . ($params['hub_id'] ?? '-');
+  $lines[] = 'Datum: ' . ($params['date'] ?? '-');
+  $lines[] = 'Admin-Link: ' . ($params['admin_link'] ?? '-');
+  $lines[] = '---';
+
+  $message['body'][] = implode("\n", $lines);
+}
+
+/**
+ * Implements hook_entity_delete().
+ */
+function aeo_feedback_entity_delete(EntityInterface $entity) {
+  // No-op: cleanup handled by storage.
+}

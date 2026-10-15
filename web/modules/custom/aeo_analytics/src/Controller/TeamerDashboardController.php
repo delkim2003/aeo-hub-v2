@@ -261,6 +261,27 @@ final class TeamerDashboardController extends ControllerBase {
       '#empty' => 'Noch keine Inhalte.',
     ];
 
+    // ── Feedback & Fragen ───────────────────────────────────────────
+    if (\Drupal::currentUser()->hasPermission('submit team feedback')) {
+      $build['feedback'] = [
+        '#type' => 'details',
+        '#title' => 'Feedback & Fragen',
+        '#open' => FALSE,
+        '#attributes' => ['class' => ['teamer-feedback-section']],
+      ];
+      $build['feedback']['intro'] = [
+        '#markup' => '<p>Anregungen, Bugs, Produktprobleme oder Fragen? Schreib uns direkt — das Team liest jede Nachricht.</p>',
+      ];
+      try {
+        $build['feedback']['form'] = \Drupal::service('form_builder')->getForm('Drupal\aeo_feedback\Form\FeedbackForm');
+      }
+      catch (\Throwable $e) {
+        $build['feedback']['error'] = [
+          '#markup' => '<p>Das Feedback-Formular ist derzeit nicht verfügbar.</p>',
+        ];
+      }
+    }
+
     return $build;
   }
 

@@ -1,0 +1,6 @@
+'administer team feedback':
+  title: 'Administer Team Feedback'
+  restrict access: true
+'submit team feedback':
+  title: 'Eigenes Team-Feedback senden'
+  restrict access: true

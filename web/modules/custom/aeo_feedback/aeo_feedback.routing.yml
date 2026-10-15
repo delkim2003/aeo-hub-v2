@@ -1,0 +1,39 @@
+aeo_feedback.admin_overview:
+  path: '/admin/team-feedback'
+  defaults:
+    _entity_list: team_feedback
+    _title: 'Team-Feedback'
+  requirements:
+    _permission: 'administer team feedback'
+
+entity.team_feedback.canonical:
+  path: '/admin/team-feedback/{team_feedback}'
+  defaults:
+    _entity_view: team_feedback.full
+    _title_callback: '\Drupal\Core\Entity\Controller\EntityController::title'
+  requirements:
+    _entity_access: team_feedback.view
+
+entity.team_feedback.edit_form:
+  path: '/admin/team-feedback/{team_feedback}/edit'
+  defaults:
+    _entity_form: team_feedback.edit
+    _title: 'Team-Feedback bearbeiten'
+  requirements:
+    _entity_access: team_feedback.update
+
+entity.team_feedback.delete_form:
+  path: '/admin/team-feedback/{team_feedback}/delete'
+  defaults:
+    _entity_form: team_feedback.delete
+    _title: 'Team-Feedback löschen'
+  requirements:
+    _entity_access: team_feedback.delete
+
+aeo_feedback.feedback_form:
+  path: '/teamer/feedback'
+  defaults:
+    _form: '\Drupal\aeo_feedback\Form\FeedbackForm'
+    _title: 'Feedback & Fragen'
+  requirements:
+    _permission: 'submit team feedback'

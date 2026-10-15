@@ -1,0 +1,21 @@
+aeo_feedback.overview_tab:
+  route_name: aeo_feedback.admin_overview
+  base_route: aeo_feedback.admin_overview
+  title: 'Feedback'
+  weight: 0
+
+entity.team_feedback.canonical:
+  route_name: entity.team_feedback.canonical
+  base_route: entity.team_feedback.canonical
+  title: 'Anzeigen'
+
+entity.team_feedback.edit_form:
+  route_name: entity.team_feedback.edit_form
+  base_route: entity.team_feedback.canonical
+  title: 'Bearbeiten'
+
+entity.team_feedback.delete_form:
+  route_name: entity.team_feedback.delete_form
+  base_route: entity.team_feedback.canonical
+  title: 'Löschen'
+  weight: 10

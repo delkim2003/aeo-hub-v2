@@ -1,0 +1,5 @@
+aeo_feedback.admin_overview:
+  title: 'Team-Feedback'
+  route_name: aeo_feedback.admin_overview
+  parent: system.admin
+  weight: -4
