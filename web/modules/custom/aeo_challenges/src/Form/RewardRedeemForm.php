@@ -79,9 +79,12 @@ final class RewardRedeemForm extends FormBase {
       $button = [
         '#type' => 'submit',
         '#name' => 'reward_id',
-        '#value' => (string) $reward->id(),
-        '#prefix' => '<div class="reward-row">' . $reward->label() . ' — ' . $cost . ' Credits ',
-        '#suffix' => $this->t('Einlösen') . '</div>',
+        // Sichtbares Label = Reward-Name (WAITING 260: vorher Reward-ID "2"/"3").
+        '#value' => $this->t('@name einlösen', ['@name' => $reward->label()]),
+        // ID decoupled als Custom-Property (wird via Triggering-Element gelesen).
+        '#reward_id' => $reward->id(),
+        '#prefix' => '<div class="reward-row">' . $cost . ' Credits ',
+        '#suffix' => '</div>',
       ];
 
       if ($missing > 0) {
@@ -102,7 +105,9 @@ final class RewardRedeemForm extends FormBase {
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $account = $this->currentUser();
     $userId = (int) $account->id();
-    $rewardId = (int) $form_state->getValue('reward_id');
+    // Reward-ID aus dem geklickten Button (Custom-Property), nicht aus #value.
+    $trigger = $form_state->getTriggeringElement() ?? [];
+    $rewardId = (int) ($trigger['#reward_id'] ?? 0);
 
     if ($rewardId <= 0) {
       return;
