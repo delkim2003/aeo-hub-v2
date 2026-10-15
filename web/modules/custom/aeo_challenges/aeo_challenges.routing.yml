@@ -212,6 +212,10 @@ aeo_challenges.admin_redemption_approve:
   requirements:
     _permission: 'administer team challenges'
     _method: POST
+  options:
+    parameters:
+      team_redemption:
+        type: entity:team_redemption
 
 aeo_challenges.admin_redemption_reject:
   path: '/admin/team-challenges/redemptions/{team_redemption}/reject'
@@ -220,6 +224,10 @@ aeo_challenges.admin_redemption_reject:
   requirements:
     _permission: 'administer team challenges'
     _method: POST
+  options:
+    parameters:
+      team_redemption:
+        type: entity:team_redemption
 
 aeo_challenges.leaderboard:
   path: '/admin/team-challenges/leaderboard'
@@ -298,6 +306,10 @@ aeo_challenges.teamer_redemption_reversal_request:
   requirements:
     _permission: 'redeem credits'
     _method: POST
+  options:
+    parameters:
+      team_redemption:
+        type: entity:team_redemption
 
 aeo_challenges.teamer_social_delete:
   path: '/teamer/social-submission/{team_social_submission}/delete'

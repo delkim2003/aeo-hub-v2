@@ -242,6 +242,15 @@ final class ChallengeAdminController extends ControllerBase implements Container
    *   Redirect back to redemptions page.
    */
   public function redemptionApprove($team_redemption, Request $request): RedirectResponse {
+    // Defense: must be a TeamRedemption entity and still pending.
+    if (!$team_redemption instanceof TeamRedemption) {
+      $this->messenger()->addError(t('Einlösung nicht gefunden.'));
+      return new RedirectResponse('/admin/team-challenges/manage-redemptions');
+    }
+    if ($team_redemption->get('status')->value !== 'pending') {
+      $this->messenger()->addError(t('Diese Einlösung wurde bereits bearbeitet.'));
+      return new RedirectResponse('/admin/team-challenges/manage-redemptions');
+    }
     // CSRF validation.
     $token = $request->request->get('form_token', '');
     if (!$this->csrfToken->validate($token, 'aeo_redemption_' . $team_redemption->id())) {
@@ -271,6 +280,15 @@ final class ChallengeAdminController extends ControllerBase implements Container
    *   Redirect back to redemptions page.
    */
   public function redemptionReject($team_redemption, Request $request): RedirectResponse {
+    // Defense: must be a TeamRedemption entity and still pending.
+    if (!$team_redemption instanceof TeamRedemption) {
+      $this->messenger()->addError(t('Einlösung nicht gefunden.'));
+      return new RedirectResponse('/admin/team-challenges/manage-redemptions');
+    }
+    if ($team_redemption->get('status')->value !== 'pending') {
+      $this->messenger()->addError(t('Diese Einlösung wurde bereits bearbeitet.'));
+      return new RedirectResponse('/admin/team-challenges/manage-redemptions');
+    }
     // CSRF validation.
     $token = $request->request->get('form_token', '');
     if (!$this->csrfToken->validate($token, 'aeo_redemption_' . $team_redemption->id())) {

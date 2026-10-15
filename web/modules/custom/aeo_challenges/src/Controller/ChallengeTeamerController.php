@@ -360,6 +360,12 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     /** @var \Drupal\aeo_challenges\Entity\TeamRedemption $team_redemption */
     $redirect = new RedirectResponse('/admin/team-challenges/redeem');
 
+    // Defense: must be a TeamRedemption entity.
+    if (!$team_redemption instanceof \Drupal\aeo_challenges\Entity\TeamRedemption) {
+      $this->messenger()->addError(t('Einlösung nicht gefunden.'));
+      return $redirect;
+    }
+
     $token = $request->request->get('form_token', '');
     if (!$this->csrfToken->validate($token, 'aeo_reversal_' . $team_redemption->id())) {
       $this->messenger()->addError(t('Ungültiges Sicherheitstoken.'));
