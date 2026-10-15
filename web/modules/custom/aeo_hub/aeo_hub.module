@@ -215,6 +215,7 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
   ];
 
   $form['#attached']['library'][] = 'aeo_hub/aeo_recheck';
+  $form['#attached']['library'][] = 'aeo_hub/required_visible';
 }
 
 /**

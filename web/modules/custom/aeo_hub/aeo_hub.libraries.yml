@@ -29,3 +29,9 @@ aeo_chat_widget:
     js/aeo-chat-widget.js: {}
   dependencies:
     - core/drupal
+
+required_visible:
+  js:
+    js/required-visible.js: {}
+  dependencies:
+    - core/drupal
