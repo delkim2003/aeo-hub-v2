@@ -221,6 +221,28 @@ final class TeamerDashboardController extends ControllerBase {
       '#attributes' => ['class' => ['button', 'button--primary']],
     ];
 
+    // ── Feedback & Fragen ───────────────────────────────────────────
+    if (\Drupal::currentUser()->hasPermission('submit team feedback')) {
+      $build['feedback'] = [
+        '#type' => 'details',
+        '#title' => 'Feedback & Fragen',
+        '#open' => FALSE,
+        '#attributes' => ['class' => ['teamer-feedback-section']],
+      ];
+      $build['feedback']['intro'] = [
+        '#markup' => '<p>Anregungen, Bugs, Produktprobleme oder Fragen? Schreib uns direkt — das Team liest jede Nachricht.</p>',
+      ];
+      try {
+        $build['feedback']['form'] = \Drupal::service('form_builder')->getForm('Drupal\aeo_feedback\Form\FeedbackForm');
+      }
+      catch (\Throwable $e) {
+        \Drupal::logger('aeo_feedback')->error('Feedback-Formular konnte nicht geladen werden: @message', ['@message' => $e->getMessage()]);
+        $build['feedback']['error'] = [
+          '#markup' => '<p>Das Feedback-Formular ist derzeit nicht verfügbar.</p>',
+        ];
+      }
+    }
+
     if (empty($nodes)) {
       $build['empty'] = [
         '#markup' => '<div style="background:#f8f9fa;padding:40px;text-align:center;font-size:0.9rem;border-radius:8px;border:1px solid #d4d4d8;"><p style="font-size:1.2em;">Noch keine Inhalte erstellt.</p><p>Klicke auf <strong>Neuer Blog-Artikel</strong> um loszulegen.</p></div>',
@@ -260,28 +282,6 @@ final class TeamerDashboardController extends ControllerBase {
       '#rows' => $rows,
       '#empty' => 'Noch keine Inhalte.',
     ];
-
-    // ── Feedback & Fragen ───────────────────────────────────────────
-    if (\Drupal::currentUser()->hasPermission('submit team feedback')) {
-      $build['feedback'] = [
-        '#type' => 'details',
-        '#title' => 'Feedback & Fragen',
-        '#open' => FALSE,
-        '#attributes' => ['class' => ['teamer-feedback-section']],
-      ];
-      $build['feedback']['intro'] = [
-        '#markup' => '<p>Anregungen, Bugs, Produktprobleme oder Fragen? Schreib uns direkt — das Team liest jede Nachricht.</p>',
-      ];
-      try {
-        $build['feedback']['form'] = \Drupal::service('form_builder')->getForm('Drupal\aeo_feedback\Form\FeedbackForm');
-      }
-      catch (\Throwable $e) {
-        \Drupal::logger('aeo_feedback')->error('Feedback-Formular konnte nicht geladen werden: @message', ['@message' => $e->getMessage()]);
-        $build['feedback']['error'] = [
-          '#markup' => '<p>Das Feedback-Formular ist derzeit nicht verfügbar.</p>',
-        ];
-      }
-    }
 
     return $build;
   }
