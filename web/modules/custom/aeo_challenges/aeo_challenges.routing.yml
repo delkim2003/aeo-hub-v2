@@ -245,13 +245,13 @@ aeo_challenges.admin_social_reviews:
   requirements:
     _permission: 'administer team challenges'
 
-aeo_challenges.admin_social_approve:
-  path: '/admin/team-challenges/social-reviews/{team_social_submission}/approve'
+aeo_challenges.admin_social_approve_confirm:
+  path: '/admin/team-challenges/social-reviews/{team_social_submission}/approve-confirm'
   defaults:
-    _controller: '\Drupal\aeo_challenges\Controller\ChallengeAdminController::socialApprove'
+    _form: '\Drupal\aeo_challenges\Form\SocialSubmissionApproveForm'
+    _title: 'Einreichung freigeben'
   requirements:
     _permission: 'administer team challenges'
-    _method: POST
 
 aeo_challenges.admin_social_reject:
   path: '/admin/team-challenges/social-reviews/{team_social_submission}/reject'
@@ -283,13 +283,13 @@ aeo_challenges.admin_social_zip_all:
   requirements:
     _permission: 'administer team challenges'
 
-aeo_challenges.admin_social_delete:
-  path: '/admin/team-challenges/social-reviews/{team_social_submission}/delete'
+aeo_challenges.admin_social_delete_confirm:
+  path: '/admin/team-challenges/social-reviews/{team_social_submission}/delete-confirm'
   defaults:
-    _controller: '\Drupal\aeo_challenges\Controller\ChallengeAdminController::socialDelete'
+    _form: '\Drupal\aeo_challenges\Form\SocialSubmissionAdminDeleteForm'
+    _title: 'Einreichung löschen'
   requirements:
     _permission: 'administer team challenges'
-    _method: POST
 
 aeo_challenges.teamer_redemption_reversal_request:
   path: '/teamer/redemption/{team_redemption}/reversal-request'

@@ -1,0 +1,297 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\aeo_challenges\Form;
+
+use Drupal\aeo_challenges\Entity\TeamChallenge;
+use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
+use Drupal\aeo_challenges\Service\CreditServiceInterface;
+use Drupal\aeo_challenges\Service\NotificationServiceInterface;
+use Drupal\Component\Datetime\TimeInterface;
+use Drupal\Core\Database\Connection;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Form\ConfirmFormBase;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+
+/**
+ * Confirmation form to approve a social submission and award credits.
+ */
+final class SocialSubmissionApproveForm extends ConfirmFormBase {
+
+  /**
+   * The logger channel for this module.
+   *
+   * @var \Psr\Log\LoggerInterface
+   */
+  private LoggerInterface $logger;
+
+  /**
+   * The social submission to approve.
+   *
+   * @var \Drupal\aeo_challenges\Entity\TeamSocialSubmission|null
+   */
+  private ?TeamSocialSubmission $submission = NULL;
+
+  /**
+   * Constructs a SocialSubmissionApproveForm.
+   */
+  public function __construct(
+    private EntityTypeManagerInterface $entityTypeManager,
+    private CreditServiceInterface $creditService,
+    private Connection $database,
+    private TimeInterface $time,
+    private NotificationServiceInterface $notificationService,
+    LoggerInterface $logger,
+  ) {
+    $this->logger = $logger;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container): static {
+    return new static(
+      $container->get('entity_type.manager'),
+      $container->get('aeo_challenges.credit_service'),
+      $container->get('database'),
+      $container->get('datetime.time'),
+      $container->get('aeo_challenges.notification_service'),
+      $container->get('logger.channel.aeo_challenges'),
+    );
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getFormId(): string {
+    return 'social_submission_approve_form';
+  }
+
+  /**
+   * Form-Cache serialisiert Instanzen; typisierte DI-Properties bleiben sonst
+   * uninitialized (Fatal) — nach jeder Unserialisierung neu aus dem Container setzen.
+   */
+  public function __wakeup(): void {
+    $c = \Drupal::getContainer();
+    $this->entityTypeManager = $c->get('entity_type.manager');
+    $this->creditService = $c->get('aeo_challenges.credit_service');
+    $this->database = $c->get('database');
+    $this->time = $c->get('datetime.time');
+    $this->notificationService = $c->get('aeo_challenges.notification_service');
+    $this->logger = $c->get('logger.channel.aeo_challenges');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function buildForm(array $form, FormStateInterface $form_state, ?TeamSocialSubmission $team_social_submission = NULL): array {
+    if (!$team_social_submission instanceof TeamSocialSubmission) {
+      $this->messenger()->addError($this->t('Einreichung nicht gefunden.'));
+      return $this->buildUnavailableForm($form);
+    }
+
+    if ((string) $team_social_submission->get('status')->value !== 'pending') {
+      $this->messenger()->addError($this->t('Einreichung #@id wurde bereits verarbeitet.', ['@id' => $team_social_submission->id()]));
+      return $this->buildUnavailableForm($form);
+    }
+
+    $this->submission = $team_social_submission;
+    return parent::buildForm($form, $form_state);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getQuestion() {
+    if ($this->submission === NULL) {
+      return $this->t('Einreichung freigeben');
+    }
+    return $this->t('Einreichung #@id freigeben?', ['@id' => $this->submission->id()]);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getDescription() {
+    return $this->t('Die Einreichung wird freigegeben und dem Teamer werden Credits gutgeschrieben (sofern die Challenge aktiv ist und der Content-Typ erlaubt ist).');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getConfirmText() {
+    return $this->t('Freigeben');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getCancelUrl() {
+    return Url::fromRoute('aeo_challenges.admin_social_reviews');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
+    $redirect = Url::fromRoute('aeo_challenges.admin_social_reviews');
+
+    if ($this->submission === NULL) {
+      $form_state->setRedirectUrl($redirect);
+      return;
+    }
+
+    $submission_id = (int) $this->submission->id();
+    $user_id = (int) $this->submission->get('user_id')->value;
+    $challenge_id = (int) $this->submission->get('challenge_id')->value;
+    $now = $this->time->getRequestTime();
+
+    $challenge = $challenge_id
+      ? $this->entityTypeManager->getStorage('team_challenge')->load($challenge_id)
+      : NULL;
+
+    $granted = 0;
+    $frozen = FALSE;
+    $transaction = $this->database->startTransaction('aeo_challenges_social_approve');
+    try {
+      if ($challenge instanceof TeamChallenge && (string) $challenge->get('status')->value === 'active') {
+        // PATCH-2026-10-15-027: content_types beachten – 'social' muss erlaubt sein.
+        $type_allowed = TRUE;
+        if (!$challenge->get('content_types')->isEmpty()) {
+          $allowed = array_map('trim', explode(',', mb_strtolower((string) $challenge->get('content_types')->value)));
+          $type_allowed = in_array('social', $allowed, TRUE);
+          if (!$type_allowed) {
+            $this->logger->warning('Challenge @cid: Content-Typ social ist nicht in content_types (@ct) – Einreichung @sid wird nicht gutgeschrieben.', [
+              '@cid' => $challenge_id,
+              '@ct' => (string) $challenge->get('content_types')->value,
+              '@sid' => $submission_id,
+            ]);
+          }
+        }
+        $contribution_storage = $this->entityTypeManager->getStorage('team_contribution');
+        $existing_ids = $contribution_storage->getQuery()
+          ->accessCheck(FALSE)
+          ->condition('ref_type', 'social')
+          ->condition('ref_id', $submission_id)
+          ->range(0, 1)
+          ->execute();
+        if (empty($existing_ids) && $type_allowed) {
+          $credits = (int) $challenge->get('credits_per_unit')->value;
+          $contribution = $contribution_storage->create([
+            'ref_type' => 'social',
+            'ref_id' => $submission_id,
+            'user_id' => $user_id,
+            'challenge_id' => $challenge_id,
+            'credits_awarded' => $credits,
+            'created' => $now,
+          ]);
+          $contribution->save();
+
+          $this->creditService->addCredits($user_id, $challenge_id, $credits, 'Social-Einreichung #' . $submission_id);
+
+          if ($challenge->get('total_credits')->value === NULL) {
+            $challenge->set('total_credits', (int) $challenge->get('target_units')->value * (int) $challenge->get('credits_per_unit')->value);
+          }
+          $remaining_before = (int) $challenge->get('total_credits')->value;
+          $remaining = $remaining_before - $credits;
+          $challenge->set('total_credits', $remaining);
+          if ($remaining_before > 0 && $remaining <= 0 && (string) $challenge->get('status')->value === 'active') {
+            $challenge->set('status', 'frozen');
+            $challenge->set('frozen_at', $now);
+            $frozen = TRUE;
+            $this->logger->warning('Challenge frozen: Challenge @cid durch Social-Einreichung @sid auf den Zählerstand 0 gesetzt.', [
+              '@cid' => $challenge_id,
+              '@sid' => $submission_id,
+            ]);
+          }
+          $challenge->save();
+          $granted = $credits;
+        }
+      }
+      else {
+        $this->logger->warning('Social-Einreichung @sid ohne aktive Challenge (@cid) freigegeben – keine Gutschrift.', [
+          '@sid' => $submission_id,
+          '@cid' => $challenge_id,
+        ]);
+      }
+
+      $this->submission->set('status', 'approved');
+      $this->submission->set('reviewed_at', $now);
+      $this->submission->set('reviewed_by', (int) $this->currentUser()->id());
+      $this->submission->save();
+    }
+    catch (\Throwable $e) {
+      $transaction->rollBack();
+      $this->logger->error('Social-Approve für Einreichung @sid fehlgeschlagen: @msg', [
+        '@sid' => $submission_id,
+        '@msg' => $e->getMessage(),
+      ]);
+      $this->messenger()->addError($this->t('Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen oder den Administrator kontaktieren.'));
+      $form_state->setRedirectUrl($redirect);
+      return;
+    }
+
+    try {
+      $this->notificationService->notifyUser($user_id, 'social_submission_approved', [
+        'submission_id' => $submission_id,
+      ]);
+    }
+    catch (\Throwable $e) {
+      $this->logger->error('Social-Approve: Mail an User @uid fehlgeschlagen: @msg', [
+        '@uid' => $user_id,
+        '@msg' => $e->getMessage(),
+      ]);
+    }
+
+    if ($frozen) {
+      try {
+        $this->notificationService->notifyAdmin('challenge_frozen', [
+          'challenge_id' => $challenge_id,
+          'title' => $challenge instanceof TeamChallenge ? (string) $challenge->label() : '',
+          'trigger' => 'Social-Einreichung #' . $submission_id,
+        ]);
+      }
+      catch (\Throwable $e) {
+        $this->logger->error('Freeze-Mail für Challenge @cid fehlgeschlagen: @msg', [
+          '@cid' => $challenge_id,
+          '@msg' => $e->getMessage(),
+        ]);
+      }
+    }
+
+    if ($granted > 0) {
+      $this->messenger()->addStatus($this->t('Einreichung #@id wurde freigegeben (@credits Credits gutgeschrieben).', [
+        '@id' => $submission_id,
+        '@credits' => $granted,
+      ]));
+    }
+    else {
+      $this->messenger()->addStatus($this->t('Einreichung #@id wurde freigegeben (ohne Gutschrift).', [
+        '@id' => $submission_id,
+      ]));
+    }
+
+    $form_state->setRedirectUrl($redirect);
+  }
+
+  /**
+   * Builds a minimal form without submit button when approval is not allowed.
+   */
+  private function buildUnavailableForm(array $form): array {
+    $form['info'] = ['#markup' => '<p>' . $this->t('Diese Einreichung kann nicht freigegeben werden.') . '</p>'];
+    $form['actions'] = [
+      '#type' => 'actions',
+      'cancel' => [
+        '#type' => 'link',
+        '#title' => $this->t('Zurück zu Social Reviews'),
+        '#url' => Url::fromRoute('aeo_challenges.admin_social_reviews'),
+      ],
+    ];
+    return $form;
+  }
+
+}

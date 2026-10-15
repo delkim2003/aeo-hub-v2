@@ -479,24 +479,22 @@ final class ChallengeAdminController extends ControllerBase implements Container
         }
       }
 
-      $approveUrl = '/admin/team-challenges/social-reviews/' . $submission->id() . '/approve';
-      $deleteUrl = '/admin/team-challenges/social-reviews/' . $submission->id() . '/delete';
+      $approveUrl = Url::fromRoute('aeo_challenges.admin_social_approve_confirm', [
+        'team_social_submission' => $submission->id(),
+      ])->toString();
       $rejectUrl = Url::fromRoute('aeo_challenges.admin_social_reject', [
         'team_social_submission' => $submission->id(),
       ])->toString();
-      $csrfApprove = $this->csrfToken->get('aeo_social_approve_' . $submission->id());
-      $csrfDelete = $this->csrfToken->get('aeo_social_delete_' . $submission->id());
-
-      $actions = '<form method="post" action="' . $approveUrl . '" style="display:inline">';
-      $actions .= '<input type="hidden" name="form_token" value="' . $csrfApprove . '">';
-      $actions .= '<button type="submit" class="btn btn-sm btn-success">' . $this->t('Freigeben') . '</button></form> ';
-      $actions .= '<a href="' . $rejectUrl . '" class="btn btn-sm btn-danger">' . $this->t('Ablehnen') . '</a> ';
-      $actions .= '<form method="post" action="' . $deleteUrl . '" style="display:inline">';
-      $actions .= '<input type="hidden" name="form_token" value="' . $csrfDelete . '">';
-      $actions .= '<button type="submit" class="btn btn-sm btn-danger">' . $this->t('Löschen') . '</button></form>';
+      $deleteUrl = Url::fromRoute('aeo_challenges.admin_social_delete_confirm', [
+        'team_social_submission' => $submission->id(),
+      ])->toString();
       $zipUrl = Url::fromRoute('aeo_challenges.admin_social_zip', [
         'team_social_submission' => $submissionId,
       ])->toString();
+
+      $actions = '<a href="' . $approveUrl . '" class="btn btn-sm btn-success">' . $this->t('Freigeben') . '</a> ';
+      $actions .= '<a href="' . $rejectUrl . '" class="btn btn-sm btn-danger">' . $this->t('Ablehnen') . '</a> ';
+      $actions .= '<a href="' . $deleteUrl . '" class="btn btn-sm btn-danger">' . $this->t('Löschen') . '</a>';
       $actions .= ' <a href="' . $zipUrl . '" class="btn btn-sm btn-primary">' . $this->t('ZIP') . '</a>';
 
       $rows[] = [
@@ -540,214 +538,4 @@ final class ChallengeAdminController extends ControllerBase implements Container
       ],
     ];
   }
-
-  /**
-   * Approves a social submission, awards credits and sends a user mail.
-   *
-   * @param \Drupal\aeo_challenges\Entity\TeamSocialSubmission $team_social_submission
-   *   The social submission entity.
-   * @param \Symfony\Component\HttpFoundation\Request $request
-   *   The current request.
-   *
-   * @return \Symfony\Component\HttpFoundation\RedirectResponse
-   *   Redirect back to the social reviews page.
-   */
-  public function socialApprove(TeamSocialSubmission $team_social_submission, Request $request): RedirectResponse {
-    $redirect = new RedirectResponse('/admin/team-challenges/social-reviews');
-
-    $token = $request->request->get('form_token', '');
-    if (!$this->csrfToken->validate($token, 'aeo_social_approve_' . $team_social_submission->id())) {
-      $this->messenger()->addError(t('Ungültiges Sicherheitstoken.'));
-      return $redirect;
-    }
-    if ($team_social_submission->get('status')->value !== 'pending') {
-      $this->messenger()->addError(t('Einreichung #@id wurde bereits verarbeitet.', ['@id' => $team_social_submission->id()]));
-      return $redirect;
-    }
-
-    $submission_id = (int) $team_social_submission->id();
-    $user_id = (int) $team_social_submission->get('user_id')->value;
-    $challenge_id = (int) $team_social_submission->get('challenge_id')->value;
-    $now = $this->time->getRequestTime();
-
-    $challenge = $challenge_id
-      ? $this->entityTypeManager()->getStorage('team_challenge')->load($challenge_id)
-      : NULL;
-
-    $granted = 0;
-    $frozen = FALSE;
-    $transaction = $this->database->startTransaction('aeo_challenges_social_approve');
-    try {
-      if ($challenge instanceof TeamChallenge && $challenge->get('status')->value === 'active') {
-        // PATCH-2026-10-15-027: content_types beachten – 'social' muss erlaubt sein.
-        $type_allowed = TRUE;
-        if (!$challenge->get('content_types')->isEmpty()) {
-          $allowed = array_map('trim', explode(',', mb_strtolower((string) $challenge->get('content_types')->value)));
-          $type_allowed = in_array('social', $allowed, TRUE);
-          if (!$type_allowed) {
-            $this->getLogger('aeo_challenges')->warning('Challenge @cid: Content-Typ social ist nicht in content_types (@ct) – Einreichung @sid wird nicht gutgeschrieben.', [
-              '@cid' => $challenge_id,
-              '@ct' => (string) $challenge->get('content_types')->value,
-              '@sid' => $submission_id,
-            ]);
-          }
-        }
-        $contribution_storage = $this->entityTypeManager()->getStorage('team_contribution');
-        $existing_ids = $contribution_storage->getQuery()
-          ->accessCheck(FALSE)
-          ->condition('ref_type', 'social')
-          ->condition('ref_id', $submission_id)
-          ->range(0, 1)
-          ->execute();
-        if (empty($existing_ids) && $type_allowed) {
-          $credits = (int) $challenge->get('credits_per_unit')->value;
-          $contribution = $contribution_storage->create([
-            'ref_type' => 'social',
-            'ref_id' => $submission_id,
-            'user_id' => $user_id,
-            'challenge_id' => $challenge_id,
-            'credits_awarded' => $credits,
-            'created' => $now,
-          ]);
-          $contribution->save();
-
-          $this->creditService->addCredits($user_id, $challenge_id, $credits, 'Social-Einreichung #' . $submission_id);
-
-          if ($challenge->get('total_credits')->value === NULL) {
-            $challenge->set('total_credits', (int) $challenge->get('target_units')->value * (int) $challenge->get('credits_per_unit')->value);
-          }
-          $remaining_before = (int) $challenge->get('total_credits')->value;
-          $remaining = $remaining_before - $credits;
-          $challenge->set('total_credits', $remaining);
-          if ($remaining_before > 0 && $remaining <= 0 && $challenge->get('status')->value === 'active') {
-            $challenge->set('status', 'frozen');
-            $challenge->set('frozen_at', $now);
-            $frozen = TRUE;
-            $this->getLogger('aeo_challenges')->warning('Challenge frozen: Challenge @cid durch Social-Einreichung @sid auf den Zählerstand 0 gesetzt.', [
-              '@cid' => $challenge_id,
-              '@sid' => $submission_id,
-            ]);
-          }
-          $challenge->save();
-          $granted = $credits;
-        }
-      }
-      else {
-        $this->getLogger('aeo_challenges')->warning('Social-Einreichung @sid ohne aktive Challenge (@cid) freigegeben – keine Gutschrift.', [
-          '@sid' => $submission_id,
-          '@cid' => $challenge_id,
-        ]);
-      }
-
-      $team_social_submission->set('status', 'approved');
-      $team_social_submission->set('reviewed_at', $now);
-      $team_social_submission->set('reviewed_by', (int) $this->currentUser()->id());
-      $team_social_submission->save();
-    }
-    catch (\Throwable $e) {
-      $transaction->rollBack();
-      $this->getLogger('aeo_challenges')->error('Social-Approve für Einreichung @sid fehlgeschlagen: @msg', [
-        '@sid' => $submission_id,
-        '@msg' => $e->getMessage(),
-      ]);
-      $this->messenger()->addError(t('Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen oder den Administrator kontaktieren.'));
-      return $redirect;
-    }
-
-    try {
-      $this->notificationService->notifyUser($user_id, 'social_submission_approved', [
-        'submission_id' => $submission_id,
-      ]);
-    }
-    catch (\Throwable $e) {
-      $this->getLogger('aeo_challenges')->error('Social-Approve: Mail an User @uid fehlgeschlagen: @msg', [
-        '@uid' => $user_id,
-        '@msg' => $e->getMessage(),
-      ]);
-    }
-
-    if ($frozen) {
-      try {
-        $this->notificationService->notifyAdmin('challenge_frozen', [
-          'challenge_id' => $challenge_id,
-          'title' => $challenge instanceof TeamChallenge ? (string) $challenge->label() : '',
-          'trigger' => 'Social-Einreichung #' . $submission_id,
-        ]);
-      }
-      catch (\Throwable $e) {
-        $this->getLogger('aeo_challenges')->error('Freeze-Mail für Challenge @cid fehlgeschlagen: @msg', [
-          '@cid' => $challenge_id,
-          '@msg' => $e->getMessage(),
-        ]);
-      }
-    }
-
-    if ($granted > 0) {
-      $this->messenger()->addStatus(t('Einreichung #@id wurde freigegeben (@credits Credits gutgeschrieben).', [
-        '@id' => $submission_id,
-        '@credits' => $granted,
-      ]));
-    }
-    else {
-      $this->messenger()->addStatus(t('Einreichung #@id wurde freigegeben (ohne Gutschrift).', [
-        '@id' => $submission_id,
-      ]));
-    }
-
-    return $redirect;
-  }
-
-  /**
-   * Deletes a social submission with its files and file hash rows.
-   *
-   * @param \Drupal\aeo_challenges\Entity\TeamSocialSubmission $team_social_submission
-   *   The social submission entity.
-   * @param \Symfony\Component\HttpFoundation\Request $request
-   *   The current request.
-   *
-   * @return \Symfony\Component\HttpFoundation\RedirectResponse
-   *   Redirect back to the social reviews page.
-   */
-  public function socialDelete(TeamSocialSubmission $team_social_submission, Request $request): RedirectResponse {
-    $redirect = new RedirectResponse('/admin/team-challenges/social-reviews');
-
-    $token = $request->request->get('form_token', '');
-    if (!$this->csrfToken->validate($token, 'aeo_social_delete_' . $team_social_submission->id())) {
-      $this->messenger()->addError(t('Ungültiges Sicherheitstoken.'));
-      return $redirect;
-    }
-
-    $submission_id = (int) $team_social_submission->id();
-    try {
-      $this->database->delete('team_submission_file_hash')
-        ->condition('submission_id', $submission_id)
-        ->execute();
-
-      $file_ids = [];
-      foreach (['images', 'video'] as $field_name) {
-        foreach ($team_social_submission->get($field_name)->referencedEntities() as $file) {
-          $file_ids[] = (int) $file->id();
-        }
-      }
-      if ($file_ids) {
-        $files = $this->entityTypeManager()->getStorage('file')->loadMultiple($file_ids);
-        foreach ($files as $file) {
-          $file->delete();
-        }
-      }
-
-      $team_social_submission->delete();
-      $this->messenger()->addStatus(t('Einreichung #@id wurde gelöscht.', ['@id' => $submission_id]));
-    }
-    catch (\Throwable $e) {
-      $this->getLogger('aeo_challenges')->error('Social-Delete für Einreichung @sid fehlgeschlagen: @msg', [
-        '@sid' => $submission_id,
-        '@msg' => $e->getMessage(),
-      ]);
-      $this->messenger()->addError(t('Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen oder den Administrator kontaktieren.'));
-    }
-
-    return $redirect;
-  }
-
 }
