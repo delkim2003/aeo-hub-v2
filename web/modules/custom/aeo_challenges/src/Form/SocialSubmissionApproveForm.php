@@ -240,7 +240,8 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
       // Status and reviewed_at already set by the atomic UPDATE above (gate).
       // Explicitly set all three fields again on save: the entity may come back
       // from the static cache with the OLD status and would write 'pending' back.
-      $this->submission = $this->entityTypeManager->getStorage('team_social_submission')->load($submission_id);
+      $loaded = $this->entityTypeManager->getStorage('team_social_submission')->load($submission_id);
+      $this->submission = $loaded instanceof TeamSocialSubmission ? $loaded : NULL;
       if ($this->submission instanceof TeamSocialSubmission) {
         $this->submission->set('status', 'approved');
         $this->submission->set('reviewed_at', $now);

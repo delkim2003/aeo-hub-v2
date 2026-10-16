@@ -190,9 +190,7 @@ final class VideoDuration {
 
     if ($version === 0) {
       // 32-bit values at offsets 4, 8, 12, 16 from mvhd data start.
-      if (strlen($raw) < 20) {
-        return NULL;
-      }
+      // (Length >= 20 already ensured above.)
       $timescale = unpack('N', substr($raw, 12, 4))[1];
       $duration = unpack('N', substr($raw, 16, 4))[1];
     }

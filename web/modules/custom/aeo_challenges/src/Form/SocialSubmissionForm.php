@@ -94,6 +94,7 @@ final class SocialSubmissionForm extends FormBase {
 
     $options = [0 => $this->t('Keine passende Challenge')];
     foreach ($challenge_storage->loadMultiple($ids) as $challenge) {
+      /** @var \Drupal\aeo_challenges\Entity\TeamChallenge $challenge */
       $start = $challenge->get('start_date')->value;
       $end = $challenge->get('end_date')->value;
       // Fensterlogik: Challenge gehoert ins Dropdown, wenn jetzt in [start, end]
@@ -251,6 +252,7 @@ final class SocialSubmissionForm extends FormBase {
     $challenge_id = (int) $form_state->getValue('challenge_id');
     if ($challenge_id > 0) {
       $challenge = $this->entityTypeManager->getStorage('team_challenge')->load($challenge_id);
+      /** @var \Drupal\aeo_challenges\Entity\TeamChallenge|null $challenge */
       if ($challenge && !$challenge->get('content_types')->isEmpty()) {
         $allowed_cts = array_map('trim', explode(',', mb_strtolower((string) $challenge->get('content_types')->value)));
         $has_video = !empty($video_files);

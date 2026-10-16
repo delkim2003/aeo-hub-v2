@@ -6,6 +6,7 @@ namespace Drupal\aeo_challenges\Form;
 
 use Drupal\aeo_challenges\Service\ChallengeProgressService;
 use Drupal\Core\Entity\ContentEntityForm;
+use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
 
@@ -119,7 +120,7 @@ final class ChallengeForm extends ContentEntityForm {
   /**
    * {@inheritdoc}
    */
-  public function validateForm(array &$form, FormStateInterface $form_state): void {
+  public function validateForm(array &$form, FormStateInterface $form_state): ContentEntityInterface {
     parent::validateForm($form, $form_state);
 
     $start = self::normalizeDateValue($form_state->getValue('start_date'));
@@ -144,6 +145,8 @@ final class ChallengeForm extends ContentEntityForm {
         $form_state->setErrorByName('credits_per_unit', $this->t('Credits pro Einheit dürfen nicht negativ sein.'));
       }
     }
+
+    return $this->entity;
   }
 
   /**

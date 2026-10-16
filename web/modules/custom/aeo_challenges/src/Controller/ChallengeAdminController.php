@@ -9,7 +9,6 @@ use Drupal\aeo_challenges\Entity\TeamRedemption;
 use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
 use Drupal\aeo_challenges\Service\CreditServiceInterface;
 use Drupal\aeo_challenges\Service\LeaderboardService;
-use Drupal\aeo_challenges\Service\NotificationServiceInterface;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Access\CsrfTokenGenerator;
@@ -55,7 +54,6 @@ final class ChallengeAdminController extends ControllerBase implements Container
     CreditServiceInterface $creditService,
     LeaderboardService $leaderboardService,
     CsrfTokenGenerator $csrfToken,
-    private readonly NotificationServiceInterface $notificationService,
     private readonly Connection $database,
     private readonly TimeInterface $time,
   ) {
@@ -72,7 +70,6 @@ final class ChallengeAdminController extends ControllerBase implements Container
       $container->get('aeo_challenges.credit_service'),
       $container->get('aeo_challenges.leaderboard_service'),
       $container->get('csrf_token'),
-      $container->get('aeo_challenges.notification_service'),
       $container->get('database'),
       $container->get('datetime.time'),
     );
