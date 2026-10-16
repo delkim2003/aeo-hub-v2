@@ -21,6 +21,12 @@ services:
     tags:
       - { name: event_subscriber }
 
+  aeo_multihub.api_access_subscriber:
+    class: Drupal\aeo_multihub\EventSubscriber\ApiAccessSubscriber
+    arguments: []
+    tags:
+      - { name: event_subscriber }
+
   cache_context.hub:
     class: Drupal\aeo_multihub\CacheContext\HubCacheContext
     arguments: ['@aeo_multihub.hub_resolver']
