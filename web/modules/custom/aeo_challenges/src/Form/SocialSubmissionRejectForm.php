@@ -28,6 +28,13 @@ final class SocialSubmissionRejectForm extends FormBase {
   private LoggerInterface $logger;
 
   /**
+   * The social submission to reject.
+   *
+   * @var \Drupal\aeo_challenges\Entity\TeamSocialSubmission|null
+   */
+  private ?TeamSocialSubmission $submission = NULL;
+
+  /**
    * Constructs a SocialSubmissionRejectForm.
    */
   public function __construct(
@@ -82,6 +89,8 @@ final class SocialSubmissionRejectForm extends FormBase {
       return $form;
     }
 
+    $this->submission = $team_social_submission;
+
     $form['#title'] = $this->t('Einreichung #@id ablehnen', ['@id' => $team_social_submission->id()]);
     $form['submission_id'] = [
       '#type' => 'value',
@@ -114,7 +123,14 @@ final class SocialSubmissionRejectForm extends FormBase {
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
-    $submission_id = (int) $form_state->getValue('submission_id');
+    // PATCH-F9: Route-Parameter statt Hidden-Field verwenden — verhindert
+    // Identity-Mismatch durch manipuliertes submission_id im POST-Body.
+    if ($this->submission === NULL) {
+      $this->messenger()->addError($this->t('Einreichung nicht gefunden.'));
+      $form_state->setRedirect('aeo_challenges.admin_social_reviews');
+      return;
+    }
+    $submission_id = (int) $this->submission->id();
     $reason = (string) $form_state->getValue('reason');
     $now = $this->time->getRequestTime();
 

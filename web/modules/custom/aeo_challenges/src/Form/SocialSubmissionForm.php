@@ -191,6 +191,8 @@ final class SocialSubmissionForm extends FormBase {
   public static function stripRemoveButtonAjax(array $element, FormStateInterface $form_state): array {
     if (isset($element['remove_button'])) {
       unset($element['remove_button']['#ajax']);
+      // PATCH-F9: Remove-Button soll keine vollständige Validierung auslösen.
+      $element['remove_button']['#limit_validation_errors'] = [];
     }
     return $element;
   }
@@ -205,6 +207,16 @@ final class SocialSubmissionForm extends FormBase {
     if ($trigger && isset($trigger['#name']) && substr($trigger['#name'], -13) === '_remove_button') {
       return;
     }
+
+    // PATCH-F9: Mindestens ein Inhalt (Bild, Text oder Video) erforderlich.
+    $text = trim((string) $form_state->getValue('text'));
+    $image_fids = array_filter((array) $form_state->getValue('images'));
+    $video_fids = array_filter((array) $form_state->getValue('video'));
+    if ($text === '' && empty($image_fids) && empty($video_fids)) {
+      $form_state->setErrorByName('text', $this->t('Mindestens ein Inhalt (Bild, Text oder Video) ist erforderlich.'));
+      return;
+    }
+
     $image_validators = [
       'FileExtension' => ['extensions' => 'jpg jpeg png webp'],
       'FileSizeLimit' => ['fileLimit' => 10 * 1024 * 1024],
