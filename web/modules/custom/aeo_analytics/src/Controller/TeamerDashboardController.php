@@ -236,7 +236,12 @@ final class TeamerDashboardController extends ControllerBase {
         $build['feedback']['form'] = \Drupal::service('form_builder')->getForm('Drupal\aeo_feedback\Form\FeedbackForm');
       }
       catch (\Throwable $e) {
-        \Drupal::logger('aeo_feedback')->error('Feedback-Formular konnte nicht geladen werden: @message', ['@message' => $e->getMessage()]);
+        \Drupal::logger('aeo_feedback')->error('Feedback-Formular konnte nicht geladen werden: @message (@class in @file:@line)', [
+          '@message' => $e->getMessage() ?: '(leere Message)',
+          '@class' => get_class($e),
+          '@file' => $e->getFile(),
+          '@line' => $e->getLine(),
+        ]);
         $build['feedback']['error'] = [
           '#markup' => '<p>Das Feedback-Formular ist derzeit nicht verfügbar.</p>',
         ];

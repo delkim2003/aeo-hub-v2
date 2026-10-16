@@ -164,9 +164,11 @@ final class ChallengeForm extends ContentEntityForm {
     }
     $value = $raw['value'] ?? $raw;
     if (is_array($value)) {
-      return trim(($value['date'] ?? '') . ' ' . ($value['time'] ?? ''));
+      $date = isset($value['date']) && is_scalar($value['date']) ? (string) $value['date'] : '';
+      $time = isset($value['time']) && is_scalar($value['time']) ? (string) $value['time'] : '';
+      return trim($date . ' ' . $time);
     }
-    return trim((string) $value);
+    return is_scalar($value) ? trim((string) $value) : '';
   }
 
   /**

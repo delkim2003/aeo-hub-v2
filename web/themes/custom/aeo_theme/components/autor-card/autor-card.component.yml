@@ -1,25 +1,27 @@
 name: Autor Card
 props:
-  image_url:
-    type: string
-    description: URL des Autorenbildes
-  image_alt:
-    type: string
-    description: Alt-Text des Autorenbildes
-  name:
-    type: string
-    required: true
-    description: Name des Autors
-  detail_url:
-    type: string
-    description: URL zur Autoren-Detailseite
-  social_links:
-    type: array
-    items:
-      type: object
-      properties:
-        label:
-          type: string
-        url:
-          type: string
-    description: Liste der Social-Media-Links
+  type: object
+  properties:
+    image_url:
+      type: string
+      description: URL des Autorenbildes
+    image_alt:
+      type: string
+      description: Alt-Text des Autorenbildes
+    name:
+      type: string
+      required: true
+      description: Name des Autors
+    detail_url:
+      type: string
+      description: URL zur Autoren-Detailseite
+    social_links:
+      type: array
+      items:
+        type: object
+        properties:
+          label:
+            type: string
+          url:
+            type: string
+      description: Liste der Social-Media-Links
