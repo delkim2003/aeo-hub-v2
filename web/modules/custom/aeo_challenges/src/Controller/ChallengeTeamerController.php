@@ -142,7 +142,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
 
       $rows[] = [
         ['data' => $challenge->label(), 'data-label' => (string) $this->t('Challenge')],
-        ['data' => $challenge->get('description')->value ?? '', 'data-label' => (string) $this->t('Description')],
+        ['data' => strip_tags((string) ($challenge->get('description')->value ?? '')), 'data-label' => (string) $this->t('Description')],
         ['data' => $challenge->get('metric')->value ?? '-', 'data-label' => (string) $this->t('Metric')],
         ['data' => $challenge->get('target')->value ?? 0, 'data-label' => (string) $this->t('Target')],
         ['data' => $challenge->get('credits')->value ?? 0, 'data-label' => (string) $this->t('Credits')],
