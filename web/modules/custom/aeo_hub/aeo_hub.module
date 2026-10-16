@@ -180,11 +180,29 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
   $form['#attached']['drupalSettings']['aeo_hub']['isNew'] = $isNew;
 
   // ── Rechtschreibprüfung-UI ──
-  // Container nach dem body-Feld (vor field_tags) platziert via #weight.
-  $form['recheck_ui'] = [
+  // Container mittels Array-Position DIREKT nach body einsetzen.
+  // Das ist robuster als #weight, da andere Felder im Form-Display
+  // dasselbe Gewicht wie body haben können und die Sortierung
+  // innerhalb derselben Weight-Gruppe undefiniert ist.
+  $recheckUi = [
     '#type' => 'container',
-    '#weight' => 1.5,
+    // Gleiches Gewicht wie body, damit die Array-Position die Sortierung
+    // innerhalb der Weight-Gruppe bestimmt (recheck_ui direkt nach body).
+    '#weight' => $form['body']['#weight'] ?? 1,
   ];
+
+  // Finde body-Position im $form-Array und splice recheck_ui dahinter.
+  $keys = array_keys($form);
+  $bodyPos = array_search('body', $keys, TRUE);
+  if ($bodyPos !== FALSE) {
+    // Alle Elemente vor (inkl.) body behalten, dann recheck_ui, dann Rest.
+    $before = array_slice($form, 0, $bodyPos + 1, TRUE);
+    $after  = array_slice($form, $bodyPos + 1, NULL, TRUE);
+    $form = $before + ['recheck_ui' => $recheckUi] + $after;
+  }
+  else {
+    $form['recheck_ui'] = $recheckUi;
+  }
 
   $form['recheck_ui']['recheck'] = [
     '#type' => 'button',
@@ -203,14 +221,14 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
     ],
   ];
 
-  // DSGVO-Hinweis unter dem Button.
+  // DSGVO-Hinweis kompakt unter den Ergebnissen.
   $form['recheck_ui']['recheck_notice'] = [
     '#type' => 'container',
     '#attributes' => [
-      'style' => 'margin-top:2px;font-size:0.8em;color:#666;',
+      'style' => 'margin-top:8px;font-size:0.72em;color:#999;line-height:1.3;',
     ],
     'notice_text' => [
-      '#markup' => 'Hinweis: Der Text wird zur Prüfung an OpenRouter (USA) gesendet und dort mit dem Modell gpt-4o-mini (OpenAI) verarbeitet. Mit Klick stimmen Sie zu. Ein self-hosted LanguageTool ist für die Produktion geplant.',
+      '#markup' => 'Datenschutz: Der Text wird zur Prüfung an OpenRouter (USA, gpt-4o-mini) gesendet. Mit Klick stimmen Sie der Übermittlung zu.',
     ],
   ];
 
