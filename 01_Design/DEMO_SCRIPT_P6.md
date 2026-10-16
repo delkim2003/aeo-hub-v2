@@ -10,7 +10,7 @@ Dauer ca. 8 Minuten. Reihenfolge verbindlich. Alle Seiten laufen unter DEV/PROD-
 ## 2. Reward-Katalog + Beispielrechnung (2 Min.)
 - `/teamer/katalog` öffnen.
 - Zeigen: Belohnungs-Tabelle (Gutscheine), Startwerte (Blog-Post 200 · Social 50 · Reel 150 · Story 50 Credits; Boni 600/450/750 als Gesamttopf je Challenge).
-- Beispielrechnung Story: 4 Stories = 200 Credits + Bonus-Anteil 150 = **350 Credits**; Umrechnung 1.000 Cr = 10 €.
+- Beispielrechnung Story: 4 Stories = 200 Credits + Bonus-Anteil 150 = **350 Credits = 35 €** (Kurs: 10 Credits = 1 €, also 100 Cr = 10 €).
 - Sager: „Alles frei einstellbar — die Werte sind Startkalibrierung, kein Dogma. Die Faustformel: Bonus ≥ 20–30 % des Durchschnittsverdienstes."
 
 ## 3. Challenge-Ansicht (2 Min.)
