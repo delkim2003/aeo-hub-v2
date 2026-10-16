@@ -158,6 +158,19 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
     $frozen = FALSE;
     $transaction = $this->database->startTransaction('aeo_challenges_social_approve');
     try {
+      // Atomic status check: only the first parallel call succeeds.
+      $updated = $this->database->update('team_social_submission')
+        ->fields(['status' => 'approved', 'reviewed_at' => $now])
+        ->condition('id', $submission_id)
+        ->condition('status', 'pending')
+        ->execute();
+      if ($updated === 0) {
+        $transaction->rollBack();
+        $this->messenger()->addWarning($this->t('Diese Einreichung wurde bereits bearbeitet.'));
+        $form_state->setRedirectUrl($redirect);
+        return;
+      }
+
       if ($challenge instanceof TeamChallenge && (string) $challenge->get('status')->value === 'active') {
         // PATCH-V1: content_types beachten – 'social' für reine Bild-Einreichungen,
         // 'video' für Einreichungen mit Video. Leeres content_types = alle Typen.
@@ -204,7 +217,7 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
           $remaining_before = (int) $challenge->get('total_credits')->value;
           $remaining = $remaining_before - $credits;
           $challenge->set('total_credits', $remaining);
-          if ($remaining_before > 0 && $remaining <= 0 && (string) $challenge->get('status')->value === 'active') {
+          if ($remaining_before >= 0 && $remaining <= 0 && (string) $challenge->get('status')->value === 'active') {
             $challenge->set('status', 'frozen');
             $challenge->set('frozen_at', $now);
             $frozen = TRUE;
@@ -224,10 +237,16 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
         ]);
       }
 
-      $this->submission->set('status', 'approved');
-      $this->submission->set('reviewed_at', $now);
-      $this->submission->set('reviewed_by', (int) $this->currentUser()->id());
-      $this->submission->save();
+      // Status and reviewed_at already set by the atomic UPDATE above (gate).
+      // Explicitly set all three fields again on save: the entity may come back
+      // from the static cache with the OLD status and would write 'pending' back.
+      $this->submission = $this->entityTypeManager->getStorage('team_social_submission')->load($submission_id);
+      if ($this->submission instanceof TeamSocialSubmission) {
+        $this->submission->set('status', 'approved');
+        $this->submission->set('reviewed_at', $now);
+        $this->submission->set('reviewed_by', (int) $this->currentUser()->id());
+        $this->submission->save();
+      }
     }
     catch (\Throwable $e) {
       $transaction->rollBack();

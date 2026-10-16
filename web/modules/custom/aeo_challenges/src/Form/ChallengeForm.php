@@ -128,6 +128,22 @@ final class ChallengeForm extends ContentEntityForm {
     if ($start && $end && strtotime($end) < strtotime($start)) {
       $form_state->setErrorByName('end_date', $this->t('Das End-Datum darf nicht vor dem Start-Datum liegen.'));
     }
+
+    // Validate target_units must be > 0.
+    $target = $form_state->getValue('target');
+    $target_value = is_array($target) ? ($target[0]['value'] ?? '') : $target;
+    if ($target_value === '' || (int) $target_value <= 0) {
+      $form_state->setErrorByName('target', $this->t('Zieleinheiten müssen größer als 0 sein.'));
+    }
+
+    // Validate credits_per_unit must be >= 0 (non-negative).
+    $credits_per_unit = $form_state->getValue('credits_per_unit');
+    if ($credits_per_unit !== NULL && $credits_per_unit !== '') {
+      $cpu_value = is_array($credits_per_unit) ? ($credits_per_unit[0]['value'] ?? '') : $credits_per_unit;
+      if ($cpu_value !== '' && (int) $cpu_value < 0) {
+        $form_state->setErrorByName('credits_per_unit', $this->t('Credits pro Einheit dürfen nicht negativ sein.'));
+      }
+    }
   }
 
   /**

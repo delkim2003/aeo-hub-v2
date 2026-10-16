@@ -305,6 +305,7 @@ final class CreditService implements CreditServiceInterface {
 
     $transaction = $this->database->startTransaction('aeo_challenges_redeem');
     try {
+      $this->database->query('SELECT name FROM users_field_data WHERE uid = :uid FOR UPDATE', [':uid' => $userId])->fetchField();
       $balance = $this->getBalance($userId);
       if ($balance < $rewardCost) {
         throw new \Exception('Zu wenig Guthaben (' . $balance . ' von ' . $rewardCost . ')');
