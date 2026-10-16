@@ -43,11 +43,14 @@
             body: JSON.stringify({ text: text }),
           })
             .then(function (response) {
+              if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+              }
               return response.json();
             })
             .then(function (data) {
               if (data.error) {
-                resultsContainer.innerHTML = '<div style="color:#d32f2f;padding:8px;">' + data.error + '</div>';
+                resultsContainer.innerHTML = '<div style="color:#d32f2f;padding:8px;">' + escapeHtml(data.error) + '</div>';
                 return;
               }
 
@@ -111,7 +114,7 @@
               }
             })
             .catch(function (err) {
-              resultsContainer.innerHTML = '<div style="color:#d32f2f;padding:8px;">Netzwerkfehler: ' + err.message + '</div>';
+              resultsContainer.innerHTML = '<div style="color:#d32f2f;padding:8px;">Netzwerkfehler: ' + escapeHtml(err.message) + '</div>';
             })
             .finally(function () {
               button.disabled = false;

@@ -142,10 +142,14 @@
       toggle.setAttribute('aria-expanded', 'false');
     }
 
-    toggle.addEventListener('click', function () {
-      if (panel.classList.contains('is-open')) { closeWidget(); } else { open(); }
-    });
-    close.addEventListener('click', closeWidget);
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        if (panel && panel.classList.contains('is-open')) { closeWidget(); } else { open(); }
+      });
+    }
+    if (close) {
+      close.addEventListener('click', closeWidget);
+    }
 
     function renderSources(list) {
       sources.textContent = '';
@@ -164,15 +168,19 @@
       });
     }
 
+    var sending = false;
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (sending) return;
+      sending = true;
       sources.textContent = '';
       if (!consent.checked) {
         status.textContent = 'Bitte zuerst der Datenschutzerklärung zustimmen.';
+        sending = false;
         return;
       }
       var q = input.value.trim();
-      if (!q) return;
+      if (!q) { sending = false; return; }
 
       appendMessage('user', q);
       input.value = '';
@@ -208,11 +216,13 @@
           if (r.data.sources && r.data.sources.length) {
             renderSources(r.data.sources);
           }
+          sending = false;
         })
         .catch(function (err) {
           status.textContent = '';
           stopThinking();
           appendMessage('bot', 'Netzwerkfehler: ' + err.message);
+          sending = false;
         });
     });
   });
