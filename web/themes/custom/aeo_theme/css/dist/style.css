@@ -409,3 +409,111 @@ a.hub-cta-link { display: inline-flex; align-items: center; min-height: 44px; }
 .hub-section-header { margin-bottom: clamp(20px, 4vw, 32px); }
 @media (min-width: 561px) { .hub-merch-grid, .hub-teaser-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 852px) { .hub-merch-grid, .hub-teaser-grid { grid-template-columns: repeat(3, 1fr); padding: 0 32px; } .hub-season-band { padding: 0 32px; } }
+
+/* === Teamer-Challenges — Layout-Baseline (BEM, globale Theme-Baseline) === */
+.teamer-challenges { box-sizing: border-box; width: 100%; }
+
+/* Regelblatt-Link */
+.teamer-challenges__rules-link { margin: 0 0 var(--aeo-gutter, 24px); }
+.teamer-challenges__rules-link a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-family: var(--hub-body-font); font-size: 14px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--aeo-primary, #316b00); text-decoration: none;
+  transition: color 200ms ease;
+}
+.teamer-challenges__rules-link a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* === Social-Einreichungen Panel (Warnung) === */
+.teamer-challenges__social-panel {
+  margin: 0 0 var(--aeo-gutter, 24px);
+  padding: 20px var(--aeo-margin-mobile, 16px);
+  border: 1px solid var(--aeo-error, #ba1a1a);
+  border-left: 4px solid var(--aeo-error, #ba1a1a);
+  border-radius: var(--aeo-radius, 8px);
+  background: rgba(186, 26, 26, 0.04);
+}
+.teamer-challenges__social-title {
+  font-family: var(--hub-headline-font); font-size: 20px; font-weight: 400;
+  line-height: 1.2; letter-spacing: 0.01em;
+  margin: 0 0 12px; color: var(--aeo-error, #ba1a1a);
+}
+.teamer-challenges__social-list { margin: 0; padding: 0; list-style: none; }
+.teamer-challenges__social-list li { margin: 0 0 8px; }
+.teamer-challenges__social-list li:last-child { margin-bottom: 0; }
+.teamer-challenges__social-delete {
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding: 0 16px;
+  font-family: var(--hub-body-font); font-size: 14px; font-weight: 600;
+  color: var(--aeo-on-error, #ffffff);
+  background: var(--aeo-error, #ba1a1a);
+  border-radius: var(--aeo-radius-sm, 4px);
+  text-decoration: none;
+  transition: background 200ms ease;
+}
+.teamer-challenges__social-delete:hover { background: #a11717; }
+
+/* === Challenge-Tabelle (Desktop: Tabelle, Mobile: Karten) === */
+.teamer-challenges__table { width: 100%; border-collapse: collapse; }
+.teamer-challenges__table thead th {
+  padding: 12px 16px;
+  font-family: var(--hub-body-font); font-size: 12px; font-weight: 700;
+  line-height: 16px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--aeo-on-surface-variant, #414939);
+  text-align: left;
+  border-bottom: 2px solid var(--aeo-primary-container, #66b032);
+  background: var(--aeo-surface-container-low, #f1f5e6);
+}
+.teamer-challenges__table tbody td {
+  padding: 12px 16px;
+  font-family: var(--hub-body-font); font-size: 14px; line-height: 20px;
+  color: var(--aeo-on-surface, #181d14);
+  border-bottom: 1px solid rgba(24, 29, 20, 0.08);
+  vertical-align: top;
+}
+.teamer-challenges__table tbody tr:hover td { background: rgba(102, 176, 50, 0.04); }
+
+/* Mobile-Karten-Layout: bis 850px */
+@media (max-width: 850px) {
+  .teamer-challenges__table,
+  .teamer-challenges__table tbody,
+  .teamer-challenges__table tr,
+  .teamer-challenges__table td { display: block; }
+
+  .teamer-challenges__table thead { display: none; }
+
+  .teamer-challenges__table tr {
+    margin-bottom: var(--aeo-gutter, 24px);
+    padding: 16px;
+    border: 1px solid var(--aeo-outline-variant, #c0cab4);
+    border-radius: var(--aeo-radius, 8px);
+    background: var(--aeo-surface-container-lowest, #ffffff);
+  }
+  .teamer-challenges__table tr:last-child { margin-bottom: 0; }
+
+  .teamer-challenges__table td {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(24, 29, 20, 0.06);
+  }
+  .teamer-challenges__table td:last-child { border-bottom: none; }
+
+  .teamer-challenges__table td::before {
+    content: attr(data-label);
+    flex-shrink: 0; margin-right: 12px;
+    font-family: var(--hub-body-font); font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--aeo-on-surface-variant, #414939);
+    min-width: 0;
+  }
+}
+
+/* Desktop-Tabelle: ab 851px */
+@media (min-width: 851px) {
+  .teamer-challenges__rules-link { margin-bottom: 32px; }
+  .teamer-challenges__social-panel {
+    margin-bottom: 32px;
+    padding: 24px var(--aeo-margin-desktop, 48px);
+  }
+  .teamer-challenges__social-title { font-size: 24px; }
+}

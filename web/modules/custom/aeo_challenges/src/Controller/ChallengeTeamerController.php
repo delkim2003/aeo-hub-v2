@@ -114,6 +114,8 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
 
     if (empty($filtered)) {
       return [
+        '#prefix' => '<div class="teamer-challenges">',
+        '#suffix' => '</div>',
         'rules_link' => $this->rulesLink(),
         'social_submissions' => $this->socialSubmissionLinks(),
         'content' => ['#markup' => '<p>' . $this->t('No active challenges at the moment. Check back later!') . '</p>'],
@@ -139,17 +141,19 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       }
 
       $rows[] = [
-        ['data' => $challenge->label()],
-        ['data' => $challenge->get('description')->value ?? ''],
-        ['data' => $challenge->get('metric')->value ?? '-'],
-        ['data' => $challenge->get('target')->value ?? 0],
-        ['data' => $challenge->get('credits')->value ?? 0],
-        ['data' => $challenge->get('difficulty')->value ?? '-'],
-        ['data' => $lauf],
+        ['data' => $challenge->label(), 'data-label' => (string) $this->t('Challenge')],
+        ['data' => $challenge->get('description')->value ?? '', 'data-label' => (string) $this->t('Description')],
+        ['data' => $challenge->get('metric')->value ?? '-', 'data-label' => (string) $this->t('Metric')],
+        ['data' => $challenge->get('target')->value ?? 0, 'data-label' => (string) $this->t('Target')],
+        ['data' => $challenge->get('credits')->value ?? 0, 'data-label' => (string) $this->t('Credits')],
+        ['data' => $challenge->get('difficulty')->value ?? '-', 'data-label' => (string) $this->t('Difficulty')],
+        ['data' => $lauf, 'data-label' => (string) $this->t('Läuft')],
       ];
     }
 
     $build = [
+      '#prefix' => '<div class="teamer-challenges">',
+      '#suffix' => '</div>',
       'rules_link' => $this->rulesLink(),
       'social_submissions' => $this->socialSubmissionLinks(),
       'table' => [
@@ -165,6 +169,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
         ],
         '#rows' => $rows,
         '#empty' => $this->t('No active challenges.'),
+        '#attributes' => ['class' => ['teamer-challenges__table']],
       ],
       'pager' => ['#type' => 'pager'],
     ];
@@ -412,6 +417,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     return [
       '#type' => 'html_tag',
       '#tag' => 'p',
+      '#attributes' => ['class' => ['teamer-challenges__rules-link']],
       '#value' => '<a href="' . $url->toString() . '">' . $this->t('Regelblatt') . '</a>',
     ];
   }
@@ -443,14 +449,16 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
         'team_social_submission' => $submission->id(),
       ]);
       $items[] = [
-        '#markup' => '<a href="' . $delete_url->toString() . '">' . $this->t('Einreichung #@id löschen', ['@id' => $submission->id()]) . '</a>',
+        '#markup' => '<a href="' . $delete_url->toString() . '" class="teamer-challenges__social-delete">' . $this->t('Einreichung #@id löschen', ['@id' => $submission->id()]) . '</a>',
       ];
     }
 
     return [
-      '#prefix' => '<h3>' . $this->t('Deine offenen Social-Einreichungen') . '</h3>',
       '#theme' => 'item_list',
       '#items' => $items,
+      '#prefix' => '<div class="teamer-challenges__social-panel"><h3 class="teamer-challenges__social-title">' . $this->t('Deine offenen Social-Einreichungen') . '</h3>',
+      '#suffix' => '</div>',
+      '#wrapper_attributes' => ['class' => ['teamer-challenges__social-list']],
     ];
   }
 
