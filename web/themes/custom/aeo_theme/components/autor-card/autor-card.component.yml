@@ -1,6 +1,8 @@
 name: Autor Card
 props:
   type: object
+  required:
+    - name
   properties:
     image_url:
       type: string
@@ -10,7 +12,6 @@ props:
       description: Alt-Text des Autorenbildes
     name:
       type: string
-      required: true
       description: Name des Autors
     detail_url:
       type: string
