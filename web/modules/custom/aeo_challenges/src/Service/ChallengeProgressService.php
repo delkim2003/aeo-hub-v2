@@ -55,6 +55,14 @@ final class ChallengeProgressService implements ChallengeProgressServiceInterfac
         'label' => 'Gesamtscore',
         'description' => 'Summe aller AEO-Scores der Beiträge.',
       ],
+      'social_submissions' => [
+        'label' => 'Social-Einreichungen',
+        'description' => 'Anzahl freigegebener Social-Einreichungen.',
+      ],
+      'video_submissions' => [
+        'label' => 'Video-Einreichungen',
+        'description' => 'Anzahl freigegebener Video-Einreichungen.',
+      ],
     ];
   }
 
@@ -94,6 +102,8 @@ final class ChallengeProgressService implements ChallengeProgressServiceInterfac
       'promotions' => $this->getContentTypeCount($userId, 'promotion', $month),
       'high_score_nodes' => $this->getHighScoreNodesCount($userId),
       'total_score' => $this->getTotalScore($userId),
+      'social_submissions' => $this->getSubmissionCount($userId, 'social', $month),
+      'video_submissions' => $this->getSubmissionCount($userId, 'video', $month),
       default => 0,
     };
   }
@@ -179,6 +189,31 @@ final class ChallengeProgressService implements ChallengeProgressServiceInterfac
     }
 
     return $total;
+  }
+
+  /**
+   * Counts approved social or video submissions by the user.
+   *
+   * Social = video column IS NULL (no video file attached).
+   * Video  = video column IS NOT NULL (has a video file).
+   */
+  private function getSubmissionCount(int $userId, string $type, ?string $month = NULL): int {
+    $query = $this->database->select('team_social_submission', 's')
+      ->condition('s.user_id', $userId)
+      ->condition('s.status', 'approved');
+
+    // Social: no video attached; Video: has a video file.
+    if ($type === 'social') {
+      $query->isNull('s.video');
+    }
+    else {
+      $query->isNotNull('s.video');
+    }
+
+    $this->applyMonthFilter($query, $month, 's');
+
+    $query->addExpression('COUNT(s.id)');
+    return (int) $query->execute()->fetchField();
   }
 
   /**
