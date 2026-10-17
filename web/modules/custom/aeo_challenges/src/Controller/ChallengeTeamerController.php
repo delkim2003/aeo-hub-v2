@@ -117,6 +117,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
         '#prefix' => '<div class="teamer-challenges">',
         '#suffix' => '</div>',
         'rules_link' => $this->rulesLink(),
+        'credits_link' => $this->creditsLink(),
         'social_submissions' => $this->socialSubmissionLinks(),
         'content' => ['#markup' => '<p>' . $this->t('No active challenges at the moment. Check back later!') . '</p>'],
       ];
@@ -155,6 +156,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       '#prefix' => '<div class="teamer-challenges">',
       '#suffix' => '</div>',
       'rules_link' => $this->rulesLink(),
+      'credits_link' => $this->creditsLink(),
       'social_submissions' => $this->socialSubmissionLinks(),
       'table' => [
         '#theme' => 'table',
@@ -419,6 +421,19 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       '#tag' => 'p',
       '#attributes' => ['class' => ['teamer-challenges__rules-link']],
       '#value' => '<a href="' . $url->toString() . '">' . $this->t('Regelblatt') . '</a>',
+    ];
+  }
+
+  /**
+   * Builds the "Meine Credits" link for the dashboard link row.
+   */
+  private function creditsLink(): array {
+    $url = Url::fromRoute('aeo_challenges.teamer_credits');
+    return [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#attributes' => ['class' => ['teamer-challenges__credits-link']],
+      '#value' => '<a href="' . $url->toString() . '">' . $this->t('Meine Credits') . '</a>',
     ];
   }
 
