@@ -5,6 +5,7 @@
   Views-Ergebnissen gebaut.
 #}
 {% for item in items %}
+  {% if loop.first %}<div class="autor-articles__grid">{% endif %}
   {% include 'aeo_theme:blog-card' with {
     image_url: item.image_url|default(''),
     image_alt: item.image_alt|default(''),
@@ -14,4 +15,5 @@
     link_url: item.link_url|default('#'),
     link_label: item.link_label|default('WEITERLESEN'),
   } only %}
+  {% if loop.last %}</div>{% endif %}
 {% endfor %}
