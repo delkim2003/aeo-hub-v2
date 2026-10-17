@@ -159,7 +159,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       $pct = round($progress['percentage'], 1);
       $progressMarkup = sprintf(
         '<div>%d von %d (%s%%)</div>'
-        . '<div style="height:8px;border-radius:4px;background:#f1f5f9;margin-top:4px">'
+        . '<div style="width:100%%;flex:0 0 100%%;height:8px;border-radius:4px;background:#f1f5f9;margin-top:4px">'
         . '<div style="width:%s%%;height:8px;border-radius:4px;background:#16a34a"></div>'
         . '</div>',
         $progress['current'],
