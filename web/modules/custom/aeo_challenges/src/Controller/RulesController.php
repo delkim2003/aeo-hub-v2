@@ -67,6 +67,54 @@ final class RulesController extends ControllerBase implements ContainerInjection
       [
         '#type' => 'html_tag',
         '#tag' => 'h2',
+        '#value' => $this->t('Vergütung'),
+      ],
+      [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t('Diese Sätze gelten pro anerkanntem Beitrag. Der Kurs ist wertstabil: 10 Credits = 1 EUR.'),
+      ],
+      [
+        '#theme' => 'table',
+        '#header' => [
+          $this->t('Kategorie'),
+          $this->t('Kurzbeschreibung'),
+          $this->t('Zeitaufwand'),
+          $this->t('Credits'),
+          $this->t('EUR'),
+        ],
+        '#rows' => [
+          [
+            $this->t('Social Media Post (alle Kanäle)'),
+            $this->t('2 Bilder unbearbeitet + 3 Zeilen'),
+            $this->t('5 Min'),
+            $this->t('50'),
+            $this->t('5'),
+          ],
+          [
+            $this->t('Social Media Video (alle Kanäle)'),
+            $this->t('30–60 Sek., Untertitel'),
+            $this->t('30 Min'),
+            $this->t('100'),
+            $this->t('10'),
+          ],
+          [
+            $this->t('Blogbeitrag (einer unserer Hubs)'),
+            $this->t('lt. Vorgabe Philipp Hubsystem'),
+            $this->t('60 Min'),
+            $this->t('200'),
+            $this->t('20'),
+          ],
+        ],
+      ],
+      [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t('Beispiel pro Monat: 5 Social Media Posts (250 Credits) + 2 Social Media Videos (200 Credits) + 2 Blogbeiträge (400 Credits) + Ausschüttungen aus 2 Challenges (500 Credits) = 1.350 Credits = 135 EUR.'),
+      ],
+      [
+        '#type' => 'html_tag',
+        '#tag' => 'h2',
         '#value' => $this->t('Bonus (Gesamttopf)'),
       ],
       [
@@ -138,21 +186,6 @@ final class RulesController extends ControllerBase implements ContainerInjection
         '#type' => 'html_tag',
         '#tag' => 'p',
         '#value' => $this->t('Beispiel: Du lädst ein Foto hoch – der Datei-Hash wird gespeichert. Versuchst du, dieselbe Datei erneut hochzuladen, wird der Upload mit einem Hinweis auf den Doppel-Upload abgelehnt.'),
-      ],
-      [
-        '#type' => 'html_tag',
-        '#tag' => 'h2',
-        '#value' => $this->t('Abwesenheit'),
-      ],
-      [
-        '#type' => 'html_tag',
-        '#tag' => 'p',
-        '#value' => $this->t('Wenn du einen Zeitraum absehen kannst, in dem du nicht teilnehmen kannst, melde dich vorher per E-Mail bei Philipp ab. Die Abwesenheit wird dann in der Rangliste nicht negativ berücksichtigt.'),
-      ],
-      [
-        '#type' => 'html_tag',
-        '#tag' => 'p',
-        '#value' => $this->t('Beispiel: Du bist zwei Wochen im Urlaub. Du schreibst vorher eine kurze E-Mail an Philipp – deine Ranglisten-Position bleibt in dieser Zeit eingefroren.'),
       ],
       [
         '#type' => 'html_tag',
@@ -234,7 +267,7 @@ final class RulesController extends ControllerBase implements ContainerInjection
       'start_text' => [
         '#type' => 'html_tag',
         '#tag' => 'p',
-        '#value' => $this->t('Blog-Post 200 · Social 50 · Reel 150 · Story 50 Credits; Boni (Gesamttopf je Challenge) 600 / 450 / 750 Credits.'),
+        '#value' => $this->t('Social Media Post 50 · Social Media Video 100 · Blogbeitrag 200 Credits; Boni (Gesamttopf je Challenge) 600 / 450 / 750 Credits.'),
       ],
       'vouchers_heading' => [
         '#type' => 'html_tag',
@@ -256,7 +289,7 @@ final class RulesController extends ControllerBase implements ContainerInjection
       'example_text' => [
         '#type' => 'html_tag',
         '#tag' => 'p',
-        '#value' => $this->t('Story 50 Credits/Story, 4 anerkannte Stories = 200 Credits; Bonus-Topf 450 Credits, 3 Mitwirkende (equal) = je 150; Gesamt 350 Credits (= 35 EUR; 10 Credits = 1 EUR).'),
+        '#value' => $this->t('Social Media Post 50 Credits/Post, 4 anerkannte Posts = 200 Credits; Bonus-Topf 450 Credits, 3 Mitwirkende (equal) = je 150; Gesamt 350 Credits (= 35 EUR; 10 Credits = 1 EUR).'),
       ],
       'hint' => [
         '#type' => 'html_tag',
