@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Drupal\aeo_challenges\Controller;
 
 use Drupal\aeo_challenges\Form\RewardRedeemForm;
+use Drupal\aeo_challenges\Service\ChallengeProgressServiceInterface;
 use Drupal\aeo_challenges\Service\CreditServiceInterface;
 use Drupal\aeo_challenges\Service\NotificationServiceInterface;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Utility\Html;
+use Drupal\Core\Render\Markup;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Url;
@@ -28,6 +30,13 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
    * @var \Drupal\aeo_challenges\Service\CreditServiceInterface
    */
   private readonly CreditServiceInterface $creditService;
+
+  /**
+   * The challenge progress service.
+   *
+   * @var \Drupal\aeo_challenges\Service\ChallengeProgressServiceInterface
+   */
+  private readonly ChallengeProgressServiceInterface $progressService;
 
   /**
    * The notification service.
@@ -56,11 +65,13 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
   public function __construct(
     CreditServiceInterface $creditService,
     CsrfTokenGenerator $csrfToken,
+    ChallengeProgressServiceInterface $progressService,
     NotificationServiceInterface $notificationService,
     TimeInterface $time,
   ) {
     $this->creditService = $creditService;
     $this->csrfToken = $csrfToken;
+    $this->progressService = $progressService;
     $this->notificationService = $notificationService;
     $this->time = $time;
   }
@@ -72,6 +83,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     return new self(
       $container->get('aeo_challenges.credit_service'),
       $container->get('csrf_token'),
+      $container->get('aeo_challenges.progress_service'),
       $container->get('aeo_challenges.notification_service'),
       $container->get('datetime.time'),
     );
@@ -124,6 +136,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     }
 
     /** @var \Drupal\aeo_challenges\Entity\TeamChallenge $challenge */
+    $userId = (int) $this->currentUser()->id();
     foreach ($filtered as $challenge) {
       $start = $challenge->get('start_date')->value;
       $end = $challenge->get('end_date')->value;
@@ -141,6 +154,19 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
         $lauf = $this->t('Läuft bis @end', ['@end' => date('d.m.Y', strtotime((string) $end))]);
       }
 
+      // Progress bar.
+      $progress = $this->progressService->getProgress($userId, (int) $challenge->id());
+      $pct = round($progress['percentage'], 1);
+      $progressMarkup = sprintf(
+        '<div>%d von %d (%s%%)</div>'
+        . '<div style="height:8px;border-radius:4px;background:#f1f5f9;margin-top:4px">'
+        . '<div style="width:%s%%;height:8px;border-radius:4px;background:#16a34a"></div>'
+        . '</div>',
+        $progress['current'],
+        $progress['target'],
+        $pct,
+        min(100, $progress['percentage']),
+      );
       $rows[] = [
         ['data' => $challenge->label(), 'data-label' => (string) $this->t('Challenge')],
         ['data' => strip_tags((string) ($challenge->get('description')->value ?? '')), 'data-label' => (string) $this->t('Description')],
@@ -149,6 +175,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
         ['data' => $challenge->get('credits')->value ?? 0, 'data-label' => (string) $this->t('Credits')],
         ['data' => $challenge->get('difficulty')->value ?? '-', 'data-label' => (string) $this->t('Difficulty')],
         ['data' => $lauf, 'data-label' => (string) $this->t('Läuft')],
+        ['data' => ['#markup' => Markup::create($progressMarkup)], 'data-label' => (string) $this->t('Fortschritt')],
       ];
     }
 
@@ -168,6 +195,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
           $this->t('Credits'),
           $this->t('Difficulty'),
           $this->t('Läuft'),
+          $this->t('Fortschritt'),
         ],
         '#rows' => $rows,
         '#empty' => $this->t('No active challenges.'),
