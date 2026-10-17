@@ -1,0 +1,17 @@
+{#
+  Artikel des Autors: Zeilen der Views-Liste (alle Display-Varianten teilbar).
+  Nutzt die BESTEHENDE blog-card-SDC. Die Props (items) werden im Preprocess
+  aeo_theme_preprocess_views_view_unformatted__autor_articles aus den
+  Views-Ergebnissen gebaut.
+#}
+{% for item in items %}
+  {% include 'aeo_theme:blog-card' with {
+    image_url: item.image_url|default(''),
+    image_alt: item.image_alt|default(''),
+    date: item.date|default(''),
+    title: item.title|default(''),
+    excerpt: item.excerpt|default(''),
+    link_url: item.link_url|default('#'),
+    link_label: item.link_label|default('WEITERLESEN'),
+  } only %}
+{% endfor %}

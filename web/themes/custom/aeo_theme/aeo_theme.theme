@@ -1245,6 +1245,19 @@ function aeo_theme_theme_suggestions_form_alter(array &$suggestions, array $vari
 }
 
 /**
+ * User-Suggestion user__full erzwingen.
+ *
+ * Core bildet die view_mode-Suggestion fuer user-Entities NICHT (bei Nodes
+ * greift node--TYPE--full, bei Usern griff user--full.html.twig nicht).
+ */
+function aeo_theme_theme_suggestions_user_alter(array &$suggestions, array $variables): void {
+  $view_mode = $variables['elements']['#view_mode'] ?? ($variables['#view_mode'] ?? ($variables['view_mode'] ?? ''));
+  if ($view_mode === 'full' && !in_array('user__full', $suggestions, TRUE)) {
+    $suggestions[] = 'user__full';
+  }
+}
+
+/**
  * Form-Alter: Contact-Formular-Präparierung.
  * Styling-Klassen (frühere Tailwind-Utilities) sind GELÖSCHT — das Styling
  * der Felder/Buttons übernimmt die contact-form-SDC (contact-form.css) via
@@ -2057,5 +2070,91 @@ function aeo_theme_page_attachments_alter(&$attachments) {
       ],
       'aeo_blog_filter_noindex',
     ];
+  }
+}
+
+/**
+ * Views-Zeilen (autor_articles) in Blog-Card-Props für die blog-card-SDC auflösen.
+ *
+ * Wird von views-view-unformatted--autor-articles.html.twig genutzt.
+ * Reihenfolge = Views-Ergebnis.
+ */
+function aeo_theme_preprocess_views_view_unformatted__autor_articles(array &$variables): void {
+  $view = $variables['view'] ?? NULL;
+  if (!$view instanceof \Drupal\views\ViewExecutable || empty($view->result)) {
+    return;
+  }
+  $date_formatter = \Drupal::service('date.formatter');
+  $items = [];
+  foreach ($view->result as $row) {
+    // Views-Ergebnis: Node über _entity (Entity-API), NICHT row->nid->value (nicht verfügbar)
+    $node = $row->_entity ?? NULL;
+    if (!$node instanceof NodeInterface) {
+      continue;
+    }
+    $excerpt = '';
+    if ($node->hasField('body') && !$node->get('body')->isEmpty()) {
+      $excerpt = trim(preg_replace('/\s+/', ' ', strip_tags((string) $node->get('body')->value)));
+    }
+    $items[] = [
+      // Blog hat kein Bild-Feld.
+      'image_url' => '',
+      'image_alt' => '',
+      'date' => $date_formatter->format($node->getCreatedTime(), 'custom', 'd. F Y'),
+      'title' => $node->label(),
+      'excerpt' => mb_strimwidth($excerpt, 0, 140, '…'),
+      'link_url' => $node->toUrl()->toString(),
+      'link_label' => 'WEITERLESEN',
+    ];
+  }
+  $variables['items'] = $items;
+}
+
+/**
+ * Preprocess für die Autoren-Detailseite (node--autor--full.html.twig):
+ * bettet die Artikel-Liste des Autors (Views autor_articles) ein.
+ */
+function aeo_theme_preprocess_node__autor__full(array &$variables): void {
+  $node = $variables['node'] ?? NULL;
+  if (!($node instanceof \Drupal\node\NodeInterface)) {
+    return;
+  }
+  $variables['autor_articles'] = \views_embed_view('autor_articles', 'block_1', $node->id());
+}
+
+function aeo_theme_preprocess_user__full(array &$variables): void {
+  $account = $variables['user'] ?? NULL;
+  if (!($account instanceof \Drupal\user\UserInterface)) {
+    return;
+  }
+  $variables['display_name'] = $account->getDisplayName();
+  $date_formatter = \Drupal::service('date.formatter');
+  $variables['member_since'] = $date_formatter->format((int) $account->get('created')->value, 'custom', 'd.m.Y');
+  $access = (int) $account->get('access')->value;
+  $variables['last_access'] = $access ? $date_formatter->format($access, 'custom', 'd.m.Y') : '';
+  $variables['roles_list'] = [];
+  $role_ids = $account->getRoles(TRUE);
+  if ($role_ids) {
+    $role_storage = \Drupal::entityTypeManager()->getStorage('user_role');
+    foreach ($role_ids as $rid) {
+      $role = $role_storage->load($rid);
+      if ($role) {
+        $variables['roles_list'][] = $role->label();
+      }
+    }
+  }
+  $variables['picture_url'] = '';
+  $picture = $account->get('user_picture')->entity;
+  if ($picture instanceof \Drupal\file\FileInterface) {
+    $variables['picture_url'] = \Drupal::service('file_url_generator')->generateAbsoluteString($picture->getFileUri());
+  }
+  $variables['autor_url'] = '';
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $nids = $storage->getQuery()->accessCheck(TRUE)->condition('uid', $account->id())->condition('type', 'autor')->range(0, 1)->execute();
+  if ($nids) {
+    $node = $storage->load(reset($nids));
+    if ($node) {
+      $variables['autor_url'] = $node->toUrl()->toString();
+    }
   }
 }

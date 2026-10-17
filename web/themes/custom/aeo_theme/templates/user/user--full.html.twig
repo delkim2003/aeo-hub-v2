@@ -1,0 +1,158 @@
+{#
+/**
+ * @file
+ * user--full.html.twig
+ * Profilansicht (/de/user/{uid}) im Stitch-Design (1:1 wie node--autor--full.html.twig):
+ * Avatar, Name, Rollen-Chips, Meta (Mitglied seit / Letzte Aktivität), Autoren-Link.
+ */
+#}
+<section class="user-profile">
+  <div class="user-profile__header">
+    {% if picture_url is not empty %}
+      <img class="user-profile__avatar" src="{{ picture_url }}" alt="{{ display_name }}" />
+    {% endif %}
+    <div class="user-profile__id">
+      <h1 class="user-profile__name">{{ display_name }}</h1>
+      {% if roles_list is not empty %}
+        <ul class="user-profile__roles">
+          {% for role in roles_list %}
+            <li class="user-profile__role">{{ role }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+
+  <dl class="user-profile__meta">
+    <div class="user-profile__meta-item">
+      <dt>Mitglied seit</dt>
+      <dd>{{ member_since }}</dd>
+    </div>
+    {% if last_access is not empty %}
+      <div class="user-profile__meta-item">
+        <dt>Letzte Aktivität</dt>
+        <dd>{{ last_access }}</dd>
+      </div>
+    {% endif %}
+  </dl>
+
+  {% if autor_url is not empty %}
+    <a class="user-profile__autor-link" href="{{ autor_url }}">ZUM AUTORENPROFIL →</a>
+  {% endif %}
+</section>
+
+<style>
+/* ===== Stitch-Design-Tokens: cream #f7fbec · neon #66b032 · anthracite #181d14 · body #414939 · sand #d4a853 · hairline #181d14/30% · radius 8px ===== */
+.user-profile {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+.user-profile__header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.user-profile__avatar {
+  display: block;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(24, 29, 20, 0.3);
+  background: #e5eadb;
+}
+.user-profile__id {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.user-profile__name {
+  margin: 0;
+  font-family: 'Bebas Neue', 'Bebas Neue Regular', sans-serif;
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #181d14;
+}
+.user-profile__roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.user-profile__roles li {
+  margin: 0;
+}
+.user-profile__role {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  background: rgba(212, 168, 83, 0.2);
+  border: 1px solid rgba(24, 29, 20, 0.3);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #181d14;
+}
+.user-profile__meta {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin: 32px 0 0;
+}
+.user-profile__meta-item {
+  margin: 0;
+}
+.user-profile__meta dt {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 20px;
+  color: #414939;
+}
+.user-profile__meta dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 28px;
+  color: #181d14;
+}
+.user-profile__autor-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 32px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #66b032;
+  text-decoration: none;
+}
+.user-profile__autor-link:hover {
+  text-decoration: underline;
+}
+@media (max-width: 720px) {
+  .user-profile__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .user-profile__name {
+    font-size: 36px;
+  }
+  .user-profile__meta {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+</style>
