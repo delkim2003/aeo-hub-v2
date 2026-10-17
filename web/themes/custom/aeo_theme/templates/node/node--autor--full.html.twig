@@ -98,6 +98,11 @@
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 32px;
 }
+/* Einzelne Karte nicht auf volle Breite dehnen (auto-fit-Einzelkarten-Falle). */
+.autor-articles__grid > *:only-child {
+  max-width: 560px;
+  margin-inline: auto;
+}
 .autor-detail__body {
   display: flex;
   flex-direction: column;
