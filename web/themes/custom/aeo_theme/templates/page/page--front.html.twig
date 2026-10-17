@@ -48,7 +48,7 @@
 } only %}
 {% endif %}
 
-{% if show_features|default(true) %}
+{% if show_features is not defined or show_features %}
 <div class="js-fade-in">
 {% include 'aeo_theme:feature-section' with {
   title: features_title|default('Warum Watercraft?'),
@@ -64,7 +64,7 @@
 </div>
 {% endif %}
 
-{% if show_blog|default(true) and blog_items|default([]) is not empty %}
+{% if (show_blog is not defined or show_blog) and blog_items|default([]) is not empty %}
 <div class="js-fade-in">
 {% include 'aeo_theme:blog-section' with {
   title: blog_title|default('Neueste Beiträge'),
@@ -73,10 +73,12 @@
 </div>
 {% endif %}
 
-{% if show_instagram|default(true) %}
-{# Instagram Block (aus content-Region, via twig_tweak) #}
+{% if show_instagram is not defined or show_instagram %}
+{# Instagram Block via twig_tweak drupal_block() — NICHT drupal_entity('block',...)
+   (das rendert die Config-Entity ohne ViewBuilder = immer leer).
+   Block-Config region: -1 (nicht platziert), Render erfolgt NUR hier (show_instagram). #}
 <div class="js-fade-in">
-{{ drupal_entity('block', 'instagram_gallery_front') }}
+{{ drupal_block('block_content:7458bb63-6242-4e6e-be47-fd231260f36a') }}
 </div>
 {% endif %}
 
