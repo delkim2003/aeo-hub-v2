@@ -6,6 +6,7 @@ namespace Drupal\aeo_challenges\Form;
 
 use Drupal\aeo_challenges\Service\CreditServiceInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Component\Utility\Xss;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -52,14 +53,15 @@ final class RewardRedeemForm extends FormBase {
       /** @var \Drupal\aeo_challenges\Entity\TeamReward $reward */
       $cost = (int) ($reward->get('credits_cost')->value ?? 0);
       $rows[] = [
-        ['data' => $reward->label()],
-        ['data' => $reward->get('description')->value ?? ''],
-        ['data' => $cost],
+        ['data' => $reward->label(), 'data-label' => (string) $this->t('Belohnung')],
+        ['data' => ['#markup' => Xss::filter((string) ($reward->get('description')->value ?? ''))], 'data-label' => (string) $this->t('Beschreibung')],
+        ['data' => $cost, 'data-label' => (string) $this->t('Kosten')],
       ];
     }
 
     $form['rewards'] = [
       '#theme' => 'table',
+      '#attributes' => ['class' => ['redeem-table']],
       '#header' => [
         $this->t('Belohnung'),
         $this->t('Beschreibung'),
