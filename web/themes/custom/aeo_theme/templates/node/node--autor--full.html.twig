@@ -68,12 +68,13 @@
 /* ===== Stitch-Design-Tokens: cream #f7fbec · neon #66b032 · anthracite #181d14 · body #414939 · sand #d4a853 · hairline #181d14/30% · radius 8px ===== */
 .autor-detail__grid {
   display: grid;
-  grid-template-columns: 2fr 3fr; /* 40/60 */
+  grid-template-columns: 320px minmax(0, 520px);
   gap: 48px;
-  align-items: start;
+  align-items: center;
+  justify-content: center;
 }
 .autor-detail__image {
-  max-width: 440px;
+  max-width: 320px;
   width: 100%;
   margin-inline: auto;
   aspect-ratio: 1 / 1;
@@ -89,9 +90,12 @@
   object-fit: cover;
   object-position: 50% 25%;
 }
+.autor-detail__articles {
+  margin-top: 48px;
+}
 .autor-articles__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 32px;
 }
 .autor-detail__body {
@@ -244,7 +248,7 @@
     gap: 32px;
   }
   .autor-detail__image {
-    max-width: none;
+    max-width: 260px;
   }
 }
 </style>
