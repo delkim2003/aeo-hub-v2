@@ -506,6 +506,35 @@ a.hub-cta-link { display: inline-flex; align-items: center; min-height: 44px; }
     color: var(--aeo-on-surface-variant, #414939);
     min-width: 0;
   }
+
+  .redeem-table,
+  .redeem-table tbody,
+  .redeem-table tr,
+  .redeem-table td { display: block; width: 100%; }
+  .redeem-table thead { display: none; }
+  .redeem-table tr {
+    margin-bottom: var(--aeo-gutter, 16px);
+    padding: 16px;
+    border: 1px solid var(--aeo-outline-variant, #c0cab4);
+    border-radius: var(--aeo-radius, 8px);
+    background: var(--aeo-surface-container-lowest, #ffffff);
+  }
+  .redeem-table td {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+    gap: 8px 12px; padding: 10px 0;
+    border-bottom: 1px solid rgba(24, 29, 20, 0.06);
+    overflow-wrap: anywhere;
+  }
+  .redeem-table td:last-child { border-bottom: none; }
+  .redeem-table td::before {
+    content: attr(data-label);
+    flex-shrink: 0; margin-right: 12px;
+    font-family: var(--hub-body-font); font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--aeo-on-surface-variant, #414939);
+    min-width: 0;
+  }
+  .redeem-table td > * { min-width: 0; max-width: 100%; }
 }
 
 /* Desktop-Tabelle: ab 851px */

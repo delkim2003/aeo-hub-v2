@@ -1,5 +1,6 @@
 name: AEO Theme
 type: theme
+version: '2.3'
 description: 'Barebones SDC-Theme für den AEO Hub (Sprint 7 Templating) — kein Base Theme, keine Olivero-CSS.'
 core_version_requirement: ^10.3 || ^11
 base theme: false
