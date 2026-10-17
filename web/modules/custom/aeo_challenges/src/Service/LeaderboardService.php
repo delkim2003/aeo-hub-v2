@@ -91,7 +91,7 @@ final class LeaderboardService {
     $credit_query->fields('u', ['uid', 'name']);
     $credit_query->addExpression('COALESCE(SUM(c.amount), 0)', 'total_credits');
     $credit_query->condition('u.status', 1);
-    $credit_query->condition('c.amount', 0, '>');
+    $credit_query->isNull('c.redemption_id');
     $credit_query->condition('c.created', $start, '>=');
     $credit_query->condition('c.created', $end, '<=');
     $credit_query->groupBy('u.uid');
@@ -169,7 +169,7 @@ final class LeaderboardService {
       $query = $this->database->select('team_credit', 'c');
       $query->addExpression('COALESCE(SUM(c.amount), 0)', 'total');
       $query->condition('c.user_id', $userId);
-      $query->condition('c.amount', 0, '>');
+      $query->isNull('c.redemption_id');
       $query->condition('c.created', $start, '>=');
       $query->condition('c.created', $end, '<=');
       $sums[$offset] = (int) $query->execute()->fetchField();
