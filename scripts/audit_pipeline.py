@@ -2,14 +2,15 @@
 """AEO Hub V2 — Audit-Pipeline (Industrie-Standard, read-only).
 
 Standardisierter Ablauf: SAST (Types) -> SAST (Security) -> SCA -> Secrets ->
-DAST (opt-in) -> Projekt-Checks. Erzeugt audit/reports/<timestamp>/{report.md,
-summary.json,raw/...}.
+DAST (opt-in) -> Projekt-Checks -> Accessibility/WCAG. Erzeugt
+audit/reports/<timestamp>/{report.md, summary.json, raw/...}.
 
 Nutzung:
   python3 scripts/audit_pipeline.py                 # alles ausser DAST
   python3 scripts/audit_pipeline.py --with-dast     # inkl. Nuclei gegen --target
   python3 scripts/audit_pipeline.py --stages s1,s3  # gezielt
   python3 scripts/audit_pipeline.py --jar-a A --jar-b B   # + Cache-Leak-Isolation
+  python3 scripts/audit_pipeline.py --pages /de/user/login,/de/contact  # Pages-Auswahl
 
 Exit: 0 = gruen (kein critical/high) | 1 = kritische/high Funde | 2 = Stufen-Fehler.
 Nur Lesezugriffe: keine Schreibaktionen gegen DEV/PROD.
@@ -17,6 +18,7 @@ Nur Lesezugriffe: keine Schreibaktionen gegen DEV/PROD.
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -37,6 +39,8 @@ TOOLS = {
     "gitleaks": "/home/philipp/bin/gitleaks",
     "nuclei": "/usr/local/bin/nuclei",
     "smoke": "scripts/smoke-routes.sh",
+    "lighthouse": "/home/philipp/bin/lighthouse",
+    "axe": "/home/philipp/bin/axe",
 }
 
 
@@ -53,11 +57,11 @@ def run(cmd, timeout=300, cwd=ROOT):
         return 127, f"[TOOL FEHLT] {e}"
 
 
-def run3(cmd, timeout=300, cwd=ROOT):
+def run3(cmd, timeout=300, cwd=ROOT, env=None):
     """Wie run(), aber (rc, stdout, stderr) getrennt — fuer JSON-parsebare Tools."""
     try:
         p = subprocess.run(
-            cmd, cwd=str(cwd), capture_output=True, text=True, timeout=timeout
+            cmd, cwd=str(cwd), capture_output=True, text=True, timeout=timeout, env=env
         )
         return p.returncode, p.stdout or "", p.stderr or ""
     except subprocess.TimeoutExpired:
@@ -279,6 +283,129 @@ def stage_s6(raw, target, jar_a, jar_b):
     return st
 
 
+def stage_s7(raw, target, pages):
+    """Accessibility/WCAG: Lighthouse + Axe pro Seite.
+
+    pages: Liste von Pfaden relativ zu --target (z.B. ['/de/user/login']).
+    """
+    st = Stage("s7", "Accessibility/WCAG: Lighthouse + Axe", timeout=600)
+    t0 = time.time()
+
+    lh_bin = tool("lighthouse")
+    axe_bin = tool("axe")
+
+    lh_ok = Path(lh_bin).exists()
+    axe_ok = Path(axe_bin).exists()
+
+    if not lh_ok and not axe_ok:
+        st.skipped = "weder lighthouse noch axe installiert"
+        st.duration = time.time() - t0
+        return st
+
+    env = dict(os.environ)
+    env["PATH"] = env.get("PATH", "") + ":/home/philipp/bin"
+    env["CHROME_PATH"] = "/home/philipp/.cache/ms-playwright/chromium-1237/chrome-linux64/chrome"
+
+    for page in pages:
+        page = page.strip()
+        if not page:
+            continue
+        slug = page.lstrip("/").replace("/", "_")
+        full_url = target.rstrip("/") + ("/" + page.lstrip("/") if page.startswith("/") else "/" + page)
+
+        # --- Lighthouse ---
+        if lh_ok:
+            lh_json_path = str(raw / f"lh_{slug}.json")
+            lh_cmd = [
+                lh_bin, full_url,
+                "--only-categories=accessibility,performance,seo,best-practices",
+                "--output=json", f"--output-path={lh_json_path}",
+                "--chrome-flags=--headless=new --no-sandbox --disable-dev-shm-usage",
+                "--quiet",
+            ]
+            rc_lh, _stdout_lh, stderr_lh = run3(lh_cmd, timeout=180, env=env)
+            if rc_lh != 0:
+                st.add("medium", f"Lighthouse fehlgeschlagen (rc={rc_lh}) fuer {page}", stderr_lh[:200])
+            elif Path(lh_json_path).exists():
+                try:
+                    data = json.loads(Path(lh_json_path).read_text())
+                    # Zugriff auf category scores (0–1 float)
+                    cats = data.get("categories", {})
+                    audits = data.get("audits", {})
+
+                    # Accessibility
+                    a11y_score = (cats.get("accessibility", {}).get("score") or 0) * 100
+                    if a11y_score < 100:
+                        # failing audits in accessibility
+                        a11y_refs = cats.get("accessibility", {}).get("auditRefs", [])
+                        for ref in a11y_refs:
+                            aud_id = ref.get("id", "")
+                            aud = audits.get(aud_id, {})
+                            # score kann None/0 sein = fail
+                            if aud.get("score") in (None, 0) and aud.get("scoreDisplayMode") != "notApplicable":
+                                title = aud.get("title", aud_id)
+                                st.add("medium", f"LH-A11y: {title}", aud_id)
+
+                    # Performance
+                    perf_score = (cats.get("performance", {}).get("score") or 0) * 100
+                    if perf_score < 90:
+                        st.add("medium", f"LH Performance < 90 (Score {perf_score:.0f})", page)
+
+                    # SEO
+                    seo_score = (cats.get("seo", {}).get("score") or 0) * 100
+                    if seo_score < 90:
+                        st.add("low", f"LH SEO < 90 (Score {seo_score:.0f})", page)
+
+                    # Best Practices
+                    bp_score = (cats.get("best-practices", {}).get("score") or 0) * 100
+                    if bp_score < 90:
+                        st.add("low", f"LH Best-Practices < 90 (Score {bp_score:.0f})", page)
+
+                except Exception as e:
+                    st.add("medium", f"Lighthouse-JSON nicht parsebar: {e}", page)
+
+        # --- Axe ---
+        if axe_ok:
+            axe_cmd = [
+                axe_bin, full_url,
+                "--chrome-options=no-sandbox,headless=new,disable-dev-shm-usage",
+                "--tags", "wcag2a,wcag2aa,wcag22aa",
+                "--stdout",
+            ]
+            rc_axe, stdout_axe, stderr_axe = run3(axe_cmd, timeout=120, env=env)
+            (raw / f"axe_{slug}.json").write_text(stdout_axe)
+
+            if rc_axe != 0:
+                st.add("medium", f"Axe fehlgeschlagen (rc={rc_axe}) fuer {page}", stderr_axe[:200])
+            else:
+                axe_data = parse_json(stdout_axe)
+                if axe_data is None:
+                    st.add("medium", f"Axe stdout nicht parsebar fuer {page}", stdout_axe[:200])
+                else:
+                    # axe_data ist eine Liste; jedes Element hat .violations
+                    items = axe_data if isinstance(axe_data, list) else [axe_data]
+                    for item in items:
+                        for v in item.get("violations", []):
+                            impact = v.get("impact", "")
+                            sev = {"critical": "high", "serious": "high",
+                                    "moderate": "medium", "minor": "low"}.get(impact, "low")
+                            vid = v.get("id", "?")
+                            vhelp = v.get("help", "")
+                            # Erstes CSS-Target als Evidence
+                            nodes = v.get("nodes", [])
+                            evidence = ""
+                            if nodes and nodes[0].get("target"):
+                                tgt = nodes[0]["target"]
+                                if isinstance(tgt, list):
+                                    evidence = ", ".join(str(x) for x in tgt[:3])
+                                else:
+                                    evidence = str(tgt)
+                            st.add(sev, f"Axe {vid}: {vhelp}", evidence)
+
+    st.duration = time.time() - t0
+    return st
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", default="http://100.93.250.103:8088")
@@ -286,6 +413,7 @@ def main():
     ap.add_argument("--stages", default="")
     ap.add_argument("--jar-a", default="")
     ap.add_argument("--jar-b", default="")
+    ap.add_argument("--pages", default="/de/user/login,/de/contact,/de/autoren")
     args = ap.parse_args()
 
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -296,6 +424,7 @@ def main():
     if args.with_dast:
         order.append("s5")
     order.append("s6")
+    order.append("s7")
     if args.stages:
         order = [s.strip() for s in args.stages.split(",") if s.strip()]
 
@@ -306,6 +435,7 @@ def main():
         "s4": lambda: stage_s4(raw),
         "s5": lambda: stage_s5(raw, args.target),
         "s6": lambda: stage_s6(raw, args.target, args.jar_a, args.jar_b),
+        "s7": lambda: stage_s7(raw, args.target, [p.strip() for p in args.pages.split(",") if p.strip()]),
     }
 
     results = []
