@@ -785,19 +785,20 @@ function aeo_multihub_views_query_alter(ViewExecutable $view, QueryPluginBase $q
   $field = $alias . '.field_hub_reference_target_id';
   if ($hubId === 'default') {
     // Default-Hub: hub-lose Nodes ODER explizit 'default' zugeordnete ODER
-    // Featured-Produkte (field_featured=1) — alle drei in EINER OR-Gruppe,
-    // die per AND an die übrigen View-Bedingungen (published etc.) gehängt wird.
+    // Featured-Produkte (field_featured_hubs enthaelt 'default') — alle drei
+    // in EINER OR-Gruppe, die per AND an die übrigen View-Bedingungen
+    // (published etc.) gehängt wird.
     $featAlias = 'aeo_hub_feat';
     if (!isset($query->tables[$baseTable][$featAlias])) {
       try {
         $featJoin = Views::pluginManager('join')->createInstance('standard', [
-          'table' => 'node__field_featured',
+          'table' => 'node__field_featured_hubs',
           'field' => 'entity_id',
           'left_table' => $baseTable,
           'left_field' => 'nid',
           'type' => 'LEFT',
         ]);
-        $query->addRelationship($featAlias, $featJoin, 'node__field_featured');
+        $query->addRelationship($featAlias, $featJoin, 'node__field_featured_hubs');
       }
       catch (\Exception) {
         // Join fehlgeschlagen — Featured-Bedingung wird übersprungen.
@@ -813,7 +814,10 @@ function aeo_multihub_views_query_alter(ViewExecutable $view, QueryPluginBase $q
       [':aeo_type_null' => 'product'],
     );
     if (isset($query->tables[$baseTable][$featAlias])) {
-      $query->addWhere('aeo_hub_default', $featAlias . '.field_featured_value', 1, '=');
+      $query->addWhereExpression('aeo_hub_default',
+        $featAlias . '.field_featured_hubs_target_id = :aeo_feat_hub',
+        [':aeo_feat_hub' => 'default'],
+      );
     }
     $query->setWhereGroup('AND', 0);
   }
@@ -877,14 +881,19 @@ function aeo_multihub_entity_access(EntityInterface $entity, string $operation, 
     return AccessResult::neutral();
   }
 
+  // Featured-Showcase: Produkte, die fuer diesen Hub als featured markiert
+  // sind (field_featured_hubs), sind unabhaengig der Hub-Zuordnung sichtbar
+  // (Detailseiten 200 — Startseiten verlinken auf sie).
+  if ($entity->bundle() === 'product' && $entity->hasField('field_featured_hubs')) {
+    $feat_ids = array_column($entity->get('field_featured_hubs')->getValue(), 'target_id');
+    if (in_array($hubId, $feat_ids, TRUE)) {
+      return AccessResult::neutral();
+    }
+  }
+
   if ($hubId === 'default') {
     // Default-Hub: nur hub-lose oder 'default'-Nodes sichtbar.
     if ($ref === NULL || $ref === '' || $ref === 'default') {
-      return AccessResult::neutral();
-    }
-    // Featured-Showcase: kuratierte Produkte (field_featured) sind auf dem
-    // default-Hub als "ausgewählte Produkte" sichtbar (Detailseiten 200).
-    if ($entity->bundle() === 'product' && $entity->hasField('field_featured') && (int) $entity->get('field_featured')->value === 1) {
       return AccessResult::neutral();
     }
     return AccessResult::forbidden();

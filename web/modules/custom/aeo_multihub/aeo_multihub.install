@@ -1799,6 +1799,9 @@ function aeo_multihub_update_8030(&$sandbox): void {
   $hub_filters = [];
   $hubs = $etm->getStorage('aeo_hub')->loadMultiple();
   foreach ($hubs as $hub) {
+    if (!$hub instanceof \Drupal\aeo_multihub\Entity\Hub) {
+      continue;
+    }
     $hub_id = $hub->id();
     if ($hub_id === 'default') {
       continue;

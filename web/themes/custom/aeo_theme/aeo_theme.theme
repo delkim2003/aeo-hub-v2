@@ -423,15 +423,19 @@ function aeo_theme_get_product_items(int $limit = 4, string $hub_id = 'default',
   $query = \Drupal::entityQuery('node')
     ->condition('type', 'product')
     ->condition('status', 1)
-    ->sort('field_featured', 'DESC')
     ->sort('created', 'DESC')
     // Eigener Mapping-Filter unten: generelle Hub-Isolation per Tag ausschalten.
     ->addTag('aeo_hub_cross_hub')
     ->accessCheck(TRUE);
+  if ($featured_only) {
+    // Featured = explizit pro Hub gewaehlt (field_featured_hubs, mehrere moeglich).
+    $query->condition('field_featured_hubs.target_id', $hub_id);
+  }
 
   // Build hub-specific filter from category_mapping for non-default hubs.
+  // Featured-Produkte werden per field_featured_hubs gewaehlt — kein Mapping-Filter.
   $hub_filter = NULL;
-  if ($hub_id !== 'default') {
+  if (!$featured_only && $hub_id !== 'default') {
     try {
       $hub = \Drupal::entityTypeManager()->getStorage('aeo_hub')->load($hub_id);
       if ($hub) {
@@ -465,11 +469,6 @@ function aeo_theme_get_product_items(int $limit = 4, string $hub_id = 'default',
   $items = [];
 
   foreach ($nodes as $node) {
-    // Apply featured_only filter (for both default and non-default hubs).
-    if ($featured_only && empty($node->get('field_featured')->value)) {
-      continue;
-    }
-
     // Hub-specific filtering via category_mapping for non-default hubs.
     if ($hub_filter !== NULL) {
       $product_type = strtolower((string) ($node->get('field_shopify_product_type')->value ?? ''));
@@ -780,7 +779,7 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
     $variables['product_items'] = aeo_theme_get_explicit_items($featured_product_ids, 4);
   }
   else {
-    // Auswahl des Teams ueber die Checkbox "Auf der Startseite zeigen" (field_featured=1).
+    // Auswahl des Teams ueber "Auf diesen Hubs zeigen" (field_featured_hubs).
     $variables['product_items'] = aeo_theme_get_product_items(4, $hub_id, TRUE);
     if (!$variables['product_items']) {
       // Fallback, solange nichts markiert ist: neueste Produkte.
