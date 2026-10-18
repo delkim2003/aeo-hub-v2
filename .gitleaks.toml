@@ -1,0 +1,13 @@
+# Gitleaks-Allowlist fuer AEO Hub V2 (Audit-Pipeline s4).
+# Drupal-Core/Vendor-Dateien erzeugen generic-api-key-Fehlalarme (Bundled JS).
+[extend]
+useDefault = true
+
+[allowlist]
+paths = [
+  '''web/core/''',
+  '''web/libraries/''',
+  '''vendor/''',
+  '''web/modules/contrib/.*/tests/''',
+  '''\.lock$''',
+]

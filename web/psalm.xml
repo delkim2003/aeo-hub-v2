@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<psalm
+    errorLevel="6"
+    resolveFromConfigFile="true"
+    runTaintAnalysis="true"
+    autoloader="../vendor/mortenson/psalm-plugin-drupal/scripts/autoload.php"
+>
+  <fileExtensions>
+    <extension name=".php" />
+    <extension name=".module" />
+    <extension name=".theme" />
+    <extension name=".inc" />
+  </fileExtensions>
+  <projectFiles>
+    <directory name="modules/custom" />
+    <file name="psalm_drupal_entrypoint.module" />
+  </projectFiles>
+  <plugins>
+    <pluginClass class="mortenson\PsalmPluginDrupal\Plugin">
+      <extensions>
+        <module name="aeo_hub" />
+        <module name="aeo_multihub" />
+        <module name="aeo_challenges" />
+        <module name="aeo_analytics" />
+        <module name="aeo_sov" />
+        <module name="aeo_feedback" />
+        <module name="media" />
+        <module name="file" />
+        <module name="image" />
+        <module name="views" />
+        <module name="ai" />
+        <module name="node" />
+        <module name="user" />
+        <module name="taxonomy" />
+      </extensions>
+    </pluginClass>
+  </plugins>
+</psalm>
