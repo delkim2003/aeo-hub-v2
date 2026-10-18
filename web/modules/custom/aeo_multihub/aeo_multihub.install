@@ -1776,3 +1776,110 @@ function aeo_multihub_update_8029(&$sandbox): void {
     $display->save();
   }
 }
+
+/**
+ * Bestehende field_featured=1-Produkte nach field_featured_hubs migrieren.
+ *
+ * Für jedes Produkt mit field_featured = 1 werden die Ziel-Hubs ermittelt:
+ * immer der Default-Hub, dazu jeder Nicht-Default-Hub, dessen category_mapping
+ * leer ist oder dessen product_types/tags zum Produkt passen. Danach wird das
+ * Alt-Feld field_featured gelöscht. Voraussetzung: 8029 hat field_featured_hubs
+ * angelegt.
+ */
+function aeo_multihub_update_8030(&$sandbox): void {
+  $etm = \Drupal::entityTypeManager();
+
+  // ── Guard: 8029 noch nicht gelaufen ──
+  $new_field = $etm->getStorage('field_storage_config')->load('node.field_featured_hubs');
+  if (!$new_field) {
+    return;
+  }
+
+  // ── 1. Hub-Filter aus category_mapping bestimmen ──
+  $hub_filters = [];
+  $hubs = $etm->getStorage('aeo_hub')->loadMultiple();
+  foreach ($hubs as $hub) {
+    $hub_id = $hub->id();
+    if ($hub_id === 'default') {
+      continue;
+    }
+    $product_types = [];
+    $tags = [];
+    $raw = $hub->hasField('category_mapping') ? $hub->get('category_mapping')->value : '';
+    if (!empty($raw)) {
+      $mapping = json_decode($raw, TRUE);
+      if (isset($mapping['product_types']) && is_array($mapping['product_types'])) {
+        foreach ($mapping['product_types'] as $type) {
+          $type = strtolower(trim((string) $type));
+          if ($type !== '') {
+            $product_types[] = $type;
+          }
+        }
+      }
+      if (isset($mapping['tags']) && is_array($mapping['tags'])) {
+        foreach ($mapping['tags'] as $tag) {
+          $tag = strtolower(trim((string) $tag));
+          if ($tag !== '') {
+            $tags[] = $tag;
+          }
+        }
+      }
+    }
+    $hub_filters[$hub_id] = [
+      'product_types' => $product_types,
+      'tags' => $tags,
+    ];
+  }
+
+  // ── 2. Alle product-Nodes laden und field_featured=1 migrieren ──
+  $nids = $etm->getStorage('node')->getQuery()
+    ->accessCheck(FALSE)
+    ->condition('type', 'product')
+    ->execute();
+  $nodes = $etm->getStorage('node')->loadMultiple($nids);
+  foreach ($nodes as $node) {
+    if (!$node->hasField('field_featured') || !$node->hasField('field_featured_hubs')) {
+      continue;
+    }
+    if ((int) $node->get('field_featured')->value !== 1) {
+      continue;
+    }
+
+    $product_type = strtolower(trim((string) ($node->get('field_shopify_product_type')->value ?? '')));
+    $tags_value = strtolower(trim((string) ($node->get('field_shopify_tags')->value ?? '')));
+    $tags_haystack = ',' . $tags_value . ',';
+
+    $hub_ids = ['default'];
+    foreach ($hub_filters as $hub_id => $filter) {
+      if (empty($filter['product_types']) && empty($filter['tags'])) {
+        $hub_ids[] = $hub_id;
+        continue;
+      }
+      if ($product_type !== '' && in_array($product_type, $filter['product_types'], TRUE)) {
+        $hub_ids[] = $hub_id;
+        continue;
+      }
+      foreach ($filter['tags'] as $tag) {
+        if ($tag !== '' && strpos($tags_haystack, ',' . $tag . ',') !== FALSE) {
+          $hub_ids[] = $hub_id;
+          continue 2;
+        }
+      }
+    }
+
+    $node->set('field_featured_hubs', $hub_ids);
+    $node->save();
+  }
+
+  // ── 3. Alt-Feld field_featured löschen ──
+  $fc = $etm->getStorage('field_config')->load('node.product.field_featured');
+  if ($fc) {
+    $fc->delete();
+  }
+  $fs = $etm->getStorage('field_storage_config')->load('node.field_featured');
+  if ($fs) {
+    $fs->delete();
+  }
+
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+}
