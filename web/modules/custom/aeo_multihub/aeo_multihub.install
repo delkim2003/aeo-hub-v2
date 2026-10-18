@@ -1732,3 +1732,47 @@ function aeo_multihub_update_8028(&$sandbox): void {
     $hub->save();
   }
 }
+
+/**
+ * Neues Produkt-Feld 'field_featured_hubs' anlegen und im Produkt-Formular aktivieren.
+ *
+ * Das Feld verweist auf aeo_hub-Entities (Mehrfachauswahl) und legt fest, auf
+ * welchen Hub-Startseiten das Produkt als Featured-Produkt erscheint.
+ * Migration und Aufräumarbeiten folgen in 8030.
+ */
+function aeo_multihub_update_8029(&$sandbox): void {
+  // ── Guard: Feld existiert bereits ──
+  $existing = \Drupal::entityTypeManager()->getStorage('field_storage_config')
+    ->load('node.field_featured_hubs');
+  if ($existing) {
+    return;
+  }
+
+  // ── 1. Field Storage: entity_reference auf aeo_hub ──
+  \Drupal\field\Entity\FieldStorageConfig::create([
+    'field_name' => 'field_featured_hubs',
+    'entity_type' => 'node',
+    'type' => 'entity_reference',
+    'settings' => ['target_type' => 'aeo_hub'],
+    'cardinality' => -1,
+    'translatable' => TRUE,
+  ])->save();
+
+  // ── 2. Field Config im Bundle 'product' ──
+  \Drupal\field\Entity\FieldConfig::create([
+    'field_name' => 'field_featured_hubs',
+    'entity_type' => 'node',
+    'bundle' => 'product',
+    'label' => 'Auf diesen Hubs zeigen',
+    'description' => 'Das Produkt erscheint auf den Startseiten der gewählten Hubs als Featured-Produkt. Mehrfachauswahl möglich.',
+  ])->save();
+
+  // ── 3. Form-Display: Feld aktivieren, altes field_featured entfernen ──
+  $storage = \Drupal::entityTypeManager()->getStorage('entity_form_display');
+  $display = $storage->load('node.product.default');
+  if ($display) {
+    $display->setComponent('field_featured_hubs', ['type' => 'options_buttons', 'weight' => -5]);
+    $display->removeComponent('field_featured');
+    $display->save();
+  }
+}
