@@ -466,6 +466,114 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
   }
 
   /**
+   * Displays the current user's social submissions.
+   *
+   * @return array
+   *   A render array.
+   */
+  public function mySubmissions(): array {
+    $userId = (int) $this->currentUser()->id();
+    $storage = $this->entityTypeManager()->getStorage('team_social_submission');
+    $ids = $storage->getQuery()
+      // Query is user-scoped: accessCheck(FALSE) safe because filtered by current user_id.
+      ->accessCheck(FALSE)
+      ->condition('user_id', $userId)
+      ->sort('created', 'DESC')
+      ->execute();
+
+    if (empty($ids)) {
+      return [
+        '#markup' => Markup::create('<p>Noch keine Einreichungen.</p>'),
+        'links' => [
+          '#type' => 'link',
+          '#title' => '📱 Social einreichen →',
+          '#url' => Url::fromRoute('aeo_challenges.social_submit'),
+        ],
+      ];
+    }
+
+    $challengeStorage = $this->entityTypeManager()->getStorage('team_challenge');
+    $rows = [];
+    foreach ($storage->loadMultiple($ids) as $submission) {
+      $status = (string) $submission->get('status')->value;
+      $challenge = $challengeStorage->load((int) $submission->get('challenge_id')->value);
+      $challengeTitle = $challenge ? $challenge->label() : '#' . $submission->id();
+
+      if ($submission->get('video')->value) {
+        $type = 'Video';
+      }
+      elseif (!$submission->get('images')->isEmpty()) {
+        $type = 'Bild';
+      }
+      else {
+        $type = 'Text';
+      }
+
+      if ($status === 'pending') {
+        $statusLabel = '⏳ Prüfung';
+      }
+      elseif ($status === 'approved') {
+        $statusLabel = '✅ Freigegeben';
+      }
+      else {
+        $statusLabel = '❌ Zurückgewiesen';
+      }
+
+      $note = '';
+      if ($status === 'rejected') {
+        $note = strip_tags((string) $submission->get('admin_note')->value);
+      }
+
+      $action = '—';
+      if ($status === 'pending') {
+        $action = [
+          '#type' => 'link',
+          '#title' => '🗑 Löschen',
+          '#url' => Url::fromRoute('aeo_challenges.teamer_social_delete', [
+            'team_social_submission' => $submission->id(),
+          ]),
+        ];
+      }
+      elseif ($status === 'rejected') {
+        $action = [
+          '#type' => 'link',
+          '#title' => '✏️ Nachbessern',
+          '#url' => Url::fromRoute('aeo_challenges.teamer_social_edit', [
+            'team_social_submission' => $submission->id(),
+          ]),
+        ];
+      }
+
+      $rows[] = [
+        ['data' => $submission->id(), 'data-label' => (string) $this->t('#')],
+        ['data' => $challengeTitle, 'data-label' => (string) $this->t('Challenge')],
+        ['data' => $type, 'data-label' => (string) $this->t('Typ')],
+        ['data' => date('d.m.Y', (int) $submission->get('created')->value), 'data-label' => (string) $this->t('Eingereicht')],
+        ['data' => $statusLabel, 'data-label' => (string) $this->t('Status')],
+        ['data' => $note, 'data-label' => (string) $this->t('Hinweis')],
+        ['data' => $action, 'data-label' => (string) $this->t('Aktionen')],
+      ];
+    }
+
+    return [
+      'table' => [
+        '#theme' => 'table',
+        '#header' => [
+          (string) $this->t('#'),
+          (string) $this->t('Challenge'),
+          (string) $this->t('Typ'),
+          (string) $this->t('Eingereicht'),
+          (string) $this->t('Status'),
+          (string) $this->t('Hinweis'),
+          (string) $this->t('Aktionen'),
+        ],
+        '#rows' => $rows,
+        '#empty' => (string) $this->t('Noch keine Einreichungen.'),
+      ],
+    ];
+  }
+
+  /**
    * Builds delete links for the current user's pending social submissions.
    *
    * @return array

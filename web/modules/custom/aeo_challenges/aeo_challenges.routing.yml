@@ -70,6 +70,14 @@ aeo_challenges.teamer_credits:
   requirements:
     _permission: 'view own challenges'
 
+aeo_challenges.teamer_submissions:
+  path: '/teamer/einreichungen'
+  defaults:
+    _controller: '\Drupal\aeo_challenges\Controller\ChallengeTeamerController::mySubmissions'
+    _title: 'Meine Einreichungen'
+  requirements:
+    _permission: 'view own challenges'
+
 entity.team_reward.collection:
   path: '/admin/team-challenges/rewards'
   defaults:
