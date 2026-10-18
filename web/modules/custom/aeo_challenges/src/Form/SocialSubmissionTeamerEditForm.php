@@ -134,7 +134,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
         'FileSizeLimit' => ['fileLimit' => 10 * 1024 * 1024],
         'FileIsImage' => [],
       ],
-      '#default_value' => array_values(array_map(static fn ($item): int => (int) $item->target_id, iterator_to_array($this->submission->get('images')))),
+      '#default_value' => array_values(array_map(static fn ($item): int => (int) $item->get('target_id')->getValue(), iterator_to_array($this->submission->get('images')))),
     ];
 
     $form['video'] = [
@@ -146,7 +146,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
         'FileExtension' => ['extensions' => 'mp4 mov'],
         'FileSizeLimit' => ['fileLimit' => 100 * 1024 * 1024],
       ],
-      '#default_value' => array_values(array_map(static fn ($item): int => (int) $item->target_id, iterator_to_array($this->submission->get('video')))),
+      '#default_value' => array_values(array_map(static fn ($item): int => (int) $item->get('target_id')->getValue(), iterator_to_array($this->submission->get('video')))),
     ];
 
     // PATCH-2026-10-15-026: "Auswahl entfernen" ohne Core-Ajax senden
@@ -223,8 +223,9 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
     $original_fids = [];
     foreach (['images', 'video'] as $field_name) {
       foreach ($sub->get($field_name) as $item) {
-        if ($item->target_id !== NULL) {
-          $original_fids[] = (int) $item->target_id;
+        $tid = $item->get('target_id')->getValue();
+        if ($tid !== NULL) {
+          $original_fids[] = (int) $tid;
         }
       }
     }

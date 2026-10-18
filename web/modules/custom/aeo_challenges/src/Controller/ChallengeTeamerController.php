@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Controller;
 
+use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
 use Drupal\aeo_challenges\Form\RewardRedeemForm;
 use Drupal\aeo_challenges\Service\ChallengeProgressServiceInterface;
 use Drupal\aeo_challenges\Service\CreditServiceInterface;
@@ -495,6 +496,9 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     $challengeStorage = $this->entityTypeManager()->getStorage('team_challenge');
     $rows = [];
     foreach ($storage->loadMultiple($ids) as $submission) {
+      if (!$submission instanceof TeamSocialSubmission) {
+        continue;
+      }
       $status = (string) $submission->get('status')->value;
       $challenge = $challengeStorage->load((int) $submission->get('challenge_id')->value);
       $challengeTitle = $challenge ? $challenge->label() : '#' . $submission->id();
