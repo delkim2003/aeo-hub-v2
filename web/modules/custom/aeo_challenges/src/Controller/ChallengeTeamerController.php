@@ -484,11 +484,12 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
 
     if (empty($ids)) {
       return [
-        '#markup' => Markup::create('<p>Noch keine Einreichungen.</p>'),
+        '#markup' => Markup::create('<p class="empty-state"><strong>Noch keine Einre' . 'ichungen.</strong> <strong>Starte jetzt und sammle deinen ersten Social-Credit!</strong></p>'),
         'links' => [
           '#type' => 'link',
           '#title' => '📱 Social einreichen →',
           '#url' => Url::fromRoute('aeo_challenges.social_submit'),
+          '#attributes' => ['class' => ['button']],
         ],
       ];
     }

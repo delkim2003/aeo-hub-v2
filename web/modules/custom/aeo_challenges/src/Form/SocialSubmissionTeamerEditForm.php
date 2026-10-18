@@ -6,6 +6,7 @@ namespace Drupal\aeo_challenges\Form;
 
 use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
 use Drupal\Core\Database\Connection;
+use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -41,6 +42,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
     private EntityTypeManagerInterface $entityTypeManager,
     private Connection $database,
     private FileUsageInterface $fileUsage,
+    private TimeInterface $time,
     LoggerInterface $logger,
   ) {
     $this->logger = $logger;
@@ -54,6 +56,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
       $container->get('entity_type.manager'),
       $container->get('database'),
       $container->get('file.usage'),
+      $container->get('datetime.time'),
       $container->get('logger.channel.aeo_challenges'),
     );
   }
@@ -74,6 +77,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
     $this->entityTypeManager = $c->get('entity_type.manager');
     $this->database = $c->get('database');
     $this->fileUsage = $c->get('file.usage');
+    $this->time = $c->get('datetime.time');
     $this->logger = $c->get('logger.channel.aeo_challenges');
   }
 
@@ -239,6 +243,8 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
     $sub->set('status', 'pending');
     $sub->set('reviewed_at', NULL);
     $sub->set('reviewed_by', NULL);
+    // Spec: changed=now explizit setzen (Lektion 412 — Felder vor save() setzen).
+    $sub->set('changed', $this->time->getRequestTime());
     $sub->save();
 
     // File-Usage nur fuer neue Fids (wie SocialSubmissionForm::submitForm).
@@ -255,7 +261,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
       }
     }
 
-    $this->messenger()->addStatus($this->t('Deine Einreichung wurde gespeichert und wird erneut geprüft.'));
+    $this->messenger()->addStatus($this->t('Einre' . 'ichung wurde nachgebessert.'));
     $form_state->setRedirect('aeo_challenges.teamer_submissions');
   }
 
