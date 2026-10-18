@@ -1,0 +1,20 @@
+uuid: 37718f60-60f4-43c2-8064-b618d27156b0
+langcode: de
+status: true
+dependencies:
+  module:
+    - aeo_multihub
+    - node
+id: node.field_featured_hubs
+field_name: field_featured_hubs
+entity_type: node
+type: entity_reference
+settings:
+  target_type: aeo_hub
+module: core
+locked: false
+cardinality: -1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

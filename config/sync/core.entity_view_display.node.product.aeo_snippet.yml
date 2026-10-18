@@ -6,7 +6,7 @@ dependencies:
     - core.entity_view_mode.node.aeo_snippet
     - field.field.node.product.field_aeo_answer
     - field.field.node.product.field_category_chip
-    - field.field.node.product.field_featured
+    - field.field.node.product.field_featured_hubs
     - field.field.node.product.field_hub_reference
     - field.field.node.product.field_og_image
     - field.field.node.product.field_shopify_body_html
@@ -21,6 +21,7 @@ dependencies:
     - field.field.node.product.field_shopify_tags
     - field.field.node.product.field_shopify_updated_at
     - field.field.node.product.field_shopify_variants_json
+    - field.field.node.product.field_shopify_vendor
     - node.type.product
   module:
     - user
@@ -44,9 +45,17 @@ content:
     third_party_settings: {  }
     weight: 0
     region: content
+  team_challenge_id:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 20
+    region: content
 hidden:
   field_category_chip: true
-  field_featured: true
+  field_featured_hubs: true
   field_og_image: true
   field_shopify_body_html: true
   field_shopify_compare_at_price: true
@@ -60,5 +69,6 @@ hidden:
   field_shopify_tags: true
   field_shopify_updated_at: true
   field_shopify_variants_json: true
+  field_shopify_vendor: true
   langcode: true
   links: true

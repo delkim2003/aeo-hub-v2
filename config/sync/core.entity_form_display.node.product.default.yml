@@ -5,7 +5,7 @@ dependencies:
   config:
     - field.field.node.product.field_aeo_answer
     - field.field.node.product.field_category_chip
-    - field.field.node.product.field_featured
+    - field.field.node.product.field_featured_hubs
     - field.field.node.product.field_hub_reference
     - field.field.node.product.field_og_image
     - field.field.node.product.field_shopify_body_html
@@ -20,6 +20,7 @@ dependencies:
     - field.field.node.product.field_shopify_tags
     - field.field.node.product.field_shopify_updated_at
     - field.field.node.product.field_shopify_variants_json
+    - field.field.node.product.field_shopify_vendor
     - image.style.thumbnail
     - node.type.product
   module:
@@ -45,12 +46,11 @@ content:
       rows: 5
       placeholder: ''
     third_party_settings: {  }
-  field_featured:
-    type: boolean_checkbox
-    weight: 50
+  field_featured_hubs:
+    type: options_buttons
+    weight: -5
     region: content
-    settings:
-      display_label: true
+    settings: {  }
     third_party_settings: {  }
   field_hub_reference:
     type: options_select
@@ -97,6 +97,12 @@ content:
     settings:
       display_label: true
     third_party_settings: {  }
+  team_challenge_id:
+    type: options_select
+    weight: 20
+    region: content
+    settings: {  }
+    third_party_settings: {  }
   title:
     type: string_textfield
     weight: -5
@@ -134,5 +140,6 @@ hidden:
   field_shopify_tags: true
   field_shopify_updated_at: true
   field_shopify_variants_json: true
+  field_shopify_vendor: true
   promote: true
   sticky: true

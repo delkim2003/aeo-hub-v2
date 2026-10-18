@@ -1,0 +1,21 @@
+uuid: b5c6cacd-7e08-466f-852c-70c9d3e9a08a
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_featured_hubs
+    - node.type.product
+id: node.product.field_featured_hubs
+field_name: field_featured_hubs
+entity_type: node
+bundle: product
+label: 'Auf diesen Hubs zeigen'
+description: 'Das Produkt erscheint auf den Startseiten der gewählten Hubs als Featured-Produkt. Mehrfachauswahl möglich.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:aeo_hub'
+  handler_settings: {  }
+field_type: entity_reference
