@@ -127,6 +127,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
 
     if (empty($filtered)) {
       return [
+        '#cache' => ['contexts' => ['user']],
         '#prefix' => '<div class="teamer-challenges">',
         '#suffix' => '</div>',
         'rules_link' => $this->rulesLink(),
@@ -181,6 +182,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     }
 
     $build = [
+      '#cache' => ['contexts' => ['user']],
       '#prefix' => '<div class="teamer-challenges">',
       '#suffix' => '</div>',
       'rules_link' => $this->rulesLink(),
@@ -598,7 +600,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       ->execute();
 
     if (empty($ids)) {
-      return [];
+      return ['#cache' => ['contexts' => ['user']]];
     }
 
     $items = [];
