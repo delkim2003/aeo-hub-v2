@@ -145,7 +145,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--aeo-on-primary, #ffffff);
-  background: var(--aeo-primary-container, #66b032);
+  background: var(--aeo-primary, #316b00);
   border: 0;
   border-radius: var(--aeo-radius, 8px);
   cursor: pointer;
