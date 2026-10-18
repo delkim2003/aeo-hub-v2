@@ -382,6 +382,8 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       $build['pending'] = $pendingSection;
     }
 
+    // Nutzerspezifisch (Guthaben/Redemptions): Render-Cache pro User trennen.
+    $build['#cache'] = ['contexts' => ['user']];
     return $build;
   }
 

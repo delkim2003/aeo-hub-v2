@@ -378,6 +378,8 @@ final class ChallengeAdminController extends ControllerBase implements Container
       'library' => ['aeo_analytics/aeo_dashboard', 'aeo_theme/admin-css'],
     ];
 
+    // „Deine Woche“ ist nutzerspezifisch: Render-Cache pro User trennen.
+    $build['#cache'] = ['contexts' => ['user']];
     return $build;
   }
 
