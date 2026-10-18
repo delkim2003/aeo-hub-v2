@@ -84,7 +84,12 @@ final class HubResolver implements HubResolverInterface {
         $storage = $this->entityTypeManager->getStorage('aeo_hub');
         $hubs = $storage->loadByProperties(['subdomain' => $devHubId]);
         if (!empty($hubs)) {
-          $this->hubId = $devHubId;
+          $hub = \reset($hubs);
+          // Entity-ID setzen, NICHT die Subdomain — die beiden koennen
+          // divergieren (hub 'tackle' hat subdomain 'schnuere').
+          if ($hub instanceof Hub) {
+            $this->hubId = $hub->id();
+          }
         }
       }
     }
