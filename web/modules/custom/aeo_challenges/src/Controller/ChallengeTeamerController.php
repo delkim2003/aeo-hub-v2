@@ -608,7 +608,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       '#theme' => 'item_list',
       '#items' => $items,
       '#prefix' => '<div class="teamer-challenges__social-panel"><h3 class="teamer-challenges__social-title">' . $this->t('Deine offenen Social-Einreichungen') . '</h3>',
-      '#suffix' => '</div>',
+      '#suffix' => '<a href="' . Url::fromRoute('aeo_challenges.teamer_submissions')->toString() . '" class="teamer-challenges__social-all">' . $this->t('Alle meine Einre' . 'ichungen ansehen →') . '</a></div>',
       '#wrapper_attributes' => ['class' => ['teamer-challenges__social-list']],
     ];
   }

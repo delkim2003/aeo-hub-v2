@@ -127,6 +127,12 @@ final class TeamerDashboardController extends ControllerBase {
       '#url' => Url::fromRoute('aeo_challenges.social_submit'),
       '#attributes' => ['class' => ['button']],
     ];
+    $build['challenges']['submissions_link'] = [
+      '#type' => 'link',
+      '#title' => '📱 Meine Einre' . 'ichungen →',
+      '#url' => Url::fromRoute('aeo_challenges.teamer_submissions'),
+      '#attributes' => ['class' => ['button']],
+    ];
     $build['challenges']['rules_link'] = [
       '#type' => 'link',
       '#title' => '📜 Regeln & Ablauf →',
