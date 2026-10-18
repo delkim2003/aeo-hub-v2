@@ -330,3 +330,15 @@ aeo_challenges.teamer_social_delete:
     parameters:
       team_social_submission:
         type: no_conversion
+
+aeo_challenges.teamer_social_edit:
+  path: '/teamer/einreichungen/{team_social_submission}/nachbessern'
+  defaults:
+    _form: '\Drupal\aeo_challenges\Form\SocialSubmissionTeamerEditForm'
+    _title: 'Einreichung nachbessern'
+  requirements:
+    _permission: 'view own challenges'
+  options:
+    parameters:
+      team_social_submission:
+        type: no_conversion
