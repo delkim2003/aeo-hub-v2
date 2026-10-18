@@ -248,6 +248,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     }
 
     return [
+      '#cache' => ['contexts' => ['user']],
       'balance' => [
         '#type' => 'html_tag',
         '#tag' => 'h3',
