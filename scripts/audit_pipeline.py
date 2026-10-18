@@ -246,6 +246,11 @@ def stage_s5(raw, target):
 def stage_s6(raw, target, jar_a, jar_b):
     st = Stage("s6", "Projekt-Checks: Smoke + Beta-Gate + Header + Isolation", timeout=240)
     t0 = time.time()
+    # Kalten-Zustands-Gate: Cache leeren VOR Smoke — deckt cache-maskierte Fehler ab
+    # (18.10.: transienter Field-Map-Defekt war hinter warmem Render-Cache versteckt).
+    rc_cr, out_cr = run([str(ROOT / "vendor/bin/drush"), "cr"], timeout=120)
+    if rc_cr != 0:
+        st.add("medium", f"drush cr fehlgeschlagen (rc={rc_cr})", out_cr[:200])
     rc, out = run(["bash", str(ROOT / "scripts" / "smoke-routes.sh"), target], timeout=120)
     (raw / "smoke.log").write_text(out)
     if rc != 0:
