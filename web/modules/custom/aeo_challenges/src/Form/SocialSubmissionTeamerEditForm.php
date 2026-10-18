@@ -91,6 +91,8 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
    */
   public function buildForm(array $form, FormStateInterface $form_state, $team_social_submission = NULL): array {
     $this->submission = NULL;
+    // Formular zeigt Nutzerdaten: Render-Cache pro User trennen (Cache-Leak-Schutz).
+    $form['#cache'] = ['contexts' => ['user']];
     if ($team_social_submission !== NULL && $team_social_submission !== '') {
       $storage = $this->entityTypeManager->getStorage('team_social_submission');
       $loaded = $storage->load((int) $team_social_submission);

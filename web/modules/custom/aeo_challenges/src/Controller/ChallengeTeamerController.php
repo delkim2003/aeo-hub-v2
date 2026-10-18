@@ -484,6 +484,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
 
     if (empty($ids)) {
       return [
+        '#cache' => ['contexts' => ['user']],
         '#markup' => Markup::create('<p class="empty-state"><strong>Noch keine Einre' . 'ichungen.</strong> <strong>Starte jetzt und sammle deinen ersten Social-Credit!</strong></p>'),
         'links' => [
           '#type' => 'link',
@@ -563,6 +564,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     return [
       'table' => [
         '#theme' => 'table',
+        '#cache' => ['contexts' => ['user']],
         '#header' => [
           (string) $this->t('#'),
           (string) $this->t('Challenge'),
@@ -611,6 +613,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
 
     return [
       '#theme' => 'item_list',
+      '#cache' => ['contexts' => ['user']],
       '#items' => $items,
       '#prefix' => '<div class="teamer-challenges__social-panel"><h3 class="teamer-challenges__social-title">' . $this->t('Deine offenen Social-Einreichungen') . '</h3>',
       '#suffix' => '<a href="' . Url::fromRoute('aeo_challenges.teamer_submissions')->toString() . '" class="teamer-challenges__social-all">' . $this->t('Alle meine Einre' . 'ichungen ansehen →') . '</a></div>',
