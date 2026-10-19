@@ -40,6 +40,30 @@
           answerField.addEventListener('input', scheduleFetch);
         }
 
+        const form = widget.closest('form') || document.querySelector('form');
+        if (form) {
+          form.addEventListener('input', e => {
+            const name = (e.target && e.target.name) || '';
+            if (
+              name.indexOf('field_faq_items') !== -1 ||
+              name.indexOf('field_tags') !== -1 ||
+              name.indexOf('field_image') !== -1
+            ) {
+              scheduleFetch();
+            }
+          });
+          form.addEventListener('change', e => {
+            const name = (e.target && e.target.name) || '';
+            if (
+              name.indexOf('field_faq_items') !== -1 ||
+              name.indexOf('field_tags') !== -1 ||
+              name.indexOf('field_image') !== -1
+            ) {
+              scheduleFetch();
+            }
+          });
+        }
+
         if (titleField && titleField.value.trim()) {
           fetchScore();
         }
@@ -70,10 +94,17 @@
 
     function collectTags() {
       const value = document.querySelector('[name="field_tags[target_id]"]')?.value;
-      if (!value) {
-        return [];
+      if (value && value.trim() !== '') {
+        return value.split(',').map(t => t.trim()).filter(t => t !== '');
       }
-      return value.split(',').map(t => t.trim()).filter(t => t !== '');
+      const tags = [];
+      document.querySelectorAll('[name^="field_tags"]:checked').forEach(cb => {
+        const t = (cb.value || '').trim();
+        if (t !== '') {
+          tags.push(t);
+        }
+      });
+      return tags;
     }
 
     function collectImageFlag() {
@@ -178,6 +209,27 @@
           }
         }
 
+        function ensureRefreshButton(el) {
+          let btn = el.querySelector('.aeo-live-score-refresh');
+          if (!btn) {
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'aeo-live-score-refresh';
+            btn.textContent = 'Score aktualisieren';
+            btn.style.cursor = 'pointer';
+            btn.addEventListener('click', e => {
+              e.preventDefault();
+              fetchScore();
+            });
+          }
+          if (el.firstChild) {
+            el.insertBefore(btn, el.firstChild);
+          } else {
+            el.appendChild(btn);
+          }
+          return btn;
+        }
+
         function renderHint(el, message) {
           el.setAttribute('aria-live', 'polite');
           clearWidget(el);
@@ -185,6 +237,7 @@
           p.className = 'aeo-live-score-hint';
           p.textContent = message;
           el.appendChild(p);
+          ensureRefreshButton(el);
         }
 
         function renderLoading(el) {
@@ -194,6 +247,7 @@
           div.className = 'aeo-live-score-spinner';
           div.textContent = 'Score wird berechnet\u2026';
           el.appendChild(div);
+          ensureRefreshButton(el);
         }
 
         function renderError(el, message) {
@@ -320,6 +374,8 @@
 
             el.appendChild(sugSection);
           }
+
+          ensureRefreshButton(el);
         }
       });
     },

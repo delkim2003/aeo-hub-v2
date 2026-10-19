@@ -272,7 +272,7 @@ final class LiveScoreController extends ControllerBase {
     $lists = $this->intFromDetail($detail, ['lists', 'list_count']);
     $tables = $this->intFromDetail($detail, ['tables', 'table_count']);
     if ($words < 800) {
-      $problem = sprintf('Dein Text hat %d Wörter (Ziel: ab 800).', $words);
+      $problem = sprintf('Dein Text hat %d Wörter. Die Punkte für Textlänge gibt es gestaffelt: ab 300 Wörtern erste Punkte, ab 500 die Hälfte, volle Punkte erst ab 800.', $words);
     } else {
       $structure = $lists + $tables;
       $problem = sprintf('Dein Text hat %d Wörter, aber nur %d Absätze und %d strukturierte Elemente (Listen/Tabellen).', $words, $paragraphs, $structure);
