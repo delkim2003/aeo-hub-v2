@@ -46,12 +46,46 @@
 
         attachCKEditorListeners();
 
-        function getBodyEditor() {
-          const editable = document.querySelector('.ck-editor__editable');
-          return editable?.ckeditorInstance;
-        }
+    function getBodyEditor() {
+      const editable = document.querySelector('.ck-editor__editable');
+      return editable?.ckeditorInstance;
+    }
 
-        function attachCKEditorListeners() {
+    function collectFaqItems() {
+      const items = [];
+      const questionInputs = document.querySelectorAll('[name$="[field_question]"]');
+      questionInputs.forEach(qInput => {
+        const qName = qInput.getAttribute('name') || '';
+        const aName = qName.replace('[field_question]', '[field_answer]');
+        const aInput = document.querySelector(`[name="${aName}"]`);
+        const question = (qInput.value || '').trim();
+        if (!question) {
+          return;
+        }
+        const answer = aInput ? ((aInput.value || '').trim()) : '';
+        items.push({ question, answer });
+      });
+      return items;
+    }
+
+    function collectTags() {
+      const value = document.querySelector('[name="field_tags[target_id]"]')?.value;
+      if (!value) {
+        return [];
+      }
+      return value.split(',').map(t => t.trim()).filter(t => t !== '');
+    }
+
+    function collectImageFlag() {
+      const value = document.querySelector('[name="field_image[0][fids]"]')?.value;
+      return value && value.trim() !== '' ? 1 : 0;
+    }
+
+    function collectImageAlt() {
+      return document.querySelector('[name="field_image[0][alt]"]')?.value || '';
+    }
+
+    function attachCKEditorListeners() {
           let lastInstance = null;
           editorPoll = setInterval(() => {
             const editor = getBodyEditor();
@@ -116,6 +150,10 @@
                 body: bodyContent,
                 answer: answerContent,
                 type: contentType,
+                faq_items: collectFaqItems(),
+                tags: collectTags(),
+                image: collectImageFlag(),
+                image_alt: collectImageAlt(),
               }),
               signal: abortController.signal,
             });
@@ -176,10 +214,11 @@
           const gauge = document.createElement('div');
           gauge.className = 'aeo-live-score-gauge';
 
+          const status = typeof data.status === 'string' ? data.status : '';
           let level;
-          if (score >= 70) {
+          if (status === 'green') {
             level = 'good';
-          } else if (score >= 40) {
+          } else if (status === 'yellow') {
             level = 'medium';
           } else {
             level = 'poor';
@@ -188,7 +227,7 @@
 
           const valueEl = document.createElement('span');
           valueEl.className = 'aeo-live-score-gauge__value';
-          valueEl.textContent = String(score);
+          valueEl.textContent = `${score} / 100`;
 
           const labelEl = document.createElement('span');
           labelEl.className = 'aeo-live-score-gauge__label';
@@ -231,62 +270,52 @@
             el.appendChild(checksSection);
           }
 
-          if (Array.isArray(data.tips) && data.tips.length > 0) {
-            const tipsSection = document.createElement('div');
-            tipsSection.className = 'aeo-live-score-tips';
-
-            const tipsTitle = document.createElement('h4');
-            tipsTitle.textContent = 'Optimierungs-Tipps';
-            tipsSection.appendChild(tipsTitle);
-
-            const table = document.createElement('table');
-            table.className = 'aeo-live-score-tips__table';
-
-            const thead = document.createElement('thead');
-            const headRow = document.createElement('tr');
-            ['Faktor', 'Tipp'].forEach(text => {
-              const th = document.createElement('th');
-              th.textContent = text;
-              headRow.appendChild(th);
-            });
-            thead.appendChild(headRow);
-            table.appendChild(thead);
-
-            const tbody = document.createElement('tbody');
-            data.tips.forEach(tipGroup => {
-              const messages = Array.isArray(tipGroup.messages) ? tipGroup.messages : [];
-              messages.forEach(message => {
-                const row = document.createElement('tr');
-                const factorCell = document.createElement('td');
-                factorCell.className = 'aeo-live-score-tips__factor';
-                factorCell.textContent = tipGroup.factor || '';
-                const msgCell = document.createElement('td');
-                msgCell.className = 'aeo-live-score-tips__message';
-                msgCell.textContent = message;
-                row.appendChild(factorCell);
-                row.appendChild(msgCell);
-                tbody.appendChild(row);
-              });
-            });
-            table.appendChild(tbody);
-
-            tipsSection.appendChild(table);
-            el.appendChild(tipsSection);
-          }
-
           if (Array.isArray(data.suggestions) && data.suggestions.length > 0) {
             const sugSection = document.createElement('div');
             sugSection.className = 'aeo-live-score-suggestions';
 
             const sugTitle = document.createElement('h4');
-            sugTitle.textContent = 'Tipps';
+            sugTitle.textContent = 'So verbesserst du deinen Beitrag';
             sugSection.appendChild(sugTitle);
 
             data.suggestions.forEach(suggestion => {
-              const item = document.createElement('p');
-              item.className = 'aeo-live-score-suggestion-item';
-              item.textContent = typeof suggestion === 'string' ? suggestion : (suggestion.message || JSON.stringify(suggestion));
-              sugSection.appendChild(item);
+              const card = document.createElement('div');
+              card.className = 'aeo-live-score-suggestion-card';
+
+              const factorHead = document.createElement('h5');
+              factorHead.textContent = suggestion.factor || '';
+              card.appendChild(factorHead);
+
+              const problemLine = document.createElement('p');
+              problemLine.className = 'aeo-live-score-suggestion-card__line';
+              const problemLabel = document.createElement('strong');
+              problemLabel.textContent = 'Problem:';
+              problemLine.appendChild(problemLabel);
+              problemLine.appendChild(document.createTextNode(' '));
+              problemLine.appendChild(document.createTextNode(String(suggestion.problem ?? '')));
+              card.appendChild(problemLine);
+
+              const whyLine = document.createElement('p');
+              whyLine.className = 'aeo-live-score-suggestion-card__line aeo-live-score-suggestion-card__why';
+              const whyLabel = document.createElement('strong');
+              whyLabel.textContent = 'Warum das zählt:';
+              whyLine.appendChild(whyLabel);
+              whyLine.appendChild(document.createTextNode(' '));
+              const whyText = document.createElement('em');
+              whyText.textContent = String(suggestion.why ?? '');
+              whyLine.appendChild(whyText);
+              card.appendChild(whyLine);
+
+              const howLine = document.createElement('p');
+              howLine.className = 'aeo-live-score-suggestion-card__line aeo-live-score-suggestion-card__how';
+              const howLabel = document.createElement('strong');
+              howLabel.textContent = "So geht's:";
+              howLine.appendChild(howLabel);
+              howLine.appendChild(document.createTextNode(' '));
+              howLine.appendChild(document.createTextNode(String(suggestion.how ?? '')));
+              card.appendChild(howLine);
+
+              sugSection.appendChild(card);
             });
 
             el.appendChild(sugSection);

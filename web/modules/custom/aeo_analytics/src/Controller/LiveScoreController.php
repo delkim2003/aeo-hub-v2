@@ -85,24 +85,36 @@ final class LiveScoreController extends ControllerBase {
       $node->set('field_aeo_answer', ['value' => $answer]);
     }
 
+    if (!empty($data['faq_items']) && is_array($data['faq_items']) && $node->hasField('field_faq_items')) {
+      foreach ($data['faq_items'] as $item) {
+        if (!is_array($item)) {
+          continue;
+        }
+        $p = \Drupal\paragraphs\Entity\Paragraph::create([
+          'type' => 'faq_item',
+          'field_question' => strip_tags($item['question'] ?? ''),
+          'field_answer' => strip_tags($item['answer'] ?? ''),
+        ]);
+        $node->get('field_faq_items')->appendItem($p);
+      }
+    }
+    if (!empty($data['tags']) && is_array($data['tags']) && $node->hasField('field_tags')) {
+      $node->set('field_tags', $data['tags']);
+    }
+    if (!empty($data['image']) && $node->hasField('field_image')) {
+      $node->set('field_image', [['target_id' => 1, 'alt' => (string) ($data['image_alt'] ?? '')]]);
+    }
+
     $result = $this->scoreCalculator->calculateNodeScore($node);
 
     $checks = $this->buildChecks($result['factors'] ?? []);
-    $suggestions = $this->buildSuggestions($checks, $title, $body, $answer);
-
-    $tips = [];
-    foreach ($result['factors'] ?? [] as $f) {
-      if (!empty($f['tips'])) {
-        $tips[] = ['factor' => $f['label'], 'messages' => $f['tips']];
-      }
-    }
+    $suggestions = $this->buildSuggestions($result['factors'] ?? []);
 
     return new JsonResponse([
       'score' => $result['score'],
       'status' => $result['level'] ?? 'red',
       'checks' => $checks,
       'suggestions' => $suggestions,
-      'tips' => $tips,
       'timestamp' => time(),
     ]);
   }
@@ -124,61 +136,272 @@ final class LiveScoreController extends ControllerBase {
   }
 
   /**
-   * Builds SEO/GEO suggestions from template fallbacks.
+   * Baut konkrete Verbesserungsvorschläge aus den Score-Faktoren.
    *
-   * Checks each factor that scored below 70 % and returns a matching tip.
+   * Für jeden Faktor mit score < max entsteht ein Vorschlag mit
+   * problem/why/how. Maximal 6 Stück, absteigend nach Punktabstand
+   * (max - score) sortiert.
    */
-  private function buildSuggestions(array $checks, string $title, string $body, string $answer): array {
-    $suggestions = [];
-
-    $wordCount = str_word_count(strip_tags($body));
-    $titleLen = mb_strlen($title);
-
-    foreach ($checks as $c) {
-      if ($c['pass']) {
-        continue;
-      }
-
-      $label = $c['label'];
-      $key = strtolower($label);
-
-      $msg = $this->suggestionFor($key, $title, $wordCount, $titleLen, $answer);
-      if ($msg !== NULL) {
-        $suggestions[] = ['type' => $label, 'message' => $msg, 'priority' => 'medium'];
-        if (count($suggestions) >= 5) {
-          break;
-        }
+  private function buildSuggestions(array $factors): array {
+    $candidates = [];
+    foreach ($factors as $f) {
+      $score = (int) ($f['score'] ?? 0);
+      $max = (int) ($f['max'] ?? 1);
+      if ($score < $max) {
+        $candidates[] = $f;
       }
     }
 
+    usort($candidates, function (array $a, array $b): int {
+      $gapA = (int) ($a['max'] ?? 1) - (int) ($a['score'] ?? 0);
+      $gapB = (int) ($b['max'] ?? 1) - (int) ($b['score'] ?? 0);
+      return $gapB <=> $gapA;
+    });
+
+    $candidates = array_slice($candidates, 0, 6);
+
+    $suggestions = [];
+    foreach ($candidates as $f) {
+      $suggestions[] = $this->buildSuggestion($f);
+    }
     return $suggestions;
   }
 
   /**
-   *
+   * Liefert für einen einzelnen Faktor den Vorschlag mit
+   * factor/problem/why/how, abgeleitet aus name und detail.
    */
-  private function suggestionFor(string $key, string $title, int $wordCount, int $titleLen, string $answer): ?string {
-    return match (TRUE) {
-      $key === 'aeo answer' && $answer === '' =>
-        'Schreib eine klare, direkte Antwort auf die Nutzerfrage in das AEO Answer-Feld. 2–3 Sätze, einfach formuliert. Beispiel: "In diesem Beitrag zeigen wir, wie du …"',
+  private function buildSuggestion(array $factor): array {
+    $name = (string) ($factor['name'] ?? '');
+    $label = (string) ($factor['label'] ?? $name);
+    $detail = $factor['detail'] ?? [];
+    if (!is_array($detail)) {
+      $detail = [];
+    }
 
-      $key === 'aeo answer' && mb_strlen($answer) < 80 =>
-        'Deine AEO Answer ist sehr kurz (' . mb_strlen($answer) . ' Zeichen). Formuliere die Kernaussage in 2–3 prägnanten Sätzen aus.',
+    [$problem, $why, $how] = $this->suggestionTexts($name, $label, $detail);
 
-      $key === 'json-ld schema' && $titleLen < 15 =>
-        sprintf('Dein Titel (%d Zeichen) ist kurz. Mach ihn konkreter wie "%s – So geht\'s richtig".', $titleLen, $title),
+    return [
+      'factor' => $label,
+      'problem' => $problem,
+      'why' => $why,
+      'how' => $how,
+    ];
+  }
 
-      $key === 'json-ld schema' =>
-        'Gib dem Beitrag einen aussagekräftigen Titel (15–70 Zeichen) – das bildet die Basis für strukturierte Daten (JSON-LD).',
-
-      $key === 'content length' && $wordCount < 50 =>
-        sprintf('Dein Text hat nur %d Wörter. Schreib Details, Erfahrungen und Beispiele – mindestens 500 Zeichen Inhalt.', $wordCount),
-
-      $key === 'content length' =>
-        sprintf('Dein Text ist zu kurz (%d Wörter). Erzähle mehr Details, füge Erklärungen und konkrete Beispiele hinzu.', $wordCount),
-
-      default => NULL,
+  /**
+   * Erzeugt die drei Textbausteine (problem/why/how) je Faktor-Name.
+   *
+   * Die zehn bekannten Faktor-Namen aus ScoreCalculator erhalten je
+   * einen eigenen, spezifischen Vorschlag. Nur unbekannte Namen laufen
+   * auf den generischen Fallback.
+   */
+  private function suggestionTexts(string $name, string $label, array $detail): array {
+    return match ($name) {
+      'answer' => $this->suggestionAnswer($detail),
+      'faq' => $this->suggestionFaq($detail),
+      'headings' => $this->suggestionHeadings($detail),
+      'content' => $this->suggestionContent($detail),
+      'answer_sections' => $this->suggestionAnswerSections($detail),
+      'keyword' => $this->suggestionKeyword($detail),
+      'title' => $this->suggestionTitle($detail),
+      'links' => $this->suggestionLinks($detail),
+      'images' => $this->suggestionImages($detail),
+      'tags' => $this->suggestionTags($detail),
+      default => $this->suggestionGeneric($detail),
     };
+  }
+
+  /**
+   * Faktor 'answer': AEO Answer-Feld als direkte Zitatquelle für Antwort-KIs.
+   */
+  private function suggestionAnswer(array $detail): array {
+    $length = $this->intFromDetail($detail, ['len', 'length', 'chars', 'char_count', 'answer_length', 'answer_chars']);
+    if ($length <= 0) {
+      $problem = 'Das AEO Answer-Feld ist leer.';
+    } else {
+      $problem = sprintf('Dein AEO Answer hat %d Zeichen (Ziel: 50–300).', $length);
+    }
+    $why = 'Antwort-KIs wie ChatGPT, Gemini oder Perplexity lesen dieses Feld als direkte Zitatquelle. Eine klare, kompakte Kernaussage von 50 bis 300 Zeichen landet als erstes in der KI-Antwort und zusätzlich als FAQ-Schema in den Google-Suchergebnissen.';
+    $how = 'Schreib in zwei bis drei kurzen Sätzen die wichtigste Antwort auf die Nutzerfrage ins AEO-Feld, etwa: „Boilies für kühles Wasser sind proteinreich, etwas weicher und 14–18 mm groß – sie halten länger und fangen im Herbst zuverlässig." Wiederhol danach den wichtigsten Satz im ersten Absatz deines Textes.';
+    return [$problem, $why, $how];
+  }
+
+  /**
+   * Faktor 'faq': Frage-Antwort-Paare für FAQ-Schema und KI-Zitate.
+   */
+  private function suggestionFaq(array $detail): array {
+    $items = $this->intFromDetail($detail, ['items', 'total', 'faq_count', 'count']);
+    $complete = $this->intFromDetail($detail, ['complete', 'completed', 'complete_count', 'completed_count']);
+    if ($items <= 0) {
+      $problem = 'Es sind keine FAQ-Fragen angelegt (Ziel: ab 2 vollständige).';
+    } else {
+      $problem = sprintf('%d von %d FAQ-Fragen sind vollständig (Frage ab 10 Zeichen, Antwort ab 40 Zeichen).', $complete, $items);
+    }
+    $why = 'FAQ-Paare aus Frage und Antwort landen als FAQ-Schema in den Google-Suchergebnissen und werden von Antwort-KIs bevorzugt als Zitat übernommen, weil sie exakt dem Frage-Antwort-Aufbau der KIs entsprechen.';
+    $how = 'Leg mindestens zwei FAQ-Items an, je eine konkrete Frage ab 10 Zeichen und eine Antwort ab 40 Zeichen. Beispiel: Frage „Welche Boilies fangen im kühlen Wasser?" – Antwort „Proteinreiche 14–18-mm-Fischmischungen, etwas weicher gerollt, fangen bei 8–12 °C zuverlässig."';
+    return [$problem, $why, $how];
+  }
+
+  /**
+   * Faktor 'headings': H2/H3-Überschriften und Frage-Formulierung.
+   */
+  private function suggestionHeadings(array $detail): array {
+    $h2 = $this->intFromDetail($detail, ['h2', 'h2_count', 'headings', 'heading_count']);
+    $h3 = $this->intFromDetail($detail, ['h3', 'h3_count']);
+    $questionH2 = $this->intFromDetail($detail, ['question_h2', 'questions', 'question_count', 'questions_count', 'as_questions']);
+    $total = $h2 + $h3;
+    if ($total <= 0) {
+      $problem = 'Dein Text hat keine Überschriften (Ziel: ab 2 H2, davon eine als Frage).';
+    } elseif ($questionH2 <= 0) {
+      $problem = sprintf('Keine deiner %d Überschriften ist als Frage formuliert.', $total);
+    } else {
+      $problem = sprintf('Nur %d von %d Überschriften ist als Frage formuliert.', $questionH2, $total);
+    }
+    $why = 'Frage-Antwort-Paare unter H2-Überschriften landen als FAQ-Schema in den Google-Suchergebnissen und werden von Antwort-KIs bevorzugt als Zitat genommen, weil sie exakt dem Frage-Antwort-Aufbau der KIs entsprechen.';
+    $how = 'Formuliere mindestens eine H2 als Frage und schreib darunter in zwei bis drei Sätzen sofort die Antwort. Beispiel: „Welche Boilies eignen sich für kühles Wasser?" – direkt gefolgt von „Proteinreiche, weiche 14–18-mm-Fischmischungen halten im Herbst länger und fangen zuverlässig." Setz insgesamt mindestens zwei H2 ein.';
+    return [$problem, $why, $how];
+  }
+
+  /**
+   * Faktor 'content': Inhaltstiefe, Wortzahl und Struktur.
+   */
+  private function suggestionContent(array $detail): array {
+    $words = $this->intFromDetail($detail, ['words', 'word_count', 'count', 'word_count_total']);
+    $paragraphs = $this->intFromDetail($detail, ['paragraphs', 'paragraph_count', 'p_count']);
+    $lists = $this->intFromDetail($detail, ['lists', 'list_count']);
+    $tables = $this->intFromDetail($detail, ['tables', 'table_count']);
+    if ($words < 800) {
+      $problem = sprintf('Dein Text hat %d Wörter (Ziel: ab 800).', $words);
+    } else {
+      $structure = $lists + $tables;
+      $problem = sprintf('Dein Text hat %d Wörter, aber nur %d Absätze und %d strukturierte Elemente (Listen/Tabellen).', $words, $paragraphs, $structure);
+    }
+    $why = 'Längere, thematisch vollständige Beiträge zitieren Antwort-KIs häufiger, weil sie die Frage vollständig abdecken. Google rankt ausführliche Inhalte eher, wenn sie Suchintention und Tiefe zeigen – Listen und Tabellen lassen sich von KIs besonders leicht extrahieren.';
+    $how = 'Ergänz um Erfahrungen, konkrete Zahlen und einen Schritt-für-Schritt-Abschnitt, etwa: „Bei 8–10 °C roll ich 16-mm-Fischmischung, 30 Min. hart, 4 Min. kochen." Füg eine Aufzählung der besten Sorten und eine kleine Tabelle mit Sorte/Einsatz/Fangrate hinzu, so füllst du leicht 300–500 weitere Wörter.';
+    return [$problem, $why, $how];
+  }
+
+  /**
+   * Faktor 'answer_sections': direkte Antwort-Absätze unter jeder H2.
+   */
+  private function suggestionAnswerSections(array $detail): array {
+    $h2 = $this->intFromDetail($detail, ['h2', 'h2_count', 'headings', 'heading_count']);
+    $direct = $this->intFromDetail($detail, ['direct', 'direct_count', 'direct_answers', 'direct_answer_count']);
+    if ($h2 <= 0) {
+      $problem = 'Dein Text hat keine H2-Überschrift mit einem direkten Antwort-Absatz (max. 400 Zeichen).';
+    } elseif ($direct <= 0) {
+      $problem = sprintf('Keine deiner %d H2-Überschriften hat darunter einen kurzen Antwort-Absatz (max. 400 Zeichen).', $h2);
+    } else {
+      $problem = sprintf('Nur %d von %d H2-Überschriften hat darunter einen kurzen Antwort-Absatz (max. 400 Zeichen).', $direct, $h2);
+    }
+    $why = 'Antwort-KIs zitieren Kernaussagen à 40 bis 60 Wörter, die direkt unter einer Frage- oder Themen-Überschrift stehen, besonders häufig. Ein kurzer Antwort-Absatz unter jeder H2 liefert der KI sofort verwertbaren Stoff.';
+    $how = 'Schreib unter jede H2 als erstes einen kurzen Absatz mit der Kernaussage, maximal 400 Zeichen. Beispiel unter „Boilies für kühles Wasser": „Proteinreiche 14–18-mm-Fischmischungen, weicher gerollt und ohne scharfe Marinade, fangen bei 8–12 °C zuverlässig." Erst danach folgt die ausführliche Erklärung.';
+    return [$problem, $why, $how];
+  }
+
+  /**
+   * Faktor 'keyword': Titelwörter im Text, AEO-Answer und H2.
+   */
+  private function suggestionKeyword(array $detail): array {
+    $keywords = [];
+    if (isset($detail['keyword']) && is_array($detail['keyword'])) {
+      $keywords = array_values(array_filter($detail['keyword'], static fn ($v): bool => is_string($v) && trim($v) !== ''));
+    }
+    if ($keywords === []) {
+      $problem = 'Dein Titel enthält keine brauchbaren Keyword-Anker – jedes Titelwort muss länger als 4 Zeichen sein.';
+    } else {
+      $list = implode(', ', $keywords);
+      $problem = sprintf('Die Titelwörter %s stehen nicht gleichzeitig im Fließtext, im AEO-Answer und in einer H2-Überschrift.', $list);
+    }
+    $why = 'Antwort-KIs und Google ordnen deinen Beitrag genauer zu, wenn die wichtigsten Titelwörter im Fließtext, im AEO-Answer und in H2-Überschriften wiederkehren. Das stärkt die thematische Relevanz und das Vertrauen (EEAT).';
+    $how = 'Nimm die längsten Wörter aus deinem Titel und baue sie natürlich in den ersten Absatz, ins AEO-Feld und in eine H2 ein. Beispiel bei Titel „Boilies für kühles Wasser": verwende „Boilies" und „kühles Wasser" jeweils im Einleitungssatz, im AEO-Answer und unter einer H2 wie „Boilies für kühles Wasser: die richtige Wahl".';
+    return [$problem, $why, $how];
+  }
+
+  /**
+   * Faktor 'title': Titel-Länge für JSON-LD und Suchergebnis-Titel.
+   */
+  private function suggestionTitle(array $detail): array {
+    $length = $this->intFromDetail($detail, ['len', 'length', 'chars', 'title_length', 'title_chars']);
+    if ($length <= 0) {
+      $problem = 'Dein Beitrag hat keinen Titel.';
+    } else {
+      $problem = sprintf('Dein Titel ist %d Zeichen lang (Ziel: 30–65).', $length);
+    }
+    $why = 'Der Titel ist das erste Element im JSON-LD-Schema und bestimmt, wie dein Beitrag in KI-Antworten und Google-Suchergebnissen betitelt wird. Ein konkreter Titel mit 30 bis 65 Zeichen klickt besser und wird genauer zugeordnet.';
+    $how = 'Mach den Titel konkreter mit Thema plus Nutzen, etwa „Boilies für kühles Wasser – 6 Sorten, die im Herbst fangen". Setz das Hauptkeyword nach vorn und bleib zwischen 30 und 65 Zeichen, ohne abschließenden Punkt.';
+    return [$problem, $why, $how];
+  }
+
+  /**
+   * Faktor 'links': interne Verlinkung für Crawler und Kontext.
+   */
+  private function suggestionLinks(array $detail): array {
+    $count = $this->intFromDetail($detail, ['internal', 'internal_count', 'internal_links', 'count', 'links']);
+    if ($count <= 0) {
+      $problem = 'Keine interne Verlinkung gefunden.';
+    } else {
+      $problem = sprintf('Dein Text hat nur %d interne Links (Ziel: ab 2).', $count);
+    }
+    $why = 'Interne Links führen Crawler und Leser tiefer in verwandte Beiträge und zeigen Zusammenhänge. Das stärkt die Sichtbarkeit einzelner Seiten und hilft Antwort-KIs, den Kontext schneller aufzubauen.';
+    $how = 'Setz zwei bis drei Links auf verwandte Köder- oder Saisonbeiträge, etwa vom Boilie-Artikel auf „Köder-Wahl im Herbst" und „Partikel-Mischung für kühle Wasser". Verlink aus dem ersten Absatz und aus einem späteren Detail-Abschnitt.';
+    return [$problem, $why, $how];
+  }
+
+  /**
+   * Faktor 'images': Bilder mit beschreibendem Alt-Text.
+   */
+  private function suggestionImages(array $detail): array {
+    $images = $this->intFromDetail($detail, ['images', 'image_count', 'media_count', 'count']);
+    $withAlt = $this->intFromDetail($detail, ['with_alt', 'with_alt_count', 'alt_count', 'images_with_alt']);
+    if ($images <= 0) {
+      $problem = 'Dein Text enthält kein Bild (Ziel: ab 1, mit Alt-Text).';
+    } elseif ($withAlt < $images) {
+      $problem = sprintf('Nur %d von %d Bildern haben einen Alt-Text.', $withAlt, $images);
+    } else {
+      $problem = sprintf('Dein Text hat %d Bild(er) – alle mit Alt-Text; ergänze falls nötig weitere passende Bilder.', $images);
+    }
+    $why = 'Bilder mit beschreibendem Alt-Text erscheinen in der Bildersuche und geben Antwort-KIs zusätzlichen Kontext. Ein Beitrag mit passendem Bild wird in Google-Ergebnissen häufiger angeklickt.';
+    $how = 'Füg ein Foto der fertigen Boilie-Mischung und eins der Montage ein. Schreib als Alt-Text z. B. „16-mm-Fischboilies für kaltes Wasser, hart gerollt" – konkret und mit Keyword, nicht nur „Boilies". Prüfe jedes Bild auf einen aussagekräftigen Alt-Text.';
+    return [$problem, $why, $how];
+  }
+
+  /**
+   * Faktor 'tags': thematische Einordnung über Tags.
+   */
+  private function suggestionTags(array $detail): array {
+    $count = $this->intFromDetail($detail, ['count', 'tags', 'tag_count']);
+    if ($count <= 0) {
+      $problem = 'Es sind keine Tags vergeben (Ziel: ab 2).';
+    } else {
+      $problem = sprintf('Es ist nur %d Tag vergeben (Ziel: ab 2).', $count);
+    }
+    $why = 'Tags ordnen deinen Beitrag thematisch ein und helfen Antwort-KIs sowie Google, verwandte Inhalte zu verknüpfen. Mindestens zwei Tags pro Beitrag stärken die thematische Gruppierung und die interne Verlinkung.';
+    $how = 'Vergib mindestens zwei treffende Tags, etwa „Boilies" und „Herbstköder" oder „kühles Wasser". Wähl Tags, die du schon auf verwandten Beiträgen nutzt, damit thematisch passende Seiten zusammenhängen.';
+    return [$problem, $why, $how];
+  }
+
+  /**
+   * Fallback: allgemeiner Hinweis für unbekannte Faktor-Namen.
+   */
+  private function suggestionGeneric(array $detail): array {
+    $problem = 'Für diesen Faktor liegt kein spezifischer Hinweis vor.';
+    $why = 'Je vollständiger du jeden Faktor ausfüllst, desto eher zitieren Antwort-KIs deinen Beitrag und desto besser rankt er bei Google.';
+    $how = 'Prüf das betreffende Feld, ergänz konkrete Werte und überprüfe danach den Score erneut.';
+    return [$problem, $why, $how];
+  }
+
+  /**
+   * Liest einen int-Wert aus detail über mehrere mögliche Schlüssel.
+   */
+  private function intFromDetail(array $detail, array $keys): int {
+    foreach ($keys as $key) {
+      if (isset($detail[$key]) && is_numeric($detail[$key])) {
+        return (int) $detail[$key];
+      }
+    }
+    return 0;
   }
 
 }

@@ -4,501 +4,501 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_analytics\Service;
 
-use Drupal\aeo_hub\Service\JsonLdGeneratorInterface;
-use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\node\NodeInterface;
 
 /**
- *
+ * Berechnet den AEO-Score für einen Node.
  */
 final class ScoreCalculator implements ScoreCalculatorInterface {
 
-  public function __construct(
-    private readonly JsonLdGeneratorInterface $jsonLdGenerator,
-    private readonly ConfigFactoryInterface $configFactory,
-  ) {}
-
   /**
+   * Berechnet den AEO-Score für den übergebenen Node.
    *
+   * @return array{score: int, level: string, factors: array}
    */
   public function calculateNodeScore(NodeInterface $node): array {
-    $score = 0;
+    $bodyHtml = $this->getBodyHtml($node);
+    $aeoAnswer = $this->getAeoAnswer($node);
+
     $factors = [];
+    $factors[] = $this->factorAnswer($aeoAnswer);
+    $factors[] = $this->factorFaq($node);
+    $factors[] = $this->factorHeadings($bodyHtml);
+    $factors[] = $this->factorContent($bodyHtml);
+    $factors[] = $this->factorAnswerSections($bodyHtml);
+    $factors[] = $this->factorKeyword($node, $bodyHtml, $aeoAnswer);
+    $factors[] = $this->factorTitle($node);
+    $factors[] = $this->factorLinks($bodyHtml);
+    $factors[] = $this->factorImages($node, $bodyHtml);
+    $factors[] = $this->factorTags($node);
 
-    $answerScore = $this->evaluateAnswerFirst($node);
-    $score += $answerScore;
-    $factors[] = [
-      'name' => 'answer_first',
-      'label' => 'AEO Answer',
-      'score' => $answerScore,
-      'max' => 15,
-      'weight' => 15,
-      'tips' => $this->buildTips('answer_first', $answerScore, 15),
-    ];
+    $total = 0;
+    foreach ($factors as $f) {
+      $total += $f['score'];
+    }
 
-    $jsonLdScore = $this->evaluateJsonLd($node);
-    $score += $jsonLdScore;
-    $factors[] = [
-      'name' => 'jsonld',
-      'label' => 'JSON-LD Schema',
-      'score' => $jsonLdScore,
-      'max' => 15,
-      'weight' => 15,
-      'tips' => $this->buildTips('jsonld', $jsonLdScore, 15),
-    ];
+    $config = \Drupal::config('aeo_hub.settings');
+    $green = $config->get('score_threshold_green');
+    $yellow = $config->get('score_threshold_yellow');
+    if ($green === NULL) {
+      $green = 70;
+    }
+    if ($yellow === NULL) {
+      $yellow = 40;
+    }
 
-    $titleScore = $this->evaluateTitle($node);
-    $score += $titleScore;
-    $factors[] = [
-      'name' => 'title',
-      'label' => 'Titel-Qualität',
-      'score' => $titleScore,
-      'max' => 12,
-      'weight' => 12,
-      'tips' => $this->buildTips('title', $titleScore, 12),
-    ];
-
-    $metaScore = $this->evaluateMetaDescription($node);
-    $score += $metaScore;
-    $factors[] = [
-      'name' => 'meta',
-      'label' => 'Meta-Description',
-      'score' => $metaScore,
-      'max' => 10,
-      'weight' => 10,
-      'tips' => $this->buildTips('meta', $metaScore, 10),
-    ];
-
-    $headingsScore = $this->evaluateHeadings($node);
-    $score += $headingsScore;
-    $factors[] = [
-      'name' => 'headings',
-      'label' => 'Überschriften-Struktur',
-      'score' => $headingsScore,
-      'max' => 10,
-      'weight' => 10,
-      'tips' => $this->buildTips('headings', $headingsScore, 10),
-    ];
-
-    $contentScore = $this->evaluateContentDepth($node);
-    $score += $contentScore;
-    $factors[] = [
-      'name' => 'content',
-      'label' => 'Content-Tiefe',
-      'score' => $contentScore,
-      'max' => 10,
-      'weight' => 10,
-      'tips' => $this->buildTips('content', $contentScore, 10),
-    ];
-
-    $keywordScore = $this->evaluateKeywordRelevance($node);
-    $score += $keywordScore;
-    $factors[] = [
-      'name' => 'keyword',
-      'label' => 'Keyword-Relevanz',
-      'score' => $keywordScore,
-      'max' => 8,
-      'weight' => 8,
-      'tips' => $this->buildTips('keyword', $keywordScore, 8),
-    ];
-
-    $imagesScore = $this->evaluateImages($node);
-    $score += $imagesScore;
-    $factors[] = [
-      'name' => 'images',
-      'label' => 'Bilder & Alt',
-      'score' => $imagesScore,
-      'max' => 7,
-      'weight' => 7,
-      'tips' => $this->buildTips('images', $imagesScore, 7),
-    ];
-
-    $linksScore = $this->evaluateLinks($node);
-    $score += $linksScore;
-    $factors[] = [
-      'name' => 'links',
-      'label' => 'Interne Verlinkung',
-      'score' => $linksScore,
-      'max' => 7,
-      'weight' => 7,
-      'tips' => $this->buildTips('links', $linksScore, 7),
-    ];
-
-    $tagsScore = $this->evaluateTags($node);
-    $score += $tagsScore;
-    $factors[] = [
-      'name' => 'Tags',
-      'label' => 'Tags',
-      'score' => $tagsScore,
-      'max' => 8,
-      'weight' => 8,
-      'tips' => $tagsScore > 0 ? [] : ['Mindestens ein thematisches Tag vergeben'],
-    ];
-
-    $config = $this->configFactory->get('aeo_hub.settings');
-    $greenThreshold = (int) ($config->get('score_threshold_green') ?? 70);
-    $yellowThreshold = (int) ($config->get('score_threshold_yellow') ?? 40);
-    $level = $score >= $greenThreshold ? 'green' : ($score >= $yellowThreshold ? 'yellow' : 'red');
+    if ($total >= $green) {
+      $level = 'green';
+    }
+    elseif ($total >= $yellow) {
+      $level = 'yellow';
+    }
+    else {
+      $level = 'red';
+    }
 
     return [
-      'score' => $score,
+      'score' => (int) $total,
       'level' => $level,
       'factors' => $factors,
     ];
   }
 
-  /**
-   *
-   */
-  private function evaluateAnswerFirst(NodeInterface $node): int {
-    if (!$node->hasField('field_aeo_answer') || $node->get('field_aeo_answer')->isEmpty()) {
-      return 0;
-    }
-    $answer = trim((string) $node->get('field_aeo_answer')->value);
-    $len = mb_strlen($answer);
-    if ($len < 50) {
-      return 5;
-    }
-    if ($len <= 300) {
-      return 15;
-    }
-    return 10;
-  }
-
-  /**
-   *
-   */
-  private function evaluateJsonLd(NodeInterface $node): int {
-    $title = $node->getTitle();
-    if ($title === NULL || (is_string($title) && trim($title) === '')) {
-      return 0;
-    }
-    try {
-      $jsonLd = $this->jsonLdGenerator->generateForNode($node);
-      if ($jsonLd !== '') {
-        return 15;
+  protected function getBodyHtml(NodeInterface $node): string {
+    if ($node->hasField('body')) {
+      $val = $node->get('body')->value;
+      if (is_string($val)) {
+        return $val;
       }
     }
-    catch (\Throwable $e) {
-      \Drupal::logger('aeo_analytics')->warning('JSON-LD generation failed: @msg', ['@msg' => $e->getMessage()]);
-    }
-    return 0;
+    return '';
   }
 
-  /**
-   *
-   */
-  private function evaluateTitle(NodeInterface $node): int {
-    $title = $node->getTitle();
-    if ($title === NULL || (is_string($title) && trim($title) === '')) {
-      return 0;
+  protected function getAeoAnswer(NodeInterface $node): string {
+    if ($node->hasField('field_aeo_answer')) {
+      $val = $node->get('field_aeo_answer')->value;
+      if (is_string($val)) {
+        return $val;
+      }
     }
-    $title = trim((string) $title);
-    $len = mb_strlen($title);
+    return '';
+  }
 
-    if ($len < 30) {
-      $base = 4;
+  protected function factorAnswer(string $aeoAnswer): array {
+    $len = mb_strlen(trim($aeoAnswer));
+    if ($len === 0) {
+      $score = 0;
     }
-    elseif ($len <= 65) {
-      $base = 12;
+    elseif ($len <= 49) {
+      $score = 8;
+    }
+    elseif ($len <= 300) {
+      $score = 20;
     }
     else {
-      $base = 8;
+      $score = 14;
     }
-
-    if (str_ends_with($title, '.') && $base > 0) {
-      $base = max(0, $base - 2);
-    }
-
-    return $base;
+    return [
+      'name' => 'answer',
+      'label' => 'Antwort zuerst (AEO Answer)',
+      'score' => $score,
+      'max' => 20,
+      'weight' => 20,
+      'detail' => ['len' => $len],
+      'tips' => [
+        'Schreibe eine kompakte AEO-Antwort (50 bis 300 Zeichen) an den Anfang des Inhalts.',
+      ],
+    ];
   }
 
-  /**
-   *
-   */
-  private function evaluateMetaDescription(NodeInterface $node): int {
-    if (!$node->hasField('field_aeo_answer') || $node->get('field_aeo_answer')->isEmpty()) {
-      return 0;
+  protected function factorFaq(NodeInterface $node): array {
+    $items = 0;
+    $complete = 0;
+    if ($node->hasField('field_faq_items')) {
+      $paragraphs = $node->get('field_faq_items')->referencedEntities();
+      foreach ($paragraphs as $p) {
+        $items++;
+        $question = '';
+        $answer = '';
+        if ($p->hasField('field_question')) {
+          $qval = $p->get('field_question')->value;
+          if (is_string($qval)) {
+            $question = trim($qval);
+          }
+        }
+        if ($p->hasField('field_answer')) {
+          $aval = $p->get('field_answer')->value;
+          if (is_string($aval)) {
+            $answer = trim($aval);
+          }
+        }
+        if (mb_strlen($question) >= 10 && mb_strlen($answer) >= 40) {
+          $complete++;
+        }
+      }
     }
-    $answer = trim((string) $node->get('field_aeo_answer')->value);
-    $len = mb_strlen($answer);
-    if ($len < 120) {
-      return 5;
+    if ($complete >= 2) {
+      $score = 15;
     }
-    return 10;
+    elseif ($complete === 1) {
+      $score = 8;
+    }
+    elseif ($items > 0) {
+      $score = 4;
+    }
+    else {
+      $score = 0;
+    }
+    return [
+      'name' => 'faq',
+      'label' => 'Fragen & FAQ',
+      'score' => $score,
+      'max' => 15,
+      'weight' => 15,
+      'detail' => ['items' => $items, 'complete' => $complete],
+      'tips' => [
+        'Lege mindestens zwei vollständige FAQ-Items an: Frage ab 10 Zeichen, Antwort ab 40 Zeichen.',
+      ],
+    ];
   }
 
-  /**
-   *
-   */
-  private function evaluateHeadings(NodeInterface $node): int {
-    $bodyHtml = $this->getBodyHtml($node);
-    if ($bodyHtml === NULL) {
-      return 0;
-    }
+  protected function factorHeadings(string $bodyHtml): array {
+    $h2Count = preg_match_all('/<h2[^>]*>.*?<\/h2>/is', $bodyHtml);
+    $h3Count = preg_match_all('/<h3[^>]*>.*?<\/h3>/is', $bodyHtml);
+    $h2Count = $h2Count === FALSE ? 0 : (int) $h2Count;
+    $h3Count = $h3Count === FALSE ? 0 : (int) $h3Count;
 
-    $h2Count = preg_match_all('/<h2[>\s]/i', $bodyHtml);
-    $h3Count = preg_match_all('/<h3[>\s]/i', $bodyHtml);
+    $questionH2 = 0;
+    preg_match_all('/<h2[^>]*>(.*?)<\/h2>/is', $bodyHtml, $h2Matches);
+    foreach ($h2Matches[1] as $inner) {
+      $text = trim(strip_tags($inner));
+      if ($text === '') {
+        continue;
+      }
+      if (str_ends_with($text, '?') || preg_match('/^(Wie|Was|Warum|Wann|Wo|Welche|Wer)\b/iu', $text)) {
+        $questionH2++;
+      }
+    }
 
     $score = 0;
     if ($h2Count >= 2) {
-      $score += 6;
+      $score += 7;
     }
     elseif ($h2Count === 1) {
-      $score += 3;
+      $score += 4;
     }
     if ($h3Count >= 1) {
       $score += 4;
     }
-
-    return $score;
-  }
-
-  /**
-   *
-   */
-  private function evaluateContentDepth(NodeInterface $node): int {
-    $bodyHtml = $this->getBodyHtml($node);
-    if ($bodyHtml === NULL) {
-      return 0;
-    }
-    $bodyText = strip_tags($bodyHtml);
-    $wordCount = str_word_count($bodyText);
-    $score = 0;
-
-    if ($wordCount >= 1000) {
+    if ($questionH2 >= 1) {
       $score += 4;
     }
-    elseif ($wordCount >= 600) {
+
+    return [
+      'name' => 'headings',
+      'label' => 'Überschriften & Fragen',
+      'score' => $score,
+      'max' => 15,
+      'weight' => 15,
+      'detail' => ['h2' => $h2Count, 'h3' => $h3Count, 'question_h2' => $questionH2],
+      'tips' => [
+        'Verwende mindestens zwei H2-Überschriften und formuliere eine als Frage.',
+      ],
+    ];
+  }
+
+  protected function factorContent(string $bodyHtml): array {
+    $plainText = trim(strip_tags($bodyHtml));
+    $words = $plainText === '' ? 0 : preg_match_all('/\S+/u', $plainText);
+    $words = $words === FALSE ? 0 : (int) $words;
+
+    $pCount = preg_match_all('/<p[^>]*>.*?<\/p>/is', $bodyHtml);
+    $listCount = preg_match_all('/<(ul|ol)[^>]*>.*?<\/\1>/is', $bodyHtml);
+    $tableCount = preg_match_all('/<table[^>]*>.*?<\/table>/is', $bodyHtml);
+    $pCount = $pCount === FALSE ? 0 : (int) $pCount;
+    $listCount = $listCount === FALSE ? 0 : (int) $listCount;
+    $tableCount = $tableCount === FALSE ? 0 : (int) $tableCount;
+
+    $score = 0;
+    if ($words >= 800) {
+      $score += 6;
+    }
+    elseif ($words >= 500) {
+      $score += 4;
+    }
+    elseif ($words >= 300) {
       $score += 2;
     }
-
-    $pCount = preg_match_all('/<p[>\s]/i', $bodyHtml);
     if ($pCount >= 4) {
-      $score += 2;
+      $score += 3;
     }
     elseif ($pCount >= 2) {
-      $score += 1;
-    }
-
-    $listCount = preg_match_all('/<(ul|ol)[>\s]/i', $bodyHtml);
-    if ($listCount >= 1) {
       $score += 2;
     }
-
-    $boldCount = preg_match_all('/<(strong|b)[>\s]/i', $bodyHtml);
-    if ($boldCount >= 2) {
-      $score += 1;
+    if ($listCount >= 1) {
+      $score += 3;
+    }
+    if ($tableCount >= 1) {
+      $score += 3;
     }
 
-    if (preg_match('/<p[>\s][^>]*>(.{80,})<\/p>/is', $bodyHtml)) {
-      $score += 1;
-    }
-
-    return $score;
+    return [
+      'name' => 'content',
+      'label' => 'Inhaltstiefe',
+      'score' => $score,
+      'max' => 15,
+      'weight' => 15,
+      'detail' => [
+        'words' => $words,
+        'paragraphs' => $pCount,
+        'lists' => $listCount,
+        'tables' => $tableCount,
+      ],
+      'tips' => [
+        'Schreibe mindestens 500 Wörter und ergänze Listen oder Tabellen für Struktur.',
+      ],
+    ];
   }
 
-  /**
-   *
-   */
-  private function evaluateKeywordRelevance(NodeInterface $node): int {
-    $title = $node->getTitle();
-    if ($title === NULL || (is_string($title) && trim($title) === '')) {
-      return 0;
-    }
-    $bodyText = $this->getBodyText($node);
-    if ($bodyText === NULL || $bodyText === '') {
-      return 0;
-    }
-
-    $titleWords = preg_split('/\s+/', trim((string) $title));
-    $candidates = array_filter($titleWords, fn(string $w) => mb_strlen($w) > 4);
-    usort($candidates, fn(string $a, string $b) => mb_strlen($b) <=> mb_strlen($a));
-    $keywords = array_slice($candidates, 0, 3);
-
-    $bodyLower = mb_strtolower($bodyText);
-    foreach ($keywords as $kw) {
-      if (mb_strpos($bodyLower, mb_strtolower($kw)) !== FALSE) {
-        return 8;
-      }
-    }
-    return 0;
-  }
-
-  /**
-   *
-   */
-  private function evaluateImages(NodeInterface $node): int {
-    $bodyHtml = $this->getBodyHtml($node);
-    if ($bodyHtml === NULL || $bodyHtml === '') {
-      return 0;
-    }
-
-    $imgCount = preg_match_all('/<img[^>]*>/i', $bodyHtml, $matches);
-    if ($imgCount === 0) {
-      return 0;
-    }
-
-    $hasAlt = FALSE;
-    foreach ($matches[0] as $imgTag) {
-      if (preg_match('/\salt\s*=\s*["\'][^"\']+["\']/i', $imgTag)) {
-        $hasAlt = TRUE;
-        break;
-      }
-    }
-
-    return $hasAlt ? 7 : 3;
-  }
-
-  /**
-   *
-   */
-  private function evaluateLinks(NodeInterface $node): int {
-    $internalCount = 0;
-
-    $bodyHtml = $this->getBodyHtml($node);
-    if ($bodyHtml !== NULL) {
-      $linkCount = preg_match_all('/<a\s[^>]*href\s*=\s*["\']([^"\']*)["\'][^>]*>/i', $bodyHtml, $matches);
-      if ($linkCount > 0) {
-        foreach ($matches[1] as $href) {
-          if (str_starts_with($href, '/de/') || str_starts_with($href, '/') && !str_starts_with($href, '//')) {
-            $internalCount++;
-          }
+  protected function factorAnswerSections(string $bodyHtml): array {
+    preg_match_all('/<h2[^>]*>.*?<\/h2>/is', $bodyHtml, $h2Full, PREG_OFFSET_CAPTURE);
+    $h2Count = count($h2Full[0]);
+    $direct = 0;
+    foreach ($h2Full[0] as $match) {
+      $after = substr($bodyHtml, $match[1] + strlen($match[0]));
+      $afterTrimmed = ltrim($after);
+      if (preg_match('/^<p[^>]*>(.*?)<\/p>/is', $afterTrimmed, $pm)) {
+        $pText = trim(strip_tags($pm[1]));
+        if (mb_strlen($pText) <= 400) {
+          $direct++;
         }
       }
     }
 
-    // field_faq_reference existiert nicht mehr (FAQ-Umbau auf Inline-Paragraphs, 5.25b).
-    // Der alte Check war toter Code — hasField() lieferte immer false.
-    if ($internalCount >= 2) {
-      return 7;
+    $score = 0;
+    if ($h2Count >= 1) {
+      if ($direct === $h2Count) {
+        $score = 10;
+      }
+      elseif (($direct / $h2Count) >= 0.5) {
+        $score = 6;
+      }
+      elseif ($direct === 1) {
+        $score = 3;
+      }
     }
-    if ($internalCount === 1) {
-      return 4;
-    }
-    return 0;
+
+    return [
+      'name' => 'answer_sections',
+      'label' => 'Direkte Antworten unter Überschriften',
+      'score' => $score,
+      'max' => 10,
+      'weight' => 10,
+      'detail' => ['h2' => $h2Count, 'direct' => $direct],
+      'tips' => [
+        'Platziere unter jeder H2-Überschrift einen kurzen Antwort-Absatz mit höchstens 400 Zeichen.',
+      ],
+    ];
   }
 
-  /**
-   *
-   */
-  private function buildTips(string $name, int $score, int $max): array {
-    return match (TRUE) {
-      $name === 'answer_first' && $score === 0 => [
-        '⚠️ Das AEO Answer-Feld ist leer. Trage eine prägnante Antwort ein (50–300 Zeichen), die die Hauptfrage direkt beantwortet. Dies ist der wichtigste Faktor für die Sichtbarkeit in KI-Antworten wie ChatGPT, Perplexity und Google AI Overviews.',
-      ],
-      $name === 'answer_first' && $score < 8 => [
-        '📝 Deine AEO Answer ist zu kurz (unter 50 Zeichen). Erweitere sie auf 2–3 vollständige Sätze, die die Kernfrage des Beitrags direkt beantworten. KI-Modelle bevorzugen Antworten, die eigenständig verständlich sind.',
-      ],
-      $name === 'answer_first' && $score === 15 => [
-        '✅ Perfekt! Deine AEO Answer hat die optimale Länge (50–300 Zeichen) und liefert KI-Assistenten eine klare, eigenständige Antwort.',
-      ],
+  protected function factorKeyword(NodeInterface $node, string $bodyHtml, string $aeoAnswer): array {
+    $title = trim($node->label());
+    $titleWords = preg_split('/\s+/u', $title);
+    if ($titleWords === FALSE) {
+      $titleWords = [];
+    }
+    $keywords = [];
+    foreach ($titleWords as $w) {
+      $clean = trim($w, ".,!?:;\"'()[]{}");
+      if (mb_strlen($clean) > 4) {
+        $keywords[] = $clean;
+      }
+    }
+    usort($keywords, function ($a, $b) {
+      return mb_strlen($b) <=> mb_strlen($a);
+    });
+    $keywords = array_slice($keywords, 0, 3);
 
-      $name === 'jsonld' && $score === 0 => [
-        '⚠️ Kein JSON-LD Schema vorhanden. Strukturierte Daten sind essenziell für Rich Results in Google und helfen KI-Assistenten, deinen Beitrag korrekt zu interpretieren. Stelle sicher, dass der Beitrag einen aussagekräftigen Titel hat und der JSON-LD Generator aktiv ist.',
-      ],
-      $name === 'jsonld' && $score === 15 => [
-        '✅ JSON-LD Schema erfolgreich generiert — dein Beitrag ist optimal für Rich Results und KI-Assistenten strukturiert.',
-      ],
+    $plainText = trim(strip_tags($bodyHtml));
+    $first200 = mb_substr($plainText, 0, 200);
 
-      $name === 'title' && $score === 0 => [
-        '⚠️ Dein Beitrag hat keinen Titel. Vergib einen aussagekräftigen SEO-Titel mit 30–65 Zeichen, der das Hauptkeyword enthält und Neugier weckt.',
-      ],
-      $name === 'title' && $score < 6 => [
-        '📝 Dein Titel ist zu kurz (unter 30 Zeichen) oder endet mit einem Punkt. Optimal: 30–65 Zeichen, kein Punkt am Ende, Hauptkeyword möglichst am Anfang.',
-      ],
-      $name === 'title' && $score === 12 => [
-        '✅ Dein Titel hat die optimale Länge (30–65 Zeichen) und ist suchmaschinenfreundlich formatiert.',
-      ],
+    $score = 0;
+    foreach ($keywords as $kw) {
+      if (mb_stripos($plainText, $kw) !== FALSE) {
+        $score += 3;
+        break;
+      }
+    }
+    foreach ($keywords as $kw) {
+      if (mb_stripos($first200, $kw) !== FALSE) {
+        $score += 2;
+        break;
+      }
+    }
+    preg_match_all('/<h2[^>]*>(.*?)<\/h2>/is', $bodyHtml, $h2Inner);
+    $h2Concat = implode(' ', $h2Inner[1]);
+    foreach ($keywords as $kw) {
+      if (mb_stripos($aeoAnswer, $kw) !== FALSE || mb_stripos($h2Concat, $kw) !== FALSE) {
+        $score += 3;
+        break;
+      }
+    }
 
-      $name === 'meta' && $score === 0 => [
-        '⚠️ Das AEO Answer-Feld ist leer — es dient gleichzeitig als Meta-Description. Trage einen beschreibenden Text mit mindestens 120 Zeichen ein. Eine gute Meta-Description verbessert die Klickrate (CTR) in Google und dient KI-Assistenten als Zusammenfassung.',
+    return [
+      'name' => 'keyword',
+      'label' => 'Keyword-Relevanz',
+      'score' => $score,
+      'max' => 8,
+      'weight' => 8,
+      'detail' => ['keyword' => $keywords],
+      'tips' => [
+        'Verwende die wichtigsten Titelwörter im Fließtext, im AEO-Answer und in H2-Überschriften.',
       ],
-      $name === 'meta' && $score === 10 => [
-        '✅ Deine Meta-Description hat die optimale Länge und wurde aus deiner AEO Answer abgeleitet.',
-      ],
-
-      $name === 'headings' && $score === 0 => [
-        '⚠️ Kein Body-Text vorhanden. Füge Inhalte mit einer klaren Überschriftenstruktur hinzu: mindestens 2 H2-Überschriften für Hauptabschnitte und 1 H3 für Unterpunkte.',
-      ],
-      $name === 'headings' && $score < 5 => [
-        '📝 Deine Überschriftenstruktur ist unzureichend. Verwende mindestens 2 H2-Überschriften für Hauptabschnitte und mindestens 1 H3 für Unterpunkte. Überschriften gliedern deinen Text, verbessern die Lesbarkeit und erhöhen die Chance auf Featured Snippets.',
-      ],
-      $name === 'headings' && $score === 10 => [
-        '✅ Perfekte Überschriftenstruktur: 2+ H2-Überschriften mit H3-Unterpunkten.',
-      ],
-
-      $name === 'content' && $score === 0 => [
-        '⚠️ Dein Text hat weniger als 400 Wörter. Ein guter Blog-Beitrag im AEO-Kontext sollte mindestens 800–1.000 Wörter umfassen, um als umfassende Ressource zu gelten.',
-      ],
-      $name === 'content' && $score < 5 => [
-        '📝 Dein Text hat 400–799 Wörter — das ist ein guter Anfang, aber erweitere auf mindestens 800 Wörter. Füge konkrete Beispiele, Daten und Erklärungen hinzu.',
-      ],
-      $name === 'content' && $score === 10 => [
-        '✅ Dein Beitrag hat mit 800+ Wörtern eine sehr gute Content-Tiefe.',
-      ],
-
-      $name === 'keyword' && $score === 0 => [
-        '⚠️ Kein Titel-Keyword im Body-Text gefunden. Verwende die wichtigsten Begriffe aus deinem Titel auch mehrfach im Fließtext.',
-      ],
-      $name === 'keyword' && $score === 8 => [
-        '✅ Keyword-Relevanz gegeben: Wichtige Begriffe aus deinem Titel erscheinen auch im Body-Text.',
-      ],
-
-      $name === 'images' && $score === 0 => [
-        '⚠️ Keine Bilder im Beitrag. Füge mindestens ein relevantes Bild mit Alt-Text ein. Alt-Texte verbessern die Barrierefreiheit, das Google-Bildersuche-Ranking und helfen KI-Modellen, den Bildinhalt zu verstehen.',
-      ],
-      $name === 'images' && $score === 3 => [
-        '📝 Deine Bilder haben keine Alt-Texte. Ergänze für jedes Bild einen beschreibenden Alternativtext (5–10 Wörter).',
-      ],
-      $name === 'images' && $score === 7 => [
-        '✅ Alle Bilder haben Alt-Texte — optimal für SEO, Barrierefreiheit und KI-Verständnis.',
-      ],
-
-      $name === 'links' && $score === 0 => [
-        '⚠️ Keine internen Links vorhanden. Verlinke mindestens 2 thematisch verwandte Beiträge deiner Website.',
-      ],
-      $name === 'links' && $score === 4 => [
-        '📝 Nur ein interner Link gefunden. Füge mindestens einen weiteren Link zu einem thematisch verwandten Beitrag hinzu.',
-      ],
-      $name === 'links' && $score === 7 => [
-        '✅ Mehrere interne Links vorhanden — deine Seitenarchitektur profitiert von einer starken internen Vernetzung.',
-      ],
-
-      default => [],
-    };
+    ];
   }
 
-  /**
-   *
-   */
-  private function getBodyHtml(NodeInterface $node): ?string {
-    if (!$node->hasField('body') || $node->get('body')->isEmpty()) {
-      return NULL;
+  protected function factorTitle(NodeInterface $node): array {
+    $title = trim($node->label());
+    $len = mb_strlen($title);
+    if ($len >= 30 && $len <= 65) {
+      $score = 7;
     }
-    $bodyValue = $node->get('body')->getValue();
-    return (string) ($bodyValue[0]['value'] ?? '');
+    elseif ($len >= 15 && $len <= 29) {
+      $score = 4;
+    }
+    elseif ($len > 65) {
+      $score = 3;
+    }
+    else {
+      $score = 1;
+    }
+    if (str_ends_with($title, '.')) {
+      $score = max(0, $score - 1);
+    }
+    return [
+      'name' => 'title',
+      'label' => 'Titel-Qualität',
+      'score' => $score,
+      'max' => 7,
+      'weight' => 7,
+      'detail' => ['len' => $len],
+      'tips' => [
+        'Wähle einen Titel mit 30 bis 65 Zeichen und ohne abschließenden Punkt.',
+      ],
+    ];
   }
 
-  /**
-   *
-   */
-  private function getBodyText(NodeInterface $node): ?string {
-    $html = $this->getBodyHtml($node);
-    if ($html === NULL || $html === '') {
-      return NULL;
+  protected function factorLinks(string $bodyHtml): array {
+    preg_match_all('/<a\s[^>]*href\s*=\s*["\']([^"\']+)["\'][^>]*>/is', $bodyHtml, $aMatches);
+    $internal = 0;
+    foreach ($aMatches[1] as $href) {
+      if (str_starts_with($href, '/') && !str_starts_with($href, '//')) {
+        $internal++;
+      }
     }
-    return strip_tags($html);
+    if ($internal >= 2) {
+      $score = 4;
+    }
+    elseif ($internal === 1) {
+      $score = 2;
+    }
+    else {
+      $score = 0;
+    }
+    return [
+      'name' => 'links',
+      'label' => 'Interne Verlinkung',
+      'score' => $score,
+      'max' => 4,
+      'weight' => 4,
+      'detail' => ['internal' => $internal],
+      'tips' => [
+        'Setze mindestens zwei interne Links mit Pfad beginnend mit Schrägstrich.',
+      ],
+    ];
   }
 
-  /**
-   *
-   */
-  private function evaluateTags(NodeInterface $node): int {
-    if (!$node->hasField('field_tags') || $node->get('field_tags')->isEmpty()) {
-      return 0;
+  protected function factorImages(NodeInterface $node, string $bodyHtml): array {
+    preg_match_all('/<img[^>]*>/is', $bodyHtml, $imgMatches);
+    $bodyImages = count($imgMatches[0]);
+    $bodyWithAlt = 0;
+    foreach ($imgMatches[0] as $img) {
+      if (preg_match('/\balt\s*=\s*["\']([^"\']*)["\']/i', $img, $am)) {
+        if (trim($am[1]) !== '') {
+          $bodyWithAlt++;
+        }
+      }
     }
-    return 8;
+
+    $fieldImageCount = 0;
+    $fieldImageWithAlt = 0;
+    if ($node->hasField('field_image') && $node->get('field_image')->count() >= 1) {
+      $fieldImageCount = 1;
+      $fieldAltOk = FALSE;
+      $firstItem = $node->get('field_image')->first();
+      if ($firstItem) {
+        $values = $firstItem->getValue();
+        if (is_array($values) && trim((string) ($values['alt'] ?? '')) !== '') {
+          $fieldAltOk = TRUE;
+        }
+      }
+      $bodyAllAlt = $bodyImages > 0 && $bodyWithAlt === $bodyImages;
+      if ($fieldAltOk || $bodyAllAlt) {
+        $fieldImageWithAlt = 1;
+      }
+    }
+
+    $images = $bodyImages + $fieldImageCount;
+    $withAlt = $bodyWithAlt + $fieldImageWithAlt;
+
+    $score = 0;
+    if ($images >= 1) {
+      $score += 1;
+      if ($withAlt === $images) {
+        $score += 2;
+      }
+      else {
+        $score += 1;
+      }
+    }
+    return [
+      'name' => 'images',
+      'label' => 'Bilder & Alt-Texte',
+      'score' => $score,
+      'max' => 3,
+      'weight' => 3,
+      'detail' => ['images' => $images, 'with_alt' => $withAlt],
+      'tips' => [
+        'Vergib für jedes Bild einen aussagekräftigen Alt-Text.',
+      ],
+    ];
+  }
+
+  protected function factorTags(NodeInterface $node): array {
+    $count = 0;
+    if ($node->hasField('field_tags')) {
+      $count = (int) $node->get('field_tags')->count();
+    }
+    if ($count >= 2) {
+      $score = 3;
+    }
+    elseif ($count === 1) {
+      $score = 2;
+    }
+    else {
+      $score = 0;
+    }
+    return [
+      'name' => 'tags',
+      'label' => 'Tags',
+      'score' => $score,
+      'max' => 3,
+      'weight' => 3,
+      'detail' => ['count' => $count],
+      'tips' => [
+        'Verwende mindestens zwei Tags zur thematischen Einordnung.',
+      ],
+    ];
   }
 
 }

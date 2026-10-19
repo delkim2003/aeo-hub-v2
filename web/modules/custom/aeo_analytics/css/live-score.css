@@ -101,46 +101,29 @@
   border-radius: 0 2px 2px 0;
 }
 
-/* Live-Score Tips-Tabelle */
-.aeo-live-score-tips__table {
-  width: 100%;
-  border-collapse: collapse;
+/* ── Suggestion-Cards ── */
+.aeo-live-score-suggestion-card {
+  border: 1px solid #c0cab4;
+  border-left: 4px solid #66b032;
+  border-radius: 6px;
+  padding: 10px;
   margin: 8px 0;
+  background: #fafff5;
+}
+.aeo-live-score-suggestion-card h5 {
+  color: #316b00;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+.aeo-live-score-suggestion-card__line {
+  margin: 4px 0;
   font-size: 13px;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
-  border-radius: 4px;
-  overflow: hidden;
-}
-.aeo-live-score-tips__table th {
-  background: #eef2ff;
-  color: #3730a3;
-  text-align: left;
-  font-weight: 600;
-  padding: 8px 12px;
-  border-bottom: 2px solid #c7d2fe;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-.aeo-live-score-tips__table td {
-  padding: 8px 12px;
-  border-bottom: 1px solid #e5e7eb;
-  vertical-align: top;
   line-height: 1.45;
 }
-.aeo-live-score-tips__table tbody tr:last-child td {
-  border-bottom: none;
+.aeo-live-score-suggestion-card__line strong {
+  font-weight: 700;
 }
-.aeo-live-score-tips__table tbody tr:hover {
-  background: #eef2ff;
-}
-.aeo-live-score-tips__factor {
-  font-weight: 600;
-  color: #3730a3;
-  white-space: nowrap;
-  width: 140px;
-}
-.aeo-live-score-tips__message {
-  color: #374151;
+.aeo-live-score-suggestion-card__how {
+  white-space: pre-line;
 }
