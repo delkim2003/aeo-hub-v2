@@ -8,6 +8,7 @@ use Drupal\aeo_challenges\Entity\TeamChallenge;
 use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
 use Drupal\aeo_challenges\Service\CreditServiceInterface;
 use Drupal\aeo_challenges\Service\NotificationServiceInterface;
+use Drupal\aeo_challenges\Service\StandardCompensation;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -231,10 +232,39 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
         }
       }
       else {
-        $this->logger->warning('Social-Einreichung @sid ohne aktive Challenge (@cid) freigegeben – keine Gutschrift.', [
-          '@sid' => $submission_id,
-          '@cid' => $challenge_id,
-        ]);
+        if ($challenge_id === 0) {
+          // PATCH-2026-10-19-003: challenge-frei → Standardvergütung laut
+          // Regelblatt, ohne Challenge-Bonus. Challenge-Entity unangetastet.
+          $type = $this->submission->get('video')->isEmpty() ? 'social' : 'video';
+          $credits = StandardCompensation::forType($type);
+          $contribution_storage = $this->entityTypeManager->getStorage('team_contribution');
+          $existing_ids = $contribution_storage->getQuery()
+            ->accessCheck(FALSE)
+            ->condition('ref_type', 'social')
+            ->condition('ref_id', $submission_id)
+            ->range(0, 1)
+            ->execute();
+          if (empty($existing_ids)) {
+            $contribution = $contribution_storage->create([
+              'ref_type' => 'social',
+              'ref_id' => $submission_id,
+              'user_id' => $user_id,
+              'challenge_id' => 0,
+              'credits_awarded' => $credits,
+              'created' => $now,
+            ]);
+            $contribution->save();
+
+            $this->creditService->addCredits($user_id, 0, $credits, 'Standardvergütung (ohne Challenge) — Social-Einreichung #' . $submission_id);
+            $granted = $credits;
+          }
+        }
+        else {
+          $this->logger->warning('Social-Einreichung @sid ohne aktive Challenge (@cid) freigegeben – keine Gutschrift.', [
+            '@sid' => $submission_id,
+            '@cid' => $challenge_id,
+          ]);
+        }
       }
 
       // Status and reviewed_at already set by the atomic UPDATE above (gate).

@@ -22,7 +22,8 @@ interface ContributionServiceInterface {
    *
    * @return array
    *   Array with keys:
-   *   - status: 'granted', 'exists', 'skipped' or 'credit_failed'.
+   *   - status: 'granted', 'credited_standard', 'exists', 'skipped' or
+   *     'credit_failed'.
    *   - contribution_id: The team_contribution ID, or NULL.
    *   - credits: The awarded credits, 0 if none were awarded.
    */

@@ -110,6 +110,11 @@ final class RulesController extends ControllerBase implements ContainerInjection
       [
         '#type' => 'html_tag',
         '#tag' => 'p',
+        '#value' => $this->t('Beiträge und Einreichungen kannst du auch ohne Challenge abgeben. Dann erhältst du die Standardvergütung laut Regelblatt – ohne Challenge-Bonus.'),
+      ],
+      [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
         '#value' => $this->t('Beispiel pro Monat: 5 Social Media Posts (250 Credits) + 2 Social Media Videos (200 Credits) + 2 Blogbeiträge (400 Credits) + Ausschüttungen aus 2 Challenges (500 Credits) = 1.350 Credits = 135 EUR.'),
       ],
       [

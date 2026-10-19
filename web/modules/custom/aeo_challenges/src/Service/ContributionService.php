@@ -43,8 +43,14 @@ final class ContributionService implements ContributionServiceInterface {
   public function grantForPublishedNode(NodeInterface $node): array {
     $result = ['status' => 'skipped', 'contribution_id' => NULL, 'credits' => 0];
 
-    if ($node->get('team_challenge_id')->isEmpty() || !$node->isPublished()) {
+    if (!$node->isPublished()) {
       return $result;
+    }
+
+    if ($node->get('team_challenge_id')->isEmpty()) {
+      // PATCH-2026-10-19-003: challenge-frei → Standardvergütung laut
+      // Regelblatt, ohne Challenge-Bonus. Challenge-Entity unangetastet.
+      return $this->grantStandardCompensation($node);
     }
 
     /** @var \Drupal\Core\Field\FieldItemListInterface $challenge_items */
@@ -205,6 +211,80 @@ final class ContributionService implements ContributionServiceInterface {
     }
 
     return ['status' => 'granted', 'contribution_id' => (int) $contribution->id(), 'credits' => $credits];
+  }
+
+  /**
+   * Awards the standard compensation for a published node without challenge.
+   *
+   * Only the bundle 'blog' is compensated (Standardvergütung laut Regelblatt);
+   * all other bundles are skipped. No challenge is touched, so nothing counts
+   * towards Ziel/total_credits/Freeze. Idempotent per node like the challenge
+   * path (ref_type 'node' + ref_id).
+   */
+  private function grantStandardCompensation(NodeInterface $node): array {
+    $result = ['status' => 'skipped', 'contribution_id' => NULL, 'credits' => 0];
+
+    if ($node->bundle() !== 'blog') {
+      return $result;
+    }
+
+    $credits = StandardCompensation::forType('blog');
+    $contribution_storage = $this->entityTypeManager->getStorage('team_contribution');
+    $existing_ids = $contribution_storage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('ref_type', 'node')
+      ->condition('ref_id', $node->id())
+      ->range(0, 1)
+      ->execute();
+    if (!empty($existing_ids)) {
+      $result['status'] = 'exists';
+      $result['contribution_id'] = (int) reset($existing_ids);
+      return $result;
+    }
+
+    $author_id = (int) $node->getOwnerId();
+    $transaction = $this->database->startTransaction('aeo_challenges_contribution');
+    try {
+      $contribution = $contribution_storage->create([
+        'ref_type' => 'node',
+        'ref_id' => $node->id(),
+        'user_id' => $author_id,
+        'challenge_id' => 0,
+        'credits_awarded' => $credits,
+        'created' => $this->time->getRequestTime(),
+      ]);
+      $contribution->save();
+
+      $this->creditService->addCredits($author_id, 0, $credits, 'Standardvergütung (ohne Challenge) — Beitrag #' . $node->id());
+    }
+    catch (\Throwable $e) {
+      $transaction->rollBack();
+      $contribution_storage->resetCache();
+
+      $existing_ids = $contribution_storage->getQuery()
+        ->accessCheck(FALSE)
+        ->condition('ref_type', 'node')
+        ->condition('ref_id', $node->id())
+        ->range(0, 1)
+        ->execute();
+      if (!empty($existing_ids)) {
+        $result['status'] = 'exists';
+        $result['contribution_id'] = (int) reset($existing_ids);
+        return $result;
+      }
+
+      $this->logger->error('Standardvergütung für Beitrag @nid fehlgeschlagen: @message', [
+        '@nid' => $node->id(),
+        '@message' => $e->getMessage(),
+      ]);
+      if ($this->notificationService !== NULL) {
+        $this->notificationService->notifyCreditGrantFailed((int) $node->id(), 0, $e->getMessage());
+      }
+      $result['status'] = 'credit_failed';
+      return $result;
+    }
+
+    return ['status' => 'credited_standard', 'contribution_id' => (int) $contribution->id(), 'credits' => $credits];
   }
 
 }

@@ -438,7 +438,7 @@ final class SocialSubmissionForm extends FormBase {
     $this->messenger()->addStatus($this->t('Danke! Deine Einreichung wurde gespeichert und wird geprüft.'));
 
     if ($challenge_id === 0) {
-      $this->messenger()->addStatus($this->t('Hinweis: Es wurde keine passende Challenge ausgewählt. Deine Einreichung wird manuell zugeordnet.'));
+      $this->messenger()->addStatus($this->t('Hinweis: Ohne Challenge erhältst du die standardisierte Vergütung laut Regelblatt (Blog 200 / Video 100 / Post 50 Credits).'));
     }
 
     $form_state->setRedirect('aeo_challenges.social_submit');
