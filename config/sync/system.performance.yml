@@ -3,7 +3,6 @@ _core:
 cache:
   page:
     max_age: 300
-    use_internal: true
 css:
   preprocess: true
   compress: true
@@ -15,4 +14,3 @@ fast_404:
 js:
   preprocess: true
   compress: true
-enable_html5_validation: 'FALSE'
