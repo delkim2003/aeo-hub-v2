@@ -9,5 +9,5 @@ fetch:
   timeout: 30
 notification:
   emails:
-    - admin@example.com
+    - info@einfach-online.dev
   threshold: all
