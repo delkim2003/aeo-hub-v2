@@ -1,0 +1,16 @@
+# Turn off all options we don't need.
+Options -Indexes
+
+# Prevent script execution. Host-safe variant (SA-2006-006/SA-2013-003):
+# catch-all SetHandler and broad Options flags break static delivery on
+# this host, so switch/deny only real script extensions and keep the rest
+# servable.
+<FilesMatch "\.(php|phar|phtml|cgi|pl|py|asp|sh|shtml)$">
+  SetHandler Drupal_Security_Do_Not_Remove_See_SA_2006_006
+  Require all denied
+</FilesMatch>
+
+# If we know how to do it safely, disable the PHP engine entirely.
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
