@@ -7,6 +7,7 @@ base theme: false
 libraries:
   - aeo_theme/global-styling
   - aeo_theme/klaro-consent
+  - aeo_theme/mobile-tables
 regions:
   page_top: 'Page top'
   header: Header

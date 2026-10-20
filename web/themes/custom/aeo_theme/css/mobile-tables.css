@@ -1,0 +1,45 @@
+/* Mobile Cards fuer alle data-label-Tabellen (Meldung 10/2026: „Meine Einreichungen
+ * nicht mobile" — Desktop-Tabelle, Status-Spalte abgeschnitten, Woerter brechen um).
+ * Muster wie components/leaderboard (PATCH-2026-10-12 Mobile Cards Dashboard).
+ */
+@media (max-width: 600px) {
+  table:has(td[data-label]) thead {
+    display: none;
+  }
+  table:has(td[data-label]),
+  table:has(td[data-label]) tbody,
+  table:has(td[data-label]) tr,
+  table:has(td[data-label]) td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  table:has(td[data-label]) tr {
+    margin-bottom: 12px;
+    border: 1px solid var(--aeo-outline-variant, #dcd7ce);
+    border-radius: 12px;
+    padding: 8px 4px;
+    background: var(--aeo-surface, #ffffff);
+  }
+  table:has(td[data-label]) td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 6px 8px;
+    border: none;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+  table:has(td[data-label]) td::before {
+    content: attr(data-label);
+    font-family: var(--hub-body-font, sans-serif);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--aeo-on-surface-variant, #414939);
+    flex: 0 0 auto;
+    padding-top: 2px;
+  }
+}
