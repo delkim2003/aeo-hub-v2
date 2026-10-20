@@ -297,6 +297,9 @@ function aeo_multihub_page_attachments(array &$attachments): void {
     $attachments['#attached']['library'][] = 'aeo_multihub/password-confirm-fix';
   }
 
+  // Touch-Optimierung Admin-Toolbar (Tap-Targets, kein Hover-Haften).
+  $attachments['#attached']['library'][] = 'aeo_multihub/toolbar-touch-fix';
+
   // JSON-LD (site-level und node-level) ist hub-abhängig → pro Subdomain
   // cachen (Befund Hub-Test A: carp24 zeigte "name":"Watercraft").
   $attachments['#cache']['contexts'][] = 'url.site';

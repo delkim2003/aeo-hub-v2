@@ -1,3 +1,11 @@
+toolbar-touch-fix:
+  version: 1
+  css:
+    theme:
+      css/toolbar-touch-fix.css: {}
+  dependencies:
+    - core/drupal
+
 password-confirm-fix:
   version: 1
   css:

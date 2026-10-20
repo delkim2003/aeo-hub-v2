@@ -1,0 +1,30 @@
+/* Touch-Optimierung Admin-Toolbar (Meldung 10/2026: Buttons teilweise nicht
+ * drueckbar bzw. 2x druecken noetig). Ursachen im DOM bewiesen:
+ * - Tap-Targets nur 40px hoch (Guideline 44px)
+ * - Trigger-Buttons (Bearbeiten, User) oeffnen Trays per mouseenter/Hover —
+ *   auf Touch: 1. Tap = Hover/Tray-Open, 2. Tap = eigentlicher Klick
+ * - fehlendes touch-action: manipulation laesst doppel-tap-zoom den ersten
+ *   Tap als Geste abfangen
+ */
+@media (pointer: coarse) {
+  #toolbar-administration .toolbar-bar a,
+  #toolbar-administration .toolbar-bar button,
+  #toolbar-administration .toolbar-menu a,
+  #toolbar-administration .toolbar-menu button {
+    min-height: 44px;
+    min-width: 44px;
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+  #toolbar-administration .toolbar-bar .toolbar-icon {
+    padding-block: 12px;
+  }
+  #toolbar-administration .toolbar-tray {
+    touch-action: manipulation;
+  }
+  /* Kein Hover-Prefix-Zustand, der auf Touch haften bleibt. */
+  #toolbar-administration .toolbar-bar a:hover,
+  #toolbar-administration .toolbar-bar button:hover {
+    background-color: inherit;
+  }
+}
