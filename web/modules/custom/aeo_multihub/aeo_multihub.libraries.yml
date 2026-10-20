@@ -1,3 +1,11 @@
+password-confirm-fix:
+  version: 1
+  css:
+    theme:
+      css/password-confirm-fix.css: {}
+  dependencies:
+    - core/drupal
+
 aeo-faq:
   version: 1.x
   css:
