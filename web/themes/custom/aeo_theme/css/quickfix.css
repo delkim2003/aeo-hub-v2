@@ -111,3 +111,11 @@ select.error,
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+/* Passwort-Bestätigung IMMER sichtbar: Claro versteckt sie initial
+   (.is-initial.is-password-empty .password-confirm__confirm { display:none }),
+   was wie ein fehlendes Feld wirkt. */
+.js .password-confirm .password-confirm__confirm {
+  display: block !important;
+  max-block-size: none !important;
+  margin-block-start: 12px;
+}

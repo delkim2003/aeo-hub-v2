@@ -3,7 +3,7 @@ global-styling:
   css:
     theme:
       css/dist/style.css: {}
-      css/quickfix.css: {}
+      css/quickfix.css: { version: 20261020 }
       css/focus-visible.css: {}
       # Self-hosted Fonts (Bebas Neue + Inter) — DSGVO: kein Google-Request
       css/fonts.css: {}

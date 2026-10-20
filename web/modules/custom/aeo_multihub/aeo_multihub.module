@@ -1127,6 +1127,19 @@ function _aeo_multihub_filter_frontpage_products(ViewExecutable $view, QueryPlug
 }
 
 /**
+ * Implements hook_mail().
+ *
+ * Versendet generierte Einmalpasswoerter (User-Anlage) an den User.
+ */
+function aeo_multihub_mail($key, &$message, $params) {
+  if ($key !== 'new_password') {
+    return;
+  }
+  $message['subject'] = t('Dein Zugang zum Watercraft Team-Bereich');
+  $message['body'][] = $params['body'];
+}
+
+/**
  * Vereinfachter Passwort-Wechsel im Profil: kein "aktuelles Passwort" noetig.
  *
  * Drupal schuetzt Passwort-/Mail-Aenderungen per ProtectedUserFieldConstraint
@@ -1142,5 +1155,9 @@ function aeo_multihub_form_alter(&$form, FormStateInterface $form_state, $form_i
   $form_state->set('user_pass_reset', TRUE);
   if (isset($form['account']['current_pass'])) {
     $form['account']['current_pass']['#access'] = FALSE;
+  }
+  if (isset($form['account']['pass'])) {
+    $form['account']['pass']['#title'] = t('Neues Passwort');
+    $form['account']['pass']['#description'] = t('So änderst du dein Passwort: Neues Passwort in beide Felder eingeben (müssen übereinstimmen) und unten auf „Speichern" klicken. Dein bisheriges Passwort ist nicht nötig.');
   }
 }
