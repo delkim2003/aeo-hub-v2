@@ -1125,3 +1125,22 @@ function _aeo_multihub_filter_frontpage_products(ViewExecutable $view, QueryPlug
   // Zurück zur AND-Gruppe.
   $query->setWhereGroup('AND', 0);
 }
+
+/**
+ * Vereinfachter Passwort-Wechsel im Profil: kein "aktuelles Passwort" noetig.
+ *
+ * Drupal schuetzt Passwort-/Mail-Aenderungen per ProtectedUserFieldConstraint
+ * und verlangt dafuer current_pass. Der zugehoerige Skip-Mechanismus (Flag
+ * 'user_pass_reset', siehe AccountForm::buildEntity()) ist fuer User gedacht,
+ * die per Passwort-Reset-Link kamen und daher kein bekanntes Passwort haben —
+ * wir setzen ihn im Profil-Formular generell (Team-Tool, kleiner Nutzerkreis).
+ */
+function aeo_multihub_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  if (!in_array($form_id, ['user_profile_form', 'user-form', 'user_form'], TRUE)) {
+    return;
+  }
+  $form_state->set('user_pass_reset', TRUE);
+  if (isset($form['account']['current_pass'])) {
+    $form['account']['current_pass']['#access'] = FALSE;
+  }
+}
