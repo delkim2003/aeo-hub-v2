@@ -192,7 +192,7 @@ final class LiveScoreController extends ControllerBase {
   /**
    * Erzeugt die drei Textbausteine (problem/why/how) je Faktor-Name.
    *
-   * Die zehn bekannten Faktor-Namen aus ScoreCalculator erhalten je
+   * Die elf bekannten Faktor-Namen aus ScoreCalculator erhalten je
    * einen eigenen, spezifischen Vorschlag. Nur unbekannte Namen laufen
    * auf den generischen Fallback.
    */
@@ -207,6 +207,7 @@ final class LiveScoreController extends ControllerBase {
       'title' => $this->suggestionTitle($detail),
       'links' => $this->suggestionLinks($detail),
       'images' => $this->suggestionImages($detail),
+      'titelbild' => $this->suggestionTitleImage($detail),
       'tags' => $this->suggestionTags($detail),
       default => $this->suggestionGeneric($detail),
     };
@@ -364,6 +365,26 @@ final class LiveScoreController extends ControllerBase {
     }
     $why = 'Bilder mit beschreibendem Alt-Text erscheinen in der Bildersuche und geben Antwort-KIs zusätzlichen Kontext. Ein Beitrag mit passendem Bild wird in Google-Ergebnissen häufiger angeklickt.';
     $how = 'Füg ein Foto der fertigen Boilie-Mischung und eins der Montage ein. Schreib als Alt-Text z. B. „16-mm-Fischboilies für kaltes Wasser, hart gerollt" – konkret und mit Keyword, nicht nur „Boilies". Prüfe jedes Bild auf einen aussagekräftigen Alt-Text.';
+    return [$problem, $why, $how];
+  }
+
+  /**
+   * Faktor 'titelbild': Titelbild (Featured Image) mit Alt-Text.
+   */
+  private function suggestionTitleImage(array $detail): array {
+    $present = $this->intFromDetail($detail, ['present', 'has_image', 'image_present']);
+    $alt = $this->intFromDetail($detail, ['alt', 'has_alt', 'alt_ok']);
+    if ($present <= 0) {
+      $problem = 'Es ist kein Titelbild (Featured Image) gesetzt.';
+    }
+    elseif ($alt <= 0) {
+      $problem = 'Das Titelbild hat keinen Alt-Text.';
+    }
+    else {
+      $problem = 'Das Titelbild ist gesetzt und hat einen Alt-Text – ergänze falls nötig weitere passende Bilder im Text.';
+    }
+    $why = 'Das Titelbild erscheint in der Google-Bildersuche und als Vorschau in Social-Media- und KI-Antworten. Ein Alt-Text macht es barrierefrei und für Bild-KIs verständlich.';
+    $how = 'Lade unter dem Titel ein Querformat (z.B. 2592x864) hoch und beschreibe den Alt-Text wie eine kurze Bildbeschreibung.';
     return [$problem, $why, $how];
   }
 

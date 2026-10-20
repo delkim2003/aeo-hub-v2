@@ -77,9 +77,13 @@
 
     function collectFaqItems() {
       const items = [];
-      const questionInputs = document.querySelectorAll('[name$="[field_question]"]');
+      // Paragraph-Subform: field_faq_items[N][subform][field_question][0][value].
+      const questionInputs = document.querySelectorAll('[name*="[field_question]"]');
       questionInputs.forEach(qInput => {
         const qName = qInput.getAttribute('name') || '';
+        if (qName.indexOf('[field_question]') === -1) {
+          return;
+        }
         const aName = qName.replace('[field_question]', '[field_answer]');
         const aInput = document.querySelector(`[name="${aName}"]`);
         const question = (qInput.value || '').trim();
@@ -118,11 +122,24 @@
 
     function attachCKEditorListeners() {
           let lastInstance = null;
+          let lastImageFlag = collectImageFlag();
+          let lastFaqCount = collectFaqItems().length;
+          let lastTagCount = collectTags().length;
           editorPoll = setInterval(() => {
             const editor = getBodyEditor();
             if (editor && editor !== lastInstance) {
               lastInstance = editor;
               wireEditors(editor);
+            }
+            // Upload-Widget/Paragraphs setzen Werte per AJAX ohne Events -> Poll faengt Aenderungen.
+            const flag = collectImageFlag();
+            const faq = collectFaqItems().length;
+            const tags = collectTags().length;
+            if (flag !== lastImageFlag || faq !== lastFaqCount || tags !== lastTagCount) {
+              lastImageFlag = flag;
+              lastFaqCount = faq;
+              lastTagCount = tags;
+              scheduleFetch();
             }
           }, 1000);
         }

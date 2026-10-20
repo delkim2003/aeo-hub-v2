@@ -29,7 +29,8 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     $factors[] = $this->factorKeyword($node, $bodyHtml, $aeoAnswer);
     $factors[] = $this->factorTitle($node);
     $factors[] = $this->factorLinks($bodyHtml);
-    $factors[] = $this->factorImages($node, $bodyHtml);
+    $factors[] = $this->factorTitleImage($node);
+    $factors[] = $this->factorImages($bodyHtml);
     $factors[] = $this->factorTags($node);
 
     $total = 0;
@@ -269,23 +270,30 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       $afterTrimmed = ltrim($after);
       if (preg_match('/^<p[^>]*>(.*?)<\/p>/is', $afterTrimmed, $pm)) {
         $pText = trim(strip_tags($pm[1]));
-        if (mb_strlen($pText) <= 400) {
+        // Nur echter Text ab 20 Zeichen zaehlt als direkte Antwort.
+        // Ein leeres <p> mit nur einem Bild ist KEINE Antwort.
+        if (mb_strlen($pText) >= 20 && mb_strlen($pText) <= 400) {
           $direct++;
         }
       }
     }
 
+    // Volle Punkte erst ab zwei H2 (Widget-Ziel: ab 2 H2).
     $score = 0;
-    if ($h2Count >= 1) {
+    if ($h2Count >= 2) {
       if ($direct === $h2Count) {
         $score = 10;
       }
       elseif (($direct / $h2Count) >= 0.5) {
         $score = 6;
       }
-      elseif ($direct === 1) {
+      elseif ($direct >= 1) {
         $score = 3;
       }
+    }
+    elseif ($direct >= 1) {
+      // Eine einzelne H2 bringt hoechstens die Grundpunkte.
+      $score = 3;
     }
 
     return [
@@ -418,7 +426,41 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     ];
   }
 
-  protected function factorImages(NodeInterface $node, string $bodyHtml): array {
+  protected function factorTitleImage(NodeInterface $node): array {
+    $present = 0;
+    $alt = 0;
+    if ($node->hasField('field_image') && $node->get('field_image')->count() >= 1) {
+      $present = 1;
+      $firstItem = $node->get('field_image')->first();
+      if ($firstItem) {
+        $values = $firstItem->getValue();
+        if (is_array($values) && trim((string) ($values['alt'] ?? '')) !== '') {
+          $alt = 1;
+        }
+      }
+    }
+
+    $score = 0;
+    if ($present) {
+      $score += 1;
+    }
+    if ($alt) {
+      $score += 1;
+    }
+    return [
+      'name' => 'titelbild',
+      'label' => 'Titelbild',
+      'score' => $score,
+      'max' => 2,
+      'weight' => 2,
+      'detail' => ['present' => $present, 'alt' => $alt],
+      'tips' => [
+        'Lade ein Titelbild (Featured Image) hoch und vergib einen aussagekräftigen Alt-Text.',
+      ],
+    ];
+  }
+
+  protected function factorImages(string $bodyHtml): array {
     preg_match_all('/<img[^>]*>/is', $bodyHtml, $imgMatches);
     $bodyImages = count($imgMatches[0]);
     $bodyWithAlt = 0;
@@ -430,46 +472,19 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       }
     }
 
-    $fieldImageCount = 0;
-    $fieldImageWithAlt = 0;
-    if ($node->hasField('field_image') && $node->get('field_image')->count() >= 1) {
-      $fieldImageCount = 1;
-      $fieldAltOk = FALSE;
-      $firstItem = $node->get('field_image')->first();
-      if ($firstItem) {
-        $values = $firstItem->getValue();
-        if (is_array($values) && trim((string) ($values['alt'] ?? '')) !== '') {
-          $fieldAltOk = TRUE;
-        }
-      }
-      $bodyAllAlt = $bodyImages > 0 && $bodyWithAlt === $bodyImages;
-      if ($fieldAltOk || $bodyAllAlt) {
-        $fieldImageWithAlt = 1;
-      }
-    }
-
-    $images = $bodyImages + $fieldImageCount;
-    $withAlt = $bodyWithAlt + $fieldImageWithAlt;
-
     $score = 0;
-    if ($images >= 1) {
-      $score += 1;
-      if ($withAlt === $images) {
-        $score += 2;
-      }
-      else {
-        $score += 1;
-      }
+    if ($bodyImages >= 1 && $bodyWithAlt === $bodyImages) {
+      $score = 1;
     }
     return [
       'name' => 'images',
-      'label' => 'Bilder & Alt-Texte',
+      'label' => 'Bilder im Text',
       'score' => $score,
-      'max' => 3,
-      'weight' => 3,
-      'detail' => ['images' => $images, 'with_alt' => $withAlt],
+      'max' => 1,
+      'weight' => 1,
+      'detail' => ['images' => $bodyImages, 'with_alt' => $bodyWithAlt],
       'tips' => [
-        'Vergib für jedes Bild einen aussagekräftigen Alt-Text.',
+        'Ergänze mindestens ein Bild im Text und vergib für jedes einen Alt-Text.',
       ],
     ];
   }

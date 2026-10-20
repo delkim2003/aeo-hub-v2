@@ -1,5 +1,5 @@
 live_score:
-  version: 2026101901
+  version: 2026101902
   js:
     js/live-score.js: {}
   css:
