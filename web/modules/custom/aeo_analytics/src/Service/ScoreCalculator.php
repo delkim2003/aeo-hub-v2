@@ -32,6 +32,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     $factors[] = $this->factorTitleImage($node);
     $factors[] = $this->factorImages($bodyHtml);
     $factors[] = $this->factorTags($node);
+    $factors[] = $this->factorProducts($node);
 
     $total = 0;
     foreach ($factors as $f) {
@@ -247,8 +248,8 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'name' => 'content',
       'label' => 'Inhaltstiefe',
       'score' => $score,
-      'max' => 15,
-      'weight' => 15,
+      'max' => 12,
+      'weight' => 12,
       'detail' => [
         'words' => $words,
         'paragraphs' => $pCount,
@@ -512,6 +513,40 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'detail' => ['count' => $count],
       'tips' => [
         'Verwende mindestens zwei Tags zur thematischen Einordnung.',
+      ],
+    ];
+  }
+
+  /**
+   * Faktor 'products': eingebettete Produkt-Empfehlungen (field_product_embeds).
+   *
+   * Zaehlt alle ueber field_product_embeds-Paragraphs eingebetteten Produkte
+   * (field_products). +3 bei >= 1 eingebettetem Produkt, sonst 0.
+   */
+  protected function factorProducts(NodeInterface $node): array {
+    $count = 0;
+    if ($node->hasField('field_product_embeds')) {
+      foreach ($node->get('field_product_embeds')->referencedEntities() as $paragraph) {
+        if (!$paragraph->hasField('field_products')) {
+          continue;
+        }
+        $products = $paragraph->get('field_products');
+        if ($products->isEmpty()) {
+          continue;
+        }
+        $count += (int) $products->count();
+      }
+    }
+    $score = $count >= 1 ? 3 : 0;
+    return [
+      'name' => 'products',
+      'label' => 'Produkt-Empfehlungen',
+      'score' => $score,
+      'max' => 3,
+      'weight' => 3,
+      'detail' => ['count' => $count],
+      'tips' => [
+        'Bette mindestens ein passendes Produkt als Empfehlung ein.',
       ],
     ];
   }

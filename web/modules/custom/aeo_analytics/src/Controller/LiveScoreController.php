@@ -209,6 +209,7 @@ final class LiveScoreController extends ControllerBase {
       'images' => $this->suggestionImages($detail),
       'titelbild' => $this->suggestionTitleImage($detail),
       'tags' => $this->suggestionTags($detail),
+      'products' => $this->suggestionProducts($detail),
       default => $this->suggestionGeneric($detail),
     };
   }
@@ -400,6 +401,21 @@ final class LiveScoreController extends ControllerBase {
     }
     $why = 'Tags ordnen deinen Beitrag thematisch ein und helfen Antwort-KIs sowie Google, verwandte Inhalte zu verknüpfen. Mindestens zwei Tags pro Beitrag stärken die thematische Gruppierung und die interne Verlinkung.';
     $how = 'Vergib mindestens zwei treffende Tags, etwa „Boilies" und „Herbstköder" oder „kühles Wasser". Wähl Tags, die du schon auf verwandten Beiträgen nutzt, damit thematisch passende Seiten zusammenhängen.';
+    return [$problem, $why, $how];
+  }
+
+  /**
+   * Faktor 'products': eingebettete Produkt-Empfehlungen (field_product_embeds).
+   */
+  private function suggestionProducts(array $detail): array {
+    $count = $this->intFromDetail($detail, ['count', 'products', 'product_count', 'embeds', 'embed_count']);
+    if ($count <= 0) {
+      $problem = 'Es ist keine Produkt-Empfehlung eingebettet.';
+    } else {
+      $problem = sprintf('Es ist nur %d Produkt-Empfehlung eingebettet (Ziel: ab 1).', $count);
+    }
+    $why = 'Konkrete Produktempfehlungen machen deinen Beitrag kaufrelevant — KIs und Google bevorzugen Inhalte mit klarer Lösung inkl. Produkt.';
+    $how = 'Füge unter dem passenden Absatz ein oder zwei Shopify-Produkte hinzu (Suche + Mehrfachauswahl).';
     return [$problem, $why, $how];
   }
 

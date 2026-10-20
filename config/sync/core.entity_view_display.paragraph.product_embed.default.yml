@@ -1,0 +1,32 @@
+uuid: f760c26b-2d63-4ff9-901e-465d5bd17055
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.field.paragraph.product_embed.field_embed_title
+    - field.field.paragraph.product_embed.field_products
+    - paragraphs.paragraphs_type.product_embed
+id: paragraph.product_embed.default
+targetEntityType: paragraph
+bundle: product_embed
+mode: default
+content:
+  field_embed_title:
+    type: string
+    label: hidden
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_products:
+    type: entity_reference_entity_view
+    label: hidden
+    settings:
+      view_mode: card
+      link: false
+    third_party_settings: {  }
+    weight: 1
+    region: content
+hidden: {  }

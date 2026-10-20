@@ -1,0 +1,10 @@
+uuid: 77c7dedc-c43d-4eaa-af9e-1493252a6634
+langcode: de
+status: true
+dependencies: {  }
+id: product_embed
+label: 'Produkt-Empfehlung'
+icon_uuid: null
+icon_default: null
+description: 'Eingebettete Shopify-Produkte als Empfehlungskarten mit Suche und Mehrfachauswahl.'
+behavior_plugins: {  }

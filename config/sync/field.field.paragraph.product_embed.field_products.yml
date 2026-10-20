@@ -1,0 +1,24 @@
+uuid: 01587fa5-32a2-4fff-a678-208db1028445
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_products
+    - node.type.product
+    - paragraphs.paragraphs_type.product_embed
+id: paragraph.product_embed.field_products
+field_name: field_products
+entity_type: paragraph
+bundle: product_embed
+label: Produkte
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      product: product
+field_type: entity_reference

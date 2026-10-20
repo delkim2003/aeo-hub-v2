@@ -1,0 +1,19 @@
+uuid: d01b9ee2-7656-4be1-ad08-06cfec8b2632
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_embed_title
+    - paragraphs.paragraphs_type.product_embed
+id: paragraph.product_embed.field_embed_title
+field_name: field_embed_title
+entity_type: paragraph
+bundle: product_embed
+label: Titel
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

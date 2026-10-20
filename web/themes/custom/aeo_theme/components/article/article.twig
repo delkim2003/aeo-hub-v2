@@ -88,6 +88,33 @@
     </section>
   {% endif %}
 
+  {% if product_embeds|default([]) %}
+    {% for embed in product_embeds %}
+      <section class="article__products article__product-embed" aria-label="{{ embed.title|default('Empfohlene Produkte'|t) }}">
+        {% if embed.title|default('') %}
+          <h2 class="article__products-title">{{ embed.title }}</h2>
+        {% endif %}
+        <div class="article__products-grid">
+          {% for product in embed.products %}
+            <article class="article__product-card">
+              {% if product.image_url|default('') %}
+                <a href="{{ product.link_url|default('#') }}" class="article__product-media">
+                  <img src="{{ product.image_url }}" alt="{{ product.image_alt|default(product.title|default('')) }}" loading="lazy">
+                </a>
+              {% endif %}
+              <div class="article__product-body">
+                {% if product.badge|default('') %}<span class="article__product-chip">{{ product.badge }}</span>{% endif %}
+                <h3 class="article__product-name">{{ product.title|default('') }}</h3>
+                {% if product.price|default('') %}<p class="article__product-price">{{ product.price }} &euro;</p>{% endif %}
+                {% if product.link_url|default('') %}<a href="{{ product.link_url }}" class="article__product-cta">{{ product.link_label|default('JETZT ANSEHEN') }} <span aria-hidden="true">&rarr;</span></a>{% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  {% endif %}
+
   {% if cta_label|default('') %}
     <section class="article__cta">
       <h2 class="article__cta-title">{{ cta_title|default('') }}</h2>

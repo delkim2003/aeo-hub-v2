@@ -174,3 +174,45 @@ props:
             type: string
             title: Link-Label
             default: 'JETZT ANSEHEN'
+    product_embeds:
+      type: array
+      title: Eingebettete Produkt-Empfehlungen
+      description: 'Liste von Paragraph-basierten Produkt-Empfehlungen (field_product_embeds) — je {title, products: [...Karten-Props]}.'
+      default: []
+      items:
+        type: object
+        properties:
+          title:
+            type: string
+            title: Abschnitts-Titel
+            description: Optionale Überschrift des Empfehlungs-Abschnitts (field_embed_title)
+            default: ''
+          products:
+            type: array
+            title: Produkte
+            items:
+              type: object
+              properties:
+                image_url:
+                  type: string
+                  title: Produktbild-URL
+                image_alt:
+                  type: string
+                  title: Alt-Text
+                title:
+                  type: string
+                  title: Produktname
+                price:
+                  type: string
+                  title: Preis
+                badge:
+                  type: string
+                  title: Badge (z.B. Produkttyp)
+                link_url:
+                  type: string
+                  title: Link-Ziel
+                  default: '#'
+                link_label:
+                  type: string
+                  title: Link-Label
+                  default: 'DETAILS'
