@@ -157,6 +157,22 @@ final class TeamerDashboardController extends ControllerBase {
       '#url' => Url::fromRoute('aeo_challenges.leaderboard'),
       '#attributes' => ['class' => ['button']],
     ];
+    $build['challenges']['termine_link'] = [
+      '#type' => 'link',
+      '#title' => '📅 Teamer-Termine →',
+      '#url' => Url::fromRoute('aeo_teamer_terms.monatsansicht'),
+      '#attributes' => ['class' => ['button']],
+    ];
+    // Block „Naechste Teamer-Termine" (aeo_teamer_terms) inline rendern.
+    try {
+      $block_manager = \Drupal::service('plugin.manager.block');
+      if ($block_manager->hasDefinition('next_termine_block')) {
+        $build['challenges']['termine_block'] = $block_manager->createInstance('next_termine_block')->build();
+      }
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('aeo_analytics')->error('NextTermineBlock-Render fehlgeschlagen: @m', ['@m' => $e->getMessage()]);
+    }
 
     // Inline leaderboard (top 5).
     try {
