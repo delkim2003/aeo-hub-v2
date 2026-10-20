@@ -427,9 +427,23 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         $jsonLd['image'] = $imageUrl;
       }
 
-      if ($bundle === 'blog' && $node->hasField('field_product_reference') && !$node->get('field_product_reference')->isEmpty()) {
+      if ($bundle === 'blog') {
+        $productNodes = [];
+        if ($node->hasField('field_product_embeds') && !$node->get('field_product_embeds')->isEmpty()) {
+          foreach ($node->get('field_product_embeds')->referencedEntities() as $paragraph) {
+            if (is_object($paragraph) && $paragraph->hasField('field_products')) {
+              foreach ($paragraph->get('field_products')->referencedEntities() as $p) {
+                $productNodes[] = $p;
+              }
+            }
+          }
+        }
+        // Abwaertskompatibel: alte Direkt-Referenz (10/2026 aus dem Formular entfernt).
+        if ($productNodes === [] && $node->hasField('field_product_reference') && !$node->get('field_product_reference')->isEmpty()) {
+          $productNodes = $node->get('field_product_reference')->referencedEntities();
+        }
         $mentions = [];
-        foreach ($node->get('field_product_reference')->referencedEntities() as $productNode) {
+        foreach ($productNodes as $productNode) {
           if (!($productNode instanceof NodeInterface)) {
             continue;
           }

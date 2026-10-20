@@ -9,8 +9,8 @@ id: paragraph.product_embed.field_embed_title
 field_name: field_embed_title
 entity_type: paragraph
 bundle: product_embed
-label: Titel
-description: ''
+label: Titel der Empfehlung
+description: 'Optional: Überschrift dieser Empfehlungsgruppe, z. B. „Meine Sommer-Auswahl“. Leer lassen, wenn nicht benötigt.'
 required: false
 translatable: true
 default_value: {  }

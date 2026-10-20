@@ -11,7 +11,7 @@ field_name: field_products
 entity_type: paragraph
 bundle: product_embed
 label: Produkte
-description: ''
+description: 'Ein oder mehrere Produkte aus dem Shop. Mehrfachauswahl: tippen, Vorschlag wählen, mit Enter bestätigen – für weitere Produkte wiederholen.'
 required: false
 translatable: true
 default_value: {  }
