@@ -114,8 +114,8 @@ window.klaroConfig = {
       link.setAttribute('href', '/datenschutz');
       link.setAttribute('class', 'cm-link cm-privacy-link');
       link.textContent = 'Datenschutzerklärung';
-      var footer = modal.querySelector('.cm-footer');
-      var target = footer || modal.querySelector('.cm-body');
+      var footer = modal.querySelector('.cm-footer, .cn-footer');
+      var target = footer || modal.querySelector('.cm-body, .cn-body');
       if (!target) {
         return false;
       }
@@ -124,14 +124,17 @@ window.klaroConfig = {
     }
 
     function tryInsert() {
-      if (inserted) {
-        return true;
-      }
-      var modal = document.querySelector(modalSelector);
-      if (!modal) {
+      var ziele = document.querySelectorAll('.cookie-modal, .cookie-notice');
+      if (!ziele.length) {
         return false;
       }
-      if (addLink(modal)) {
+      var alle = true;
+      ziele.forEach(function (el) {
+        if (!addLink(el)) {
+          alle = false;
+        }
+      });
+      if (alle) {
         inserted = true;
         stopWatching();
         return true;
