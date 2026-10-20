@@ -18,5 +18,5 @@ tags:
   twitter_cards_type: summary_large_image
   twitter_cards_title: '[node:title]'
   twitter_cards_description: '[node:field_aeo_answer:value]'
-  og_image: '[node:field_og_image:entity:url]'
-  twitter_cards_image: '[node:field_og_image:entity:url]'
+  og_image: '[node:og_image_fallback]'
+  twitter_cards_image: '[node:og_image_fallback]'

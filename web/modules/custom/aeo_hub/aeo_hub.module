@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\taxonomy\Entity\Term;
 
 /**
@@ -257,4 +258,97 @@ function aeo_hub_form_alter(&$form, FormStateInterface $form_state, $form_id): v
   else {
     $form['field_aeo_answer']['widget']['#description'] = 'Maximal 200 Zeichen — die Kurzantwort für KI-Systeme.';
   }
+}
+
+/**
+ * Implements hook_token_info().
+ */
+function aeo_hub_token_info() {
+  $info['tokens']['node']['og_image_fallback'] = [
+    'name' => t('OG-Bild (Fallback)'),
+    'description' => t('Fallback-Kette: field_og_image -> field_image -> Theme-Logo.'),
+  ];
+  return $info;
+}
+
+/**
+ * Implements hook_tokens().
+ */
+function aeo_hub_tokens($type, array $tokens, array $data, array $options, BubbleableMetadata $bubbleable_metadata) {
+  if ($type !== 'node') {
+    return [];
+  }
+  $replacements = [];
+  $node = $data['node'] ?? NULL;
+  if (!$node instanceof \Drupal\node\NodeInterface) {
+    return $replacements;
+  }
+  foreach ($tokens as $name => $raw) {
+    if ($name !== 'og_image_fallback') {
+      continue;
+    }
+    $url = _aeo_hub_og_image_fallback_url($node);
+    if ($url !== NULL) {
+      $replacements[$raw] = $url;
+      $bubbleable_metadata->addCacheableDependency($node);
+    }
+  }
+  return $replacements;
+}
+
+/**
+ * Resolves the og:image fallback URL for a node.
+ */
+function _aeo_hub_og_image_fallback_url(\Drupal\node\NodeInterface $node): ?string {
+  $file_url_generator = \Drupal::service('file_url_generator');
+
+  if ($node->hasField('field_og_image') && !$node->get('field_og_image')->isEmpty()) {
+    $url = _aeo_hub_resolve_image_field_url($node->get('field_og_image'), $file_url_generator);
+    if ($url !== NULL) {
+      return $url;
+    }
+  }
+
+  if ($node->hasField('field_image') && !$node->get('field_image')->isEmpty()) {
+    $url = _aeo_hub_resolve_image_field_url($node->get('field_image'), $file_url_generator);
+    if ($url !== NULL) {
+      return $url;
+    }
+  }
+
+  $themePath = \Drupal::service('theme.manager')->getActiveTheme()->getPath();
+  $logoFile = NULL;
+  foreach (['logo.png', 'logo.svg'] as $candidate) {
+    if (is_file(DRUPAL_ROOT . '/' . $themePath . '/' . $candidate)) {
+      $logoFile = $candidate;
+      break;
+    }
+  }
+  if ($logoFile === NULL) {
+    $logoFile = 'ref/logo-transparent.webp';
+  }
+  $host = rtrim(\Drupal::request()->getSchemeAndHttpHost(), '/');
+  $basePath = base_path();
+  return $host . $basePath . $themePath . '/' . $logoFile;
+}
+
+/**
+ * Extracts an absolute file URL from an image/media field item.
+ */
+function _aeo_hub_resolve_image_field_url($field, $file_url_generator): ?string {
+  $entity = $field->entity;
+  if ($entity === NULL) {
+    return NULL;
+  }
+  if ($entity->getEntityTypeId() === 'media' && $entity->hasField('field_media_image')) {
+    $mediaFile = $entity->get('field_media_image')->entity;
+    if ($mediaFile !== NULL) {
+      return $file_url_generator->generateAbsoluteString($mediaFile->getFileUri());
+    }
+    return NULL;
+  }
+  if ($entity->getEntityTypeId() === 'file') {
+    return $file_url_generator->generateAbsoluteString($entity->getFileUri());
+  }
+  return NULL;
 }

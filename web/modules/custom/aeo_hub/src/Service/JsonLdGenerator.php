@@ -267,7 +267,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
       $imageUrl = '';
       if ($node->hasField('field_autor_image') && !$node->get('field_autor_image')->isEmpty()) {
         /** @var \Drupal\Core\Entity\ContentEntityInterface|null $media */
-        $media = $node->get('field_og_image')->entity;
+        $media = $node->get('field_autor_image')->entity;
         if ($media && $media->hasField('field_media_image') && !$media->get('field_media_image')->isEmpty()) {
           /** @var \Drupal\file\FileInterface|null $file */
           $file = $media->get('field_media_image')->entity;
