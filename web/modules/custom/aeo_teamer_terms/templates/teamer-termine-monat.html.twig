@@ -1,0 +1,33 @@
+{#
+  Template fuer die Teamer-Termine Monatsansicht.
+  Variablen: month_label, prev_url, next_url, weekdays, grid_cells, day_list.
+#}
+<div class="teamer-termine-monat">
+  <div class="teamer-termine-nav">
+    <a href="{{ prev_url }}" class="teamer-termine-nav-prev" rel="nofollow">‹ Voriger</a>
+    <span class="teamer-termine-nav-current">{{ month_label }}</span>
+    <a href="{{ next_url }}" class="teamer-termine-nav-next" rel="nofollow">Nächster ›</a>
+  </div>
+
+  <div class="teamer-termine-grid">
+    {% for weekday in weekdays %}
+      <div class="teamer-termine-grid-weekday">{{ weekday }}</div>
+    {% endfor %}
+    {% for cell in grid_cells %}
+      {% if cell.empty %}
+        <div class="teamer-termine-grid-cell empty"></div>
+      {% else %}
+        <div class="teamer-termine-grid-cell{{ cell.is_today ? ' today' : ''}}">
+          <span class="teamer-termine-grid-day">{{ cell.day }}</span>
+          {% for dot in cell.dots %}
+            <span class="teamer-termine-grid-dot typ-{{ dot.typ }}"></span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="teamer-termine-day-list-wrapper">
+    {{ day_list }}
+  </div>
+</div>

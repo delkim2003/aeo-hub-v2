@@ -1,0 +1,52 @@
+aeo_teamer_terms.monatsansicht:
+  path: '/teamer/termine'
+  defaults:
+    _controller: '\Drupal\aeo_teamer_terms\Controller\TeamerTerminController::monatsansicht'
+    _title: 'Teamer-Termine'
+  requirements:
+    _permission: 'view teamer terms'
+
+aeo_teamer_terms.anmelden:
+  path: '/teamer/termine/{teamer_termin}/anmelden'
+  defaults:
+    _controller: '\Drupal\aeo_teamer_terms\Controller\TeamerTerminController::toggleAnmeldung'
+  requirements:
+    _permission: 'create teamer terms'
+    _method: POST
+  options:
+    _csrf_token: TRUE
+    parameters:
+      teamer_termin:
+        type: entity:teamer_termin
+
+entity.teamer_termin.canonical:
+  path: '/teamer/termine/{teamer_termin}'
+  defaults:
+    _entity_view: teamer_termin.full
+    _title_callback: '\Drupal\Core\Entity\Controller\EntityController::title'
+  requirements:
+    _entity_access: teamer_termin.view
+
+entity.teamer_termin.add_form:
+  path: '/teamer/termine/add'
+  defaults:
+    _entity_form: teamer_termin.add
+    _title: 'Termin anlegen'
+  requirements:
+    _entity_create_access: teamer_termin
+
+entity.teamer_termin.edit_form:
+  path: '/teamer/termine/{teamer_termin}/edit'
+  defaults:
+    _entity_form: teamer_termin.edit
+    _title: 'Termin bearbeiten'
+  requirements:
+    _entity_access: teamer_termin.update
+
+entity.teamer_termin.delete_form:
+  path: '/teamer/termine/{teamer_termin}/delete'
+  defaults:
+    _entity_form: teamer_termin.delete
+    _title: 'Termin loeschen'
+  requirements:
+    _entity_access: teamer_termin.delete

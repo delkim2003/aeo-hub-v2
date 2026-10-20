@@ -1,0 +1,206 @@
+/* Teamer-Termine Monatsansicht + Block */
+.teamer-termine-monat {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Navigation */
+.teamer-termine-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 1rem;
+  padding: 0.5rem 0;
+}
+.teamer-termine-nav a {
+  text-decoration: none;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #0f172a;
+}
+.teamer-termine-nav a:hover {
+  background: #e2e8f0;
+}
+.teamer-termine-nav-current {
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+/* Monatsraster (Grid 7 Spalten Mo-So) */
+.teamer-termine-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin: 0 0 1.5rem;
+}
+.teamer-termine-grid-weekday {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #64748b;
+  padding: 0.25rem 0;
+}
+.teamer-termine-grid-cell {
+  min-height: 90px;
+  padding: 0.25rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  background: #fff;
+  position: relative;
+}
+.teamer-termine-grid-cell.empty {
+  background: transparent;
+  border: none;
+}
+.teamer-termine-grid-cell.today {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+.teamer-termine-grid-day {
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: block;
+  color: #334155;
+}
+.teamer-termine-grid-cell.today .teamer-termine-grid-day {
+  color: #2563eb;
+}
+
+/* Termin-Punkte im Raster (farbig nach Typ) */
+.teamer-termine-grid-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin: 2px 1px 0;
+}
+.teamer-termine-grid-dot.typ-meeting,
+.teamer-termin-typ-chip.typ-meeting,
+.next-termin-typ.typ-meeting {
+  background: #16a34a;
+}
+.teamer-termine-grid-dot.typ-event,
+.teamer-termin-typ-chip.typ-event,
+.next-termin-typ.typ-event {
+  background: #f97316;
+}
+.teamer-termine-grid-dot.typ-deadline,
+.teamer-termin-typ-chip.typ-deadline,
+.next-termin-typ.typ-deadline {
+  background: #dc2626;
+}
+
+/* Typ-Chip in Tagesliste */
+.teamer-termin-typ-chip {
+  display: inline-block;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fff;
+  text-transform: uppercase;
+}
+
+/* Tagesliste */
+.teamer-termine-day-list-wrapper {
+  margin: 1rem 0;
+}
+
+/* Anmelde-Button als Pill */
+.teamer-termin-anmelden-form {
+  display: inline-block;
+  margin: 0;
+}
+.teamer-termin-anmelden-button {
+  display: inline-block;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid #16a34a;
+  background: transparent;
+  color: #16a34a;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1.4;
+}
+.teamer-termin-anmelden-button:hover {
+  background: #f0fdf4;
+}
+.teamer-termin-anmelden-button.active {
+  background: #16a34a;
+  color: #fff;
+}
+.teamer-termin-anmelden-button.active:hover {
+  background: #15803d;
+  border-color: #15803d;
+}
+.teamer-termin-teilnehmer-count {
+  display: inline-block;
+  margin-left: 0.5rem;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+.teamer-termin-edit-link {
+  display: inline-block;
+  margin-left: 0.5rem;
+  font-size: 0.8rem;
+  color: #2563eb;
+  text-decoration: none;
+}
+.teamer-termin-edit-link:hover {
+  text-decoration: underline;
+}
+
+/* NextTermineBlock */
+.next-termine-block .next-termin-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.4rem 0.6rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e2e8f0;
+  align-items: center;
+}
+.next-termin-typ {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.next-termin-title {
+  font-weight: 700;
+}
+.next-termin-datum,
+.next-termin-uhrzeit,
+.next-termin-ort {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+.next-termin-teilnehmer-count {
+  font-size: 0.75rem;
+  color: #64748b;
+  grid-column: 1 / -1;
+}
+
+/* Mobile: max-width 600px — Tageszelle 48px */
+@media (max-width: 600px) {
+  .teamer-termine-monat {
+    max-width: 100%;
+  }
+  .teamer-termine-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .teamer-termine-grid-cell {
+    min-height: 48px;
+    padding: 0.1rem;
+    font-size: 0.7rem;
+  }
+  .teamer-termine-grid-day {
+    font-size: 0.7rem;
+  }
+  .teamer-termine-grid-dot {
+    width: 6px;
+    height: 6px;
+  }
+}

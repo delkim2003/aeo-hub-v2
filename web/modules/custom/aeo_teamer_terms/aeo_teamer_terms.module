@@ -1,0 +1,27 @@
+<?php
+
+/**
+ * @file
+ * Primary module hooks for the aeo_teamer_terms module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_theme().
+ */
+function aeo_teamer_terms_theme($existing, $type, $theme, $theme_path) {
+  return [
+    'teamer_termine_monat' => [
+      'template' => 'teamer-termine-monat',
+      'variables' => [
+        'month_label' => '',
+        'prev_url' => '',
+        'next_url' => '',
+        'weekdays' => [],
+        'grid_cells' => [],
+        'day_list' => [],
+      ],
+    ],
+  ];
+}

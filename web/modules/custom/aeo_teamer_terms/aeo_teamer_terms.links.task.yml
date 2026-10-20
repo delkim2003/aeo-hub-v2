@@ -1,0 +1,15 @@
+entity.teamer_termin.canonical:
+  route_name: entity.teamer_termin.canonical
+  base_route: entity.teamer_termin.canonical
+  title: 'Ansehen'
+
+entity.teamer_termin.edit_form:
+  route_name: entity.teamer_termin.edit_form
+  base_route: entity.teamer_termin.canonical
+  title: 'Bearbeiten'
+
+entity.teamer_termin.delete_form:
+  route_name: entity.teamer_termin.delete_form
+  base_route: entity.teamer_termin.canonical
+  title: 'Loeschen'
+  weight: 10

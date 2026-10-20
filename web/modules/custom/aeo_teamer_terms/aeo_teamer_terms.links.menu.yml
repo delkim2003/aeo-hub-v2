@@ -1,0 +1,5 @@
+aeo_teamer_terms.monatsansicht:
+  title: 'Teamer-Termine'
+  route_name: aeo_teamer_terms.monatsansicht
+  parent: system.admin
+  weight: -3

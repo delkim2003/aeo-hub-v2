@@ -1,0 +1,5 @@
+monatsansicht:
+  version: 1.x
+  css:
+    theme:
+      css/teamer-termine.css: {}

@@ -1,0 +1,8 @@
+name: AEO Teamer-Termine
+description: Terminkalender fuer Teamer mit Monatsansicht und Teilnehmer-Anmeldung.
+type: module
+core_version_requirement: ^11
+package: AEO
+dependencies:
+  - drupal:user
+  - drupal:datetime

@@ -1,0 +1,20 @@
+'view teamer terms':
+  title: 'Teamer-Termine ansehen'
+  description: 'Monatsansicht der Teamer-Termine sehen.'
+  restrict access: false
+'create teamer terms':
+  title: 'Eigene Teamer-Termine anlegen'
+  description: 'Neue Termine anlegen und sich zu Terminen anmelden.'
+  restrict access: false
+'edit own teamer terms':
+  title: 'Eigene Teamer-Termine bearbeiten'
+  description: 'Eigene Termine bearbeiten.'
+  restrict access: false
+'delete own teamer terms':
+  title: 'Eigene Teamer-Termine loeschen'
+  description: 'Eigene Termine loeschen.'
+  restrict access: false
+'administer teamer terms':
+  title: 'Teamer-Termine verwalten'
+  description: 'Alle Teamer-Termine verwalten (Admin).'
+  restrict access: true

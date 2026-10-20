@@ -1,0 +1,5 @@
+entity.teamer_termin.add_form:
+  route_name: entity.teamer_termin.add_form
+  title: 'Termin anlegen'
+  appears_on:
+    - aeo_teamer_terms.monatsansicht

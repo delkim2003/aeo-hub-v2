@@ -1,0 +1,68 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for aeo_teamer_terms.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Protect entity data table from being dropped on module uninstall.
+ *
+ * Instead of dropping, rename with timestamp suffix. Data survives.
+ */
+function aeo_teamer_terms_uninstall() {
+  $db = \Drupal::database();
+  $schema = $db->schema();
+  $timestamp = date('Ymd_His');
+
+  $protected_tables = [
+    'teamer_termin',
+    'teamer_termin__teilnehmer',
+  ];
+
+  foreach ($protected_tables as $table) {
+    if ($schema->tableExists($table)) {
+      $count = (int) $db->select($table)->countQuery()->execute()->fetchField();
+      if ($count > 0) {
+        $backup_name = $table . '_backup_' . $timestamp;
+        $db->query("RENAME TABLE {{$table}} TO {{$backup_name}}");
+        \Drupal::logger('aeo_teamer_terms')->warning(
+          'Protected table @table renamed to @backup (@count rows preserved).',
+          ['@table' => $table, '@backup' => $backup_name, '@count' => $count]
+        );
+      }
+      else {
+        $schema->dropTable($table);
+      }
+    }
+  }
+}
+
+/**
+ * Install the `teilnehmer` field (entity_reference user, cardinality
+ * unlimited) on teamer_termin after the entity type was created.
+ *
+ * Muster aeo_multihub_update_8026 / aeo_challenges_update_8002:
+ * NIE updateFieldStorageDefinition() fuer neue Felder, immer
+ * installFieldStorageDefinition().
+ */
+function aeo_teamer_terms_update_8001(&$sandbox) {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  $field_manager = \Drupal::service('entity_field.manager');
+  $schema = \Drupal::database()->schema();
+
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+  $field_manager->clearCachedFieldDefinitions();
+
+  $fields = $field_manager->getFieldStorageDefinitions('teamer_termin');
+  if (!empty($fields['teilnehmer']) && !$schema->tableExists('teamer_termin__teilnehmer')) {
+    $manager->installFieldStorageDefinition('teilnehmer', 'teamer_termin', 'aeo_teamer_terms', $fields['teilnehmer']);
+  }
+
+  $field_manager->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+
+  return t('teilnehmer-Feld (entity_reference user, cardinality unlimited) auf teamer_termin installiert.');
+}
