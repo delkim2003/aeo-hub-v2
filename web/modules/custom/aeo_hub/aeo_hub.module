@@ -6,8 +6,10 @@
 
 declare(strict_types=1);
 
+use Drupal\Core\File\FileExists;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\BubbleableMetadata;
+use Drupal\file\FileInterface;
 use Drupal\taxonomy\Entity\Term;
 
 /**
@@ -351,4 +353,134 @@ function _aeo_hub_resolve_image_field_url($field, $file_url_generator): ?string 
     return $file_url_generator->generateAbsoluteString($entity->getFileUri());
   }
   return NULL;
+}
+
+/**
+ * Implements hook_file_insert().
+ *
+ * Konvertiert neu hochgeladene Bilder automatisch auf WebP (q82, maximal
+ * 2592 px Breite), sobald sie zu groß sind (> 2592 px breit ODER > 250000
+ * Bytes). Greift für BEIDE Upload-Pfade (field_image-Widget UND
+ * CKEditor5-Upload), weil beide Wege eine File-Entity anlegen und dieser
+ * Hook beim ersten Speichern feuert. Der CKEditor5-Controller liest die
+ * File-URI erst NACH dem Speichern und baut daraus die Response-URL —
+ * daher reicht ein einziger Hook.
+ */
+function aeo_hub_file_insert(FileInterface $file) {
+  static $processed = [];
+
+  $fid = $file->id();
+  if ($fid !== NULL && isset($processed[$fid])) {
+    return;
+  }
+
+  // Ohne GD-Extension bzw. WebP-Support kann nichts konvertiert werden.
+  if (!extension_loaded('gd') || !function_exists('imagewebp')) {
+    return;
+  }
+
+  $mime = $file->getMimeType();
+  if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], TRUE)) {
+    return;
+  }
+
+  $file_system = \Drupal::service('file_system');
+  $old_uri = $file->getFileUri();
+  $old_size = (int) $file->getSize();
+
+  // Physischen Pfad der gerade hochgeladenen Datei ermitteln.
+  $source_path = $file_system->realpath($old_uri);
+  if ($source_path === FALSE || !is_file($source_path)) {
+    return;
+  }
+
+  // Bild-Dimensionen und Typ aus den echten Bytes lesen.
+  $image_info = @getimagesize($source_path);
+  if ($image_info === FALSE) {
+    return;
+  }
+  $width = (int) $image_info[0];
+  $height = (int) $image_info[1];
+  $src_type = (int) $image_info[2];
+
+  // Nur konvertieren, wenn das Bild tatsächlich zu groß ist.
+  if ($width <= 2592 && $old_size <= 250000) {
+    return;
+  }
+
+  // Rekursionsschutz VOR der eigentlichen Arbeit setzen.
+  if ($fid !== NULL) {
+    $processed[$fid] = TRUE;
+  }
+
+  // Quell-Bild abhängig vom echten Bildtyp laden.
+  $source = match ($src_type) {
+    IMAGETYPE_JPEG => @imagecreatefromjpeg($source_path),
+    IMAGETYPE_PNG => @imagecreatefrompng($source_path),
+    IMAGETYPE_WEBP => @imagecreatefromwebp($source_path),
+    default => FALSE,
+  };
+  if ($source === FALSE) {
+    return;
+  }
+
+  // Bei Überschreitung der Maximalbreite proportional auf 2592 px skalieren.
+  if ($width > 2592) {
+    $new_width = 2592;
+    $new_height = (int) floor($height * ($new_width / $width));
+    $canvas = imagecreatetruecolor($new_width, $new_height);
+    imagealphablending($canvas, FALSE);
+    imagesavealpha($canvas, TRUE);
+    imagecopyresampled($canvas, $source, 0, 0, 0, 0, $new_width, $new_height, $width, $height);
+    $source = $canvas;
+  }
+
+  // Neue URI mit .webp-Endung; bei Namenskonflikt _1, _2 anhängen.
+  if (preg_match('/\.[^\/\.]+$/', $old_uri)) {
+    $new_uri = preg_replace('/\.[^\/\.]+$/', '.webp', $old_uri);
+  }
+  else {
+    $new_uri = $old_uri . '.webp';
+  }
+  $new_uri = $file_system->getDestinationFilename($new_uri, FileExists::Rename);
+
+  // WebP q82 in den lokal aufgelösten Pfad schreiben (GD kann keine Stream-
+  // Wrapper zuverlässig schreiben, daher via realpath()).
+  $destination_path = $file_system->realpath($new_uri);
+  if ($destination_path === FALSE) {
+    return;
+  }
+  imagealphablending($source, FALSE);
+  imagesavealpha($source, TRUE);
+  $written = @imagewebp($source, $destination_path, 82);
+
+  if (!$written || !is_file($destination_path)) {
+    return;
+  }
+
+  // Alte physische Datei löschen — nur die, nicht die neue WebP.
+  if ($old_uri !== $new_uri) {
+    $old_path = $file_system->realpath($old_uri);
+    if ($old_path !== FALSE && $old_path !== $destination_path && is_file($old_path)) {
+      @unlink($old_path);
+    }
+  }
+
+  // File-Entity auf die neue WebP-URI umbiegen und persistieren.
+  $new_size = (int) filesize($destination_path);
+  $file->setFileUri($new_uri);
+  $file->setFilename(basename($new_uri));
+  if ($new_size > 0) {
+    $file->setSize($new_size);
+  }
+  $file->setMimeType('image/webp');
+  try {
+    $file->save();
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_hub')->error('WebP-Konvertierung: File-Entity @fid konnte nicht aktualisiert werden: @message', [
+      '@fid' => $fid ?? '?',
+      '@message' => $e->getMessage(),
+    ]);
+  }
 }
