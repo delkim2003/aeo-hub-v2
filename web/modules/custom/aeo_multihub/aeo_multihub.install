@@ -2287,7 +2287,7 @@ function aeo_multihub_update_8032(&$sandbox): void {
       'status' => TRUE,
     ]);
     $pfd->setComponent('field_section_type', [
-      'type' => 'select_widget',
+      'type' => 'options_select',
       'weight' => 0,
       'region' => 'content',
     ]);
