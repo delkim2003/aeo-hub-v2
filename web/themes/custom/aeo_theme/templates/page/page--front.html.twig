@@ -43,7 +43,30 @@
 </div>
 {% endif %}
 {% elseif section.type == 'products_merch' %}
-{# TODO Teil 2 #}
+{% if product_items|default([]) is not empty %}
+<section id="produkte">
+  <div class="hub-section-header hub-section-header--eyebrow js-fade-in">
+    <span class="hub-section-header__eyebrow aeo-label-caps">{{ section.eyebrow }}</span>
+    <h2 class="hub-section-header__title aeo-headline-section">{{ section.title }}</h2>
+    <p class="hub-section-header__sub aeo-body-md">{{ section.subtitle }}</p>
+  </div>
+  <div class="hub-merch-grid">
+    {% for item in product_items %}
+      {% include 'aeo_theme:product-merch' with {
+        image_url: item.image_url|default(''),
+        image_alt: item.image_alt|default(''),
+        badge: item.badge|default(''),
+        chips: item.spec|default('') is not empty ? [item.spec] : [],
+        title: item.title|default(''),
+        description: item.description|default(''),
+        price: item.price|default(''),
+        price_note: section.note|default(''),
+        link_url: item.link_url|default('#'),
+      } only %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% elseif section.type == 'blog_list' %}
 {% if blog_items|default([]) is not empty %}
 <div class="js-fade-in">
@@ -54,11 +77,74 @@
 </div>
 {% endif %}
 {% elseif section.type == 'blog_grid' %}
-{# TODO Teil 2 #}
+{% if blog_items|default([]) is not empty %}
+<div class="js-fade-in">
+<div class="hub-section-header hub-section-header--eyebrow js-fade-in">
+  <span class="hub-section-header__eyebrow aeo-label-caps">{{ section.eyebrow }}</span>
+  <h2 class="hub-section-header__title aeo-headline-section">{{ section.title }}</h2>
+  <a class="hub-section-header__count hub-cta-link aeo-label-caps" href="/blog">ALLE BEITRÄGE →</a>
+</div>
+<div class="hub-teaser-grid">
+  {% for item in blog_items %}
+    {% include 'aeo_theme:blog-teaser' with item only %}
+  {% endfor %}
+</div>
+</div>
+{% endif %}
 {% elseif section.type == 'blog_lead' %}
-{# TODO Teil 2 #}
+{% if blog_items|default([]) is not empty %}
+{% set lead = blog_items[0] %}
+<div class="js-fade-in">
+{% include 'aeo_theme:blog-lead' with {
+  image_url: lead.image_url|default(''),
+  image_alt: lead.image_alt|default(''),
+  image_label: section.note|default(''),
+  chip: lead.chip|default(''),
+  date: lead.date|default(''),
+  read_time: lead.read_time|default(''),
+  title: lead.title|default(''),
+  excerpt: lead.excerpt|default(''),
+  link_url: lead.link_url|default('#'),
+  link_label: lead.link_label|default('WEITERLESEN'),
+} only %}
+</div>
+{% if blog_items|length > 1 %}
+<div class="js-fade-in">
+<div class="hub-section-header js-fade-in">
+  <div class="hub-section-header__text">
+    <h2 class="hub-section-header__title aeo-headline-section">{{ section.title }}</h2>
+    <p class="hub-section-header__sub aeo-body-md">{{ section.subtitle }}</p>
+  </div>
+  <span class="hub-section-header__count aeo-label-caps">{{ blog_items|slice(1, 4)|length }} AKTUELLE ARTIKEL</span>
+</div>
+<div class="hub-teaser-grid">
+  {% for item in blog_items|slice(1, 4) %}
+    {% include 'aeo_theme:blog-teaser' with item only %}
+  {% endfor %}
+</div>
+</div>
+{% endif %}
+{% endif %}
 {% elseif section.type == 'guide' %}
-{# TODO Teil 2 #}
+<section id="guide">
+  <div class="hub-section-header js-fade-in">
+    <h2 class="hub-section-header__title aeo-headline-section">{{ section.title }}</h2>
+  </div>
+  <div class="js-fade-in">
+  <div class="hub-season-band">
+    {% include 'aeo_theme:topic-chips' with {
+      items: [
+        {'name': 'Frühjahr', 'url': '/blog'},
+        {'name': 'Hochsommer', 'url': '/blog'},
+        {'name': 'Herbst', 'url': '/blog'},
+        {'name': 'Karpfen-Köderwahl', 'url': '/blog'},
+        {'name': 'Pop-Ups & Wafter', 'url': '/blog'},
+        {'name': 'Wintertipps', 'url': '/blog'},
+      ],
+    } only %}
+  </div>
+  </div>
+</section>
 {% elseif section.type == 'promotions' %}
 {% if promotions|default([]) is not empty %}
 {% include 'aeo_theme:promotion-slider' with {
