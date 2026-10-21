@@ -2361,12 +2361,12 @@ function aeo_multihub_update_8033(&$sandbox): void {
     ],
     'boilies' => [
       ['guide', '', 'KÖDER-GUIDE: NACH SAISON & SITUATION', '', ''],
-      ['products_merch', 'MANUFAKTUR-QUALITÄT', 'UNSERE BOILIES', 'Frisch gerollt und handgefertigt. Sorten für jede Saison, für jeden Spot, für deinen nächsten Fang.', 'inkl. MwSt. / pro kg'],
+      ['products_merch', 'MANUFAKTUR-QUALITÄT', 'UNSERE BOILIES', 'Frisch gerollt aus besten Rohstoffen, reich an Proteinen und wasserlöslichen Attraktoren.', 'inkl. MwSt. / pro kg'],
       ['blog_grid', 'PRAXISWISSEN', 'TIPPS VOM UFER', '', ''],
     ],
     'tackle' => [
-      ['blog_lead', 'MEHR BEITRÄGE', 'Praxiswissen, Tackle-Tests, Angelreisen und die besten Spots für deinen nächsten Fang.', 'FOKUS-GUIDE', ''],
-      ['products_merch', 'FELDTEST-EMPFEHLUNGEN', 'PASSGENAUES TACKLE', 'Von unseren Autoren getestet. Line, Leader, Haken und Wirbel — das Setup, das im Drill hält.', ''],
+      ['blog_lead', '', 'MEHR BEITRÄGE', 'Praxiswissen, Tackle-Tests und Anleitungen direkt vom Ufer', 'FOKUS-GUIDE'],
+      ['products_merch', 'FELDTEST-EMPFEHLUNGEN', 'PASSGENAUES TACKLE', 'Von unseren Autoren im Praxiseinsatz empfohlen & geprüft', ''],
     ],
   ];
 
