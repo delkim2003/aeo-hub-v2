@@ -2354,10 +2354,10 @@ function aeo_multihub_update_8033(&$sandbox): void {
   $sections_by_hub = [
     'default' => [
       ['products_cards', '', 'Produkt Highlights', '', ''],
-      ['promotions', '', 'Aktionen', '', ''],
       ['features', '', 'Warum Watercraft?', '', ''],
       ['blog_list', '', 'Neueste Beiträge', '', ''],
-      ['instagram', '', '', '', ''],
+      // promotions/instagram fehlen bewusst: show_promotions=0 / show_instagram=0
+      // auf dem default-Hub — die alte Startseite renderte diese Sektionen nicht.
     ],
     'boilies' => [
       ['guide', '', 'KÖDER-GUIDE: NACH SAISON & SITUATION', '', ''],
