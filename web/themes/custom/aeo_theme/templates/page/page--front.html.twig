@@ -3,7 +3,7 @@
   {{ page_top }}
 {% endif %}
 {#
-  Frontpage — wird aus Hub-Entity-Daten gerendert.
+  Frontpage — wird aus Hub-Entity-Daten gerendert (Sektionen aus front_sections).
   Alle Werte kommen aus preprocess_page__front() via Hub-Entity.
 #}
 {{ attach_library('aeo_theme/aeo-animations') }}
@@ -13,8 +13,8 @@
     brand_name: brand_name|default('WATERCRAFT'),
     brand_logo_url: '/themes/custom/aeo_theme/ref/logo-transparent.webp',
     items: menu_items|default(items|default([])),
-    cta_label: cta_label|default('SHOP NOW'),
-    cta_url: cta_url|default('/produkte'),
+    cta_label: nav_cta_label|default('JETZT ENTDECKEN'),
+    cta_url: nav_cta_url|default('/produkte'),
   } only %}
 </header>
 
@@ -30,28 +30,47 @@
 } only %}
 </div>
 
-{% if show_products|default(false) and product_items|default([]) is not empty %}
+{% for section in front_sections|default([]) %}
+{% if section.type == 'products_cards' %}
+{% if product_items|default([]) is not empty %}
 <div class="js-fade-in">
 {% include 'aeo_theme:product-section' with {
-  title: products_title|default('Unsere Produkte'),
+  title: section.title|default('Unsere Produkte'),
   link_label: 'ALLES ANSEHEN',
   link_url: '/produkte',
   items: product_items,
 } only %}
 </div>
 {% endif %}
-
-{% if show_promotions|default(false) and promotions|default([]) is not empty %}
+{% elseif section.type == 'products_merch' %}
+{# TODO Teil 2 #}
+{% elseif section.type == 'blog_list' %}
+{% if blog_items|default([]) is not empty %}
+<div class="js-fade-in">
+{% include 'aeo_theme:blog-section' with {
+  title: section.title|default('Neueste Beiträge'),
+  items: blog_items,
+} only %}
+</div>
+{% endif %}
+{% elseif section.type == 'blog_grid' %}
+{# TODO Teil 2 #}
+{% elseif section.type == 'blog_lead' %}
+{# TODO Teil 2 #}
+{% elseif section.type == 'guide' %}
+{# TODO Teil 2 #}
+{% elseif section.type == 'promotions' %}
+{% if promotions|default([]) is not empty %}
 {% include 'aeo_theme:promotion-slider' with {
-  title: promotions_title|default('Aktionen'),
+  title: section.title|default('Aktionen'),
   promotions: promotions
 } only %}
 {% endif %}
-
+{% elseif section.type == 'features' %}
 {% if show_features is not defined or show_features %}
 <div class="js-fade-in">
 {% include 'aeo_theme:feature-section' with {
-  title: features_title|default('Warum Watercraft?'),
+  title: section.title|default('Warum Watercraft?'),
   subtitle: 'Entwickelt von Profis — getestet von Karpfenanglern in ganz Europa.',
   features: [
     { icon: 'profi', title: 'Profi-Entwicklung', text: 'Jeder Köder wird von erfahrenen Karpfenanglern entwickelt und unter realen Bedingungen getestet.' },
@@ -63,16 +82,7 @@
 } only %}
 </div>
 {% endif %}
-
-{% if (show_blog is not defined or show_blog) and blog_items|default([]) is not empty %}
-<div class="js-fade-in">
-{% include 'aeo_theme:blog-section' with {
-  title: blog_title|default('Neueste Beiträge'),
-  items: blog_items,
-} only %}
-</div>
-{% endif %}
-
+{% elseif section.type == 'instagram' %}
 {% if show_instagram is not defined or show_instagram %}
 {# Instagram Block via twig_tweak drupal_block() — NICHT drupal_entity('block',...)
    (das rendert die Config-Entity ohne ViewBuilder = immer leer).
@@ -81,6 +91,8 @@
 {{ drupal_block('block_content:7458bb63-6242-4e6e-be47-fd231260f36a') }}
 </div>
 {% endif %}
+{% endif %}
+{% endfor %}
 
 
 {# KI-Chat Widget — nur auf der Startseite sichtbar #}
