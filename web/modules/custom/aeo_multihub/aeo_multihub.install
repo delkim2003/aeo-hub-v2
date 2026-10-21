@@ -2338,3 +2338,62 @@ function aeo_multihub_update_8032(&$sandbox): void {
 
   \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
 }
+
+/**
+ * Startseiten-Sektionen: aktuelle 3 Layouts in konfigurierbare Abschnitte migrieren.
+ */
+function aeo_multihub_update_8033(&$sandbox): void {
+  $etm = \Drupal::entityTypeManager();
+
+  // ── Guard: 8032 muss gelaufen sein ──
+  if ($etm->getStorage('field_storage_config')->load('aeo_hub.field_frontpage_sections') === NULL) {
+    return;
+  }
+
+  // ── Sektionen je Hub: Reihenfolge = Reihenfolge der Anlage (weight 0..n) ──
+  $sections_by_hub = [
+    'default' => [
+      ['products_cards', '', 'Produkt Highlights', '', ''],
+      ['promotions', '', 'Aktionen', '', ''],
+      ['features', '', 'Warum Watercraft?', '', ''],
+      ['blog_list', '', 'Neueste Beiträge', '', ''],
+      ['instagram', '', '', '', ''],
+    ],
+    'boilies' => [
+      ['guide', '', 'KÖDER-GUIDE: NACH SAISON & SITUATION', '', ''],
+      ['products_merch', 'MANUFAKTUR-QUALITÄT', 'UNSERE BOILIES', 'Frisch gerollt und handgefertigt. Sorten für jede Saison, für jeden Spot, für deinen nächsten Fang.', 'inkl. MwSt. / pro kg'],
+      ['blog_grid', 'PRAXISWISSEN', 'TIPPS VOM UFER', '', ''],
+    ],
+    'tackle' => [
+      ['blog_lead', 'MEHR BEITRÄGE', 'Praxiswissen, Tackle-Tests, Angelreisen und die besten Spots für deinen nächsten Fang.', 'FOKUS-GUIDE', ''],
+      ['products_merch', 'FELDTEST-EMPFEHLUNGEN', 'PASSGENAUES TACKLE', 'Von unseren Autoren getestet. Line, Leader, Haken und Wirbel — das Setup, das im Drill hält.', ''],
+    ],
+  ];
+
+  foreach ($sections_by_hub as $hub_id => $sections) {
+    $hub = $etm->getStorage('aeo_hub')->load($hub_id);
+    if ($hub === NULL || !$hub->hasField('field_frontpage_sections')) {
+      continue;
+    }
+
+    // ── Nur migrieren, wenn das Feld noch leer ist ──
+    if (!$hub->get('field_frontpage_sections')->isEmpty()) {
+      continue;
+    }
+
+    foreach ($sections as $section) {
+      [$type, $eyebrow, $title, $subtitle, $note] = $section;
+      $paragraph = \Drupal\paragraphs\Entity\Paragraph::create([
+        'type' => 'frontpage_section',
+        'field_section_type' => ['value' => $type],
+        'field_section_eyebrow' => ['value' => $eyebrow],
+        'field_section_title' => ['value' => $title],
+        'field_section_subtitle' => ['value' => $subtitle],
+        'field_section_note' => ['value' => $note],
+      ]);
+      $hub->get('field_frontpage_sections')->appendItem($paragraph);
+    }
+
+    $hub->save();
+  }
+}
