@@ -2096,3 +2096,245 @@ function aeo_multihub_update_8031(&$sandbox): void {
 
   \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
 }
+
+/**
+ * @file
+ * Startseiten-Sektionen für die Hub-Startseite.
+ *
+ * Konfigurierbare Abschnitte (Paragraph-Typ frontpage_section), die am
+ * Hub (aeo_hub) per Drag & Drop sortiert werden. Jeder Abschnitt wählt
+ * per Typ-Feld, welcher Inhalt gerendert wird, und trägt optionale
+ * Überschriften (Überzeile, Titel, Untertitel, Notiz).
+ *
+ * - Paragraph frontpage_section mit field_section_type (list_string)
+ *   + optionalen Textfeldern.
+ * - Neues Hub-Feld field_frontpage_sections (entity_reference_revisions ->
+ *   paragraph, bundle frontpage_section, cardinality -1).
+ * - Form-Displays: paragraph.frontpage_section.default neu,
+ *   aeo_hub.aeo_hub.default um paragraphs-Widget erweitert.
+ */
+function aeo_multihub_update_8032(&$sandbox): void {
+  $etm = \Drupal::entityTypeManager();
+
+  // ── 1. Paragraph type frontpage_section ──
+  $paragraph_type_storage = $etm->getStorage('paragraphs_type');
+  if ($paragraph_type_storage->load('frontpage_section') === NULL) {
+    ParagraphsType::create([
+      'id' => 'frontpage_section',
+      'label' => 'Startseiten-Abschnitt',
+      'description' => 'Abschnitt der Hub-Startseite: Typ wählen, Überschriften setzen, per Drag & Drop sortieren.',
+    ])->save();
+  }
+
+  $fs_storage = $etm->getStorage('field_storage_config');
+  $fc_storage = $etm->getStorage('field_config');
+
+  // ── 2. field_section_type (list_string, cardinality 1) on paragraph ──
+  if ($fs_storage->load('paragraph.field_section_type') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_section_type',
+      'entity_type' => 'paragraph',
+      'type' => 'list_string',
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if ($fc_storage->load('paragraph.frontpage_section.field_section_type') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('paragraph.field_section_type'),
+      'bundle' => 'frontpage_section',
+      'label' => 'Typ',
+      'required' => FALSE,
+      'translatable' => TRUE,
+      'settings' => [
+        'allowed_values' => [
+          'products_cards' => 'Produkte (Karten)',
+          'products_merch' => 'Produkte (Raster)',
+          'blog_list' => 'Blog (Liste)',
+          'blog_grid' => 'Blog (Raster)',
+          'blog_lead' => 'Blog (Leitartikel + Raster)',
+          'guide' => 'Köder-Guide',
+          'features' => 'Vorteile',
+          'promotions' => 'Aktionen',
+          'instagram' => 'Instagram',
+        ],
+      ],
+    ])->save();
+  }
+
+  // ── 3. field_section_eyebrow (string, optional) on paragraph ──
+  if ($fs_storage->load('paragraph.field_section_eyebrow') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_section_eyebrow',
+      'entity_type' => 'paragraph',
+      'type' => 'string',
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if ($fc_storage->load('paragraph.frontpage_section.field_section_eyebrow') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('paragraph.field_section_eyebrow'),
+      'bundle' => 'frontpage_section',
+      'label' => 'Überzeile',
+      'required' => FALSE,
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── 4. field_section_title (string, optional) on paragraph ──
+  if ($fs_storage->load('paragraph.field_section_title') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_section_title',
+      'entity_type' => 'paragraph',
+      'type' => 'string',
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if ($fc_storage->load('paragraph.frontpage_section.field_section_title') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('paragraph.field_section_title'),
+      'bundle' => 'frontpage_section',
+      'label' => 'Titel',
+      'required' => FALSE,
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── 5. field_section_subtitle (string, optional) on paragraph ──
+  if ($fs_storage->load('paragraph.field_section_subtitle') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_section_subtitle',
+      'entity_type' => 'paragraph',
+      'type' => 'string',
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if ($fc_storage->load('paragraph.frontpage_section.field_section_subtitle') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('paragraph.field_section_subtitle'),
+      'bundle' => 'frontpage_section',
+      'label' => 'Untertitel',
+      'required' => FALSE,
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── 6. field_section_note (string, optional) on paragraph ──
+  if ($fs_storage->load('paragraph.field_section_note') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_section_note',
+      'entity_type' => 'paragraph',
+      'type' => 'string',
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if ($fc_storage->load('paragraph.frontpage_section.field_section_note') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('paragraph.field_section_note'),
+      'bundle' => 'frontpage_section',
+      'label' => 'Notiz/Zusatzzeile',
+      'required' => FALSE,
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── 7. field_frontpage_sections (entity_reference_revisions -> paragraph) on aeo_hub ──
+  if ($fs_storage->load('aeo_hub.field_frontpage_sections') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_frontpage_sections',
+      'entity_type' => 'aeo_hub',
+      'type' => 'entity_reference_revisions',
+      'cardinality' => -1,
+      'settings' => ['target_type' => 'paragraph'],
+      'translatable' => TRUE,
+    ])->save();
+  }
+  if ($fc_storage->load('aeo_hub.aeo_hub.field_frontpage_sections') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('aeo_hub.field_frontpage_sections'),
+      'bundle' => 'aeo_hub',
+      'label' => 'Startseiten-Abschnitte',
+      'required' => FALSE,
+      'translatable' => TRUE,
+      'settings' => [
+        'handler' => 'default:paragraph',
+        'handler_settings' => [
+          'target_bundles' => [
+            'frontpage_section' => 'frontpage_section',
+          ],
+          'target_bundles_drag_drop' => [
+            'frontpage_section' => [
+              'enabled' => TRUE,
+              'weight' => 0,
+            ],
+          ],
+        ],
+      ],
+    ])->save();
+  }
+
+  // ── 8. Form-Display paragraph.frontpage_section.default ──
+  $pfd_storage = $etm->getStorage('entity_form_display');
+  if ($pfd_storage->load('paragraph.frontpage_section.default') === NULL) {
+    $pfd = $pfd_storage->create([
+      'targetEntityType' => 'paragraph',
+      'bundle' => 'frontpage_section',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+    $pfd->setComponent('field_section_type', [
+      'type' => 'select_widget',
+      'weight' => 0,
+      'region' => 'content',
+    ]);
+    $pfd->setComponent('field_section_eyebrow', [
+      'type' => 'string_textfield',
+      'weight' => 1,
+      'region' => 'content',
+    ]);
+    $pfd->setComponent('field_section_title', [
+      'type' => 'string_textfield',
+      'weight' => 2,
+      'region' => 'content',
+    ]);
+    $pfd->setComponent('field_section_subtitle', [
+      'type' => 'string_textfield',
+      'weight' => 3,
+      'region' => 'content',
+    ]);
+    $pfd->setComponent('field_section_note', [
+      'type' => 'string_textfield',
+      'weight' => 4,
+      'region' => 'content',
+    ]);
+    $pfd->save();
+  }
+
+  // ── 9. Form-Display aeo_hub.aeo_hub.default: field_frontpage_sections ──
+  $hfd = $pfd_storage->load('aeo_hub.aeo_hub.default');
+  if ($hfd === NULL) {
+    $hfd = $pfd_storage->create([
+      'targetEntityType' => 'aeo_hub',
+      'bundle' => 'aeo_hub',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+  }
+  $hfd->setComponent('field_frontpage_sections', [
+    'type' => 'paragraphs',
+    'weight' => 5,
+    'region' => 'content',
+    'settings' => [
+      'edit_mode' => 'closed',
+      'add_mode' => 'dropdown',
+      'add_button_label' => 'Abschnitt hinzufügen',
+    ],
+  ]);
+  $hfd->save();
+
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+}
