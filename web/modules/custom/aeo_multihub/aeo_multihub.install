@@ -2148,19 +2148,37 @@ function aeo_multihub_update_8032(&$sandbox): void {
       'translatable' => TRUE,
       'settings' => [
         'allowed_values' => [
-          'products_cards' => 'Produkte (Karten)',
-          'products_merch' => 'Produkte (Raster)',
-          'blog_list' => 'Blog (Liste)',
-          'blog_grid' => 'Blog (Raster)',
-          'blog_lead' => 'Blog (Leitartikel + Raster)',
-          'guide' => 'Köder-Guide',
-          'features' => 'Vorteile',
-          'promotions' => 'Aktionen',
-          'instagram' => 'Instagram',
+          ['value' => 'products_cards', 'label' => 'Produkte (Karten)'],
+          ['value' => 'products_merch', 'label' => 'Produkte (Raster)'],
+          ['value' => 'products_merch_kompakt', 'label' => 'Produkte (Raster kompakt)'],
+          ['value' => 'blog_list', 'label' => 'Blog (Liste)'],
+          ['value' => 'blog_grid', 'label' => 'Blog (Raster)'],
+          ['value' => 'blog_lead', 'label' => 'Blog (Leitartikel + Raster)'],
+          ['value' => 'guide', 'label' => 'Köder-Guide'],
+          ['value' => 'features', 'label' => 'Vorteile'],
+          ['value' => 'promotions', 'label' => 'Aktionen'],
+          ['value' => 'instagram', 'label' => 'Instagram'],
         ],
       ],
     ])->save();
   }
+  // allowed_values für list_string werden beim FieldConfig-Entity-Save durch
+  // FieldConfig::preSave() (array_intersect_key mit Default-Settings) still
+  // überschrieben — gemessen: save()->reload = 0 Optionen. Nur die Config-API
+  // persistiert sie (identisch zu drush cset / Field-UI-Speicherstand).
+  \Drupal::configFactory()->getEditable('field.field.paragraph.frontpage_section.field_section_type')
+    ->set('settings.allowed_values', [
+      ['value' => 'products_cards', 'label' => 'Produkte (Karten)'],
+      ['value' => 'products_merch', 'label' => 'Produkte (Raster)'],
+      ['value' => 'products_merch_kompakt', 'label' => 'Produkte (Raster kompakt)'],
+      ['value' => 'blog_list', 'label' => 'Blog (Liste)'],
+      ['value' => 'blog_grid', 'label' => 'Blog (Raster)'],
+      ['value' => 'blog_lead', 'label' => 'Blog (Leitartikel + Raster)'],
+      ['value' => 'guide', 'label' => 'Köder-Guide'],
+      ['value' => 'features', 'label' => 'Vorteile'],
+      ['value' => 'promotions', 'label' => 'Aktionen'],
+      ['value' => 'instagram', 'label' => 'Instagram'],
+    ])->save();
 
   // ── 3. field_section_eyebrow (string, optional) on paragraph ──
   if ($fs_storage->load('paragraph.field_section_eyebrow') === NULL) {
@@ -2366,7 +2384,7 @@ function aeo_multihub_update_8033(&$sandbox): void {
     ],
     'tackle' => [
       ['blog_lead', '', 'MEHR BEITRÄGE', 'Praxiswissen, Tackle-Tests und Anleitungen direkt vom Ufer', 'FOKUS-GUIDE'],
-      ['products_merch', 'FELDTEST-EMPFEHLUNGEN', 'PASSGENAUES TACKLE', 'Von unseren Autoren im Praxiseinsatz empfohlen & geprüft', ''],
+      ['products_merch_kompakt', 'FELDTEST-EMPFEHLUNGEN', 'PASSGENAUES TACKLE', 'Von unseren Autoren im Praxiseinsatz empfohlen & geprüft', ''],
     ],
   ];
 

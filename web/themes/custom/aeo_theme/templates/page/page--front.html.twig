@@ -18,6 +18,9 @@
   } only %}
 </header>
 
+{% if hero_wrapper_class %}
+<div class="{{ hero_wrapper_class }}">
+{% endif %}
 <div class="js-fade-in">
 {% include 'aeo_theme:hero' with {
   title: hero_title|default('WATERCRAFT'),
@@ -29,6 +32,9 @@
   image_url: hero_image|default('/themes/custom/aeo_theme/ref/hero-sunset.webp'),
 } only %}
 </div>
+{% if hero_wrapper_class %}
+</div>
+{% endif %}
 
 {% for section in front_sections|default([]) %}
 {% if section.type == 'products_cards' %}
@@ -62,6 +68,29 @@
         price: item.price|default(''),
         price_note: section.note|default(''),
         link_url: item.link_url|default('#'),
+      } only %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% elseif section.type == 'products_merch_kompakt' %}
+{% if product_items|default([]) is not empty %}
+<section id="produkte">
+  <div class="hub-section-header hub-section-header--eyebrow js-fade-in">
+    <span class="hub-section-header__eyebrow aeo-label-caps">{{ section.eyebrow }}</span>
+    <h2 class="hub-section-header__title aeo-headline-section" id="hub-merch-title">{{ section.title }}</h2>
+    <p class="hub-section-header__sub aeo-body-md">{{ section.subtitle }}</p>
+  </div>
+  <div class="hub-merch-grid">
+    {% for item in product_items %}
+      {% include 'aeo_theme:product-merch' with {
+        image_url: item.image_url|default(''),
+        image_alt: item.image_alt|default(''),
+        badge: item.badge|default(''),
+        title: item.title|default(''),
+        price: item.price|default(''),
+        link_url: item.link_url|default('#'),
+        link_label: item.link_label|default('DETAILS'),
       } only %}
     {% endfor %}
   </div>
@@ -181,10 +210,13 @@
 {% endfor %}
 
 
-{# KI-Chat Widget — nur auf der Startseite sichtbar #}
+{# KI-Chat Widget — nur auf der www-Startseite (die alten boilies/tackle-Templates
+   renderten den Block nicht; 1:1 beibehalten) #}
+{% if hub_id == 'default' %}
 <div class="js-fade-in">
 {{ drupal_entity('block', 'aeo_theme_aeo_chat_widget') }}
 </div>
+{% endif %}
 
 <div class="js-fade-in">
 {% include '@aeo_theme/layout/_footer_shared.html.twig' %}

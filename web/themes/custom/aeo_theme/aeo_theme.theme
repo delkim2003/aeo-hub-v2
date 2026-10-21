@@ -774,6 +774,8 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
     }
     $hero_fb = ['tackle' => '/themes/custom/aeo_theme/ref/hero-tackle.jpg', 'boilies' => '/themes/custom/aeo_theme/ref/hero-boilies.jpg'];
     $variables['hero_image'] = $hero_image ?: ($hero_fb[$hub_id] ?? '/themes/custom/aeo_theme/ref/hero-sunset.webp');
+    // Hero-Wrapper: boilies/tackle nutzten den Bild-Wrapper, www nicht (1:1 zu den Alt-Templates).
+    $variables['hero_wrapper_class'] = in_array($hub_id, ['boilies', 'tackle'], TRUE) ? 'hub-hero hub-hero--image' : '';
     $variables['cta_label'] = $hub->get('cta_label')->value ?: 'JETZT ENTDECKEN';
     $variables['cta_url'] = $hub->get('cta_url')->value ?: '/produkte';
     $variables['cta_secondary_label'] = $hub->get('cta_secondary_label')->value ?: '';
