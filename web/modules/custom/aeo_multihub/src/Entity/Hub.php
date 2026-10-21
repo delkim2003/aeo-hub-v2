@@ -280,6 +280,11 @@ final class Hub extends ContentEntityBase {
         'weight' => -16,
       ]);
 
+    $fields['nav_cta_url'] = BaseFieldDefinition::create('string')
+      ->setLabel('Navbar-CTA-Link')
+      ->setDescription('Linkziel des Buttons in der Navigation.')
+      ->setTranslatable(TRUE);
+
     // ── SOCIAL ──────────────────────────────────────────────────
     $fields['social_facebook'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Facebook URL'))

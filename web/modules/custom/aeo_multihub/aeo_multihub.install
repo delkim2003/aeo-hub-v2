@@ -2397,3 +2397,55 @@ function aeo_multihub_update_8033(&$sandbox): void {
     $hub->save();
   }
 }
+
+/**
+ * Navbar-CTA-Link (nav_cta_url) installieren + CTA-Istwerte je Hub setzen.
+ */
+function aeo_multihub_update_8034(&$sandbox): void {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('aeo_hub');
+  $schema = \Drupal::database()->schema();
+  $field_name = 'nav_cta_url';
+  if (!empty($fields[$field_name]) && !$schema->fieldExists('aeo_hub', $field_name)) {
+    $manager->installFieldStorageDefinition($field_name, 'aeo_hub', 'aeo_multihub', $fields[$field_name]);
+  }
+
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+
+  $cta_defaults = [
+    'nav_cta_label' => 'JETZT ENTDECKEN',
+    'nav_cta_url' => '/produkte',
+  ];
+  $cta_by_hub = [
+    'default' => [
+      'cta_label' => 'JETZT ENTDECKEN',
+      'cta_url' => '/produkte',
+    ],
+    'boilies' => [
+      'cta_label' => 'JETZT KAUFEN',
+      'cta_url' => '/produkte',
+      'cta_secondary_label' => 'KÖDERBERATUNG',
+      'cta_secondary_url' => '#guide',
+    ],
+    'tackle' => [
+      'cta_label' => 'BEITRÄGE ENTDECKEN',
+      'cta_url' => '/blog',
+    ],
+  ];
+
+  $etm = \Drupal::entityTypeManager();
+  foreach ($cta_by_hub as $hub_id => $values) {
+    $hub = $etm->getStorage('aeo_hub')->load($hub_id);
+    if ($hub === NULL) {
+      continue;
+    }
+    foreach ($cta_defaults + $values as $value_field => $value) {
+      if (!$hub->hasField($value_field) || !$hub->get($value_field)->isEmpty()) {
+        continue;
+      }
+      $hub->set($value_field, $value);
+    }
+    $hub->save();
+  }
+}
