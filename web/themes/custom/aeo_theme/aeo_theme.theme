@@ -758,8 +758,9 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
   $hub = \Drupal::entityTypeManager()->getStorage('aeo_hub')->load($hub_id);
   if ($hub) {
     // Hero-Daten aus Hub.
-    $variables['hero_title'] = $hub->get('hero_title')->value ?: '';
-    $variables['hero_subtitle'] = $hub->get('hero_subtitle')->value ?: '';
+    $hero_text_fb = ['default' => ['title' => 'WATERCRAFT', 'subtitle' => ''], 'boilies' => ['title' => 'BOILIES', 'subtitle' => 'Handgefertigte Köder in kleinen Chargen — für jede Saison die richtige Kugel.'], 'tackle' => ['title' => 'TACKLE', 'subtitle' => 'Montagen, Material & Methoden — redaktionell aufbereitet vom Watercraft-Team für anspruchsvolle Bedingungen.']];
+    $variables['hero_title'] = $hub->get('hero_title')->value ?: ($hero_text_fb[$hub_id]['title'] ?? '');
+    $variables['hero_subtitle'] = $hub->get('hero_subtitle')->value ?: ($hero_text_fb[$hub_id]['subtitle'] ?? '');
     // hero_image = Media-Referenz (entity_reference!) → File-URL; Fallback pro Hub.
     $hero_image = '';
     $hid = $hub->get('hero_image')->target_id ?? NULL;
@@ -777,6 +778,20 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
     $variables['cta_url'] = $hub->get('cta_url')->value ?: '/produkte';
     $variables['cta_secondary_label'] = $hub->get('cta_secondary_label')->value ?: '';
     $variables['cta_secondary_url'] = $hub->get('cta_secondary_url')->value ?: '';
+    $variables['nav_cta_label'] = ($hub->hasField('nav_cta_label') ? ($hub->get('nav_cta_label')->value ?: '') : '') ?: 'JETZT ENTDECKEN';
+    $variables['nav_cta_url'] = ($hub->hasField('nav_cta_url') ? ($hub->get('nav_cta_url')->value ?: '') : '') ?: '/produkte';
+    $variables['front_sections'] = [];
+    if ($hub->hasField('field_frontpage_sections')) {
+      foreach ($hub->get('field_frontpage_sections')->referencedEntities() as $p) {
+        $variables['front_sections'][] = [
+          'type' => (string) $p->get('field_section_type')->value,
+          'eyebrow' => (string) ($p->get('field_section_eyebrow')->value ?? ''),
+          'title' => (string) ($p->get('field_section_title')->value ?? ''),
+          'subtitle' => (string) ($p->get('field_section_subtitle')->value ?? ''),
+          'note' => (string) ($p->get('field_section_note')->value ?? ''),
+        ];
+      }
+    }
     $variables['brand_name'] = $hub->label();
     $variables['hub_id'] = $hub_id;
 
