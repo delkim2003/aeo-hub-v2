@@ -141,3 +141,11 @@ aeo_hub.crawler_report:
     _title: 'AEO Crawler Report'
   requirements:
     _permission: 'view aeo dashboard'
+
+aeo_hub.search:
+  path: '/search'
+  defaults:
+    _controller: '\Drupal\aeo_hub\Controller\SearchController::page'
+    _title: 'Suche'
+  requirements:
+    _permission: 'access content'
