@@ -1,6 +1,7 @@
 {#
   Navbar (Watercraft Editorial System — Stitch).
   Fixierte Top-Navigation: Brand, Desktop-Links, CTA-Button und Mobile-Hamburger-Panel.
+  Suche: reiner Icon-Button, der ein Overlay-Panel mit GET-Formular togglet.
   Alle Werte sind Props — keine fest codierten Inhalte.
 #}
 <nav class="navbar" {{ attributes }}>
@@ -21,15 +22,12 @@
     </ul>
 
     <div class="navbar__actions">
-      <form class="navbar__search-form" action="/search" method="get" accept-charset="UTF-8">
-        <input class="navbar__search-input" type="search" name="q" aria-label="Suche" />
-        <button class="navbar__search" type="submit" aria-label="Suche">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-        </button>
-      </form>
+      <button class="navbar__search" type="button" aria-expanded="false" aria-controls="navbar-search-overlay" aria-label="Suche öffnen">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
       {% if cta_label|default('') %}
         <div class="navbar__cta">
           {% include 'aeo_theme:button' with { label: cta_label, url: cta_url|default('#'), variant: 'primary' } only %}
@@ -41,6 +39,13 @@
         <span class="navbar__hamburger-bar" aria-hidden="true"></span>
       </button>
     </div>
+  </div>
+
+  <div class="navbar__search-overlay" id="navbar-search-overlay" hidden>
+    <form action="/search" method="get" accept-charset="UTF-8">
+      <input class="navbar__search-input" type="search" name="q" placeholder="Produkte, Guides, FAQ …" aria-label="Suche" />
+      <button class="navbar__search-submit" type="submit">SUCHEN</button>
+    </form>
   </div>
 
   <div class="navbar__panel" id="navbar-panel">

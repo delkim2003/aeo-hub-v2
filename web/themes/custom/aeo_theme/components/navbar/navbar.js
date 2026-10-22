@@ -1,9 +1,15 @@
 /**
- * Navbar (aeo_theme) — Hamburger-Toggle.
- * Öffnet/schließt das Mobile-Panel (.is-open auf der nav) und
+ * Navbar (aeo_theme) — Hamburger-Toggle + Such-Overlay.
+ * Hamburger: öffnet/schließt das Mobile-Panel (.is-open auf der nav) und
  * setzt aria-expanded + aria-label am Button.
+ * Suche: Icon-Button togglet das Overlay-Panel, Fokus ins Feld,
+ * Escape / Klick-außerhalb schließt. Formular wird nativ submittet.
  */
 (function (Drupal) {
+  'use strict';
+
+  var searchEscapeBound = false;
+
   Drupal.behaviors.aeoNavbar = {
     attach(context) {
       context.querySelectorAll('.navbar__hamburger').forEach((hamburger) => {
@@ -17,6 +23,85 @@
           hamburger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
           hamburger.setAttribute('aria-label', isOpen ? 'Menü schließen' : 'Menü öffnen');
         });
+      });
+
+      context.querySelectorAll('.navbar__search').forEach((searchBtn) => {
+        const nav = searchBtn.closest('.navbar');
+        if (!nav || nav.dataset.aeoSearchBound === 'true') {
+          return;
+        }
+        nav.dataset.aeoSearchBound = 'true';
+        const overlay = nav.querySelector('.navbar__search-overlay');
+        if (!overlay) {
+          return;
+        }
+        const input = overlay.querySelector('input[type="search"]');
+
+        const openSearch = () => {
+          overlay.hidden = false;
+          searchBtn.setAttribute('aria-expanded', 'true');
+          searchBtn.setAttribute('aria-label', 'Suche schließen');
+          if (input) {
+            input.focus();
+          }
+        };
+
+        const closeSearch = () => {
+          overlay.hidden = true;
+          searchBtn.setAttribute('aria-expanded', 'false');
+          searchBtn.setAttribute('aria-label', 'Suche öffnen');
+        };
+
+        searchBtn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          if (overlay.hidden) {
+            openSearch();
+          }
+          else {
+            closeSearch();
+          }
+        });
+
+        overlay.addEventListener('click', (event) => {
+          event.stopPropagation();
+        });
+
+        if (!searchEscapeBound) {
+          searchEscapeBound = true;
+          document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape') {
+              return;
+            }
+            document.querySelectorAll('.navbar__search-overlay').forEach((panel) => {
+              if (!panel.hidden) {
+                panel.hidden = true;
+                const btn = panel.closest('.navbar') && panel.closest('.navbar').querySelector('.navbar__search');
+                if (btn) {
+                  btn.setAttribute('aria-expanded', 'false');
+                  btn.setAttribute('aria-label', 'Suche öffnen');
+                  btn.focus();
+                }
+              }
+            });
+          });
+          document.addEventListener('click', (event) => {
+            document.querySelectorAll('.navbar__search-overlay').forEach((panel) => {
+              if (panel.hidden) {
+                return;
+              }
+              const btn = panel.closest('.navbar') && panel.closest('.navbar').querySelector('.navbar__search');
+              const inOverlay = panel.contains(event.target);
+              const onButton = btn && (event.target === btn || btn.contains(event.target));
+              if (!inOverlay && !onButton) {
+                panel.hidden = true;
+                if (btn) {
+                  btn.setAttribute('aria-expanded', 'false');
+                  btn.setAttribute('aria-label', 'Suche öffnen');
+                }
+              }
+            });
+          });
+        }
       });
     },
   };

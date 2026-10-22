@@ -18,9 +18,12 @@ function aeo_teamer_terms_theme($existing, $type, $theme, $theme_path) {
         'month_label' => '',
         'prev_url' => '',
         'next_url' => '',
+        'can_create' => FALSE,
+        'create_url' => '',
         'weekdays' => [],
         'grid_cells' => [],
         'day_list' => [],
+        'modals' => [],
       ],
     ],
   ];

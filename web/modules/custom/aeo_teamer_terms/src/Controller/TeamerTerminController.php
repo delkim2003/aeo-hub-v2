@@ -126,23 +126,30 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
     $prev_url = Url::fromRoute('aeo_teamer_terms.monatsansicht', ['monat' => $prev_month])->toString();
     $next_url = Url::fromRoute('aeo_teamer_terms.monatsansicht', ['monat' => $next_month])->toString();
 
+    // Button „+ Termin erstellen" nur bei Permission 'create teamer terms'.
+    $can_create = $this->currentUser()->hasPermission('create teamer terms');
+
     // Tagesliste des Monats als Tabelle (Zellen mit data-label — Mobile-Cards
-    // Utility des Themes greift automatisch).
-    $day_list_table = $this->buildDayListTable($buckets, $monat);
+    // Utility des Themes greift automatisch) + zugehoerige Termin-Modals.
+    $modals = [];
+    $day_list_table = $this->buildDayListTable($buckets, $monat, $modals);
 
     return [
       '#theme' => 'teamer_termine_monat',
       '#month_label' => $month_label,
       '#prev_url' => $prev_url,
       '#next_url' => $next_url,
+      '#can_create' => $can_create,
+      '#create_url' => Url::fromRoute('entity.teamer_termin.add_form')->toString(),
       '#weekdays' => ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
       '#grid_cells' => $grid_cells,
       '#day_list' => $day_list_table,
+      '#modals' => $modals,
       '#attached' => [
         'library' => ['aeo_teamer_terms/monatsansicht'],
       ],
       '#cache' => [
-        'contexts' => ['user', 'url.query_args:monat'],
+        'contexts' => ['user', 'user.permissions', 'url.query_args:monat'],
         'tags' => ['teamer_termin:list'],
       ],
     ];
@@ -151,16 +158,17 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
   /**
    * Baut die Tageslisten-Tabelle fuer die Monatsansicht.
    *
-   * Zellen mit data-label (Mobile-Cards Utility des Themes).
+   * Zellen mit data-label (Mobile-Cards Utility des Themes). Jede
+   * Termin-Zeile bekommt data-modal-id — Klick oeffnet das Modal.
    */
-  private function buildDayListTable(array $buckets, string $monat): array {
+  private function buildDayListTable(array $buckets, string $monat, array &$modals): array {
     $uid = (int) $this->currentUser()->id();
-    $is_admin = $this->currentUser()->hasPermission('administer teamer terms');
 
     $rows = [];
     foreach ($buckets as $day => $day_termine) {
       foreach ($day_termine as $termin) {
-        $rows[] = $this->buildTerminRow($termin, $uid, $is_admin, $monat);
+        $rows[] = $this->buildTerminRow($termin, $uid, $monat);
+        $modals[] = $this->buildTerminModal($termin, $uid, $monat);
       }
     }
 
@@ -184,7 +192,7 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
   /**
    * Baut eine Tabellen-Zeile fuer einen Termin (mit Anmelde-Button + Edit).
    */
-  private function buildTerminRow(TeamerTermin $termin, int $uid, bool $is_admin, string $monat): array {
+  private function buildTerminRow(TeamerTermin $termin, int $uid, string $monat): array {
     $datum = (string) ($termin->get('datum')->value ?? '');
     $ende = (string) ($termin->get('ende')->value ?? '');
     $ort = (string) ($termin->get('ort')->value ?? '');
@@ -206,17 +214,16 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
     // Anmelde-Button + Teilnehmer-Zaehler.
     $anmelde_html = $this->buildAnmeldeButton($termin, $uid, $monat);
 
-    // Edit-Link nur fuer eigene Termine (oder Admins).
+    // Edit-Link nur bei update-Access (Owner mit Permission oder Admin).
     $edit_html = '';
-    $owner_id = (int) $termin->get('uid')->target_id;
-    if ($is_admin || $owner_id === $uid) {
+    if ($termin->access('update')) {
       $edit_url = Url::fromRoute('entity.teamer_termin.edit_form', ['teamer_termin' => $termin->id()]);
       $edit_html = '<a href="' . $edit_url->toString() . '" class="teamer-termin-edit-link">' . $this->t('Bearbeiten') . '</a>';
     }
 
     $aktionen_markup = $anmelde_html . ($edit_html !== '' ? ' ' . $edit_html : '');
 
-    return [
+    $cells = [
       ['data' => $datum_display, 'data-label' => (string) $this->t('Datum')],
       ['data' => ['#markup' => '<span class="teamer-termin-typ-chip typ-' . $typ . '">' . $typ_label . '</span>'], 'data-label' => (string) $this->t('Typ')],
       ['data' => (string) $termin->label(), 'data-label' => (string) $this->t('Titel')],
@@ -224,6 +231,11 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
       ['data' => $uhrzeit, 'data-label' => (string) $this->t('Uhrzeit')],
       ['data' => $beschreibung_kurz !== '' ? $beschreibung_kurz : '-', 'data-label' => (string) $this->t('Beschreibung')],
       ['data' => ['#markup' => Markup::create($aktionen_markup)], 'data-label' => (string) $this->t('Aktionen')],
+    ];
+
+    return [
+      'data' => $cells,
+      'data-modal-id' => $termin->id(),
     ];
   }
 
@@ -305,6 +317,51 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
       $url->setOption('query', ['monat' => $monat]);
     }
     return new RedirectResponse($url->toString());
+  }
+
+  /**
+   * Baut die Daten fuer das Termin-Modal (id=termin-modal-{id}).
+   *
+   * Enthaelt Typ-Chip, Titel, Datum+Uhrzeit, Ort, Beschreibung,
+   * Teilnehmer-Zaehler sowie Aktionen (Anmelde-Form, Bearbeiten,
+   * Loeschen — letztere NUR bei update-/delete-Access).
+   */
+  private function buildTerminModal(TeamerTermin $termin, int $uid, string $monat): array {
+    $datum = (string) ($termin->get('datum')->value ?? '');
+    $ende = (string) ($termin->get('ende')->value ?? '');
+    $ort = (string) ($termin->get('ort')->value ?? '');
+    $beschreibung = (string) ($termin->get('beschreibung')->value ?? '');
+    $typ = $termin->getTyp() ?? 'meeting';
+
+    $datum_display = $datum !== '' ? date('d.m.Y', strtotime($datum)) : '-';
+    $uhrzeit = $datum !== '' ? date('H:i', strtotime($datum)) : '-';
+    if ($ende !== '') {
+      $uhrzeit .= ' - ' . date('H:i', strtotime($ende));
+    }
+
+    $typ_labels = ['meeting' => 'Meeting', 'event' => 'Event', 'deadline' => 'Deadline'];
+    $typ_label = $typ_labels[$typ] ?? ucfirst($typ);
+
+    $anmelde_html = $this->buildAnmeldeButton($termin, $uid, $monat);
+
+    $has_edit = $termin->access('update');
+    $has_delete = $termin->access('delete');
+
+    return [
+      'id' => $termin->id(),
+      'typ' => $typ,
+      'typ_label' => $typ_label,
+      'titel' => (string) $termin->label(),
+      'datum_display' => $datum_display,
+      'uhrzeit' => $uhrzeit,
+      'ort' => $ort,
+      'beschreibung' => strip_tags($beschreibung),
+      'anmelde_html' => Markup::create($anmelde_html),
+      'has_edit' => $has_edit,
+      'has_delete' => $has_delete,
+      'edit_url' => $has_edit ? Url::fromRoute('entity.teamer_termin.edit_form', ['teamer_termin' => $termin->id()])->toString() : '',
+      'delete_url' => $has_delete ? Url::fromRoute('entity.teamer_termin.delete_form', ['teamer_termin' => $termin->id()])->toString() : '',
+    ];
   }
 
 }

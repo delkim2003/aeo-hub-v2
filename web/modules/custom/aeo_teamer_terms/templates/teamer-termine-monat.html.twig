@@ -1,12 +1,18 @@
 {#
   Template fuer die Teamer-Termine Monatsansicht.
-  Variablen: month_label, prev_url, next_url, weekdays, grid_cells, day_list.
+  Variablen: month_label, prev_url, next_url, can_create, create_url,
+  weekdays, grid_cells, day_list, modals.
 #}
 <div class="teamer-termine-monat">
   <div class="teamer-termine-nav">
-    <a href="{{ prev_url }}" class="teamer-termine-nav-prev" rel="nofollow">‹ Voriger</a>
-    <span class="teamer-termine-nav-current">{{ month_label }}</span>
-    <a href="{{ next_url }}" class="teamer-termine-nav-next" rel="nofollow">Nächster ›</a>
+    <div class="teamer-termine-nav-months">
+      <a href="{{ prev_url }}" class="teamer-termine-nav-prev" rel="nofollow">‹ Voriger</a>
+      <span class="teamer-termine-nav-current">{{ month_label }}</span>
+      <a href="{{ next_url }}" class="teamer-termine-nav-next" rel="nofollow">Nächster ›</a>
+    </div>
+    {% if can_create %}
+      <a href="{{ create_url }}" class="teamer-termine-create-link">+ Termin erstellen</a>
+    {% endif %}
   </div>
 
   <div class="teamer-termine-grid">
@@ -30,4 +36,31 @@
   <div class="teamer-termine-day-list-wrapper">
     {{ day_list }}
   </div>
+
+  {% for modal in modals %}
+    <div class="teamer-termin-modal" id="termin-modal-{{ modal.id }}" hidden>
+      <div class="teamer-termin-modal__overlay" data-modal-close></div>
+      <div class="teamer-termin-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="termin-modal-title-{{ modal.id }}">
+        <button type="button" class="teamer-termin-modal__close" data-modal-close aria-label="Schließen">×</button>
+        <span class="teamer-termin-typ-chip typ-{{ modal.typ }}">{{ modal.typ_label }}</span>
+        <h3 class="teamer-termin-modal__title" id="termin-modal-title-{{ modal.id }}">{{ modal.titel }}</h3>
+        <p class="teamer-termin-modal__meta">{{ modal.datum_display }}, {{ modal.uhrzeit }}</p>
+        {% if modal.ort %}
+          <p class="teamer-termin-modal__meta">{{ modal.ort }}</p>
+        {% endif %}
+        {% if modal.beschreibung %}
+          <p class="teamer-termin-modal__beschreibung">{{ modal.beschreibung }}</p>
+        {% endif %}
+        <div class="teamer-termin-modal__actions">
+          {{ modal.anmelde_html }}
+          {% if modal.has_edit %}
+            <a href="{{ modal.edit_url }}" class="teamer-termin-modal__link">Bearbeiten</a>
+          {% endif %}
+          {% if modal.has_delete %}
+            <a href="{{ modal.delete_url }}" class="teamer-termin-modal__link teamer-termin-modal__link--danger">Löschen</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
 </div>

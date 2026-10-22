@@ -9,8 +9,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
   margin: 0 0 1rem;
   padding: 0.5rem 0;
+}
+.teamer-termine-nav-months {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex: 1;
 }
 .teamer-termine-nav a {
   text-decoration: none;
@@ -25,6 +34,24 @@
 .teamer-termine-nav-current {
   font-weight: 700;
   text-transform: capitalize;
+}
+
+/* „+ Termin erstellen" neben der Monats-Navigation */
+.teamer-termine-create-link {
+  display: inline-block;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: var(--aeo-primary);
+  color: var(--aeo-on-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.teamer-termine-create-link:hover {
+  background: var(--aeo-on-primary-container);
+  color: var(--aeo-on-primary);
 }
 
 /* Monatsraster (Grid 7 Spalten Mo-So) */
@@ -107,6 +134,13 @@
 .teamer-termine-day-list-wrapper {
   margin: 1rem 0;
 }
+/* Jede Termin-Zeile ist klickbar (oeffnet das Modal) */
+.teamer-termine-day-list tr[data-modal-id] {
+  cursor: pointer;
+}
+.teamer-termine-day-list tr[data-modal-id]:hover {
+  background: var(--aeo-surface-container-low);
+}
 
 /* Anmelde-Button als Pill */
 .teamer-termin-anmelden-form {
@@ -153,6 +187,111 @@
   text-decoration: underline;
 }
 
+/* Termin-Modal (Zeilen-Klick) */
+.teamer-termin-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--aeo-gutter);
+}
+.teamer-termin-modal[hidden] {
+  display: none;
+}
+.teamer-termin-modal__overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--aeo-on-surface);
+  opacity: 0.45;
+}
+.teamer-termin-modal__dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - 2 * var(--aeo-gutter));
+  overflow-y: auto;
+  padding: var(--aeo-gutter);
+  background: var(--aeo-surface-container-lowest);
+  border: var(--aeo-hairline);
+  border-radius: var(--aeo-radius);
+  box-shadow: var(--aeo-hover-shadow);
+  color: var(--aeo-on-surface);
+  font-family: var(--hub-body-font);
+}
+.teamer-termin-modal__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--aeo-radius);
+  color: var(--aeo-on-surface-variant);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.teamer-termin-modal__close:hover {
+  background: var(--aeo-surface-container);
+}
+.teamer-termin-modal__title {
+  margin: 12px 0 8px;
+  padding-right: 32px;
+  font-family: var(--hub-headline-font);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: var(--aeo-on-surface);
+}
+.teamer-termin-modal__meta {
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+  color: var(--aeo-on-surface-variant);
+}
+.teamer-termin-modal__beschreibung {
+  margin: 0.75rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--aeo-on-surface);
+}
+.teamer-termin-modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: var(--aeo-hairline);
+}
+.teamer-termin-modal__actions .teamer-termin-teilnehmer-count {
+  margin-left: 0;
+}
+.teamer-termin-modal__link {
+  display: inline-block;
+  padding: 0.35rem 0.9rem;
+  border: var(--aeo-input-border);
+  border-radius: 999px;
+  color: var(--aeo-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  line-height: 1.4;
+}
+.teamer-termin-modal__link:hover {
+  background: var(--aeo-surface-container);
+}
+.teamer-termin-modal__link--danger {
+  color: var(--aeo-error);
+}
+
 /* NextTermineBlock */
 .next-termine-block .next-termin-item {
   display: grid;
@@ -183,7 +322,7 @@
   grid-column: 1 / -1;
 }
 
-/* Mobile: max-width 600px — Tageszelle 48px */
+/* Mobile: max-width 600px — Tageszelle 48px, Modal als Full-Screen-Sheet */
 @media (max-width: 600px) {
   .teamer-termine-monat {
     max-width: 100%;
@@ -202,5 +341,16 @@
   .teamer-termine-grid-dot {
     width: 6px;
     height: 6px;
+  }
+  .teamer-termin-modal {
+    padding: 0;
+    align-items: flex-end;
+  }
+  .teamer-termin-modal__dialog {
+    max-width: 100%;
+    width: 100%;
+    max-height: 92vh;
+    border-radius: var(--aeo-radius) var(--aeo-radius) 0 0;
+    border-bottom: 0;
   }
 }

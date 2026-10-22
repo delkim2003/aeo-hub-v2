@@ -111,7 +111,7 @@
   margin: 0;
 }
 
-/* Suche-Icon (Stitch Z.118) */
+/* Suche: Icon-Button (Stitch Z.118) — sichtbar ist NUR das Icon */
 .navbar__search {
   display: flex;
   align-items: center;
@@ -126,9 +126,77 @@
   transition: color 0.2s ease, background 0.2s ease;
 }
 
-.navbar__search:hover {
+.navbar__search:hover,
+.navbar__search[aria-expanded="true"] {
   color: var(--aeo-primary);
   background: var(--aeo-surface-container);
+}
+
+/* Such-Overlay: Dropdown-Panel unter der Leiste */
+.navbar__search-overlay {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 49;
+  padding: 12px var(--aeo-margin-mobile);
+  background: var(--aeo-surface-container-low);
+  border-bottom: var(--aeo-hairline);
+  box-shadow: var(--aeo-hover-shadow);
+}
+
+.navbar__search-overlay[hidden] {
+  display: none;
+}
+
+.navbar__search-overlay form {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin: 0;
+}
+
+.navbar__search-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  background: var(--aeo-input-bg);
+  border: var(--aeo-input-border);
+  border-radius: var(--aeo-radius);
+  color: var(--aeo-on-surface);
+  font-family: var(--hub-body-font);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.navbar__search-input::placeholder {
+  color: var(--aeo-on-surface-variant);
+}
+
+.navbar__search-input:focus {
+  outline: none;
+  box-shadow: var(--aeo-focus-ring);
+}
+
+.navbar__search-submit {
+  height: 44px;
+  padding: 0 16px;
+  background: var(--aeo-primary);
+  border: 0;
+  border-radius: var(--aeo-radius);
+  color: var(--aeo-on-primary);
+  font-family: var(--hub-body-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.navbar__search-submit:hover {
+  background: var(--aeo-on-primary-container);
 }
 
 /* Hamburger (Mobile) */
@@ -278,6 +346,18 @@
 
   .navbar__actions {
     gap: 24px;
+  }
+
+  /* Such-Overlay als schwebendes Panel rechts unter dem Icon */
+  .navbar__search-overlay {
+    left: auto;
+    right: var(--aeo-margin-desktop);
+    width: min(420px, calc(100vw - 2 * var(--aeo-margin-desktop)));
+    padding: 12px;
+    border: var(--aeo-hairline);
+    border-radius: var(--aeo-radius);
+    box-shadow: var(--aeo-hover-shadow);
+    background: var(--aeo-surface-container-low);
   }
 }
 

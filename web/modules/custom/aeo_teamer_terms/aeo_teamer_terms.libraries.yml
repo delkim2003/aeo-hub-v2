@@ -3,3 +3,7 @@ monatsansicht:
   css:
     theme:
       css/teamer-termine.css: {}
+  js:
+    js/teamer-termine.js: {}
+  dependencies:
+    - core/drupal
