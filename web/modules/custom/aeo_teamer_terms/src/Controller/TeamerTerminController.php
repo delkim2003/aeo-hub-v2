@@ -9,6 +9,7 @@ use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
+use Drupal\Core\Render\Markup;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -222,7 +223,7 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
       ['data' => $ort !== '' ? $ort : '-', 'data-label' => (string) $this->t('Ort')],
       ['data' => $uhrzeit, 'data-label' => (string) $this->t('Uhrzeit')],
       ['data' => $beschreibung_kurz !== '' ? $beschreibung_kurz : '-', 'data-label' => (string) $this->t('Beschreibung')],
-      ['data' => ['#markup' => $aktionen_markup], 'data-label' => (string) $this->t('Aktionen')],
+      ['data' => ['#markup' => Markup::create($aktionen_markup)], 'data-label' => (string) $this->t('Aktionen')],
     ];
   }
 

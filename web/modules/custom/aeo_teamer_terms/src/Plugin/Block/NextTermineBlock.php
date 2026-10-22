@@ -8,6 +8,7 @@ use Drupal\aeo_teamer_terms\Entity\TeamerTermin;
 use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Datetime\DateFormatterInterface;
+use Drupal\Core\Render\Markup;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -92,7 +93,7 @@ final class NextTermineBlock extends BlockBase implements ContainerFactoryPlugin
       $count = $termin->teilnehmerCount();
 
       $items[] = [
-        '#markup' => '<div class="next-termin-item">'
+        '#markup' => Markup::create('<div class="next-termin-item">'
           . '<span class="next-termin-typ typ-' . $typ . '">' . $typ_label . '</span>'
           . '<span class="next-termin-title">' . $termin->label() . '</span>'
           . '<span class="next-termin-datum">' . $datum_display . '</span>'
@@ -100,7 +101,7 @@ final class NextTermineBlock extends BlockBase implements ContainerFactoryPlugin
           . '<span class="next-termin-ort">' . ($ort !== '' ? $ort : '-') . '</span>'
           . $anmelde_html
           . '<span class="next-termin-teilnehmer-count">' . $count . ' Teamer kommen</span>'
-          . '</div>',
+          . '</div>'),
       ];
     }
 
