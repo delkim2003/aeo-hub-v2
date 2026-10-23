@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_teamer_terms\Plugin\Block;
 
 use Drupal\aeo_teamer_terms\Entity\TeamerTermin;
+use Drupal\Component\Utility\Html;
 use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Datetime\DateFormatterInterface;
@@ -94,11 +95,11 @@ final class NextTermineBlock extends BlockBase implements ContainerFactoryPlugin
 
       $items[] = [
         '#markup' => Markup::create('<div class="next-termin-item">'
-          . '<span class="next-termin-typ typ-' . $typ . '">' . $typ_label . '</span>'
-          . '<span class="next-termin-title">' . $termin->label() . '</span>'
-          . '<span class="next-termin-datum">' . $datum_display . '</span>'
-          . '<span class="next-termin-uhrzeit">' . $uhrzeit . ' Uhr</span>'
-          . '<span class="next-termin-ort">' . ($ort !== '' ? $ort : '-') . '</span>'
+          . '<span class="next-termin-typ typ-' . Html::escape($typ) . '">' . Html::escape($typ_label) . '</span>'
+          . '<span class="next-termin-title">' . Html::escape($termin->label()) . '</span>'
+          . '<span class="next-termin-datum">' . Html::escape($datum_display) . '</span>'
+          . '<span class="next-termin-uhrzeit">' . Html::escape($uhrzeit) . ' Uhr</span>'
+          . '<span class="next-termin-ort">' . ($ort !== '' ? Html::escape($ort) : '-') . '</span>'
           . $anmelde_html
           . '<span class="next-termin-teilnehmer-count">' . $count . ' Teamer kommen</span>'
           . '</div>'),

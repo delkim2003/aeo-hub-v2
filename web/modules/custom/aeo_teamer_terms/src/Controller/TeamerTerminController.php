@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_teamer_terms\Controller;
 
 use Drupal\aeo_teamer_terms\Entity\TeamerTermin;
+use Drupal\Component\Utility\Html;
 use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Controller\ControllerBase;
@@ -218,14 +219,14 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
     $edit_html = '';
     if ($termin->access('update')) {
       $edit_url = Url::fromRoute('entity.teamer_termin.edit_form', ['teamer_termin' => $termin->id()]);
-      $edit_html = '<a href="' . $edit_url->toString() . '" class="teamer-termin-edit-link">' . $this->t('Bearbeiten') . '</a>';
+      $edit_html = '<a href="' . Html::escape($edit_url->toString()) . '" class="teamer-termin-edit-link">' . Html::escape((string) $this->t('Bearbeiten')) . '</a>';
     }
 
     $aktionen_markup = $anmelde_html . ($edit_html !== '' ? ' ' . $edit_html : '');
 
     $cells = [
       ['data' => $datum_display, 'data-label' => (string) $this->t('Datum')],
-      ['data' => ['#markup' => '<span class="teamer-termin-typ-chip typ-' . $typ . '">' . $typ_label . '</span>'], 'data-label' => (string) $this->t('Typ')],
+      ['data' => ['#markup' => '<span class="teamer-termin-typ-chip typ-' . Html::escape($typ) . '">' . Html::escape($typ_label) . '</span>'], 'data-label' => (string) $this->t('Typ')],
       ['data' => (string) $termin->label(), 'data-label' => (string) $this->t('Titel')],
       ['data' => $ort !== '' ? $ort : '-', 'data-label' => (string) $this->t('Ort')],
       ['data' => $uhrzeit, 'data-label' => (string) $this->t('Uhrzeit')],
@@ -266,7 +267,7 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
     $button_label = $is_registered ? 'Abmelden' : 'Ich komme';
     $active_class = $is_registered ? ' active' : '';
 
-    $html = '<form method="post" action="' . $action . '" class="teamer-termin-anmelden-form">';
+    $html = '<form method="post" action="' . Html::escape($action) . '" class="teamer-termin-anmelden-form">';
     $html .= '<button type="submit" class="teamer-termin-anmelden-button' . $active_class . '">' . $button_label . '</button>';
     $html .= '</form>';
     $html .= '<span class="teamer-termin-teilnehmer-count">' . $count . ' Teamer kommen</span>';
