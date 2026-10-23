@@ -51,7 +51,7 @@ final class AeoChatService implements AeoChatServiceInterface {
 
     // Price keyword detection for price-aware retrieval and sorting
     $queryLower = mb_strtolower($query);
-    $priceKeywords = ['günstig', 'billig', 'teuer', 'preis', 'kosten', 'kostet'];
+    $priceKeywords = ['günstig', 'guenstig', 'billig', 'teuer', 'preis', 'kosten', 'kostet'];
     $isPriceQuery = FALSE;
     foreach ($priceKeywords as $pk) {
       if (str_contains($queryLower, $pk)) {
@@ -59,6 +59,9 @@ final class AeoChatService implements AeoChatServiceInterface {
         break;
       }
     }
+    // Superlativ-Intent ("guenstigste/teuerste X") = Preis-Reihenfolge;
+    // reine Preisfrage ("Was kostet X?") = Relevanz vor Preis.
+    $isSuperlative = (bool) preg_match('/günstig|guenstig|billig|teuer/iu', $queryLower);
     $priceSortAsc = !preg_match('/teuer/', $queryLower);
 
     $hubId = $this->hubResolver->getHubId();
@@ -184,9 +187,9 @@ final class AeoChatService implements AeoChatServiceInterface {
         }
       }
 
-      // Boost für günstigste Produkte bei Preis-Fragen
-      if ($isPriceQuery && $node->hasField('field_shopify_price') && !$node->get('field_shopify_price')->isEmpty()) {
-        if (in_array($node->id(), $cheapestNids, TRUE)) {
+      // Boost für günstigste Produkte NUR bei Superlativ-Fragen
+      if ($isPriceQuery && $isSuperlative && $node->hasField('field_shopify_price') && !$node->get('field_shopify_price')->isEmpty()) {
+        if (in_array((int) $node->id(), array_map('intval', $cheapestNids), TRUE)) {
           $score += 50;
         }
       }
@@ -317,14 +320,18 @@ final class AeoChatService implements AeoChatServiceInterface {
         return $p > 0 ? (float) $p : 999999.0;
       };
       $dir = $priceSortAsc ? 1 : -1;
-      usort($scored, function (array $a, array $b) use ($priceKey, $dir): int {
-        // Starke Titel-Treffer (bestimmte Produktfragen, z.B. "Was kostet die X?")
-        // gehen IMMER vor die Preissortierung — sonst begraben guenstige
-        // Fallback-Produkte (Bundles, kg-Preis) das konkret gesuchte Produkt.
+      usort($scored, function (array $a, array $b) use ($priceKey, $dir, $isSuperlative): int {
+        // Starke Titel-Treffer zuerst — sonst begraben guenstige/kg-billige
+        // Fallback-Produkte das konkret gesuchte Produkt.
         $ga = ($a['score'] ?? 0) >= 6 ? 0 : 1;
         $gb = ($b['score'] ?? 0) >= 6 ? 0 : 1;
         if ($ga !== $gb) {
           return $ga <=> $gb;
+        }
+        if (!$isSuperlative) {
+          // Preisfrage nach bestimmtem Produkt: Relevanz (Score) vor Preis.
+          $s = ($b['score'] ?? 0) <=> ($a['score'] ?? 0);
+          return $s !== 0 ? $s : $dir * ($priceKey($a) <=> $priceKey($b));
         }
         $cmp = $dir * ($priceKey($a) <=> $priceKey($b));
         return $cmp !== 0 ? $cmp : ($b['score'] ?? 0) <=> ($a['score'] ?? 0);
