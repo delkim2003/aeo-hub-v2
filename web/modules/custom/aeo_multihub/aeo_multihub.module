@@ -347,8 +347,9 @@ function aeo_multihub_page_attachments(array &$attachments): void {
       // Silently skip if JSON-LD generation fails.
     }
   }
-  else {
-    // Site-level JSON-LD for non-node pages (Home, Views, 404, etc.)
+  // Site-level JSON-LD (Organization/WebSite/LocalBusiness) auf ALLEN Seiten —
+  // auch Node-Seiten wie die Startseite (SEO-Befund: nur WebPage vorhanden).
+  {
     try {
       $siteJsonLd = \Drupal::service('aeo_hub.jsonld_generator')->generateSiteJsonLd();
       if (!empty($siteJsonLd['@graph'])) {

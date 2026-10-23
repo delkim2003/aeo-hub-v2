@@ -794,6 +794,16 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     if (!$node->id()) {
       return '';
     }
+    // Front-Page-Node: canonical ist die Startseiten-URL (z.B. /de), nicht der
+    // Node-Alias (/de/page/startseite) — SEO-Abgleich mit <link rel=canonical>.
+    $front = (string) \Drupal::config('system.site')->get('page.front');
+    if ($front === '/node/' . $node->id()) {
+      $lang = $node->hasField('langcode') ? $node->language() : NULL;
+      return Url::fromRoute('<front>', [], [
+        'absolute' => TRUE,
+        'language' => $lang,
+      ])->toString();
+    }
     return $node->toUrl('canonical', ['absolute' => TRUE])->toString();
   }
 
