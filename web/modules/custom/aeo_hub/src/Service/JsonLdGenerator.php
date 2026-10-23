@@ -409,11 +409,22 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         ];
       }
 
+      $publisher = $this->getOrganizationData();
+      unset($publisher['@context']);
+      if (empty($publisher)) {
+        $publisher = [
+          '@type' => 'Organization',
+          'name' => 'Watercraft',
+          'url' => Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString(),
+        ];
+      }
+
       $jsonLd = [
         '@context' => 'https://schema.org',
         '@type' => $schemaType,
         'headline' => $node->getTitle(),
         'author' => $authorData,
+        'publisher' => $publisher,
         'datePublished' => date('c', (int) $node->getCreatedTime()),
         'dateModified' => date('c', (int) $node->getChangedTime()),
         'url' => $canonicalUrl,
