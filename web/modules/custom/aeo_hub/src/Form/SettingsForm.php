@@ -194,7 +194,7 @@ final class SettingsForm extends ConfigFormBase {
     $response = curl_exec($ch);
     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $error = curl_error($ch);
-    curl_close($ch);
+    curl_close($ch); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated
 
     if ($error) {
       return ['valid' => FALSE, 'status' => 'unreachable', 'detail' => $error];

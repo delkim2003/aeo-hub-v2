@@ -8,7 +8,7 @@ use Drupal\media\OEmbed\Resource;
 use Drupal\media\OEmbed\ResourceFetcherInterface;
 
 /**
- *
+ * Decorates the OEmbed resource fetcher to rewrite YouTube URLs.
  */
 final class NocookieResourceFetcher implements ResourceFetcherInterface {
 
@@ -17,7 +17,7 @@ final class NocookieResourceFetcher implements ResourceFetcherInterface {
   ) {}
 
   /**
-   *
+   * Fetches the OEmbed resource and rewrites YouTube embed URLs.
    */
   public function fetchResource($url) {
     $resource = $this->inner->fetchResource($url);

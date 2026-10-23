@@ -11,6 +11,9 @@ use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
+/**
+ * Reward redeem form.
+ */
 final class RewardRedeemForm extends FormBase {
 
   public function __construct(
@@ -19,6 +22,9 @@ final class RewardRedeemForm extends FormBase {
   ) {
   }
 
+  /**
+   * {@inheritdoc}
+   */
   public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('entity_type.manager'),
@@ -26,13 +32,15 @@ final class RewardRedeemForm extends FormBase {
     );
   }
 
+  /**
+   * {@inheritdoc}
+   */
   public function getFormId(): string {
     return 'aeo_reward_redeem';
   }
 
   /**
-   * Form-Cache serialisiert Instanzen; typisierte DI-Properties bleiben sonst
-   * uninitialized (Fatal) — nach jeder Unserialisierung neu aus dem Container setzen.
+   * Re-initializes DI properties from the container after unserialization.
    */
   public function __wakeup(): void {
     $c = \Drupal::getContainer();
@@ -40,6 +48,9 @@ final class RewardRedeemForm extends FormBase {
     $this->creditService = $c->get('aeo_challenges.credit_service');
   }
 
+  /**
+   * {@inheritdoc}
+   */
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $account = $this->currentUser();
     $userId = (int) $account->id();
@@ -54,7 +65,11 @@ final class RewardRedeemForm extends FormBase {
       $cost = (int) ($reward->get('credits_cost')->value ?? 0);
       $rows[] = [
         ['data' => $reward->label(), 'data-label' => (string) $this->t('Belohnung')],
-        ['data' => ['#markup' => Xss::filter((string) ($reward->get('description')->value ?? ''))], 'data-label' => (string) $this->t('Beschreibung')],
+        ['data' => [
+          '#markup' => Xss::filter(
+            (string) ($reward->get('description')->value ?? '')
+          ),
+        ], 'data-label' => (string) $this->t('Beschreibung')],
         ['data' => $cost, 'data-label' => (string) $this->t('Kosten')],
       ];
     }
@@ -104,6 +119,9 @@ final class RewardRedeemForm extends FormBase {
     return $form;
   }
 
+  /**
+   * {@inheritdoc}
+   */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $account = $this->currentUser();
     $userId = (int) $account->id();
@@ -133,4 +151,5 @@ final class RewardRedeemForm extends FormBase {
 
     $form_state->setRedirect('aeo_challenges.teamer_redeem');
   }
+
 }

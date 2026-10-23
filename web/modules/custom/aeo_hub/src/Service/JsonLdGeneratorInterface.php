@@ -8,42 +8,42 @@ use Drupal\node\NodeInterface;
 use Drupal\taxonomy\Entity\Term;
 
 /**
- *
+ * Defines the JSON-LD generator interface.
  */
 interface JsonLdGeneratorInterface {
 
   /**
-   *
+   * Generates product JSON-LD for a node.
    */
   public function generateProductJsonLd(NodeInterface $node): array;
 
   /**
-   *
+   * Generates site-wide JSON-LD data.
    */
   public function generateSiteJsonLd(): array;
 
   /**
-   *
+   * Generates article JSON-LD for a node.
    */
   public function generateArticleJsonLd(NodeInterface $node): array;
 
   /**
-   *
+   * Generates FAQPage JSON-LD for a node.
    */
   public function generateFaqPageJsonLd(NodeInterface $node): array;
 
   /**
-   *
+   * Generates Person JSON-LD for a node.
    */
   public function generatePersonJsonLd(NodeInterface $node): array;
 
   /**
-   *
+   * Generates BreadcrumbList JSON-LD.
    */
   public function generateBreadcrumbList(): array;
 
   /**
-   *
+   * Generates all JSON-LD for a node.
    */
   public function generateForNode(NodeInterface $node): string;
 

@@ -10,7 +10,7 @@ use Drupal\Core\State\StateInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- *
+ * Provides chat budget tracking and enforcement.
  */
 final class ChatBudgetService implements ChatBudgetServiceInterface {
 
@@ -30,8 +30,10 @@ final class ChatBudgetService implements ChatBudgetServiceInterface {
   }
 
   /**
-   * Pseudonymisierter Key-Hash: SHA-256+HMAC mit Drupal-Hash-Salt
-   * (MD5 war gebrochen/Rainbow-Table-anfaellig — Audit S-P1.3).
+   * Pseudonymisierter Key-Hash: SHA-256+HMAC mit Drupal-Hash-Salt (MD5 war gebrochen — Audit S-P1.3).
+   *
+   * @return string
+   *   The hashed key.
    */
   private function hashKey(string $clientKey): string {
     $salt = (string) Settings::get('hash_salt', '');
@@ -39,7 +41,7 @@ final class ChatBudgetService implements ChatBudgetServiceInterface {
   }
 
   /**
-   *
+   * Checks if a client is under the budget limit.
    */
   public function isAllowed(string $clientKey): bool {
     try {
@@ -80,7 +82,7 @@ final class ChatBudgetService implements ChatBudgetServiceInterface {
   }
 
   /**
-   *
+   * Increments the token counter for a client.
    */
   public function increment(string $clientKey, int $tokens): void {
     try {
@@ -103,7 +105,7 @@ final class ChatBudgetService implements ChatBudgetServiceInterface {
   }
 
   /**
-   *
+   * Returns current usage statistics.
    */
   public function getUsage(): array {
     $config = $this->configFactory->get('aeo_hub.settings');

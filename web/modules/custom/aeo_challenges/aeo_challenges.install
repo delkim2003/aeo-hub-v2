@@ -2,9 +2,12 @@
 
 /**
  * @file
+ * Install hooks for the AEO Challenges module.
  */
 
 declare(strict_types=1);
+
+use Drupal\aeo_challenges\Service\ChallengeProgressService;
 
 /**
  * Protect entity data tables from being dropped on module uninstall.
@@ -118,8 +121,9 @@ function aeo_challenges_schema() {
 }
 
 /**
- * Create the aeo_challenge_completions table (was referenced by
- * ChallengeCompletionService but never created).
+ * Create the aeo_challenge_completions table that was missing.
+ *
+ * Was referenced by ChallengeCompletionService but never created.
  */
 function aeo_challenges_update_8001(&$sandbox): void {
   $schema = \Drupal::database()->schema();
@@ -135,7 +139,17 @@ function aeo_challenges_update_8002(&$sandbox) {
   $manager = \Drupal::entityDefinitionUpdateManager();
   $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('team_challenge');
   $schema = \Drupal::database()->schema();
-  foreach (['credits_per_unit', 'bonus_credits', 'target_units', 'unit', 'bonus_mode', 'content_types', 'completed_at', 'mix_enabled', 'mix_factor_percent'] as $field_name) {
+  foreach ([
+    'credits_per_unit',
+    'bonus_credits',
+    'target_units',
+    'unit',
+    'bonus_mode',
+    'content_types',
+    'completed_at',
+    'mix_enabled',
+    'mix_factor_percent',
+  ] as $field_name) {
     if (empty($fields[$field_name]) || $schema->fieldExists('team_challenge', $field_name)) {
       continue;
     }
@@ -158,13 +172,23 @@ function aeo_challenges_update_8002(&$sandbox) {
     foreach ($empty_rows as $row) {
       $mapped = $metric_map[$row->metric] ?? '';
       if ($mapped !== '') {
-        $db->query('UPDATE {team_challenge} SET content_types = :ct WHERE id = :id', [':ct' => $mapped, ':id' => $row->id]);
+        $db->query(
+          'UPDATE {team_challenge} SET content_types = :ct WHERE id = :id',
+          [':ct' => $mapped, ':id' => $row->id]
+        );
       }
     }
   }
   $db->query("UPDATE {team_challenge} SET content_types = 'blog,product,promotion,event' WHERE content_types IS NULL OR content_types = ''");
 
-  $status_map = ['draft' => 'draft', 'active' => 'active', 'frozen' => 'frozen', 'completed' => 'completed', 'archived' => 'archived', 'expired' => 'archived'];
+  $status_map = [
+    'draft' => 'draft',
+    'active' => 'active',
+    'frozen' => 'frozen',
+    'completed' => 'completed',
+    'archived' => 'archived',
+    'expired' => 'archived',
+  ];
   $rows = $db->query('SELECT id, status FROM {team_challenge}')->fetchAll();
   foreach ($rows as $row) {
     if (isset($status_map[$row->status])) {
@@ -172,9 +196,15 @@ function aeo_challenges_update_8002(&$sandbox) {
     }
     else {
       $new_status = 'archived';
-      \Drupal::logger('aeo_challenges')->warning('Challenge @id hat einen ungültigen Status @status und wurde auf archived gesetzt.', ['@id' => $row->id, '@status' => $row->status]);
+      \Drupal::logger('aeo_challenges')->warning(
+        'Challenge @id hat einen ungültigen Status @status und wurde auf archived gesetzt.',
+        ['@id' => $row->id, '@status' => $row->status]
+      );
     }
-    $db->query('UPDATE {team_challenge} SET status = :status WHERE id = :id', [':status' => $new_status, ':id' => $row->id]);
+    $db->query(
+      'UPDATE {team_challenge} SET status = :status WHERE id = :id',
+      [':status' => $new_status, ':id' => $row->id]
+    );
   }
 
   $db->query("UPDATE {team_challenge} SET bonus_mode = 'equal', mix_enabled = 0, mix_factor_percent = 30");
@@ -182,7 +212,10 @@ function aeo_challenges_update_8002(&$sandbox) {
   if ($schema->fieldExists('team_challenge', 'reward_id')) {
     $reward_rows = $db->query('SELECT id, reward_id FROM {team_challenge} WHERE reward_id <> 0')->fetchAll();
     foreach ($reward_rows as $row) {
-      \Drupal::logger('aeo_challenges')->warning('Challenge @id verweist auf reward_id @reward_id; bitte manuell prüfen.', ['@id' => $row->id, '@reward_id' => $row->reward_id]);
+      \Drupal::logger('aeo_challenges')->warning(
+        'Challenge @id verweist auf reward_id @reward_id; bitte manuell prüfen.',
+        ['@id' => $row->id, '@reward_id' => $row->reward_id]
+      );
     }
   }
 
@@ -228,13 +261,19 @@ function aeo_challenges_update_8003(&$sandbox) {
 }
 
 /**
- * Spalten status/bonus_mode verlustfrei auf varchar(255) erweitern,
- * Schema-Daten aktualisieren und Form-Display mit korrekter ID anlegen.
+ * Extend status/bonus_mode columns to varchar(255) losslessly.
+ *
+ * Update schema data and install form display with correct ID.
  */
 function aeo_challenges_update_8004(&$sandbox) {
   $schema = \Drupal::database()->schema();
   $schema->changeField('team_challenge', 'status', 'status', ['type' => 'varchar', 'length' => 255, 'not null' => FALSE]);
-  $schema->changeField('team_challenge', 'bonus_mode', 'bonus_mode', ['type' => 'varchar', 'length' => 255, 'not null' => FALSE]);
+  $schema->changeField(
+    'team_challenge',
+    'bonus_mode',
+    'bonus_mode',
+    ['type' => 'varchar', 'length' => 255, 'not null' => FALSE]
+  );
 
   $repo = \Drupal::service('entity.last_installed_schema.repository');
   $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('team_challenge');
@@ -404,6 +443,10 @@ function aeo_challenges_update_8009(&$sandbox) {
   \Drupal::entityTypeManager()->clearCachedDefinitions();
   return t('S6: start_date/end_date → datetime (date-only), Spalte neu angelegt.');
 }
+
+/**
+ * Install S4 fields: team_challenge_id on node, total_credits/frozen_at on team_challenge.
+ */
 function aeo_challenges_update_8007(&$sandbox) {
   $manager = \Drupal::entityDefinitionUpdateManager();
   $schema_repo = \Drupal::service('entity.last_installed_schema.repository');
@@ -462,8 +505,9 @@ function aeo_challenges_update_8010(&$sandbox) {
 }
 
 /**
- * T22.7a Ledger-Journal: team_credit redemption_id/reverses_id installieren
- * und Alt-Daten-Abgleich (expireCredits-Logik 2f) einmalig ausfuehren.
+ * T22.7a Ledger: install redemption_id/reverses_id on team_credit.
+ *
+ * Run one-time legacy data alignment (expireCredits logic 2f).
  */
 function aeo_challenges_update_8011(&$sandbox) {
   $manager = \Drupal::entityDefinitionUpdateManager();
@@ -498,7 +542,7 @@ function aeo_challenges_update_8011(&$sandbox) {
  */
 function aeo_challenges_update_8012(&$sandbox) {
   $db = \Drupal::database();
-  $definitions = \Drupal\aeo_challenges\Service\ChallengeProgressService::getMetricDefinitions();
+  $definitions = ChallengeProgressService::getMetricDefinitions();
 
   $sandbox['metrics_migrated'] = 0;
   $sandbox['zero_credit_rows'] = 0;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_hub\Exception;
 
 /**
- *
+ * Exception thrown for LLM-related errors.
  */
 class LlmException extends \RuntimeException {
 

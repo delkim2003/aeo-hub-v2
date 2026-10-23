@@ -18,7 +18,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * - view:        erlaubt fuer alle mit 'view teamer terms'
  * - create:      erlaubt fuer alle mit 'create teamer terms'
  * - update:      erlaubt fuer Owner mit 'edit own teamer terms' ODER Admins
- * - delete:      erlaubt fuer Owner mit 'delete own teamer terms' ODER Admins
+ * - delete:      erlaubt fuer Owner mit 'delete own teamer terms' ODER Admins.
  */
 final class TeamerTerminAccessControlHandler extends EntityAccessControlHandler implements EntityHandlerInterface {
 

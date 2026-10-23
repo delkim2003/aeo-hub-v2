@@ -69,8 +69,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
   }
 
   /**
-   * Form-Cache serialisiert Instanzen; typisierte DI-Properties bleiben sonst
-   * uninitialized (Fatal) — nach jeder Unserialisierung neu aus dem Container setzen.
+   * Re-initializes DI properties from the container after unserialization.
    */
   public function __wakeup(): void {
     $c = \Drupal::getContainer();
@@ -263,7 +262,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
       }
     }
 
-    $this->messenger()->addStatus($this->t('Einre' . 'ichung wurde nachgebessert.'));
+    $this->messenger()->addStatus($this->t('Einreichung wurde nachgebessert.'));
     $form_state->setRedirect('aeo_challenges.teamer_submissions');
   }
 

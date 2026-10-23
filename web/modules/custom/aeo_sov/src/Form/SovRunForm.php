@@ -17,9 +17,32 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 final class SovRunForm extends FormBase {
 
+  /**
+   * Static batch runner for measurement steps.
+   *
+   * @var \Drupal\aeo_sov\Service\SovRunner
+   */
   private static SovRunner $batchRunner;
+
+  /**
+   * Static batch scorer for scoring rows.
+   *
+   * @var \Drupal\aeo_sov\Service\SovScorer
+   */
   private static SovScorer $batchScorer;
+
+  /**
+   * Static batch run state tracker.
+   *
+   * @var \Drupal\aeo_sov\Service\SovRunState
+   */
   private static SovRunState $batchRunState;
+
+  /**
+   * Static messenger for batch feedback.
+   *
+   * @var \Drupal\Core\Messenger\MessengerInterface
+   */
   private static MessengerInterface $batchMessenger;
 
   public function __construct(
@@ -28,7 +51,7 @@ final class SovRunForm extends FormBase {
   ) {}
 
   /**
-   *
+   * Creates the form instance with injected services.
    */
   public static function create(ContainerInterface $container): static {
     $runner = $container->get('aeo_sov.sov_runner');

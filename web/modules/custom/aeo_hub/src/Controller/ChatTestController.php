@@ -7,12 +7,12 @@ namespace Drupal\aeo_hub\Controller;
 use Drupal\Core\Controller\ControllerBase;
 
 /**
- *
+ * Provides a test page for the chat widget.
  */
 final class ChatTestController extends ControllerBase {
 
   /**
-   *
+   * Renders the chat test page.
    */
   public function page(): array {
     return [

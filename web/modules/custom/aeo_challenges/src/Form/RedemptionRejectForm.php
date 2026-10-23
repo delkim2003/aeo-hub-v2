@@ -11,6 +11,9 @@ use Drupal\Core\Url;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
+/**
+ * Rejection form for redemptions.
+ */
 final class RedemptionRejectForm extends FormBase {
 
   public function __construct(
@@ -19,6 +22,9 @@ final class RedemptionRejectForm extends FormBase {
   ) {
   }
 
+  /**
+   * {@inheritdoc}
+   */
   public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('aeo_challenges.credit_service'),
@@ -26,13 +32,15 @@ final class RedemptionRejectForm extends FormBase {
     );
   }
 
+  /**
+   * {@inheritdoc}
+   */
   public function getFormId(): string {
     return 'redemption_reject_form';
   }
 
   /**
-   * Form-Cache serialisiert Instanzen; typisierte DI-Properties bleiben sonst
-   * uninitialized (Fatal) — nach jeder Unserialisierung neu aus dem Container setzen.
+   * Re-initializes DI properties from the container after unserialization.
    */
   public function __wakeup(): void {
     $c = \Drupal::getContainer();
@@ -40,6 +48,9 @@ final class RedemptionRejectForm extends FormBase {
     $this->logger = $c->get('logger.channel.aeo_challenges');
   }
 
+  /**
+   * {@inheritdoc}
+   */
   public function buildForm(array $form, FormStateInterface $form_state, ?int $redemption_id = NULL): array {
     $form['redemption_id'] = [
       '#type' => 'value',
@@ -68,6 +79,9 @@ final class RedemptionRejectForm extends FormBase {
     return $form;
   }
 
+  /**
+   * {@inheritdoc}
+   */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $redemptionId = (int) $form_state->getValue('redemption_id');
     if ($redemptionId <= 0) {

@@ -8,7 +8,7 @@ use Drupal\aeo_multihub\Entity\Hub;
 use Drupal\Component\Utility\UrlHelper;
 
 /**
- *
+ * Provides social profile links from hub configuration.
  */
 final class AeoSocialLinksService implements AeoSocialLinksServiceInterface {
 
@@ -35,7 +35,7 @@ final class AeoSocialLinksService implements AeoSocialLinksServiceInterface {
   ];
 
   /**
-   *
+   * Returns filled social links for a hub in display order.
    */
   public function getSocialLinks(Hub $hub): array {
     $links = [];
@@ -64,7 +64,7 @@ final class AeoSocialLinksService implements AeoSocialLinksServiceInterface {
   }
 
   /**
-   *
+   * Returns the number of active (filled) social links for a hub.
    */
   public function getActiveSocialCount(Hub $hub): int {
     return count($this->getSocialLinks($hub));

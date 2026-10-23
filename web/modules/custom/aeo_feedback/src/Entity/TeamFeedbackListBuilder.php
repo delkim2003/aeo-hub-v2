@@ -41,14 +41,14 @@ final class TeamFeedbackListBuilder extends EntityListBuilder {
       'frage' => 'Frage',
     ];
     $cat = (string) ($entity->get('category')->value ?? '');
-    $category_label = isset($category_labels[$cat]) ? $category_labels[$cat] : $cat;
+    $category_label = $category_labels[$cat] ?? $cat;
 
     $status_labels = [
       'open' => 'Offen',
       'resolved' => 'Erledigt',
     ];
     $st = (string) ($entity->get('status')->value ?? '');
-    $status_label = isset($status_labels[$st]) ? $status_labels[$st] : $st;
+    $status_label = $status_labels[$st] ?? $st;
 
     $user_id = (int) ($entity->get('uid')->target_id ?? 0);
     $account = $user_id ? \Drupal::entityTypeManager()->getStorage('user')->load($user_id) : NULL;

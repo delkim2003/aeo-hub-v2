@@ -7,7 +7,7 @@ namespace Drupal\aeo_hub\Service;
 use Drupal\node\NodeInterface;
 
 /**
- *
+ * Generates AEO answers using the LLM client.
  */
 final class AnswerGenerator implements AnswerGeneratorInterface {
 
@@ -16,7 +16,7 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
   ) {}
 
   /**
-   *
+   * Generates and saves an answer for a node.
    */
   public function generate(NodeInterface $node): string {
     try {
@@ -58,7 +58,7 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
   }
 
   /**
-   *
+   * Generates an answer without saving.
    */
   public function generateWithoutSave(NodeInterface $node): string {
     try {
@@ -93,7 +93,7 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
   }
 
   /**
-   *
+   * Generates an answer from raw title and body data.
    */
   public function generateFromData(string $title, string $body): string {
     try {

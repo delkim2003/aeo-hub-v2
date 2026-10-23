@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Service;
 
-use Drupal\aeo_challenges\Service\NotificationServiceInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;

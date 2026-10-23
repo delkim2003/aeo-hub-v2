@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_analytics\Controller;
 
+use Drupal\paragraphs\Entity\Paragraph;
 use Drupal\aeo_analytics\Service\ScoreCalculatorInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -13,7 +14,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- *
+ * Controller for live SEO/GEO score analysis.
  */
 final class LiveScoreController extends ControllerBase {
 
@@ -26,7 +27,7 @@ final class LiveScoreController extends ControllerBase {
   }
 
   /**
-   *
+   * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): static {
     return new static(
@@ -37,7 +38,7 @@ final class LiveScoreController extends ControllerBase {
   }
 
   /**
-   *
+   * Analyzes content via POST and returns a live AEO score.
    */
   public function analyze(Request $request): JsonResponse {
     // Route restricted to POST via routing YAML; explicit guard for D11.4 method-check bypass.
@@ -90,7 +91,7 @@ final class LiveScoreController extends ControllerBase {
         if (!is_array($item)) {
           continue;
         }
-        $p = \Drupal\paragraphs\Entity\Paragraph::create([
+        $p = Paragraph::create([
           'type' => 'faq_item',
           'field_question' => strip_tags($item['question'] ?? ''),
           'field_answer' => strip_tags($item['answer'] ?? ''),
@@ -168,8 +169,7 @@ final class LiveScoreController extends ControllerBase {
   }
 
   /**
-   * Liefert für einen einzelnen Faktor den Vorschlag mit
-   * factor/problem/why/how, abgeleitet aus name und detail.
+   * Provides suggestion for a single factor with factor/problem/why/how derived from name and detail.
    */
   private function buildSuggestion(array $factor): array {
     $name = (string) ($factor['name'] ?? '');
@@ -221,7 +221,8 @@ final class LiveScoreController extends ControllerBase {
     $length = $this->intFromDetail($detail, ['len', 'length', 'chars', 'char_count', 'answer_length', 'answer_chars']);
     if ($length <= 0) {
       $problem = 'Das AEO Answer-Feld ist leer.';
-    } else {
+    }
+    else {
       $problem = sprintf('Dein AEO Answer hat %d Zeichen (Ziel: 50–300).', $length);
     }
     $why = 'Antwort-KIs wie ChatGPT, Gemini oder Perplexity lesen dieses Feld als direkte Zitatquelle. Eine klare, kompakte Kernaussage von 50 bis 300 Zeichen landet als erstes in der KI-Antwort und zusätzlich als FAQ-Schema in den Google-Suchergebnissen.';
@@ -237,7 +238,8 @@ final class LiveScoreController extends ControllerBase {
     $complete = $this->intFromDetail($detail, ['complete', 'completed', 'complete_count', 'completed_count']);
     if ($items <= 0) {
       $problem = 'Es sind keine FAQ-Fragen angelegt (Ziel: ab 2 vollständige).';
-    } else {
+    }
+    else {
       $problem = sprintf('%d von %d FAQ-Fragen sind vollständig (Frage ab 10 Zeichen, Antwort ab 40 Zeichen).', $complete, $items);
     }
     $why = 'FAQ-Paare aus Frage und Antwort landen als FAQ-Schema in den Google-Suchergebnissen und werden von Antwort-KIs bevorzugt als Zitat übernommen, weil sie exakt dem Frage-Antwort-Aufbau der KIs entsprechen.';
@@ -251,13 +253,18 @@ final class LiveScoreController extends ControllerBase {
   private function suggestionHeadings(array $detail): array {
     $h2 = $this->intFromDetail($detail, ['h2', 'h2_count', 'headings', 'heading_count']);
     $h3 = $this->intFromDetail($detail, ['h3', 'h3_count']);
-    $questionH2 = $this->intFromDetail($detail, ['question_h2', 'questions', 'question_count', 'questions_count', 'as_questions']);
+    $questionH2 = $this->intFromDetail($detail, [
+      'question_h2', 'questions', 'question_count', 'questions_count',
+      'as_questions',
+    ]);
     $total = $h2 + $h3;
     if ($total <= 0) {
       $problem = 'Dein Text hat keine Überschriften (Ziel: ab 2 H2, davon eine als Frage).';
-    } elseif ($questionH2 <= 0) {
+    }
+    elseif ($questionH2 <= 0) {
       $problem = sprintf('Keine deiner %d Überschriften ist als Frage formuliert.', $total);
-    } else {
+    }
+    else {
       $problem = sprintf('Nur %d von %d Überschriften ist als Frage formuliert.', $questionH2, $total);
     }
     $why = 'Frage-Antwort-Paare unter H2-Überschriften landen als FAQ-Schema in den Google-Suchergebnissen und werden von Antwort-KIs bevorzugt als Zitat genommen, weil sie exakt dem Frage-Antwort-Aufbau der KIs entsprechen.';
@@ -275,7 +282,8 @@ final class LiveScoreController extends ControllerBase {
     $tables = $this->intFromDetail($detail, ['tables', 'table_count']);
     if ($words < 800) {
       $problem = sprintf('Dein Text hat %d Wörter. Die Punkte für Textlänge gibt es gestaffelt: ab 300 Wörtern erste Punkte, ab 500 die Hälfte, volle Punkte erst ab 800.', $words);
-    } else {
+    }
+    else {
       $structure = $lists + $tables;
       $problem = sprintf('Dein Text hat %d Wörter, aber nur %d Absätze und %d strukturierte Elemente (Listen/Tabellen).', $words, $paragraphs, $structure);
     }
@@ -292,9 +300,11 @@ final class LiveScoreController extends ControllerBase {
     $direct = $this->intFromDetail($detail, ['direct', 'direct_count', 'direct_answers', 'direct_answer_count']);
     if ($h2 <= 0) {
       $problem = 'Dein Text hat keine H2-Überschrift mit einem direkten Antwort-Absatz (max. 400 Zeichen).';
-    } elseif ($direct <= 0) {
+    }
+    elseif ($direct <= 0) {
       $problem = sprintf('Keine deiner %d H2-Überschriften hat darunter einen kurzen Antwort-Absatz (max. 400 Zeichen).', $h2);
-    } else {
+    }
+    else {
       $problem = sprintf('Nur %d von %d H2-Überschriften hat darunter einen kurzen Antwort-Absatz (max. 400 Zeichen).', $direct, $h2);
     }
     $why = 'Antwort-KIs zitieren Kernaussagen à 40 bis 60 Wörter, die direkt unter einer Frage- oder Themen-Überschrift stehen, besonders häufig. Ein kurzer Antwort-Absatz unter jeder H2 liefert der KI sofort verwertbaren Stoff.';
@@ -312,7 +322,8 @@ final class LiveScoreController extends ControllerBase {
     }
     if ($keywords === []) {
       $problem = 'Dein Titel enthält keine brauchbaren Keyword-Anker – jedes Titelwort muss länger als 4 Zeichen sein.';
-    } else {
+    }
+    else {
       $list = implode(', ', $keywords);
       $problem = sprintf('Die Titelwörter %s stehen nicht gleichzeitig im Fließtext, im AEO-Answer und in einer H2-Überschrift.', $list);
     }
@@ -328,7 +339,8 @@ final class LiveScoreController extends ControllerBase {
     $length = $this->intFromDetail($detail, ['len', 'length', 'chars', 'title_length', 'title_chars']);
     if ($length <= 0) {
       $problem = 'Dein Beitrag hat keinen Titel.';
-    } else {
+    }
+    else {
       $problem = sprintf('Dein Titel ist %d Zeichen lang (Ziel: 30–65).', $length);
     }
     $why = 'Der Titel ist das erste Element im JSON-LD-Schema und bestimmt, wie dein Beitrag in KI-Antworten und Google-Suchergebnissen betitelt wird. Ein konkreter Titel mit 30 bis 65 Zeichen klickt besser und wird genauer zugeordnet.';
@@ -343,7 +355,8 @@ final class LiveScoreController extends ControllerBase {
     $count = $this->intFromDetail($detail, ['internal', 'internal_count', 'internal_links', 'count', 'links']);
     if ($count <= 0) {
       $problem = 'Keine interne Verlinkung gefunden.';
-    } else {
+    }
+    else {
       $problem = sprintf('Dein Text hat nur %d interne Links (Ziel: ab 2).', $count);
     }
     $why = 'Interne Links führen Crawler und Leser tiefer in verwandte Beiträge und zeigen Zusammenhänge. Das stärkt die Sichtbarkeit einzelner Seiten und hilft Antwort-KIs, den Kontext schneller aufzubauen.';
@@ -359,9 +372,11 @@ final class LiveScoreController extends ControllerBase {
     $withAlt = $this->intFromDetail($detail, ['with_alt', 'with_alt_count', 'alt_count', 'images_with_alt']);
     if ($images <= 0) {
       $problem = 'Dein Text enthält kein Bild (Ziel: ab 1, mit Alt-Text).';
-    } elseif ($withAlt < $images) {
+    }
+    elseif ($withAlt < $images) {
       $problem = sprintf('Nur %d von %d Bildern haben einen Alt-Text.', $withAlt, $images);
-    } else {
+    }
+    else {
       $problem = sprintf('Dein Text hat %d Bild(er) – alle mit Alt-Text; ergänze falls nötig weitere passende Bilder.', $images);
     }
     $why = 'Bilder mit beschreibendem Alt-Text erscheinen in der Bildersuche und geben Antwort-KIs zusätzlichen Kontext. Ein Beitrag mit passendem Bild wird in Google-Ergebnissen häufiger angeklickt.';
@@ -396,7 +411,8 @@ final class LiveScoreController extends ControllerBase {
     $count = $this->intFromDetail($detail, ['count', 'tags', 'tag_count']);
     if ($count <= 0) {
       $problem = 'Es sind keine Tags vergeben (Ziel: ab 2).';
-    } else {
+    }
+    else {
       $problem = sprintf('Es ist nur %d Tag vergeben (Ziel: ab 2).', $count);
     }
     $why = 'Tags ordnen deinen Beitrag thematisch ein und helfen Antwort-KIs sowie Google, verwandte Inhalte zu verknüpfen. Mindestens zwei Tags pro Beitrag stärken die thematische Gruppierung und die interne Verlinkung.';
@@ -411,7 +427,8 @@ final class LiveScoreController extends ControllerBase {
     $count = $this->intFromDetail($detail, ['count', 'products', 'product_count', 'embeds', 'embed_count']);
     if ($count <= 0) {
       $problem = 'Es ist keine Produkt-Empfehlung eingebettet.';
-    } else {
+    }
+    else {
       $problem = sprintf('Es ist nur %d Produkt-Empfehlung eingebettet (Ziel: ab 1).', $count);
     }
     $why = 'Konkrete Produktempfehlungen machen deinen Beitrag kaufrelevant — KIs und Google bevorzugen Inhalte mit klarer Lösung inkl. Produkt.';

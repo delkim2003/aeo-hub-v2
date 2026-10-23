@@ -224,7 +224,7 @@ final class ChallengeCompletionService implements ChallengeCompletionServiceInte
    * @param int $pot
    *   The bonus pot.
    * @param string $mode
-   *   'equal' or 'proportional'.
+   *   'Equal' or 'proportional'.
    *
    * @return array
    *   Mapping of user ID => credits.

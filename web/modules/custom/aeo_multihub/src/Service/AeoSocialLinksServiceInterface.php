@@ -15,6 +15,7 @@ interface AeoSocialLinksServiceInterface {
    * Returns the filled social links for a hub, in display order.
    *
    * @return list<array{platform: string, label: string, url: string, icon: string}>
+   *   Social links in display order with platform, label, URL, and icon.
    */
   public function getSocialLinks(Hub $hub): array;
 

@@ -17,7 +17,7 @@ use Drupal\taxonomy\Entity\Term;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
- *
+ * Generates JSON-LD structured data for the hub.
  */
 final class JsonLdGenerator implements JsonLdGeneratorInterface {
 
@@ -31,7 +31,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
   ) {}
 
   /**
-   *
+   * Generates product JSON-LD for a node.
    */
   public function generateProductJsonLd(NodeInterface $node): array {
     if ($node->bundle() !== 'product') {
@@ -111,7 +111,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
   }
 
   /**
-   *
+   * Generates site-wide JSON-LD data.
    */
   public function generateSiteJsonLd(): array {
     try {
@@ -245,7 +245,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
   }
 
   /**
-   *
+   * Generates Person JSON-LD for an author node.
    */
   public function generatePersonJsonLd(NodeInterface $node): array {
     if ($node->bundle() !== 'autor') {
@@ -330,7 +330,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
   }
 
   /**
-   *
+   * Generates Article JSON-LD for a node.
    */
   public function generateArticleJsonLd(NodeInterface $node): array {
     $bundle = $node->bundle();
@@ -492,7 +492,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
   }
 
   /**
-   *
+   * Generates FAQPage JSON-LD for an FAQ node.
    */
   public function generateFaqPageJsonLd(NodeInterface $node): array {
     if ($node->bundle() !== 'faq') {
@@ -538,7 +538,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
   }
 
   /**
-   *
+   * Generates BreadcrumbList JSON-LD.
    */
   public function generateBreadcrumbList(): array {
     try {
@@ -596,7 +596,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
   }
 
   /**
-   *
+   * Generates all JSON-LD types for a node.
    */
   public function generateForNode(NodeInterface $node): string {
     try {
@@ -631,7 +631,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
   }
 
   /**
-   *
+   * Returns organization JSON-LD data.
    */
   private function getOrganizationData(): array {
     $hubId = $this->hubResolver->getHubId();
@@ -706,7 +706,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
   }
 
   /**
-   *
+   * Generates Blog JSON-LD for a node.
    */
   private function generateBlogJsonLd(NodeInterface $node): array {
     $article = $this->generateArticleJsonLd($node);
@@ -744,7 +744,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
   }
 
   /**
-   *
+   * Builds FAQPage JSON-LD from referenced FAQ items.
    */
   private function buildFaqPageFromReferences(NodeInterface $node): array {
     if (!$node->hasField('field_faq_items') || $node->get('field_faq_items')->isEmpty()) {
@@ -801,7 +801,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
   }
 
   /**
-   *
+   * Returns the canonical URL for a node.
    */
   private function getNodeUrl(NodeInterface $node): string {
     if (!$node->id()) {
@@ -866,7 +866,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
   }
 
   /**
-   *
+   * Generates Promotion JSON-LD for a node.
    */
   public function generatePromotionJsonLd(NodeInterface $node): array {
     try {

@@ -2,10 +2,12 @@
 
 /**
  * @file
+ * Analytics module for SEO/GEO content scoring and teamer dashboards.
  */
 
 declare(strict_types=1);
 
+use Drupal\user\Entity\User;
 use Drupal\Core\Url;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -141,7 +143,7 @@ function aeo_analytics_toolbar_alter(&$build) {
 }
 
 /**
- *
+ * Implements hook_toolbar().
  */
 function aeo_analytics_toolbar(): array {
   $items = [];
@@ -223,8 +225,8 @@ function aeo_analytics_page_attachments(array &$attachments): void {
 
 /**
  * Implements hook_page_attachments_alter().
- * Entfernt das Core-auto-generierte viewport-Meta, da das Theme es
- * bereits in html.html.twig hartcodiert hat (FIX-R5-01).
+ *
+ * Removes Core auto-generated viewport meta tag already hardcoded in theme html.html.twig (FIX-R5-01).
  */
 function aeo_analytics_page_attachments_alter(array &$page): void {
   $meta_tags_to_remove = ['viewport'];
@@ -243,7 +245,7 @@ function aeo_analytics_user_login_redirect_submit(array &$form, FormStateInterfa
   if (!$uid) {
     return;
   }
-  $account = \Drupal\user\Entity\User::load($uid);
+  $account = User::load($uid);
   if (!$account) {
     return;
   }

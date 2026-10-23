@@ -21,7 +21,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- *
+ * Controller for the AEO dashboard.
  */
 final class DashboardController extends ControllerBase {
 
@@ -38,7 +38,7 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
-   *
+   * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): static {
     return new static(
@@ -53,7 +53,7 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
-   *
+   * Builds the main dashboard page.
    */
   public function dashboard(): array {
     $data = $this->dashboardData->buildDashboardData();
@@ -113,7 +113,7 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
-   *
+   * Builds the chat analytics section with KPIs, charts, and report.
    */
   private function buildChatAnalyticsSection(array $chatData, array $businessReport): array {
     $total = (int) ($chatData['total_questions'] ?? 0);
@@ -168,14 +168,20 @@ final class DashboardController extends ControllerBase {
       $topQuestionRows[] = [
         ['data' => $stem, 'data-label' => 'Frage'],
         ['data' => (int) ($q['count'] ?? 0), 'data-label' => 'Anzahl'],
-        ['data' => ['#markup' => '<span class="aeo-check ' . $rateClass . '">' . $rate . '%</span>'], 'data-label' => 'Erfolgsquote'],
+        ['data' => [
+          '#markup' => '<span class="aeo-check ' . $rateClass . '">'
+            . $rate . '%</span>',
+        ], 'data-label' => 'Erfolgsquote'],
       ];
     }
 
     $gapRows = [];
     foreach (array_slice($chatData['knowledge_gaps'] ?? [], 0, 5) as $g) {
       $gapRows[] = [
-        ['data' => ['#markup' => '<span class="aeo-check aeo-check-fail">&#10060;</span> ' . htmlspecialchars($g['stem'] ?? '')], 'data-label' => 'Frage'],
+        ['data' => [
+          '#markup' => '<span class="aeo-check aeo-check-fail">&#10060;</span> '
+            . htmlspecialchars($g['stem'] ?? ''),
+        ], 'data-label' => 'Frage'],
         ['data' => (int) ($g['count'] ?? 0), 'data-label' => 'Anzahl'],
       ];
     }
@@ -253,7 +259,7 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
-   *
+   * Builds a chat KPI card render array.
    */
   private function buildChatKpiCard(string|TranslatableMarkup $label, string $value): array {
     return [
@@ -269,8 +275,7 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
-   * Beantwortungsquote-Karte: Fortschrittsbalken mit Zielmarke 70% +
-   * Trendpfeil (UX-Audit 1.1/1.2/1.7). 0 Fragen -> "—".
+   * Builds answer rate card with progress bar, 70% target, and trend arrow (UX-Audit 1.1/1.2/1.7). 0 questions -> "—".
    */
   private function buildRateCard(float $rate, array $trend): array {
     $rateDisplay = $rate > 0 ? number_format($rate, 1, ',', '.') . ' %' : '—';
@@ -301,9 +306,7 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
-   * SVG-Liniendiagramm der taeglichen Anfragen + 7-Tage-Mittel
-   * (Atlassian: Zeitreihe -> Linie; UX-Audit 1.3: nicht ueberladen).
-   * Alle Werte htmlspecialchars() (Audit P2-5).
+   * Builds SVG line chart of daily requests with 7-day moving average (Atlassian: time series -> line; UX-Audit 1.3). All values htmlspecialchars() (Audit P2-5).
    */
   private function buildSvgLineChart(array $daily): array {
     if (empty($daily)) {
@@ -392,8 +395,7 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
-   * Donut via CSS conic-gradient (Anteile am Ganzen — Atlassian).
-   * Nur fuer Statistik-Arrays {category, share_pct}.
+   * Builds donut chart via CSS conic-gradient for share data (Atlassian: parts of a whole). Only for stats arrays with {category, share_pct}.
    */
   private function buildDonut(array $categories): string {
     if (empty($categories)) {
@@ -430,7 +432,7 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
-   *
+   * Builds the business report content section.
    */
   private function buildBusinessReportContent(array $report): array {
     $data = $report['data'] ?? [];
@@ -552,7 +554,7 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
-   *
+   * Refreshes the chat report via POST (with CSRF validation).
    */
   public function refreshChatReport(Request $request): RedirectResponse {
     // CSRF validation.
@@ -577,7 +579,7 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
-   *
+   * Builds the content stats table.
    */
   private function buildStatsTable(array $stats): array {
     $rows = [
@@ -608,7 +610,7 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
-   *
+   * Builds the AEO score distribution table.
    */
   private function buildScoreTable(array $distribution): array {
     $rows = [
@@ -639,7 +641,7 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
-   *
+   * Builds the crawler stats table.
    */
   private function buildCrawlerTable(array $crawlerStats): array {
     $rows = [
@@ -692,7 +694,7 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
-   *
+   * Builds the LLM tracking section.
    */
   private function buildLlmSection(array $stats, array $records): array {
     $totalCalls = (int) ($stats['total_calls'] ?? 0);
@@ -743,7 +745,7 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
-   *
+   * Builds the latest content nodes table.
    */
   private function buildLatestTable(array $nodes): array {
     $rows = [];
@@ -843,7 +845,7 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
-   *
+   * Builds the hubs distribution table.
    */
   private function buildHubsTable(array $hubs): array {
     $rows = [];
@@ -929,7 +931,12 @@ final class DashboardController extends ControllerBase {
       ],
       [
         ['data' => $this->t('Verwaltung'), 'data-label' => 'Metrik', 'header' => TRUE],
-        ['data' => ['#markup' => '<a href="/admin/team-challenges">' . $this->t('Challenges verwalten') . '</a> | <a href="/admin/team-challenges/manage-redemptions">' . $this->t('Redemptions') . '</a>'], 'data-label' => 'Wert'],
+        ['data' => [
+          '#markup' => '<a href="/admin/team-challenges">'
+            . $this->t('Challenges verwalten')
+            . '</a> | <a href="/admin/team-challenges/manage-redemptions">'
+            . $this->t('Redemptions') . '</a>',
+        ], 'data-label' => 'Wert'],
       ],
     ];
 

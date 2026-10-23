@@ -122,7 +122,20 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
     // Navigation „‹ Voriger / Monat Jahr / Nächster ›".
     $prev_month = date('Y-m', mktime(0, 0, 0, $month - 1, 1, $year));
     $next_month = date('Y-m', mktime(0, 0, 0, $month + 1, 1, $year));
-    $monatsnamen = [1 => 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+    $monatsnamen = [
+      1 => 'Januar',
+      2 => 'Februar',
+      3 => 'MÃ¤rz',
+      4 => 'April',
+      5 => 'Mai',
+      6 => 'Juni',
+      7 => 'Juli',
+      8 => 'August',
+      9 => 'September',
+      10 => 'Oktober',
+      11 => 'November',
+      12 => 'Dezember',
+    ];
     $month_label = $monatsnamen[(int) $month] . ' ' . $year;
     $prev_url = Url::fromRoute('aeo_teamer_terms.monatsansicht', ['monat' => $prev_month])->toString();
     $next_url = Url::fromRoute('aeo_teamer_terms.monatsansicht', ['monat' => $next_month])->toString();
@@ -226,11 +239,19 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
 
     $cells = [
       ['data' => $datum_display, 'data-label' => (string) $this->t('Datum')],
-      ['data' => ['#markup' => '<span class="teamer-termin-typ-chip typ-' . Html::escape($typ) . '">' . Html::escape($typ_label) . '</span>'], 'data-label' => (string) $this->t('Typ')],
+      [
+        'data' => [
+          '#markup' => '<span class="teamer-termin-typ-chip typ-' . Html::escape($typ) . '">' . Html::escape($typ_label) . '</span>',
+        ],
+        'data-label' => (string) $this->t('Typ'),
+      ],
       ['data' => (string) $termin->label(), 'data-label' => (string) $this->t('Titel')],
       ['data' => $ort !== '' ? $ort : '-', 'data-label' => (string) $this->t('Ort')],
       ['data' => $uhrzeit, 'data-label' => (string) $this->t('Uhrzeit')],
-      ['data' => $beschreibung_kurz !== '' ? $beschreibung_kurz : '-', 'data-label' => (string) $this->t('Beschreibung')],
+      [
+        'data' => $beschreibung_kurz !== '' ? $beschreibung_kurz : '-',
+        'data-label' => (string) $this->t('Beschreibung'),
+      ],
       ['data' => ['#markup' => Markup::create($aktionen_markup)], 'data-label' => (string) $this->t('Aktionen')],
     ];
 

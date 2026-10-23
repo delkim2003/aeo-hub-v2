@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Controller;
 
+use Drupal\aeo_challenges\Entity\TeamRedemption;
 use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
 use Drupal\aeo_challenges\Form\RewardRedeemForm;
 use Drupal\aeo_challenges\Service\ChallengeProgressServiceInterface;
@@ -171,7 +172,9 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       );
       $rows[] = [
         ['data' => $challenge->label(), 'data-label' => (string) $this->t('Challenge')],
-        ['data' => strip_tags((string) ($challenge->get('description')->value ?? '')), 'data-label' => (string) $this->t('Description')],
+        ['data' => strip_tags(
+          (string) ($challenge->get('description')->value ?? '')
+        ), 'data-label' => (string) $this->t('Description')],
         ['data' => $challenge->get('metric')->value ?? '-', 'data-label' => (string) $this->t('Metric')],
         ['data' => $challenge->get('target')->value ?? 0, 'data-label' => (string) $this->t('Target')],
         ['data' => $challenge->get('credits')->value ?? 0, 'data-label' => (string) $this->t('Credits')],
@@ -403,7 +406,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     $redirect = new RedirectResponse('/admin/team-challenges/redeem');
 
     // Defense: must be a TeamRedemption entity.
-    if (!$team_redemption instanceof \Drupal\aeo_challenges\Entity\TeamRedemption) {
+    if (!$team_redemption instanceof TeamRedemption) {
       $this->messenger()->addError(t('Einlösung nicht gefunden.'));
       return $redirect;
     }
@@ -490,7 +493,10 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     if (empty($ids)) {
       return [
         '#cache' => ['contexts' => ['user']],
-        '#markup' => Markup::create('<p class="empty-state"><strong>Noch keine Einre' . 'ichungen.</strong> <strong>Starte jetzt und sammle deinen ersten Social-Credit!</strong></p>'),
+        '#markup' => Markup::create(
+          '<p class="empty-state"><strong>Noch keine Einreichungen.</strong>'
+          . ' <strong>Starte jetzt und sammle deinen ersten Social-Credit!</strong></p>'
+        ),
         'links' => [
           '#type' => 'link',
           '#title' => '📱 Social einreichen →',
@@ -559,7 +565,10 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
         ['data' => $submission->id(), 'data-label' => (string) $this->t('#')],
         ['data' => $challengeTitle, 'data-label' => (string) $this->t('Challenge')],
         ['data' => $type, 'data-label' => (string) $this->t('Typ')],
-        ['data' => date('d.m.Y', (int) $submission->get('created')->value), 'data-label' => (string) $this->t('Eingereicht')],
+        ['data' => date(
+          'd.m.Y',
+          (int) $submission->get('created')->value
+        ), 'data-label' => (string) $this->t('Eingereicht')],
         ['data' => $statusLabel, 'data-label' => (string) $this->t('Status')],
         ['data' => $note, 'data-label' => (string) $this->t('Hinweis')],
         ['data' => $action, 'data-label' => (string) $this->t('Aktionen')],
@@ -621,7 +630,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       '#cache' => ['contexts' => ['user']],
       '#items' => $items,
       '#prefix' => '<div class="teamer-challenges__social-panel"><h3 class="teamer-challenges__social-title">' . $this->t('Deine offenen Social-Einreichungen') . '</h3>',
-      '#suffix' => '<a href="' . Url::fromRoute('aeo_challenges.teamer_submissions')->toString() . '" class="teamer-challenges__social-all">' . $this->t('Alle meine Einre' . 'ichungen ansehen →') . '</a></div>',
+      '#suffix' => '<a href="' . Url::fromRoute('aeo_challenges.teamer_submissions')->toString() . '" class="teamer-challenges__social-all">' . $this->t('Alle meine Einreichungen ansehen →') . '</a></div>',
       '#wrapper_attributes' => ['class' => ['teamer-challenges__social-list']],
     ];
   }

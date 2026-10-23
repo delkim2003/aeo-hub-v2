@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * @file
+ * Aeo Feedback module hooks.
+ */
+
 declare(strict_types=1);
 
 /**

@@ -2,6 +2,7 @@
 
 /**
  * @file
+ * Hooks for the AEO Challenges module.
  */
 
 declare(strict_types=1);
@@ -424,8 +425,9 @@ function aeo_challenges_send_credit_expiry_warnings(): void {
 }
 
 /**
- * Loescht Social-Einreichungen von Challenges, die laenger als 6 Monate
- * abgeschlossen sind (Aufbewahrungsfrist).
+ * Purges social submissions from challenges completed over 6 months ago.
+ *
+ * Aufbewahrungsfrist.
  */
 function aeo_challenges_purge_expired_social_submissions(): void {
   try {

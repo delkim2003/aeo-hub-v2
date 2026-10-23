@@ -26,7 +26,7 @@ final class RecheckController extends ControllerBase {
   }
 
   /**
-   *
+   * Rechecks structured data for a node.
    */
   public static function create(ContainerInterface $container): static {
     return new static(

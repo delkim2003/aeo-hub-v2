@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
- *
+ * Provides the chat API endpoint.
  */
 final class ChatApiController extends ControllerBase {
 
@@ -35,7 +35,7 @@ final class ChatApiController extends ControllerBase {
   ) {}
 
   /**
-   *
+   * Creates a new controller instance.
    */
   public static function create(ContainerInterface $container): static {
     return new static(
@@ -70,7 +70,7 @@ final class ChatApiController extends ControllerBase {
   }
 
   /**
-   *
+   * Records chat consent for the session.
    */
   public function consent(Request $request): JsonResponse {
     // Method-Enforcement: Nur POST erlaubt (Route deklariert _method, aber
@@ -83,7 +83,7 @@ final class ChatApiController extends ControllerBase {
   }
 
   /**
-   *
+   * Handles a chat message request.
    */
   public function handle(Request $request): JsonResponse {
     // Method-Enforcement: Nur POST erlaubt. Die Route deklariert zwar
@@ -229,8 +229,8 @@ final class ChatApiController extends ControllerBase {
       );
     }
     catch (\Throwable $e) {
-        \Drupal::logger('aeo_hub')->warning('Chat logging failed (answer): @msg', ['@msg' => $e->getMessage()]);
-      }
+      \Drupal::logger('aeo_hub')->warning('Chat logging failed (answer): @msg', ['@msg' => $e->getMessage()]);
+    }
 
     $history[] = ['role' => 'user', 'content' => $question];
     $history[] = ['role' => 'assistant', 'content' => $result['answer']];
@@ -243,7 +243,7 @@ final class ChatApiController extends ControllerBase {
   }
 
   /**
-   *
+   * Aggregates an IPv6 address to its /64 prefix.
    */
   private function aggregateIpv6(string $ip): string {
     if (str_contains($ip, ':')) {

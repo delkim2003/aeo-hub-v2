@@ -8,7 +8,7 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use GuzzleHttp\ClientInterface;
 
 /**
- *
+ * Service for live SEO/GEO score analysis using DeepSeek API.
  */
 final class LiveScoreService implements LiveScoreServiceInterface {
 
@@ -20,7 +20,7 @@ final class LiveScoreService implements LiveScoreServiceInterface {
   ) {}
 
   /**
-   *
+   * {@inheritdoc}
    */
   public function analyze(string $title, string $body, string $type): array {
     try {

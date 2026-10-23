@@ -54,6 +54,7 @@ final class VideoDuration {
    *   Open file handle positioned at byte 0.
    *
    * @return array{timescale: int, duration: int}|null
+   *   The timescale and duration, or NULL if not found.
    */
   private static function findMoovAndParse($fh): ?array {
     $file_size = fstat($fh)['size'] ?? 0;
@@ -62,7 +63,7 @@ final class VideoDuration {
     while ($pos < $file_size - 8) {
       fseek($fh, $pos);
       $header = fread($fh, 8);
-      if ($header === false || strlen($header) < 8) {
+      if ($header === FALSE || strlen($header) < 8) {
         break;
       }
 
@@ -72,14 +73,14 @@ final class VideoDuration {
       // Extended size (size == 1): next 8 bytes are the real 64-bit size.
       if ($box_size === 1) {
         $ext = fread($fh, 8);
-        if ($ext === false || strlen($ext) < 8) {
+        if ($ext === FALSE || strlen($ext) < 8) {
           break;
         }
         $box_size = unpack('Jsize', $ext)['size'];
         $data_offset = $pos + 16;
       }
       else {
-        // size == 0 means box extends to end of file.
+        // Size == 0 means box extends to end of file.
         if ($box_size === 0) {
           $box_size = $file_size - $pos;
         }
@@ -104,12 +105,14 @@ final class VideoDuration {
    * Searches inside the moov box for the mvhd atom and parses it.
    *
    * @param resource $fh
+   *   Open file handle positioned at the moov box.
    * @param int $moov_data_start
    *   Byte offset where moov box data begins.
    * @param int $moov_data_len
    *   Length of the moov box data.
    *
    * @return array{timescale: int, duration: int}|null
+   *   The timescale and duration, or NULL if not found.
    */
   private static function parseMvhdInMoov($fh, int $moov_data_start, int $moov_data_len): ?array {
     $moov_end = $moov_data_start + $moov_data_len;
@@ -118,7 +121,7 @@ final class VideoDuration {
     while ($pos < $moov_end - 8) {
       fseek($fh, $pos);
       $header = fread($fh, 8);
-      if ($header === false || strlen($header) < 8) {
+      if ($header === FALSE || strlen($header) < 8) {
         break;
       }
 
@@ -127,7 +130,7 @@ final class VideoDuration {
 
       if ($box_size === 1) {
         $ext = fread($fh, 8);
-        if ($ext === false || strlen($ext) < 8) {
+        if ($ext === FALSE || strlen($ext) < 8) {
           break;
         }
         $box_size = unpack('Jsize', $ext)['size'];
@@ -173,16 +176,18 @@ final class VideoDuration {
    * Offsets above are from the start of mvhd box DATA (after size+type header).
    *
    * @param resource $fh
+   *   Open file handle positioned at the mvhd box data start.
    * @param int $data_start
    *   Byte offset where mvhd box data starts (after the 8-byte header).
    *
    * @return array{timescale: int, duration: int}|null
+   *   The timescale and duration, or NULL if not parseable.
    */
   private static function parseMvhdData($fh, int $data_start): ?array {
     fseek($fh, $data_start);
     // Read enough bytes for either version (version 1 needs 32 bytes after header).
     $raw = fread($fh, 32);
-    if ($raw === false || strlen($raw) < 20) {
+    if ($raw === FALSE || strlen($raw) < 20) {
       return NULL;
     }
 

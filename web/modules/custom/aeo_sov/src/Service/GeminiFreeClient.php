@@ -12,7 +12,7 @@ use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use GuzzleHttp\Exception\GuzzleException;
 
 /**
- *
+ * Client for Google Gemini API free tier.
  */
 final class GeminiFreeClient {
 
@@ -24,7 +24,7 @@ final class GeminiFreeClient {
   ) {}
 
   /**
-   *
+   * Sends a chat prompt to Gemini and returns the response.
    */
   public function chat(string $prompt, array $options = []): array {
     $promptText = $prompt;
@@ -74,7 +74,7 @@ final class GeminiFreeClient {
   }
 
   /**
-   *
+   * Executes an HTTP request with retry logic.
    */
   private function doRequest(string $url, array $body, int $attempt = 0): array {
     /** @var \GuzzleHttp\ClientInterface $client */
@@ -125,7 +125,7 @@ final class GeminiFreeClient {
   }
 
   /**
-   *
+   * Resolves the Gemini API key from env or config.
    */
   private function getApiKey(): string {
     $key = getenv('GEMINI_API_KEY');

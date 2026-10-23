@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_hub\Service;
 
-use Drupal\ai\AiProviderInterface;
 use Drupal\ai\AiProviderPluginManager;
 
 /**
@@ -19,14 +18,16 @@ use Drupal\ai\AiProviderPluginManager;
  */
 final class LlmProofreadingService implements ProofreadingServiceInterface {
 
-  /** The full provider+model simple option string (provider__model). */
+  /**
+ * The full provider+model simple option string (provider__model). */
   const string PROVIDER_OPTION = 'openai__openai/gpt-4o-mini';
 
-  /** The model ID passed to the provider's chat method. */
+  /**
+ * The model ID passed to the provider's chat method. */
   const string MODEL_ID = 'openai/gpt-4o-mini';
 
   /**
-   *
+   * Proofreads AI-generated content via LLM.
    */
   public function __construct(
     private readonly AiProviderPluginManager $aiProviderManager,

@@ -13,7 +13,7 @@ use Drupal\Core\State\StateInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
- *
+ * Tracks LLM API calls and crawler requests.
  */
 final class LlmTracker implements LlmTrackerInterface {
 
@@ -26,7 +26,7 @@ final class LlmTracker implements LlmTrackerInterface {
   ) {}
 
   /**
-   *
+   * Tracks an LLM API call.
    */
   public function track(string $model, string $endpoint, float $duration, int $tokens): void {
     $this->database->insert('aeo_llm_tracker')
@@ -41,7 +41,7 @@ final class LlmTracker implements LlmTrackerInterface {
   }
 
   /**
-   *
+   * Returns LLM usage statistics.
    */
   public function getStats(): array {
     $db = $this->database;
@@ -66,7 +66,7 @@ final class LlmTracker implements LlmTrackerInterface {
   }
 
   /**
-   *
+   * Returns recent LLM call records.
    */
   public function getRecords(): array {
     return $this->database
@@ -79,7 +79,7 @@ final class LlmTracker implements LlmTrackerInterface {
   }
 
   /**
-   *
+   * Detects the crawler from the user agent.
    */
   public function detectCrawler(?string $userAgent = NULL): array {
     $ua = $userAgent ?? ($this->requestStack->getCurrentRequest()?->headers->get('User-Agent') ?? '');
@@ -105,7 +105,7 @@ final class LlmTracker implements LlmTrackerInterface {
   }
 
   /**
-   *
+   * Tracks a crawler request.
    */
   public function trackRequest(string $endpoint, ?array $crawlerInfo = NULL): void {
     $crawlerInfo ??= $this->detectCrawler();
@@ -147,7 +147,7 @@ final class LlmTracker implements LlmTrackerInterface {
   }
 
   /**
-   *
+   * Returns crawler statistics.
    */
   public function getCrawlerStats(): array {
     $stats = $this->state->get('aeo_hub.llm_stats', []);
@@ -179,7 +179,7 @@ final class LlmTracker implements LlmTrackerInterface {
   }
 
   /**
-   *
+   * Returns the latest crawl records.
    */
   public function getLatestCrawls(int $limit = 10): array {
     $stats = $this->state->get('aeo_hub.llm_stats', []);
@@ -204,14 +204,14 @@ final class LlmTracker implements LlmTrackerInterface {
   }
 
   /**
-   *
+   * Returns per-hub crawler statistics.
    */
   public function getHubCrawlerStats(): array {
     return $this->state->get('aeo_hub.crawler_hub_stats', []);
   }
 
   /**
-   *
+   * Checks if the client IP is private.
    */
   private function isPrivateIp(): bool {
     $ip = $this->requestStack->getCurrentRequest()?->getClientIp() ?? '';
@@ -228,7 +228,7 @@ final class LlmTracker implements LlmTrackerInterface {
   }
 
   /**
-   *
+   * Prunes old stats entries.
    */
   private function prune(array &$stats): void {
     $dates = array_keys($stats);

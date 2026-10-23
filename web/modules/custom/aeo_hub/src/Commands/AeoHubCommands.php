@@ -13,7 +13,7 @@ use Drush\Commands\DrushCommands;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- *
+ * Provides Drush commands for AEO Hub.
  */
 final class AeoHubCommands extends DrushCommands {
 
@@ -68,6 +68,7 @@ final class AeoHubCommands extends DrushCommands {
    *   The service container.
    *
    * @return self
+   *   The command instance.
    */
   public static function create(ContainerInterface $container): self {
     return new self(
@@ -79,7 +80,7 @@ final class AeoHubCommands extends DrushCommands {
   }
 
   /**
-   *
+   * Syncs products from Shopify.
    */
   #[CLI\Command(name: 'aeo:sync')]
   #[CLI\Argument(name: 'batchSize', description: 'Maximum products to queue per hub.')]
@@ -142,7 +143,7 @@ final class AeoHubCommands extends DrushCommands {
   }
 
   /**
-   *
+   * Simulates syncing products for a hub.
    */
   private function simulateSync(object $hub, int $lastSync): array {
     $this->logger()->info(
@@ -153,7 +154,7 @@ final class AeoHubCommands extends DrushCommands {
   }
 
   /**
-   *
+   * Calculates scores for all nodes.
    */
   #[CLI\Command(name: 'aeo:score-bulk')]
   #[CLI\Usage(name: 'drush aeo:score-bulk', description: 'Calculate scores for all nodes.')]

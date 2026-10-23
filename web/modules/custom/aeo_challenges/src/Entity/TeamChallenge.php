@@ -201,7 +201,13 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setLabel(t('Status'))
       ->setDescription(t('Status der Challenge.'))
       ->setSetting('max_length', 50)
-      ->setSetting('allowed_values', ['draft' => 'Entwurf', 'active' => 'Aktiv', 'frozen' => 'Eingefroren', 'completed' => 'Abgeschlossen', 'archived' => 'Archiviert'])
+      ->setSetting('allowed_values', [
+        'draft' => 'Entwurf',
+        'active' => 'Aktiv',
+        'frozen' => 'Eingefroren',
+        'completed' => 'Abgeschlossen',
+        'archived' => 'Archiviert',
+      ])
       ->setDefaultValue('draft')
       ->setDisplayOptions('form', [
         'type' => 'options_select',
@@ -280,7 +286,10 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setLabel(t('Bonus-Modus'))
       ->setDescription(t('Wie die Bonus-Credits verteilt werden.'))
       ->setSetting('max_length', 16)
-      ->setSetting('allowed_values', ['equal' => 'Gleichmäßig (Topf geteilt)', 'proportional' => 'Proportional nach Anteil'])
+      ->setSetting('allowed_values', [
+        'equal' => 'Gleichmäßig (Topf geteilt)',
+        'proportional' => 'Proportional nach Anteil',
+      ])
       ->setDefaultValue('equal')
       ->setDisplayOptions('form', [
         'type' => 'options_select',

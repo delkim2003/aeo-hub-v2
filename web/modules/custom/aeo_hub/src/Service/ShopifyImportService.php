@@ -11,7 +11,7 @@ use Drupal\aeo_multihub\Service\HubResolverInterface;
 use Drupal\aeo_multihub\Service\ProductHubMapperInterface;
 
 /**
- *
+ * Imports products from Shopify.
  */
 final class ShopifyImportService implements ShopifyImportServiceInterface {
 
@@ -25,7 +25,7 @@ final class ShopifyImportService implements ShopifyImportServiceInterface {
   ) {}
 
   /**
-   *
+   * Imports a single product from Shopify.
    */
   public function importProduct(array $data, string $hubId): int {
     $shopifyId = (string) $data['id'];
@@ -105,7 +105,7 @@ final class ShopifyImportService implements ShopifyImportServiceInterface {
   }
 
   /**
-   *
+   * Deletes a product from Shopify.
    */
   public function deleteProduct(int $shopifyId): void {
     $nodes = $this->entityTypeManager->getStorage('node')->loadByProperties([

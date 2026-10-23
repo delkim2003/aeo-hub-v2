@@ -11,7 +11,7 @@ use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\RequestException;
 
 /**
- *
+ * Provides an LLM client service.
  */
 final class LlmClient implements LlmClientInterface {
 
@@ -21,7 +21,7 @@ final class LlmClient implements LlmClientInterface {
   ) {}
 
   /**
-   *
+   * Sends a chat request to the LLM.
    */
   public function chat(array $messages, array $options = []): array {
     $config = $this->configFactory->get('aeo_hub.settings');

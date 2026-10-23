@@ -12,7 +12,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Routing\UrlGeneratorInterface;
 
 /**
- *
+ * Provides the AEO chat service.
  */
 final class AeoChatService implements AeoChatServiceInterface {
 
@@ -41,7 +41,7 @@ final class AeoChatService implements AeoChatServiceInterface {
   ) {}
 
   /**
-   *
+   * Retrieves relevant content for a query.
    */
   public function retrieve(string $query, int $limit = 5): array {
     $tokens = $this->tokenizeQuery($query);
@@ -49,7 +49,7 @@ final class AeoChatService implements AeoChatServiceInterface {
       return [];
     }
 
-    // Price keyword detection for price-aware retrieval and sorting
+    // Price keyword detection for price-aware retrieval and sorting.
     $queryLower = mb_strtolower($query);
     $priceKeywords = ['günstig', 'guenstig', 'billig', 'teuer', 'preis', 'kosten', 'kostet'];
     $isPriceQuery = FALSE;
@@ -109,7 +109,7 @@ final class AeoChatService implements AeoChatServiceInterface {
 
     $nids = array_values(array_unique(array_merge($productNids, $contentNids)));
 
-    // Price query: zusätzlich günstigste Produkte direkt per Preis holen
+    // Price query: zusätzlich günstigste Produkte direkt per Preis holen.
     $cheapestNids = [];
     if ($isPriceQuery && !empty($productBundles)) {
       $cheapestQuery = $this->entityTypeManager->getStorage('node')->getQuery();
@@ -187,7 +187,7 @@ final class AeoChatService implements AeoChatServiceInterface {
         }
       }
 
-      // Boost für günstigste Produkte NUR bei Superlativ-Fragen
+      // Boost für günstigste Produkte NUR bei Superlativ-Fragen.
       if ($isPriceQuery && $isSuperlative && $node->hasField('field_shopify_price') && !$node->get('field_shopify_price')->isEmpty()) {
         if (in_array((int) $node->id(), array_map('intval', $cheapestNids), TRUE)) {
           $score += 50;
@@ -213,7 +213,7 @@ final class AeoChatService implements AeoChatServiceInterface {
           : $bodyRaw;
       }
 
-      // Price-tracking vars for price-aware sorting
+      // Price-tracking vars for price-aware sorting.
       $productPriceFloat = 0.0;
       $productKgPrice = NULL;
 
@@ -227,7 +227,7 @@ final class AeoChatService implements AeoChatServiceInterface {
           $productMeta .= 'Preis: ' . $price . ' €';
         }
         // kg-Preis aus Variants-JSON oder Titel ermitteln
-        // Reihenfolge: 1. variants_json.grams (höchste Präzision), 2. Titel-Regex, 3. Fallback
+        // Reihenfolge: 1. variants_json.grams (höchste Präzision), 2. Titel-Regex, 3. Fallback.
         $weightKg = 0.0;
         $title = $node->getTitle();
 
@@ -255,7 +255,7 @@ final class AeoChatService implements AeoChatServiceInterface {
           }
         }
         else {
-          // Already have weight from variants_json — check bundle flag for fallback text
+          // Already have weight from variants_json — check bundle flag for fallback text.
           $isBundle = preg_match('/3\\+1|2\\+1|aktion|set/iu', $title);
         }
         if ($weightKg > 0.0 && $price !== '') {
@@ -345,7 +345,7 @@ final class AeoChatService implements AeoChatServiceInterface {
   }
 
   /**
-   *
+   * Generates an answer for a question.
    */
   public function generateAnswer(string $question, array $contexts, array $history = []): array {
     $config = $this->configFactory->get('aeo_hub.settings');
@@ -436,7 +436,7 @@ final class AeoChatService implements AeoChatServiceInterface {
   }
 
   /**
-   *
+   * Checks if a question is a greeting.
    */
   public function isGreeting(string $question): bool {
     $q = mb_strtolower(trim($question));
@@ -445,7 +445,11 @@ final class AeoChatService implements AeoChatServiceInterface {
     if (count($tokens) === 0 || count($tokens) > 4) {
       return FALSE;
     }
-    $greetings = ['hi', 'hallo', 'hey', 'moin', 'servus', 'guten', 'tag', 'morgen', 'abend', 'na', 'jo', 'tach', 'grueß', 'gruess', 'hallo', 'hiya'];
+    $greetings = [
+      'hi', 'hallo', 'hey', 'moin', 'servus', 'guten',
+      'tag', 'morgen', 'abend', 'na', 'jo', 'tach',
+      'grueß', 'gruess', 'hallo', 'hiya',
+    ];
     foreach ($tokens as $t) {
       if (!in_array($t, $greetings, TRUE)) {
         return FALSE;
@@ -455,12 +459,16 @@ final class AeoChatService implements AeoChatServiceInterface {
   }
 
   /**
-   *
+   * Checks if a question asks about capabilities.
    */
   public function isCapabilityQuestion(string $question): bool {
     $q = mb_strtolower(trim($question));
     $q = preg_replace('/[^a-zäöüß\s]/u', ' ', $q);
-    $patterns = ['was kannst', 'was machst', 'wer bist', 'hilfe', 'hilf mir', 'wie funktionier', 'was tust', 'help', 'kannst du mir helfen'];
+    $patterns = [
+      'was kannst', 'was machst', 'wer bist', 'hilfe',
+      'hilf mir', 'wie funktionier', 'was tust',
+      'help', 'kannst du mir helfen',
+    ];
     foreach ($patterns as $p) {
       if (str_contains($q, $p)) {
         return TRUE;
@@ -470,7 +478,7 @@ final class AeoChatService implements AeoChatServiceInterface {
   }
 
   /**
-   *
+   * Tokenizes a search query.
    */
   private function tokenizeQuery(string $query): array {
     $normalized = mb_strtolower($query);
@@ -490,7 +498,7 @@ final class AeoChatService implements AeoChatServiceInterface {
   }
 
   /**
-   *
+   * Stems a text into normalized tokens.
    */
   private function stemText(string $text): array {
     $lower = mb_strtolower($text);
@@ -507,7 +515,7 @@ final class AeoChatService implements AeoChatServiceInterface {
   }
 
   /**
-   *
+   * Stems a single word.
    */
   private function stemWord(string $word): string {
     if (mb_strlen($word) > 5) {
@@ -523,9 +531,13 @@ final class AeoChatService implements AeoChatServiceInterface {
   }
 
   /**
+   * Validates and filters context items.
+   *
    * @param list<array{id: string, title: string, url: string, excerpt: string}> $contexts
+   *   The context items to validate.
    *
    * @return list<array{title: string, url: string, excerpt: string}>
+   *   The validated context items.
    */
   private function validateContexts(array $contexts): array {
     $valid = [];
@@ -548,10 +560,15 @@ final class AeoChatService implements AeoChatServiceInterface {
   }
 
   /**
+   * Calls the LLM with retry logic on transient failures.
+   *
    * @param array $messages
+   *   The chat messages.
    * @param array $options
+   *   The LLM options.
    *
    * @return array{content: string, tokens_used: int, model: string}
+   *   The LLM response.
    *
    * @throws \Drupal\aeo_hub\Exception\LlmException
    */
@@ -583,11 +600,17 @@ final class AeoChatService implements AeoChatServiceInterface {
   }
 
   /**
+   * Parses the LLM response into answer and sources.
+   *
    * @param array{content: string, tokens_used: int, model: string} $response
+   *   The raw LLM response.
    * @param list<array{title: string, url: string, excerpt: string}> $contexts
+   *   The validated context items.
    * @param string $systemPrompt
+   *   The system prompt used.
    *
    * @return array{answer: string, sources: list<array{title: string, url: string}>}
+   *   The parsed answer and sources.
    */
   private function parseResponse(array $response, array $contexts, string $systemPrompt): array {
     $content = $response['content'];

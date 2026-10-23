@@ -2,6 +2,7 @@
 
 /**
  * @file
+ * Install hooks for the AEO Hub module.
  */
 
 declare(strict_types=1);

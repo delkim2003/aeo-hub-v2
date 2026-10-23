@@ -102,7 +102,11 @@ final class SovRunner implements SovRunnerInterface {
         for ($i = 0; $i < $n; $i++) {
           try {
             $useGemini = ($eng['provider'] ?? '') === 'gemini_free' || $engId === 'gemini_free';
-            $opts = ['model' => $eng['model'], 'max_tokens' => $settings['max_answer_tokens'] ?? 4096, 'temperature' => $settings['temperature'] ?? 0.7] + ($useGemini ? ['web_search' => TRUE] : []);
+            $opts = [
+              'model' => $eng['model'],
+              'max_tokens' => $settings['max_answer_tokens'] ?? 4096,
+              'temperature' => $settings['temperature'] ?? 0.7,
+            ] + ($useGemini ? ['web_search' => TRUE] : []);
             $chat = fn(string $t): array => $useGemini ? $this->geminiClient->chat($t, $opts) : $this->llmClient->chat($t, $opts);
             $res = $chat($p['text']);
             if ($useGemini) {

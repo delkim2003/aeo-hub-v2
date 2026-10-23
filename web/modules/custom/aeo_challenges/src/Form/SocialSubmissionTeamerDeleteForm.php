@@ -62,8 +62,7 @@ final class SocialSubmissionTeamerDeleteForm extends ConfirmFormBase {
   }
 
   /**
-   * Form-Cache serialisiert Instanzen; typisierte DI-Properties bleiben sonst
-   * uninitialized (Fatal) — nach jeder Unserialisierung neu aus dem Container setzen.
+   * Re-initializes DI properties from the container after unserialization.
    */
   public function __wakeup(): void {
     $c = \Drupal::getContainer();

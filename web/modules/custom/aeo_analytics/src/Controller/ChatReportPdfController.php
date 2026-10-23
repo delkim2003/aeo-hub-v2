@@ -13,8 +13,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Generiert den KI-Chat-Business-Report als PDF (dompdf) fuer einen
- * Datumsbereich. Der Live-Bericht im Dashboard bleibt unveraendert.
+ * Generates KI-Chat-Business-Report as PDF (dompdf) for a date range. The live report in the dashboard stays unchanged.
  */
 final class ChatReportPdfController extends ControllerBase {
 
@@ -26,7 +25,7 @@ final class ChatReportPdfController extends ControllerBase {
   }
 
   /**
-   *
+   * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): static {
     return new static(
@@ -36,7 +35,7 @@ final class ChatReportPdfController extends ControllerBase {
   }
 
   /**
-   *
+   * Generates the chat report PDF for the given date range.
    */
   public function generate(Request $request): Response {
     $from = (string) $request->query->get('from', '');
@@ -81,7 +80,7 @@ final class ChatReportPdfController extends ControllerBase {
   }
 
   /**
-   *
+   * Builds the PDF HTML content from stats and report data.
    */
   private function buildPdfHtml(array $stats, array $report, string $from, string $to): string {
     $total = (int) ($stats['total_questions'] ?? 0);
@@ -239,10 +238,10 @@ final class ChatReportPdfController extends ControllerBase {
   }
 
   /**
-   * Konvertiert LLM-Werte (String oder Array von Strings/Arrays) in
-   * eine HTML-Liste. Alle Werte htmlspecialchars().
+   * Converts LLM values (string or array of strings/arrays) into an HTML list. All values htmlspecialchars().
    *
    * @param mixed $value
+   *   The value to convert.
    */
   private function llmListItems(mixed $value): string {
     $items = [];
@@ -268,9 +267,10 @@ final class ChatReportPdfController extends ControllerBase {
   }
 
   /**
-   * LLM-Wert als lesbarer String (String direkt, Array als Listen-Text).
+   * LLM value as readable string (string directly, array as list text).
    *
    * @param mixed $value
+   *   The value to convert.
    */
   private function llmValueToString(mixed $value): string {
     if (is_string($value)) {

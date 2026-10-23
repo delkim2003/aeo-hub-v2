@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_teamer_terms;
 
+use Drupal\aeo_teamer_terms\Entity\TeamerTermin;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityListBuilder;
@@ -41,7 +42,7 @@ final class TeamerTermineListBuilder extends EntityListBuilder {
    * {@inheritdoc}
    */
   public function buildRow(EntityInterface $entity): array {
-    if (!$entity instanceof \Drupal\aeo_teamer_terms\Entity\TeamerTermin) {
+    if (!$entity instanceof TeamerTermin) {
       return parent::buildRow($entity);
     }
 

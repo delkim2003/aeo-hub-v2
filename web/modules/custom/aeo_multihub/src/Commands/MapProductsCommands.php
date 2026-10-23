@@ -10,7 +10,7 @@ use Drush\Attributes as CLI;
 use Drush\Commands\DrushCommands;
 
 /**
- *
+ * Drush commands for mapping products to hubs.
  */
 final class MapProductsCommands extends DrushCommands {
 
@@ -20,8 +20,8 @@ final class MapProductsCommands extends DrushCommands {
   ) {}
 
   /**
- *
- */
+   * Maps unassigned products to their matching hub.
+   */
   #[CLI\Command(name: 'aeo:map-products')]
   #[CLI\Option(name: 'force', description: 'Überschreibt ALLE Zuordnungen.')]
   #[CLI\Option(name: 'dry-run', description: 'Zeigt Vorschau ohne zu speichern.')]
@@ -100,7 +100,7 @@ final class MapProductsCommands extends DrushCommands {
   }
 
   /**
-   *
+   * Lists products without a hub reference.
    */
   private function listUnmapped(): void {
     $storage = $this->entityTypeManager->getStorage('node');
@@ -140,7 +140,7 @@ final class MapProductsCommands extends DrushCommands {
   }
 
   /**
-   *
+   * Dry-run preview of product-to-hub mappings.
    */
   private function dryRun(): void {
     $storage = $this->entityTypeManager->getStorage('node');

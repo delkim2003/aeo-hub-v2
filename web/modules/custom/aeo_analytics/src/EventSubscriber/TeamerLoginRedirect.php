@@ -23,7 +23,7 @@ final class TeamerLoginRedirect implements EventSubscriberInterface {
   ) {}
 
   /**
-   *
+   * Redirects teamer users to their dashboard on kernel request.
    */
   public function onKernelRequest(RequestEvent $event): void {
     if (!$event->isMainRequest()) {
@@ -52,14 +52,14 @@ final class TeamerLoginRedirect implements EventSubscriberInterface {
   }
 
   /**
-   *
+   * {@inheritdoc}
    */
   public static function getSubscribedEvents(): array {
     return [KernelEvents::REQUEST => ['onKernelRequest', 100]];
   }
 
   /**
-   *
+   * Returns the session key for the current hub.
    */
   private function getSessionKey(): string {
     return 'aeo_teamer_redirect:' . $this->hubResolver->getHubId();

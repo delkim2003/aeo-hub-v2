@@ -23,7 +23,7 @@ final class AnswerController extends ControllerBase {
   }
 
   /**
-   *
+   * Creates an instance of the controller.
    */
   public static function create(ContainerInterface $container): static {
     return new static(

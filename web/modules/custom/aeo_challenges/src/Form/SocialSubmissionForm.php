@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Form;
 
+use Drupal\aeo_challenges\VideoDuration;
 use Drupal\aeo_challenges\Service\NotificationServiceInterface;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
@@ -66,8 +67,7 @@ final class SocialSubmissionForm extends FormBase {
   }
 
   /**
-   * Form-Cache serialisiert Instanzen; typisierte DI-Properties bleiben sonst
-   * uninitialized (Fatal) — nach jeder Unserialisierung neu aus dem Container setzen.
+   * Re-initializes DI properties from the container after unserialization.
    */
   public function __wakeup(): void {
     $c = \Drupal::getContainer();
@@ -273,7 +273,7 @@ final class SocialSubmissionForm extends FormBase {
     // Upload geht IMMER durch — KEIN form_error.
     foreach ($video_files as $video_file) {
       $real = (string) \Drupal::service('file_system')->realpath($video_file->getFileUri());
-      $duration = \Drupal\aeo_challenges\VideoDuration::getDuration($real);
+      $duration = VideoDuration::getDuration($real);
       if ($duration !== NULL) {
         if ($duration < 30.0 || $duration > 60.0) {
           $this->messenger()->addWarning($this->t(

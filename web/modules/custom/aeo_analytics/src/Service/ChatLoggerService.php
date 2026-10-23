@@ -7,7 +7,7 @@ namespace Drupal\aeo_analytics\Service;
 use Drupal\Core\Database\Connection;
 
 /**
- *
+ * Service for logging chat interactions with PII anonymization.
  */
 final class ChatLoggerService implements ChatLoggerServiceInterface {
 
@@ -18,7 +18,7 @@ final class ChatLoggerService implements ChatLoggerServiceInterface {
   ) {}
 
   /**
-   *
+   * {@inheritdoc}
    */
   public function log(string $question, string $answer, array $sources, bool $answeredOk, int $tokens, string $hub = 'default', bool $degraded = FALSE): void {
     $question = $this->anonymizePii($question);
@@ -49,7 +49,7 @@ final class ChatLoggerService implements ChatLoggerServiceInterface {
   }
 
   /**
-   *
+   * Anonymizes personally identifiable information in text.
    */
   private function anonymizePii(string $text): string {
     // Reihenfolge wichtig: E-Mail → IBAN → Kreditkarte → Telefon → lange Zahlen.
@@ -66,7 +66,7 @@ final class ChatLoggerService implements ChatLoggerServiceInterface {
   }
 
   /**
-   *
+   * Builds a normalized question stem for deduplication.
    */
   private function buildQuestionStem(string $question): string {
     $stem = mb_strtolower($question);

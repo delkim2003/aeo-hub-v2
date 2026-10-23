@@ -41,9 +41,9 @@ function aeo_teamer_terms_uninstall() {
 }
 
 /**
- * Install the `teilnehmer` field (entity_reference user, cardinality
- * unlimited) on teamer_termin after the entity type was created.
+ * Install the teilnehmer field on teamer_termin after entity type creation.
  *
+ * Field: entity_reference user, cardinality unlimited.
  * Muster aeo_multihub_update_8026 / aeo_challenges_update_8002:
  * NIE updateFieldStorageDefinition() fuer neue Felder, immer
  * installFieldStorageDefinition().

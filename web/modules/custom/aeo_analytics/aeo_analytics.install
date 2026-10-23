@@ -2,6 +2,7 @@
 
 /**
  * @file
+ * Analytics module for SEO/GEO content scoring and teamer dashboards.
  */
 
 declare(strict_types=1);
@@ -9,7 +10,7 @@ declare(strict_types=1);
 use Drupal\node\NodeInterface;
 
 /**
- *
+ * Implements hook_schema().
  */
 function aeo_analytics_schema() {
   $schema['aeo_chat_log'] = [
@@ -37,7 +38,7 @@ function aeo_analytics_schema() {
 }
 
 /**
- *
+ * Creates the aeo_chat_log table.
  */
 function aeo_analytics_update_8002(): void {
   $schema = aeo_analytics_schema();
@@ -45,8 +46,7 @@ function aeo_analytics_update_8002(): void {
 }
 
 /**
- * Composite-Index fuer answered_ok+timestamp (Wissensluecken-Queries,
- * Audit A-P1-2).
+ * Adds composite index for answered_ok+timestamp (Wissensluecken-Queries, Audit A-P1-2).
  */
 function aeo_analytics_update_8003(): void {
   $schema = \Drupal::database()->schema();
@@ -60,8 +60,7 @@ function aeo_analytics_update_8003(): void {
 }
 
 /**
- * Markiert degradierte Chat-Läufe (LLM-Fallback) getrennt von echten Antworten
- * und Wissenslücken (Folgekarte t_4ce738f2, Befund 2).
+ * Marks degraded chat runs (LLM fallback) separately from real answers (Folgekarte t_4ce738f2, Befund 2).
  */
 function aeo_analytics_update_8004(): void {
   $schema = \Drupal::database()->schema();
@@ -76,8 +75,7 @@ function aeo_analytics_update_8004(): void {
 }
 
 /**
- * Populates field_aeo_score for existing blog/article/video/faq nodes
- * and migrates moderation_state for blog/article/video nodes.
+ * Populates field_aeo_score and migrates moderation_state for existing nodes.
  */
 function aeo_analytics_update_8001(&$sandbox): void {
   if (!isset($sandbox['total'])) {

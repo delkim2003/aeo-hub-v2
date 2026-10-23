@@ -52,8 +52,10 @@ final class FeedbackForm extends FormBase {
   }
 
   /**
+   * Reinitializes typed DI properties after form cache unserialization.
+   *
    * Form-Cache serialisiert Instanzen; typisierte DI-Properties bleiben sonst
-   * uninitialized (Fatal) — nach jeder Unserialisierung neu aus dem Container setzen.
+   * uninitialized (Fatal). Nach jeder Unserialisierung neu aus dem Container setzen.
    */
   public function __wakeup(): void {
     $c = \Drupal::getContainer();
@@ -129,7 +131,7 @@ final class FeedbackForm extends FormBase {
       'produkt' => 'Produktproblem',
       'frage' => 'Frage',
     ];
-    $category_label = isset($category_labels[$category]) ? $category_labels[$category] : $category;
+    $category_label = $category_labels[$category] ?? $category;
 
     // Try to resolve hub ID.
     $hub_id = 'default';

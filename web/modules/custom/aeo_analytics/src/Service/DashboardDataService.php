@@ -17,15 +17,33 @@ use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\node\NodeInterface;
 
 /**
+ * Service for building dashboard data with caching.
  *
+ * @property \Drupal\Core\StringTranslation\TranslationManager $stringTranslation
  */
 final class DashboardDataService implements DashboardDataServiceInterface {
 
   use StringTranslationTrait;
 
+  /**
+   * Cached sitemap content.
+   *
+   * @var string|null
+   */
   private ?string $sitemapCache = NULL;
+
+  /**
+   * Cached llms.txt content.
+   *
+   * @var string|null
+   */
   private ?string $llmsTxtCache = NULL;
 
+  /**
+   * Request-scoped cache.
+   *
+   * @var array
+   */
   private array $requestCache = [];
 
   public function __construct(
@@ -42,7 +60,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
   ) {}
 
   /**
-   *
+   * Retrieves a value from request cache or computes and stores it.
    */
   private function cached(string $key, callable $fn) {
     if (array_key_exists($key, $this->requestCache)) {
@@ -52,7 +70,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
   }
 
   /**
-   *
+   * Builds the full dashboard data array.
    */
   public function buildDashboardData(): array {
     return $this->cached(__METHOD__, fn() => [
@@ -70,7 +88,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
   }
 
   /**
-   *
+   * Gets content statistics (total, published, needs_review, draft).
    */
   public function getStats(): array {
     return $this->cached(__METHOD__, function () {
@@ -148,7 +166,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
   }
 
   /**
-   *
+   * Gets AEO score distribution (green/yellow/red).
    */
   public function getScoreDistribution(): array {
     return $this->cached(__METHOD__, function () {
@@ -217,14 +235,14 @@ final class DashboardDataService implements DashboardDataServiceInterface {
   }
 
   /**
-   *
+   * Gets crawler LLM statistics.
    */
   public function getCrawlerStats(): array {
     return $this->cached(__METHOD__, fn() => $this->llmTracker->getCrawlerStats());
   }
 
   /**
-   *
+   * Gets the latest content nodes.
    */
   public function getLatestNodes(int $limit = 10): array {
     return $this->cached(__METHOD__ . ':' . $limit, function () use ($limit) {
@@ -274,7 +292,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
   }
 
   /**
-   *
+   * Gets content type breakdown with node counts.
    */
   public function getContentTypes(): array {
     return $this->cached(__METHOD__, function () {
@@ -307,7 +325,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
   }
 
   /**
-   *
+   * Gets hub content distribution.
    */
   public function getHubs(): array {
     return $this->cached(__METHOD__, function () {
@@ -407,7 +425,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
   }
 
   /**
-   *
+   * Gets the cached sitemap content.
    */
   private function getSitemapCached(): string {
     if ($this->sitemapCache !== NULL) {
@@ -427,7 +445,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
   }
 
   /**
-   *
+   * Gets the cached llms.txt content.
    */
   private function getLlmsTxtCached(): string {
     if ($this->llmsTxtCache !== NULL) {
@@ -447,7 +465,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
   }
 
   /**
-   *
+   * Checks if a node has valid JSON-LD output.
    */
   private function checkJsonLd(NodeInterface $node): bool {
     try {
@@ -461,7 +479,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
   }
 
   /**
-   *
+   * Returns the moderation state of a node.
    */
   private function moderationStateOf(NodeInterface $node): string {
     if ($node->hasField('moderation_state') && !$node->get('moderation_state')->isEmpty()) {
@@ -471,7 +489,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
   }
 
   /**
-   *
+   * Returns the AEO score of a node.
    */
   private function scoreOf(NodeInterface $node): int {
     if (!$node->hasField('field_aeo_score') || $node->get('field_aeo_score')->isEmpty()) {
@@ -481,7 +499,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
   }
 
   /**
-   *
+   * Gets chat analytics stats for the last 30 days.
    */
   private function getChatAnalytics(): array {
     return $this->cached(__METHOD__, function () {
@@ -496,7 +514,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
   }
 
   /**
-   *
+   * Gets the chat business report for the last 30 days.
    */
   private function getChatBusinessReport(): array {
     return $this->cached(__METHOD__, function () {
@@ -511,7 +529,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
   }
 
   /**
-   *
+   * Gets LLM tracking statistics.
    */
   public function getLlmStats(): array {
     return $this->cached(__METHOD__, function () {
@@ -526,7 +544,10 @@ final class DashboardDataService implements DashboardDataServiceInterface {
   }
 
   /**
+   * Gets recent LLM tracking records.
+   *
    * @return list<array{model: string, endpoint: string, duration: float, tokens: int, created: int}>
+   *   The LLM records.
    */
   public function getLlmRecords(int $limit = 10): array {
     return $this->cached(__METHOD__ . ':' . $limit, function () use ($limit) {

@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * @file
+ * Aeo theme hook implementations.
+ */
+
 declare(strict_types=1);
 
 /**
@@ -12,6 +17,16 @@ declare(strict_types=1);
  * twig_tweak nicht).
  */
 
+use Drupal\file\FileInterface;
+use Drupal\user\UserInterface;
+use Drupal\taxonomy\Entity\Term;
+use Drupal\block_content\Entity\BlockContent;
+use Drupal\aeo_multihub\Entity\Hub;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\media\Entity\Media;
+use Drupal\views\ViewExecutable;
+use Drupal\Core\Render\Markup;
+use Drupal\file\Entity\File;
 use Drupal\node\NodeInterface;
 use Drupal\Core\Url;
 
@@ -59,7 +74,7 @@ function aeo_theme_preprocess_node__blog(array &$variables): void {
       $variables['author_name'] = $author->label();
       if ($author->hasField('field_autor_image') && !$author->get('field_autor_image')->isEmpty()) {
         $fid = $author->get('field_autor_image')->target_id;
-        $file = $fid ? \Drupal\file\Entity\File::load($fid) : NULL;
+        $file = $fid ? File::load($fid) : NULL;
         if ($file !== NULL && $file->getFileUri()) {
           $variables['author_image'] = \Drupal::service('file_url_generator')
             ->generateString($file->getFileUri());
@@ -74,7 +89,7 @@ function aeo_theme_preprocess_node__blog(array &$variables): void {
   if ($node->hasField('field_image') && !$node->get('field_image')->isEmpty()) {
     $variables['image_alt'] = (string) ($node->get('field_image')->alt ?? '');
     $fid = $node->get('field_image')->target_id;
-    $file = $fid ? \Drupal\file\Entity\File::load($fid) : NULL;
+    $file = $fid ? File::load($fid) : NULL;
     if ($file !== NULL && $file->getFileUri()) {
       $variables['image_url'] = \Drupal::service('file_url_generator')
         ->generateString($file->getFileUri());
@@ -82,9 +97,9 @@ function aeo_theme_preprocess_node__blog(array &$variables): void {
   }
 
   // Body als SafeMarkup (XSS-gefiltert durch das Text-Format) — NIE |raw.
-  $variables['body'] = \Drupal\Core\Render\Markup::create('');
+  $variables['body'] = Markup::create('');
   if ($node->hasField('body') && !$node->get('body')->isEmpty()) {
-    $variables['body'] = \Drupal\Core\Render\Markup::create(
+    $variables['body'] = Markup::create(
       (string) $node->get('body')->value
     );
   }
@@ -261,7 +276,7 @@ function aeo_theme_build_faq_item(NodeInterface $node): array {
  */
 function aeo_theme_preprocess_views_view_unformatted__faq_overview(array &$variables): void {
   $view = $variables['view'] ?? NULL;
-  if (!$view instanceof \Drupal\views\ViewExecutable || empty($view->result)) {
+  if (!$view instanceof ViewExecutable || empty($view->result)) {
     $variables['items'] = [];
     return;
   }
@@ -279,6 +294,7 @@ function aeo_theme_preprocess_views_view_unformatted__faq_overview(array &$varia
  * Liefert die Links des Main-Menüs als Navbar-Items (SDC-Props).
  *
  * @return array<int, array{label: string, url: string, active: bool}>
+ *   Main menu items with label, URL, and active state.
  */
 function aeo_theme_get_main_menu_items(): array {
   $menu_tree = \Drupal::menuTree();
@@ -358,7 +374,7 @@ function aeo_theme_build_blog_item(NodeInterface $node): array {
     $image_alt = (string) ($node->get('field_image')->alt ?? '');
     $fid = $node->get('field_image')->target_id;
     if ($fid) {
-      $file = \Drupal\file\Entity\File::load($fid);
+      $file = File::load($fid);
       if ($file !== NULL && $file->getFileUri()) {
         $image_url = $file_url_generator->generateString($file->getFileUri());
       }
@@ -405,6 +421,7 @@ function aeo_theme_build_blog_item(NodeInterface $node): array {
  *   Optional: Node-ID, die ausgeschlossen wird (z.B. aktueller Blog auf der Detail-Seite).
  *
  * @return array<int, array{image_url: string, image_alt: string, date: string, title: string, excerpt: string, link_url: string}>
+ *   Blog items with image, date, title, excerpt, and link.
  */
 function aeo_theme_get_blog_items(int $limit = 3, ?int $exclude_nid = NULL): array {
   $query = \Drupal::entityQuery('node')
@@ -442,7 +459,7 @@ function aeo_theme_get_blog_items(int $limit = 3, ?int $exclude_nid = NULL): arr
  */
 function aeo_theme_preprocess_views_view_unformatted__frontpage_blogs(array &$variables): void {
   $view = $variables['view'] ?? NULL;
-  if (!$view instanceof \Drupal\views\ViewExecutable || empty($view->result)) {
+  if (!$view instanceof ViewExecutable || empty($view->result)) {
     return;
   }
   $items = [];
@@ -460,6 +477,7 @@ function aeo_theme_preprocess_views_view_unformatted__frontpage_blogs(array &$va
  * Liefert die neuesten publizierten Produkt-Nodes als Product-Card-Props.
  *
  * @return array<int, array{title: string, price: string, image_url: string, image_alt: string, link_url: string, badge: string, badge_variant: string, link_label: string}>
+ *   Product items with title, price, image, badge, and link.
  */
 function aeo_theme_get_product_items(int $limit = 4, string $hub_id = 'default', bool $featured_only = FALSE): array {
   $cache_key = 'aeo_hub:featured:' . $hub_id . ':' . ($featured_only ? '1' : '0');
@@ -579,6 +597,7 @@ function aeo_theme_get_product_items(int $limit = 4, string $hub_id = 'default',
  *   Maximale Anzahl der zurückgegebenen Items.
  *
  * @return array<int, array<string, mixed>>
+ *   Explicit items keyed by referenced node data.
  */
 function aeo_theme_get_explicit_items(array $ids, int $limit): array {
   if (empty($ids) || $limit < 1) {
@@ -642,12 +661,13 @@ function aeo_theme_get_explicit_items(array $ids, int $limit): array {
  *  - field_hub_reference = $hub_id (Multi-Hub-Isolation)
  *  - field_promo_active = 1
  *  - field_promo_date_from <= now ODER NULL
- *  - field_promo_date_to >= now ODER NULL
+ *  - field_promo_date_to >= now ODER NULL.
  *
  * @param string $hub_id
  *   Hub-ID (default: 'default').
  *
  * @return array<int, array{title: string, image_url: string, text: string, cta_url: string, cta_label: string}>
+ *   Active promotions with title, image, text, and CTA details.
  */
 function aeo_theme_get_active_promotions(string $hub_id = 'default'): array {
   $cache_key = 'aeo_hub:promotions:' . $hub_id;
@@ -696,7 +716,7 @@ function aeo_theme_get_active_promotions(string $hub_id = 'default'): array {
     $image_url = '';
     if ($node->hasField('field_promo_image') && !$node->get('field_promo_image')->isEmpty()) {
       $fid = $node->get('field_promo_image')->target_id;
-      $file = $fid ? \Drupal\file\Entity\File::load($fid) : NULL;
+      $file = $fid ? File::load($fid) : NULL;
       if ($file !== NULL && $file->getFileUri()) {
         $image_url = $file_url_generator->generateString($file->getFileUri());
       }
@@ -704,7 +724,7 @@ function aeo_theme_get_active_promotions(string $hub_id = 'default'): array {
 
     $text = '';
     if ($node->hasField('field_promo_text') && !$node->get('field_promo_text')->isEmpty()) {
-      $text = \Drupal\Core\Render\Markup::create(
+      $text = Markup::create(
         strip_tags((string) $node->get('field_promo_text')->value, '<p><br><strong><em><b><i><ul><ol><li><a><span>')
       );
     }
@@ -758,21 +778,34 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
   $hub = \Drupal::entityTypeManager()->getStorage('aeo_hub')->load($hub_id);
   if ($hub) {
     // Hero-Daten aus Hub.
-    $hero_text_fb = ['default' => ['title' => 'WATERCRAFT', 'subtitle' => ''], 'boilies' => ['title' => 'BOILIES', 'subtitle' => 'Handgefertigte Köder in kleinen Chargen — für jede Saison die richtige Kugel.'], 'tackle' => ['title' => 'TACKLE', 'subtitle' => 'Montagen, Material & Methoden — redaktionell aufbereitet vom Watercraft-Team für anspruchsvolle Bedingungen.']];
+    $hero_text_fb = [
+      'default' => ['title' => 'WATERCRAFT', 'subtitle' => ''],
+      'boilies' => [
+        'title' => 'BOILIES',
+        'subtitle' => 'Handgefertigte Köder in kleinen Chargen — für jede Saison die richtige Kugel.',
+      ],
+      'tackle' => [
+        'title' => 'TACKLE',
+        'subtitle' => 'Montagen, Material & Methoden — redaktionell aufbereitet vom Watercraft-Team für anspruchsvolle Bedingungen.',
+      ],
+    ];
     $variables['hero_title'] = $hub->get('hero_title')->value ?: ($hero_text_fb[$hub_id]['title'] ?? '');
     $variables['hero_subtitle'] = $hub->get('hero_subtitle')->value ?: ($hero_text_fb[$hub_id]['subtitle'] ?? '');
     // hero_image = Media-Referenz (entity_reference!) → File-URL; Fallback pro Hub.
     $hero_image = '';
     $hid = $hub->get('hero_image')->target_id ?? NULL;
     if ($hid) {
-      $m = \Drupal\media\Entity\Media::load($hid);
+      $m = Media::load($hid);
       $fid = ($m && $m->hasField('field_media_image')) ? $m->get('field_media_image')->target_id : NULL;
-      $f = $fid ? \Drupal\file\Entity\File::load($fid) : NULL;
+      $f = $fid ? File::load($fid) : NULL;
       if ($f && $f->getFileUri()) {
         $hero_image = \Drupal::service('file_url_generator')->generateString($f->getFileUri());
       }
     }
-    $hero_fb = ['tackle' => '/themes/custom/aeo_theme/ref/hero-tackle.jpg', 'boilies' => '/themes/custom/aeo_theme/ref/hero-boilies.jpg'];
+    $hero_fb = [
+      'tackle' => '/themes/custom/aeo_theme/ref/hero-tackle.jpg',
+      'boilies' => '/themes/custom/aeo_theme/ref/hero-boilies.jpg',
+    ];
     $variables['hero_image'] = $hero_image ?: ($hero_fb[$hub_id] ?? '/themes/custom/aeo_theme/ref/hero-sunset.webp');
     // Hero-Wrapper: boilies/tackle nutzten den Bild-Wrapper, www nicht (1:1 zu den Alt-Templates).
     $variables['hero_wrapper_class'] = in_array($hub_id, ['boilies', 'tackle'], TRUE) ? 'hub-hero hub-hero--image' : '';
@@ -884,9 +917,9 @@ function aeo_theme_preprocess_node__product(array &$variables): void {
 
   // Body als SafeMarkup (XSS-gefiltert durch Drupals Text-Format).
   // Wichtig: Markup::create verhindert doppeltes Escaping via Twig {{ body }}.
-  $variables['body'] = \Drupal\Core\Render\Markup::create('');
+  $variables['body'] = Markup::create('');
   if ($node->hasField('field_shopify_body_html') && !$node->get('field_shopify_body_html')->isEmpty()) {
-    $variables['body'] = \Drupal\Core\Render\Markup::create(
+    $variables['body'] = Markup::create(
       (string) $node->get('field_shopify_body_html')->value
     );
   }
@@ -905,7 +938,7 @@ function aeo_theme_preprocess_node__product(array &$variables): void {
 
   // Kollektion: field_shopify_product_type → {title, machine_name} für das
   // Badge oberhalb des Preises. Guard: leer → kein Badge (null).
-  $variables['collection'] = null;
+  $variables['collection'] = NULL;
   if ($node->hasField('field_shopify_product_type') && !$node->get('field_shopify_product_type')->isEmpty()) {
     $collection_title = trim((string) $node->get('field_shopify_product_type')->value);
     if ($collection_title !== '') {
@@ -1007,7 +1040,7 @@ function aeo_theme_build_video_item(NodeInterface $node): array {
     }
     $fid = $node->get('field_image')->target_id;
     if ($fid) {
-      $file = \Drupal\file\Entity\File::load($fid);
+      $file = File::load($fid);
       if ($file !== NULL && $file->getFileUri()) {
         $image_url = $file_url_generator->generateString($file->getFileUri());
       }
@@ -1045,7 +1078,7 @@ function aeo_theme_build_video_item(NodeInterface $node): array {
  */
 function aeo_theme_preprocess_views_view_unformatted__video_overview(array &$variables): void {
   $view = $variables['view'] ?? NULL;
-  if (!$view instanceof \Drupal\views\ViewExecutable || empty($view->result)) {
+  if (!$view instanceof ViewExecutable || empty($view->result)) {
     $variables['items'] = [];
     return;
   }
@@ -1090,7 +1123,7 @@ function aeo_theme_preprocess_node__video(array &$variables): void {
   // Markup::create markiert als sicher (Skill: kein |raw|striptags im Twig).
   $variables['answer'] = '';
   if ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
-    $variables['answer'] = \Drupal\Core\Render\Markup::create(
+    $variables['answer'] = Markup::create(
       strip_tags((string) $node->get('field_aeo_answer')->value)
     );
   }
@@ -1106,6 +1139,7 @@ function aeo_theme_preprocess_node__video(array &$variables): void {
  * Liefert die Navigationslinks des Footers als SDC-Props.
  *
  * @return array<int, array{label: string, url: string}>
+ *   Footer navigation links with label and URL.
  */
 function aeo_theme_get_main_footer_links(): array {
   return [
@@ -1121,6 +1155,7 @@ function aeo_theme_get_main_footer_links(): array {
  * Liefert die Rechtslinks des Footers als SDC-Props.
  *
  * @return array<int, array{label: string, url: string}>
+ *   Legal footer links (Impressum, Datenschutz, AGB).
  */
 function aeo_theme_get_legal_footer_links(): array {
   return [
@@ -1133,8 +1168,7 @@ function aeo_theme_get_legal_footer_links(): array {
 }
 
 /**
- * HTML-Head: og:image für Produktseiten via field_shopify_image_url (Fallback)
- * sowie vollständige OG/Twitter-Tags für die Kontaktseite (Route contact.site_page).
+ * HTML-Head: og:image für Produktseiten und OG/Twitter-Tags für die Kontaktseite.
  */
 function aeo_theme_preprocess_html(array &$variables): void {
   $route_name = \Drupal::routeMatch()->getRouteName();
@@ -1144,7 +1178,7 @@ function aeo_theme_preprocess_html(array &$variables): void {
     // og:image/twitter:image müssen ABSOLUT sein — Social-Scraper (Facebook,
     // X, LinkedIn) können relative Pfade nicht auflösen. Absolutisierung über
     // die aktuelle Request-Host (identisch zum Metatag-Modul-Verhalten).
-    $og_image = \Drupal\Core\Url::fromUserInput(
+    $og_image = Url::fromUserInput(
       '/themes/custom/aeo_theme/ref/hero-sunset.webp',
       ['absolute' => TRUE],
     )->toString();
@@ -1196,7 +1230,7 @@ function aeo_theme_preprocess_html(array &$variables): void {
     $og_image = '';
     if ($node->hasField('field_image') && !$node->get('field_image')->isEmpty()) {
       $fid = $node->get('field_image')->target_id;
-      $file = $fid ? \Drupal\file\Entity\File::load($fid) : NULL;
+      $file = $fid ? File::load($fid) : NULL;
       if ($file !== NULL && $file->getFileUri()) {
         $og_image = \Drupal::service('file_url_generator')
           ->generateAbsoluteString($file->getFileUri());
@@ -1230,7 +1264,7 @@ function aeo_theme_preprocess_html(array &$variables): void {
   // field_og_image (Drupal Image) zuerst.
   if ($node->hasField('field_og_image') && !$node->get('field_og_image')->isEmpty()) {
     $fid = $node->get('field_og_image')->target_id;
-    $file = $fid ? \Drupal\file\Entity\File::load($fid) : NULL;
+    $file = $fid ? File::load($fid) : NULL;
     if ($file !== NULL && $file->getFileUri()) {
       $og_image = \Drupal::service('file_url_generator')
         ->generateAbsoluteString($file->getFileUri());
@@ -1323,10 +1357,11 @@ function aeo_theme_theme_suggestions_user_alter(array &$suggestions, array $vari
 }
 
 /**
- * Form-Alter: Contact-Formular-Präparierung.
- * Styling-Klassen (frühere Tailwind-Utilities) sind GELÖSCHT — das Styling
- * der Felder/Buttons übernimmt die contact-form-SDC (contact-form.css) via
- * nativer Drupal-Strukturklassen (.contact-form .form-item input etc.).
+ * Form-Alter: Contact-Formular-Präparierung — Styling über contact-form-SDC.
+ *
+ * Frühere Tailwind-Utilities sind GELÖSCHT; das Styling der Felder/Buttons
+ * übernimmt die contact-form-SDC (contact-form.css) via nativer
+ * Drupal-Strukturklassen (.contact-form .form-item input etc.).
  */
 function aeo_theme_form_contact_message_feedback_form_alter(&$form, &$form_state, $form_id): void {
   // Text inputs: Label-Caps (uppercase) als Anzeige.
@@ -1337,12 +1372,12 @@ function aeo_theme_form_contact_message_feedback_form_alter(&$form, &$form_state
     }
   }
 
-  // Subject
+  // Subject.
   if (isset($form['subject']['widget'][0]['value'])) {
     $form['subject']['widget'][0]['value']['#title'] = 'SUBJECT';
   }
 
-  // Message textarea
+  // Message textarea.
   if (isset($form['message']['widget'][0]['value'])) {
     $form['message']['widget'][0]['value']['#title'] = 'MESSAGE';
     $form['message']['widget'][0]['value']['#attributes']['rows'] = 5;
@@ -1376,8 +1411,8 @@ function aeo_theme_form_contact_message_feedback_form_alter(&$form, &$form_state
 /**
  * Submit-Handler: Redirect auf die Kontaktseite statt auf die Startseite.
  */
-function aeo_theme_contact_feedback_stay(array &$form, \Drupal\Core\Form\FormStateInterface $form_state): void {
-  $form_state->setRedirectUrl(\Drupal\Core\Url::fromRoute('contact.site_page'));
+function aeo_theme_contact_feedback_stay(array &$form, FormStateInterface $form_state): void {
+  $form_state->setRedirectUrl(Url::fromRoute('contact.site_page'));
 }
 
 /**
@@ -1442,7 +1477,7 @@ function aeo_theme_build_autor_item(NodeInterface $node): array {
     }
     $fid = $node->get('field_autor_image')->target_id;
     if ($fid) {
-      $file = \Drupal\file\Entity\File::load($fid);
+      $file = File::load($fid);
       if ($file !== NULL && $file->getFileUri()) {
         $image_url = $file_url_generator->generateString($file->getFileUri());
       }
@@ -1472,7 +1507,7 @@ function aeo_theme_build_autor_item(NodeInterface $node): array {
     if ($uri === '') {
       continue;
     }
-    $url = \Drupal\Core\Url::fromUri($uri)->toString();
+    $url = Url::fromUri($uri)->toString();
     if ($url !== '') {
       $social_links[] = ['label' => $label, 'url' => $url];
     }
@@ -1498,7 +1533,7 @@ function aeo_theme_build_autor_item(NodeInterface $node): array {
  */
 function aeo_theme_preprocess_views_view_unformatted__autoren(array &$variables): void {
   $view = $variables['view'] ?? NULL;
-  if (!$view instanceof \Drupal\views\ViewExecutable || empty($view->result)) {
+  if (!$view instanceof ViewExecutable || empty($view->result)) {
     return;
   }
   $items = [];
@@ -1542,7 +1577,7 @@ function aeo_theme_preprocess_views_view_unformatted__produktbereiche(array &$va
   $cards = [];
   foreach ($active_hub_ids as $hub_id) {
     $hub = $storage->load($hub_id);
-    if (!$hub instanceof \Drupal\aeo_multihub\Entity\Hub) {
+    if (!$hub instanceof Hub) {
       continue;
     }
     $editorial = $hub_editorial[$hub_id] ?? [];
@@ -1561,9 +1596,9 @@ function aeo_theme_preprocess_views_view_unformatted__produktbereiche(array &$va
 }
 
 /**
- * Liefert das Produktfoto (field_shopify_image_url) des neuesten publizierten
- * Produkt-Nodes, der per category_mapping zu diesem Hub passt.
+ * Liefert das Produktfoto des neuesten publizierten Produkt-Nodes pro Hub.
  *
+ * Nutzt field_shopify_image_url und filtert per category_mapping des Hubs.
  * Filter-Logik identisch zu aeo_theme_get_product_items().
  *
  * @param string $hub_id
@@ -1649,7 +1684,7 @@ function _aeo_theme_get_hub_product_image(string $hub_id): string {
  *  - link_url:    https://[subdomain].watercraft-fishing.com (leer → '#')
  *  - link_label:  'ZUM HUB →'
  *  - cta_style:   'primary'
- *  - reversed:    wird im Template über loop.index0 gesteuert
+ *  - reversed:    wird im Template über loop.index0 gesteuert.
  *
  * @param \Drupal\aeo_multihub\Entity\Hub $hub
  *   Die Hub-Entity (nicht 'default').
@@ -1663,7 +1698,7 @@ function _aeo_theme_get_hub_product_image(string $hub_id): string {
  * @return array
  *   Product-Area-Card-Props.
  */
-function aeo_theme_build_area_card(\Drupal\aeo_multihub\Entity\Hub $hub, string $kicker = '', string $title = '', string $description = ''): array {
+function aeo_theme_build_area_card(Hub $hub, string $kicker = '', string $title = '', string $description = ''): array {
   $hub_name = '';
   if ($hub->hasField('hub_name') && !$hub->get('hub_name')->isEmpty()) {
     $hub_name = (string) $hub->get('hub_name')->value;
@@ -1695,10 +1730,10 @@ function aeo_theme_build_area_card(\Drupal\aeo_multihub\Entity\Hub $hub, string 
   // Fallback: hero_image (media).
   if ($image_url === '' && $hub->hasField('hero_image') && !$hub->get('hero_image')->isEmpty()) {
     $media_id = $hub->get('hero_image')->target_id;
-    $media = $media_id ? \Drupal\media\Entity\Media::load($media_id) : NULL;
+    $media = $media_id ? Media::load($media_id) : NULL;
     if ($media !== NULL && $media->hasField('field_media_image') && !$media->get('field_media_image')->isEmpty()) {
       $fid = $media->get('field_media_image')->target_id;
-      $file = $fid ? \Drupal\file\Entity\File::load($fid) : NULL;
+      $file = $fid ? File::load($fid) : NULL;
       if ($file !== NULL && $file->getFileUri()) {
         $image_url = \Drupal::service('file_url_generator')->generateString($file->getFileUri());
       }
@@ -1746,7 +1781,7 @@ function aeo_theme_build_area_card(\Drupal\aeo_multihub\Entity\Hub $hub, string 
  */
 function aeo_theme_preprocess_block__inline_block__instagram_gallery(array &$variables): void {
   $block = $variables['elements']['#block_content'] ?? NULL;
-  if (!$block instanceof \Drupal\block_content\Entity\BlockContent) {
+  if (!$block instanceof BlockContent) {
     return;
   }
 
@@ -1768,7 +1803,7 @@ function aeo_theme_preprocess_block__inline_block__instagram_gallery(array &$var
       if (!$fid) {
         continue;
       }
-      $file = \Drupal\file\Entity\File::load($fid);
+      $file = File::load($fid);
       if ($file === NULL || !$file->getFileUri()) {
         continue;
       }
@@ -1799,6 +1834,7 @@ function aeo_theme_preprocess_block__inline_block__instagram_gallery(array &$var
   $variables['handle_url'] = $handle_url;
   $variables['items'] = $items;
 }
+
 /**
  * Baut Product-Section-Items für die /produkte-Seite (Hub-gefiltert).
  *
@@ -1834,7 +1870,7 @@ function aeo_theme_build_product_section_items(array &$variables): void {
  */
 function aeo_theme_preprocess_views_view__taxonomy_term__page_1(array &$variables): void {
   $view = $variables['view'] ?? NULL;
-  if (!$view instanceof \Drupal\views\ViewExecutable) {
+  if (!$view instanceof ViewExecutable) {
     return;
   }
 
@@ -1843,7 +1879,7 @@ function aeo_theme_preprocess_views_view__taxonomy_term__page_1(array &$variable
     return;
   }
 
-  $term = \Drupal\taxonomy\Entity\Term::load($tid);
+  $term = Term::load($tid);
   if ($term === NULL) {
     return;
   }
@@ -1888,7 +1924,7 @@ function aeo_theme_preprocess_views_view__taxonomy_term__page_1(array &$variable
         $image_alt = (string) ($node->get('field_image')->alt ?? '');
         $fid = $node->get('field_image')->target_id;
         if ($fid) {
-          $file = \Drupal\file\Entity\File::load($fid);
+          $file = File::load($fid);
           if ($file !== NULL && $file->getFileUri()) {
             $image_url = $file_url_generator->generateString($file->getFileUri());
           }
@@ -1948,7 +1984,7 @@ function aeo_theme_preprocess_views_view__taxonomy_term__page_1(array &$variable
     if ((int) $term_data->tid === $tid) {
       continue;
     }
-    $t = \Drupal\taxonomy\Entity\Term::load($term_data->tid);
+    $t = Term::load($term_data->tid);
     if ($t !== NULL) {
       $weitere_themen[] = [
         'name' => (string) $t->label(),
@@ -1980,9 +2016,24 @@ function aeo_theme_get_collection_items(string $hub_id): array {
     if ($price !== '' && strpos($price, '€') === FALSE) {
       $price = $price . ' €';
     }
-    $item = ['title' => $node->label(), 'price' => $price, 'image_url' => (string) $node->get('field_shopify_image_url')->value ?? '', 'image_alt' => $node->label(), 'link_url' => $node->toUrl()->toString(), 'badge' => (string) ($node->get('field_shopify_product_type')->value ?? ''), 'badge_variant' => 'tag', 'link_label' => 'DETAILS'];
+    $item = [
+      'title' => $node->label(),
+      'price' => $price,
+      'image_url' => (string) $node->get('field_shopify_image_url')->value ?? '',
+      'image_alt' => $node->label(),
+      'link_url' => $node->toUrl()->toString(),
+      'badge' => (string) ($node->get('field_shopify_product_type')->value ?? ''),
+      'badge_variant' => 'tag',
+      'link_label' => 'DETAILS',
+    ];
     if (!isset($groups[$title])) {
-      $groups[$title] = ['title' => $title, 'machine_name' => mb_strtolower($title), 'count' => 0, 'image_url' => $item['image_url'], 'items' => []];
+      $groups[$title] = [
+        'title' => $title,
+        'machine_name' => mb_strtolower($title),
+        'count' => 0,
+        'image_url' => $item['image_url'],
+        'items' => [],
+      ];
       $groups[$title]['machine_name'] = preg_replace('/[^a-z0-9-]/', '-', $groups[$title]['machine_name']);
     }
     $groups[$title]['items'][] = $item;
@@ -2014,9 +2065,9 @@ function aeo_theme_preprocess_views_view(array &$variables): void {
     $variables['collections'] = aeo_theme_get_collection_items($hub_id);
   }
 }
+
 /**
- * Preprocess für die Blog-Übersicht (/blog, Views frontpage_blogs page_1):
- * Themen-Filter-Chips aus dem 'tags'-Vokabular.
+ * Preprocess für die Blog-Übersicht: Themen-Filter-Chips aus dem Tags-Vokabular.
  *
  * - "Alle"-Chip + 1 Chip je Tag mit >=1 publiziertem Blog des AKTUELLEN Hubs.
  * - Aktiver Chip = ?tags=<tid> Query-Arg.
@@ -2146,7 +2197,7 @@ function aeo_theme_page_attachments_alter(&$attachments) {
  */
 function aeo_theme_preprocess_views_view_unformatted__autor_articles(array &$variables): void {
   $view = $variables['view'] ?? NULL;
-  if (!$view instanceof \Drupal\views\ViewExecutable || empty($view->result)) {
+  if (!$view instanceof ViewExecutable || empty($view->result)) {
     return;
   }
   $date_formatter = \Drupal::service('date.formatter');
@@ -2176,20 +2227,22 @@ function aeo_theme_preprocess_views_view_unformatted__autor_articles(array &$var
 }
 
 /**
- * Preprocess für die Autoren-Detailseite (node--autor--full.html.twig):
- * bettet die Artikel-Liste des Autors (Views autor_articles) ein.
+ * Preprocess für die Autoren-Detailseite: bettet die Artikel-Liste des Autors ein.
  */
 function aeo_theme_preprocess_node__autor__full(array &$variables): void {
   $node = $variables['node'] ?? NULL;
-  if (!($node instanceof \Drupal\node\NodeInterface)) {
+  if (!($node instanceof NodeInterface)) {
     return;
   }
   $variables['autor_articles'] = \views_embed_view('autor_articles', 'block_1', $node->id());
 }
 
+/**
+ * Preprocess for user profile full view: adds display name, member since, roles.
+ */
 function aeo_theme_preprocess_user__full(array &$variables): void {
   $account = $variables['user'] ?? NULL;
-  if (!($account instanceof \Drupal\user\UserInterface)) {
+  if (!($account instanceof UserInterface)) {
     return;
   }
   $variables['display_name'] = $account->getDisplayName();
@@ -2210,7 +2263,7 @@ function aeo_theme_preprocess_user__full(array &$variables): void {
   }
   $variables['picture_url'] = '';
   $picture = $account->get('user_picture')->entity;
-  if ($picture instanceof \Drupal\file\FileInterface) {
+  if ($picture instanceof FileInterface) {
     $variables['picture_url'] = \Drupal::service('file_url_generator')->generateAbsoluteString($picture->getFileUri());
   }
   $variables['autor_url'] = '';

@@ -21,7 +21,17 @@ final class ChallengeForm extends ContentEntityForm {
   public function form(array $form, FormStateInterface $form_state): array {
     $form = parent::form($form, $form_state);
 
-    foreach (['difficulty', 'is_template', 'reward_id', 'unit', 'completed_at', 'month', 'mix_enabled', 'mix_factor_percent', 'target_units'] as $hidden_field) {
+    foreach ([
+      'difficulty',
+      'is_template',
+      'reward_id',
+      'unit',
+      'completed_at',
+      'month',
+      'mix_enabled',
+      'mix_factor_percent',
+      'target_units',
+    ] as $hidden_field) {
       if (isset($form[$hidden_field])) {
         $form[$hidden_field]['#access'] = FALSE;
       }

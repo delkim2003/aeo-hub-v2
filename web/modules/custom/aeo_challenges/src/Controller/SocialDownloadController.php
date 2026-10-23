@@ -15,7 +15,6 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use ZipArchive;
 
 /**
  * Controller for downloading files and ZIP archives from social submissions.
@@ -101,8 +100,8 @@ final class SocialDownloadController extends ControllerBase implements Container
   public function zip(TeamSocialSubmission $team_social_submission): Response {
     $submissionId = (int) $team_social_submission->id();
     $zipPath = $this->fileSystem->getTempDirectory() . '/social-zip-' . $submissionId . '-' . uniqid() . '.zip';
-    $zip = new ZipArchive();
-    if ($zip->open($zipPath, ZipArchive::CREATE) !== TRUE) {
+    $zip = new \ZipArchive();
+    if ($zip->open($zipPath, \ZipArchive::CREATE) !== TRUE) {
       throw new NotFoundHttpException('ZIP konnte nicht erstellt werden.');
     }
 
@@ -156,8 +155,8 @@ final class SocialDownloadController extends ControllerBase implements Container
       ->execute();
 
     $zipPath = $this->fileSystem->getTempDirectory() . '/social-zip-all-' . uniqid() . '.zip';
-    $zip = new ZipArchive();
-    if ($zip->open($zipPath, ZipArchive::CREATE) !== TRUE) {
+    $zip = new \ZipArchive();
+    if ($zip->open($zipPath, \ZipArchive::CREATE) !== TRUE) {
       throw new NotFoundHttpException('ZIP konnte nicht erstellt werden.');
     }
 

@@ -13,14 +13,14 @@ use Drupal\Core\Form\FormStateInterface;
 final class ChatReportPdfForm extends FormBase {
 
   /**
-   *
+   * {@inheritdoc}
    */
   public function getFormId(): string {
     return 'aeo_chat_report_pdf_form';
   }
 
   /**
-   *
+   * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $form['from'] = [
@@ -46,7 +46,7 @@ final class ChatReportPdfForm extends FormBase {
   }
 
   /**
-   *
+   * {@inheritdoc}
    */
   public function validateForm(array &$form, FormStateInterface $form_state): void {
     $from = (string) $form_state->getValue('from');
@@ -64,7 +64,7 @@ final class ChatReportPdfForm extends FormBase {
   }
 
   /**
-   *
+   * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $form_state->setRedirect('aeo_analytics.chat_report_pdf', [], [

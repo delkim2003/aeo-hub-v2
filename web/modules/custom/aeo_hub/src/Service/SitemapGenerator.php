@@ -8,7 +8,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Url;
 
 /**
- *
+ * Generates XML sitemaps for the hub.
  */
 final class SitemapGenerator implements SitemapGeneratorInterface {
 
@@ -17,7 +17,7 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
   ) {}
 
   /**
-   *
+   * Generates the full sitemap XML string.
    */
   public function generate(): string {
     $urls = [];
@@ -128,7 +128,7 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
   }
 
   /**
-   *
+   * Builds a sitemap URL entry.
    */
   private function buildOverviewUrl(string $loc, string $priority, string $changefreq): string {
     return '  <url>'
@@ -140,7 +140,7 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
   }
 
   /**
-   *
+   * Returns the priority for a content type.
    */
   private function getPriority(string $type): string {
     return match ($type) {
@@ -154,7 +154,7 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
   }
 
   /**
-   *
+   * Returns the change frequency for a content type.
    */
   private function getChangefreq(string $type): string {
     return match ($type) {

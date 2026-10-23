@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- *
+ * Handles Shopify webhook requests.
  */
 final class ShopifyWebhookController extends ControllerBase {
 
@@ -22,7 +22,7 @@ final class ShopifyWebhookController extends ControllerBase {
   ) {}
 
   /**
-   *
+   * Creates a new controller instance.
    */
   public static function create(ContainerInterface $container): static {
     $instance = new static(
@@ -35,7 +35,7 @@ final class ShopifyWebhookController extends ControllerBase {
   }
 
   /**
-   *
+   * Receives and processes a Shopify webhook.
    */
   public function receive(Request $request): JsonResponse {
     // Rate limiting: max 120 requests per minute per client IP.

@@ -15,7 +15,7 @@ use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- *
+ * Controller for the teamer dashboard.
  */
 final class TeamerDashboardController extends ControllerBase {
 
@@ -30,7 +30,7 @@ final class TeamerDashboardController extends ControllerBase {
   }
 
   /**
-   *
+   * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): static {
     return new static(
@@ -43,7 +43,7 @@ final class TeamerDashboardController extends ControllerBase {
   }
 
   /**
-   *
+   * Builds the teamer dashboard page.
    */
   public function dashboard(): array {
     $this->pageCacheKillSwitch->trigger();
@@ -129,7 +129,7 @@ final class TeamerDashboardController extends ControllerBase {
     ];
     $build['challenges']['submissions_link'] = [
       '#type' => 'link',
-      '#title' => '📱 Meine Einre' . 'ichungen →',
+      '#title' => '📱 Meine Einreichungen →',
       '#url' => Url::fromRoute('aeo_challenges.teamer_submissions'),
       '#attributes' => ['class' => ['button']],
     ];
@@ -320,7 +320,7 @@ final class TeamerDashboardController extends ControllerBase {
   }
 
   /**
-   *
+   * Builds a KPI card render array.
    */
   protected function kpiCard(string $label, $value, string $color): array {
     $numericValue = is_string($value) && str_contains($value, '/')

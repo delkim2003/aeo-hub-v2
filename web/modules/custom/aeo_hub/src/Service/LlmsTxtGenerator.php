@@ -9,7 +9,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Url;
 
 /**
- *
+ * Generates LLMs.txt files for AI crawler discovery.
  */
 final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
 
@@ -19,7 +19,7 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
   ) {}
 
   /**
-   *
+   * Generates the LLMs.txt content.
    */
   public function generate(): string {
     $hubId = $this->hubResolver->getHubId();
@@ -101,7 +101,10 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
   }
 
   /**
+   * Returns the core pages for the hub.
+   *
    * @return array<int, array{title: string, url: string}>
+   *   The core pages.
    */
   private function getCorePages(): array {
     $pages = [];
@@ -125,7 +128,10 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
   }
 
   /**
+   * Returns the latest nodes of a given type.
+   *
    * @return array<int, array{title: string, url: string, description: string, price: string}>
+   *   The latest nodes.
    */
   private function getLatestNodes(string $type): array {
     $items = [];
@@ -190,6 +196,7 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
    * Liefert Kurzantworten aus FAQ-Nodes für die llms.txt.
    *
    * @return array<int, array{question: string, answer: string, url: string}>
+   *   The FAQ short answers.
    */
   private function getFaqShortAnswers(): array {
     $items = [];

@@ -24,9 +24,16 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 final class AeoChatWidgetBlock extends BlockBase implements ContainerFactoryPluginInterface {
 
   /**
+   * Constructs the AEO Chat Widget block.
+   *
    * @param array $configuration
+   *   The block configuration.
    * @param string $plugin_id
+   *   The plugin ID.
    * @param mixed $plugin_definition
+   *   The plugin definition.
+   * @param \Drupal\Core\Access\CsrfTokenGenerator $csrfToken
+   *   The CSRF token generator.
    */
   public function __construct(
     array $configuration,

@@ -248,7 +248,7 @@ final class TeamerTermin extends ContentEntityBase implements TeamerTerminInterf
    */
   public function preSave(EntityStorageInterface $storage): void {
     parent::preSave($storage);
-    // uid default = aktueller User, falls nicht gesetzt (z.B. Drush-Create).
+    // Uid default = aktueller User, falls nicht gesetzt (z.B. Drush-Create).
     $uid_item = $this->get('uid')->first();
     if ($uid_item === NULL || $uid_item->get('target_id')->getValue() === NULL) {
       $current = \Drupal::currentUser();

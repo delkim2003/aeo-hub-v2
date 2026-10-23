@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * @file
+ * Aeo SOV module hooks.
+ */
+
 declare(strict_types=1);
 
 /**

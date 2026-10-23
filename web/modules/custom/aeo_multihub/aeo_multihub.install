@@ -2,6 +2,7 @@
 
 /**
  * @file
+ * Aeo Multihub install/update hooks.
  */
 
 declare(strict_types=1);
@@ -167,7 +168,7 @@ function aeo_multihub_update_8002(&$sandbox): void {
 }
 
 /**
- * 3.8: Add body, field_image, and field_tags to Blog content type.
+ * Update 3.8: Add body, field_image, and field_tags to Blog content type.
  */
 function aeo_multihub_update_8003(&$sandbox): void {
   $storage = \Drupal::entityTypeManager()->getStorage('field_storage_config');
@@ -244,7 +245,7 @@ function aeo_multihub_update_8003(&$sandbox): void {
 }
 
 /**
- * 3.8b: Add body, field_image, field_tags to blog form & view displays.
+ * Update 3.8b: Add body, field_image, field_tags to blog form & view displays.
  */
 function aeo_multihub_update_8004(&$sandbox): void {
   $form_display = \Drupal::entityTypeManager()
@@ -298,7 +299,7 @@ function aeo_multihub_update_8004(&$sandbox): void {
 }
 
 /**
- * 3.10a: Make field_faq_reference visible in blog form & view displays.
+ * Update 3.10a: Make field_faq_reference visible in blog form & view displays.
  */
 function aeo_multihub_update_8005(&$sandbox): void {
   $form_display = \Drupal::entityTypeManager()
@@ -331,7 +332,7 @@ function aeo_multihub_update_8005(&$sandbox): void {
 }
 
 /**
- * 5.27: Hide field_aeo_answer and field_hub_reference in all Blog view displays.
+ * Update 5.27: Hide field_aeo_answer and field_hub_reference in all Blog view displays.
  */
 function aeo_multihub_update_8006(&$sandbox): void {
   $storage = \Drupal::entityTypeManager()->getStorage('entity_view_display');
@@ -355,7 +356,7 @@ function aeo_multihub_update_8006(&$sandbox): void {
 }
 
 /**
- * 5.25: Hide field_faq_reference on blog default view display.
+ * Update 5.25: Hide field_faq_reference on blog default view display.
  *
  * The field is now rendered by hook_preprocess_node__blog() as an accordion
  * FAQ block instead of the old entity_reference_label listing.
@@ -371,7 +372,7 @@ function aeo_multihub_update_8007(&$sandbox): void {
 }
 
 /**
- * 5.25b: FAQ-Umbau Pool→Inline — Paragraphs faq_item mit Frage+Antwort.
+ * Update 5.25b: FAQ-Umbau Pool→Inline — Paragraphs faq_item mit Frage+Antwort.
  */
 function aeo_multihub_update_8008(&$sandbox): void {
   $etm = \Drupal::entityTypeManager();
@@ -556,8 +557,7 @@ function aeo_multihub_update_8008(&$sandbox): void {
 }
 
 /**
- * 5.25b-fix: Anlegen Form-/View-Display für Paragraph faq_item
- *           + AEO-Answer auf FAQ-Seite unsichtbar (nur KI-lesbar).
+ * Update 5.25b-fix: Form-/View-Display für Paragraph faq_item + AEO-Answer unsichtbar.
  */
 function aeo_multihub_update_8009(&$sandbox): void {
   $etm = \Drupal::entityTypeManager();
@@ -1716,7 +1716,6 @@ function aeo_multihub_update_8027(&$sandbox): void {
   \Drupal::entityTypeManager()->clearCachedDefinitions();
 }
 
-
 /**
  * P-Schnuere: Hub 'tackle' -> Anzeigename 'Schnuere', Subdomain angleichen.
  */
@@ -1749,7 +1748,7 @@ function aeo_multihub_update_8029(&$sandbox): void {
   }
 
   // ── 1. Field Storage: entity_reference auf aeo_hub ──
-  \Drupal\field\Entity\FieldStorageConfig::create([
+  FieldStorageConfig::create([
     'field_name' => 'field_featured_hubs',
     'entity_type' => 'node',
     'type' => 'entity_reference',
@@ -1759,7 +1758,7 @@ function aeo_multihub_update_8029(&$sandbox): void {
   ])->save();
 
   // ── 2. Field Config im Bundle 'product' ──
-  \Drupal\field\Entity\FieldConfig::create([
+  FieldConfig::create([
     'field_name' => 'field_featured_hubs',
     'entity_type' => 'node',
     'bundle' => 'product',
@@ -1799,7 +1798,7 @@ function aeo_multihub_update_8030(&$sandbox): void {
   $hub_filters = [];
   $hubs = $etm->getStorage('aeo_hub')->loadMultiple();
   foreach ($hubs as $hub) {
-    if (!$hub instanceof \Drupal\aeo_multihub\Entity\Hub) {
+    if (!$hub instanceof Hub) {
       continue;
     }
     $hub_id = $hub->id();
@@ -2113,6 +2112,10 @@ function aeo_multihub_update_8031(&$sandbox): void {
  * - Form-Displays: paragraph.frontpage_section.default neu,
  *   aeo_hub.aeo_hub.default um paragraphs-Widget erweitert.
  */
+
+/**
+ * Update: Frontpage-Section-Paragraph mit Text, Tabs, Grid, FAQ.
+ */
 function aeo_multihub_update_8032(&$sandbox): void {
   $etm = \Drupal::entityTypeManager();
 
@@ -2379,12 +2382,24 @@ function aeo_multihub_update_8033(&$sandbox): void {
     ],
     'boilies' => [
       ['guide', '', 'KÖDER-GUIDE: NACH SAISON & SITUATION', '', ''],
-      ['products_merch', 'MANUFAKTUR-QUALITÄT', 'UNSERE BOILIES', 'Frisch gerollt aus besten Rohstoffen, reich an Proteinen und wasserlöslichen Attraktoren.', 'inkl. MwSt. / pro kg'],
+      [
+        'products_merch',
+        'MANUFAKTUR-QUALITÃT',
+        'UNSERE BOILIES',
+        'Frisch gerollt aus besten Rohstoffen, reich an Proteinen und wasserlÃ¶slichen Attraktoren.',
+        'inkl. MwSt. / pro kg',
+      ],
       ['blog_grid', 'PRAXISWISSEN', 'TIPPS VOM UFER', '', ''],
     ],
     'tackle' => [
       ['blog_lead', '', 'MEHR BEITRÄGE', 'Praxiswissen, Tackle-Tests und Anleitungen direkt vom Ufer', 'FOKUS-GUIDE'],
-      ['products_merch_kompakt', 'FELDTEST-EMPFEHLUNGEN', 'PASSGENAUES TACKLE', 'Von unseren Autoren im Praxiseinsatz empfohlen & geprüft', ''],
+      [
+        'products_merch_kompakt',
+        'FELDTEST-EMPFEHLUNGEN',
+        'PASSGENAUES TACKLE',
+        'Von unseren Autoren im Praxiseinsatz empfohlen & geprÃ¼ft',
+        '',
+      ],
     ],
   ];
 
@@ -2401,7 +2416,7 @@ function aeo_multihub_update_8033(&$sandbox): void {
 
     foreach ($sections as $section) {
       [$type, $eyebrow, $title, $subtitle, $note] = $section;
-      $paragraph = \Drupal\paragraphs\Entity\Paragraph::create([
+      $paragraph = Paragraph::create([
         'type' => 'frontpage_section',
         'field_section_type' => ['value' => $type],
         'field_section_eyebrow' => ['value' => $eyebrow],

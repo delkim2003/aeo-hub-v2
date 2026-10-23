@@ -13,7 +13,7 @@ use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\State\StateInterface;
 
 /**
- *
+ * Service for chat analytics and business reporting.
  */
 final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
 
@@ -26,7 +26,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   ) {}
 
   /**
-   *
+   * {@inheritdoc}
    */
   public function getStats(int $days = 30): array {
     $start = \time() - ($days * 86400);
@@ -34,8 +34,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   }
 
   /**
-   * Statistiken fuer einen beliebigen Datumsbereich (PDF-Export,
-   * Audit-P0-1). $from/$to als Y-m-d (inklusive).
+   * Gets statistics for a date range (PDF export, Audit-P0-1). $from/$to as Y-m-d (inclusive).
    */
   public function getStatsForRange(string $from, string $to): array {
     $start = strtotime($from . ' 00:00:00');
@@ -48,7 +47,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   }
 
   /**
-   *
+   * Queries chat statistics for a given time range.
    */
   private function queryStats(int $start, int $end, int $days): array {
     try {
@@ -203,7 +202,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   }
 
   /**
-   *
+   * {@inheritdoc}
    */
   public function generateBusinessReport(int $days = 30, bool $force = FALSE): array {
     $cacheKey = 'aeo_chat_report_' . date('Ymd') . '_' . $days . 'd';
@@ -212,8 +211,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   }
 
   /**
-   * Business-Report fuer einen Datumsbereich (PDF-Export, Audit-P0-1).
-   * Cache-Key aeo_chat_report_<from>_<to> (Cleanup in cleanupOldReportKeys).
+   * Generates a business report for a date range (PDF export, Audit-P0-1). Cache-key: aeo_chat_report_<from>_<to> (Cleanup in cleanupOldReportKeys).
    */
   public function generateBusinessReportForRange(string $from, string $to, bool $force = FALSE): array {
     $cacheKey = 'aeo_chat_report_' . $from . '_' . $to;
@@ -222,7 +220,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   }
 
   /**
-   *
+   * Generates a report from stats, with caching.
    */
   private function generateReport(array $stats, string $cacheKey, bool $force): array {
     if (!$force) {
@@ -343,12 +341,15 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   }
 
   /**
-   * Heuristisches Sentiment aus answered_ok_rate und Keyword-Indizien.
+   * Heuristic sentiment analysis from answered_ok_rate and keyword signals.
    *
    * @param list<array{stem: string, count: int, answered_ok_rate: float}> $topQuestions
+   *   The top questions with stems, counts and answer rates.
    * @param array<string, mixed> $stats
+   *   The statistics array with success_rate.
    *
    * @return string
+   *   The sentiment description.
    */
   private function fallbackSentiment(array $topQuestions, array $stats): string {
     $rate = (float) ($stats['success_rate'] ?? 0);
@@ -386,15 +387,30 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   }
 
   /**
+   * Categorizes questions by intent using keyword matching.
+   *
    * @param list<array{stem: string, count: int, answered_ok_rate: float}> $topQuestions
+   *   The top questions with stems, counts and answer rates.
    *
    * @return list<array{category: string, share_pct: float}>
+   *   The intent categories with share percentages.
    */
   private function keywordIntentCategories(array $topQuestions): array {
     $keywords = [
-      'Produkt' => ['boilie', 'pellet', 'tigernuss', 'haken', 'montage', 'rute', 'rolle', 'schnur', 'futter', 'attrakt', 'dip', 'popup', 'wafter', 'blei', 'vorschalt', 'mix', 'groundbait', 'bait', 'koeder'],
-      'Zubereitung' => ['kochen', 'zubereiten', 'zubereitung', 'rezept', 'mischung', 'anmischen', 'aufbereiten', 'vorbereiten'],
-      'Strategie' => ['winter', 'sommer', 'gewaesser', 'strategie', 'taktik', 'fischen', 'angel', 'platzwahl', 'wetter', 'temperatur', 'jahreszeit', 'fruhjahr', 'herbst', 'tiefe', 'ufer', 'vorkommen'],
+      'Produkt' => [
+        'boilie', 'pellet', 'tigernuss', 'haken', 'montage', 'rute',
+        'rolle', 'schnur', 'futter', 'attrakt', 'dip', 'popup', 'wafter',
+        'blei', 'vorschalt', 'mix', 'groundbait', 'bait', 'koeder',
+      ],
+      'Zubereitung' => [
+        'kochen', 'zubereiten', 'zubereitung', 'rezept', 'mischung',
+        'anmischen', 'aufbereiten', 'vorbereiten',
+      ],
+      'Strategie' => [
+        'winter', 'sommer', 'gewaesser', 'strategie', 'taktik', 'fischen',
+        'angel', 'platzwahl', 'wetter', 'temperatur', 'jahreszeit',
+        'fruhjahr', 'herbst', 'tiefe', 'ufer', 'vorkommen',
+      ],
       'Preis' => ['preis', 'kosten', 'geld', 'euro', 'guenstig', 'teuer', 'rabatt', 'angebot'],
     ];
 
@@ -432,12 +448,13 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   }
 
   /**
-   * Fallback-Top-Themen: die haeufigsten Frage-Stems als Themen mit
-   * Haeufigkeits-Begruendung (deterministisch, kein LLM).
+   * Fallback top themes from the most frequent question stems (deterministic, no LLM).
    *
    * @param list<array{stem: string, count: int, answered_ok_rate: float}> $topQuestions
+   *   The top questions with stems, counts and answer rates.
    *
    * @return list<string>
+   *   The top themes list.
    */
   private function fallbackTopThemes(array $topQuestions): array {
     $themes = [];
@@ -454,11 +471,13 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   }
 
   /**
-   * Fallback-Wissensluecken: Stem + generische Content-Empfehlung.
+   * Fallback knowledge gaps: stem + generic content recommendation.
    *
    * @param list<array{stem: string, count: int}> $gaps
+   *   The knowledge gaps with stems and counts.
    *
    * @return list<array{stem: string, count: int, content_empfehlung: string}>
+   *   The knowledge gaps with recommendations.
    */
   private function fallbackKnowledgeGaps(array $gaps): array {
     $result = [];
@@ -477,9 +496,10 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   }
 
   /**
-   * Fallback-Produktinteresse: Keyword-Matching auf Produktbegriffe.
+   * Fallback product interest: keyword matching on product terms.
    *
    * @param list<array{stem: string, count: int, answered_ok_rate: float}> $topQuestions
+   *   The top questions with stems, counts and answer rates.
    */
   private function fallbackProductInterest(array $topQuestions): string {
     $products = [
@@ -517,13 +537,17 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   }
 
   /**
-   * Fallback-Empfehlungen: konkrete, datenbasierte Handlungsempfehlungen.
+   * Fallback recommendations: concrete, data-driven action items.
    *
    * @param list<array{stem: string, count: int, answered_ok_rate: float}> $topQuestions
+   *   The top questions with stems, counts and answer rates.
    * @param list<array{stem: string, count: int}> $gaps
+   *   The knowledge gaps with stems and counts.
    * @param array<string, mixed> $stats
+   *   The statistics array with success_rate.
    *
    * @return list<string>
+   *   The recommendation strings.
    */
   private function fallbackRecommendations(array $topQuestions, array $gaps, array $stats): array {
     $recs = [];
@@ -556,7 +580,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   }
 
   /**
-   *
+   * Registers a report cache key for cleanup tracking.
    */
   private function registerReportKey(string $key): void {
     $keys = $this->state->get('aeo_chat_report_keys', []);
@@ -568,7 +592,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   }
 
   /**
-   *
+   * Cleans up report cache keys older than 7 days.
    */
   private function cleanupOldReportKeys(): void {
     $cutoff = date('Ymd', \time() - (7 * 86400));
@@ -611,7 +635,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   }
 
   /**
-   *
+   * Logs a warning via the analytics logger channel.
    */
   private function logWarning(string $message, array $context = []): void {
     $this->loggerFactory->get('aeo_analytics')->warning($message, $context);

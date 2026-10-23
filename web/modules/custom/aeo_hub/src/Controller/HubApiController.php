@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- *
+ * Provides API endpoints for the hub.
  */
 final class HubApiController extends ControllerBase {
 
@@ -32,7 +32,7 @@ final class HubApiController extends ControllerBase {
   ) {}
 
   /**
-   *
+   * Creates a new controller instance.
    */
   public static function create(ContainerInterface $container): static {
     return new static(
@@ -46,7 +46,7 @@ final class HubApiController extends ControllerBase {
   }
 
   /**
-   *
+   * Returns the site JSON-LD data.
    */
   public function jsonld(): JsonResponse {
     $this->llmTracker->trackRequest('/jsonld');
@@ -54,7 +54,7 @@ final class HubApiController extends ControllerBase {
   }
 
   /**
-   *
+   * Returns JSON-LD for a specific node.
    */
   public function node(NodeInterface $node): Response {
     $this->llmTracker->trackRequest('/node/jsonld');
@@ -69,7 +69,7 @@ final class HubApiController extends ControllerBase {
   }
 
   /**
-   *
+   * Returns the LLMs.txt file.
    */
   public function llmsTxt(): Response {
     $this->llmTracker->trackRequest('/llms.txt');
@@ -77,7 +77,7 @@ final class HubApiController extends ControllerBase {
   }
 
   /**
-   *
+   * Returns the sitemap XML.
    */
   public function sitemapXml(): Response {
     $this->llmTracker->trackRequest('/sitemap.xml');
@@ -85,7 +85,7 @@ final class HubApiController extends ControllerBase {
   }
 
   /**
-   *
+   * Returns the robots.txt file.
    */
   public function robotsTxt(): Response {
     $host = $this->requestStack->getCurrentRequest()->getSchemeAndHttpHost();

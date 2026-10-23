@@ -242,7 +242,7 @@ final class ChatSettingsForm extends ConfigFormBase {
   }
 
   /**
-   *
+   * Tests the chat API connection.
    */
   public function testConnection(array &$form, FormStateInterface $form_state): void {
     $overrideKey = trim((string) $form_state->getValue('chat_api_key'));

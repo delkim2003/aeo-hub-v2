@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Controller;
 
-use Drupal\aeo_challenges\Entity\TeamChallenge;
+use Drupal\aeo_challenges\Form\RedemptionRejectForm;
+use Drupal\aeo_challenges\Form\RedemptionApproveForm;
 use Drupal\aeo_challenges\Entity\TeamRedemption;
-use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
 use Drupal\aeo_challenges\Service\CreditServiceInterface;
 use Drupal\aeo_challenges\Service\LeaderboardService;
 use Drupal\Component\Datetime\TimeInterface;
@@ -190,8 +190,8 @@ final class ChallengeAdminController extends ControllerBase implements Container
         $csrfApprove = $this->csrfToken->get('aeo_redemption_' . $redemption->id());
         $csrfReject = $this->csrfToken->get('aeo_redemption_' . $redemption->id());
         $actions = [
-          'approve' => \Drupal::service('form_builder')->getForm(\Drupal\aeo_challenges\Form\RedemptionApproveForm::class, $redemption->id()),
-          'reject' => \Drupal::service('form_builder')->getForm(\Drupal\aeo_challenges\Form\RedemptionRejectForm::class, $redemption->id()),
+          'approve' => \Drupal::service('form_builder')->getForm(RedemptionApproveForm::class, $redemption->id()),
+          'reject' => \Drupal::service('form_builder')->getForm(RedemptionRejectForm::class, $redemption->id()),
         ];
       }
 
@@ -234,6 +234,8 @@ final class ChallengeAdminController extends ControllerBase implements Container
    *
    * @param \Drupal\aeo_challenges\Entity\TeamRedemption $team_redemption
    *   The redemption entity.
+   * @param \Symfony\Component\HttpFoundation\Request $request
+   *   The current request.
    *
    * @return \Symfony\Component\HttpFoundation\RedirectResponse
    *   Redirect back to redemptions page.
@@ -272,6 +274,8 @@ final class ChallengeAdminController extends ControllerBase implements Container
    *
    * @param \Drupal\aeo_challenges\Entity\TeamRedemption $team_redemption
    *   The redemption entity.
+   * @param \Symfony\Component\HttpFoundation\Request $request
+   *   The current request.
    *
    * @return \Symfony\Component\HttpFoundation\RedirectResponse
    *   Redirect back to redemptions page.
@@ -516,7 +520,11 @@ final class ChallengeAdminController extends ControllerBase implements Container
 
       $rows[] = [
         ['data' => $previews ?: '-', 'data-label' => $this->t('Medien')],
-        ['data' => ['#markup' => nl2br(Html::escape((string) $submission->get('text')->value)) ?: '-'], 'data-label' => $this->t('Text')],
+        ['data' => [
+          '#markup' => nl2br(
+            Html::escape((string) $submission->get('text')->value)
+          ) ?: '-',
+        ], 'data-label' => $this->t('Text')],
         ['data' => $user_name, 'data-label' => $this->t('User')],
         ['data' => $age, 'data-label' => $this->t('Alter')],
         ['data' => ['#markup' => Markup::create($checklist)], 'data-label' => $this->t('Prüfung')],
@@ -555,4 +563,5 @@ final class ChallengeAdminController extends ControllerBase implements Container
       ],
     ];
   }
+
 }

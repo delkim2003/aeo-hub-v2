@@ -30,7 +30,7 @@ final class ShopifyImportWorker extends QueueWorkerBase implements ContainerFact
   }
 
   /**
-   *
+   * Processes a Shopify import queue item.
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     return new static(
