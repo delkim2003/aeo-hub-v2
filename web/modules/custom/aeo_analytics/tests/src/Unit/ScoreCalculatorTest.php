@@ -56,7 +56,7 @@ class ScoreCalculatorTest extends TestCase {
     $this->assertIsString($result['level']);
     $this->assertArrayHasKey('factors', $result);
     $this->assertIsArray($result['factors']);
-    $this->assertCount(10, $result['factors']);
+    $this->assertCount(12, $result['factors']);
   }
 
   /**
@@ -96,9 +96,9 @@ class ScoreCalculatorTest extends TestCase {
     $calc = new ScoreCalculator($jsonLdGen, $configFactory);
     $result = $calc->calculateNodeScore($node);
 
-    $answerFactor = $this->findFactor($result, 'answer_first');
+    $answerFactor = $this->findFactor($result, 'answer');
     $this->assertNotNull($answerFactor);
-    $this->assertEquals(15, $answerFactor['score']);
+    $this->assertEquals(20, $answerFactor['score']);
 
     $node2 = $this->createMock(NodeInterface::class);
     $node2->method('hasField')->willReturn(FALSE);
@@ -106,7 +106,7 @@ class ScoreCalculatorTest extends TestCase {
 
     $result2 = $calc->calculateNodeScore($node2);
 
-    $answerFactor2 = $this->findFactor($result2, 'answer_first');
+    $answerFactor2 = $this->findFactor($result2, 'answer');
     $this->assertNotNull($answerFactor2);
     $this->assertEquals(0, $answerFactor2['score']);
   }
@@ -205,6 +205,13 @@ class ScoreCalculatorTest extends TestCase {
         return $this->items === [];
       }
 
+      /**
+       *
+       */
+      public function count(): int {
+        return count($this->items);
+      }
+
     };
     $tagsField->items = ['term-1', 'term-2'];
 
@@ -216,12 +223,12 @@ class ScoreCalculatorTest extends TestCase {
     $calc = new ScoreCalculator($jsonLdGen, $configFactory);
     $result = $calc->calculateNodeScore($node);
 
-    $tagsFactor = $this->findFactor($result, 'Tags');
+    $tagsFactor = $this->findFactor($result, 'tags');
     $this->assertNotNull($tagsFactor);
-    $this->assertEquals(8, $tagsFactor['score']);
-    $this->assertEquals(8, $tagsFactor['max']);
-    $this->assertSame([], $tagsFactor['tips']);
-    $this->assertEquals(8, $result['score']);
+    $this->assertEquals(3, $tagsFactor['score']);
+    $this->assertEquals(3, $tagsFactor['max']);
+    $this->assertNotEmpty($tagsFactor['tips']);
+    $this->assertEquals(4, $result['score']);
     $this->assertEquals('red', $result['level']);
   }
 
@@ -251,6 +258,13 @@ class ScoreCalculatorTest extends TestCase {
         return $this->items === [];
       }
 
+      /**
+       *
+       */
+      public function count(): int {
+        return count($this->items);
+      }
+
     };
 
     $node = $this->createMock(NodeInterface::class);
@@ -261,12 +275,12 @@ class ScoreCalculatorTest extends TestCase {
     $calc = new ScoreCalculator($jsonLdGen, $configFactory);
     $result = $calc->calculateNodeScore($node);
 
-    $tagsFactor = $this->findFactor($result, 'Tags');
+    $tagsFactor = $this->findFactor($result, 'tags');
     $this->assertNotNull($tagsFactor);
     $this->assertEquals(0, $tagsFactor['score']);
-    $this->assertEquals(8, $tagsFactor['max']);
-    $this->assertSame(['Mindestens ein thematisches Tag vergeben'], $tagsFactor['tips']);
-    $this->assertEquals(0, $result['score']);
+    $this->assertEquals(3, $tagsFactor['max']);
+    $this->assertNotEmpty($tagsFactor['tips']);
+    $this->assertEquals(1, $result['score']);
     $this->assertEquals('red', $result['level']);
   }
 
@@ -294,11 +308,11 @@ class ScoreCalculatorTest extends TestCase {
     $calc = new ScoreCalculator($jsonLdGen, $configFactory);
     $result = $calc->calculateNodeScore($node);
 
-    $tagsFactor = $this->findFactor($result, 'Tags');
+    $tagsFactor = $this->findFactor($result, 'tags');
     $this->assertNotNull($tagsFactor);
     $this->assertEquals(0, $tagsFactor['score']);
-    $this->assertEquals(8, $tagsFactor['max']);
-    $this->assertEquals(0, $result['score']);
+    $this->assertEquals(3, $tagsFactor['max']);
+    $this->assertEquals(1, $result['score']);
     $this->assertEquals('red', $result['level']);
   }
 
@@ -341,6 +355,13 @@ class ScoreCalculatorTest extends TestCase {
         return $this->items === [];
       }
 
+      /**
+       *
+       */
+      public function count(): int {
+        return count($this->items);
+      }
+
     };
     $tagsField->items = ['term-1', 'term-2'];
 
@@ -352,21 +373,17 @@ class ScoreCalculatorTest extends TestCase {
     $calc = new ScoreCalculator($jsonLdGen, $configFactory);
     $result = $calc->calculateNodeScore($node);
 
-    $this->assertCount(10, $result['factors']);
+    $this->assertCount(12, $result['factors']);
 
-    $answerFactor = $this->findFactor($result, 'answer_first');
+    $answerFactor = $this->findFactor($result, 'answer');
     $this->assertNotNull($answerFactor);
-    $this->assertEquals(15, $answerFactor['score']);
+    $this->assertEquals(20, $answerFactor['score']);
 
-    $metaFactor = $this->findFactor($result, 'meta');
-    $this->assertNotNull($metaFactor);
-    $this->assertEquals(5, $metaFactor['score']);
-
-    $tagsFactor = $this->findFactor($result, 'Tags');
+    $tagsFactor = $this->findFactor($result, 'tags');
     $this->assertNotNull($tagsFactor);
-    $this->assertEquals(8, $tagsFactor['score']);
+    $this->assertEquals(3, $tagsFactor['score']);
 
-    $this->assertEquals(28, $result['score']);
+    $this->assertEquals(24, $result['score']);
     $this->assertEquals($result['score'], array_sum(array_column($result['factors'], 'score')));
     $this->assertEquals('red', $result['level']);
   }

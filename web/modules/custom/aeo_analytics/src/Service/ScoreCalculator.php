@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_analytics\Service;
 
+use Drupal\aeo_hub\Service\JsonLdGeneratorInterface;
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\node\NodeInterface;
 
 /**
@@ -12,9 +14,18 @@ use Drupal\node\NodeInterface;
 final class ScoreCalculator implements ScoreCalculatorInterface {
 
   /**
+   * Constructs a ScoreCalculator.
+   */
+  public function __construct(
+    JsonLdGeneratorInterface $jsonLdGenerator,
+    private readonly ConfigFactoryInterface $configFactory,
+  ) {}
+
+  /**
    * Berechnet den AEO-Score für den übergebenen Node.
    *
-   * @return array{score: int, level: string, factors: array}
+   * @return array
+   *   Assoc: score (int), level (string), factors (array).
    */
   public function calculateNodeScore(NodeInterface $node): array {
     $bodyHtml = $this->getBodyHtml($node);
@@ -39,7 +50,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       $total += $f['score'];
     }
 
-    $config = \Drupal::config('aeo_hub.settings');
+    $config = $this->configFactory->get('aeo_hub.settings');
     $green = $config->get('score_threshold_green');
     $yellow = $config->get('score_threshold_yellow');
     if ($green === NULL) {
@@ -66,6 +77,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     ];
   }
 
+  /**
+   * Liefert den bereinigten Body-HTML-Text des Nodes.
+   */
   protected function getBodyHtml(NodeInterface $node): string {
     if ($node->hasField('body')) {
       $val = $node->get('body')->value;
@@ -76,6 +90,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     return '';
   }
 
+  /**
+   * Liefert die AEO-Kurzantwort des Nodes (field_aeo_answer).
+   */
   protected function getAeoAnswer(NodeInterface $node): string {
     if ($node->hasField('field_aeo_answer')) {
       $val = $node->get('field_aeo_answer')->value;
@@ -86,6 +103,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     return '';
   }
 
+  /**
+   * Bewertet Praesenz und Laenge der AEO-Kurzantwort.
+   */
   protected function factorAnswer(string $aeoAnswer): array {
     $len = mb_strlen(trim($aeoAnswer));
     if ($len === 0) {
@@ -113,6 +133,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     ];
   }
 
+  /**
+   * Bewertet die FAQ-Struktur des Nodes.
+   */
   protected function factorFaq(NodeInterface $node): array {
     $items = 0;
     $complete = 0;
@@ -164,6 +187,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     ];
   }
 
+  /**
+   * Bewertet H2-Ueberschriften mit direkt folgenden Antwortabsaetzen.
+   */
   protected function factorHeadings(string $bodyHtml): array {
     $h2Count = preg_match_all('/<h2[^>]*>.*?<\/h2>/is', $bodyHtml);
     $h3Count = preg_match_all('/<h3[^>]*>.*?<\/h3>/is', $bodyHtml);
@@ -209,6 +235,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     ];
   }
 
+  /**
+   * Bewertet Umfang und Struktur des Body-Inhalts.
+   */
   protected function factorContent(string $bodyHtml): array {
     $plainText = trim(strip_tags($bodyHtml));
     $words = $plainText === '' ? 0 : preg_match_all('/\S+/u', $plainText);
@@ -262,6 +291,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     ];
   }
 
+  /**
+   * Bewertet Antwort-Absaetze unter Ueberschriften.
+   */
   protected function factorAnswerSections(string $bodyHtml): array {
     preg_match_all('/<h2[^>]*>.*?<\/h2>/is', $bodyHtml, $h2Full, PREG_OFFSET_CAPTURE);
     $h2Count = count($h2Full[0]);
@@ -310,8 +342,11 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     ];
   }
 
+  /**
+   * Bewertet die Keyword-Abdeckung in Titel und Inhalt.
+   */
   protected function factorKeyword(NodeInterface $node, string $bodyHtml, string $aeoAnswer): array {
-    $title = trim($node->label());
+    $title = trim((string) $node->label());
     $titleWords = preg_split('/\s+/u', $title);
     if ($titleWords === FALSE) {
       $titleWords = [];
@@ -366,8 +401,11 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     ];
   }
 
+  /**
+   * Bewertet die Titellaenge des Nodes.
+   */
   protected function factorTitle(NodeInterface $node): array {
-    $title = trim($node->label());
+    $title = trim((string) $node->label());
     $len = mb_strlen($title);
     if ($len >= 30 && $len <= 65) {
       $score = 7;
@@ -397,6 +435,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     ];
   }
 
+  /**
+   * Bewertet die interne und externe Verlinkung.
+   */
   protected function factorLinks(string $bodyHtml): array {
     preg_match_all('/<a\s[^>]*href\s*=\s*["\']([^"\']+)["\'][^>]*>/is', $bodyHtml, $aMatches);
     $internal = 0;
@@ -427,6 +468,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     ];
   }
 
+  /**
+   * Bewertet das Titelbild des Nodes.
+   */
   protected function factorTitleImage(NodeInterface $node): array {
     $present = 0;
     $alt = 0;
@@ -461,6 +505,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     ];
   }
 
+  /**
+   * Bewertet Bildanzahl und Alt-Texte im Inhalt.
+   */
   protected function factorImages(string $bodyHtml): array {
     preg_match_all('/<img[^>]*>/is', $bodyHtml, $imgMatches);
     $bodyImages = count($imgMatches[0]);
@@ -490,6 +537,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     ];
   }
 
+  /**
+   * Bewertet gesetzte Tags und Taxonomie-Begriffe.
+   */
   protected function factorTags(NodeInterface $node): array {
     $count = 0;
     if ($node->hasField('field_tags')) {

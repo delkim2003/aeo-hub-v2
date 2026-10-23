@@ -2,10 +2,12 @@
 
 /**
  * @file
+ * Hauptmodul des AEO Hub: Tokens, Metatag-Ergänzungen, Helferfunktionen.
  */
 
 declare(strict_types=1);
 
+use Drupal\node\NodeInterface;
 use Drupal\Core\File\FileExists;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\BubbleableMetadata;
@@ -286,7 +288,7 @@ function aeo_hub_tokens($type, array $tokens, array $data, array $options, Bubbl
   }
   $replacements = [];
   $node = $data['node'] ?? NULL;
-  if (!$node instanceof \Drupal\node\NodeInterface) {
+  if (!$node instanceof NodeInterface) {
     return $replacements;
   }
   foreach ($tokens as $name => $raw) {
@@ -311,7 +313,7 @@ function aeo_hub_tokens($type, array $tokens, array $data, array $options, Bubbl
 /**
  * Baut die Meta-Description: field_aeo_answer -> Shopify-Body -> Titel+Preis.
  */
-function _aeo_hub_meta_description(\Drupal\node\NodeInterface $node): string {
+function _aeo_hub_meta_description(NodeInterface $node): string {
   if ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
     $text = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $node->get('field_aeo_answer')->value)));
     if ($text !== '') {
@@ -352,7 +354,7 @@ function _aeo_hub_trim_description(string $text, int $max = 160): string {
 /**
  * Resolves the og:image fallback URL for a node.
  */
-function _aeo_hub_og_image_fallback_url(\Drupal\node\NodeInterface $node): string {
+function _aeo_hub_og_image_fallback_url(NodeInterface $node): string {
   $file_url_generator = \Drupal::service('file_url_generator');
 
   if ($node->hasField('field_og_image') && !$node->get('field_og_image')->isEmpty()) {
