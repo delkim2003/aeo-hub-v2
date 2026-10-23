@@ -50,25 +50,9 @@ jobs:
         run: |
           find web/modules/custom web/themes/custom -type f -name '*.php' -print0 | xargs -0 -n1 php -l | grep -v 'No syntax errors' && exit 1 || exit 0
 
-      # PHPCS — nur geänderte Dateien (Push: event.before, PR: base.sha)
-      - name: PHPCS (nur Änderungen)
-        run: |
-          set +e
-          BEFORE="${{ github.event.before }}"
-          if [ -z "$BEFORE" ]; then
-            BEFORE="${{ github.event.pull_request.base.sha }}"
-          fi
-          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
-            BEFORE="HEAD~1"
-          fi
-          CHANGED=$(git diff --name-only "$BEFORE" HEAD -- '*.php' '*.module' '*.inc' '*.install' '*.theme' 2>/dev/null || echo "")
-          if [ -n "$CHANGED" ]; then
-            echo "Prüfe geänderte Dateien (Base: $BEFORE):"
-            echo "$CHANGED"
-            echo "$CHANGED" | xargs -r vendor/bin/phpcs --standard=phpcs.xml.dist
-          else
-            echo "Keine PHP-Änderungen in diesem Diff — PHPCS übersprungen"
-          fi
+      # PHPCS — Full-Scan Drupal-Standard (Altbestand ist sauber: 0 Errors)
+      - name: PHPCS (Drupal + DrupalPractice)
+        run: vendor/bin/phpcs --standard=phpcs.xml.dist
 
       # PHPStan
       - name: PHPStan Level 6
