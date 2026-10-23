@@ -54,6 +54,22 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
     }
     $lines[] = '';
 
+    // Kurzantworten (Answer-First) zwischen Core Pages und Blog Posts.
+    $lines[] = '## Kurzantworten (FAQ für KI-Assistenten)';
+    $faqs = $this->getFaqShortAnswers();
+    if (empty($faqs)) {
+      $lines[] = '_(Noch keine FAQ-Antworten)_';
+    }
+    else {
+      foreach ($faqs as $faq) {
+        $lines[] = '### ' . $faq['question'];
+        $lines[] = $faq['answer'];
+        $lines[] = '- [Quelle](' . $faq['url'] . ')';
+        $lines[] = '';
+      }
+    }
+    $lines[] = '';
+
     $lines[] = '## Recent Blog Posts';
     $blogs = $this->getLatestNodes('blog');
     if (empty($blogs)) {
@@ -165,6 +181,84 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
     }
     catch (\Throwable $e) {
       \Drupal::logger('aeo_hub')->warning('llms.txt generation failed while listing nodes: @msg', ['@msg' => $e->getMessage()]);
+    }
+
+    return $items;
+  }
+
+  /**
+   * Liefert Kurzantworten aus FAQ-Nodes für die llms.txt.
+   *
+   * @return array<int, array{question: string, answer: string, url: string}>
+   */
+  private function getFaqShortAnswers(): array {
+    $items = [];
+
+    try {
+      $query = $this->entityTypeManager->getStorage('node')->getQuery();
+      $query->condition('type', 'faq')
+        ->condition('status', 1)
+        ->sort('created', 'DESC')
+        ->range(0, 10)
+        ->accessCheck(FALSE);
+
+      $nids = $query->execute();
+
+      if (empty($nids)) {
+        return $items;
+      }
+
+      $nodes = $this->entityTypeManager->getStorage('node')->loadMultiple($nids);
+
+      /** @var \Drupal\node\NodeInterface $node */
+      foreach ($nodes as $node) {
+        // Sichtbarkeit = Single Source of Truth (aeo_multihub_entity_access).
+        if (!$node->access('view')) {
+          continue;
+        }
+
+        $question = $node->getTitle();
+        $answer = '';
+
+        // Primär: field_aeo_answer (strip_tags, Whitespace normalisieren, 300 Zeichen).
+        if ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
+          $raw = preg_replace('/\s+/u', ' ', trim(strip_tags((string) $node->get('field_aeo_answer')->value)));
+          if (mb_strlen($raw) > 300) {
+            $raw = mb_substr($raw, 0, 300);
+            // Am Wortende schneiden.
+            if (preg_match('/^(.*)\s/su', $raw, $m)) {
+              $raw = rtrim($m[1]);
+            }
+            $raw .= '…';
+          }
+          $answer = $raw;
+        }
+
+        // Fallback: erster Satz / 200 Zeichen aus body.
+        if ($answer === '' && $node->hasField('body') && !$node->get('body')->isEmpty()) {
+          $bodyValue = $node->get('body')->getValue();
+          $raw = preg_replace('/\s+/u', ' ', trim(strip_tags($bodyValue[0]['value'] ?? '')));
+          if (preg_match('/^[^.!?]+[.!?]/u', $raw, $m)) {
+            $answer = trim($m[0]);
+          }
+          elseif ($raw !== '') {
+            $raw = mb_strlen($raw) > 200 ? mb_substr($raw, 0, 200) : $raw;
+            if (mb_strlen($raw) >= 200 && preg_match('/^(.*)\s/su', $raw, $m)) {
+              $raw = rtrim($m[1]);
+            }
+            $answer = $raw . '…';
+          }
+        }
+
+        $items[] = [
+          'question' => $question,
+          'answer' => $answer,
+          'url' => $node->toUrl('canonical', ['absolute' => TRUE])->toString(),
+        ];
+      }
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('aeo_hub')->warning('llms.txt generation failed while listing FAQ nodes: @msg', ['@msg' => $e->getMessage()]);
     }
 
     return $items;
