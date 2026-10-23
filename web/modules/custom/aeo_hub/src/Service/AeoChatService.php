@@ -307,12 +307,28 @@ final class AeoChatService implements AeoChatServiceInterface {
     }
 
     if ($isPriceQuery && count($scored) > 0) {
-      if ($priceSortAsc) {
-        usort($scored, fn(array $a, array $b) => ($a['kg_price'] ?: $a['price'] ?: 999999.0) <=> ($b['kg_price'] ?: $b['price'] ?: 999999.0));
-      }
-      else {
-        usort($scored, fn(array $a, array $b) => ($b['kg_price'] ?: $b['price'] ?: 999999.0) <=> ($a['kg_price'] ?: $a['price'] ?: 999999.0));
-      }
+      // Preis-Schluessel: kg-Preis, sonst Packungspreis, sonst Maximal (unbekannt).
+      $priceKey = static function (array $c): float {
+        $kg = $c['kg_price'] ?? NULL;
+        if ($kg !== NULL && $kg > 0) {
+          return (float) $kg;
+        }
+        $p = $c['price'] ?? 0.0;
+        return $p > 0 ? (float) $p : 999999.0;
+      };
+      $dir = $priceSortAsc ? 1 : -1;
+      usort($scored, function (array $a, array $b) use ($priceKey, $dir): int {
+        // Starke Titel-Treffer (bestimmte Produktfragen, z.B. "Was kostet die X?")
+        // gehen IMMER vor die Preissortierung — sonst begraben guenstige
+        // Fallback-Produkte (Bundles, kg-Preis) das konkret gesuchte Produkt.
+        $ga = ($a['score'] ?? 0) >= 6 ? 0 : 1;
+        $gb = ($b['score'] ?? 0) >= 6 ? 0 : 1;
+        if ($ga !== $gb) {
+          return $ga <=> $gb;
+        }
+        $cmp = $dir * ($priceKey($a) <=> $priceKey($b));
+        return $cmp !== 0 ? $cmp : ($b['score'] ?? 0) <=> ($a['score'] ?? 0);
+      });
     }
     else {
       usort($scored, fn(array $a, array $b) => $b['score'] <=> $a['score']);
