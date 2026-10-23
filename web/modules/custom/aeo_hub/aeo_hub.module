@@ -352,7 +352,7 @@ function _aeo_hub_trim_description(string $text, int $max = 160): string {
 /**
  * Resolves the og:image fallback URL for a node.
  */
-function _aeo_hub_og_image_fallback_url(\Drupal\node\NodeInterface $node): ?string {
+function _aeo_hub_og_image_fallback_url(\Drupal\node\NodeInterface $node): string {
   $file_url_generator = \Drupal::service('file_url_generator');
 
   if ($node->hasField('field_og_image') && !$node->get('field_og_image')->isEmpty()) {
