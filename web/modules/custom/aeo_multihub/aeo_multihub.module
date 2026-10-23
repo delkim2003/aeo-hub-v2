@@ -357,7 +357,7 @@ function aeo_multihub_page_attachments(array &$attachments): void {
           [
             '#tag' => 'script',
             '#attributes' => ['type' => 'application/ld+json'],
-            '#value' => json_encode($siteJsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            '#value' => json_encode($siteJsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT),
           ],
           'aeo_jsonld_site',
         ];
