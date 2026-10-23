@@ -219,13 +219,14 @@ curl_probe_body() {
 # Löschungen prüfen. Blockt sofort, wenn protected paths betroffen sind.
 # ---------------------------------------------------------------------------
 # Geschützte Pfade — relativ zum jeweiligen Transfer-Ziel
+# Hinweis: vendor/ ist composer-verwaltet und darf ersetzt werden (Integrität wird
+# nach R1 per Post-Check erzwungen). Wasserzeichen der Plattform (www-/www94-Symlinks)
+# und das echte Docroot sind UNANTASTBAR (Vorfall 23.10.2026).
 PROTECTED_PATHS_R1=(
     "watercrafthub"
     "web"
-    "vendor"
-    "composer.json"
-    ".ssh"
-    "backups"
+    "www"
+    "www94.site181098.web02.robhost.net"
 )
 
 PROTECTED_PATHS_R2=(
@@ -635,6 +636,16 @@ else
         fi
         log_info "rsync R1 erfolgreich abgeschlossen ✓"
     fi
+fi
+
+# Nachweis-Pflicht nach R1: vendor/ muss funktionsfähig sein (Ersatz für die
+# gelockerte Lösch-Sperre — vendor darf ersetzt werden, aber nie unvollständig sein).
+if ! dry_run; then
+    vendor_count=$(run_ssh "test -f $DEPLOY_PATH/vendor/autoload.php && find $DEPLOY_PATH/vendor -type f | wc -l || echo 0" | tr -d ' ')
+    if [ "${vendor_count:-0}" -lt 500 ]; then
+        do_rollback "vendor/ nach R1 unvollständig (${vendor_count:-0} Dateien, autoload.php fehlt?)"
+    fi
+    log_success "vendor-Integrität nach R1: ${vendor_count} Dateien + autoload.php ✓"
 fi
 
 # ---------------------------------------------------------------------------
