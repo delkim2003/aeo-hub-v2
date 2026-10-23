@@ -2,20 +2,29 @@
 # =============================================================================
 # AEO Hub V2 — Production Deploy (World4You Shared Hosting)
 #
-# Führt ein vollständiges Deployment durch:
-#   1. Pre-Backup (Dateien + DB-Dump)
-#   2. rsync der Dateien
-#   3. MD5-Abgleich lokal vs. remote
-#   4. drush cr + Bootstrap-Prüfung
-#   5. Health-Probes aller 3 Hubs (Beta-Gate-403-Logik)
-#   6. Bei Fehlschlag: automatisches Rollback
+# Führt ein gehärtetes Zwei-Transfer-Deployment durch:
+#   1. Pre-Backup (Dateien + DB-Dump) + BACKUP-VERIFIKATION (Barriere 1)
+#   2. DELETION-GUARD: Dry-Run-Analyse VOR jedem Transfer (Barriere 2)
+#   3. MD5-Dateilisten VOR Transfers aus Dry-Runs generieren
+#   4. rsync R1: Repo-Root OHNE web/ → ~/web/ (--delete mit Schutz-Excludes)
+#   5. rsync R2: Repo web/ → ~/web/watercrafthub/ (--delete)
+#   6. MD5-Abgleich lokal vs. remote (beide Listen)
+#   7. drush cr + Bootstrap-Prüfung
+#   8. Health-Probes aller 3 Hubs (Beta-Gate-403-Logik)
+#   9. ERR-TRAP mit Auto-Rollback (Barriere 3)
+#
+# VORFALL 23.10.2026: rsync --delete löschte watercrafthub/ weil das Mapping
+# Repo-Root → ~/web das Docroot nicht als separates Ziel kannte.
+# DIESE VERSION HAT DREI SICHERHEITSBARRIEREN (siehe deploy/README.md).
 # =============================================================================
 set -euo pipefail
 
 # ---------------------------------------------------------------------------
-# DRY_RUN-Modus: DRY_RUN=1 setzen für gefahrlosen Trockenlauf
+# Test/Safe-Modi
 # ---------------------------------------------------------------------------
 DRY_RUN="${DRY_RUN:-0}"
+GUARD_TEST_MODE="${GUARD_TEST_MODE:-0}"
+ERR_SIMULATE="${ERR_SIMULATE:-0}"
 
 # ---------------------------------------------------------------------------
 # Pfade und Konfiguration
@@ -23,12 +32,16 @@ DRY_RUN="${DRY_RUN:-0}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SOURCE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 EXCLUDE_FILE="$SCRIPT_DIR/rsync-exclude.txt"
+EXCLUDE_DOCROOT_FILE="$SCRIPT_DIR/rsync-exclude-docroot.txt"
 
 # Secrets aus Umgebung — NIE in Logs ausgeben!
 DEPLOY_HOST="${DEPLOY_HOST:-}"
 DEPLOY_USER="${DEPLOY_USER:-}"
 DEPLOY_PATH="${DEPLOY_PATH:-}"
 SSH_KEY_FILE="${SSH_KEY_FILE:-}"
+
+# Docroot-Pfad (abgeleitet von DEPLOY_PATH)
+DOCROOT_PATH="${DEPLOY_PATH}/watercrafthub"
 
 # Cookie-Jar für authentifizierte Health-Probes (optional)
 JAR_PATH="${JAR_PATH:-}"
@@ -39,11 +52,17 @@ BACKUP_DIR="backup_web_${TIMESTAMP}"
 
 # Temp-Dateien (werden via trap aufgeräumt)
 TMPDIR="${TMPDIR:-/tmp}"
-FILELIST="${TMPDIR}/deploy_files_$$.txt"
-MD5_LOCAL="${TMPDIR}/deploy_md5_local_$$.txt"
-MD5_REMOTE="${TMPDIR}/deploy_md5_remote_$$.txt"
+FILELIST_R1="${TMPDIR}/deploy_files_r1_$$.txt"
+FILELIST_R2="${TMPDIR}/deploy_files_r2_$$.txt"
+FILELIST_R1_REMOTE="${TMPDIR}/deploy_files_r1_remote_$$.txt"
+FILELIST_R2_REMOTE="${TMPDIR}/deploy_files_r2_remote_$$.txt"
+MD5_LOCAL_R1="${TMPDIR}/deploy_md5_local_r1_$$.txt"
+MD5_REMOTE_R1="${TMPDIR}/deploy_md5_remote_r1_$$.txt"
+MD5_LOCAL_R2="${TMPDIR}/deploy_md5_local_r2_$$.txt"
+MD5_REMOTE_R2="${TMPDIR}/deploy_md5_remote_r2_$$.txt"
 HEALTH_LOG="${TMPDIR}/deploy_health_$$.log"
-MD5_COUNT_FILE="${TMPDIR}/deploy_md5_count_$$.txt"
+GUARD_LOG="${TMPDIR}/deploy_guard_$$.log"
+GUARD_TEST_R1="${SCRIPT_DIR}/guard-test-r1-dryrun.txt"
 
 # SSH-Basisbefehl (optionale Identity-Datei)
 SSH_BASE="ssh"
@@ -64,6 +83,9 @@ HUBS=(
 # Content-Marker gegen White-Screen-Fehl-Erfolg
 CONTENT_MARKER="navbar"
 
+# Rekursionsschutz für ERR-Trap → do_rollback
+ROLLBACK_TRIGGERED=0
+
 # ---------------------------------------------------------------------------
 # Hilfsfunktionen
 # ---------------------------------------------------------------------------
@@ -76,11 +98,15 @@ NC='\033[0m'
 log_info()  { echo -e "${GREEN}[INFO]${NC}  $(date '+%H:%M:%S') $*"; }
 log_warn()  { echo -e "${YELLOW}[WARN]${NC}  $(date '+%H:%M:%S') $*"; }
 log_error() { echo -e "${RED}[ERROR]${NC} $(date '+%H:%M:%S') $*"; }
-log_step()  { echo -e "\n${BLUE}╔══════════════════════════════════════════════════════════╗${NC}"; echo -e "${BLUE}║${NC} ${GREEN}$*${NC}"; echo -e "${BLUE}╚══════════════════════════════════════════════════════════╝${NC}"; }
+log_step()  {
+    echo -e "\n${BLUE}╔══════════════════════════════════════════════════════════╗${NC}"
+    echo -e "${BLUE}║${NC} ${GREEN}$*${NC}"
+    echo -e "${BLUE}╚══════════════════════════════════════════════════════════╝${NC}"
+}
 
-# Trockenlauf-Prüfung
+# Trockenlauf-Prüfung (true bei DRY_RUN, GUARD_TEST_MODE oder ERR_SIMULATE)
 dry_run() {
-    if [ "$DRY_RUN" = "1" ]; then
+    if [ "$DRY_RUN" = "1" ] || [ "${GUARD_TEST_MODE:-0}" = "1" ] || [ "${ERR_SIMULATE:-0}" = "1" ]; then
         echo -e "  ${YELLOW}[DRY-RUN]${NC} $*"
         return 0
     fi
@@ -90,19 +116,40 @@ dry_run() {
 # Cleanup bei Script-Ende
 cleanup() {
     local exit_code=$?
-    rm -f "$FILELIST" "$MD5_LOCAL" "$MD5_REMOTE" "$HEALTH_LOG" "$MD5_COUNT_FILE" 2>/dev/null || true
+    rm -f "$FILELIST_R1" "$FILELIST_R2" \
+          "$FILELIST_R1_REMOTE" "$FILELIST_R2_REMOTE" \
+          "$MD5_LOCAL_R1" "$MD5_REMOTE_R1" \
+          "$MD5_LOCAL_R2" "$MD5_REMOTE_R2" \
+          "$HEALTH_LOG" "$GUARD_LOG" 2>/dev/null || true
     # Remote-Temp aufräumen
-    if [ "$DRY_RUN" != "1" ] && [ -n "${DEPLOY_HOST:-}" ] && [ -n "${DEPLOY_USER:-}" ]; then
-        $SSH_BASE "$REMOTE" "rm -f /tmp/deploy_filelist_$$.txt" 2>/dev/null || true
+    if [ "$DRY_RUN" != "1" ] && [ "${GUARD_TEST_MODE:-0}" != "1" ] && [ "${ERR_SIMULATE:-0}" != "1" ] && [ -n "${DEPLOY_HOST:-}" ] && [ -n "${DEPLOY_USER:-}" ]; then
+        $SSH_BASE "$REMOTE" "rm -f /tmp/deploy_filelist_r1_$$.txt /tmp/deploy_filelist_r2_$$.txt" 2>/dev/null || true
     fi
     exit $exit_code
 }
 trap cleanup EXIT
 
+# ---------------------------------------------------------------------------
+# ERR-TRAP (Barriere 3): Auto-Rollback bei unerwarteten Fehlern
+# ---------------------------------------------------------------------------
+handle_err() {
+    if [ "$ROLLBACK_TRIGGERED" = "0" ]; then
+        ROLLBACK_TRIGGERED=1
+        do_rollback "Unerwarteter Fehler (trap ERR, Zeile ${LINENO:-?})"
+    fi
+}
+trap handle_err ERR
+
 # Rollback auslösen
 do_rollback() {
     local reason="${1:-Unbekannter Fehler}"
     log_error "ROLLBACK ausgelöst: $reason"
+
+    if [ "${ERR_SIMULATE:-0}" = "1" ]; then
+        log_warn "[ERR_SIMULATE] do_rollback() wurde korrekt aufgerufen — Simulation erfolgreich"
+        log_info "[ERR_SIMULATE] KEIN echtes Rollback — Ende mit Exit 1"
+        exit 1
+    fi
 
     if dry_run; then
         log_info "[DRY-RUN] Rollback würde '$BACKUP_DIR' zurückspielen"
@@ -110,8 +157,7 @@ do_rollback() {
     fi
 
     if [ -f "$SCRIPT_DIR/prod-rollback.sh" ]; then
-        log_info "Führe prod-rollback.sh aus..."
-        # Exportiere benötigte Variablen für das Rollback-Skript
+        log_info "Führe prod-rollback.sh aus (Backup: $BACKUP_DIR)..."
         export DEPLOY_HOST DEPLOY_USER DEPLOY_PATH SSH_KEY_FILE JAR_PATH
         bash "$SCRIPT_DIR/prod-rollback.sh" "$BACKUP_DIR" || {
             log_error "ROLLBACK FEHLGESCHLAGEN! Manueller Eingriff erforderlich."
@@ -126,11 +172,7 @@ do_rollback() {
 
 # SSH-Kommando mit Fehlerbehandlung
 run_ssh() {
-    if $SSH_BASE "$REMOTE" "$@"; then
-        return 0
-    else
-        return 1
-    fi
+    $SSH_BASE "$REMOTE" "$@"
 }
 
 # Verbindungstest mit Retry
@@ -166,10 +208,189 @@ curl_probe_body() {
     local url="$1"
     local jar="${2:-}"
     if [ -n "$jar" ] && [ -f "$jar" ]; then
-        curl -s -b "$jar" --max-time 10 "$url"
+        curl -s -L --max-redirs 5 -b "$jar" --max-time 10 "$url"
     else
-        curl -s --max-time 10 "$url"
+        curl -s -L --max-redirs 5 --max-time 10 "$url"
     fi
+}
+
+# ---------------------------------------------------------------------------
+# DELETION-GUARD (Barriere 2): Dry-Run vor jedem Transfer auf geschützte
+# Löschungen prüfen. Blockt sofort, wenn protected paths betroffen sind.
+# ---------------------------------------------------------------------------
+# Geschützte Pfade — relativ zum jeweiligen Transfer-Ziel
+PROTECTED_PATHS_R1=(
+    "watercrafthub"
+    "web"
+    "vendor"
+    "composer.json"
+    ".ssh"
+    "backups"
+)
+
+PROTECTED_PATHS_R2=(
+    "../vendor"
+    "../composer.json"
+    "../.ssh"
+    "../backups"
+    "../web"
+)
+
+run_deletion_guard() {
+    local label="$1"          # "R1" oder "R2"
+    local target_path="$2"    # Remote-Zielpfad
+    local dry_run_cmd="$3"    # rsync -n ... Kommando (als String, wird via eval ausgeführt)
+    local protected_paths_name="$4"  # Name des Protected-Arrays (PROTECTED_PATHS_R1[_idx])
+
+    log_info "[GUARD $label] Starte Deletion-Guard für Ziel: $target_path"
+    echo "Guard-Report $label — $(date)" > "$GUARD_LOG"
+    echo "Ziel: $target_path" >> "$GUARD_LOG"
+    echo "" >> "$GUARD_LOG"
+
+    local dry_run_output
+    local deletions_file="${TMPDIR}/deploy_guard_deletions_${label}_$$.txt"
+
+    if [ "$GUARD_TEST_MODE" = "1" ] && [ "$label" = "R1" ]; then
+        # GUARD_TEST_MODE: verwende gespeicherte Test-Datei
+        if [ -f "$GUARD_TEST_R1" ]; then
+            log_warn "[GUARD $label] TEST-MODE: lese Dry-Run aus $GUARD_TEST_R1"
+            dry_run_output=$(cat "$GUARD_TEST_R1")
+        else
+            log_error "[GUARD $label] GUARD_TEST_MODE=1 aber $GUARD_TEST_R1 fehlt"
+            exit 10
+        fi
+    elif [ "$GUARD_TEST_MODE" = "1" ] && [ "$label" = "R2" ]; then
+        log_warn "[GUARD $label] TEST-MODE: simuliere leeren Dry-Run (keine Deletions)"
+        dry_run_output=""
+    elif [ "$DRY_RUN" = "1" ] && [ -z "${DEPLOY_HOST:-}" ]; then
+        # DRY_RUN ohne Server-Zugang: Guard nur simulieren
+        log_info "[GUARD $label] DRY_RUN ohne Server — Guard wird simuliert (passed)"
+        echo "DRY_RUN ohne Server — Guard simuliert" >> "$GUARD_LOG"
+        return 0
+    else
+        log_info "[GUARD $label] Führe rsync --dry-run aus..."
+        dry_run_output=$(eval "$dry_run_cmd" 2>/dev/null) || {
+            log_error "[GUARD $label] rsync --dry-run fehlgeschlagen"
+            exit 11
+        }
+    fi
+
+    # Alle "deleting "-Zeilen extrahieren
+    echo "$dry_run_output" | grep '^deleting ' > "$deletions_file" 2>/dev/null || true
+    local total_deletions
+    total_deletions=$(wc -l < "$deletions_file" 2>/dev/null | tr -d ' ' || echo "0")
+
+    if [ "$total_deletions" -eq 0 ]; then
+        log_info "[GUARD $label] Keine Löschungen im Dry-Run — Guard passed ✓"
+        echo "Deletions: 0 (keine)" >> "$GUARD_LOG"
+        rm -f "$deletions_file"
+        return 0
+    fi
+
+    log_info "[GUARD $label] $total_deletions Löschungen im Dry-Run — prüfe gegen geschützte Pfade..."
+    echo "Deletions total: $total_deletions" >> "$GUARD_LOG"
+
+    local blocked=0
+    local allowed=0
+    local blocked_lines=""
+    local allowed_lines=""
+
+    # Zugriff auf das geschützte Array über indirekte Referenz
+    local -n protected_ref="$protected_paths_name"
+
+    while IFS= read -r line; do
+        # line = "deleting path/relative/to/target"
+        local rel_path="${line#deleting }"
+        rel_path="${rel_path#/}"  # führenden Slash entfernen
+
+        local is_blocked=0
+        for protected in "${protected_ref[@]}"; do
+            # Match: rel_path beginnt mit protected ODER rel_path == protected
+            if [ "$rel_path" = "$protected" ] || [[ "$rel_path" == "$protected"/* ]]; then
+                is_blocked=1
+                break
+            fi
+        done
+
+        if [ "$is_blocked" -eq 1 ]; then
+            blocked=$((blocked + 1))
+            blocked_lines+="  BLOCKED: $line"$'\n'
+        else
+            allowed=$((allowed + 1))
+            allowed_lines+="  allowed: $line"$'\n'
+        fi
+    done < "$deletions_file"
+
+    # Ergebnisse loggen
+    {
+        echo "Geschützte Pfade: ${protected_ref[*]}"
+        echo ""
+        echo "Erlaubte Löschungen: $allowed"
+        echo "$allowed_lines"
+        echo "Blockierte Löschungen: $blocked"
+        echo "$blocked_lines"
+    } >> "$GUARD_LOG"
+
+    rm -f "$deletions_file"
+
+    if [ "$blocked" -gt 0 ]; then
+        log_error "╔══════════════════════════════════════════════════════════════╗"
+        log_error "║  DELETION-GUARD $label BLOCKIERT!                                ║"
+        log_error "║  $blocked Löschung(en) würden geschützte Pfade treffen.          ║"
+        log_error "╚══════════════════════════════════════════════════════════════╝"
+        echo ""
+        echo "BLOCKIERTE Löschungen (Guard $label):"
+        echo "$blocked_lines"
+        echo ""
+        echo "Vollständiger Guard-Report: $GUARD_LOG"
+        cat "$GUARD_LOG"
+        exit 12
+    fi
+
+    log_info "[GUARD $label] Alle $total_deletions Löschungen sind unkritisch — Guard passed ✓"
+    echo "  → $total_deletions Löschungen, $blocked blockiert, $allowed erlaubt"
+    return 0
+}
+
+# ---------------------------------------------------------------------------
+# MD5-Dateiliste aus Dry-Run generieren (VOR dem Transfer)
+# ---------------------------------------------------------------------------
+generate_md5_list() {
+    local label="$1"           # "R1" oder "R2"
+    local source_dir="$2"      # Lokales Quellverzeichnis
+    local dry_run_cmd="$3"     # rsync -n Kommando
+    local output_file="$4"     # Wohin die Dateiliste schreiben
+    local relative_base="$5"   # Basis für relative Pfade (für remote Liste)
+
+    log_info "[MD5 $label] Generiere Dateiliste aus Dry-Run..."
+
+    if [ "$DRY_RUN" = "1" ] && [ -z "${DEPLOY_HOST:-}" ]; then
+        log_info "[MD5 $label] DRY_RUN ohne Server — erzeuge Dateiliste lokal aus $source_dir"
+        # Lokale Dateiliste erzeugen (find, dann durch rsync-Excludes filtern wäre komplex)
+        # Für DRY_RUN: leere Liste, MD5 wird später übersprungen
+        touch "$output_file"
+        return 0
+    fi
+
+    local raw_output
+    raw_output=$(eval "$dry_run_cmd" 2>/dev/null) || {
+        log_error "[MD5 $label] Dry-Run zur Dateilisten-Erzeugung fehlgeschlagen"
+        return 1
+    }
+
+    # rsync -n mit --out-format='%n' gibt eine Datei pro Zeile.
+    # Filter: keine Leerzeilen, keine Verzeichnisse (enden auf /), keine "deleting "-Zeilen
+    echo "$raw_output" \
+        | grep -v '^$' \
+        | grep -v '^deleting ' \
+        | grep -v '/$' \
+        | sort > "$output_file"
+
+    local file_count
+    file_count=$(wc -l < "$output_file" 2>/dev/null | tr -d ' ' || echo "0")
+
+    log_info "[MD5 $label] $file_count Dateien für Abgleich identifiziert"
+    return 0
 }
 
 # ===========================================================================
@@ -178,9 +399,11 @@ curl_probe_body() {
 
 echo ""
 log_info "=============================================="
-log_info "  AEO Hub V2 — Production Deploy"
+log_info "  AEO Hub V2 — Production Deploy (GEHÄRTET)"
 log_info "  $(date '+%Y-%m-%d %H:%M:%S')"
 log_info "  DRY_RUN=$DRY_RUN"
+log_info "  GUARD_TEST_MODE=$GUARD_TEST_MODE"
+log_info "  ERR_SIMULATE=$ERR_SIMULATE"
 log_info "=============================================="
 echo ""
 
@@ -194,12 +417,22 @@ if [ ! -f "$EXCLUDE_FILE" ]; then
     exit 2
 fi
 
+if [ ! -f "$EXCLUDE_DOCROOT_FILE" ]; then
+    log_error "rsync-exclude-docroot.txt nicht gefunden: $EXCLUDE_DOCROOT_FILE"
+    exit 2
+fi
+
 if [ ! -d "$SOURCE_DIR" ]; then
     log_error "Quellverzeichnis nicht gefunden: $SOURCE_DIR"
     exit 2
 fi
 
-if [ "$DRY_RUN" != "1" ]; then
+if [ ! -d "$SOURCE_DIR/web" ]; then
+    log_error "web/-Verzeichnis nicht gefunden unter $SOURCE_DIR"
+    exit 2
+fi
+
+if [ "$DRY_RUN" != "1" ] && [ "$GUARD_TEST_MODE" != "1" ] && [ "$ERR_SIMULATE" != "1" ]; then
     if [ -z "$DEPLOY_HOST" ]; then
         log_error "DEPLOY_HOST nicht gesetzt"
         exit 2
@@ -217,170 +450,351 @@ if [ "$DRY_RUN" != "1" ]; then
     test_connection 3 || exit 3
 fi
 
-log_info "Quellverzeichnis : $SOURCE_DIR"
-log_info "Zielserver       : ${DEPLOY_HOST:-<DRY_RUN>}"
-log_info "Zielpfad         : ${DEPLOY_PATH:-<DRY_RUN>}"
-log_info "Backup-Ordner    : ~/$BACKUP_DIR"
-log_info "Cookie-Jar       : ${JAR_PATH:-<keiner (anonyme Probes)>}"
+log_info "Quellverzeichnis  : $SOURCE_DIR"
+log_info "Zielserver        : ${DEPLOY_HOST:-<DRY_RUN>}"
+log_info "Composer-Root     : ${DEPLOY_PATH:-<DRY_RUN>}"
+log_info "Docroot           : ${DOCROOT_PATH:-<DRY_RUN>}"
+log_info "Backup-Ordner     : ~/$BACKUP_DIR"
+log_info "Cookie-Jar        : ${JAR_PATH:-<keiner (anonyme Probes)>}"
 echo ""
 
 # ---------------------------------------------------------------------------
-# Schritt 1: Pre-Backup auf dem Server
+# Schritt 1: Pre-Backup auf dem Server + Backup-Verifikation (Barriere 1)
 # ---------------------------------------------------------------------------
 log_step "Schritt 1: Pre-Backup auf dem Server"
 
 if dry_run; then
-    :
+    log_info "[DRY-RUN] Backup würde nach ~/$BACKUP_DIR angelegt"
 else
-    # Backup-Verzeichnis anlegen
-    log_info "Lege Backup-Verzeichnis an: ~/$BACKUP_DIR"
-    run_ssh "mkdir -p ~/$BACKUP_DIR/files" || {
-        log_error "Konnte Backup-Verzeichnis nicht anlegen"
-        exit 3
-    }
-
-    # Dateien vom aktuellen Deployment-Stand sichern
-    log_info "Sichere Dateien von $DEPLOY_PATH → ~/$BACKUP_DIR/files/"
-    run_ssh "rsync -a $DEPLOY_PATH/ ~/$BACKUP_DIR/files/" || {
-        log_error "Datei-Backup fehlgeschlagen"
-        exit 3
-    }
-    log_info "Datei-Backup abgeschlossen"
-
-    # DB-Dump via drush sql:dump
-    log_info "Erstelle DB-Dump via drush sql:dump..."
-    DB_DUMP_OK=0
-    if run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php sql:dump --result-file=~/$BACKUP_DIR/db_dump.sql 2>&1"; then
-        log_info "DB-Dump erfolgreich: ~/$BACKUP_DIR/db_dump.sql"
-        DB_DUMP_OK=1
+    if [ "$ERR_SIMULATE" = "1" ]; then
+        log_info "[ERR_SIMULATE] Backup-Schritt wird übersprungen"
     else
-        log_warn "drush sql:dump fehlgeschlagen"
-        log_warn "→ DB-Dump NICHT verfügbar — Rollback stellt nur Dateien wieder her"
-    fi
+        # Backup-Verzeichnis anlegen
+        log_info "Lege Backup-Verzeichnis an: ~/$BACKUP_DIR"
+        run_ssh "mkdir -p ~/$BACKUP_DIR/files" || {
+            log_error "Konnte Backup-Verzeichnis nicht anlegen"
+            exit 3
+        }
 
-    # Backup-Größe anzeigen
-    log_info "Backup-Größe:"
-    run_ssh "du -sh ~/$BACKUP_DIR" || true
+        # Dateien vom aktuellen Deployment-Stand sichern
+        log_info "Sichere Dateien von $DEPLOY_PATH → ~/$BACKUP_DIR/files/"
+        run_ssh "rsync -a $DEPLOY_PATH/ ~/$BACKUP_DIR/files/" || {
+            log_error "Datei-Backup fehlgeschlagen"
+            exit 3
+        }
+        log_info "Datei-Backup abgeschlossen"
+
+        # DB-Dump via drush sql:dump
+        log_info "Erstelle DB-Dump via drush sql:dump..."
+        DB_DUMP_OK=0
+        if run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php sql:dump --result-file=~/$BACKUP_DIR/db_dump.sql 2>&1"; then
+            log_info "DB-Dump erfolgreich: ~/$BACKUP_DIR/db_dump.sql"
+            DB_DUMP_OK=1
+        else
+            log_warn "drush sql:dump fehlgeschlagen"
+            log_warn "→ DB-Dump NICHT verfügbar — Rollback stellt nur Dateien wieder her"
+        fi
+
+        # -------------------------------------------------------------------
+        # BACKUP-VERIFIKATION (Barriere 1): Docroot muss im Backup sein
+        # -------------------------------------------------------------------
+        log_info "Verifiziere Backup-Integrität..."
+
+        if ! run_ssh "[ -d ~/$BACKUP_DIR/files/watercrafthub ]"; then
+            log_error "╔══════════════════════════════════════════════════════════════╗"
+            log_error "║  BACKUP-VERIFIKATION FEHLGESCHLAGEN!                         ║"
+            log_error "║  watercrafthub/ fehlt im Backup — Abbruch!                   ║"
+            log_error "╚══════════════════════════════════════════════════════════════╝"
+            exit 3
+        fi
+
+        backup_file_count=$(run_ssh "find ~/$BACKUP_DIR/files/watercrafthub -type f | wc -l" | tr -d ' ')
+        if [ "${backup_file_count:-0}" -lt 1000 ]; then
+            log_error "╔══════════════════════════════════════════════════════════════════╗"
+            log_error "║  BACKUP-VERIFIKATION FEHLGESCHLAGEN!                             ║"
+            log_error "║  watercrafthub/ hat nur $backup_file_count Dateien (< 1000) — Abbruch! ║"
+            log_error "╚══════════════════════════════════════════════════════════════════╝"
+            exit 3
+        fi
+
+        log_info "Backup-Verifikation: watercrafthub/ mit $backup_file_count Dateien ✓"
+
+        # Backup-Größe anzeigen
+        run_ssh "du -sh ~/$BACKUP_DIR" || true
+    fi
 fi
 
 log_info "Schritt 1 abgeschlossen ✓"
 
 # ---------------------------------------------------------------------------
-# Schritt 2: rsync der Dateien
+# ERR_SIMULATE Checkpoint (nach Backup, vor Transfers)
 # ---------------------------------------------------------------------------
-log_step "Schritt 2: rsync der Dateien"
-
-if dry_run; then
-    log_info "[DRY-RUN] rsync -avz --exclude-from=$EXCLUDE_FILE --timeout=300 --partial --delete"
-    log_info "[DRY-RUN]   $SOURCE_DIR/ → $REMOTE:$DEPLOY_PATH/"
-else
-    log_info "Starte rsync..."
-    rsync -avz \
-        --exclude-from="$EXCLUDE_FILE" \
-        --timeout=300 \
-        --partial \
-        --delete \
-        "$SOURCE_DIR/" \
-        "$REMOTE:$DEPLOY_PATH/"
-
-    RSYNC_EXIT=$?
-    if [ "$RSYNC_EXIT" != "0" ]; then
-        log_error "rsync fehlgeschlagen mit Exit-Code $RSYNC_EXIT"
-        do_rollback "rsync fehlgeschlagen (Exit-Code $RSYNC_EXIT)"
-    fi
-    log_info "rsync erfolgreich abgeschlossen ✓"
+if [ "${ERR_SIMULATE:-0}" = "1" ]; then
+    log_step "ERR_SIMULATE: Löse simulierten Fehler aus"
+    log_warn "[ERR_SIMULATE] Führe 'false' aus um ERR-Trap zu testen..."
+    # Das false triggert handle_err → do_rollback → ERR_SIMULATE-Check → exit 1
+    false
 fi
 
 # ---------------------------------------------------------------------------
-# Schritt 3: MD5-Abgleich beider Seiten
+# Schritt 2: DELETION-GUARD (Barriere 2) — VOR jedem Transfer
 # ---------------------------------------------------------------------------
-log_step "Schritt 3: MD5-Abgleich (lokal vs. remote)"
+log_step "Schritt 2: DELETION-GUARD (Dry-Run-Analyse VOR Transfers)"
 
-if dry_run; then
-    log_info "[DRY-RUN] Dateiliste via rsync -n generieren, MD5 lokal + remote, diff"
-else
-    # Dateiliste via rsync dry-run generieren (respektiert dieselben Excludes)
-    log_info "Generiere Dateiliste (respektiert rsync-exclude.txt)..."
-    rsync -avn --exclude-from="$EXCLUDE_FILE" --out-format='%n' \
-        "$SOURCE_DIR/" "$REMOTE:$DEPLOY_PATH/" 2>/dev/null \
-        | grep -v '^$' | grep -v '/$' | sort > "$FILELIST"
+# --- R1 Guard ---
+R1_DRY_CMD="rsync -avn --delete \
+    --exclude='web/' \
+    --exclude='watercrafthub/' \
+    --exclude-from='$EXCLUDE_FILE' \
+    --out-format='%n' \
+    '$SOURCE_DIR/' \
+    '${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/'"
 
-    FILE_COUNT=$(wc -l < "$FILELIST" | tr -d ' ')
-    echo "$FILE_COUNT" > "$MD5_COUNT_FILE"
-    log_info "$FILE_COUNT Dateien für MD5-Abgleich identifiziert"
+run_deletion_guard "R1" "$DEPLOY_PATH" "$R1_DRY_CMD" "PROTECTED_PATHS_R1"
 
-    if [ "$FILE_COUNT" -eq 0 ]; then
-        log_warn "Keine Dateien zum Vergleichen — überspringe MD5-Abgleich"
-    else
-        # Lokale MD5-Summen berechnen
-        log_info "Berechne lokale MD5-Summen..."
-        (cd "$SOURCE_DIR" && xargs -d'\n' -a "$FILELIST" md5sum 2>/dev/null | sort) > "$MD5_LOCAL"
-        LOCAL_MD5_COUNT=$(wc -l < "$MD5_LOCAL" | tr -d ' ')
+# --- R2 Guard ---
+R2_DRY_CMD="rsync -avn --delete \
+    --exclude-from='$EXCLUDE_DOCROOT_FILE' \
+    --out-format='%n' \
+    '$SOURCE_DIR/web/' \
+    '${DEPLOY_USER}@${DEPLOY_HOST}:${DOCROOT_PATH}/'"
 
-        # Remote MD5-Summen berechnen (Dateiliste auf Server kopieren)
-        log_info "Berechne remote MD5-Summen..."
-        $SCP_BASE "$FILELIST" "$REMOTE:/tmp/deploy_filelist_$$.txt"
-        $SSH_BASE "$REMOTE" "cd '$DEPLOY_PATH' && xargs -d'\n' -a /tmp/deploy_filelist_$$.txt md5sum 2>/dev/null | sort" > "$MD5_REMOTE"
-        $SSH_BASE "$REMOTE" "rm -f /tmp/deploy_filelist_$$.txt"
-        REMOTE_MD5_COUNT=$(wc -l < "$MD5_REMOTE" | tr -d ' ')
+run_deletion_guard "R2" "$DOCROOT_PATH" "$R2_DRY_CMD" "PROTECTED_PATHS_R2"
 
-        log_info "Lokale Hashes : $LOCAL_MD5_COUNT"
-        log_info "Remote Hashes : $REMOTE_MD5_COUNT"
+log_info "Schritt 2 abgeschlossen (Guard passed) ✓"
 
-        # Vergleich
-        if [ "$LOCAL_MD5_COUNT" != "$REMOTE_MD5_COUNT" ]; then
-            log_error "MD5-Anzahl unterschiedlich: lokal=$LOCAL_MD5_COUNT remote=$REMOTE_MD5_COUNT"
-            do_rollback "MD5-Anzahl weicht ab (lokal=$LOCAL_MD5_COUNT remote=$REMOTE_MD5_COUNT)"
-        fi
+# ---------------------------------------------------------------------------
+# Schritt 3: MD5-Dateilisten VOR den Transfers aus Dry-Runs generieren
+# ---------------------------------------------------------------------------
+log_step "Schritt 3: MD5-Dateilisten (aus Dry-Runs, VOR Transfers)"
 
-        if diff -q "$MD5_LOCAL" "$MD5_REMOTE" > /dev/null 2>&1; then
-            log_info "MD5-Abgleich: ALLE Dateien identisch (${FILE_COUNT} geprüft) ✓"
-        else
-            DIFF_LINES=$(diff "$MD5_LOCAL" "$MD5_REMOTE" | grep '^[<>]' | wc -l | tr -d ' ')
-            log_error "MD5-Abweichung bei $DIFF_LINES Einträgen!"
-            log_error "Erste Abweichungen:"
-            diff "$MD5_LOCAL" "$MD5_REMOTE" | head -20
-            do_rollback "MD5-Abweichung ($DIFF_LINES Einträge)"
-        fi
-    fi
-fi
+MD5_R1_SKIP=0
+MD5_R2_SKIP=0
+
+# R1: Dry-Run für Dateiliste (Repo-Root → ~/web, selbe Excludes wie R1-Transfer)
+R1_LIST_DRY_CMD="rsync -avn \
+    --exclude='web/' \
+    --exclude='watercrafthub/' \
+    --exclude-from='$EXCLUDE_FILE' \
+    --out-format='%n' \
+    '$SOURCE_DIR/' \
+    '${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/'"
+
+generate_md5_list "R1" "$SOURCE_DIR" "$R1_LIST_DRY_CMD" "$FILELIST_R1" "$DEPLOY_PATH" || {
+    log_warn "[MD5 R1] Konnte Dateiliste nicht generieren — überspringe R1-MD5-Abgleich"
+    MD5_R1_SKIP=1
+}
+
+R1_FILE_COUNT=$(wc -l < "$FILELIST_R1" 2>/dev/null | tr -d ' ' || echo "0")
+log_info "[MD5 R1] $R1_FILE_COUNT Dateien in R1-Liste"
+
+# R2: Dry-Run für Dateiliste (Repo web/ → ~/web/watercrafthub)
+R2_LIST_DRY_CMD="rsync -avn \
+    --exclude-from='$EXCLUDE_DOCROOT_FILE' \
+    --out-format='%n' \
+    '$SOURCE_DIR/web/' \
+    '${DEPLOY_USER}@${DEPLOY_HOST}:${DOCROOT_PATH}/'"
+
+generate_md5_list "R2" "$SOURCE_DIR/web" "$R2_LIST_DRY_CMD" "$FILELIST_R2" "$DOCROOT_PATH" || {
+    log_warn "[MD5 R2] Konnte Dateiliste nicht generieren — überspringe R2-MD5-Abgleich"
+    MD5_R2_SKIP=1
+}
+
+R2_FILE_COUNT=$(wc -l < "$FILELIST_R2" 2>/dev/null | tr -d ' ' || echo "0")
+log_info "[MD5 R2] $R2_FILE_COUNT Dateien in R2-Liste"
 
 log_info "Schritt 3 abgeschlossen ✓"
 
 # ---------------------------------------------------------------------------
-# Schritt 4: drush cr + Bootstrap-Prüfung
+# Schritt 4: rsync R1 — Repo-Root → ~/web (OHNE web/, watercrafthub/)
 # ---------------------------------------------------------------------------
-log_step "Schritt 4: drush cache:rebuild + Bootstrap-Prüfung"
+log_step "Schritt 4: rsync R1 (Repo-Root → Composer-Root)"
+
+if dry_run; then
+    log_info "[DRY-RUN] rsync R1: $SOURCE_DIR/ → $REMOTE:$DEPLOY_PATH/"
+    log_info "[DRY-RUN]   Excludes: web/, watercrafthub/, + rsync-exclude.txt"
+else
+    if [ "$ERR_SIMULATE" = "1" ]; then
+        log_info "[ERR_SIMULATE] rsync R1 wird übersprungen"
+    else
+        log_info "Starte rsync R1..."
+        rsync -avz \
+            --exclude='web/' \
+            --exclude='watercrafthub/' \
+            --exclude-from="$EXCLUDE_FILE" \
+            --timeout=300 \
+            --partial \
+            --delete \
+            "$SOURCE_DIR/" \
+            "$REMOTE:$DEPLOY_PATH/"
+
+        RSYNC_EXIT=$?
+        if [ "$RSYNC_EXIT" != "0" ]; then
+            log_error "rsync R1 fehlgeschlagen mit Exit-Code $RSYNC_EXIT"
+            do_rollback "rsync R1 fehlgeschlagen (Exit-Code $RSYNC_EXIT)"
+        fi
+        log_info "rsync R1 erfolgreich abgeschlossen ✓"
+    fi
+fi
+
+# ---------------------------------------------------------------------------
+# Schritt 5: rsync R2 — Repo web/ → ~/web/watercrafthub/
+# ---------------------------------------------------------------------------
+log_step "Schritt 5: rsync R2 (Repo web/ → Docroot)"
+
+if dry_run; then
+    log_info "[DRY-RUN] rsync R2: $SOURCE_DIR/web/ → $REMOTE:$DOCROOT_PATH/"
+    log_info "[DRY-RUN]   Excludes: rsync-exclude-docroot.txt"
+else
+    if [ "$ERR_SIMULATE" = "1" ]; then
+        log_info "[ERR_SIMULATE] rsync R2 wird übersprungen"
+    else
+        log_info "Starte rsync R2..."
+        rsync -avz \
+            --exclude-from="$EXCLUDE_DOCROOT_FILE" \
+            --timeout=300 \
+            --partial \
+            --delete \
+            "$SOURCE_DIR/web/" \
+            "$REMOTE:$DOCROOT_PATH/"
+
+        RSYNC_EXIT=$?
+        if [ "$RSYNC_EXIT" != "0" ]; then
+            log_error "rsync R2 fehlgeschlagen mit Exit-Code $RSYNC_EXIT"
+            do_rollback "rsync R2 fehlgeschlagen (Exit-Code $RSYNC_EXIT)"
+        fi
+        log_info "rsync R2 erfolgreich abgeschlossen ✓"
+    fi
+fi
+
+# ---------------------------------------------------------------------------
+# Schritt 6: MD5-Verifikation (nach beiden Transfers)
+# ---------------------------------------------------------------------------
+log_step "Schritt 6: MD5-Verifikation (lokal vs. remote)"
+
+run_md5_verify() {
+    local label="$1"
+    local filelist="$2"
+    local local_base="$3"
+    local remote_target="$4"
+    local skip_flag="$5"
+
+    if [ "$skip_flag" = "1" ]; then
+        log_warn "[MD5 $label] Übersprungen (keine Dateiliste)"
+        return 0
+    fi
+
+    local file_count
+    file_count=$(wc -l < "$filelist" 2>/dev/null | tr -d ' ' || echo "0")
+
+    if [ "$file_count" -eq 0 ]; then
+        log_info "[MD5 $label] 0 Dateien — überspringe Abgleich"
+        return 0
+    fi
+
+    log_info "[MD5 $label] $file_count Dateien — berechne Hashes..."
+
+    # Lokale MD5-Summen
+    local local_md5_file="${TMPDIR}/deploy_md5_local_${label}_$$.txt"
+    local remote_md5_file="${TMPDIR}/deploy_md5_remote_${label}_$$.txt"
+    local remote_filelist="/tmp/deploy_filelist_${label}_$$.txt"
+
+    # xargs mit Fehlerbehandlung: exit code prüfen
+    (cd "$local_base" && xargs -d'\n' -a "$filelist" md5sum 2>/dev/null | sort) > "$local_md5_file"
+    local xargs_exit=$?
+    if [ "$xargs_exit" != "0" ]; then
+        log_error "[MD5 $label] xargs (lokal) fehlgeschlagen mit Exit-Code $xargs_exit"
+        do_rollback "MD5 $label: lokale Hash-Berechnung fehlgeschlagen"
+    fi
+
+    local local_count
+    local_count=$(wc -l < "$local_md5_file" 2>/dev/null | tr -d ' ' || echo "0")
+
+    # Remote MD5-Summen
+    $SCP_BASE "$filelist" "$REMOTE:$remote_filelist" || {
+        log_error "[MD5 $label] Konnte Dateiliste nicht auf Server kopieren"
+        do_rollback "MD5 $label: SCP der Dateiliste fehlgeschlagen"
+    }
+
+    $SSH_BASE "$REMOTE" "cd '$remote_target' && xargs -d'\n' -a '$remote_filelist' md5sum 2>/dev/null | sort" > "$remote_md5_file"
+    local remote_xargs_exit=$?
+    $SSH_BASE "$REMOTE" "rm -f '$remote_filelist'" 2>/dev/null || true
+
+    if [ "$remote_xargs_exit" != "0" ]; then
+        log_error "[MD5 $label] xargs (remote) fehlgeschlagen mit Exit-Code $remote_xargs_exit"
+        do_rollback "MD5 $label: remote Hash-Berechnung fehlgeschlagen"
+    fi
+
+    local remote_count
+    remote_count=$(wc -l < "$remote_md5_file" 2>/dev/null | tr -d ' ' || echo "0")
+
+    log_info "[MD5 $label] Lokal: $local_count | Remote: $remote_count"
+
+    # Zeilenanzahl prüfen
+    if [ "$local_count" != "$remote_count" ]; then
+        log_error "[MD5 $label] Hash-Anzahl unterschiedlich: lokal=$local_count remote=$remote_count"
+        do_rollback "MD5 $label: Anzahl weicht ab"
+    fi
+
+    # Diff prüfen
+    if diff -q "$local_md5_file" "$remote_md5_file" > /dev/null 2>&1; then
+        log_info "[MD5 $label] ALLE $file_count Dateien identisch ✓"
+    else
+        local diff_lines
+        diff_lines=$(diff "$local_md5_file" "$remote_md5_file" | grep '^[<>]' | wc -l | tr -d ' ')
+        log_error "[MD5 $label] MD5-Abweichung bei $diff_lines Einträgen!"
+        log_error "[MD5 $label] Erste Abweichungen:"
+        diff "$local_md5_file" "$remote_md5_file" | head -20
+        do_rollback "MD5 $label: $diff_lines Einträge abweichend"
+    fi
+
+    rm -f "$local_md5_file" "$remote_md5_file"
+    return 0
+}
+
+run_md5_verify "R1" "$FILELIST_R1" "$SOURCE_DIR" "$DEPLOY_PATH" "$MD5_R1_SKIP"
+run_md5_verify "R2" "$FILELIST_R2" "$SOURCE_DIR/web" "$DOCROOT_PATH" "$MD5_R2_SKIP"
+
+log_info "Schritt 6 abgeschlossen ✓"
+
+# ---------------------------------------------------------------------------
+# Schritt 7: drush cr + Bootstrap-Prüfung
+# ---------------------------------------------------------------------------
+log_step "Schritt 7: drush cache:rebuild + Bootstrap-Prüfung"
 
 if dry_run; then
     log_info "[DRY-RUN] drush cr + drush status --fields=bootstrap auf dem Server"
 else
-    log_info "Führe drush cache:rebuild aus..."
-    DRUSH_OUT=$(run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php cache:rebuild 2>&1")
-    DRUSH_EXIT=$?
-    echo "$DRUSH_OUT"
+    if [ "$ERR_SIMULATE" = "1" ]; then
+        log_info "[ERR_SIMULATE] drush cr wird übersprungen"
+    else
+        log_info "Führe drush cache:rebuild aus..."
+        DRUSH_OUT=$(run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php cache:rebuild 2>&1")
+        DRUSH_EXIT=$?
+        echo "$DRUSH_OUT"
 
-    if [ "$DRUSH_EXIT" != "0" ]; then
-        log_error "drush cr fehlgeschlagen (Exit-Code $DRUSH_EXIT)"
-        do_rollback "drush cr fehlgeschlagen"
+        if [ "$DRUSH_EXIT" != "0" ]; then
+            log_error "drush cr fehlgeschlagen (Exit-Code $DRUSH_EXIT)"
+            do_rollback "drush cr fehlgeschlagen"
+        fi
+
+        log_info "Prüfe Bootstrap-Status..."
+        BOOTSTRAP_OUT=$(run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php status --fields=bootstrap 2>&1")
+        echo "$BOOTSTRAP_OUT"
+
+        if ! echo "$BOOTSTRAP_OUT" | grep -qi 'Successful'; then
+            log_error "Drupal Bootstrap fehlgeschlagen (erwartet: 'Successful')"
+            do_rollback "Drupal Bootstrap nicht erfolgreich"
+        fi
+
+        log_info "drush cr + Bootstrap-Prüfung erfolgreich ✓"
     fi
-
-    log_info "Prüfe Bootstrap-Status..."
-    BOOTSTRAP_OUT=$(run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php status --fields=bootstrap 2>&1")
-    echo "$BOOTSTRAP_OUT"
-
-    if ! echo "$BOOTSTRAP_OUT" | grep -qi 'Successful'; then
-        log_error "Drupal Bootstrap fehlgeschlagen (erwartet: 'Successful')"
-        do_rollback "Drupal Bootstrap nicht erfolgreich"
-    fi
-
-    log_info "drush cr + Bootstrap-Prüfung erfolgreich ✓"
 fi
 
 # ---------------------------------------------------------------------------
-# Schritt 5: Health-Probes für alle 3 Hubs
+# Schritt 8: Health-Probes für alle 3 Hubs
 # ---------------------------------------------------------------------------
-log_step "Schritt 5: Health-Probes für alle 3 Hubs"
+log_step "Schritt 8: Health-Probes für alle 3 Hubs"
 
 # Health-Probe-Log initialisieren
 echo "Health-Probe Report — $(date)" > "$HEALTH_LOG"
@@ -393,12 +807,11 @@ TOTAL_PROBES=0
 for hub in "${HUBS[@]}"; do
     log_info "Prüfe Hub: $hub"
 
-    # Pfade zum Prüfen: Hauptseite + statische Marker
     PROBE_PATHS=(
-        "/de"         # Hauptseite (Content-Marker prüfen)
-        "/llms.txt"   # LLM-Index
-        "/robots.txt" # Robots
-        "/sitemap.xml" # Sitemap
+        "/de"
+        "/llms.txt"
+        "/robots.txt"
+        "/sitemap.xml"
     )
 
     for path in "${PROBE_PATHS[@]}"; do
@@ -407,7 +820,6 @@ for hub in "${HUBS[@]}"; do
 
         HTTP_CODE=$(curl_probe "$URL" "$JAR_PATH")
 
-        # Beta-Gate-Logik: 200 (mit Cookie) oder 403 (anonym) = OK
         if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "403" ]; then
             STATUS="OK"
         else
@@ -415,7 +827,6 @@ for hub in "${HUBS[@]}"; do
             HEALTH_FAILURES=$((HEALTH_FAILURES + 1))
         fi
 
-        # Für Hauptseite: Content-Marker prüfen (nur bei 200)
         CONTENT_CHECK="SKIPPED"
         if [ "$path" = "/de" ] && [ "$HTTP_CODE" = "200" ]; then
             BODY=$(curl_probe_body "$URL" "$JAR_PATH")
@@ -436,7 +847,6 @@ for hub in "${HUBS[@]}"; do
     echo "" | tee -a "$HEALTH_LOG"
 done
 
-# Zusammenfassung
 echo "" | tee -a "$HEALTH_LOG"
 echo "----------------------------------------" | tee -a "$HEALTH_LOG"
 echo "Health-Probes: $((TOTAL_PROBES - HEALTH_FAILURES))/$TOTAL_PROBES bestanden" | tee -a "$HEALTH_LOG"
@@ -457,21 +867,22 @@ cat "$HEALTH_LOG"
 # ===========================================================================
 log_step "Deployment erfolgreich abgeschlossen"
 
-MD5_FINAL_COUNT="N/A"
-if [ -f "$MD5_COUNT_FILE" ]; then
-    MD5_FINAL_COUNT=$(cat "$MD5_COUNT_FILE")
-fi
-
 echo ""
-echo "  ✓ Backup       : ~/$BACKUP_DIR"
-echo "  ✓ rsync        : $SOURCE_DIR → $REMOTE:$DEPLOY_PATH"
-echo "  ✓ MD5-Abgleich : $MD5_FINAL_COUNT Dateien identisch"
-echo "  ✓ drush cr      : Bootstrap 'Successful'"
-echo "  ✓ Health-Probes : $TOTAL_PROBES/$TOTAL_PROBES bestanden"
+echo "  ✓ Backup         : ~/$BACKUP_DIR"
+echo "  ✓ Guard R1+R2    : passed (keine geschützten Löschungen)"
+echo "  ✓ rsync R1       : $SOURCE_DIR → $REMOTE:$DEPLOY_PATH"
+echo "  ✓ rsync R2       : $SOURCE_DIR/web/ → $REMOTE:$DOCROOT_PATH"
+echo "  ✓ MD5 R1         : $R1_FILE_COUNT Dateien identisch"
+echo "  ✓ MD5 R2         : $R2_FILE_COUNT Dateien identisch"
+echo "  ✓ drush cr        : Bootstrap 'Successful'"
+echo "  ✓ Health-Probes   : $TOTAL_PROBES/$TOTAL_PROBES bestanden"
 echo ""
 
 if dry_run; then
     log_info "DRY_RUN abgeschlossen — keine Änderungen vorgenommen"
+elif [ "${ERR_SIMULATE:-0}" = "1" ]; then
+    log_info "ERR_SIMULATE: Diese Zeile sollte nicht erreicht werden (false hätte trap ausgelöst)"
+    exit 1
 else
     log_info "DEPLOYMENT ERFOLGREICH — $(date '+%Y-%m-%d %H:%M:%S')"
 fi

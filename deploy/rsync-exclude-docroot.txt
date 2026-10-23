@@ -1,0 +1,19 @@
+# rsync-Excludes für Docroot-Transfer (R2: repo web/ → ~/web/watercrafthub/)
+# Patterns sind relativ zu repo/web/ — NUR für R2-Transfer verwendet.
+
+# Secrets (NIE deployed — production-settings sind auf dem Server)
+sites/*/settings.php
+sites/*/settings.local.php
+sites/*/services.yml
+sites/*/services.local.yml
+
+# User-Uploads (leben nur auf PROD, nie überschreiben)
+sites/*/files
+
+# Temp- und Dev-Dateien
+*.sql
+*.sql.gz
+*.log
+*.swp
+*.swo
+*~

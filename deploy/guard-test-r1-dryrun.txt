@@ -1,0 +1,23 @@
+# GUARD TEST FILE — simulierter rsync --dry-run Output für R1
+# Enthält "deleting watercrafthub/..." Zeilen um den Deletion-Guard zu testen.
+# Verwendung: GUARD_TEST_MODE=1 bash deploy/prod-deploy.sh
+sending incremental file list
+./
+.dockerignore
+.gitignore
+AGENTS.md
+README.md
+composer.json
+composer.lock
+vendor/autoload.php
+vendor/bin/drush
+config/sync/core.extension.yml
+deleting some_old_file.txt
+deleting vendor/old-package/readme.md
+deleting watercrafthub/index.php
+deleting watercrafthub/core/lib/Drupal.php
+deleting watercrafthub/modules/contrib/ctools/ctools.info.yml
+deleting web
+
+sent 12345 bytes  received 67 bytes  24824.00 bytes/sec
+total size is 12345678  speedup is 994.55
