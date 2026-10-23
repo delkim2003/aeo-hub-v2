@@ -270,6 +270,10 @@ function aeo_hub_token_info() {
     'name' => t('OG-Bild (Fallback)'),
     'description' => t('Fallback-Kette: field_og_image -> field_image -> Theme-Logo.'),
   ];
+  $info['tokens']['node']['aeo_meta_description'] = [
+    'name' => t('Meta-Description (generiert)'),
+    'description' => t('Fallback-Kette: field_aeo_answer -> Shopify-Body -> Titel+Preis; auf 160 Zeichen gekürzt.'),
+  ];
   return $info;
 }
 
@@ -286,16 +290,63 @@ function aeo_hub_tokens($type, array $tokens, array $data, array $options, Bubbl
     return $replacements;
   }
   foreach ($tokens as $name => $raw) {
-    if ($name !== 'og_image_fallback') {
-      continue;
+    if ($name === 'og_image_fallback') {
+      $url = _aeo_hub_og_image_fallback_url($node);
+      if ($url !== NULL) {
+        $replacements[$raw] = $url;
+        $bubbleable_metadata->addCacheableDependency($node);
+      }
     }
-    $url = _aeo_hub_og_image_fallback_url($node);
-    if ($url !== NULL) {
-      $replacements[$raw] = $url;
-      $bubbleable_metadata->addCacheableDependency($node);
+    elseif ($name === 'aeo_meta_description') {
+      $desc = _aeo_hub_meta_description($node);
+      if ($desc !== '') {
+        $replacements[$raw] = $desc;
+        $bubbleable_metadata->addCacheableDependency($node);
+      }
     }
   }
   return $replacements;
+}
+
+/**
+ * Baut die Meta-Description: field_aeo_answer -> Shopify-Body -> Titel+Preis.
+ */
+function _aeo_hub_meta_description(\Drupal\node\NodeInterface $node): string {
+  if ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
+    $text = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $node->get('field_aeo_answer')->value)));
+    if ($text !== '') {
+      return _aeo_hub_trim_description($text);
+    }
+  }
+  foreach (['field_shopify_body_html', 'body'] as $field) {
+    if ($node->hasField($field) && !$node->get($field)->isEmpty()) {
+      $raw = $node->get($field)->first()->value ?? '';
+      $text = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $raw)));
+      if ($text !== '') {
+        return _aeo_hub_trim_description($text);
+      }
+    }
+  }
+  $parts = [$node->getTitle()];
+  if ($node->hasField('field_shopify_price') && !$node->get('field_shopify_price')->isEmpty()) {
+    $parts[] = number_format((float) $node->get('field_shopify_price')->value, 2, ',', ' ') . ' €';
+  }
+  if ($node->hasField('field_shopify_vendor') && !$node->get('field_shopify_vendor')->isEmpty()) {
+    $parts[] = (string) $node->get('field_shopify_vendor')->value;
+  }
+  return _aeo_hub_trim_description(implode(' — ', $parts));
+}
+
+/**
+ * Kürzt auf max. 160 Zeichen am Wortende.
+ */
+function _aeo_hub_trim_description(string $text, int $max = 160): string {
+  if (mb_strlen($text) <= $max) {
+    return $text;
+  }
+  $cut = mb_substr($text, 0, $max);
+  $pos = mb_strrpos($cut, ' ');
+  return mb_substr($cut, 0, $pos > 120 ? $pos : $max) . '…';
 }
 
 /**
