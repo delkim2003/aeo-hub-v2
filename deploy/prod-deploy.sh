@@ -544,8 +544,8 @@ log_step "Schritt 2: DELETION-GUARD (Dry-Run-Analyse VOR Transfers)"
 
 # --- R1 Guard ---
 R1_DRY_CMD="rsync -avn --delete \
-    --exclude='web/' \
-    --exclude='watercrafthub/' \
+    --exclude='web' \
+    --exclude='watercrafthub' \
     --exclude-from='$EXCLUDE_FILE' \
     --out-format='%n' \
     '$SOURCE_DIR/' \
@@ -574,8 +574,8 @@ MD5_R2_SKIP=0
 
 # R1: Dry-Run für Dateiliste (Repo-Root → ~/web, selbe Excludes wie R1-Transfer)
 R1_LIST_DRY_CMD="rsync -avn \
-    --exclude='web/' \
-    --exclude='watercrafthub/' \
+    --exclude='web' \
+    --exclude='watercrafthub' \
     --exclude-from='$EXCLUDE_FILE' \
     --out-format='%n' \
     '$SOURCE_DIR/' \
@@ -620,8 +620,8 @@ else
     else
         log_info "Starte rsync R1..."
         rsync -avz \
-            --exclude='web/' \
-            --exclude='watercrafthub/' \
+            --exclude='web' \
+            --exclude='watercrafthub' \
             --exclude-from="$EXCLUDE_FILE" \
             --timeout=300 \
             --partial \
