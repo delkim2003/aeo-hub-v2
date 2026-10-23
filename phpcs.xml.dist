@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="AEO Hub V2"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:noNamespaceSchemaLocation="vendor/squizlabs/php_codesniffer/phpcs.xsd">
+
+  <description>AEO Hub V2 PHPCS: Drupal + DrupalPractice</description>
+
+  <!-- Scan custom code only -->
+  <file>web/modules/custom</file>
+  <file>web/themes/custom</file>
+
+  <!-- PHP only -->
+  <arg name="extensions" value="php,module,inc,install,theme"/>
+  <arg name="tab-width" value="2"/>
+
+  <!-- Warnungen blockieren den Build nicht (nur Errors) -->
+  <config name="ignore_warnings_on_exit" value="1"/>
+
+  <!-- Exclude test files and vendor -->
+  <exclude-pattern>*/tests/*</exclude-pattern>
+  <exclude-pattern>*/vendor/*</exclude-pattern>
+
+  <!-- Drupal coding standards -->
+  <rule ref="Drupal"/>
+  <rule ref="DrupalPractice"/>
+
+</ruleset>

@@ -1,0 +1,51 @@
+# rsync-Exclude-Datei für AEO Hub V2 Deployment
+# Format: ein Muster pro Zeile (relativ zum Projekt-Root)
+# Kommentare mit # sind erlaubt
+
+# Git und CI
+.git
+.github
+.gitignore
+.gitattributes
+
+# Umgebungsvariablen
+.env
+.env.*
+!.env.example
+
+# Node-Module (werden im CI gebaut, nicht deployed)
+node_modules
+
+# Drupal-Secrets — NIE deployed (production-settings sind auf dem Server)
+web/sites/*/settings.php
+web/sites/*/settings.local.php
+web/sites/*/services.yml
+web/sites/*/services.local.yml
+
+# User-Uploads (leben nur auf PROD, nie überschreiben)
+web/sites/*/files
+
+# Datenbank-Dumps und Logs
+*.sql
+*.sql.gz
+*.log
+
+# Lokale Entwicklungsumgebungen
+.ddev
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# Diese deploy/-Selbstreferenz (vermeidet Rekursion)
+deploy/
+
+# Dokumentation (optional — spart Platz, kann entfernt werden wenn Doku mit soll)
+docs/
+
+# Composer-Dev-Abhängigkeiten (vendor wird deployed, dev-packages über --no-dev im CI)
+# vendor/ wird komplett deployed, daher kein Exclude
+
+# Test-Dateien (optional, spart Platz)
+# tests/

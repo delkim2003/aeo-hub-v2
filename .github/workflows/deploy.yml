@@ -1,0 +1,154 @@
+name: Deploy to Production
+
+on:
+  workflow_dispatch:
+    # Manueller Trigger (Klick im Actions-UI)
+    # GitHub Free-Plan: KEINE Required Reviewers (erst ab Team-Plan verfügbar)
+    inputs:
+      confirm:
+        description: '"deploy" eingeben zum Bestätigen'
+        required: true
+        default: ''
+
+# ---------------------------------------------------------------------------
+# Concurrency: nur EIN Deployment gleichzeitig, keine Queue
+# ---------------------------------------------------------------------------
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+# ---------------------------------------------------------------------------
+# Permissions
+# ---------------------------------------------------------------------------
+permissions:
+  contents: read
+
+# ---------------------------------------------------------------------------
+# Jobs
+# ---------------------------------------------------------------------------
+jobs:
+  deploy:
+    name: Deploy AEO Hub V2
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+
+    steps:
+      # -------------------------------------------------------------------
+      # 1. Checkout
+      # -------------------------------------------------------------------
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # -------------------------------------------------------------------
+      # 2. PHP + Composer Setup
+      # -------------------------------------------------------------------
+      - name: Setup PHP 8.5
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+
+      - name: Cache Composer Dependencies
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            composer-${{ runner.os }}-
+
+      - name: Composer Install (Production)
+        run: |
+          composer install \
+            --no-dev \
+            --optimize-autoloader \
+            --no-interaction \
+            --no-progress
+
+      # -------------------------------------------------------------------
+      # 3. SSH-Agent (Deploy Key)
+      # -------------------------------------------------------------------
+      - name: Setup SSH Agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_DEPLOY_KEY }}
+
+      - name: Configure SSH Known Hosts
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" >> ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      # -------------------------------------------------------------------
+      # 4. Verbindungstest mit Retry
+      # -------------------------------------------------------------------
+      - name: Test SSH Connection
+        run: |
+          for i in 1 2 3; do
+            echo "Versuch $i/3..."
+            if ssh -o ConnectTimeout=10 -o BatchMode=yes \
+               "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" "echo OK"; then
+              echo "SSH-Verbindung erfolgreich"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "SSH-Verbindung nach 3 Versuchen gescheitert"
+          exit 1
+
+      # -------------------------------------------------------------------
+      # 5. Deployment ausführen
+      # -------------------------------------------------------------------
+      - name: Run Production Deploy
+        id: deploy
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          set -o pipefail
+          bash deploy/prod-deploy.sh "${{ secrets.DEPLOY_PATH }}" 2>&1 | tee deploy-output.log
+          DEPLOY_EXIT="${PIPESTATUS[0]}"
+          echo "deploy_exit=${DEPLOY_EXIT}" >> "$GITHUB_OUTPUT"
+          exit "${DEPLOY_EXIT}"
+
+      # -------------------------------------------------------------------
+      # 6. Health-Check-Report als Step-Summary
+      # -------------------------------------------------------------------
+      - name: Generate Deployment Summary
+        if: always() && steps.deploy.outcome == 'success'
+        run: |
+          {
+            echo "# 🚀 AEO Hub V2 Deployment"
+            echo ""
+            echo "**Status:** ✅ Erfolgreich"
+            echo "**Zeitpunkt:** $(date '+%Y-%m-%d %H:%M:%S')"
+            echo "**Branch:** ${{ github.ref_name }}"
+            echo "**Commit:** ${{ github.sha }}"
+            echo ""
+            echo "## Deploy-Output (letzte Zeilen)"
+            echo '```'
+            tail -20 deploy-output.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Generate Failure Summary
+        if: always() && steps.deploy.outcome == 'failure'
+        run: |
+          {
+            echo "# ❌ AEO Hub V2 Deployment FEHLGESCHLAGEN"
+            echo ""
+            echo "**Status:** 🔴 Fehlgeschlagen — automatisches Rollback wurde ausgeführt"
+            echo "**Zeitpunkt:** $(date '+%Y-%m-%d %H:%M:%S')"
+            echo "**Branch:** ${{ github.ref_name }}"
+            echo "**Commit:** ${{ github.sha }}"
+            echo ""
+            echo "## Deploy-Output"
+            echo '```'
+            tail -50 deploy-output.log
+            echo '```'
+            echo ""
+            echo "> ⚠️ Rollback wurde automatisch ausgeführt. Aktuellen Server-Status prüfen!"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,109 @@
+# CI: Drupal 11 — Static Analysis + Matrix-Tests
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  # ── Static Analysis ──
+  static:
+    name: "Static: PHPStan + PHPCS + PHP Lint + Composer"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # PHP 8.5 mit Composer
+      - name: PHP 8.5 + Tools
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          tools: composer
+          coverage: none
+
+      # Composer Cache
+      - name: Composer Cache
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-lock-${{ hashFiles('composer.lock') }}
+
+      # Install dependencies
+      - name: composer install
+        run: composer install --no-interaction --no-progress
+
+      # Composer Audit + Validate
+      - name: composer validate
+        run: composer validate --strict
+      - name: composer audit
+        run: composer audit --locked
+
+      # PHP Syntax-Check (alle PHP-Dateien in custom)
+      - name: PHP Lint (custom modules/themes)
+        run: |
+          find web/modules/custom web/themes/custom -type f -name '*.php' -print0 | xargs -0 -n1 php -l | grep -v 'No syntax errors' && exit 1 || exit 0
+
+      # PHPCS — nur geänderte Dateien (push/PR), Fallback: alle
+      - name: PHPCS (nur Änderungen)
+        run: |
+          set +e
+          if git rev-parse origin/master >/dev/null 2>&1; then
+            CHANGED=$(git diff --name-only origin/master...HEAD -- '*.php' '*.module' '*.inc' '*.install' '*.theme' 2>/dev/null || echo "")
+          else
+            CHANGED=""
+          fi
+          if [ -n "$CHANGED" ]; then
+            echo "Prüfe geänderte Dateien:"
+            echo "$CHANGED"
+            echo "$CHANGED" | xargs -r vendor/bin/phpcs --standard=phpcs.xml.dist
+          else
+            echo "Keine Änderungen oder kein Remote — prüfe alle custom-Dateien"
+            vendor/bin/phpcs --standard=phpcs.xml.dist web/modules/custom web/themes/custom
+          fi
+
+      # PHPStan
+      - name: PHPStan Level 6
+        run: php vendor/phpstan/phpstan/phpstan.phar analyse --no-progress --memory-limit=1G
+
+      # PHPUnit Unit
+      - name: PHPUnit Unit
+        run: vendor/bin/phpunit --testsuite unit
+
+  # ── PHP-Version Matrix (Tests) ──
+  matrix:
+    name: "Test: PHP ${{ matrix.php-version }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ["8.4", "8.5"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP ${{ matrix.php-version }} + Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          tools: composer
+          coverage: none
+
+      - name: Composer Cache
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-lock-${{ hashFiles('composer.lock') }}
+
+      - name: composer install
+        run: composer install --no-interaction --no-progress
+
+      - name: PHPUnit Unit
+        run: vendor/bin/phpunit --testsuite unit

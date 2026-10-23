@@ -1,0 +1,3682 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Function aeo_analytics_schema\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.install
+
+		-
+			message: '#^Function aeo_analytics_update_8001\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.install
+
+		-
+			message: '#^Function aeo_analytics_form_alter\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.module
+
+		-
+			message: '#^Function aeo_analytics_form_alter\(\) has parameter \$form with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.module
+
+		-
+			message: '#^Function aeo_analytics_form_alter\(\) has parameter \$form_id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.module
+
+		-
+			message: '#^Function aeo_analytics_page_attachments\(\) has parameter \$attachments with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.module
+
+		-
+			message: '#^Function aeo_analytics_page_attachments_alter\(\) has parameter \$page with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.module
+
+		-
+			message: '#^Function aeo_analytics_teamer_blog_submit\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.module
+
+		-
+			message: '#^Function aeo_analytics_teamer_blog_submit\(\) has parameter \$form with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.module
+
+		-
+			message: '#^Function aeo_analytics_toolbar\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.module
+
+		-
+			message: '#^Function aeo_analytics_toolbar_alter\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.module
+
+		-
+			message: '#^Function aeo_analytics_toolbar_alter\(\) has parameter \$build with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.module
+
+		-
+			message: '#^Function aeo_analytics_user_login\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.module
+
+		-
+			message: '#^Function aeo_analytics_user_login\(\) has parameter \$account with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.module
+
+		-
+			message: '#^Function aeo_analytics_user_login_redirect_submit\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.module
+
+		-
+			message: '#^Function aeo_analytics_user_login_redirect_submit\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.module
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\ChatReportPdfController\:\:buildPdfHtml\(\) has parameter \$report with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/ChatReportPdfController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\ChatReportPdfController\:\:buildPdfHtml\(\) has parameter \$stats with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/ChatReportPdfController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildBusinessReportContent\(\) has parameter \$report with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildBusinessReportContent\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildChallengesSection\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildChatAnalyticsSection\(\) has parameter \$businessReport with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildChatAnalyticsSection\(\) has parameter \$chatData with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildChatAnalyticsSection\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildChatKpiCard\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildCrawlerTable\(\) has parameter \$crawlerStats with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildCrawlerTable\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildDonut\(\) has parameter \$categories with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildHourlyChart\(\) has parameter \$hourly with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildHourlyChart\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildHubsTable\(\) has parameter \$hubs with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildHubsTable\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildLatestTable\(\) has parameter \$nodes with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildLatestTable\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildLlmSection\(\) has parameter \$records with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildLlmSection\(\) has parameter \$stats with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildLlmSection\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildRateCard\(\) has parameter \$trend with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildRateCard\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildScoreTable\(\) has parameter \$distribution with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildScoreTable\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildSovSection\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildStatsTable\(\) has parameter \$stats with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildStatsTable\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildSvgLineChart\(\) has parameter \$daily with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildSvgLineChart\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:dashboard\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:buildChecks\(\) has parameter \$factors with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:buildChecks\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:buildSuggestion\(\) has parameter \$factor with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:buildSuggestion\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:buildSuggestions\(\) has parameter \$factors with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:buildSuggestions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:intFromDetail\(\) has parameter \$detail with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:intFromDetail\(\) has parameter \$keys with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionAnswer\(\) has parameter \$detail with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionAnswer\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionAnswerSections\(\) has parameter \$detail with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionAnswerSections\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionContent\(\) has parameter \$detail with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionContent\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionFaq\(\) has parameter \$detail with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionFaq\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionGeneric\(\) has parameter \$detail with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionGeneric\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionHeadings\(\) has parameter \$detail with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionHeadings\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionImages\(\) has parameter \$detail with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionImages\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionKeyword\(\) has parameter \$detail with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionKeyword\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionLinks\(\) has parameter \$detail with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionLinks\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionProducts\(\) has parameter \$detail with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionProducts\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionTags\(\) has parameter \$detail with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionTags\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionTexts\(\) has parameter \$detail with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionTexts\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionTitle\(\) has parameter \$detail with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionTitle\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionTitleImage\(\) has parameter \$detail with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:suggestionTitleImage\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\TeamerDashboardController\:\:dashboard\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/TeamerDashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\TeamerDashboardController\:\:kpiCard\(\) has parameter \$value with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/TeamerDashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Controller\\TeamerDashboardController\:\:kpiCard\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/TeamerDashboardController.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Form\\ChatReportPdfForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Form/ChatReportPdfForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Form\\ChatReportPdfForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Form/ChatReportPdfForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Form\\ChatReportPdfForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Form/ChatReportPdfForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Form\\ChatReportPdfForm\:\:validateForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Form/ChatReportPdfForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Form\\PublishNodeForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Form/PublishNodeForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Form\\PublishNodeForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Form/PublishNodeForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Form\\PublishNodeForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Form/PublishNodeForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\AeoAnalyticsServiceInterface\:\:collect\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/AeoAnalyticsServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\AeoAnalyticsServiceInterface\:\:collect\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/AeoAnalyticsServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\AeoAnalyticsServiceInterface\:\:generateReport\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/AeoAnalyticsServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ChatAnalyticsService\:\:generateBusinessReport\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ChatAnalyticsService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ChatAnalyticsService\:\:generateBusinessReportForRange\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ChatAnalyticsService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ChatAnalyticsService\:\:generateReport\(\) has parameter \$stats with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ChatAnalyticsService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ChatAnalyticsService\:\:generateReport\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ChatAnalyticsService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ChatAnalyticsService\:\:getStats\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ChatAnalyticsService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ChatAnalyticsService\:\:getStatsForRange\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ChatAnalyticsService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ChatAnalyticsService\:\:logWarning\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ChatAnalyticsService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ChatAnalyticsService\:\:queryStats\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ChatAnalyticsService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ChatAnalyticsService\:\:queryStatsRaw\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ChatAnalyticsService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ChatAnalyticsServiceInterface\:\:generateBusinessReport\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ChatAnalyticsServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ChatAnalyticsServiceInterface\:\:generateBusinessReportForRange\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ChatAnalyticsServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ChatAnalyticsServiceInterface\:\:getStats\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ChatAnalyticsServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ChatAnalyticsServiceInterface\:\:getStatsForRange\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ChatAnalyticsServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ChatLoggerService\:\:log\(\) has parameter \$sources with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ChatLoggerService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ChatLoggerServiceInterface\:\:log\(\) has parameter \$sources with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ChatLoggerServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataService\:\:buildDashboardData\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 5
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataService\:\:cached\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataService\:\:getChatAnalytics\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataService\:\:getChatBusinessReport\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataService\:\:getContentTypes\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataService\:\:getCrawlerStats\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataService\:\:getHubs\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataService\:\:getLatestNodes\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataService\:\:getLlmStats\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataService\:\:getScoreDistribution\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataService\:\:getStats\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
+
+		-
+			message: '#^Property Drupal\\aeo_analytics\\Service\\DashboardDataService\:\:\$requestCache type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataServiceInterface\:\:buildDashboardData\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 5
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataServiceInterface\:\:getContentTypes\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataServiceInterface\:\:getHubs\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataServiceInterface\:\:getLatestNodes\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataServiceInterface\:\:getScoreDistribution\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataServiceInterface\:\:getStats\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\LiveScoreService\:\:analyze\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 2
+			path: web/modules/custom/aeo_analytics/src/Service/LiveScoreService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\LiveScoreServiceInterface\:\:analyze\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 2
+			path: web/modules/custom/aeo_analytics/src/Service/LiveScoreServiceInterface.php
+
+		-
+			message: '#^Constructor of class Drupal\\aeo_analytics\\Service\\ScoreCalculator has an unused parameter \$jsonLdGenerator\.$#'
+			identifier: constructor.unusedParameter
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ScoreCalculator\:\:calculateNodeScore\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ScoreCalculator\:\:factorAnswer\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ScoreCalculator\:\:factorAnswerSections\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ScoreCalculator\:\:factorContent\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ScoreCalculator\:\:factorFaq\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ScoreCalculator\:\:factorHeadings\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ScoreCalculator\:\:factorImages\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ScoreCalculator\:\:factorKeyword\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ScoreCalculator\:\:factorLinks\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ScoreCalculator\:\:factorProducts\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ScoreCalculator\:\:factorTags\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ScoreCalculator\:\:factorTitle\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ScoreCalculator\:\:factorTitleImage\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\ScoreCalculatorInterface\:\:calculateNodeScore\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculatorInterface.php
+
+		-
+			message: '#^Function aeo_challenges_apply_entity_definition_updates\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_apply_entity_definition_updates\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_schema\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_uninstall\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8001\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8002\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8002\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8003\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8003\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8004\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8004\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8005\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8005\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8006\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8006\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8007\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8007\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8008\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8008\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8009\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8009\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8010\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8010\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8011\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8011\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8012\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8012\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8013\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8013\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8014\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_update_8014\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Function aeo_challenges_entity_access\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
+			message: '#^Function aeo_challenges_entity_base_field_info\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
+			message: '#^Function aeo_challenges_entity_base_field_info\(\) has parameter \$entity_type with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
+			message: '#^Function aeo_challenges_entity_query_alter\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
+			message: '#^Function aeo_challenges_entity_query_alter\(\) has parameter \$query with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
+			message: '#^Function aeo_challenges_file_download\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
+			message: '#^Function aeo_challenges_file_download\(\) has parameter \$uri with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
+			message: '#^Function aeo_challenges_mail\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
+			message: '#^Function aeo_challenges_mail\(\) has parameter \$key with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
+			message: '#^Function aeo_challenges_mail\(\) has parameter \$message with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
+			message: '#^Function aeo_challenges_mail\(\) has parameter \$params with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
+			message: '#^Function aeo_challenges_node_insert\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
+			message: '#^Function aeo_challenges_node_update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
+			message: '#^Function aeo_challenges_toolbar_alter\(\) has parameter \$items with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
+			message: '#^PHPDoc tag @var for variable \$user_item contains generic class Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Controller\\ChallengeAdminController\:\:leaderboard\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeAdminController.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Controller\\ChallengeAdminController\:\:overview\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeAdminController.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Controller\\ChallengeAdminController\:\:redemptions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeAdminController.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Controller\\ChallengeAdminController\:\:socialReviews\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeAdminController.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Controller\\ChallengeTeamerController\:\:challenges\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Controller\\ChallengeTeamerController\:\:credits\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Controller\\ChallengeTeamerController\:\:creditsLink\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Controller\\ChallengeTeamerController\:\:mySubmissions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Controller\\ChallengeTeamerController\:\:redeem\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Controller\\ChallengeTeamerController\:\:rulesLink\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Controller\\ChallengeTeamerController\:\:socialSubmissionLinks\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Controller\\RulesController\:\:catalog\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/RulesController.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Controller\\RulesController\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/RulesController.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$item contains generic class Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 2
+			path: web/modules/custom/aeo_challenges/src/Entity/TeamChallenge.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Entity\\TeamCreditListBuilder\:\:buildHeader\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Entity/TeamCreditListBuilder.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Entity\\TeamCreditListBuilder\:\:buildRow\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Entity/TeamCreditListBuilder.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Entity\\TeamRewardListBuilder\:\:buildHeader\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Entity/TeamRewardListBuilder.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Entity\\TeamRewardListBuilder\:\:buildRow\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Entity/TeamRewardListBuilder.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\ChallengeCompleteForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/ChallengeCompleteForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\ChallengeCompleteForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/ChallengeCompleteForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\ChallengeCompleteForm\:\:buildUnavailableForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/ChallengeCompleteForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\ChallengeCompleteForm\:\:buildUnavailableForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/ChallengeCompleteForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\ChallengeCompleteForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/ChallengeCompleteForm.php
+
+		-
+			message: '#^Property Drupal\\aeo_challenges\\Form\\ChallengeCompleteForm\:\:\$preview type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/ChallengeCompleteForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\ChallengeForm\:\:form\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/ChallengeForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\ChallengeForm\:\:form\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/ChallengeForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\ChallengeForm\:\:moveFieldInto\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/ChallengeForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\ChallengeForm\:\:save\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/ChallengeForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\ChallengeForm\:\:validateForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/ChallengeForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\CreditForm\:\:form\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/CreditForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\CreditForm\:\:form\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/CreditForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\CreditForm\:\:moveFieldInto\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/CreditForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\CreditForm\:\:save\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/CreditForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\RedemptionApproveForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/RedemptionApproveForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\RedemptionApproveForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/RedemptionApproveForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\RedemptionApproveForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/RedemptionApproveForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\RedemptionForm\:\:form\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/RedemptionForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\RedemptionForm\:\:form\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/RedemptionForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\RedemptionForm\:\:moveFieldInto\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/RedemptionForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\RedemptionForm\:\:save\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/RedemptionForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\RedemptionRejectForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/RedemptionRejectForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\RedemptionRejectForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/RedemptionRejectForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\RedemptionRejectForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/RedemptionRejectForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\RewardForm\:\:form\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/RewardForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\RewardForm\:\:form\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/RewardForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\RewardForm\:\:moveFieldInto\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/RewardForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\RewardForm\:\:save\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/RewardForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\RewardRedeemForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/RewardRedeemForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\RewardRedeemForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/RewardRedeemForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\RewardRedeemForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/RewardRedeemForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionAdminDeleteForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionAdminDeleteForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionAdminDeleteForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionAdminDeleteForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionAdminDeleteForm\:\:buildUnavailableForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionAdminDeleteForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionAdminDeleteForm\:\:buildUnavailableForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionAdminDeleteForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionAdminDeleteForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionAdminDeleteForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionApproveForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionApproveForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionApproveForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionApproveForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionApproveForm\:\:buildUnavailableForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionApproveForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionApproveForm\:\:buildUnavailableForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionApproveForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionApproveForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionApproveForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionForm\:\:loadFieldFiles\(\) has parameter \$validators with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionForm\:\:stripRemoveButtonAjax\(\) has parameter \$element with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionForm\:\:stripRemoveButtonAjax\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionForm\:\:validateForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionRejectForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionRejectForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionRejectForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionRejectForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionRejectForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionRejectForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionTeamerDeleteForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerDeleteForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionTeamerDeleteForm\:\:buildForm\(\) has parameter \$team_social_submission with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerDeleteForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionTeamerDeleteForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerDeleteForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionTeamerDeleteForm\:\:buildUnavailableForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerDeleteForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionTeamerDeleteForm\:\:buildUnavailableForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerDeleteForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionTeamerDeleteForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerDeleteForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionTeamerEditForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerEditForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionTeamerEditForm\:\:buildForm\(\) has parameter \$team_social_submission with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerEditForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionTeamerEditForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerEditForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionTeamerEditForm\:\:buildUnavailableForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerEditForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionTeamerEditForm\:\:buildUnavailableForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerEditForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionTeamerEditForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerEditForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionTeamerEditForm\:\:validateForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerEditForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\ChallengeCompletionService\:\:calculatePayouts\(\) has parameter \$contributors with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ChallengeCompletionService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\ChallengeCompletionService\:\:calculatePayouts\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ChallengeCompletionService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\ChallengeCompletionService\:\:complete\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ChallengeCompletionService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\ChallengeCompletionService\:\:formatPayouts\(\) has parameter \$payouts with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ChallengeCompletionService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\ChallengeCompletionService\:\:getBonusPreview\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ChallengeCompletionService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\ChallengeCompletionService\:\:loadContributors\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ChallengeCompletionService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\ChallengeCompletionService\:\:sendCompletionMails\(\) has parameter \$result with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ChallengeCompletionService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\ChallengeCompletionService\:\:sendParticipantMails\(\) has parameter \$result with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ChallengeCompletionService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\ChallengeCompletionServiceInterface\:\:complete\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ChallengeCompletionServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\ChallengeCompletionServiceInterface\:\:getBonusPreview\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ChallengeCompletionServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\ChallengeProgressService\:\:getProgress\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ChallengeProgressService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\ChallengeProgressServiceInterface\:\:getProgress\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ChallengeProgressServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\ContributionService\:\:grantForPublishedNode\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ContributionService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\ContributionService\:\:grantStandardCompensation\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ContributionService.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$challenge_item contains generic class Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ContributionService.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$challenge_items contains generic interface Drupal\\Core\\Field\\FieldItemListInterface but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ContributionService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\ContributionServiceInterface\:\:grantForPublishedNode\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ContributionServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\CreditService\:\:computeFifoRemaining\(\) has parameter \$user_rows with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/CreditService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\CreditService\:\:computeFifoRemaining\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/CreditService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\CreditService\:\:getExpiringSummary\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/CreditService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\CreditService\:\:getHistory\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/CreditService.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$user_item contains generic class Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 2
+			path: web/modules/custom/aeo_challenges/src/Service/CreditService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\CreditServiceInterface\:\:getExpiringSummary\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/CreditServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\CreditServiceInterface\:\:getHistory\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/CreditServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\LeaderboardService\:\:getLeaderboard\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/LeaderboardService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\LeaderboardService\:\:getUserWeeklyProgress\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/LeaderboardService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\LeaderboardService\:\:getWeeklyLeaderboard\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/LeaderboardService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\LeaderboardService\:\:weekWindow\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/LeaderboardService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\NotificationService\:\:notifyAdmin\(\) has parameter \$params with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/NotificationService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\NotificationService\:\:notifyUser\(\) has parameter \$params with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/NotificationService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\NotificationService\:\:sendMail\(\) has parameter \$params with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/NotificationService.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\NotificationServiceInterface\:\:notifyAdmin\(\) has parameter \$params with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/NotificationServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_challenges\\Service\\NotificationServiceInterface\:\:notifyUser\(\) has parameter \$params with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/NotificationServiceInterface.php
+
+		-
+			message: '#^Function aeo_feedback_entity_delete\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_feedback/aeo_feedback.module
+
+		-
+			message: '#^Function aeo_feedback_mail\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_feedback/aeo_feedback.module
+
+		-
+			message: '#^Function aeo_feedback_mail\(\) has parameter \$key with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_feedback/aeo_feedback.module
+
+		-
+			message: '#^Function aeo_feedback_mail\(\) has parameter \$message with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_feedback/aeo_feedback.module
+
+		-
+			message: '#^Function aeo_feedback_mail\(\) has parameter \$params with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_feedback/aeo_feedback.module
+
+		-
+			message: '#^Method Drupal\\aeo_feedback\\Entity\\TeamFeedbackListBuilder\:\:buildHeader\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_feedback/src/Entity/TeamFeedbackListBuilder.php
+
+		-
+			message: '#^Method Drupal\\aeo_feedback\\Entity\\TeamFeedbackListBuilder\:\:buildRow\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_feedback/src/Entity/TeamFeedbackListBuilder.php
+
+		-
+			message: '#^Method Drupal\\aeo_feedback\\Entity\\TeamFeedbackListBuilder\:\:getEntityIds\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_feedback/src/Entity/TeamFeedbackListBuilder.php
+
+		-
+			message: '#^Method Drupal\\aeo_feedback\\Form\\FeedbackForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_feedback/src/Form/FeedbackForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_feedback\\Form\\FeedbackForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_feedback/src/Form/FeedbackForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_feedback\\Form\\FeedbackForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_feedback/src/Form/FeedbackForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_feedback\\Form\\TeamFeedbackForm\:\:save\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_feedback/src/Form/TeamFeedbackForm.php
+
+		-
+			message: '#^Function aeo_hub_schema\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.install
+
+		-
+			message: '#^Function _aeo_hub_resolve_image_field_url\(\) has parameter \$field with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Function _aeo_hub_resolve_image_field_url\(\) has parameter \$file_url_generator with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Function aeo_hub_file_insert\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Function aeo_hub_form_alter\(\) has parameter \$form with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Function aeo_hub_form_alter\(\) has parameter \$form_id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Function aeo_hub_form_node_form_alter\(\) has parameter \$form with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Function aeo_hub_form_node_form_alter\(\) has parameter \$form_id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Function aeo_hub_page_attachments\(\) has parameter \$attachments with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Function aeo_hub_theme\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Function aeo_hub_theme\(\) has parameter \$existing with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Function aeo_hub_theme\(\) has parameter \$path with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Function aeo_hub_theme\(\) has parameter \$theme with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Function aeo_hub_theme\(\) has parameter \$type with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Function aeo_hub_token_info\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Function aeo_hub_tokens\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Function aeo_hub_tokens\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Function aeo_hub_tokens\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Function aeo_hub_tokens\(\) has parameter \$tokens with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Function aeo_hub_tokens\(\) has parameter \$type with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Commands\\AeoHubCommands\:\:simulateSync\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Commands/AeoHubCommands.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Controller\\ChatTestController\:\:page\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/ChatTestController.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Controller\\CrawlerReportController\:\:buildCrawlerBreakdown\(\) has parameter \$stats with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/CrawlerReportController.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Controller\\CrawlerReportController\:\:buildCrawlerBreakdown\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/CrawlerReportController.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Controller\\CrawlerReportController\:\:buildKpiCards\(\) has parameter \$stats with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/CrawlerReportController.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Controller\\CrawlerReportController\:\:buildKpiCards\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/CrawlerReportController.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Controller\\CrawlerReportController\:\:buildLast7Days\(\) has parameter \$stats with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/CrawlerReportController.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Controller\\CrawlerReportController\:\:buildLast7Days\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/CrawlerReportController.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Controller\\CrawlerReportController\:\:buildRecordsTable\(\) has parameter \$records with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/CrawlerReportController.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Controller\\CrawlerReportController\:\:buildRecordsTable\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/CrawlerReportController.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Controller\\CrawlerReportController\:\:report\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/CrawlerReportController.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Controller\\SearchController\:\:buildResultItem\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/SearchController.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Controller\\SearchController\:\:buildSearchForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/SearchController.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Controller\\SearchController\:\:page\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/SearchController.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Controller\\SearchController\:\:searchNodes\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/SearchController.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Form\\ChatSettingsForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/ChatSettingsForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Form\\ChatSettingsForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/ChatSettingsForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Form\\ChatSettingsForm\:\:getEditableConfigNames\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/ChatSettingsForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Form\\ChatSettingsForm\:\:submitForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/ChatSettingsForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Form\\ChatSettingsForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/ChatSettingsForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Form\\ChatSettingsForm\:\:testConnection\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/ChatSettingsForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Form\\ChatSettingsForm\:\:validateForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/ChatSettingsForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Form\\ChatSettingsForm\:\:validateForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/ChatSettingsForm.php
+
+		-
+			message: '#^Call to deprecated function curl_close\(\)\.$#'
+			identifier: function.deprecated
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Form\\SettingsForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Form\\SettingsForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Form\\SettingsForm\:\:buildKeyStatus\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Form\\SettingsForm\:\:getEditableConfigNames\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Form\\SettingsForm\:\:submitForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Form\\SettingsForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Form\\SettingsForm\:\:submitFormRunCron\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Form\\SettingsForm\:\:validateDeepSeekKey\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Plugin\\Block\\AeoChatWidgetBlock\:\:__construct\(\) has parameter \$configuration with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Plugin/Block/AeoChatWidgetBlock.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Plugin\\Block\\AeoChatWidgetBlock\:\:build\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Plugin/Block/AeoChatWidgetBlock.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Plugin\\Block\\AeoChatWidgetBlock\:\:create\(\) has parameter \$configuration with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Plugin/Block/AeoChatWidgetBlock.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Plugin\\QueueWorker\\ShopifyImportWorker\:\:__construct\(\) has parameter \$configuration with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Plugin/QueueWorker/ShopifyImportWorker.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Plugin\\QueueWorker\\ShopifyImportWorker\:\:create\(\) has parameter \$configuration with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Plugin/QueueWorker/ShopifyImportWorker.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\AeoChatService\:\:callWithRetry\(\) has parameter \$messages with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/AeoChatService.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\AeoChatService\:\:callWithRetry\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/AeoChatService.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\AeoChatService\:\:stemText\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/AeoChatService.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\AeoChatService\:\:tokenizeQuery\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/AeoChatService.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\AeoHubServiceInterface\:\:process\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/AeoHubServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\AeoHubServiceInterface\:\:process\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/AeoHubServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGenerator\:\:buildFaqPageFromReferences\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGenerator\:\:generateArticleJsonLd\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGenerator\:\:generateBlogJsonLd\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGenerator\:\:generateBreadcrumbList\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGenerator\:\:generateFaqPageJsonLd\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGenerator\:\:generatePersonJsonLd\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGenerator\:\:generateProductJsonLd\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGenerator\:\:generateProductListJsonLd\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGenerator\:\:generatePromotionJsonLd\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGenerator\:\:generateSiteJsonLd\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGenerator\:\:generateTermJsonLd\(\) has parameter \$blog_items with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGenerator\:\:generateTermJsonLd\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGenerator\:\:getOrganizationData\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$logo_item contains generic class Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 2
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGeneratorInterface\:\:generateArticleJsonLd\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGeneratorInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGeneratorInterface\:\:generateBreadcrumbList\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGeneratorInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGeneratorInterface\:\:generateFaqPageJsonLd\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGeneratorInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGeneratorInterface\:\:generatePersonJsonLd\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGeneratorInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGeneratorInterface\:\:generateProductJsonLd\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGeneratorInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGeneratorInterface\:\:generateSiteJsonLd\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGeneratorInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGeneratorInterface\:\:generateTermJsonLd\(\) has parameter \$blog_items with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGeneratorInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGeneratorInterface\:\:generateTermJsonLd\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGeneratorInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\LlmClient\:\:chat\(\) has parameter \$messages with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/LlmClient.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\LlmClient\:\:chat\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/LlmClient.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\LlmClientInterface\:\:chat\(\) has parameter \$messages with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/LlmClientInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\LlmClientInterface\:\:chat\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/LlmClientInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\LlmProofreadingService\:\:check\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/LlmProofreadingService.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\LlmTracker\:\:getCrawlerStats\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 2
+			path: web/modules/custom/aeo_hub/src/Service/LlmTracker.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\LlmTracker\:\:prune\(\) has parameter \$stats with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/LlmTracker.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\LlmTracker\:\:trackRequest\(\) has parameter \$crawlerInfo with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/LlmTracker.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\LlmTrackerInterface\:\:getCrawlerStats\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 2
+			path: web/modules/custom/aeo_hub/src/Service/LlmTrackerInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\LlmTrackerInterface\:\:trackRequest\(\) has parameter \$crawlerInfo with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/LlmTrackerInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\ProofreadingServiceInterface\:\:check\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/ProofreadingServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\ShopifyImportService\:\:importProduct\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/ShopifyImportService.php
+
+		-
+			message: '#^Method Drupal\\aeo_hub\\Service\\ShopifyImportServiceInterface\:\:importProduct\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/ShopifyImportServiceInterface.php
+
+		-
+			message: '#^Call to an undefined method Drupal\\Core\\Entity\\EntityInterface\:\:get\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Call to an undefined method Drupal\\Core\\Entity\\EntityInterface\:\:hasField\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Call to an undefined method Drupal\\Core\\Entity\\EntityInterface\:\:set\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8001\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8002\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8003\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8004\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8005\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8006\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8007\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8008\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8009\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8010\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8011\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8012\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8013\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8014\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8015\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8016\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8017\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8018\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8019\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8020\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8021\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8022\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8023\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8024\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8027\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8028\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8029\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8030\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8031\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8032\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8033\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Function aeo_multihub_update_8034\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '''
+				#^Call to deprecated method pluginManager\(\) of class Drupal\\views\\Views\:
+				in drupal\:11\.4\.0 and is removed from drupal\:13\.0\.0\. Use
+				  \\Drupal\:\:service\('plugin\.manager\.views\.\{type\}'\) for specific types or
+				  \\Drupal\:\:service\('views\.plugin_managers'\)\-\>get\(\$type\) for dynamic\.$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 4
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function _aeo_multihub_preview_cache_form\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_form_alter\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_form_alter\(\) has parameter \$form with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_form_alter\(\) has parameter \$form_id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_form_node_form_alter\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_mail\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_mail\(\) has parameter \$key with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_mail\(\) has parameter \$message with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_mail\(\) has parameter \$params with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_page_attachments\(\) has parameter \$attachments with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_page_attachments_alter\(\) has parameter \$attachments with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_preprocess_html\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_preprocess_node\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_preprocess_node__blog\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_preprocess_page\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_theme\(\) has parameter \$existing with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_theme\(\) has parameter \$path with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_theme\(\) has parameter \$theme with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_theme\(\) has parameter \$type with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Function aeo_multihub_theme\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\Commands\\MapProductsCommands\:\:mapProducts\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Commands/MapProductsCommands.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\Controller\\CollectionController\:\:detail\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Controller/CollectionController.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\Controller\\CollectionController\:\:overview\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Controller/CollectionController.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$item contains generic class Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/EventSubscriber/HubFrontPageSubscriber.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\Form\\HubForm\:\:form\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/HubForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\Form\\HubForm\:\:form\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/HubForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\Form\\HubForm\:\:moveFieldInto\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/HubForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\Form\\HubForm\:\:save\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/HubForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\Form\\HubForm\:\:validateForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/HubForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\HubListBuilder\:\:buildHeader\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/HubListBuilder.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\HubListBuilder\:\:buildRow\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/HubListBuilder.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\Service\\AeoMultihubServiceInterface\:\:listHubs\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Service/AeoMultihubServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\Service\\AeoMultihubServiceInterface\:\:registerHub\(\) has parameter \$config with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Service/AeoMultihubServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\Service\\AeoMultihubServiceInterface\:\:sync\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Service/AeoMultihubServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\Service\\AeoMultihubServiceInterface\:\:sync\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Service/AeoMultihubServiceInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\Service\\HubResolver\:\:entityToArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Service/HubResolver.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\Service\\HubResolver\:\:getActiveHub\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Service/HubResolver.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\Service\\HubResolver\:\:getAllHubs\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Service/HubResolver.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\Service\\HubResolver\:\:getTheme\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Service/HubResolver.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$item contains generic class Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Service/HubResolver.php
+
+		-
+			message: '#^Property Drupal\\aeo_multihub\\Service\\HubResolver\:\:\$hubArrays type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Service/HubResolver.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\Service\\HubResolverInterface\:\:getAllHubs\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Service/HubResolverInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_multihub\\Service\\HubResolverInterface\:\:getTheme\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Service/HubResolverInterface.php
+
+		-
+			message: '#^Function aeo_sov_schema\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_sov/aeo_sov.install
+
+		-
+			message: '#^Function aeo_sov_update_8001\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_sov/aeo_sov.install
+
+		-
+			message: '#^Function aeo_sov_update_8002\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_sov/aeo_sov.install
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Commands\\SovRunCommand\:\:run\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Commands/SovRunCommand.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Commands\\SovScoreCommand\:\:sovScore\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Commands/SovScoreCommand.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Controller\\SovReportController\:\:methodik\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Controller/SovReportController.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Controller\\SovReportController\:\:report\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Controller/SovReportController.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Form\\SovRunForm\:\:batchFinish\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Form/SovRunForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Form\\SovRunForm\:\:batchFinished\(\) has parameter \$operations with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Form/SovRunForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Form\\SovRunForm\:\:batchFinished\(\) has parameter \$results with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Form/SovRunForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Form\\SovRunForm\:\:batchScore\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Form/SovRunForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Form\\SovRunForm\:\:batchScore\(\) has parameter \$row with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Form/SovRunForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Form\\SovRunForm\:\:batchStep\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Form/SovRunForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Form\\SovRunForm\:\:batchStep\(\) has parameter \$step with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Form/SovRunForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Form\\SovRunForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Form/SovRunForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Form\\SovRunForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Form/SovRunForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Form\\SovRunForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Form/SovRunForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\GeminiFreeClient\:\:chat\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/GeminiFreeClient.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\GeminiFreeClient\:\:chat\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/GeminiFreeClient.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\GeminiFreeClient\:\:doRequest\(\) has parameter \$body with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/GeminiFreeClient.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\GeminiFreeClient\:\:doRequest\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/GeminiFreeClient.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovAggregator\:\:aggregate\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovAggregator.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovAggregator\:\:aggregate\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovAggregator.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovAggregator\:\:buildTopN\(\) has parameter \$brandFreq with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovAggregator.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovAggregator\:\:buildTopN\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovAggregator.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovAggregatorInterface\:\:aggregate\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovAggregatorInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovAggregatorInterface\:\:aggregate\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovAggregatorInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovRunState\:\:status\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovRunState.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovRunner\:\:executeStep\(\) has parameter \$step with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovRunner.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovRunner\:\:run\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovRunner.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovRunner\:\:run\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovRunner.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovRunner\:\:steps\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovRunner.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovRunnerInterface\:\:run\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovRunnerInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovRunnerInterface\:\:run\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovRunnerInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovScorer\:\:markRunScored\(\) has parameter \$runIds with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovScorer.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovScorer\:\:pending\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovScorer.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovScorer\:\:score\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovScorer.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovScorer\:\:score\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovScorer.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovScorerInterface\:\:score\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovScorerInterface.php
+
+		-
+			message: '#^Method Drupal\\aeo_sov\\Service\\SovScorerInterface\:\:score\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovScorerInterface.php
+
+		-
+			message: '#^Function aeo_teamer_terms_uninstall\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/aeo_teamer_terms.install
+
+		-
+			message: '#^Function aeo_teamer_terms_update_8001\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/aeo_teamer_terms.install
+
+		-
+			message: '#^Function aeo_teamer_terms_update_8001\(\) has parameter \$sandbox with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/aeo_teamer_terms.install
+
+		-
+			message: '#^Function aeo_teamer_terms_theme\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/aeo_teamer_terms.module
+
+		-
+			message: '#^Function aeo_teamer_terms_theme\(\) has parameter \$existing with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/aeo_teamer_terms.module
+
+		-
+			message: '#^Function aeo_teamer_terms_theme\(\) has parameter \$theme with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/aeo_teamer_terms.module
+
+		-
+			message: '#^Function aeo_teamer_terms_theme\(\) has parameter \$theme_path with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/aeo_teamer_terms.module
+
+		-
+			message: '#^Function aeo_teamer_terms_theme\(\) has parameter \$type with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/aeo_teamer_terms.module
+
+		-
+			message: '#^Call to an undefined method Drupal\\Core\\Entity\\EntityInterface\:\:get\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/Controller/TeamerTerminController.php
+
+		-
+			message: '#^Call to an undefined method Drupal\\Core\\Entity\\EntityInterface\:\:getTyp\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/Controller/TeamerTerminController.php
+
+		-
+			message: '#^Method Drupal\\aeo_teamer_terms\\Controller\\TeamerTerminController\:\:buildDayListTable\(\) has parameter \$buckets with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/Controller/TeamerTerminController.php
+
+		-
+			message: '#^Method Drupal\\aeo_teamer_terms\\Controller\\TeamerTerminController\:\:buildDayListTable\(\) has parameter \$modals with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/Controller/TeamerTerminController.php
+
+		-
+			message: '#^Method Drupal\\aeo_teamer_terms\\Controller\\TeamerTerminController\:\:buildDayListTable\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/Controller/TeamerTerminController.php
+
+		-
+			message: '#^Method Drupal\\aeo_teamer_terms\\Controller\\TeamerTerminController\:\:buildTerminModal\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/Controller/TeamerTerminController.php
+
+		-
+			message: '#^Method Drupal\\aeo_teamer_terms\\Controller\\TeamerTerminController\:\:buildTerminRow\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/Controller/TeamerTerminController.php
+
+		-
+			message: '#^Method Drupal\\aeo_teamer_terms\\Controller\\TeamerTerminController\:\:monatsansicht\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/Controller/TeamerTerminController.php
+
+		-
+			message: '#^Method Drupal\\aeo_teamer_terms\\Controller\\TeamerTerminController\:\:toggleAnmeldung\(\) has parameter \$teamer_termin with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/Controller/TeamerTerminController.php
+
+		-
+			message: '#^Access to an undefined property Drupal\\Core\\Field\\FieldItemInterface\:\:\$target_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: web/modules/custom/aeo_teamer_terms/src/Entity/TeamerTermin.php
+
+		-
+			message: '#^Call to an undefined method Drupal\\Core\\Field\\FieldDefinitionInterface\:\:setLabel\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/Entity/TeamerTermin.php
+
+		-
+			message: '#^Method Drupal\\aeo_teamer_terms\\Form\\TeamerTerminForm\:\:form\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/Form/TeamerTerminForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_teamer_terms\\Form\\TeamerTerminForm\:\:form\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/Form/TeamerTerminForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_teamer_terms\\Form\\TeamerTerminForm\:\:save\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/Form/TeamerTerminForm.php
+
+		-
+			message: '#^Method Drupal\\aeo_teamer_terms\\Plugin\\Block\\NextTermineBlock\:\:__construct\(\) has parameter \$configuration with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/Plugin/Block/NextTermineBlock.php
+
+		-
+			message: '#^Method Drupal\\aeo_teamer_terms\\Plugin\\Block\\NextTermineBlock\:\:build\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/Plugin/Block/NextTermineBlock.php
+
+		-
+			message: '#^Method Drupal\\aeo_teamer_terms\\Plugin\\Block\\NextTermineBlock\:\:create\(\) has parameter \$configuration with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/Plugin/Block/NextTermineBlock.php
+
+		-
+			message: '#^Method Drupal\\aeo_teamer_terms\\TeamerTerminAccessControlHandler\:\:checkCreateAccess\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/TeamerTerminAccessControlHandler.php
+
+		-
+			message: '#^Method Drupal\\aeo_teamer_terms\\TeamerTermineListBuilder\:\:buildHeader\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/TeamerTermineListBuilder.php
+
+		-
+			message: '#^Method Drupal\\aeo_teamer_terms\\TeamerTermineListBuilder\:\:buildRow\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/TeamerTermineListBuilder.php
+
+		-
+			message: '#^Access to an undefined property Drupal\\Core\\Field\\FieldItemInterface\:\:\$entity\.$#'
+			identifier: property.notFound
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Access to an undefined property Drupal\\Core\\Field\\FieldItemInterface\:\:\$target_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Call to an undefined method Drupal\\Core\\Entity\\EntityInterface\:\:get\(\)\.$#'
+			identifier: method.notFound
+			count: 33
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Call to an undefined method Drupal\\Core\\Entity\\EntityInterface\:\:hasField\(\)\.$#'
+			identifier: method.notFound
+			count: 6
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '''
+				#^Call to deprecated function views_embed_view\(\)\:
+				in drupal\:11\.4\.0 and is removed from drupal\:13\.0\.0\. Use
+				  '\#type' \=\> 'view' render elements instead\.$#
+			'''
+			identifier: function.deprecated
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_build_area_card\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_build_product_section_items\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_contact_feedback_stay\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_form_contact_message_feedback_form_alter\(\) has parameter \$form with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_form_contact_message_feedback_form_alter\(\) has parameter \$form_id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_form_contact_message_feedback_form_alter\(\) has parameter \$form_state with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_get_collection_items\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_get_explicit_items\(\) has parameter \$ids with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_page_attachments_alter\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_page_attachments_alter\(\) has parameter \$attachments with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_block__inline_block__instagram_gallery\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_html\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_node__autor__full\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_node__blog\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_node__faq\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_node__product\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_node__video\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_page\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_page__contact\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_page__front\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_user__full\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_views_view\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_views_view__frontpage_blogs__page_1\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_views_view__frontpage_blogs__page_1\(\) has parameter \$variables with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_views_view__taxonomy_term__page_1\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_views_view_unformatted__autor_articles\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_views_view_unformatted__autoren\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_views_view_unformatted__faq_overview\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_views_view_unformatted__frontpage_blogs\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_views_view_unformatted__produktbereiche\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_preprocess_views_view_unformatted__video_overview\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_theme_suggestions_form_alter\(\) has parameter \$suggestions with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_theme_suggestions_form_alter\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_theme_suggestions_page__front_alter\(\) has parameter \$suggestions with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_theme_suggestions_page__front_alter\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_theme_suggestions_page_alter\(\) has parameter \$suggestions with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_theme_suggestions_page_alter\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_theme_suggestions_user_alter\(\) has parameter \$suggestions with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Function aeo_theme_theme_suggestions_user_alter\(\) has parameter \$variables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Property Drupal\\views\\ResultRow\:\:\$_entity \(Drupal\\Core\\Entity\\EntityInterface\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 6
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Strict comparison using \=\=\= between non\-falsy\-string and '''' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>entity" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme

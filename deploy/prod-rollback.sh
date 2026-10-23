@@ -1,0 +1,263 @@
+#!/bin/bash
+# =============================================================================
+# AEO Hub V2 — Production Rollback (World4You Shared Hosting)
+#
+# Stellt ein Backup wieder her (Dateien + DB) und prüft die Gesundheit.
+# Aufruf: bash deploy/prod-rollback.sh <backup-ordner-auf-server>
+#
+# Voraussetzungen:
+#   - DEPLOY_HOST, DEPLOY_USER, DEPLOY_PATH als Umgebungsvariablen
+#   - Optional: JAR_PATH für authentifizierte Health-Probes
+# =============================================================================
+set -euo pipefail
+
+# ---------------------------------------------------------------------------
+# DRY_RUN-Modus
+# ---------------------------------------------------------------------------
+DRY_RUN="${DRY_RUN:-0}"
+
+# ---------------------------------------------------------------------------
+# Konfiguration
+# ---------------------------------------------------------------------------
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+DEPLOY_HOST="${DEPLOY_HOST:-}"
+DEPLOY_USER="${DEPLOY_USER:-}"
+DEPLOY_PATH="${DEPLOY_PATH:-}"
+SSH_KEY_FILE="${SSH_KEY_FILE:-}"
+JAR_PATH="${JAR_PATH:-}"
+
+# SSH-Basisbefehl
+SSH_BASE="ssh"
+if [ -n "$SSH_KEY_FILE" ] && [ -f "$SSH_KEY_FILE" ]; then
+    SSH_BASE="ssh -i $SSH_KEY_FILE -o IdentitiesOnly=yes"
+fi
+REMOTE="${DEPLOY_USER}@${DEPLOY_HOST}"
+
+# Farben
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m'
+
+log_info()  { echo -e "${GREEN}[INFO]${NC}  $*"; }
+log_warn()  { echo -e "${YELLOW}[WARN]${NC}  $*"; }
+log_error() { echo -e "${RED}[ERROR]${NC} $*"; }
+log_step()  { echo -e "\n${BLUE}=== $* ===${NC}"; }
+
+dry_run() {
+    if [ "$DRY_RUN" = "1" ]; then
+        echo -e "  ${YELLOW}[DRY-RUN]${NC} $*"
+        return 0
+    fi
+    return 1
+}
+
+run_ssh() {
+    $SSH_BASE "$REMOTE" "$@"
+}
+
+# Health-Probes (gleiche Logik wie prod-deploy.sh)
+HUBS=("www.watercraft-fishing.com" "tackle.watercraft-fishing.com" "boilies.watercraft-fishing.com")
+CONTENT_MARKER="navbar"
+
+curl_probe() {
+    local url="$1"
+    local jar="${2:-}"
+    if [ -n "$jar" ] && [ -f "$jar" ]; then
+        curl -s -o /dev/null -w '%{http_code}' -b "$jar" --max-time 10 "$url"
+    else
+        curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$url"
+    fi
+}
+
+curl_probe_body() {
+    local url="$1"
+    local jar="${2:-}"
+    if [ -n "$jar" ] && [ -f "$jar" ]; then
+        curl -s -b "$jar" --max-time 10 "$url"
+    else
+        curl -s --max-time 10 "$url"
+    fi
+}
+
+# ---------------------------------------------------------------------------
+# Validierung
+# ---------------------------------------------------------------------------
+BACKUP_DIR="${1:-}"
+
+if [ -z "$BACKUP_DIR" ]; then
+    log_error "Aufruf: $0 <backup-ordner-auf-server>"
+    log_error "  Der Backup-Ordner liegt auf dem Server unter ~/backup_web_<timestamp>"
+    exit 2
+fi
+
+if [ "$DRY_RUN" != "1" ]; then
+    [ -n "$DEPLOY_HOST" ] || { log_error "DEPLOY_HOST nicht gesetzt"; exit 2; }
+    [ -n "$DEPLOY_USER" ] || { log_error "DEPLOY_USER nicht gesetzt"; exit 2; }
+    [ -n "$DEPLOY_PATH" ] || { log_error "DEPLOY_PATH nicht gesetzt"; exit 2; }
+fi
+
+log_info "Rollback von Backup: ~/$BACKUP_DIR"
+log_info "Zielpfad:            $DEPLOY_PATH"
+log_info "DRY_RUN:             $DRY_RUN"
+echo ""
+
+# ---------------------------------------------------------------------------
+# Schritt 1: Backup-Existenz prüfen
+# ---------------------------------------------------------------------------
+log_step "Schritt 1: Backup-Integrität prüfen"
+
+if dry_run; then
+    log_info "[DRY-RUN] Prüfe Existenz von ~/$BACKUP_DIR auf dem Server"
+else
+    if run_ssh "[ -d ~/$BACKUP_DIR/files ]"; then
+        log_info "Backup-Verzeichnis gefunden: ~/$BACKUP_DIR"
+        FILE_COUNT=$(run_ssh "find ~/$BACKUP_DIR/files -type f | wc -l" | tr -d ' ')
+        log_info "Dateien im Backup: $FILE_COUNT"
+    else
+        log_error "Backup-Verzeichnis ~/$BACKUP_DIR existiert nicht oder enthält kein files/-Verzeichnis"
+        exit 3
+    fi
+
+    if run_ssh "[ -f ~/$BACKUP_DIR/db_dump.sql ]"; then
+        DB_SIZE=$(run_ssh "du -h ~/$BACKUP_DIR/db_dump.sql | cut -f1")
+        log_info "DB-Dump gefunden: ~/$BACKUP_DIR/db_dump.sql ($DB_SIZE)"
+    else
+        log_warn "Kein DB-Dump im Backup — nur Dateien werden wiederhergestellt"
+    fi
+fi
+
+# ---------------------------------------------------------------------------
+# Schritt 2: Aktuellen Stand sichern (Rollback-vom-Rollback)
+# ---------------------------------------------------------------------------
+log_step "Schritt 2: Sicherheits-Backup des aktuellen Stands"
+
+PRE_ROLLBACK_BACKUP="pre_rollback_$(date +%Y%m%d_%H%M%S)"
+
+if dry_run; then
+    log_info "[DRY-RUN] Sichere aktuellen Stand nach ~/$PRE_ROLLBACK_BACKUP"
+else
+    run_ssh "mkdir -p ~/$PRE_ROLLBACK_BACKUP" || log_warn "Konnte Pre-Rollback-Backup nicht anlegen"
+    run_ssh "rsync -a $DEPLOY_PATH/ ~/$PRE_ROLLBACK_BACKUP/files/ 2>&1" || \
+        log_warn "Pre-Rollback-Dateisicherung fehlgeschlagen — Rollback wird trotzdem fortgesetzt"
+    log_info "Pre-Rollback-Backup: ~/$PRE_ROLLBACK_BACKUP"
+fi
+
+# ---------------------------------------------------------------------------
+# Schritt 3: Dateien zurückspielen
+# ---------------------------------------------------------------------------
+log_step "Schritt 3: Dateien aus Backup wiederherstellen"
+
+if dry_run; then
+    log_info "[DRY-RUN] rsync ~/$BACKUP_DIR/files/ → $DEPLOY_PATH/"
+else
+    log_info "Stelle Dateien wieder her..."
+    run_ssh "rsync -a --delete ~/$BACKUP_DIR/files/ $DEPLOY_PATH/" || {
+        log_error "Wiederherstellung der Dateien fehlgeschlagen!"
+        exit 4
+    }
+    log_info "Dateien wiederhergestellt ✓"
+fi
+
+# ---------------------------------------------------------------------------
+# Schritt 4: DB wiederherstellen (falls Dump vorhanden)
+# ---------------------------------------------------------------------------
+log_step "Schritt 4: Datenbank wiederherstellen"
+
+if dry_run; then
+    log_info "[DRY-RUN] DB-Restore aus ~/$BACKUP_DIR/db_dump.sql"
+else
+    if run_ssh "[ -f ~/$BACKUP_DIR/db_dump.sql ]"; then
+        log_info "Spiele DB-Dump ein..."
+        run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php sql:query --file=~/$BACKUP_DIR/db_dump.sql 2>&1" || {
+            log_error "DB-Wiederherstellung fehlgeschlagen!"
+            exit 4
+        }
+        log_info "DB wiederhergestellt ✓"
+    else
+        log_warn "Kein DB-Dump vorhanden — DB wurde nicht verändert"
+    fi
+fi
+
+# ---------------------------------------------------------------------------
+# Schritt 5: drush cr
+# ---------------------------------------------------------------------------
+log_step "Schritt 5: drush cache:rebuild"
+
+if dry_run; then
+    log_info "[DRY-RUN] drush cr auf dem Server"
+else
+    DRUSH_OUT=$(run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php cache:rebuild 2>&1")
+    DRUSH_EXIT=$?
+    echo "$DRUSH_OUT"
+    if [ "$DRUSH_EXIT" != "0" ]; then
+        log_error "drush cr nach Rollback fehlgeschlagen!"
+        exit 5
+    fi
+    log_info "drush cr erfolgreich ✓"
+fi
+
+# ---------------------------------------------------------------------------
+# Schritt 6: Health-Probe
+# ---------------------------------------------------------------------------
+log_step "Schritt 6: Health-Probe nach Rollback"
+
+HEALTH_FAILURES=0
+TOTAL_PROBES=0
+
+for hub in "${HUBS[@]}"; do
+    log_info "Prüfe Hub: $hub"
+
+    for path in "/de" "/llms.txt" "/robots.txt" "/sitemap.xml"; do
+        TOTAL_PROBES=$((TOTAL_PROBES + 1))
+        URL="https://${hub}${path}"
+        HTTP_CODE=$(curl_probe "$URL" "$JAR_PATH")
+
+        if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "403" ]; then
+            STATUS="OK"
+        else
+            STATUS="FAIL"
+            HEALTH_FAILURES=$((HEALTH_FAILURES + 1))
+        fi
+
+        CONTENT_CHECK="SKIPPED"
+        if [ "$path" = "/de" ] && [ "$HTTP_CODE" = "200" ]; then
+            BODY=$(curl_probe_body "$URL" "$JAR_PATH")
+            if echo "$BODY" | grep -qi "$CONTENT_MARKER"; then
+                CONTENT_CHECK="OK"
+            else
+                CONTENT_CHECK="FAIL"
+                HEALTH_FAILURES=$((HEALTH_FAILURES + 1))
+                STATUS="FAIL"
+            fi
+        fi
+
+        printf "  %-25s HTTP %-3s  %-4s  Content: %s\n" \
+            "$path" "$HTTP_CODE" "$STATUS" "$CONTENT_CHECK"
+    done
+    echo ""
+done
+
+echo "Health-Probes nach Rollback: $((TOTAL_PROBES - HEALTH_FAILURES))/$TOTAL_PROBES bestanden"
+
+if [ "$HEALTH_FAILURES" -gt 0 ]; then
+    log_error "ACHTUNG: $HEALTH_FAILURES Health-Probe(s) nach Rollback fehlgeschlagen!"
+    log_error "Backup möglicherweise defekt — manuelle Prüfung erforderlich!"
+    exit 6
+fi
+
+# ---------------------------------------------------------------------------
+# Abschluss
+# ---------------------------------------------------------------------------
+log_step "Rollback erfolgreich abgeschlossen"
+
+echo ""
+echo "  ✓ Backup wiederhergestellt : ~/$BACKUP_DIR"
+echo "  ✓ Pre-Rollback-Sicherung   : ~/$PRE_ROLLBACK_BACKUP"
+echo "  ✓ Health-Probes            : $TOTAL_PROBES/$TOTAL_PROBES bestanden"
+echo ""
+
+log_info "ROLLBACK ERFOLGREICH — $(date '+%Y-%m-%d %H:%M:%S')"
+exit 0

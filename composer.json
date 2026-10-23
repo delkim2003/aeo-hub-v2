@@ -48,6 +48,7 @@
         "mglaman/phpstan-drupal": "^2.2",
         "mortenson/psalm-plugin-drupal": "dev-master",
         "phpstan/phpstan": "^2.2",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
         "phpunit/phpunit": "^12.0",
         "psalm/plugin-symfony": "^5.3",
         "vimeo/psalm": "^6.17",
