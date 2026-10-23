@@ -215,10 +215,17 @@ for hub in "${HUBS[@]}"; do
         URL="https://${hub}${path}"
         HTTP_CODE=$(curl_probe "$URL" "$JAR_PATH")
 
-        if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "403" ]; then
-            STATUS="OK"
-        else
-            STATUS="FAIL"
+        # Weiterleitungs-Hub tackle → schnuere: 3xx ist der erwartete Zustand, da das
+        # Redirect-Ziel aus dem CI-Netz nicht sauber verfolgbar ist (23.10.2026).
+        case "$hub" in
+            tackle.*) EXPECT_OK="200 301 302 403" ;;
+            *)        EXPECT_OK="200 403" ;;
+        esac
+        STATUS="FAIL"
+        for _code in $EXPECT_OK; do
+            [ "$HTTP_CODE" = "$_code" ] && STATUS="OK"
+        done
+        if [ "$STATUS" != "OK" ]; then
             HEALTH_FAILURES=$((HEALTH_FAILURES + 1))
         fi
 
