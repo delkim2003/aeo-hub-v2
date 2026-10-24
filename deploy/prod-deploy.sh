@@ -227,6 +227,12 @@ PROTECTED_PATHS_R1=(
     "web"
     "www"
     "www94.site181098.web02.robhost.net"
+    "backups"
+    ".ssh"
+    "composer.json"
+    "composer.lock"
+    "imunify-antivirus"
+    "stats"
 )
 
 PROTECTED_PATHS_R2=(

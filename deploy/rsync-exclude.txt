@@ -49,3 +49,16 @@ docs/
 
 # Test-Dateien (optional, spart Platz)
 # tests/
+
+# ── SERVER-PRESERVE (23.10.2026): existiert NUR auf PROD, nie im Repo ──
+# Vor rsync --delete schützen (Exclude wirkt auf Empfängerseite mit).
+# Ohne diese Zeilen versuchte R1, sie zu löschen → Exit 23 → Auto-Rollback.
+backups/
+imunify-antivirus/
+stats/
+hermes-render-prod.php
+verify_fix.php
+verify_futterboilies.php
+verify_futterboilies_v2.php
+pre_rollback_*/
+backup_web_*/
