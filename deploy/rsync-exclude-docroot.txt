@@ -6,6 +6,11 @@ sites/*/settings.php
 sites/*/settings.local.php
 sites/*/services.yml
 sites/*/services.local.yml
+# .env: gitignored, lebt NUR auf PROD. OHNE diesen Eintrag löscht rsync --delete
+# sie beim Docroot-Transfer (Vorfall 24.10.2026 — Site 500 wegen fehlender DB-Creds).
+.env
+.env.*
+!.env.example
 
 # User-Uploads (leben nur auf PROD, nie überschreiben)
 sites/*/files

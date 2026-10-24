@@ -241,6 +241,9 @@ PROTECTED_PATHS_R2=(
     "../.ssh"
     "../backups"
     "../web"
+    "sites/default/.env"
+    "sites/default/settings.php"
+    "sites/default/services.yml"
 )
 
 run_deletion_guard() {
