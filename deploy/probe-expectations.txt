@@ -1,0 +1,10 @@
+# Proben-Erwartungen AEO Hub V2 (single source of truth)
+# Ausgewertet von deploy/sim/tests/T13_probe_expectations_match.sh gegen prod-deploy.sh
+# Regel: 403 = Beta-Gate (by Design, anonym). 3xx = OK nur für Weiterleitungs-Hubs.
+# FAIL = 404, 5xx, 000/Timeout. Content-Marker-Pflicht nur bei HTTP 200 auf /de.
+#
+# Format: <hub-pattern>: <erwartete Codes>
+tackle.*: 200 301 302 403
+*: 200 403
+#
+# Pfade: /de /llms.txt /robots.txt /sitemap.xml
