@@ -27,6 +27,33 @@ GUARD_TEST_MODE="${GUARD_TEST_MODE:-0}"
 ERR_SIMULATE="${ERR_SIMULATE:-0}"
 
 # ---------------------------------------------------------------------------
+# SIM-Modus: Betrieb gegen lokalen Simulator-Baum statt echten Server
+# SIM=1 aktiviert lokale Ausführung. SIM_PATH = Wurzel des Simulator-Baums.
+# ---------------------------------------------------------------------------
+SIM="${SIM:-0}"
+SIM_PATH="${SIM_PATH:-/tmp/aeo-hub-sim}"
+
+# RSYNC_TARGET: zentrale Variable für alle rsync/ssh-Ziele.
+# Default: user@host:path (wie bisher). Bei SIM=1: lokaler Pfad.
+# Explizit gesetzt überschreibt sie immer.
+if [ -n "${RSYNC_TARGET:-}" ]; then
+    :  # explizit gesetzt, unverändert übernehmen
+elif [ "$SIM" = "1" ]; then
+    RSYNC_TARGET="$SIM_PATH"
+elif [ -n "${DEPLOY_HOST:-}" ] && [ -n "${DEPLOY_USER:-}" ] && [ -n "${DEPLOY_PATH:-}" ]; then
+    RSYNC_TARGET="${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}"
+else
+    RSYNC_TARGET=""
+fi
+
+# Bei SIM=1: Pfade auf den lokalen Simulator umbiegen
+if [ "$SIM" = "1" ]; then
+    : "${DEPLOY_PATH:=$SIM_PATH}"
+    : "${DEPLOY_HOST:=sim-host}"
+    : "${DEPLOY_USER:=sim-user}"
+fi
+
+# ---------------------------------------------------------------------------
 # Pfade und Konfiguration
 # ---------------------------------------------------------------------------
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -86,6 +113,15 @@ CONTENT_MARKER="navbar"
 # Rekursionsschutz für ERR-Trap → do_rollback
 ROLLBACK_TRIGGERED=0
 
+# DUMP-GATE: minimale Dump-Größe in Bytes (Task 2)
+MIN_DUMP_BYTES="${MIN_DUMP_BYTES:-1024}"
+
+# BACKUP-RETENTION: Anzahl zu behaltender Backups pro Typ (Task 4)
+KEEP_BACKUPS="${KEEP_BACKUPS:-4}"
+
+# Empfohlen: mindestens 1 valides Backup muss übrig bleiben
+MIN_KEPT_VALID_BACKUPS="${MIN_KEPT_VALID_BACKUPS:-1}"
+
 # ---------------------------------------------------------------------------
 # Hilfsfunktionen
 # ---------------------------------------------------------------------------
@@ -122,7 +158,7 @@ cleanup() {
           "$MD5_LOCAL_R2" "$MD5_REMOTE_R2" \
           "$HEALTH_LOG" "$GUARD_LOG" 2>/dev/null || true
     # Remote-Temp aufräumen
-    if [ "$DRY_RUN" != "1" ] && [ "${GUARD_TEST_MODE:-0}" != "1" ] && [ "${ERR_SIMULATE:-0}" != "1" ] && [ -n "${DEPLOY_HOST:-}" ] && [ -n "${DEPLOY_USER:-}" ]; then
+    if [ "$SIM" != "1" ] && [ "$DRY_RUN" != "1" ] && [ "${GUARD_TEST_MODE:-0}" != "1" ] && [ "${ERR_SIMULATE:-0}" != "1" ] && [ -n "${DEPLOY_HOST:-}" ] && [ -n "${DEPLOY_USER:-}" ]; then
         $SSH_BASE "$REMOTE" "rm -f /tmp/deploy_filelist_r1_$$.txt /tmp/deploy_filelist_r2_$$.txt" 2>/dev/null || true
     fi
     exit $exit_code
@@ -172,11 +208,19 @@ do_rollback() {
 
 # SSH-Kommando mit Fehlerbehandlung
 run_ssh() {
-    $SSH_BASE "$REMOTE" "$@"
+    if [ "$SIM" = "1" ]; then
+        HOME="$SIM_PATH" bash -c "$*"
+    else
+        $SSH_BASE "$REMOTE" "$@"
+    fi
 }
 
 # Verbindungstest mit Retry
 test_connection() {
+    if [ "$SIM" = "1" ]; then
+        log_info "SIM-Modus: Verbindungstest übersprungen (lokale Ausführung)"
+        return 0
+    fi
     local max_retries="${1:-3}"
     local attempt=1
     while [ $attempt -le "$max_retries" ]; do
@@ -407,6 +451,129 @@ generate_md5_list() {
     return 0
 }
 
+# ---------------------------------------------------------------------------
+# BACKUP-RETENTION (Task 4): Alte Backups aufräumen
+# Behält die N neuesten pro Typ + jedes Verzeichnis mit KEEP-Datei.
+# Nur nach erfolgreichem Backup. Löscht NICHTS wenn kein valides Backup übrig bliebe.
+# ---------------------------------------------------------------------------
+run_backup_retention() {
+    log_info "BACKUP-RETENTION: Räume alte Backups auf (behalte $KEEP_BACKUPS pro Typ)..."
+
+    # Backup-Wurzelverzeichnis: ~ im realen Modus, $SIM_PATH im SIM-Modus
+    local backup_root
+    if [ "$SIM" = "1" ]; then
+        backup_root="$SIM_PATH"
+    else
+        backup_root=$(run_ssh "echo ~" | tr -d '\r\n')
+    fi
+
+    # Listen-Funktion (SIM-aware)
+    list_backup_dirs() {
+        local pattern="$1"
+        if [ "$SIM" = "1" ]; then
+            find "$backup_root" -maxdepth 1 -type d -name "$pattern" 2>/dev/null | sort -r
+        else
+            run_ssh "find ~ -maxdepth 1 -type d -name '$pattern' 2>/dev/null" | sort -r
+        fi
+    }
+
+    # Lösch-Funktion (SIM-aware)
+    remove_backup_dir() {
+        local dir="$1"
+        if [ "$SIM" = "1" ]; then
+            log_info "  Lösche: $dir"
+            rm -rf "$dir" || log_warn "  Konnte $dir nicht löschen"
+        else
+            log_info "  Lösche: $dir"
+            run_ssh "rm -rf '$dir'" || log_warn "  Konnte $dir nicht löschen"
+        fi
+    }
+
+    # Dump-Größen-Prüfung für einen Backup-Ordner
+    has_valid_dump() {
+        local dir="$1"
+        local size
+        if [ "$SIM" = "1" ]; then
+            size=$(stat -c%s "$dir/db_dump.sql" 2>/dev/null || echo "0")
+        else
+            size=$(run_ssh "stat -c%s '$dir/db_dump.sql' 2>/dev/null || echo 0" | tr -d ' ')
+        fi
+        [ "${size:-0}" -ge "$MIN_DUMP_BYTES" ]
+    }
+
+    local total_deleted=0
+    local total_kept=0
+
+    for pattern in "backup_web_*" "pre_rollback_*"; do
+        log_info "BACKUP-RETENTION: Verarbeite $pattern..."
+
+        # Alle passenden Verzeichnisse (neueste zuerst)
+        local all_dirs
+        all_dirs=$(list_backup_dirs "$pattern") || all_dirs=""
+
+        if [ -z "$all_dirs" ]; then
+            log_info "  Keine $pattern Verzeichnisse gefunden"
+            continue
+        fi
+
+        local dir_array=()
+        while IFS= read -r d; do
+            [ -n "$d" ] && dir_array+=("$d")
+        done <<< "$all_dirs"
+
+        local total_count=${#dir_array[@]}
+        log_info "  $total_count Verzeichnisse gefunden"
+
+        # Durchlaufen: KEEP-Markierungen und die N neuesten sammeln
+        local keep_count=0
+        local -a to_keep=()
+        local -a to_delete=()
+
+        for dir in "${dir_array[@]}"; do
+            local has_keep=0
+            if [ "$SIM" = "1" ]; then
+                [ -f "$dir/KEEP" ] && has_keep=1
+            else
+                run_ssh "test -f '$dir/KEEP'" 2>/dev/null && has_keep=1
+            fi
+
+            if [ "$has_keep" = "1" ]; then
+                to_keep+=("$dir")
+                keep_count=$((keep_count + 1))
+                log_info "  KEEP  $dir (KEEP-Datei)"
+            elif [ "${#to_keep[@]}" -lt "$KEEP_BACKUPS" ]; then
+                to_keep+=("$dir")
+                log_info "  KEEP  $dir (neueste $(( ${#to_keep[@]} - keep_count + 1 ))/$KEEP_BACKUPS)"
+            else
+                to_delete+=("$dir")
+            fi
+        done
+
+        # Verifikation: mindestens 1 valides Backup mit gültigem Dump muss übrig bleiben
+        local valid_kept=0
+        for dir in "${to_keep[@]}"; do
+            if has_valid_dump "$dir"; then
+                valid_kept=$((valid_kept + 1))
+            fi
+        done
+
+        if [ "$valid_kept" -lt "$MIN_KEPT_VALID_BACKUPS" ]; then
+            log_warn "BACKUP-RETENTION: Nur $valid_kept valide Backups würden übrig bleiben (< $MIN_KEPT_VALID_BACKUPS)"
+            log_warn "BACKUP-RETENTION: Überspringe Löschung für $pattern (Sicherheits-Barriere)"
+            continue
+        fi
+
+        # Löschen
+        for dir in "${to_delete[@]}"; do
+            remove_backup_dir "$dir"
+            total_deleted=$((total_deleted + 1))
+        done
+        total_kept=$((total_kept + ${#to_keep[@]}))
+    done
+
+    log_info "BACKUP-RETENTION abgeschlossen: $total_kept behalten, $total_deleted gelöscht ✓"
+}
+
 # ===========================================================================
 # Hauptablauf
 # ===========================================================================
@@ -418,6 +585,8 @@ log_info "  $(date '+%Y-%m-%d %H:%M:%S')"
 log_info "  DRY_RUN=$DRY_RUN"
 log_info "  GUARD_TEST_MODE=$GUARD_TEST_MODE"
 log_info "  ERR_SIMULATE=$ERR_SIMULATE"
+log_info "  SIM=$SIM"
+log_info "  RSYNC_TARGET=${RSYNC_TARGET:-<default>}"
 log_info "=============================================="
 echo ""
 
@@ -446,7 +615,7 @@ if [ ! -d "$SOURCE_DIR/web" ]; then
     exit 2
 fi
 
-if [ "$DRY_RUN" != "1" ] && [ "$GUARD_TEST_MODE" != "1" ] && [ "$ERR_SIMULATE" != "1" ]; then
+if [ "$DRY_RUN" != "1" ] && [ "$GUARD_TEST_MODE" != "1" ] && [ "$ERR_SIMULATE" != "1" ] && [ "$SIM" != "1" ]; then
     if [ -z "$DEPLOY_HOST" ]; then
         log_error "DEPLOY_HOST nicht gesetzt"
         exit 2
@@ -501,13 +670,40 @@ else
         # DB-Dump via drush sql:dump
         log_info "Erstelle DB-Dump via drush sql:dump..."
         DB_DUMP_OK=0
-        if run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php sql:dump --result-file=~/$BACKUP_DIR/db_dump.sql 2>&1"; then
+        if [ "$SIM" = "1" ]; then
+            # SIM: kein drush vorhanden — Stub-Dump erzeugen (Test des DUMP-GATEs
+            # braucht eine füllige Datei). SIM_DUMP_BAD=1 erzwingt 0 Bytes (T8).
+            if [ "${SIM_DUMP_BAD:-0}" = "1" ]; then
+                run_ssh ": > ~/$BACKUP_DIR/db_dump.sql"
+                log_warn "SIM: 0-Byte-Stub-Dump erzeugt (SIM_DUMP_BAD=1 — für T8)"
+            else
+                run_ssh "head -c 4096 /dev/zero > ~/$BACKUP_DIR/db_dump.sql"
+                log_info "SIM: Stub-Dump erzeugt (4096 Bytes)"
+            fi
+            DB_DUMP_OK=1
+        elif run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php sql:dump --result-file=~/$BACKUP_DIR/db_dump.sql 2>&1"; then
             log_info "DB-Dump erfolgreich: ~/$BACKUP_DIR/db_dump.sql"
             DB_DUMP_OK=1
         else
             log_warn "drush sql:dump fehlgeschlagen"
             log_warn "→ DB-Dump NICHT verfügbar — Rollback stellt nur Dateien wieder her"
         fi
+
+        # -------------------------------------------------------------------
+        # DUMP-GATE: Dump muss existieren und Mindestgröße haben (Task 2)
+        # Abbruch VOR Transfers, wenn Dump fehlt/leer/zu klein.
+        # -------------------------------------------------------------------
+        log_info "DUMP-GATE: Prüfe DB-Dump ~/$BACKUP_DIR/db_dump.sql..."
+        DUMP_SIZE=$(run_ssh "stat -c%s ~/$BACKUP_DIR/db_dump.sql 2>/dev/null || echo 0" | tr -d ' ')
+        if [ "${DUMP_SIZE:-0}" -lt "$MIN_DUMP_BYTES" ]; then
+            log_error "╔══════════════════════════════════════════════════════════════╗"
+            log_error "║  DUMP-GATE FEHLGESCHLAGEN!                                   ║"
+            log_error "║  ~/$BACKUP_DIR/db_dump.sql ist ${DUMP_SIZE} Bytes            ║"
+            log_error "║  Minimum: ${MIN_DUMP_BYTES} Bytes                            ║"
+            log_error "╚══════════════════════════════════════════════════════════════╝"
+            do_rollback "DB-Dump zu klein oder fehlt (${DUMP_SIZE} < ${MIN_DUMP_BYTES} Bytes)"
+        fi
+        log_info "DUMP-GATE passed: ${DUMP_SIZE} Bytes ✓"
 
         # -------------------------------------------------------------------
         # BACKUP-VERIFIKATION (Barriere 1): Docroot muss im Backup sein
@@ -562,7 +758,7 @@ R1_DRY_CMD="rsync -avn --delete \
     --exclude-from='$EXCLUDE_FILE' \
     --out-format='%n' \
     '$SOURCE_DIR/' \
-    '${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/'"
+    '${RSYNC_TARGET}/'"
 
 run_deletion_guard "R1" "$DEPLOY_PATH" "$R1_DRY_CMD" "PROTECTED_PATHS_R1"
 
@@ -571,7 +767,7 @@ R2_DRY_CMD="rsync -avn --delete \
     --exclude-from='$EXCLUDE_DOCROOT_FILE' \
     --out-format='%n' \
     '$SOURCE_DIR/web/' \
-    '${DEPLOY_USER}@${DEPLOY_HOST}:${DOCROOT_PATH}/'"
+    '${RSYNC_TARGET}/watercrafthub/'"
 
 run_deletion_guard "R2" "$DOCROOT_PATH" "$R2_DRY_CMD" "PROTECTED_PATHS_R2"
 
@@ -592,7 +788,7 @@ R1_LIST_DRY_CMD="rsync -avn \
     --exclude-from='$EXCLUDE_FILE' \
     --out-format='%n' \
     '$SOURCE_DIR/' \
-    '${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/'"
+    '${RSYNC_TARGET}/'"
 
 generate_md5_list "R1" "$SOURCE_DIR" "$R1_LIST_DRY_CMD" "$FILELIST_R1" "$DEPLOY_PATH" || {
     log_warn "[MD5 R1] Konnte Dateiliste nicht generieren — überspringe R1-MD5-Abgleich"
@@ -607,7 +803,7 @@ R2_LIST_DRY_CMD="rsync -avn \
     --exclude-from='$EXCLUDE_DOCROOT_FILE' \
     --out-format='%n' \
     '$SOURCE_DIR/web/' \
-    '${DEPLOY_USER}@${DEPLOY_HOST}:${DOCROOT_PATH}/'"
+    '${RSYNC_TARGET}/watercrafthub/'"
 
 generate_md5_list "R2" "$SOURCE_DIR/web" "$R2_LIST_DRY_CMD" "$FILELIST_R2" "$DOCROOT_PATH" || {
     log_warn "[MD5 R2] Konnte Dateiliste nicht generieren — überspringe R2-MD5-Abgleich"
@@ -625,7 +821,7 @@ log_info "Schritt 3 abgeschlossen ✓"
 log_step "Schritt 4: rsync R1 (Repo-Root → Composer-Root)"
 
 if dry_run; then
-    log_info "[DRY-RUN] rsync R1: $SOURCE_DIR/ → $REMOTE:$DEPLOY_PATH/"
+    log_info "[DRY-RUN] rsync R1: $SOURCE_DIR/ → ${RSYNC_TARGET}/"
     log_info "[DRY-RUN]   Excludes: web/, watercrafthub/, + rsync-exclude.txt"
 else
     if [ "$ERR_SIMULATE" = "1" ]; then
@@ -640,7 +836,7 @@ else
             --partial \
             --delete \
             "$SOURCE_DIR/" \
-            "$REMOTE:$DEPLOY_PATH/"
+            "${RSYNC_TARGET}/"
 
         RSYNC_EXIT=$?
         if [ "$RSYNC_EXIT" != "0" ]; then
@@ -667,7 +863,7 @@ fi
 log_step "Schritt 5: rsync R2 (Repo web/ → Docroot)"
 
 if dry_run; then
-    log_info "[DRY-RUN] rsync R2: $SOURCE_DIR/web/ → $REMOTE:$DOCROOT_PATH/"
+    log_info "[DRY-RUN] rsync R2: $SOURCE_DIR/web/ → ${RSYNC_TARGET}/watercrafthub/"
     log_info "[DRY-RUN]   Excludes: rsync-exclude-docroot.txt"
 else
     if [ "$ERR_SIMULATE" = "1" ]; then
@@ -680,7 +876,7 @@ else
             --partial \
             --delete \
             "$SOURCE_DIR/web/" \
-            "$REMOTE:$DOCROOT_PATH/"
+            "${RSYNC_TARGET}/watercrafthub/"
 
         RSYNC_EXIT=$?
         if [ "$RSYNC_EXIT" != "0" ]; then
@@ -735,14 +931,24 @@ run_md5_verify() {
     local_count=$(wc -l < "$local_md5_file" 2>/dev/null | tr -d ' ' || echo "0")
 
     # Remote MD5-Summen
-    $SCP_BASE "$filelist" "$REMOTE:$remote_filelist" || {
-        log_error "[MD5 $label] Konnte Dateiliste nicht auf Server kopieren"
-        do_rollback "MD5 $label: SCP der Dateiliste fehlgeschlagen"
-    }
-
-    local remote_xargs_exit=0
-    $SSH_BASE "$REMOTE" "cd '$remote_target' && xargs -d'\n' -a '$remote_filelist' md5sum 2>/dev/null | sort" > "$remote_md5_file" || remote_xargs_exit=$?
-    $SSH_BASE "$REMOTE" "rm -f '$remote_filelist'" 2>/dev/null || true
+    if [ "$SIM" = "1" ]; then
+        # SIM: Ziel ist lokal — kopiere Dateiliste und führe lokal aus
+        cp "$filelist" "$remote_filelist" || {
+            log_error "[MD5 $label] Konnte Dateiliste nicht kopieren (SIM)"
+            do_rollback "MD5 $label: lokale Dateilisten-Kopie fehlgeschlagen (SIM)"
+        }
+        local remote_xargs_exit=0
+        (cd "$remote_target" && xargs -d'\n' -a "$remote_filelist" md5sum 2>/dev/null | sort) > "$remote_md5_file" || remote_xargs_exit=$?
+        rm -f "$remote_filelist" 2>/dev/null || true
+    else
+        $SCP_BASE "$filelist" "$REMOTE:$remote_filelist" || {
+            log_error "[MD5 $label] Konnte Dateiliste nicht auf Server kopieren"
+            do_rollback "MD5 $label: SCP der Dateiliste fehlgeschlagen"
+        }
+        local remote_xargs_exit=0
+        $SSH_BASE "$REMOTE" "cd '$remote_target' && xargs -d'\n' -a '$remote_filelist' md5sum 2>/dev/null | sort" > "$remote_md5_file" || remote_xargs_exit=$?
+        $SSH_BASE "$REMOTE" "rm -f '$remote_filelist'" 2>/dev/null || true
+    fi
 
     if [ "$remote_xargs_exit" != "0" ]; then
         log_error "[MD5 $label] xargs (remote) fehlgeschlagen mit Exit-Code $remote_xargs_exit"
@@ -780,6 +986,51 @@ run_md5_verify "R1" "$FILELIST_R1" "$SOURCE_DIR" "$DEPLOY_PATH" "$MD5_R1_SKIP"
 run_md5_verify "R2" "$FILELIST_R2" "$SOURCE_DIR/web" "$DOCROOT_PATH" "$MD5_R2_SKIP"
 
 log_info "Schritt 6 abgeschlossen ✓"
+
+# ---------------------------------------------------------------------------
+# POST-DEPLOY-CHECK: Kritische Dateien am Ziel + Bootstrap (Task 3)
+# ---------------------------------------------------------------------------
+log_step "POST-DEPLOY-CHECK: Kritische Dateien am Ziel verifizieren"
+
+CRITICAL_TARGET_FILES=(
+    "$DOCROOT_PATH/sites/default/.env"
+    "$DOCROOT_PATH/sites/default/settings.php"
+    "$DOCROOT_PATH/sites/default/services.yml"
+)
+
+POST_DEPLOY_MISSING=0
+for crit_file in "${CRITICAL_TARGET_FILES[@]}"; do
+    if run_ssh "test -f $crit_file"; then
+        log_info "  ✓ $crit_file existiert am Ziel"
+    else
+        log_error "  ✗ $crit_file FEHLT am Ziel!"
+        POST_DEPLOY_MISSING=$((POST_DEPLOY_MISSING + 1))
+    fi
+done
+
+if [ "$POST_DEPLOY_MISSING" -gt 0 ]; then
+    log_error "╔══════════════════════════════════════════════════════════════╗"
+    log_error "║  POST-DEPLOY-CHECK FEHLGESCHLAGEN!                           ║"
+    log_error "║  $POST_DEPLOY_MISSING kritische Datei(en) fehlen am Ziel     ║"
+    log_error "╚══════════════════════════════════════════════════════════════╝"
+    do_rollback "POST-DEPLOY-CHECK: $POST_DEPLOY_MISSING kritische Datei(en) fehlen"
+fi
+
+log_info "POST-DEPLOY-CHECK: Alle kritischen Dateien vorhanden ✓"
+
+# Bootstrap-Prüfung (nur im echten Modus; SIM überspringt als Stub)
+if [ "$SIM" = "1" ]; then
+    log_info "POST-DEPLOY-BOOTSTRAP: SIM-Modus — Bootstrap-Prüfung übersprungen (Stub)"
+else
+    log_info "POST-DEPLOY-BOOTSTRAP: Prüfe Drupal Bootstrap..."
+    BOOTSTRAP_POST=$(run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php status --fields=bootstrap 2>&1" || true)
+    echo "$BOOTSTRAP_POST"
+    if ! echo "$BOOTSTRAP_POST" | grep -qi 'Successful'; then
+        log_error "POST-DEPLOY-BOOTSTRAP: Drupal Bootstrap NICHT erfolgreich!"
+        do_rollback "POST-DEPLOY-BOOTSTRAP: Bootstrap nicht erfolgreich"
+    fi
+    log_info "POST-DEPLOY-BOOTSTRAP: 'Successful' ✓"
+fi
 
 # ---------------------------------------------------------------------------
 # Schritt 7: drush cr + Bootstrap-Prüfung
@@ -901,8 +1152,8 @@ log_step "Deployment erfolgreich abgeschlossen"
 echo ""
 echo "  ✓ Backup         : ~/$BACKUP_DIR"
 echo "  ✓ Guard R1+R2    : passed (keine geschützten Löschungen)"
-echo "  ✓ rsync R1       : $SOURCE_DIR → $REMOTE:$DEPLOY_PATH"
-echo "  ✓ rsync R2       : $SOURCE_DIR/web/ → $REMOTE:$DOCROOT_PATH"
+echo "  ✓ rsync R1       : $SOURCE_DIR → ${RSYNC_TARGET}"
+echo "  ✓ rsync R2       : $SOURCE_DIR/web/ → ${RSYNC_TARGET}/watercrafthub"
 echo "  ✓ MD5 R1         : $R1_FILE_COUNT Dateien identisch"
 echo "  ✓ MD5 R2         : $R2_FILE_COUNT Dateien identisch"
 echo "  ✓ drush cr        : Bootstrap 'Successful'"
@@ -916,6 +1167,9 @@ elif [ "${ERR_SIMULATE:-0}" = "1" ]; then
     exit 1
 else
     log_info "DEPLOYMENT ERFOLGREICH — $(date '+%Y-%m-%d %H:%M:%S')"
+
+    # BACKUP-RETENTION nach erfolgreichem Deployment (Task 4)
+    run_backup_retention
 fi
 
 exit 0

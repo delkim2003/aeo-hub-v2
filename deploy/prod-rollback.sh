@@ -8,6 +8,7 @@
 # Voraussetzungen:
 #   - DEPLOY_HOST, DEPLOY_USER, DEPLOY_PATH als Umgebungsvariablen
 #   - Optional: JAR_PATH für authentifizierte Health-Probes
+#   - SIM=1: lokaler Simulator-Modus (keine SSH-Aufrufe)
 # =============================================================================
 set -euo pipefail
 
@@ -15,6 +16,17 @@ set -euo pipefail
 # DRY_RUN-Modus
 # ---------------------------------------------------------------------------
 DRY_RUN="${DRY_RUN:-0}"
+
+# ---------------------------------------------------------------------------
+# SIM-Modus (parallel zu prod-deploy.sh)
+# ---------------------------------------------------------------------------
+SIM="${SIM:-0}"
+SIM_PATH="${SIM_PATH:-/tmp/aeo-hub-sim}"
+if [ "$SIM" = "1" ]; then
+    : "${DEPLOY_PATH:=$SIM_PATH}"
+    : "${DEPLOY_HOST:=sim-host}"
+    : "${DEPLOY_USER:=sim-user}"
+fi
 
 # ---------------------------------------------------------------------------
 # Konfiguration
@@ -55,7 +67,11 @@ dry_run() {
 }
 
 run_ssh() {
-    $SSH_BASE "$REMOTE" "$@"
+    if [ "$SIM" = "1" ]; then
+        HOME="$SIM_PATH" bash -c "$*"
+    else
+        $SSH_BASE "$REMOTE" "$@"
+    fi
 }
 
 # Health-Probes (gleiche Logik wie prod-deploy.sh)
@@ -93,7 +109,7 @@ if [ -z "$BACKUP_DIR" ]; then
     exit 2
 fi
 
-if [ "$DRY_RUN" != "1" ]; then
+if [ "$DRY_RUN" != "1" ] && [ "$SIM" != "1" ]; then
     [ -n "$DEPLOY_HOST" ] || { log_error "DEPLOY_HOST nicht gesetzt"; exit 2; }
     [ -n "$DEPLOY_USER" ] || { log_error "DEPLOY_USER nicht gesetzt"; exit 2; }
     [ -n "$DEPLOY_PATH" ] || { log_error "DEPLOY_PATH nicht gesetzt"; exit 2; }
