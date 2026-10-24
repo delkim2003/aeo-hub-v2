@@ -651,7 +651,7 @@ if ! dry_run; then
     if [ "${vendor_count:-0}" -lt 500 ]; then
         do_rollback "vendor/ nach R1 unvollständig (${vendor_count:-0} Dateien, autoload.php fehlt?)"
     fi
-    log_success "vendor-Integrität nach R1: ${vendor_count} Dateien + autoload.php ✓"
+    log_info "vendor-Integrität nach R1: ${vendor_count} Dateien + autoload.php ✓"
 fi
 
 # ---------------------------------------------------------------------------
