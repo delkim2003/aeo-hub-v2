@@ -391,6 +391,10 @@ generate_md5_list() {
         | grep -v '^$' \
         | grep -v '^deleting ' \
         | grep -v '/$' \
+        | grep -v '^sending incremental file list' \
+        | grep -v '^sent ' \
+        | grep -v '^total size' \
+        | grep -v '^created directory' \
         | sort > "$output_file"
 
     local file_count
@@ -716,9 +720,9 @@ run_md5_verify() {
     local remote_md5_file="${TMPDIR}/deploy_md5_remote_${label}_$$.txt"
     local remote_filelist="/tmp/deploy_filelist_${label}_$$.txt"
 
-    # xargs mit Fehlerbehandlung: exit code prüfen
-    (cd "$local_base" && xargs -d'\n' -a "$filelist" md5sum 2>/dev/null | sort) > "$local_md5_file"
-    local xargs_exit=$?
+    # xargs mit Fehlerbehandlung: getesteter Kontext (||), damit kein set -e-Kill erfolgt
+    local xargs_exit=0
+    (cd "$local_base" && xargs -d'\n' -a "$filelist" md5sum 2>/dev/null | sort) > "$local_md5_file" || xargs_exit=$?
     if [ "$xargs_exit" != "0" ]; then
         log_error "[MD5 $label] xargs (lokal) fehlgeschlagen mit Exit-Code $xargs_exit"
         do_rollback "MD5 $label: lokale Hash-Berechnung fehlgeschlagen"
@@ -733,8 +737,8 @@ run_md5_verify() {
         do_rollback "MD5 $label: SCP der Dateiliste fehlgeschlagen"
     }
 
-    $SSH_BASE "$REMOTE" "cd '$remote_target' && xargs -d'\n' -a '$remote_filelist' md5sum 2>/dev/null | sort" > "$remote_md5_file"
-    local remote_xargs_exit=$?
+    local remote_xargs_exit=0
+    $SSH_BASE "$REMOTE" "cd '$remote_target' && xargs -d'\n' -a '$remote_filelist' md5sum 2>/dev/null | sort" > "$remote_md5_file" || remote_xargs_exit=$?
     $SSH_BASE "$REMOTE" "rm -f '$remote_filelist'" 2>/dev/null || true
 
     if [ "$remote_xargs_exit" != "0" ]; then
