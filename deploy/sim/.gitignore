@@ -1,0 +1,9 @@
+# SIM Simulator — nicht versioniert
+remote/
+logs/
+src/
+
+# Test-Skripte und Doku werden versioniert
+!tests/
+!*.md
+!*.sh

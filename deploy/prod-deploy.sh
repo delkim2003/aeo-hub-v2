@@ -719,10 +719,11 @@ else
         fi
 
         backup_file_count=$(run_ssh "find ~/$BACKUP_DIR/files/watercrafthub -type f | wc -l" | tr -d ' ')
-        if [ "${backup_file_count:-0}" -lt 1000 ]; then
+        BACKUP_MIN_FILES="${BACKUP_MIN_FILES:-1000}"
+        if [ "${backup_file_count:-0}" -lt "$BACKUP_MIN_FILES" ]; then
             log_error "╔══════════════════════════════════════════════════════════════════╗"
             log_error "║  BACKUP-VERIFIKATION FEHLGESCHLAGEN!                             ║"
-            log_error "║  watercrafthub/ hat nur $backup_file_count Dateien (< 1000) — Abbruch! ║"
+            log_error "║  watercrafthub/ hat nur $backup_file_count Dateien (< $BACKUP_MIN_FILES) — Abbruch! ║"
             log_error "╚══════════════════════════════════════════════════════════════════╝"
             exit 3
         fi

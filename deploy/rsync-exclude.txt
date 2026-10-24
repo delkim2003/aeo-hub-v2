@@ -56,6 +56,11 @@ docs/
 backups/
 imunify-antivirus/
 stats/
+# W4Y-Plattform-Wasserzeichen-Symlinks (dürfen nie gelöscht werden)
+www
+www94.site181098.web02.robhost.net
+# SSH-Schlüssel des Hosting-Accounts (SIM-Verzerrung: auf PROD oberhalb ~/web)
+.ssh/
 hermes-render-prod.php
 verify_fix.php
 verify_futterboilies.php
