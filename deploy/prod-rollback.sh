@@ -175,7 +175,12 @@ if dry_run; then
     log_info "[DRY-RUN] rsync ~/$BACKUP_DIR/files/ → $DEPLOY_PATH/"
 else
     log_info "Stelle Dateien wieder her..."
-    run_ssh "rsync -a --delete ~/$BACKUP_DIR/files/ $DEPLOY_PATH/" || {
+    # R02 (Re-Audit Runde 2): pub/ ist deploy-seitig UNANTASTBAR (R2-Exclude, Guard,
+    # T14) — der Rollback darf es genauso wenig per --delete anfassen. Sonst löscht
+    # der Restore User-Uploads, die NACH dem Backup entstanden sind (Vorfall-Klasse
+    # 25.10. — diesmal aus dem Rollback selbst). Symmetrie-Regel: kein Deploy-/
+    # Rollback-Befehl beruehrt pub/ je.
+    run_ssh "rsync -a --delete --exclude='watercrafthub/pub' ~/$BACKUP_DIR/files/ $DEPLOY_PATH/" || {
         log_error "Wiederherstellung der Dateien fehlgeschlagen!"
         exit 4
     }
@@ -183,23 +188,32 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# Schritt 4: DB wiederherstellen (falls Dump vorhanden)
+# Schritt 4: DB wiederherstellen — STANDARDMÄSSIG AUS (Policy seit 25.10.)
 # ---------------------------------------------------------------------------
-log_step "Schritt 4: Datenbank wiederherstellen"
+# Begründung (Re-Audit Runde 2, R05): Das G2-DB-Pendenz-Gate erzwingt, dass ein
+# Deploy NUR bei KEINEN offenen DB-Updates laeuft — der Deploy aendert die DB
+# also prinzipbedingt NIE. Ein DB-Restore hat damit keinen Nutzen (Schema hat
+# sich nicht bewegt), revertiert aber LIVE-CONTENT aus dem Fenster zwischen
+# Backup und Rollback (Shopify-Webhooks, Eintragungen) = Datenverlust.
+# Ausnahme: ROLLBACK_DB=1 erzwingt den Restore bewusst (z.B. wenn ein Lauf mit
+# deaktiviertem G2 DB-Aenderungen gemacht hat).
+log_step "Schritt 4: Datenbank (Policy: uebersprungen — G2 garantiert DB-Unveraendert)"
 
 if dry_run; then
-    log_info "[DRY-RUN] DB-Restore aus ~/$BACKUP_DIR/db_dump.sql"
-else
+    log_info "[DRY-RUN] DB-Restore nur bei ROLLBACK_DB=1"
+elif [ "${ROLLBACK_DB:-0}" = "1" ]; then
     if run_ssh "[ -f ~/$BACKUP_DIR/db_dump.sql ]"; then
-        log_info "Spiele DB-Dump ein..."
+        log_info "ROLLBACK_DB=1: Spiele DB-Dump ein..."
         run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php sql:query --file=~/$BACKUP_DIR/db_dump.sql 2>&1" || {
             log_error "DB-Wiederherstellung fehlgeschlagen!"
             exit 4
         }
         log_info "DB wiederhergestellt ✓"
     else
-        log_warn "Kein DB-Dump vorhanden — DB wurde nicht verändert"
+        log_warn "ROLLBACK_DB=1, aber kein DB-Dump vorhanden — DB bleibt unveraendert"
     fi
+else
+    log_info "DB-Restore uebersprungen (G2-Invariant: Deploy aendert DB nie). Für erzwungenen Restore: ROLLBACK_DB=1"
 fi
 
 # ---------------------------------------------------------------------------
