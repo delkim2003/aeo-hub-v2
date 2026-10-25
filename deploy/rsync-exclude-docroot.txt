@@ -14,6 +14,10 @@ sites/*/services.local.yml
 
 # User-Uploads (leben nur auf PROD, nie überschreiben)
 sites/*/files
+# Public-Files-Verzeichnis der Seite = pub/ (file_public_path; NICHT sites/default/files).
+# Vorfall 25.10.2026: rsync --delete löschte 389 Uploads (Team-Fotos, Hero-Bilder,
+# inline-images) aus pub/ — ohne diesen Eintrag ist jede Deploy-Löschung fatal.
+pub
 
 # Temp- und Dev-Dateien
 *.sql

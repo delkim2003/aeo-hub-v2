@@ -15,7 +15,8 @@ Stellen in `deploy/prod-deploy.sh`:
 | 1 | `sites/default/.env` | Docroot | R2: `.env`, `.env.*` | `PROTECTED_PATHS_R2` | `CRITICAL_TARGET_FILES` → Auto-Rollback |
 | 2 | `sites/default/settings.php` | Docroot | R2: `sites/*/settings.php` | `PROTECTED_PATHS_R2` | `CRITICAL_TARGET_FILES` |
 | 3 | `sites/default/services.yml` | Docroot | R2: `sites/*/services.yml` | `PROTECTED_PATHS_R2` | `CRITICAL_TARGET_FILES` |
-| 4 | `sites/default/files/` (Uploads) | Docroot | R2: `sites/*/files` | – (Exclude genügt) | – |
+| 4 | `pub/` (file_public_path: alle Uploads, inline-images, Übersetzungen) | Docroot | R2: `pub` | `PROTECTED_PATHS_R2` | – |
+| 4b | `sites/default/files` | Docroot | R2: `sites/*/files` (existiert auf PROD faktisch nicht) | – | – |
 | 5 | `watercrafthub/` (Docroot) | ~/web | R1: `--exclude='watercrafthub'` | `PROTECTED_PATHS_R1` | – |
 | 6 | `web` (Symlink → watercrafthub) | ~/web | R1: `--exclude='web'` | `PROTECTED_PATHS_R1` | – (T12-Test) |
 | 7 | `www`, `www94.site181098.web02.robhost.net` (Plattform-Symlinks) | ~/web | R1: `rsync-exclude.txt` SERVER-PRESERVE | `PROTECTED_PATHS_R1` | – |

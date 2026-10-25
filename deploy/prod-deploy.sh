@@ -288,6 +288,7 @@ PROTECTED_PATHS_R2=(
     "sites/default/.env"
     "sites/default/settings.php"
     "sites/default/services.yml"
+    "pub"
 )
 
 run_deletion_guard() {
