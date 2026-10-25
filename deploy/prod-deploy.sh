@@ -1166,7 +1166,16 @@ else
         fi
 
         log_info "Prüfe Bootstrap-Status..."
-        BOOTSTRAP_OUT=$(run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php status --fields=bootstrap 2>&1")
+        # Vorfall 25.10. 16:37: ein einzelner transienter SSH-/Drush-Fehler hier
+        # schickte den ganzen Lauf in den ERR-Trap (Auto-Rollback). Zwei Versuche,
+        # KLARE Ursache im Log — fail-safe bleibt: kein 'Successful' => Rollback.
+        BOOTSTRAP_OUT=""
+        for _try in 1 2; do
+            BOOTSTRAP_OUT=$(run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php status --fields=bootstrap 2>&1") && break
+            log_warn "Bootstrap-Status-Versuch $_try fehlgeschlagen (SSH- oder Drush-Fehler)"
+            BOOTSTRAP_OUT=""
+            sleep 3
+        done
         echo "$BOOTSTRAP_OUT"
 
         if ! echo "$BOOTSTRAP_OUT" | grep -qi 'Successful'; then
