@@ -11,6 +11,9 @@
 #   - SIM=1: lokaler Simulator-Modus (keine SSH-Aufrufe)
 # =============================================================================
 set -euo pipefail
+# E1-F10 (Audit 25.10., geprueft): dieses Skript legt KEINE Temp-Dateien an (kein mktemp,
+# keine /tmp-Schreibvorgaenge) — ein cleanup-Trap waere ein No-Op. Beim ersten zukuenftigen
+# Temp-File-HIER ist ZUSAETZLICH 'trap cleanup EXIT' einzubauen.
 
 # ---------------------------------------------------------------------------
 # DRY_RUN-Modus
