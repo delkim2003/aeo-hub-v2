@@ -791,7 +791,17 @@ function _aeo_multihub_get_canonical_domain(\Drupal\node\NodeInterface $node): s
     if ($hub && $hub->hasField('subdomain')) {
       $subdomain = $hub->get('subdomain')->value;
       if ($subdomain && $subdomain !== '') {
-        return $subdomain . '.watercraft-fishing.com';
+        $domain = $subdomain . '.watercraft-fishing.com';
+        // Nur wirklich ausgespielte Hub-Domains duerfen Canonical-Ziel sein:
+        // Hub 'bekleidung' ist noch nicht live (kein DNS-Eintrag), dessen
+        // Nodes fallbacken auf www, statt Canonicals auf eine tote Domain
+        // zu zeigen. Bei Hub-Launch hier die Domain ergaenzen.
+        $live_domains = [
+          'www.watercraft-fishing.com',
+          'boilies.watercraft-fishing.com',
+          'schnuere.watercraft-fishing.com',
+        ];
+        return \in_array($domain, $live_domains, TRUE) ? $domain : 'www.watercraft-fishing.com';
       }
     }
   }
