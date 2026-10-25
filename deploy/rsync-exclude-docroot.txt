@@ -9,6 +9,9 @@ sites/*/services.local.yml
 # .env: gitignored, lebt NUR auf PROD. OHNE diesen Eintrag löscht rsync --delete
 # sie beim Docroot-Transfer (Vorfall 24.10.2026 — Site 500 wegen fehlender DB-Creds).
 .env
+# ACHTUNG (SEC-011, Audit 25.10.): Die REIHENFOLGE zählt — .env.* schließt alle
+# Varianten aus, !.env.example holt NUR die Beispiel-Datei zurück. Zeilen tauschen
+# oder neue .env-<name>-Dateien ergänzen nur mit Test danach (T1 prüft Grundschutz).
 .env.*
 !.env.example
 
@@ -17,6 +20,9 @@ sites/*/files
 # Public-Files-Verzeichnis der Seite = pub/ (file_public_path; NICHT sites/default/files).
 # Vorfall 25.10.2026: rsync --delete löschte 389 Uploads (Team-Fotos, Hero-Bilder,
 # inline-images) aus pub/ — ohne diesen Eintrag ist jede Deploy-Löschung fatal.
+# Hinweis SEC-012 (Audit 25.10.): pub/ = rein PROD-seitiges Verzeichnis. Sollte das
+# Repo jemals eigene Assets unter web/pub/ liefern, müsste diese Zeile differenzierter
+# werden (derzeit bewusst: lieber kein Transfer als ein versehentlicher Upload-Verlust).
 pub
 
 # Temp- und Dev-Dateien
