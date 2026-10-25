@@ -1263,14 +1263,14 @@ for hub in "${HUBS[@]}"; do
         fi
 
         printf "  %-25s HTTP %-3s  %-4s  Content: %s\n" \
-            "$path" "$HTTP_CODE" "$STATUS" "$CONTENT_CHECK" | tee -a "$HEALTH_LOG"
+            "$path" "$HTTP_CODE" "$STATUS" "$CONTENT_CHECK" | tee -a "$HEALTH_LOG" || true
     done
-    echo "" | tee -a "$HEALTH_LOG"
+    echo "" | tee -a "$HEALTH_LOG" || true
 done
 
-echo "" | tee -a "$HEALTH_LOG"
-echo "----------------------------------------" | tee -a "$HEALTH_LOG"
-echo "Health-Probes: $((TOTAL_PROBES - HEALTH_FAILURES))/$TOTAL_PROBES bestanden" | tee -a "$HEALTH_LOG"
+echo "" | tee -a "$HEALTH_LOG" || true
+echo "----------------------------------------" | tee -a "$HEALTH_LOG" || true
+echo "Health-Probes: $((TOTAL_PROBES - HEALTH_FAILURES))/$TOTAL_PROBES bestanden" | tee -a "$HEALTH_LOG" || true
 
 if [ "$HEALTH_FAILURES" -gt 0 ]; then
     log_error "$HEALTH_FAILURES Health-Probe(s) fehlgeschlagen!"
