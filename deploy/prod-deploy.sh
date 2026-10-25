@@ -1126,7 +1126,13 @@ if [ "$SIM" = "1" ]; then
     log_info "POST-DEPLOY-BOOTSTRAP: SIM-Modus — Bootstrap-Prüfung übersprungen (Stub)"
 else
     log_info "POST-DEPLOY-BOOTSTRAP: Prüfe Drupal Bootstrap..."
-    BOOTSTRAP_POST=$(run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php status --fields=bootstrap 2>&1" || true)
+    # E1-F11 (Audit 25.10.): SSH-Fehler NICHT mit || true verschlucken — Ursache
+    # (Verbindung weg vs. Bootstrap kaputt) muss im Log unterscheidbar bleiben.
+    BOOTSTRAP_SSH_OK=1
+    BOOTSTRAP_POST=$(run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php status --fields=bootstrap 2>&1") || BOOTSTRAP_SSH_OK=0
+    if [ "$BOOTSTRAP_SSH_OK" != "1" ]; then
+        log_warn "POST-DEPLOY-BOOTSTRAP: SSH-Aufruf fehlgeschlagen (Verbindungsproblem?) — Auswertung unten bleibt fail-safe"
+    fi
     echo "$BOOTSTRAP_POST"
     if ! echo "$BOOTSTRAP_POST" | grep -qi 'Successful'; then
         log_error "POST-DEPLOY-BOOTSTRAP: Drupal Bootstrap NICHT erfolgreich!"
