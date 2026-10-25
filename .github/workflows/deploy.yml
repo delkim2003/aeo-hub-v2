@@ -34,6 +34,9 @@ jobs:
 
   deploy:
     name: Deploy AEO Hub V2
+    # SEC-001 (Audit 25.10.): Nur der EXAKTE Bestaetigungstext deployet.
+    # Ohne diese Bedingung wuerde jeder beliebige Nicht-Leer-Wert deployen.
+    if: inputs.confirm == 'deploy'
     needs: quality-gate
     runs-on: ubuntu-latest
     environment:
