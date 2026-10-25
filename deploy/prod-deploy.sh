@@ -529,6 +529,24 @@ run_backup_retention() {
         [ "${size:-0}" -ge "$MIN_DUMP_BYTES" ]
     }
 
+    # R03 (Re-Audit Runde 2): 'gueltig' = wiederherstellbar. Seit dem Policy-DB-Restore
+    # (Fix B) reicht files/watercrafthub fuer den Rollback-Restore; der Dump ist nur
+    # fuer ROLLBACK_DB=1 noetig. So werden BEIDE Backup-Typen korrekt bewertet —
+    # pre_rollback_* hat keinen Dump und war vorher strukturell immer 'ungueltig'.
+    has_valid_backup() {
+        local dir="$1"
+        local fcount
+        if [ "$SIM" = "1" ]; then
+            fcount=$(find "$dir/files/watercrafthub" -type f 2>/dev/null | wc -l | tr -d ' ')
+        else
+            fcount=$(run_ssh "find '$dir/files/watercrafthub' -type f 2>/dev/null | wc -l" | tr -d ' ')
+        fi
+        if [ "${fcount:-0}" -ge "${BACKUP_VALID_MIN_FILES:-50}" ]; then
+            return 0
+        fi
+        has_valid_dump "$dir"
+    }
+
     local total_deleted=0
     local total_kept=0
 
@@ -577,10 +595,10 @@ run_backup_retention() {
             fi
         done
 
-        # Verifikation: mindestens 1 valides Backup mit gültigem Dump muss übrig bleiben
+        # Verifikation: mindestens 1 wiederherstellbares Backup muss übrig bleiben
         local valid_kept=0
         for dir in "${to_keep[@]}"; do
-            if has_valid_dump "$dir"; then
+            if has_valid_backup "$dir"; then
                 valid_kept=$((valid_kept + 1))
             fi
         done
