@@ -49,6 +49,14 @@ if [ -n "$SSH_KEY_FILE" ] && [ -f "$SSH_KEY_FILE" ]; then
     SSH_BASE=(ssh -i "$SSH_KEY_FILE" -o IdentitiesOnly=yes)
 fi
 REMOTE="${DEPLOY_USER}@${DEPLOY_HOST}"
+# Backup-Basis (Re-Audit Runde 2): PROD = ~ (eine Ebene ueber dem Deploy-Ziel),
+# SIM = Geschwister-Verzeichnis ausserhalb des Ziel-Baums (Verzerrung behoben).
+if [ "$SIM" = "1" ]; then
+    BACKUP_BASE="${SIM_PATH}-backups"
+    mkdir -p "$BACKUP_BASE"
+else
+    BACKUP_BASE='~'
+fi
 
 # Farben
 RED='\033[0;31m'
@@ -120,7 +128,7 @@ if [ "$DRY_RUN" != "1" ] && [ "$SIM" != "1" ]; then
     [ -n "$DEPLOY_PATH" ] || { log_error "DEPLOY_PATH nicht gesetzt"; exit 2; }
 fi
 
-log_info "Rollback von Backup: ~/$BACKUP_DIR"
+log_info "Rollback von Backup: $BACKUP_BASE/$BACKUP_DIR"
 log_info "Zielpfad:            $DEPLOY_PATH"
 log_info "DRY_RUN:             $DRY_RUN"
 echo ""
@@ -131,20 +139,20 @@ echo ""
 log_step "Schritt 1: Backup-Integrität prüfen"
 
 if dry_run; then
-    log_info "[DRY-RUN] Prüfe Existenz von ~/$BACKUP_DIR auf dem Server"
+    log_info "[DRY-RUN] Prüfe Existenz von $BACKUP_BASE/$BACKUP_DIR auf dem Server"
 else
-    if run_ssh "[ -d ~/$BACKUP_DIR/files ]"; then
-        log_info "Backup-Verzeichnis gefunden: ~/$BACKUP_DIR"
-        FILE_COUNT=$(run_ssh "find ~/$BACKUP_DIR/files -type f | wc -l" | tr -d ' ')
+    if run_ssh "[ -d $BACKUP_BASE/$BACKUP_DIR/files ]"; then
+        log_info "Backup-Verzeichnis gefunden: $BACKUP_BASE/$BACKUP_DIR"
+        FILE_COUNT=$(run_ssh "find $BACKUP_BASE/$BACKUP_DIR/files -type f | wc -l" | tr -d ' ')
         log_info "Dateien im Backup: $FILE_COUNT"
     else
-        log_error "Backup-Verzeichnis ~/$BACKUP_DIR existiert nicht oder enthält kein files/-Verzeichnis"
+        log_error "Backup-Verzeichnis $BACKUP_BASE/$BACKUP_DIR existiert nicht oder enthält kein files/-Verzeichnis"
         exit 3
     fi
 
-    if run_ssh "[ -f ~/$BACKUP_DIR/db_dump.sql ]"; then
-        DB_SIZE=$(run_ssh "du -h ~/$BACKUP_DIR/db_dump.sql | cut -f1")
-        log_info "DB-Dump gefunden: ~/$BACKUP_DIR/db_dump.sql ($DB_SIZE)"
+    if run_ssh "[ -f $BACKUP_BASE/$BACKUP_DIR/db_dump.sql ]"; then
+        DB_SIZE=$(run_ssh "du -h $BACKUP_BASE/$BACKUP_DIR/db_dump.sql | cut -f1")
+        log_info "DB-Dump gefunden: $BACKUP_BASE/$BACKUP_DIR/db_dump.sql ($DB_SIZE)"
     else
         log_warn "Kein DB-Dump im Backup — nur Dateien werden wiederhergestellt"
     fi
@@ -158,12 +166,12 @@ log_step "Schritt 2: Sicherheits-Backup des aktuellen Stands"
 PRE_ROLLBACK_BACKUP="pre_rollback_$(date +%Y%m%d_%H%M%S)"
 
 if dry_run; then
-    log_info "[DRY-RUN] Sichere aktuellen Stand nach ~/$PRE_ROLLBACK_BACKUP"
+    log_info "[DRY-RUN] Sichere aktuellen Stand nach $BACKUP_BASE/$PRE_ROLLBACK_BACKUP"
 else
-    run_ssh "mkdir -p ~/$PRE_ROLLBACK_BACKUP" || log_warn "Konnte Pre-Rollback-Backup nicht anlegen"
-    run_ssh "rsync -a $DEPLOY_PATH/ ~/$PRE_ROLLBACK_BACKUP/files/ 2>&1" || \
+    run_ssh "mkdir -p $BACKUP_BASE/$PRE_ROLLBACK_BACKUP" || log_warn "Konnte Pre-Rollback-Backup nicht anlegen"
+    run_ssh "rsync -a $DEPLOY_PATH/ $BACKUP_BASE/$PRE_ROLLBACK_BACKUP/files/ 2>&1" || \
         log_warn "Pre-Rollback-Dateisicherung fehlgeschlagen — Rollback wird trotzdem fortgesetzt"
-    log_info "Pre-Rollback-Backup: ~/$PRE_ROLLBACK_BACKUP"
+    log_info "Pre-Rollback-Backup: $BACKUP_BASE/$PRE_ROLLBACK_BACKUP"
 fi
 
 # ---------------------------------------------------------------------------
@@ -172,7 +180,7 @@ fi
 log_step "Schritt 3: Dateien aus Backup wiederherstellen"
 
 if dry_run; then
-    log_info "[DRY-RUN] rsync ~/$BACKUP_DIR/files/ → $DEPLOY_PATH/"
+    log_info "[DRY-RUN] rsync $BACKUP_BASE/$BACKUP_DIR/files/ → $DEPLOY_PATH/"
 else
     log_info "Stelle Dateien wieder her..."
     # R02 (Re-Audit Runde 2): pub/ ist deploy-seitig UNANTASTBAR (R2-Exclude, Guard,
@@ -180,7 +188,7 @@ else
     # der Restore User-Uploads, die NACH dem Backup entstanden sind (Vorfall-Klasse
     # 25.10. — diesmal aus dem Rollback selbst). Symmetrie-Regel: kein Deploy-/
     # Rollback-Befehl beruehrt pub/ je.
-    run_ssh "rsync -a --delete --exclude='watercrafthub/pub' ~/$BACKUP_DIR/files/ $DEPLOY_PATH/" || {
+    run_ssh "rsync -a --delete --exclude='watercrafthub/pub' $BACKUP_BASE/$BACKUP_DIR/files/ $DEPLOY_PATH/" || {
         log_error "Wiederherstellung der Dateien fehlgeschlagen!"
         exit 4
     }
@@ -202,9 +210,9 @@ log_step "Schritt 4: Datenbank (Policy: uebersprungen — G2 garantiert DB-Unver
 if dry_run; then
     log_info "[DRY-RUN] DB-Restore nur bei ROLLBACK_DB=1"
 elif [ "${ROLLBACK_DB:-0}" = "1" ]; then
-    if run_ssh "[ -f ~/$BACKUP_DIR/db_dump.sql ]"; then
+    if run_ssh "[ -f $BACKUP_BASE/$BACKUP_DIR/db_dump.sql ]"; then
         log_info "ROLLBACK_DB=1: Spiele DB-Dump ein..."
-        run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php sql:query --file=~/$BACKUP_DIR/db_dump.sql 2>&1" || {
+        run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php sql:query --file=$BACKUP_BASE/$BACKUP_DIR/db_dump.sql 2>&1" || {
             log_error "DB-Wiederherstellung fehlgeschlagen!"
             exit 4
         }
@@ -296,8 +304,8 @@ fi
 log_step "Rollback erfolgreich abgeschlossen"
 
 echo ""
-echo "  ✓ Backup wiederhergestellt : ~/$BACKUP_DIR"
-echo "  ✓ Pre-Rollback-Sicherung   : ~/$PRE_ROLLBACK_BACKUP"
+echo "  ✓ Backup wiederhergestellt : $BACKUP_BASE/$BACKUP_DIR"
+echo "  ✓ Pre-Rollback-Sicherung   : $BACKUP_BASE/$PRE_ROLLBACK_BACKUP"
 echo "  ✓ Health-Probes            : $TOTAL_PROBES/$TOTAL_PROBES bestanden"
 echo ""
 

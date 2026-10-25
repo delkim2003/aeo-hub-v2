@@ -76,6 +76,16 @@ JAR_PATH="${JAR_PATH:-}"
 # Timestamp für Backup-Ordner
 TIMESTAMP="$(date +%Y%m%d_%H%M%S)"
 BACKUP_DIR="backup_web_${TIMESTAMP}"
+# Backup-Basis (Re-Audit Runde 2): PROD = ~, also eine Ebene UEBER dem Deploy-Ziel
+# ~/web. SIM: eigenes Geschwister-Verzeichnis AUSSERHALB des Ziel-Baums — die alte
+# SIM-Verzerrung (Backups INSIDE des Ziels) liess --delete-Restores Junk nicht
+# aufraeumen und verfaelschte Hash-Beweise (T8-Vorfall 25.10.).
+if [ "$SIM" = "1" ]; then
+    BACKUP_BASE="${SIM_PATH}-backups"
+    mkdir -p "$BACKUP_BASE"
+else
+    BACKUP_BASE='~'
+fi
 
 # Temp-Dateien (werden via trap aufgeräumt)
 TMPDIR="${TMPDIR:-/tmp}"
@@ -214,7 +224,7 @@ do_rollback() {
         }
     else
         log_error "prod-rollback.sh nicht gefunden — manuelles Rollback nötig!"
-        log_error "Backup liegt auf dem Server unter: ~/$BACKUP_DIR"
+        log_error "Backup liegt auf dem Server unter: $BACKUP_BASE/$BACKUP_DIR"
     fi
     exit 1
 }
@@ -480,7 +490,7 @@ run_backup_retention() {
     # Backup-Wurzelverzeichnis: ~ im realen Modus, $SIM_PATH im SIM-Modus
     local backup_root
     if [ "$SIM" = "1" ]; then
-        backup_root="$SIM_PATH"
+        backup_root="$SIM_PATH-backups"
     else
         backup_root=$(run_ssh "echo ~" | tr -d '\r\n')
     fi
@@ -491,7 +501,7 @@ run_backup_retention() {
         if [ "$SIM" = "1" ]; then
             find "$backup_root" -maxdepth 1 -type d -name "$pattern" 2>/dev/null | sort -r
         else
-            run_ssh "find ~ -maxdepth 1 -type d -name '$pattern' 2>/dev/null" | sort -r
+            run_ssh "find $BACKUP_BASE -maxdepth 1 -type d -name '$pattern' 2>/dev/null" | sort -r
         fi
     }
 
@@ -655,7 +665,7 @@ log_info "Quellverzeichnis  : $SOURCE_DIR"
 log_info "Zielserver        : ${DEPLOY_HOST:-<DRY_RUN>}"
 log_info "Composer-Root     : ${DEPLOY_PATH:-<DRY_RUN>}"
 log_info "Docroot           : ${DOCROOT_PATH:-<DRY_RUN>}"
-log_info "Backup-Ordner     : ~/$BACKUP_DIR"
+log_info "Backup-Ordner     : $BACKUP_BASE/$BACKUP_DIR"
 log_info "Cookie-Jar        : ${JAR_PATH:-<keiner (anonyme Probes)>}"
 echo ""
 
@@ -686,21 +696,21 @@ log_info "G2 DB-Pendenz-Gate: Keine offenen Updates ✓"
 log_step "Schritt 1: Pre-Backup auf dem Server"
 
 if dry_run; then
-    log_info "[DRY-RUN] Backup würde nach ~/$BACKUP_DIR angelegt"
+    log_info "[DRY-RUN] Backup würde nach $BACKUP_BASE/$BACKUP_DIR angelegt"
 else
     if [ "$ERR_SIMULATE" = "1" ]; then
         log_info "[ERR_SIMULATE] Backup-Schritt wird übersprungen"
     else
         # Backup-Verzeichnis anlegen
-        log_info "Lege Backup-Verzeichnis an: ~/$BACKUP_DIR"
-        run_ssh "mkdir -p ~/$BACKUP_DIR/files" || {
+        log_info "Lege Backup-Verzeichnis an: $BACKUP_BASE/$BACKUP_DIR"
+        run_ssh "mkdir -p $BACKUP_BASE/$BACKUP_DIR/files" || {
             log_error "Konnte Backup-Verzeichnis nicht anlegen"
             exit 3
         }
 
         # Dateien vom aktuellen Deployment-Stand sichern
-        log_info "Sichere Dateien von $DEPLOY_PATH → ~/$BACKUP_DIR/files/"
-        run_ssh "rsync -a $DEPLOY_PATH/ ~/$BACKUP_DIR/files/" || {
+        log_info "Sichere Dateien von $DEPLOY_PATH → $BACKUP_BASE/$BACKUP_DIR/files/"
+        run_ssh "rsync -a $DEPLOY_PATH/ $BACKUP_BASE/$BACKUP_DIR/files/" || {
             log_error "Datei-Backup fehlgeschlagen"
             exit 3
         }
@@ -713,15 +723,15 @@ else
             # SIM: kein drush vorhanden — Stub-Dump erzeugen (Test des DUMP-GATEs
             # braucht eine füllige Datei). SIM_DUMP_BAD=1 erzwingt 0 Bytes (T8).
             if [ "${SIM_DUMP_BAD:-0}" = "1" ]; then
-                run_ssh ": > ~/$BACKUP_DIR/db_dump.sql"
+                run_ssh ": > $BACKUP_BASE/$BACKUP_DIR/db_dump.sql"
                 log_warn "SIM: 0-Byte-Stub-Dump erzeugt (SIM_DUMP_BAD=1 — für T8)"
             else
-                run_ssh "head -c 4096 /dev/zero > ~/$BACKUP_DIR/db_dump.sql"
+                run_ssh "head -c 4096 /dev/zero > $BACKUP_BASE/$BACKUP_DIR/db_dump.sql"
                 log_info "SIM: Stub-Dump erzeugt (4096 Bytes)"
             fi
             DB_DUMP_OK=1
-        elif run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php sql:dump --result-file=~/$BACKUP_DIR/db_dump.sql 2>&1"; then
-            log_info "DB-Dump erfolgreich: ~/$BACKUP_DIR/db_dump.sql"
+        elif run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php sql:dump --result-file=$BACKUP_BASE/$BACKUP_DIR/db_dump.sql 2>&1"; then
+            log_info "DB-Dump erfolgreich: $BACKUP_BASE/$BACKUP_DIR/db_dump.sql"
             DB_DUMP_OK=1
         else
             log_warn "drush sql:dump fehlgeschlagen"
@@ -732,12 +742,12 @@ else
         # DUMP-GATE: Dump muss existieren und Mindestgröße haben (Task 2)
         # Abbruch VOR Transfers, wenn Dump fehlt/leer/zu klein.
         # -------------------------------------------------------------------
-        log_info "DUMP-GATE: Prüfe DB-Dump ~/$BACKUP_DIR/db_dump.sql..."
-        DUMP_SIZE=$(run_ssh "stat -c%s ~/$BACKUP_DIR/db_dump.sql 2>/dev/null || echo 0" | tr -d ' ')
+        log_info "DUMP-GATE: Prüfe DB-Dump $BACKUP_BASE/$BACKUP_DIR/db_dump.sql..."
+        DUMP_SIZE=$(run_ssh "stat -c%s $BACKUP_BASE/$BACKUP_DIR/db_dump.sql 2>/dev/null || echo 0" | tr -d ' ')
         if [ "${DUMP_SIZE:-0}" -lt "$MIN_DUMP_BYTES" ]; then
             log_error "╔══════════════════════════════════════════════════════════════╗"
             log_error "║  DUMP-GATE FEHLGESCHLAGEN!                                   ║"
-            log_error "║  ~/$BACKUP_DIR/db_dump.sql ist ${DUMP_SIZE} Bytes            ║"
+            log_error "║  $BACKUP_BASE/$BACKUP_DIR/db_dump.sql ist ${DUMP_SIZE} Bytes            ║"
             log_error "║  Minimum: ${MIN_DUMP_BYTES} Bytes                            ║"
             log_error "╚══════════════════════════════════════════════════════════════╝"
             do_rollback "DB-Dump zu klein oder fehlt (${DUMP_SIZE} < ${MIN_DUMP_BYTES} Bytes)"
@@ -749,7 +759,7 @@ else
         # -------------------------------------------------------------------
         log_info "Verifiziere Backup-Integrität..."
 
-        if ! run_ssh "[ -d ~/$BACKUP_DIR/files/watercrafthub ]"; then
+        if ! run_ssh "[ -d $BACKUP_BASE/$BACKUP_DIR/files/watercrafthub ]"; then
             log_error "╔══════════════════════════════════════════════════════════════╗"
             log_error "║  BACKUP-VERIFIKATION FEHLGESCHLAGEN!                         ║"
             log_error "║  watercrafthub/ fehlt im Backup — Abbruch!                   ║"
@@ -757,7 +767,7 @@ else
             exit 3
         fi
 
-        backup_file_count=$(run_ssh "find ~/$BACKUP_DIR/files/watercrafthub -type f | wc -l" | tr -d ' ')
+        backup_file_count=$(run_ssh "find $BACKUP_BASE/$BACKUP_DIR/files/watercrafthub -type f | wc -l" | tr -d ' ')
         BACKUP_MIN_FILES="${BACKUP_MIN_FILES:-1000}"
         if [ "${backup_file_count:-0}" -lt "$BACKUP_MIN_FILES" ]; then
             log_error "╔══════════════════════════════════════════════════════════════════╗"
@@ -770,7 +780,7 @@ else
         log_info "Backup-Verifikation: watercrafthub/ mit $backup_file_count Dateien ✓"
 
         # Backup-Größe anzeigen
-        run_ssh "du -sh ~/$BACKUP_DIR" || true
+        run_ssh "du -sh $BACKUP_BASE/$BACKUP_DIR" || true
     fi
 fi
 
@@ -1279,7 +1289,7 @@ cat "$HEALTH_LOG"
 log_step "Deployment erfolgreich abgeschlossen"
 
 echo ""
-echo "  ✓ Backup         : ~/$BACKUP_DIR"
+echo "  ✓ Backup         : $BACKUP_BASE/$BACKUP_DIR"
 echo "  ✓ Guard R1+R2    : passed (keine geschützten Löschungen)"
 echo "  ✓ rsync R1       : $SOURCE_DIR → ${RSYNC_TARGET}"
 echo "  ✓ rsync R2       : $SOURCE_DIR/web/ → ${RSYNC_TARGET}/watercrafthub"
