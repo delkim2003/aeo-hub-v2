@@ -39,6 +39,8 @@ jobs:
     if: inputs.confirm == 'deploy'
     needs: quality-gate
     runs-on: ubuntu-latest
+    # SEC-002 (Audit 25.10.): Haenger absichern — GitHub-Default waeren 360 Min.
+    timeout-minutes: 30
     environment:
       name: production
 
