@@ -20,6 +20,14 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * - KernelEvents::RESPONSE priority 200 → attaches the 'hub:{hub_id}'
  *   cache tag so reverse proxies and Internal Page Cache can invalidate
  *   per hub.
+ *
+ * Canonical-URL injection was removed (WAITING 302): cross-domain canonical
+ * is now handled by aeo_multihub_metatags_alter() for node pages, which
+ * correctly points to the node's home-hub domain. Non-node pages remain
+ * self-canonical.
+ *
+ * @see aeo_multihub_metatags_alter()
+ * @see _aeo_multihub_get_canonical_domain()
  */
 final class HubResolverSubscriber implements EventSubscriberInterface {
 
@@ -62,6 +70,7 @@ final class HubResolverSubscriber implements EventSubscriberInterface {
 
     $contentType = $response->headers->get('Content-Type', '');
     if (\str_contains($contentType, 'text/html')) {
+      // CSS custom properties injection (hub-branded theming).
       $css = $this->hubResolver->getCssCustomProperties();
       if ($css !== '') {
         $styleTag = "<style id=\"hub-custom-properties\">\n{$css}\n</style>\n</head>";
@@ -69,32 +78,6 @@ final class HubResolverSubscriber implements EventSubscriberInterface {
         if ($content !== FALSE) {
           $content = \str_replace('</head>', $styleTag, (string) $content);
           $response->setContent($content);
-        }
-      }
-
-      // Canonical tag: inject for subdomain-based hubs.
-      $hubId = $this->hubResolver->getHubId();
-      if ($hubId !== 'default') {
-        $theme = $this->hubResolver->getTheme();
-        $subdomain = $theme['subdomain'] ?? NULL;
-        if (!empty($subdomain)) {
-          $request = $event->getRequest();
-          $host = $request->getHost();
-          $scheme = $request->getScheme();
-          $path = $request->getRequestUri();
-
-          $parts = \explode('.', $host);
-          $baseDomain = \count($parts) >= 3
-            ? \implode('.', \array_slice($parts, -2))
-            : $host;
-          $canonicalUrl = $scheme . '://' . $subdomain . '.' . $baseDomain . $path;
-          $linkTag = '<link rel="canonical" href="' . \htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') . "\">\n</head>";
-
-          $content = $response->getContent();
-          if ($content !== FALSE) {
-            $content = \str_replace('</head>', $linkTag, (string) $content);
-            $response->setContent($content);
-          }
         }
       }
     }

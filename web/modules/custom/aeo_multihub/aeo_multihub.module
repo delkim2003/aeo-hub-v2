@@ -725,6 +725,84 @@ function aeo_multihub_page_attachments_alter(array &$attachments): void {
 }
 
 /**
+ * Implements hook_metatags_alter().
+ *
+ * Cross-Domain-Canonical je Node auf heimat-Hub (WAITING 302):
+ * Ueberschreibt canonical_url fuer Node-Seiten mit der absoluten
+ * Heimat-Hub-URL (https + Heimat-Domain + Pfad inkl. Sprachaefix).
+ * Liegt VOR der Renderng-Phase — keine Duplikate.
+ *
+ * @param array<string, string> $metatags
+ *   The metatags array.
+ * @param array{entity?: \Drupal\Core\Entity\ContentEntityInterface|null} $context
+ *   Context containing the entity.
+ *
+ * @see _aeo_multihub_get_canonical_domain()
+ */
+function aeo_multihub_metatags_alter(array &$metatags, array &$context): void {
+  if (PHP_SAPI === 'cli') {
+    return;
+  }
+  $entity = $context['entity'] ?? NULL;
+  if (!$entity instanceof \Drupal\node\NodeInterface) {
+    return;
+  }
+
+  $homeHubDomain = _aeo_multihub_get_canonical_domain($entity);
+  if ($homeHubDomain === '') {
+    return;
+  }
+
+  try {
+    $nodePath = $entity->toUrl('canonical', ['language' => \Drupal::languageManager()->getCurrentLanguage()])->toString();
+    $metatags['canonical_url'] = 'https://' . $homeHubDomain . $nodePath;
+  }
+  catch (\Exception) {
+    // URL-Bau fehlgeschlagen — bestehender Metatag-Wert bleibt.
+  }
+}
+
+/**
+ * Ermittelt die Heimat-Hub-Domain fuer einen Node.
+ *
+ * Domain-Mapping (WAITING 302, Kundenvorgabe):
+ *   'default' → www.watercraft-fishing.com
+ *   'boilies' → boilies.watercraft-fishing.com
+ *   'tackle'  → schnuere.watercraft-fishing.com (Hub-ID 'tackle' hat subdomain 'schnuere')
+ *   'bekleidung' → bekleidung.watercraft-fishing.com
+ *   Kein Hub / leer → www.watercraft-fishing.com (Fallback)
+ *
+ * @param \Drupal\node\NodeInterface $node
+ *
+ * @return string
+ */
+function _aeo_multihub_get_canonical_domain(\Drupal\node\NodeInterface $node): string {
+  if (!$node->hasField('field_hub_reference') || $node->get('field_hub_reference')->isEmpty()) {
+    return 'www.watercraft-fishing.com';
+  }
+
+  $hubId = $node->get('field_hub_reference')->target_id;
+  if (!$hubId) {
+    return 'www.watercraft-fishing.com';
+  }
+
+  try {
+    $hub = \Drupal::entityTypeManager()->getStorage('aeo_hub')->load($hubId);
+    if ($hub && $hub->hasField('subdomain')) {
+      $subdomain = $hub->get('subdomain')->value;
+      if ($subdomain && $subdomain !== '') {
+        return $subdomain . '.watercraft-fishing.com';
+      }
+    }
+  }
+  catch (\Exception) {
+    // Bei Fehler: Fallback.
+  }
+
+  return 'www.watercraft-fishing.com';
+}
+
+/**
  * Implements hook_views_query_alter().
  *
  * Hub-Isolation für Views-Listen (Frontpage/Blog, FAQ, Produkte, Videos,
