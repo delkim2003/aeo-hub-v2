@@ -744,7 +744,7 @@ function aeo_multihub_metatags_alter(array &$metatags, array &$context): void {
     return;
   }
   $entity = $context['entity'] ?? NULL;
-  if (!$entity instanceof \Drupal\node\NodeInterface) {
+  if (!$entity instanceof NodeInterface) {
     return;
   }
 
@@ -773,10 +773,12 @@ function aeo_multihub_metatags_alter(array &$metatags, array &$context): void {
  *   Kein Hub / leer → www.watercraft-fishing.com (Fallback)
  *
  * @param \Drupal\node\NodeInterface $node
+ *   Der zu pruefende Node.
  *
  * @return string
+ *   Heimat-Hub-Domain inkl. Subdomain, ohne Protokoll.
  */
-function _aeo_multihub_get_canonical_domain(\Drupal\node\NodeInterface $node): string {
+function _aeo_multihub_get_canonical_domain(NodeInterface $node): string {
   if (!$node->hasField('field_hub_reference') || $node->get('field_hub_reference')->isEmpty()) {
     return 'www.watercraft-fishing.com';
   }
