@@ -300,7 +300,8 @@ PROTECTED_PATHS_R2=(
 run_deletion_guard() {
     local label="$1"          # "R1" oder "R2"
     local target_path="$2"    # Remote-Zielpfad
-    local dry_run_cmd="$3"    # rsync -n ... Kommando (als String, wird via eval ausgeführt)
+    local cmd_name="$3"         # NAME der Kommando-Array-Variable (E1-F05, kein eval)
+    local -n dry_run_cmd="$cmd_name"
     local protected_paths_name="$4"  # Name des Protected-Arrays (PROTECTED_PATHS_R1[_idx])
 
     log_info "[GUARD $label] Starte Deletion-Guard für Ziel: $target_path"
@@ -330,7 +331,7 @@ run_deletion_guard() {
         return 0
     else
         log_info "[GUARD $label] Führe rsync --dry-run aus..."
-        dry_run_output=$(eval "$dry_run_cmd" 2>/dev/null) || {
+        dry_run_output=$("${dry_run_cmd[@]}" 2>/dev/null) || {
             log_error "[GUARD $label] rsync --dry-run fehlgeschlagen"
             exit 11
         }
@@ -419,7 +420,8 @@ run_deletion_guard() {
 generate_md5_list() {
     local label="$1"           # "R1" oder "R2"
     local source_dir="$2"      # Lokales Quellverzeichnis
-    local dry_run_cmd="$3"     # rsync -n Kommando
+    local cmd_name="$3"         # NAME der Kommando-Array-Variable (E1-F05, kein eval)
+    local -n dry_run_cmd="$cmd_name"
     local output_file="$4"     # Wohin die Dateiliste schreiben
     local relative_base="$5"   # Basis für relative Pfade (für remote Liste)
 
@@ -434,7 +436,7 @@ generate_md5_list() {
     fi
 
     local raw_output
-    raw_output=$(eval "$dry_run_cmd" 2>/dev/null) || {
+    raw_output=$("${dry_run_cmd[@]}" 2>/dev/null) || {
         log_error "[MD5 $label] Dry-Run zur Dateilisten-Erzeugung fehlgeschlagen"
         return 1
     }
@@ -781,24 +783,26 @@ fi
 log_step "Schritt 2: DELETION-GUARD (Dry-Run-Analyse VOR Transfers)"
 
 # --- R1 Guard ---
-R1_DRY_CMD="rsync -avn --delete \
-    --exclude='web' \
-    --exclude='watercrafthub' \
-    --exclude-from='$EXCLUDE_FILE' \
-    --out-format='%n' \
-    '$SOURCE_DIR/' \
-    '${RSYNC_TARGET}/'"
+# E1-F05 (Audit 25.10.): Arrays statt eval-faehiger Kommando-Strings — kein Shell-eval
+# mehr noetig; Pfade mit Sonderzeichen koennen das Kommando nicht mehr sprengen.
+R1_DRY_CMD=(rsync -avn --delete
+    --exclude=web
+    --exclude=watercrafthub
+    --exclude-from="$EXCLUDE_FILE"
+    --out-format=%n
+    "$SOURCE_DIR/"
+    "${RSYNC_TARGET}/")
 
-run_deletion_guard "R1" "$DEPLOY_PATH" "$R1_DRY_CMD" "PROTECTED_PATHS_R1"
+run_deletion_guard "R1" "$DEPLOY_PATH" R1_DRY_CMD "PROTECTED_PATHS_R1"
 
 # --- R2 Guard ---
-R2_DRY_CMD="rsync -avn --delete \
-    --exclude-from='$EXCLUDE_DOCROOT_FILE' \
-    --out-format='%n' \
-    '$SOURCE_DIR/web/' \
-    '${RSYNC_TARGET}/watercrafthub/'"
+R2_DRY_CMD=(rsync -avn --delete
+    --exclude-from="$EXCLUDE_DOCROOT_FILE"
+    --out-format=%n
+    "$SOURCE_DIR/web/"
+    "${RSYNC_TARGET}/watercrafthub/")
 
-run_deletion_guard "R2" "$DOCROOT_PATH" "$R2_DRY_CMD" "PROTECTED_PATHS_R2"
+run_deletion_guard "R2" "$DOCROOT_PATH" R2_DRY_CMD "PROTECTED_PATHS_R2"
 
 log_info "Schritt 2 abgeschlossen (Guard passed) ✓"
 
@@ -811,15 +815,15 @@ MD5_R1_SKIP=0
 MD5_R2_SKIP=0
 
 # R1: Dry-Run für Dateiliste (Repo-Root → ~/web, selbe Excludes wie R1-Transfer)
-R1_LIST_DRY_CMD="rsync -avn \
-    --exclude='web' \
-    --exclude='watercrafthub' \
-    --exclude-from='$EXCLUDE_FILE' \
-    --out-format='%n' \
-    '$SOURCE_DIR/' \
-    '${RSYNC_TARGET}/'"
+R1_LIST_DRY_CMD=(rsync -avn
+    --exclude=web
+    --exclude=watercrafthub
+    --exclude-from="$EXCLUDE_FILE"
+    --out-format=%n
+    "$SOURCE_DIR/"
+    "${RSYNC_TARGET}/")
 
-generate_md5_list "R1" "$SOURCE_DIR" "$R1_LIST_DRY_CMD" "$FILELIST_R1" "$DEPLOY_PATH" || {
+generate_md5_list "R1" "$SOURCE_DIR" R1_LIST_DRY_CMD "$FILELIST_R1" "$DEPLOY_PATH" || {
     log_warn "[MD5 R1] Konnte Dateiliste nicht generieren — überspringe R1-MD5-Abgleich"
     MD5_R1_SKIP=1
 }
@@ -828,13 +832,13 @@ R1_FILE_COUNT=$(wc -l < "$FILELIST_R1" 2>/dev/null | tr -d ' ' || echo "0")
 log_info "[MD5 R1] $R1_FILE_COUNT Dateien in R1-Liste"
 
 # R2: Dry-Run für Dateiliste (Repo web/ → ~/web/watercrafthub)
-R2_LIST_DRY_CMD="rsync -avn \
-    --exclude-from='$EXCLUDE_DOCROOT_FILE' \
-    --out-format='%n' \
-    '$SOURCE_DIR/web/' \
-    '${RSYNC_TARGET}/watercrafthub/'"
+R2_LIST_DRY_CMD=(rsync -avn
+    --exclude-from="$EXCLUDE_DOCROOT_FILE"
+    --out-format=%n
+    "$SOURCE_DIR/web/"
+    "${RSYNC_TARGET}/watercrafthub/")
 
-generate_md5_list "R2" "$SOURCE_DIR/web" "$R2_LIST_DRY_CMD" "$FILELIST_R2" "$DOCROOT_PATH" || {
+generate_md5_list "R2" "$SOURCE_DIR/web" R2_LIST_DRY_CMD "$FILELIST_R2" "$DOCROOT_PATH" || {
     log_warn "[MD5 R2] Konnte Dateiliste nicht generieren — überspringe R2-MD5-Abgleich"
     MD5_R2_SKIP=1
 }
