@@ -187,6 +187,10 @@ trap 'handle_err' SIGTERM SIGINT SIGHUP
 
 # Rollback auslösen
 do_rollback() {
+    # R01 (Re-Audit Runde 2, 25.10.): Rekursionsschutz SOFORT setzen — auch fuer
+    # direkte Aufrufe (18 Stellen). Ohne das startet ein Signal/ERR WAEHREND eines
+    # laufenden Rollbacks einen ZWEITEN parallelen Rollback (beide rsync --delete).
+    ROLLBACK_TRIGGERED=1
     local reason="${1:-Unbekannter Fehler}"
     log_error "ROLLBACK ausgelöst: $reason"
 
