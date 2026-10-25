@@ -14,6 +14,13 @@ automatischen Rollback aus.
 | G3 | Upload-Integrität | Zählt pub/-Dateien (ohne css/js/styles/translations/languages) vor/nach R2-Transfer; Rollback wenn post < pre | `deploy/prod-deploy.sh` (vor + nach Schritt 5) | T16 (SIM_PUB_COUNT_MISMATCH=1) |
 | G4 | Concurrency | Nur ein Deployment gleichzeitig; laufendes Deploy nie abbrechen | `.github/workflows/deploy.yml` (`concurrency: group: production-deploy`) | – (Workflow-Level) |
 | G5 | Auto-Rollback | Post-Deploy-Check kritischer Dateien; bei Fehlen → automatisches Rollback | `deploy/prod-deploy.sh` (Post-Deploy-Check) | T17 (SIM_CRITICAL_MISSING=1) |
+| G6 | Deletion-Guard | Dry-Run VOR jedem Transfer: jede geplante Löschung gegen Schutzlisten (R1/R2) — ein Treffer = Abbruch OHNE Transfer | `deploy/prod-deploy.sh` (`run_deletion_guard`) | T6 (blockt geschützte Pfade), T10 (Dry-Run-Listing) |
+| G7 | Dump-Gate | DB-Backup vor Transfer muss existieren und > MIN_DUMP_BYTES sein — sonst Abbruch | `deploy/prod-deploy.sh` (Pre-Transfer) | T8 (0-Byte-Dump → Abbruch) |
+| G8 | ERR-/Signal-Trap-Rollback | Unerwarteter Fehler ODER SIGTERM/SIGINT/SIGHUP → Auto-Rollback, kein halber Zielzustand | `deploy/prod-deploy.sh` (`handle_err`, Traps) | T9 (ERR_SIMULATE → Rollback-Beweis) |
+
+Hinweis (Audit 25.10., E2-F04/F05/F06): Die Positivpfade von G2/G3/G5 sind faktisch über
+alle SIM-Läufe ohne Hooks abgedeckt (T1–T14 laufen vollständige Deploys durch); explizite
+benannte Positiv-Assertions folgen als T15b/T16b/T17b.
 
 ## SIM-Env-Hooks
 

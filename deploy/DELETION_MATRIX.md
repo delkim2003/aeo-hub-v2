@@ -16,7 +16,7 @@ Stellen in `deploy/prod-deploy.sh`:
 | 2 | `sites/default/settings.php` | Docroot | R2: `sites/*/settings.php` | `PROTECTED_PATHS_R2` | `CRITICAL_TARGET_FILES` |
 | 3 | `sites/default/services.yml` | Docroot | R2: `sites/*/services.yml` | `PROTECTED_PATHS_R2` | `CRITICAL_TARGET_FILES` |
 | 4 | `pub/` (file_public_path: alle Uploads, inline-images, Übersetzungen) | Docroot | R2: `pub` | `PROTECTED_PATHS_R2` | – |
-| 4b | `sites/default/files` | Docroot | R2: `sites/*/files` (existiert auf PROD faktisch nicht) | – | – |
+| 4b | `sites/default/files` | Docroot | R2: `sites/*/files` (**Vorsorge-Eintrag** — existiert auf PROD faktisch nicht; schützt, falls es jemals angelegt wird) | – | – |
 | 5 | `watercrafthub/` (Docroot) | ~/web | R1: `--exclude='watercrafthub'` | `PROTECTED_PATHS_R1` | – |
 | 6 | `web` (Symlink → watercrafthub) | ~/web | R1: `--exclude='web'` | `PROTECTED_PATHS_R1` | – (T12-Test) |
 | 7 | `www`, `www94.site181098.web02.robhost.net` (Plattform-Symlinks) | ~/web | R1: `rsync-exclude.txt` SERVER-PRESERVE | `PROTECTED_PATHS_R1` | – |
@@ -34,6 +34,8 @@ die drei datei-kritischen Secrets (.env, settings.php, services.yml) haben sogar
 - Backup-Ordner landen im Simulator in `SIM_PATH` statt eine Ebene darüber (Zeile ~212 `HOME="$SIM_PATH"`).
 - Health-Probes laufen im SIM gegen einen curl-Stub (immer 200) — echte Proben erst Phase E.
 - `BACKUP_MIN_FILES` ist im Sim kleiner (Fixture-Baum).
+- `sites/default/files/` existiert im SIM-Fixture, auf PROD aber nicht (dort ist `pub/` das
+  Public-Files-Verzeichnis) — kein Einfluss auf die Lösch-Matrix-Tests (E2-F10, Audit 25.10.).
 
 ## Proben-Erwartungen → `probe-expectations.txt`
 Konsistenz-Check: `deploy/sim/tests/T13_probe_expectations_match.sh` (muss PASS liefern,
