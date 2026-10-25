@@ -1210,11 +1210,11 @@ for hub in "${HUBS[@]}"; do
         # Weiterleitungs-Hub tackle → schnuere: 3xx ist der erwartete Zustand, da das
         # Redirect-Ziel aus dem CI-Netz nicht sauber verfolgbar ist (23.10.2026).
         case "$hub" in
-            tackle.*) EXPECT_OK="200 301 302 403" ;;
-            *)        EXPECT_OK="200 403" ;;
+            tackle.*) EXPECT_OK=(200 301 302 403) ;;
+            *)        EXPECT_OK=(200 403) ;;
         esac
         STATUS="FAIL"
-        for _code in $EXPECT_OK; do
+        for _code in "${EXPECT_OK[@]}"; do
             [ "$HTTP_CODE" = "$_code" ] && STATUS="OK"
         done
         if [ "$STATUS" != "OK" ]; then
