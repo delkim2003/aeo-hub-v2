@@ -171,10 +171,14 @@ trap cleanup EXIT
 handle_err() {
     if [ "$ROLLBACK_TRIGGERED" = "0" ]; then
         ROLLBACK_TRIGGERED=1
-        do_rollback "Unerwarteter Fehler (trap ERR, Zeile ${LINENO:-?})"
+        do_rollback "Unerwarteter Fehler/Signal (Trap, Zeile ${LINENO:-?})"
     fi
 }
 trap handle_err ERR
+# E1-F04 (Audit 25.10.): Kill/Abbruch (SIGTERM/SIGINT/SIGHUP) waehrend des Deploys
+# muss ROLLBACK ausloesen — sonst raeumt nur cleanup() auf und das Ziel bleibt
+# halb deployt (rsync unterbrochen = inkonsistenter Zustand ohne Auto-Rollback).
+trap 'handle_err' SIGTERM SIGINT SIGHUP
 
 # Rollback auslösen
 do_rollback() {
