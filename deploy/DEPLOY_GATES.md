@@ -35,7 +35,7 @@ Ohne Hooks ist das Produktionsverhalten exakt unverändert.
 
 ## Test-Nachweis
 
-Gesamte SIM-Suite (`deploy/sim/run_all.sh`, T1–T17) muss grün sein.
+Gesamte SIM-Suite (`deploy/sim/run_all.sh`, T1–T18) muss grün sein.
 Jeder Test loggt nach `deploy/sim/logs/T<N>.log` mit `RESULT: PASS|FAIL — <Beweis>`.
 
 ## Konventionen

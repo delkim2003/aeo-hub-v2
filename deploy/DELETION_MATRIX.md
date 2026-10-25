@@ -31,7 +31,7 @@ die drei datei-kritischen Secrets (.env, settings.php, services.yml) haben sogar
 (Exclude + Guard + Post-Check mit Auto-Rollback).
 
 ## SIM-Verzerrungen (bekannt, unkritisch)
-- Backup-Ordner landen im Simulator in `SIM_PATH` statt eine Ebene darüber (Zeile ~212 `HOME="$SIM_PATH"`).
+- ~~Backup-Ordner landen im Simulator in `SIM_PATH` statt eine Ebene darüber.~~ **Behoben 25.10. (Fix B2, `BACKUP_BASE`):** SIM-Backups liegen jetzt in `${SIM_PATH}-backups` (außerhalb des Ziel-Baums) — die Verzerrung war entgegen der Annahme kritisch (blockierte das Junk-Aufräumen von `--delete`-Restores, T8-Vorfall). `cd ~/web` im SIM (`HOME="$SIM_PATH"`) bleibt bewusst.
 - Health-Probes laufen im SIM gegen einen curl-Stub (immer 200) — echte Proben erst Phase E.
 - `BACKUP_MIN_FILES` ist im Sim kleiner (Fixture-Baum).
 - `sites/default/files/` existiert im SIM-Fixture, auf PROD aber nicht (dort ist `pub/` das
