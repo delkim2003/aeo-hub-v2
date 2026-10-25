@@ -11,10 +11,10 @@ on:
         default: ''
 
 # ---------------------------------------------------------------------------
-# Concurrency: nur EIN Deployment gleichzeitig, keine Queue
+# G4 Concurrency: nur EIN Deployment gleichzeitig, laufendes NIE abbrechen
 # ---------------------------------------------------------------------------
 concurrency:
-  group: deploy-production
+  group: production-deploy
   cancel-in-progress: false
 
 # ---------------------------------------------------------------------------
@@ -27,13 +27,27 @@ permissions:
 # Jobs
 # ---------------------------------------------------------------------------
 jobs:
+  # ── G0 Quality-Gate: CI muss komplett grün sein VOR Deploy ──
+  quality-gate:
+    name: "G0 Quality-Gate (CI)"
+    uses: ./.github/workflows/ci.yml
+
   deploy:
     name: Deploy AEO Hub V2
+    needs: quality-gate
     runs-on: ubuntu-latest
     environment:
       name: production
 
     steps:
+      # -------------------------------------------------------------------
+      # G1 SHA-Log: den zu deployenden Commit sichtbar machen
+      # -------------------------------------------------------------------
+      - name: "G1 SHA-Log"
+        run: |
+          echo "DEPLOY_SHA=${{ github.sha }}"
+          echo "DEPLOY_REF=${{ github.ref_name }}"
+
       # -------------------------------------------------------------------
       # 1. Checkout
       # -------------------------------------------------------------------

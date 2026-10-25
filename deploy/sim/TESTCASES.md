@@ -34,6 +34,11 @@ sim/remote/
 | T10 | Guard-Dry-Run mit geplanten Löschungen | listet korrekt, keine Fehltreffer bei erlaubten Löschungen | Report-Liste vs. Soll-Liste |
 | T11 | Doppellauf (idempotent) | 2. Lauf: 0 Änderungen, 0 Löschungen | rsync-Dry-Run des 2. Laufs leer |
 | T12 | Symlink `web` (Exclude ohne Slash) | wird nicht ersetzt/gelöscht | `test -L` + Ziel des Symlinks unverändert |
+| T13 | probe-expectations.txt vs prod-deploy.sh | Erwartungsdatei stimmt mit Proben-Logik überein | grep-Abgleich |
+| T14 | Uploads in pub/ überleben Deploy | pub/pictures/upload_only.jpg überlebt | Datei existiert nach Lauf |
+| T15 | G2 DB-Pendenz-Gate (SIM_UPDB_PENDING=1) | Abbruch VOR Transfer bei offenen DB-Updates, Exit != 0 | Gate-Meldung im Log, Ziel unverändert |
+| T16 | G3 Upload-Integrität (SIM_PUB_COUNT_MISMATCH=1) | pub/-Gate feuert + Rollback wird ausgelöst | Gate-Fehler + Rollback-Meldung im Log |
+| T17 | G5 Rollback-Beweis (SIM_CRITICAL_MISSING=1) | Post-Deploy-Check findet fehlende Datei → Auto-Rollback | Rollback-Meldung im Log, Exit != 0 |
 
 ## Zusatz-Regeln
 - SIM=1: KEIN ssh, kein Netz. Lauf gegen `sim/remote/` per RSYNC_TARGET.

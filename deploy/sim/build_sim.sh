@@ -36,6 +36,17 @@ echo "EXTRA FILE — only on target, should be deleted by T4" > "$SIM_PATH/vendo
 
 # 1c. Docroot watercrafthub/
 mkdir -p "$SIM_PATH/watercrafthub/sites/default/files"
+mkdir -p "$SIM_PATH/watercrafthub/pub/css"
+mkdir -p "$SIM_PATH/watercrafthub/pub/js"
+mkdir -p "$SIM_PATH/watercrafthub/pub/styles"
+mkdir -p "$SIM_PATH/watercrafthub/pub/translations"
+mkdir -p "$SIM_PATH/watercrafthub/pub/languages"
+# Upload-Dateien in pub/ (PROD-Only — überleben via Exclude)
+echo "upload 1" > "$SIM_PATH/watercrafthub/pub/file1.txt"
+echo "upload 2" > "$SIM_PATH/watercrafthub/pub/file2.txt"
+# Volatile Dateien (dürfen schrumpfen ohne Alarm)
+echo "css file" > "$SIM_PATH/watercrafthub/pub/css/agg.css"
+echo "js file" > "$SIM_PATH/watercrafthub/pub/js/agg.js"
 echo "target index.php" > "$SIM_PATH/watercrafthub/index.php"
 echo "target core lib" > "$SIM_PATH/watercrafthub/core_lib.php"
 echo "target module readme" > "$SIM_PATH/watercrafthub/module_readme.txt"
@@ -147,6 +158,17 @@ case "$*" in
     *"status"*"--fields=bootstrap"*)
         echo "Bootstrap: Successful"
         exit 0
+        ;;
+    *"updatedb:status"*)
+        if [ "${SIM_UPDB_PENDING:-0}" = "1" ]; then
+            echo "  System module - 1 update pending"
+            echo "  User module - 2 updates pending"
+            echo "  Total pending updates: 3"
+            exit 0
+        else
+            echo "No database updates required"
+            exit 0
+        fi
         ;;
     *"sql:dump"*)
         # Sollte nie aufgerufen werden (SIM erzeugt eigenen Stub-Dump)

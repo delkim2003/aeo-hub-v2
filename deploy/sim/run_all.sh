@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================================
-# run_all.sh — Führt alle T1–T12 Tests aus und sammelt Logs
+# run_all.sh — Führt alle T1–T17 Tests aus und sammelt Logs
 # =============================================================================
 set -euo pipefail
 

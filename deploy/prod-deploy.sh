@@ -642,6 +642,27 @@ log_info "Backup-Ordner     : ~/$BACKUP_DIR"
 log_info "Cookie-Jar        : ${JAR_PATH:-<keiner (anonyme Probes)>}"
 echo ""
 
+# =========================================================================
+# G2 DB-Pendenz-Gate (Pre-Flight VOR dem ersten Transfer)
+# Prüft via drush updatedb:status ob offene DB-Updates existieren.
+# SIM_UPDB_PENDING=1 (Default aus) simuliert offene Updates im SIM-Modus.
+# =========================================================================
+SIM_UPDB_PENDING="${SIM_UPDB_PENDING:-0}"
+log_step "G2 DB-Pendenz-Gate: Prüfe offene DB-Updates"
+
+UPDB_OUTPUT=$(run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php updatedb:status 2>&1" || true)
+echo "$UPDB_OUTPUT"
+
+if ! echo "$UPDB_OUTPUT" | grep -qi 'No database updates required'; then
+    log_error "╔══════════════════════════════════════════════════════════════╗"
+    log_error "║  G2 DB-PENDENZ-GATE: Offene DB-Updates!                     ║"
+    log_error "║  Offene DB-Updates müssen VOR dem Deploy einzeln erledigt   ║"
+    log_error "║  werden. Breche ab.                                         ║"
+    log_error "╚══════════════════════════════════════════════════════════════╝"
+    exit 13
+fi
+log_info "G2 DB-Pendenz-Gate: Keine offenen Updates ✓"
+
 # ---------------------------------------------------------------------------
 # Schritt 1: Pre-Backup auf dem Server + Backup-Verifikation (Barriere 1)
 # ---------------------------------------------------------------------------
@@ -860,6 +881,29 @@ if ! dry_run; then
 fi
 
 # ---------------------------------------------------------------------------
+# G3 Upload-Integrität: pub/ Dateizahl VOR R2-Transfer zählen
+# (ohne volatile Dirs: css, js, styles, translations, languages)
+# ---------------------------------------------------------------------------
+if ! dry_run; then
+    PUB_PRE=$(run_ssh "find $DOCROOT_PATH/pub -type f \
+        -not -path '*/css/*' \
+        -not -path '*/js/*' \
+        -not -path '*/styles/*' \
+        -not -path '*/translations/*' \
+        -not -path '*/languages/*' \
+        2>/dev/null | wc -l" | tr -d ' ')
+    PUB_PRE="${PUB_PRE:-0}"
+    log_info "G3 Upload-Integrität: pub/ Dateien vor R2 = $PUB_PRE"
+
+    # Assert pub/ existiert am Ziel
+    if ! run_ssh "test -d $DOCROOT_PATH/pub"; then
+        log_error "G3 Upload-Integrität: pub/ existiert NICHT am Ziel!"
+        do_rollback "G3: pub/ fehlt am Ziel vor R2-Transfer"
+    fi
+    log_info "G3: pub/ existiert am Ziel ✓"
+fi
+
+# ---------------------------------------------------------------------------
 # Schritt 5: rsync R2 — Repo web/ → ~/web/watercrafthub/
 # ---------------------------------------------------------------------------
 log_step "Schritt 5: rsync R2 (Repo web/ → Docroot)"
@@ -887,6 +931,36 @@ else
         fi
         log_info "rsync R2 erfolgreich abgeschlossen ✓"
     fi
+fi
+
+# ---------------------------------------------------------------------------
+# G3 Upload-Integrität: pub/ Dateizahl NACH R2-Transfer zählen + vergleichen
+# ---------------------------------------------------------------------------
+if ! dry_run; then
+    PUB_POST=$(run_ssh "find $DOCROOT_PATH/pub -type f \
+        -not -path '*/css/*' \
+        -not -path '*/js/*' \
+        -not -path '*/styles/*' \
+        -not -path '*/translations/*' \
+        -not -path '*/languages/*' \
+        2>/dev/null | wc -l" | tr -d ' ')
+    PUB_POST="${PUB_POST:-0}"
+    log_info "G3 Upload-Integrität: pub/ Dateien nach R2 = $PUB_POST"
+
+    # SIM_PUB_COUNT_MISMATCH=1 simuliert eine gesunkene pub/-Zahl
+    if [ "${SIM_PUB_COUNT_MISMATCH:-0}" = "1" ]; then
+        PUB_POST=$((PUB_PRE - 50))
+        log_warn "G3 SIM: SIM_PUB_COUNT_MISMATCH=1 — simuliere gesunkene pub/-Zahl ($PUB_POST < $PUB_PRE)"
+    fi
+
+    if [ "$PUB_POST" -lt "$PUB_PRE" ]; then
+        log_error "╔══════════════════════════════════════════════════════════════╗"
+        log_error "║  G3 UPLOAD-INTEGRITÄT FEHLGESCHLAGEN!                       ║"
+        log_error "║  pub/ Dateien vor R2: $PUB_PRE, nach R2: $PUB_POST          ║"
+        log_error "╚══════════════════════════════════════════════════════════════╝"
+        do_rollback "G3: pub/ Dateizahl gesunken (pre=$PUB_PRE, post=$PUB_POST)"
+    fi
+    log_info "G3 Upload-Integrität passed: $PUB_PRE → $PUB_POST ✓"
 fi
 
 # ---------------------------------------------------------------------------
@@ -993,6 +1067,15 @@ log_info "Schritt 6 abgeschlossen ✓"
 # POST-DEPLOY-CHECK: Kritische Dateien am Ziel + Bootstrap (Task 3)
 # ---------------------------------------------------------------------------
 log_step "POST-DEPLOY-CHECK: Kritische Dateien am Ziel verifizieren"
+
+# G5 SIM_CRITICAL_MISSING: simuliert fehlende kritische Datei → Auto-Rollback
+SIM_CRITICAL_MISSING="${SIM_CRITICAL_MISSING:-0}"
+if [ "$SIM_CRITICAL_MISSING" = "1" ]; then
+    log_warn "G5 SIM: SIM_CRITICAL_MISSING=1 — verstecke .env für Rollback-Test"
+    if run_ssh "test -f $DOCROOT_PATH/sites/default/.env"; then
+        run_ssh "mv $DOCROOT_PATH/sites/default/.env $DOCROOT_PATH/sites/default/.env.sim_hidden_g5"
+    fi
+fi
 
 CRITICAL_TARGET_FILES=(
     "$DOCROOT_PATH/sites/default/.env"
