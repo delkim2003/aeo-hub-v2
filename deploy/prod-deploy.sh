@@ -897,7 +897,9 @@ fi
 
 # ---------------------------------------------------------------------------
 # G3 Upload-Integrität: pub/ Dateizahl VOR R2-Transfer zählen
-# (ohne volatile Dirs: css, js, styles, translations, languages)
+# (ohne volatile Dirs: css, js, styles, translations, languages, php/twig —
+#  php/twig = Twig-Compiled-Cache, wird bei jedem drush cr regeneriert und
+#  verfaelschte sonst die Zahl zwischen Laeufen, Forensik 25.10.)
 # ---------------------------------------------------------------------------
 if ! dry_run; then
     PUB_PRE=$(run_ssh "find $DOCROOT_PATH/pub -type f \
@@ -906,6 +908,7 @@ if ! dry_run; then
         -not -path '*/styles/*' \
         -not -path '*/translations/*' \
         -not -path '*/languages/*' \
+        -not -path '*/php/twig/*' \
         2>/dev/null | wc -l" | tr -d ' ')
     PUB_PRE="${PUB_PRE:-0}"
     log_info "G3 Upload-Integrität: pub/ Dateien vor R2 = $PUB_PRE"
@@ -958,6 +961,7 @@ if ! dry_run; then
         -not -path '*/styles/*' \
         -not -path '*/translations/*' \
         -not -path '*/languages/*' \
+        -not -path '*/php/twig/*' \
         2>/dev/null | wc -l" | tr -d ' ')
     PUB_POST="${PUB_POST:-0}"
     log_info "G3 Upload-Integrität: pub/ Dateien nach R2 = $PUB_POST"
