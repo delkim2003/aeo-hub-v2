@@ -1008,6 +1008,12 @@ run_md5_verify() {
     local remote_filelist="/tmp/deploy_filelist_${label}_$$.txt"
 
     # xargs mit Fehlerbehandlung: getesteter Kontext (||), damit kein set -e-Kill erfolgt
+    # E1-F08 (Audit 25.10.): fehlendes Basisverzeichnis frueh und KORREKT melden —
+    # frueher verschluckte der Subshell-Exit den cd-Fehler als 'xargs fehlgeschlagen'.
+    if [ ! -d "$local_base" ]; then
+        log_error "[MD5 $label] Basisverzeichnis $local_base existiert nicht (kein xargs-, sondern cd-Fehler)"
+        do_rollback "MD5 $label: lokales Basisverzeichnis fehlt"
+    fi
     local xargs_exit=0
     (cd "$local_base" && xargs -d'\n' -a "$filelist" md5sum 2>/dev/null | sort) > "$local_md5_file" || xargs_exit=$?
     if [ "$xargs_exit" != "0" ]; then
