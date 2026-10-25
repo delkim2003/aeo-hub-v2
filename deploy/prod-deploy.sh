@@ -215,6 +215,8 @@ do_rollback() {
 # SSH-Kommando mit Fehlerbehandlung
 run_ssh() {
     if [ "$SIM" = "1" ]; then
+        # E1-F06 (Audit 25.10.): "$*" bildet EXAKT sshs Argumenten-Join ab (die Remote-Shell
+        # sieht denselben String) — bewusst so; printf %q wuerde SIM untreuer zum Original.
         HOME="$SIM_PATH" bash -c "$*"
     else
         "${SSH_BASE[@]}" "$REMOTE" "$@"

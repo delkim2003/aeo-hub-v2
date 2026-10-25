@@ -69,6 +69,7 @@ dry_run() {
 
 run_ssh() {
     if [ "$SIM" = "1" ]; then
+        # E1-F06 (Audit 25.10.): "$*" bildet EXAKT sshs Argumenten-Join ab — bewusst so.
         HOME="$SIM_PATH" bash -c "$*"
     else
         "${SSH_BASE[@]}" "$REMOTE" "$@"
