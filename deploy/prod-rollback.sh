@@ -40,9 +40,10 @@ SSH_KEY_FILE="${SSH_KEY_FILE:-}"
 JAR_PATH="${JAR_PATH:-}"
 
 # SSH-Basisbefehl
-SSH_BASE="ssh"
+# E1-F02 (Audit 25.10.): Array statt String (robust gegen Leerzeichen im Pfad).
+SSH_BASE=(ssh)
 if [ -n "$SSH_KEY_FILE" ] && [ -f "$SSH_KEY_FILE" ]; then
-    SSH_BASE="ssh -i $SSH_KEY_FILE -o IdentitiesOnly=yes"
+    SSH_BASE=(ssh -i "$SSH_KEY_FILE" -o IdentitiesOnly=yes)
 fi
 REMOTE="${DEPLOY_USER}@${DEPLOY_HOST}"
 
@@ -70,7 +71,7 @@ run_ssh() {
     if [ "$SIM" = "1" ]; then
         HOME="$SIM_PATH" bash -c "$*"
     else
-        $SSH_BASE "$REMOTE" "$@"
+        "${SSH_BASE[@]}" "$REMOTE" "$@"
     fi
 }
 

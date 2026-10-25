@@ -92,11 +92,13 @@ GUARD_LOG="${TMPDIR}/deploy_guard_$$.log"
 GUARD_TEST_R1="${SCRIPT_DIR}/guard-test-r1-dryrun.txt"
 
 # SSH-Basisbefehl (optionale Identity-Datei)
-SSH_BASE="ssh"
-SCP_BASE="scp"
+# E1-F02 (Audit 25.10.): Arrays statt Strings — unquoted String-Worttrennung
+# bricht bei Leerzeichen im Schluesselpfad; Arrays sind robust.
+SSH_BASE=(ssh)
+SCP_BASE=(scp)
 if [ -n "$SSH_KEY_FILE" ] && [ -f "$SSH_KEY_FILE" ]; then
-    SSH_BASE="ssh -i $SSH_KEY_FILE -o IdentitiesOnly=yes"
-    SCP_BASE="scp -i $SSH_KEY_FILE -o IdentitiesOnly=yes"
+    SSH_BASE=(ssh -i "$SSH_KEY_FILE" -o IdentitiesOnly=yes)
+    SCP_BASE=(scp -i "$SSH_KEY_FILE" -o IdentitiesOnly=yes)
 fi
 REMOTE="${DEPLOY_USER}@${DEPLOY_HOST}"
 
@@ -159,7 +161,7 @@ cleanup() {
           "$HEALTH_LOG" "$GUARD_LOG" 2>/dev/null || true
     # Remote-Temp aufräumen
     if [ "$SIM" != "1" ] && [ "$DRY_RUN" != "1" ] && [ "${GUARD_TEST_MODE:-0}" != "1" ] && [ "${ERR_SIMULATE:-0}" != "1" ] && [ -n "${DEPLOY_HOST:-}" ] && [ -n "${DEPLOY_USER:-}" ]; then
-        $SSH_BASE "$REMOTE" "rm -f /tmp/deploy_filelist_r1_$$.txt /tmp/deploy_filelist_r2_$$.txt" 2>/dev/null || true
+        "${SSH_BASE[@]}" "$REMOTE" "rm -f /tmp/deploy_filelist_r1_$$.txt /tmp/deploy_filelist_r2_$$.txt" 2>/dev/null || true
     fi
     exit $exit_code
 }
@@ -215,7 +217,7 @@ run_ssh() {
     if [ "$SIM" = "1" ]; then
         HOME="$SIM_PATH" bash -c "$*"
     else
-        $SSH_BASE "$REMOTE" "$@"
+        "${SSH_BASE[@]}" "$REMOTE" "$@"
     fi
 }
 
@@ -229,7 +231,7 @@ test_connection() {
     local attempt=1
     while [ $attempt -le "$max_retries" ]; do
         log_info "Verbindungstest (Versuch $attempt/$max_retries)..."
-        if $SSH_BASE -o ConnectTimeout=10 -o BatchMode=yes "$REMOTE" "echo OK" 2>/dev/null; then
+        if "${SSH_BASE[@]}" -o ConnectTimeout=10 -o BatchMode=yes "$REMOTE" "echo OK" 2>/dev/null; then
             log_info "SSH-Verbindung zu $REMOTE erfolgreich"
             return 0
         fi
@@ -1021,13 +1023,13 @@ run_md5_verify() {
         (cd "$remote_target" && xargs -d'\n' -a "$remote_filelist" md5sum 2>/dev/null | sort) > "$remote_md5_file" || remote_xargs_exit=$?
         rm -f "$remote_filelist" 2>/dev/null || true
     else
-        $SCP_BASE "$filelist" "$REMOTE:$remote_filelist" || {
+        "${SCP_BASE[@]}" "$filelist" "$REMOTE:$remote_filelist" || {
             log_error "[MD5 $label] Konnte Dateiliste nicht auf Server kopieren"
             do_rollback "MD5 $label: SCP der Dateiliste fehlgeschlagen"
         }
         local remote_xargs_exit=0
-        $SSH_BASE "$REMOTE" "cd '$remote_target' && xargs -d'\n' -a '$remote_filelist' md5sum 2>/dev/null | sort" > "$remote_md5_file" || remote_xargs_exit=$?
-        $SSH_BASE "$REMOTE" "rm -f '$remote_filelist'" 2>/dev/null || true
+        "${SSH_BASE[@]}" "$REMOTE" "cd '$remote_target' && xargs -d'\n' -a '$remote_filelist' md5sum 2>/dev/null | sort" > "$remote_md5_file" || remote_xargs_exit=$?
+        "${SSH_BASE[@]}" "$REMOTE" "rm -f '$remote_filelist'" 2>/dev/null || true
     fi
 
     if [ "$remote_xargs_exit" != "0" ]; then
