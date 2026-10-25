@@ -14,6 +14,11 @@ set -euo pipefail
 # E1-F10 (Audit 25.10., geprueft): dieses Skript legt KEINE Temp-Dateien an (kein mktemp,
 # keine /tmp-Schreibvorgaenge) — ein cleanup-Trap waere ein No-Op. Beim ersten zukuenftigen
 # Temp-File-HIER ist ZUSAETZLICH 'trap cleanup EXIT' einzubauen.
+# R01-k (Re-Audit Runde 2): Abbruch mitten im Restore muss erklaerbar enden — der
+# rsync-Restore ist IDEMPOTENT und kann einfach erneut gestartet werden (prod-rollback.sh
+# nochmals ausfuehren); kein atomarer Swap, da mv auf Shared Hosting die Site komplett
+# waehrend des Restores offline legen wuerde.
+trap 'log_error "Rollback durch Signal (TERM/INT/HUP) abgebrochen. KEIN halber Zustand-Fatal: prod-rollback.sh erneut ausfuehren (Restore ist idempotent)."; exit 4' SIGTERM SIGINT SIGHUP
 
 # ---------------------------------------------------------------------------
 # DRY_RUN-Modus
