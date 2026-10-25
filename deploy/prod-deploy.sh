@@ -120,6 +120,9 @@ MIN_DUMP_BYTES="${MIN_DUMP_BYTES:-1024}"
 
 # BACKUP-RETENTION: Anzahl zu behaltender Backups pro Typ (Task 4)
 KEEP_BACKUPS="${KEEP_BACKUPS:-4}"
+# E1-F12 (Audit 25.10.): numerische Validierung — nicht-numerische Werte wuerden den
+# arithmetischen Retention-Vergleich mit einem Syntaxfehler abbrechen lassen.
+[[ "$KEEP_BACKUPS" =~ ^[0-9]+$ ]] || { echo "FEHLER: KEEP_BACKUPS muss numerisch sein (war: $KEEP_BACKUPS)" >&2; exit 2; }
 
 # Empfohlen: mindestens 1 valides Backup muss übrig bleiben
 MIN_KEPT_VALID_BACKUPS="${MIN_KEPT_VALID_BACKUPS:-1}"
