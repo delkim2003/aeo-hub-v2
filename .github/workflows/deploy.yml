@@ -57,7 +57,7 @@ jobs:
       # 1. Checkout
       # -------------------------------------------------------------------
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (SEC-003: SHA-Pin)
         with:
           fetch-depth: 0
 
@@ -65,13 +65,13 @@ jobs:
       # 2. PHP + Composer Setup
       # -------------------------------------------------------------------
       - name: Setup PHP 8.5
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2 (SEC-004: SHA-Pin)
         with:
           php-version: '8.5'
           tools: composer:v2
 
       - name: Cache Composer Dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4 (SEC-005: SHA-Pin)
         with:
           path: vendor
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
@@ -90,7 +90,7 @@ jobs:
       # 3. SSH-Agent (Deploy Key)
       # -------------------------------------------------------------------
       - name: Setup SSH Agent
-        uses: webfactory/ssh-agent@v0.9.0
+        uses: webfactory/ssh-agent@dc588b651fe13675774614f8e6a936a468676387 # v0.9.0 (SEC-006: SHA-Pin)
         with:
           ssh-private-key: ${{ secrets.SSH_DEPLOY_KEY }}
 
@@ -128,7 +128,9 @@ jobs:
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
         run: |
           set -o pipefail
-          bash deploy/prod-deploy.sh "${{ secrets.DEPLOY_PATH }}" 2>&1 | tee deploy-output.log
+          # SEC-007 (Audit 25.10.): KEIN Secret als CLI-Argument (leakte via ps/Logs).
+          # Das Skript liest DEPLOY_PATH ohnehin nur aus der Env (Zeile 67).
+          bash deploy/prod-deploy.sh 2>&1 | tee deploy-output.log
           DEPLOY_EXIT="${PIPESTATUS[0]}"
           echo "deploy_exit=${DEPLOY_EXIT}" >> "$GITHUB_OUTPUT"
           exit "${DEPLOY_EXIT}"
