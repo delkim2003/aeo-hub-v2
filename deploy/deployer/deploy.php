@@ -134,6 +134,21 @@ task('deploy:cleanup', function () {
 // CUSTOM TASKS
 // ═══════════════════════════════════════════════════════════════════════════════
 
+// ─── dump:pre (G7 Dump-Gate) ─────────────────────────────────────────────────
+// Frischer DB-Dump VOR dem Switch. Scheitert der Dump ODER ist er leer,
+// wird VOR dem Switch abgebrochen (kein Release ohne Rückfallebene).
+task('dump:pre', function () {
+    $deployPath = get('deploy_path');
+    $ts = date('Ymd_His');
+    $file = "backup_web_pre_{$ts}.sql";
+    run("cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php sql:dump --result-file=~/{$file}");
+    $bytes = run("stat -c %s ~/{$file} 2>/dev/null || echo 0");
+    if ((int) trim($bytes) <= 0) {
+        throw new \RuntimeException("Dump-Gate: ~/{$file} ist leer oder fehlt — Abbruch VOR dem Switch.");
+    }
+    write("Dump-Gate OK: ~/{$file} ({$bytes} Bytes)");
+})->desc('G7: DB-Dump vor Switch, Abbruch bei leerem Dump');
+
 // ─── vendor:postcheck ────────────────────────────────────────────────────────
 // Prüft VOR maintenance:on, ob vendor/ im Release existiert. Ohne vendor/
 // wird abgebrochen, BEVOR der Wartungsmodus aktiv ist.
@@ -256,7 +271,10 @@ task('probe:post', function () {
 // 1. VOR Switch: vendor:postcheck (blockt VOR Wartungsmodus)
 before('deploy:symlink', 'vendor:postcheck');
 
-// 2. VOR Switch: Wartungsmodus AN
+// 2. VOR Switch: Dump-Gate (G7) — frischer DB-Dump, MUSS >0 Bytes sein
+before('deploy:symlink', 'dump:pre');
+
+// 3. VOR Switch: Wartungsmodus AN
 before('deploy:symlink', 'maintenance:on');
 
 // 3. NACH Switch: drush deploy (updb + cim + cr)
@@ -316,14 +334,26 @@ task('rollback', function () {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 fail('deploy', 'deploy:failed');
+// Auto-Rollback: scheitert drush:deploy oder probe:post NACH dem Switch,
+// wird SOFORT auf das vorige Release zurückgeschaltet (atomar).
+fail('drush:deploy', 'rollback');
+fail('probe:post', 'rollback');
 
 task('deploy:failed', function () {
     $releasePath = get('release_path');
+    $currentLink = get('current_path');
+    // ZUERST prüfen: Ist das neue Release schon AKTIV (Switch war schon)?
+    if (test("[ \"\$(readlink -f {$currentLink})\" = \"\$(readlink -f {$releasePath})\" ]")) {
+        // Aktives Release NIEMALS löschen — rollback (fail-Hook) hat zurückgeschaltet;
+        // nur aufräumen, falls noch aktiv (dann ist rollback selbst gescheitert).
+        write("deploy:failed — Release war aktiv, KEIN Löschen (Sicherheit). Manuelles Runbook prüfen!");
+        run("rm -f {{deploy_path}}/.dep/deploy.lock");
+        return;
+    }
     if (test("[ -d {$releasePath} ]")) {
         run("rm -rf {$releasePath}");
         write("deploy:failed — partielles Release entfernt: {$releasePath}");
     }
-
     // Lock auf jeden Fall entfernen
     run("rm -f {{deploy_path}}/.dep/deploy.lock");
-})->desc('Cleanup nach Fehlschlag: partielles Release löschen');
+})->desc('Cleanup nach Fehlschlag: partielles Release löschen (nie das aktive!)');
