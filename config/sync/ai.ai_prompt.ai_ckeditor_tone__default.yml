@@ -1,4 +1,4 @@
-uuid: 67d6c689-7238-445f-82b1-c0b1c3ec51ff
+uuid: f15a476c-4f9b-4206-91fa-1332676231d7
 langcode: de
 status: true
 dependencies:
@@ -8,6 +8,12 @@ dependencies:
 _core:
   default_config_hash: 9nLWaKajtj6kT3wylfO6kkpJMMaTsKj_Ury3fyQHyGE
 id: ai_ckeditor_tone__default
-label: 'Standardaufforderung zum Ändern des Tons des CKEditor-Textes'
+label: 'Default prompt for changing the tone of CKEditor text'
 type: ai_ckeditor_tone
-prompt: "Ändern Sie den Ton des folgenden Textes in {tone} und verwenden Sie dabei dieselbe Sprache wie der folgende Text.\r\n{% if use_description %}\r\n  Dieser Ton kann wie folgt beschrieben werden: {toneDescription}\r\n{% endif %}\r\nDer Text, den wir ändern möchten, ist der folgende:\r\n{inputText}\n"
+prompt: |
+  Change the tone of the following text to be {tone} using the same language as the following text.
+  {% if use_description %}
+    That tone can described as: {toneDescription}
+  {% endif %}
+  The text that we want to change is the following:
+  {inputText}

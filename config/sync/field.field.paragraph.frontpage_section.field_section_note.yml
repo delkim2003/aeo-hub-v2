@@ -1,0 +1,19 @@
+uuid: 5a640ce9-233b-4074-9255-b41a3a2ebc3c
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_section_note
+    - paragraphs.paragraphs_type.frontpage_section
+id: paragraph.frontpage_section.field_section_note
+field_name: field_section_note
+entity_type: paragraph
+bundle: frontpage_section
+label: Notiz/Zusatzzeile
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

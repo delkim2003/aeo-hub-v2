@@ -1,4 +1,4 @@
-uuid: 02bdde23-4d18-4dd6-80de-5ba5954dadb6
+uuid: 1c437084-a83c-4a30-ba97-9481afe8b018
 langcode: de
 status: true
 dependencies:
@@ -8,7 +8,7 @@ dependencies:
 _core:
   default_config_hash: 2YVHkYhaaRSRV3nuWPZ7bQhLr62IlDGCz8nDaebw0Ns
 id: ai_ckeditor_tone
-label: 'KI CKEditor-Tonalitätsaufforderung'
+label: 'AI CKEditor tone prompt'
 variables:
   -
     name: tone

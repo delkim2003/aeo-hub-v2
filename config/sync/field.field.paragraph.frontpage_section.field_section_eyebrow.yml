@@ -1,0 +1,19 @@
+uuid: c20c0b2d-5f5e-4018-aec7-7e71a9276826
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_section_eyebrow
+    - paragraphs.paragraphs_type.frontpage_section
+id: paragraph.frontpage_section.field_section_eyebrow
+field_name: field_section_eyebrow
+entity_type: paragraph
+bundle: frontpage_section
+label: Überzeile
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

@@ -13,7 +13,9 @@ dependencies:
   module:
     - aeo_analytics
     - aeo_challenges
+    - aeo_feedback
     - aeo_hub
+    - aeo_teamer_terms
     - content_moderation
     - contextual
     - file
@@ -40,6 +42,7 @@ permissions:
   - 'create autor content'
   - 'create blog content'
   - 'create faq content'
+  - 'create teamer terms'
   - 'create terms in tags'
   - 'create url aliases'
   - 'create video content'
@@ -50,6 +53,7 @@ permissions:
   - 'delete own blog content'
   - 'delete own faq content'
   - 'delete own files'
+  - 'delete own teamer terms'
   - 'delete own video content'
   - 'edit any autor content'
   - 'edit any video content'
@@ -57,10 +61,12 @@ permissions:
   - 'edit own autor content'
   - 'edit own blog content'
   - 'edit own faq content'
+  - 'edit own teamer terms'
   - 'edit own video content'
   - 'edit terms in tags'
   - 'redeem credits'
   - 'revert all revisions'
+  - 'submit team feedback'
   - 'use aeo answer generator'
   - 'use aeo live score'
   - 'use aeo proofreading'
@@ -71,4 +77,5 @@ permissions:
   - 'view latest version'
   - 'view own challenges'
   - 'view own unpublished content'
+  - 'view teamer terms'
   - 'view the administration theme'

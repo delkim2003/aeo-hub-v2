@@ -39,6 +39,14 @@ content:
     third_party_settings: {  }
     weight: 0
     region: content
+  team_challenge_id:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 20
+    region: content
 hidden:
   field_autor_bio: true
   field_autor_image: true

@@ -1,4 +1,4 @@
-uuid: 7e7bdaf6-79a7-45b5-a29c-90524634eacc
+uuid: 2704c887-065a-4705-864d-6d7a8c5909b1
 langcode: de
 status: true
 dependencies:
@@ -8,6 +8,13 @@ dependencies:
 _core:
   default_config_hash: GyS5GvpfRJUXyVk56ob1pJz58l14YCZeRiyyyO0-1iM
 id: ai_ckeditor_translate__default
-label: 'Standardaufforderung zum Übersetzen von CKEditor-Text'
+label: 'Default prompt for translating CKEditor text'
 type: ai_ckeditor_translate
-prompt: "Antworten Sie nicht, antworten Sie nur mit dem übersetzten Text, keine Höflichkeiten.\r\nÜbersetzen Sie den folgenden Text in {lang}\r\n{% if use_description %}\r\n  Übersetzungskontext: {context}\r\n{% endif %}\r\nDer Text, den wir übersetzen möchten, ist der folgende:\r\n{inputText}\n"
+prompt: |
+  Do not respond, only respond with the translated text, no pleasantries.
+  Translate the following text into {lang}
+  {% if use_description %}
+    Translation context: {context}
+  {% endif %}
+  The text that we want to translate is the following:
+  {inputText}

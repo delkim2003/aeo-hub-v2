@@ -10,7 +10,7 @@ id: node.blog.field_product_embeds
 field_name: field_product_embeds
 entity_type: node
 bundle: blog
-label: 'Produkt-Empfehlungen'
+label: Produkt-Empfehlungen
 description: 'Produkt-Empfehlungen für den Beitrag. Mehrere Produkte: im Feld tippen, Vorschlag wählen und mit Enter bestätigen – für weitere Produkte wiederholen. Mehrere Empfehlungsblöcke über „Produkt-Empfehlung hinzufügen“.'
 required: false
 translatable: true
@@ -23,6 +23,6 @@ settings:
       product_embed: product_embed
     target_bundles_drag_drop:
       product_embed:
-        enabled: true
         weight: 0
+        enabled: true
 field_type: entity_reference_revisions

@@ -159,6 +159,12 @@ content:
     settings:
       display_label: true
     third_party_settings: {  }
+  team_challenge_id:
+    type: options_select
+    weight: 20
+    region: content
+    settings: {  }
+    third_party_settings: {  }
   title:
     type: string_textfield
     weight: -5

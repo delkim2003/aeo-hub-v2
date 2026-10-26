@@ -1,4 +1,4 @@
-uuid: 8d8872d1-7583-4380-80eb-68d2c241260a
+uuid: 12084460-94fe-4eb8-b4e9-f002ef6df05d
 langcode: de
 status: true
 dependencies:
@@ -8,6 +8,10 @@ dependencies:
 _core:
   default_config_hash: 8uQOHwgWqBD9Www3xTNSxxXuZvZMwLphuoR-rwBTak4
 id: ai_ckeditor_modify__default
-label: 'Standardaufforderung zum Ändern des CKEditor-Textes'
+label: 'Default prompt for modifying CKEditor text'
 type: ai_ckeditor_modify
-prompt: "Befolgen Sie die folgenden Anweisungen, um diesen Text zu verarbeiten. Geben Sie nur den verarbeiteten Text ohne Erläuterungen zurück.\r\nAnleitung: {modifyPrompt}\r\nZu verarbeitender Text:\r\n{inputText}\n"
+prompt: |
+  Use the following instructions to process this text. Return only the processed text without explanations.
+  Instructions: {modifyPrompt}
+  Text to process:
+  {inputText}

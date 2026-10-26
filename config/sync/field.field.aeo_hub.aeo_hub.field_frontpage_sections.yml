@@ -1,0 +1,30 @@
+uuid: a15aa54a-09ec-4bf0-bda8-a8a2a31d3d86
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.aeo_hub.field_frontpage_sections
+    - paragraphs.paragraphs_type.frontpage_section
+  module:
+    - aeo_multihub
+    - entity_reference_revisions
+id: aeo_hub.aeo_hub.field_frontpage_sections
+field_name: field_frontpage_sections
+entity_type: aeo_hub
+bundle: aeo_hub
+label: Startseiten-Abschnitte
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:paragraph'
+  handler_settings:
+    target_bundles:
+      frontpage_section: frontpage_section
+    target_bundles_drag_drop:
+      frontpage_section:
+        weight: 0
+        enabled: true
+field_type: entity_reference_revisions

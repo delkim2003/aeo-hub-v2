@@ -1,0 +1,57 @@
+uuid: ff669bad-5963-4dff-94d2-533f23e203fa
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.field.paragraph.frontpage_section.field_section_eyebrow
+    - field.field.paragraph.frontpage_section.field_section_note
+    - field.field.paragraph.frontpage_section.field_section_subtitle
+    - field.field.paragraph.frontpage_section.field_section_title
+    - field.field.paragraph.frontpage_section.field_section_type
+    - paragraphs.paragraphs_type.frontpage_section
+id: paragraph.frontpage_section.default
+targetEntityType: paragraph
+bundle: frontpage_section
+mode: default
+content:
+  field_section_eyebrow:
+    type: string_textfield
+    weight: 1
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_section_note:
+    type: string_textfield
+    weight: 4
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_section_subtitle:
+    type: string_textfield
+    weight: 3
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_section_title:
+    type: string_textfield
+    weight: 2
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_section_type:
+    type: options_select
+    weight: 0
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+hidden:
+  created: true
+  status: true

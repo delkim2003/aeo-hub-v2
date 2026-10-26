@@ -82,10 +82,6 @@ content:
     third_party_settings: {  }
     weight: 100
     region: content
-  field_og_image:
-    type: image_image
-    label: hidden
-    settings: {  }
 hidden:
   field_hub_reference: true
   field_og_image: true

@@ -1,0 +1,10 @@
+uuid: c8062f41-d218-4e85-98d0-3c951ece137b
+langcode: de
+status: true
+dependencies: {  }
+id: frontpage_section
+label: Startseiten-Abschnitt
+icon_uuid: null
+icon_default: null
+description: 'Abschnitt der Hub-Startseite: Typ wählen, Überschriften setzen, per Drag & Drop sortieren.'
+behavior_plugins: {  }

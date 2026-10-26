@@ -1,0 +1,21 @@
+uuid: 7bc0d6e3-0909-4034-952e-fa755958a07a
+langcode: de
+status: true
+dependencies:
+  module:
+    - aeo_multihub
+    - entity_reference_revisions
+    - paragraphs
+id: aeo_hub.field_frontpage_sections
+field_name: field_frontpage_sections
+entity_type: aeo_hub
+type: entity_reference_revisions
+settings:
+  target_type: paragraph
+module: entity_reference_revisions
+locked: false
+cardinality: -1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

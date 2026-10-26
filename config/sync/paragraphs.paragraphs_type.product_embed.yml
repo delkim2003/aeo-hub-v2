@@ -3,7 +3,7 @@ langcode: de
 status: true
 dependencies: {  }
 id: product_embed
-label: 'Produkt-Empfehlung'
+label: Produkt-Empfehlung
 icon_uuid: null
 icon_default: null
 description: 'Eingebettete Shopify-Produkte als Empfehlungskarten mit Suche und Mehrfachauswahl.'

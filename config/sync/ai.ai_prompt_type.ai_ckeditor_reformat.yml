@@ -1,4 +1,4 @@
-uuid: 64bc3607-5b78-447b-aeab-565f8c0dc60f
+uuid: f947a54d-cdc0-4513-9a77-beddbedb3232
 langcode: de
 status: true
 dependencies:
@@ -8,7 +8,7 @@ dependencies:
 _core:
   default_config_hash: Bfe1cuqFnhX1wYdbch5HA2quto1x7Giheg-8KZT9qH8
 id: ai_ckeditor_reformat
-label: 'KI CKEditor-Neuformatierungsaufforderung'
+label: 'AI CKEditor reformat prompt'
 variables:
   -
     name: inputText

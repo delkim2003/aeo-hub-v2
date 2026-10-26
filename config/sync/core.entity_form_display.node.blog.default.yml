@@ -144,12 +144,23 @@ content:
     region: content
     settings: {  }
     third_party_settings: {  }
+  simple_sitemap:
+    weight: 10
+    region: content
+    settings: {  }
+    third_party_settings: {  }
   status:
     type: boolean_checkbox
     weight: 120
     region: content
     settings:
       display_label: true
+    third_party_settings: {  }
+  team_challenge_id:
+    type: options_select
+    weight: 20
+    region: content
+    settings: {  }
     third_party_settings: {  }
   title:
     type: string_textfield
@@ -176,5 +187,6 @@ content:
     third_party_settings: {  }
 hidden:
   field_aeo_score: true
+  field_product_reference: true
   promote: true
   sticky: true

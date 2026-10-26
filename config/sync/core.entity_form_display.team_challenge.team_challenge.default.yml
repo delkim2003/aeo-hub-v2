@@ -1,4 +1,4 @@
-uuid: ec4a07e3-25dd-4202-933e-62d58f7481de
+uuid: 3ce09220-ba7f-4f24-b4aa-c17a33078ddd
 langcode: de
 status: null
 dependencies:
@@ -14,7 +14,8 @@ content:
     type: number
     weight: 8
     region: content
-    settings: {  }
+    settings:
+      placeholder: ''
     third_party_settings: {  }
   bonus_mode:
     type: options_select
@@ -26,7 +27,9 @@ content:
     type: string_textarea
     weight: 5
     region: content
-    settings: {  }
+    settings:
+      rows: 5
+      placeholder: ''
     third_party_settings: {  }
   credits:
     type: number
@@ -39,7 +42,8 @@ content:
     type: number
     weight: 7
     region: content
-    settings: {  }
+    settings:
+      placeholder: ''
     third_party_settings: {  }
   description:
     type: text_textarea
@@ -74,13 +78,15 @@ content:
     type: boolean_checkbox
     weight: 30
     region: content
-    settings: {  }
+    settings:
+      display_label: true
     third_party_settings: {  }
   mix_factor_percent:
     type: number
     weight: 31
     region: content
-    settings: {  }
+    settings:
+      placeholder: ''
     third_party_settings: {  }
   month:
     type: string_textfield
@@ -107,7 +113,8 @@ content:
     type: number
     weight: 6
     region: content
-    settings: {  }
+    settings:
+      placeholder: ''
     third_party_settings: {  }
   title:
     type: string_textfield

@@ -1,12 +1,12 @@
 _core:
   default_config_hash: cuQ6gYhKbXG2HI3EQ_5MHShn0Ch7eAvarCftH-sCPWs
-version: v2.0
-frozen: '2026-10-01'
+version: v1.0
+frozen: '2026-09-30'
 prompts:
   -
     id: P01
     cluster: A
-    text: 'Watercraft Baits'
+    text: Watercraft
   -
     id: P02
     cluster: A

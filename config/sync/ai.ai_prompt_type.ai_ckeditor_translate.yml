@@ -1,4 +1,4 @@
-uuid: a4b99dfe-ff1d-4101-bff6-e14b991a3ec2
+uuid: 08b65b06-3abc-49f6-87dc-b7583ee8e72b
 langcode: de
 status: true
 dependencies:
@@ -8,7 +8,7 @@ dependencies:
 _core:
   default_config_hash: Gbqe_f_D2o6CQHs3Iqyij57vju6AFnkiGWgwg65qqAw
 id: ai_ckeditor_translate
-label: 'KI CKEditor-Übersetzungsaufforderung'
+label: 'AI CKEditor translate prompt'
 variables:
   -
     name: lang

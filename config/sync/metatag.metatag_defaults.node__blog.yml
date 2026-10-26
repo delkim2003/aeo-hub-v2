@@ -20,3 +20,6 @@ tags:
   twitter_cards_description: '[node:field_aeo_answer:value]'
   og_image: '[node:og_image_fallback]'
   twitter_cards_image: '[node:og_image_fallback]'
+  article_published_time: '[node:created:html_datetime]'
+  article_modified_time: '[node:changed:html_datetime]'
+  article_author: '[node:author:display-name]'

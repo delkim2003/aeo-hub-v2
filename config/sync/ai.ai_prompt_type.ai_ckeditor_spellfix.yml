@@ -1,4 +1,4 @@
-uuid: ce9ec1b1-22c1-40a3-bb42-9d0d3b5680fb
+uuid: 8f978240-5913-4c74-b6c5-08c921a21b79
 langcode: de
 status: true
 dependencies:
@@ -8,7 +8,7 @@ dependencies:
 _core:
   default_config_hash: N6AICiPGYfKvxKk53PHGw_DSegMsrb3pKgRlk8uRyyo
 id: ai_ckeditor_spellfix
-label: 'KI CKEditor-Eingabeaufforderung zur Zauberkorrektur'
+label: 'AI CKEditor spellfix prompt'
 variables:
   -
     name: inputText

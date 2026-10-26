@@ -1,0 +1,52 @@
+uuid: bb508efe-3c6c-49d4-808d-abe3e584b92a
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_section_type
+    - paragraphs.paragraphs_type.frontpage_section
+  module:
+    - options
+id: paragraph.frontpage_section.field_section_type
+field_name: field_section_type
+entity_type: paragraph
+bundle: frontpage_section
+label: Typ
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_values:
+    -
+      value: products_cards
+      label: 'Produkte (Karten)'
+    -
+      value: products_merch
+      label: 'Produkte (Raster)'
+    -
+      value: products_merch_kompakt
+      label: 'Produkte (Raster kompakt)'
+    -
+      value: blog_list
+      label: 'Blog (Liste)'
+    -
+      value: blog_grid
+      label: 'Blog (Raster)'
+    -
+      value: blog_lead
+      label: 'Blog (Leitartikel + Raster)'
+    -
+      value: guide
+      label: Köder-Guide
+    -
+      value: features
+      label: Vorteile
+    -
+      value: promotions
+      label: Aktionen
+    -
+      value: instagram
+      label: Instagram
+field_type: list_string

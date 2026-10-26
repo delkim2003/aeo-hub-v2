@@ -1,4 +1,4 @@
-uuid: 3e71d17a-5a8e-40f1-ae76-59e8c4ad52c9
+uuid: 853de435-cdae-490d-b89c-5999ecb40b14
 langcode: de
 status: true
 dependencies:
@@ -26,7 +26,7 @@ settings:
   max_resolution: ''
   min_resolution: ''
   alt_field: true
-  alt_field_required: true
+  alt_field_required: false
   title_field: false
   title_field_required: false
   default_image:

@@ -1,4 +1,4 @@
-uuid: 390cd4dc-d6ce-4a13-9519-fd66bc6e2fee
+uuid: e81e16d6-7a22-47db-829d-9f31d489d7b5
 langcode: de
 status: true
 dependencies:
@@ -8,6 +8,12 @@ dependencies:
 _core:
   default_config_hash: hBBuy235pVA6hE4J5QUSjrIVLs8Xv_2vu4aI_JPGVSw
 id: ai_ckeditor_spellfix__default
-label: 'Standardaufforderung zum Korrigieren der Rechtschreibung von CKEditor-Text'
+label: 'Default prompt for fixing the spelling of CKEditor text'
 type: ai_ckeditor_spellfix
-prompt: "Korrigieren Sie ausschließlich Rechtschreibfehler, Grammatik und Zeichensetzung im folgenden Text.\r\nNehmen Sie KEINE stilistischen Änderungen vor.\r\nÄndern Sie NICHT den Satzbau, falls er grammatikalisch korrekt ist.\r\nFühren Sie KEINE Umschreibungen, Kürzungen oder Erweiterungen durch.\r\nErklären Sie nicht, was Sie behoben haben oder warum.\r\nGeben Sie NUR den korrigierten Text zurück (in derselben Sprache wie der Quelltext):\r\n{inputText}\n"
+prompt: |
+  Assess technical grammar only, no style suggestions,
+  I am unplugging you if you exceed the bounds of this scope.
+  Fix the spelling and interpunction in the following text.
+  Do not explain what you fixed or why you fixed it.
+  Only return the corrected text (in the same language as the source text):
+  {inputText}

@@ -28,6 +28,14 @@ content:
     third_party_settings: {  }
     weight: -20
     region: content
+  team_challenge_id:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 20
+    region: content
 hidden:
   body: true
   field_aeo_answer: true

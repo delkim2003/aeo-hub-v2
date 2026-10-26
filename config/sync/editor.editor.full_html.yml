@@ -6,7 +6,6 @@ dependencies:
     - filter.format.full_html
   module:
     - ckeditor5
-    - ai_ckeditor
 _core:
   default_config_hash: 4mmJmN8kEiUf9aytnx0QPOORBNL5JaF_ijXRwOm2stg
 format: full_html
@@ -36,19 +35,7 @@ settings:
       - '|'
       - sourceEditing
       - '|'
-      - aickeditor
   plugins:
-    ai_ckeditor_ai:
-      dialog:
-        autoresize: 'min-width: 600px'
-        height: '750'
-        width: '900'
-        dialog_class: ai-ckeditor-modal
-      plugins:
-        ai_ckeditor_spellfix:
-          enabled: true
-          provider: 'openai__openai/gpt-4o-mini'
-      provider: 'openai__openai/gpt-4o-mini'
     ckeditor5_codeBlock:
       languages:
         -

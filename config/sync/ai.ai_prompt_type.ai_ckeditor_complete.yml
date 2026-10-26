@@ -1,4 +1,4 @@
-uuid: 88e3ee6e-309e-4ddb-9f30-8a83af9bfd10
+uuid: 85f70e67-6636-40bd-9674-810ad468a073
 langcode: de
 status: true
 dependencies:
@@ -8,6 +8,6 @@ dependencies:
 _core:
   default_config_hash: 0KwDGQRMyNT7AeR-GFe8Kk50kkj-AB4o-VRI8IhgVL0
 id: ai_ckeditor_complete
-label: 'KI CKEditor-Abschlussaufforderung'
+label: 'AI CKEditor completion prompt'
 variables: {  }
 tokens: {  }
