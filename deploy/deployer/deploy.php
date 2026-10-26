@@ -59,6 +59,9 @@ set('use_atomic_symlink', true);
 
 set('keep_releases', 5);
 
+// Release-Name = Timestamp (Deployer-Default waere der Zaehler "1", "2", ...)
+set('release_name', date('Ymd_His'));
+
 // ═══════════════════════════════════════════════════════════════════════════════
 // TASK-OVERRIDES
 // ═══════════════════════════════════════════════════════════════════════════════
