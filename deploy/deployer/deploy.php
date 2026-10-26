@@ -89,13 +89,26 @@ task('deploy:update_code', function () {
     $hostname = $host->getHostname();
     $port = $host->getPort() ?: 22;
 
-    // Rsync vom Runner-Build nach remote releases/<ts>/
-    // --no-links verhindert Symlink-Following auf der Quelle.
+    // R1: Repo-Root OHNE web/ → releases/<ts>/ (Composer-Root).
+    // Mapping wie prod-deploy.sh Z.9 (bewiesen): web/ ist das Docroot und
+    // wird als watercrafthub/ abgebildet (R2, siehe unten).
     runLocally(
         "rsync -rlptD --no-links -e 'ssh -p {$port}' "
+        . "--exclude 'web/' --exclude '.git/' --exclude '.github/' "
+        . "--exclude 'deploy/sim/' --exclude 'deploy/tests/' --exclude '*.log' "
         . escapeshellarg("{$buildPath}/")
         . " "
         . escapeshellarg("{$user}@{$hostname}:{$releasePath}/")
+    );
+    // R2: Repo web/ → releases/<ts>/watercrafthub/ (Docroot).
+    // Config-Trio + pub/ NICHT hochladen: deploy:shared verlinkt sie aus shared/.
+    runLocally(
+        "rsync -rlptD --no-links -e 'ssh -p {$port}' "
+        . "--exclude 'pub/' --exclude 'sites/default/settings.php' "
+        . "--exclude 'sites/default/services.yml' --exclude 'sites/default/.env' "
+        . escapeshellarg("{$buildPath}/web/")
+        . " "
+        . escapeshellarg("{$user}@{$hostname}:{$releasePath}/watercrafthub/")
     );
 })->desc('Rsync Runner-Build → remote releases/<ts>');
 
@@ -268,14 +281,15 @@ task('probe:post', function () {
 // HOOKS (Wartungsmodus-Reihenfolge nach §9)
 // ═══════════════════════════════════════════════════════════════════════════════
 
-// 1. VOR Switch: vendor:postcheck (blockt VOR Wartungsmodus)
-before('deploy:symlink', 'vendor:postcheck');
-
+// WICHTIG: Deployer listet before-Hooks in umgekehrter Registrierungsreihenfolge.
+// Gewuenschte AUSFUEHRUNG: vendor:postcheck -> dump:pre -> maintenance:on.
+// Registrierung also umgekehrt (Beweis: dep tree deploy).
+// 1. VOR Switch: Wartungsmodus AN
+before('deploy:symlink', 'maintenance:on');
 // 2. VOR Switch: Dump-Gate (G7) — frischer DB-Dump, MUSS >0 Bytes sein
 before('deploy:symlink', 'dump:pre');
-
-// 3. VOR Switch: Wartungsmodus AN
-before('deploy:symlink', 'maintenance:on');
+// 3. VOR Switch: vendor:postcheck (blockt VOR Wartungsmodus)
+before('deploy:symlink', 'vendor:postcheck');
 
 // 3. NACH Switch: drush deploy (updb + cim + cr)
 after('deploy:symlink', 'drush:deploy');
@@ -347,9 +361,13 @@ task('deploy:failed', function () {
         // Aktives Release NIEMALS löschen — rollback (fail-Hook) hat zurückgeschaltet;
         // nur aufräumen, falls noch aktiv (dann ist rollback selbst gescheitert).
         write("deploy:failed — Release war aktiv, KEIN Löschen (Sicherheit). Manuelles Runbook prüfen!");
+        run("cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
         run("rm -f {{deploy_path}}/.dep/deploy.lock");
         return;
     }
+    // Sicherheitsnetz: Wartungsmodus AUS auf dem aktiven (alten) Release —
+    // idempotent, falls maintenance:on lief, der Lauf aber vor deploy:success scheiterte.
+    run("cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
     if (test("[ -d {$releasePath} ]")) {
         run("rm -rf {$releasePath}");
         write("deploy:failed — partielles Release entfernt: {$releasePath}");

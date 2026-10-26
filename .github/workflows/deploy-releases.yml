@@ -133,34 +133,9 @@ jobs:
       - name: "START Upload"
         run: echo "=== START Upload $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
 
-      - name: rsync Release-Upload
+      - name: Upload (erledigt deploy:update_code im Rezept)
         run: |
-          REMOTE_USER="ftp9715480"
-          REMOTE_HOST="www94.world4you.com"
-          REMOTE_BASE="~/web/_deploy"
-          REMOTE_RELEASE_DIR="${REMOTE_BASE}/releases/${RELEASE_TS}"
-
-          echo "Ziel: ${REMOTE_USER}@${REMOTE_HOST}:${REMOTE_RELEASE_DIR}"
-
-          # Frischen Release-Ordner anlegen
-          ssh -o StrictHostKeyChecking=yes \
-            "${REMOTE_USER}@${REMOTE_HOST}" \
-            "mkdir -p ${REMOTE_RELEASE_DIR}"
-
-          # rsync: -r rekursiv, -l Links kopieren (nicht folgen),
-          #        -p Rechte, -t Zeitstempel, -D Devices
-          # --no-links: Symlinks NICHT folgen (Sicherheit)
-          rsync -rlptD --no-links \
-            --exclude '.git/' \
-            --exclude '.github/' \
-            --exclude 'deploy/sim/' \
-            --exclude 'deploy/tests/' \
-            --exclude 'pub/' \
-            --exclude '*.log' \
-            -e "ssh -o StrictHostKeyChecking=yes" \
-            ./ "${REMOTE_USER}@${REMOTE_HOST}:${REMOTE_RELEASE_DIR}/"
-
-          echo "Upload abgeschlossen: ${REMOTE_RELEASE_DIR}"
+          echo "Upload macht deploy:update_code (R1+R2-Mapping web/ -> watercrafthub/) - Schritt bewusst leer."
 
       - name: "ENDE Upload"
         run: echo "=== ENDE Upload $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
@@ -174,15 +149,16 @@ jobs:
       - name: "START Deployer"
         run: echo "=== START Deployer $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
 
-      - name: Deployer ausführen
+      - name: Deployer installieren (Runner-Tooling)
         run: |
-          REMOTE_USER="ftp9715480"
-          REMOTE_HOST="www94.world4you.com"
-          REMOTE_RELEASE_DIR="~/web/_deploy/releases/${RELEASE_TS}"
+          mkdir -p tools
+          composer require --working-dir=tools deployer/deployer:^8 --no-interaction --no-progress
 
-          ssh -o StrictHostKeyChecking=yes \
-            "${REMOTE_USER}@${REMOTE_HOST}" \
-            "cd ${REMOTE_RELEASE_DIR} && ~/bin/php deploy/deployer/deploy.php deploy --release=${RELEASE_TS}"
+      - name: Deployer ausfuehren (dep deploy production, Zwei-Host)
+        run: |
+          tools/vendor/bin/dep deploy production \
+            -f deploy/deployer/deploy.php \
+            -o build_path="$GITHUB_WORKSPACE"
 
       - name: "ENDE Deployer"
         run: echo "=== ENDE Deployer $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
