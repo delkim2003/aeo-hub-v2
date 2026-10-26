@@ -113,6 +113,8 @@ cp "$FIXTURE_BASE/build/watercrafthub/sites/default/default.settings.php" "$REL1
 # pub -> ../../../shared/watercrafthub/pub
 # (releases/<ts>/watercrafthub/ → ../../../ = _deploy/)
 ln -s ../../../shared/watercrafthub/pub "$REL1/watercrafthub/pub"
+# Eltern-Symlink web -> watercrafthub (Composer-Autoload referenziert web/core/ — Lauf 4)
+ln -sfn watercrafthub "$REL1/web"
 
 # settings.php -> ../../../../../shared/watercrafthub/sites/default/settings.php
 ln -s ../../../../../shared/watercrafthub/sites/default/settings.php \
@@ -138,6 +140,8 @@ cp "$FIXTURE_BASE/build_v2/watercrafthub/.htaccess" "$REL2/watercrafthub/.htacce
 cp "$FIXTURE_BASE/build_v2/watercrafthub/sites/default/default.settings.php" "$REL2/watercrafthub/sites/default/default.settings.php"
 
 ln -s ../../../shared/watercrafthub/pub "$REL2/watercrafthub/pub"
+# Eltern-Symlink web -> watercrafthub (Composer-Autoload-Invariante — Lauf 4)
+ln -sfn watercrafthub "$REL2/web"
 ln -s ../../../../../shared/watercrafthub/sites/default/settings.php \
     "$REL2/watercrafthub/sites/default/settings.php"
 ln -s ../../../../../shared/watercrafthub/sites/default/services.yml \

@@ -22,6 +22,8 @@ IMMER erster Schritt. Merken/notieren für möglichen Rollback.
 
 ```bash
 ls -t ~/web/_deploy/releases | sed -n 2p
+   **BAD_RELEASE beachten:** eine `BAD_RELEASE`-Datei im Release-Root markiert es als
+   defekt (Auto-Rollback gesetzt) → ueberspringen (sed -n 3p usw.).
 ```
 
 ---
@@ -184,3 +186,30 @@ cd ~/web/_deploy/current && ~/bin/php vendor/drush/drush/drush.php state:set sys
 
 Grundregel: Vor jedem Eingriff den Revert-Pfad kennen und dokumentieren.
 Im Zweifel: nichts tun, Philipp kontaktieren.
+
+---
+
+## 9. Stale-Lock-Notfall (bewiesen Lauf 3, 26.10.2026)
+
+**Symptom:** Neuer Deploy-Lauf scheitert sofort mit
+`Execute deploy:unlock task to unlock.`
+
+**Ursache:** Ein vorheriges Deploy ist abgestuerzt, BEVOR `deploy:failed` den Lock
+loeschen konnte.
+
+**Fix:**
+```bash
+rm -f ~/web/_deploy/.dep/deploy.lock
+```
+Danach Lauf erneut starten. Kein weiterer Eingriff noetig.
+
+---
+
+## 10. Automatismen (was die Pipeline SELBST tut — kein manuelles Eingreifen noetig)
+
+- **Fehlschlag vor/nach dem Switch:** `deploy:failed` schaltet atomar zurueck
+  (BAD_RELEASE-Markierung + `mv -T`), loescht NIE das aktive Release, raeumt Lock +
+  Wartungsmodus auf. Nur Proben nach dem Lauf-Ende machen.
+- **DB-Dump vor JEDEM Switch** (Gate G7) — automatisch.
+- **Retention:** 5 Releases, alte werden automatisch geloescht.
+- **Proben:** 16 Checks nach jedem Lauf (4 Hubs × 4 Pfade); erst danach ist er gruen.
