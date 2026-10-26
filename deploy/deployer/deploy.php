@@ -113,6 +113,10 @@ task('deploy:update_code', function () {
         . " "
         . escapeshellarg("{$user}@{$hostname}:{$releasePath}/watercrafthub/")
     );
+    // WICHTIG: Eltern-Symlink web -> watercrafthub im Release (Server-Konvention)!
+    // Composers Autoloader referenziert web/core/... (Repo-Layout) — ohne den
+    // Symlink faellt drush mit "Failed opening required .../web/core/..." tot.
+    run("cd {$releasePath} && ln -sfn watercrafthub web");
 })->desc('Rsync Runner-Build → remote releases/<ts>');
 
 // ─── deploy:cleanup — zählt nur Releases mit vendor/ ─────────────────────────
