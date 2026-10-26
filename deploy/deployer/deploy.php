@@ -67,7 +67,7 @@ set('keep_releases', 5);
 // Kein Composer auf dem Server; vendor/ kommt aus dem Runner-Build.
 
 task('deploy:vendors', function () {
-    write('deploy:vendors: NO-OP — vendor/ ist im Runner-Build enthalten.');
+    writeln('deploy:vendors: NO-OP — vendor/ ist im Runner-Build enthalten.');
 });
 
 // ─── deploy:update_code = rsync aus Runner-Build ─────────────────────────────
@@ -119,7 +119,7 @@ task('deploy:cleanup', function () {
     $keep = (int) get('keep_releases');
 
     if (count($releasesList) <= $keep) {
-        write("Cleanup: {$keep} oder weniger Releases — nichts zu löschen.");
+        writeln("Cleanup: {$keep} oder weniger Releases — nichts zu löschen.");
         return;
     }
 
@@ -134,12 +134,12 @@ task('deploy:cleanup', function () {
     $toDelete = array_slice($complete, $keep);
     foreach ($toDelete as $release) {
         run("rm -rf {{deploy_path}}/releases/{$release}");
-        write("Cleanup: release/{$release} gelöscht.");
+        writeln("Cleanup: release/{$release} gelöscht.");
     }
 
     $skipped = count($releasesList) - count($complete);
     if ($skipped > 0) {
-        write("Cleanup: {$skipped} unvollständige Release(s) übersprungen (kein vendor/).");
+        writeln("Cleanup: {$skipped} unvollständige Release(s) übersprungen (kein vendor/).");
     }
 })->desc('Cleanup: löscht nur Releases mit vendor/');
 
@@ -159,7 +159,7 @@ task('dump:pre', function () {
     if ((int) trim($bytes) <= 0) {
         throw new \RuntimeException("Dump-Gate: ~/{$file} ist leer oder fehlt — Abbruch VOR dem Switch.");
     }
-    write("Dump-Gate OK: ~/{$file} ({$bytes} Bytes)");
+    writeln("Dump-Gate OK: ~/{$file} ({$bytes} Bytes)");
 })->desc('G7: DB-Dump vor Switch, Abbruch bei leerem Dump');
 
 // ─── vendor:postcheck ────────────────────────────────────────────────────────
@@ -174,14 +174,14 @@ task('vendor:postcheck', function () {
             . "Deploy abgebrochen VOR Wartungsmodus."
         );
     }
-    write("vendor:postcheck OK — vendor/ vorhanden.");
+    writeln("vendor:postcheck OK — vendor/ vorhanden.");
 })->desc('Prüft vendor/ vor maintenance:on');
 
 // ─── maintenance:on ──────────────────────────────────────────────────────────
 
 task('maintenance:on', function () {
     run("cd {{release_path}} && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 1");
-    write("maintenance:on — Wartungsmodus aktiv.");
+    writeln("maintenance:on — Wartungsmodus aktiv.");
 })->desc('Wartungsmodus AN');
 
 // ─── maintenance:off ─────────────────────────────────────────────────────────
@@ -189,7 +189,7 @@ task('maintenance:on', function () {
 task('maintenance:off', function () {
     cd('{{deploy_path}}/current');
     run("~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0");
-    write("maintenance:off — Wartungsmodus AUS.");
+    writeln("maintenance:off — Wartungsmodus AUS.");
 })->desc('Wartungsmodus AUS');
 
 // ─── drush:deploy ────────────────────────────────────────────────────────────
@@ -198,7 +198,7 @@ task('maintenance:off', function () {
 task('drush:deploy', function () {
     cd('{{deploy_path}}/current');
     run("~/bin/php vendor/drush/drush/drush.php deploy -y");
-    write("drush:deploy abgeschlossen.");
+    writeln("drush:deploy abgeschlossen.");
 })->desc('drush deploy (updb + cim + cr)');
 
 // ─── probe:post ──────────────────────────────────────────────────────────────
@@ -271,10 +271,10 @@ task('probe:post', function () {
                     . " (erwartet: " . implode(',', $allowedCodes) . ")"
                 );
             }
-            write("Probe OK: {$url} → HTTP {$code}");
+            writeln("Probe OK: {$url} → HTTP {$code}");
         }
     }
-    write("probe:post — alle Proben bestanden (" . count($domains) * count($paths) . " Checks).");
+    writeln("probe:post — alle Proben bestanden (" . count($domains) * count($paths) . " Checks).");
 })->desc('HTTP-Proben vom Runner aus');
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -313,7 +313,7 @@ task('rollback', function () {
 
     // BAD_RELEASE im aktuellen Release markieren (wie Deployer-Default)
     run("echo 'BAD_RELEASE' > {$deployPath}/releases/{$currentRelease}/BAD_RELEASE");
-    write("BAD_RELEASE marker in releases/{$currentRelease}");
+    writeln("BAD_RELEASE marker in releases/{$currentRelease}");
 
     // Voriges Release bestimmen
     $releasesList = get('releases_list');
@@ -324,23 +324,23 @@ task('rollback', function () {
 
     // Wartungsmodus AN auf aktuellem Release
     run("cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 1");
-    write("Rollback: Wartungsmodus AN");
+    writeln("Rollback: Wartungsmodus AN");
 
     // Atomarer Switch: ln -s ... current.new && mv -T current.new current
     run("cd {$deployPath} && ln -s releases/{$previous} current.new && mv -T current.new current");
-    write("Rollback: Symlink atomar geschaltet → releases/{$previous}");
+    writeln("Rollback: Symlink atomar geschaltet → releases/{$previous}");
 
     // Cache-Rebuild auf zurückgerolltem Release
     run("cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php cr");
-    write("Rollback: Cache rebuild abgeschlossen");
+    writeln("Rollback: Cache rebuild abgeschlossen");
 
     // Wartungsmodus AUS
     run("cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0");
-    write("Rollback: Wartungsmodus AUS");
+    writeln("Rollback: Wartungsmodus AUS");
 
     // Lock entfernen
     run("rm -f {$deployPath}/.dep/deploy.lock");
-    write("Rollback abgeschlossen.");
+    writeln("Rollback abgeschlossen.");
 })->desc('Rollback: atomarer Switch auf voriges Release + Wartungsmodus');
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -356,11 +356,12 @@ fail('probe:post', 'rollback');
 task('deploy:failed', function () {
     $releasePath = get('release_path');
     $currentLink = get('current_path');
+    $deployPath = get('deploy_path');
     // ZUERST prüfen: Ist das neue Release schon AKTIV (Switch war schon)?
     if (test("[ \"\$(readlink -f {$currentLink})\" = \"\$(readlink -f {$releasePath})\" ]")) {
         // Aktives Release NIEMALS löschen — rollback (fail-Hook) hat zurückgeschaltet;
         // nur aufräumen, falls noch aktiv (dann ist rollback selbst gescheitert).
-        write("deploy:failed — Release war aktiv, KEIN Löschen (Sicherheit). Manuelles Runbook prüfen!");
+        writeln("deploy:failed — Release war aktiv, KEIN Löschen (Sicherheit). Manuelles Runbook prüfen!");
         run("cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
         run("rm -f {{deploy_path}}/.dep/deploy.lock");
         return;
@@ -370,7 +371,7 @@ task('deploy:failed', function () {
     run("cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
     if (test("[ -d {$releasePath} ]")) {
         run("rm -rf {$releasePath}");
-        write("deploy:failed — partielles Release entfernt: {$releasePath}");
+        writeln("deploy:failed — partielles Release entfernt: {$releasePath}");
     }
     // Lock auf jeden Fall entfernen
     run("rm -f {{deploy_path}}/.dep/deploy.lock");
