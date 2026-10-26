@@ -1,4 +1,11 @@
-name: Deploy to Production
+# ============================================================================
+# ABGESCHALTET 26.10.2026 (Release-Migration). GRUND: Diese rsync-in-place-
+# Pipeline schreibt durch den Docroot-Symlink INS AKTIVE RELEASE (Unveraender-
+# lichkeit kaputt). RUECKFALLEBENEN sind jetzt: Runbook-Rollback + Releases +
+# attic-Anker. Wiederherstellung NUR nach Klaerung mit Philipp: Datei wieder
+# .yml nennen. Produktiv laeuft: deploy-releases.yml (Deployer, Capistrano).
+# ============================================================================
+name: Deploy to Production (DEAKTIVIERT — schreibt durch Symlink)
 
 on:
   workflow_dispatch:
