@@ -116,7 +116,7 @@ task('deploy:update_code', function () {
     // WICHTIG: Eltern-Symlink web -> watercrafthub im Release (Server-Konvention)!
     // Composers Autoloader referenziert web/core/... (Repo-Layout) — ohne den
     // Symlink faellt drush mit "Failed opening required .../web/core/..." tot.
-    run("cd {$releasePath} && ln -sfn watercrafthub web");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$releasePath} && ln -sfn watercrafthub web");
 })->desc('Rsync Runner-Build → remote releases/<ts>');
 
 // ─── deploy:cleanup — zählt nur Releases mit vendor/ ─────────────────────────
@@ -161,7 +161,7 @@ task('dump:pre', function () {
     $deployPath = get('deploy_path');
     $ts = date('Ymd_His');
     $file = "backup_web_pre_{$ts}.sql";
-    run("cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php sql:dump --result-file=~/{$file}");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php sql:dump --result-file=~/{$file}");
     $bytes = run("stat -c %s ~/{$file} 2>/dev/null || echo 0");
     if ((int) trim($bytes) <= 0) {
         throw new \RuntimeException("Dump-Gate: ~/{$file} ist leer oder fehlt — Abbruch VOR dem Switch.");
@@ -187,7 +187,7 @@ task('vendor:postcheck', function () {
 // ─── maintenance:on ──────────────────────────────────────────────────────────
 
 task('maintenance:on', function () {
-    run("cd {{release_path}} && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 1");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {{release_path}} && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 1");
     writeln("maintenance:on — Wartungsmodus aktiv.");
 })->desc('Wartungsmodus AN');
 
@@ -204,9 +204,13 @@ task('maintenance:off', function () {
 
 task('drush:deploy', function () {
     cd('{{deploy_path}}/current');
-    run("~/bin/php vendor/drush/drush/drush.php deploy -y");
-    writeln("drush:deploy abgeschlossen.");
-})->desc('drush deploy (updb + cim + cr)');
+    // DREI direkte Aufrufe statt 'drush deploy': das Meta-Command spawnt Subprozesse
+    // ueber #!/usr/bin/env php -> System-PHP 7.2 -> Parse-Error in symfony/string.
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; ~/bin/php vendor/drush/drush/drush.php updatedb --yes");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; ~/bin/php vendor/drush/drush/drush.php config:import --yes");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; ~/bin/php vendor/drush/drush/drush.php cr");
+    writeln("drush:deploy abgeschlossen (updatedb + config:import + cr).");
+})->desc('DB-Update + Config-Import + Cache-Rebuild (direkte Aufrufe)');
 
 // ─── probe:post ──────────────────────────────────────────────────────────────
 // Proben per curl vom RUNNER aus gegen deploy/probe-expectations.txt.
@@ -330,19 +334,19 @@ task('rollback', function () {
     }
 
     // Wartungsmodus AN auf aktuellem Release
-    run("cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 1");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 1");
     writeln("Rollback: Wartungsmodus AN");
 
     // Atomarer Switch: ln -s ... current.new && mv -T current.new current
-    run("cd {$deployPath} && ln -s releases/{$previous} current.new && mv -T current.new current");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath} && ln -s releases/{$previous} current.new && mv -T current.new current");
     writeln("Rollback: Symlink atomar geschaltet → releases/{$previous}");
 
     // Cache-Rebuild auf zurückgerolltem Release
-    run("cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php cr");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php cr");
     writeln("Rollback: Cache rebuild abgeschlossen");
 
     // Wartungsmodus AUS
-    run("cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0");
     writeln("Rollback: Wartungsmodus AUS");
 
     // Lock entfernen
@@ -368,14 +372,25 @@ task('deploy:failed', function () {
     if (test("[ \"\$(readlink -f {$currentLink})\" = \"\$(readlink -f {$releasePath})\" ]")) {
         // Aktives Release NIEMALS löschen — rollback (fail-Hook) hat zurückgeschaltet;
         // nur aufräumen, falls noch aktiv (dann ist rollback selbst gescheitert).
-        writeln("deploy:failed — Release war aktiv, KEIN Löschen (Sicherheit). Manuelles Runbook prüfen!");
-        run("cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
+        // INLINE-AUTO-ROLLBACK: fail()-Hooks feuern bei After-Hook-Fehlern NICHT
+        // (bewiesen Run 40302285072) — deshalb wird hier garantiert zurueckgeschaltet.
+        $releasesList = get('releases_list');
+        $previous = $releasesList[1] ?? null;
+        if ($previous) {
+            run("echo 'BAD_RELEASE' > {$releasePath}/BAD_RELEASE");
+            run("cd {$deployPath} && ln -s releases/{$previous} current.new && mv -T current.new current");
+            run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php cr || true");
+            writeln("deploy:failed — AUTO-ROLLBACK auf releases/{$previous} (atomar).");
+        } else {
+            writeln("deploy:failed — KEIN voriges Release! Manuelles Runbook noetig.");
+        }
+        run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
         run("rm -f {{deploy_path}}/.dep/deploy.lock");
         return;
     }
     // Sicherheitsnetz: Wartungsmodus AUS auf dem aktiven (alten) Release —
     // idempotent, falls maintenance:on lief, der Lauf aber vor deploy:success scheiterte.
-    run("cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
     if (test("[ -d {$releasePath} ]")) {
         run("rm -rf {$releasePath}");
         writeln("deploy:failed — partielles Release entfernt: {$releasePath}");
