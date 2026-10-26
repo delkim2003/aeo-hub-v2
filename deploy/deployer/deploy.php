@@ -1,0 +1,329 @@
+<?php
+/**
+ * Deployer-Rezept für AEO Hub V2 (Drupal 11).
+ *
+ * Architektur: Capistrano-Muster (Deployer v8).
+ * Build: auf dem GitHub Runner (composer install, kein Composer auf W4Y).
+ * Upload: rsync --no-links in frisches releases/<ts>.
+ * Switch: mv -T (atomar, erkannt durch use_atomic_symlink).
+ * Server: World4You Shared Hosting, PHP-CLI 8.5 unter ~/bin/php.
+ * Deploy-Pfad: ~/web/_deploy (CGI-Jail-Grenze = ~/web).
+ *
+ * Plan-Referenz: PLAN_RELEASE_ARCHITEKTUR_2026-10-26.md §§2,3,5,9,12.
+ *
+ * AUFRUF DURCH CI (GitHub Actions):
+ *   dep deploy production -o build_path=../build
+ *   (build_path ist der Pfad zum lokal gebauten Tree inkl. vendor/)
+ */
+
+namespace Deployer;
+
+require 'recipe/common.php';
+
+// ─── HOST ────────────────────────────────────────────────────────────────────
+
+host('production')
+    ->set('hostname', 'www94.world4you.com')
+    ->set('remote_user', 'ftp9715480')
+    ->set('deploy_path', '~/web/_deploy')
+    ->set('bin/php', '~/bin/php');
+
+// ─── PROJEKT ─────────────────────────────────────────────────────────────────
+
+set('application', 'aeo-hub-v2');
+set('repository', ''); // kein Git-Clone remote — Build kommt vom Runner
+set('default_stage', 'production');
+
+// ─── SHARED (Symlinks aus shared/ ins Release) ───────────────────────────────
+
+set('shared_dirs', [
+    'watercrafthub/pub',
+]);
+
+set('shared_files', [
+    'watercrafthub/sites/default/settings.php',
+    'watercrafthub/sites/default/services.yml',
+    'watercrafthub/sites/default/.env',
+]);
+
+// ─── WRITABLE ────────────────────────────────────────────────────────────────
+
+set('writable_mode', 'chmod');
+set('writable_dirs', []); // alles Schreibbare liegt in shared/
+
+// ─── SYMLINK (atomar via mv -T) ──────────────────────────────────────────────
+
+set('use_atomic_symlink', true);
+
+// ─── RETENTION ───────────────────────────────────────────────────────────────
+
+set('keep_releases', 5);
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// TASK-OVERRIDES
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// ─── deploy:vendors = NO-OP ──────────────────────────────────────────────────
+// Kein Composer auf dem Server; vendor/ kommt aus dem Runner-Build.
+
+task('deploy:vendors', function () {
+    write('deploy:vendors: NO-OP — vendor/ ist im Runner-Build enthalten.');
+});
+
+// ─── deploy:update_code = rsync aus Runner-Build ─────────────────────────────
+// Flags: -rlptD --no-links (rekursiv, Links erhalten, Perms/Times, Devices,
+// keine Symlinks auflösen). build_path wird per -o build_path=... gesetzt.
+
+task('deploy:update_code', function () {
+    $buildPath = get('build_path');
+    if (!$buildPath || !is_dir($buildPath)) {
+        throw new \RuntimeException(
+            "build_path '{$buildPath}' nicht gesetzt oder kein Verzeichnis. "
+            . "Aufruf: dep deploy -o build_path=../build"
+        );
+    }
+
+    $releasePath = get('release_path');
+    $host = currentHost();
+    $user = $host->getRemoteUser();
+    $hostname = $host->getHostname();
+    $port = $host->getPort() ?: 22;
+
+    // Rsync vom Runner-Build nach remote releases/<ts>/
+    // --no-links verhindert Symlink-Following auf der Quelle.
+    runLocally(
+        "rsync -rlptD --no-links -e 'ssh -p {$port}' "
+        . escapeshellarg("{$buildPath}/")
+        . " "
+        . escapeshellarg("{$user}@{$hostname}:{$releasePath}/")
+    );
+})->desc('Rsync Runner-Build → remote releases/<ts>');
+
+// ─── deploy:cleanup — zählt nur Releases mit vendor/ ─────────────────────────
+
+task('deploy:cleanup', function () {
+    $releasesList = get('releases_list');
+    $keep = (int) get('keep_releases');
+
+    if (count($releasesList) <= $keep) {
+        write("Cleanup: {$keep} oder weniger Releases — nichts zu löschen.");
+        return;
+    }
+
+    // Filter: nur Releases mit vendor/ zählen als "komplett".
+    $complete = [];
+    foreach ($releasesList as $release) {
+        if (test("[ -d {{deploy_path}}/releases/{$release}/vendor ]")) {
+            $complete[] = $release;
+        }
+    }
+
+    $toDelete = array_slice($complete, $keep);
+    foreach ($toDelete as $release) {
+        run("rm -rf {{deploy_path}}/releases/{$release}");
+        write("Cleanup: release/{$release} gelöscht.");
+    }
+
+    $skipped = count($releasesList) - count($complete);
+    if ($skipped > 0) {
+        write("Cleanup: {$skipped} unvollständige Release(s) übersprungen (kein vendor/).");
+    }
+})->desc('Cleanup: löscht nur Releases mit vendor/');
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// CUSTOM TASKS
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// ─── vendor:postcheck ────────────────────────────────────────────────────────
+// Prüft VOR maintenance:on, ob vendor/ im Release existiert. Ohne vendor/
+// wird abgebrochen, BEVOR der Wartungsmodus aktiv ist.
+
+task('vendor:postcheck', function () {
+    $releasePath = get('release_path');
+    if (!test("[ -d {$releasePath}/vendor ]")) {
+        throw new \RuntimeException(
+            "VENDOR-POSTCHECK FEHLGESCHLAGEN: {$releasePath}/vendor existiert nicht. "
+            . "Deploy abgebrochen VOR Wartungsmodus."
+        );
+    }
+    write("vendor:postcheck OK — vendor/ vorhanden.");
+})->desc('Prüft vendor/ vor maintenance:on');
+
+// ─── maintenance:on ──────────────────────────────────────────────────────────
+
+task('maintenance:on', function () {
+    run("cd {{release_path}} && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 1");
+    write("maintenance:on — Wartungsmodus aktiv.");
+})->desc('Wartungsmodus AN');
+
+// ─── maintenance:off ─────────────────────────────────────────────────────────
+
+task('maintenance:off', function () {
+    cd('{{deploy_path}}/current');
+    run("~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0");
+    write("maintenance:off — Wartungsmodus AUS.");
+})->desc('Wartungsmodus AUS');
+
+// ─── drush:deploy ────────────────────────────────────────────────────────────
+// Führt drush deploy aus (updb + cim + cr).
+
+task('drush:deploy', function () {
+    cd('{{deploy_path}}/current');
+    run("~/bin/php vendor/drush/drush/drush.php deploy -y");
+    write("drush:deploy abgeschlossen.");
+})->desc('drush deploy (updb + cim + cr)');
+
+// ─── probe:post ──────────────────────────────────────────────────────────────
+// Proben per curl vom RUNNER aus gegen deploy/probe-expectations.txt.
+// Läuft NACH drush:deploy, VOR maintenance:off.
+
+task('probe:post', function () {
+    $expectationsFile = 'deploy/probe-expectations.txt';
+
+    if (!file_exists($expectationsFile)) {
+        throw new \RuntimeException("{$expectationsFile} nicht gefunden.");
+    }
+
+    // Feste Domain-Liste (alle Hubs)
+    $domains = [
+        'https://www.watercraft-fishing.com',
+        'https://boilies.watercraft-fishing.com',
+        'https://tackle.watercraft-fishing.com',
+        'https://schnuere.watercraft-fishing.com',
+    ];
+
+    $paths = ['/de', '/llms.txt', '/robots.txt', '/sitemap.xml'];
+
+    // Regeln aus probe-expectations.txt laden
+    // Format: <hostname-glob>: <erlaubte Codes>
+    $rules = [];
+    $lines = file($expectationsFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if ($line === '' || $line[0] === '#') {
+            continue;
+        }
+        if (preg_match('/^([^:]+):\s*(.+)$/', $line, $m)) {
+            $rules[] = [
+                'glob' => trim($m[1]),
+                'codes' => array_map('trim', explode(' ', $m[2])),
+            ];
+        }
+    }
+
+    if (empty($rules)) {
+        throw new \RuntimeException("{$expectationsFile}: keine Regeln gefunden.");
+    }
+
+    // Jede Domain gegen alle Pfade proben
+    foreach ($domains as $domain) {
+        $hostname = parse_url($domain, PHP_URL_HOST);
+
+        // Passende Regel finden (erster Match gewinnt)
+        $allowedCodes = null;
+        foreach ($rules as $rule) {
+            if (fnmatch($rule['glob'], $hostname)) {
+                $allowedCodes = $rule['codes'];
+                break;
+            }
+        }
+
+        if ($allowedCodes === null) {
+            throw new \RuntimeException("Keine Regel für Hostname: {$hostname}");
+        }
+
+        foreach ($paths as $path) {
+            $url = $domain . $path;
+            $code = trim(runLocally(
+                "curl -s -o /dev/null -w '%{http_code}' -m 20 " . escapeshellarg($url)
+            ));
+            if (!in_array($code, $allowedCodes, true)) {
+                throw new \RuntimeException(
+                    "PROBE FEHLGESCHLAGEN: {$url} → HTTP {$code}"
+                    . " (erwartet: " . implode(',', $allowedCodes) . ")"
+                );
+            }
+            write("Probe OK: {$url} → HTTP {$code}");
+        }
+    }
+    write("probe:post — alle Proben bestanden (" . count($domains) * count($paths) . " Checks).");
+})->desc('HTTP-Proben vom Runner aus');
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// HOOKS (Wartungsmodus-Reihenfolge nach §9)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// 1. VOR Switch: vendor:postcheck (blockt VOR Wartungsmodus)
+before('deploy:symlink', 'vendor:postcheck');
+
+// 2. VOR Switch: Wartungsmodus AN
+before('deploy:symlink', 'maintenance:on');
+
+// 3. NACH Switch: drush deploy (updb + cim + cr)
+after('deploy:symlink', 'drush:deploy');
+
+// 4. NACH drush deploy: HTTP-Proben (vom Runner)
+after('drush:deploy', 'probe:post');
+
+// 5. NACH deploy:success (Ende des Default-Flows): Wartungsmodus AUS
+after('deploy:success', 'maintenance:off');
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// ROLLBACK (override des Default-Tasks)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+task('rollback', function () {
+    $deployPath = get('deploy_path');
+    $currentLink = get('current_path');
+
+    // Aktuelles Release ermitteln
+    $currentRelease = basename(run("readlink -f {$currentLink}"));
+
+    // BAD_RELEASE im aktuellen Release markieren (wie Deployer-Default)
+    run("echo 'BAD_RELEASE' > {$deployPath}/releases/{$currentRelease}/BAD_RELEASE");
+    write("BAD_RELEASE marker in releases/{$currentRelease}");
+
+    // Voriges Release bestimmen
+    $releasesList = get('releases_list');
+    $previous = $releasesList[1] ?? null;
+    if (!$previous) {
+        throw new \RuntimeException("Kein voriges Release für Rollback vorhanden.");
+    }
+
+    // Wartungsmodus AN auf aktuellem Release
+    run("cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 1");
+    write("Rollback: Wartungsmodus AN");
+
+    // Atomarer Switch: ln -s ... current.new && mv -T current.new current
+    run("cd {$deployPath} && ln -s releases/{$previous} current.new && mv -T current.new current");
+    write("Rollback: Symlink atomar geschaltet → releases/{$previous}");
+
+    // Cache-Rebuild auf zurückgerolltem Release
+    run("cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php cr");
+    write("Rollback: Cache rebuild abgeschlossen");
+
+    // Wartungsmodus AUS
+    run("cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0");
+    write("Rollback: Wartungsmodus AUS");
+
+    // Lock entfernen
+    run("rm -f {$deployPath}/.dep/deploy.lock");
+    write("Rollback abgeschlossen.");
+})->desc('Rollback: atomarer Switch auf voriges Release + Wartungsmodus');
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// FAILED-HOOK — löscht unvollständiges Release
+// ═══════════════════════════════════════════════════════════════════════════════
+
+fail('deploy', 'deploy:failed');
+
+task('deploy:failed', function () {
+    $releasePath = get('release_path');
+    if (test("[ -d {$releasePath} ]")) {
+        run("rm -rf {$releasePath}");
+        write("deploy:failed — partielles Release entfernt: {$releasePath}");
+    }
+
+    // Lock auf jeden Fall entfernen
+    run("rm -f {{deploy_path}}/.dep/deploy.lock");
+})->desc('Cleanup nach Fehlschlag: partielles Release löschen');

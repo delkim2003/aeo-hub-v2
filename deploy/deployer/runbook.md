@@ -1,0 +1,186 @@
+# RUNBOOK — Ernstfall AEO Hub V2
+
+Kurzanleitung mit konkreten Befehlen (inkl. CWD). Jeder Befehl ist copy-paste-fähig.
+Vor jedem Eingriff: aktiven Stand feststellen (§1).
+
+Alle Pfade unter `~/web/_deploy/` (CGI-Jail-Grenze = `~/web`).
+`D=~/web/_deploy`, `W=$D/current` (Composer-Root des aktiven Releases).
+Drush IMMER als `~/bin/php vendor/drush/drush/drush.php` aus dem Release-Root.
+
+---
+
+## 1. Welches Release ist aktiv?
+
+```bash
+readlink -f ~/web/_deploy/current
+```
+IMMER erster Schritt. Merken/notieren für möglichen Rollback.
+
+---
+
+## 2. Vorheriges Release bestimmen
+
+```bash
+ls -t ~/web/_deploy/releases | sed -n 2p
+```
+
+---
+
+## 3. Deployer-Rollback (Sekunden, atomar, mit Wartungsmodus)
+
+Führt dasselbe Verfahren wie `dep rollback production` aus — manuell bei CI-Ausfall:
+
+```bash
+# Schritt 1: Wartungsmodus AN (auf AKTUELLEM Release)
+cd ~/web/_deploy/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 1
+
+# Schritt 2: Atomarer Switch auf voriges Release
+# VORHER: voriges Release mit §2 bestimmen!
+cd ~/web/_deploy && ln -s releases/<VORIGES_TS> current.new && mv -T current.new current
+
+# Schritt 3: Cache-Rebuild auf zurückgerolltem Release
+cd ~/web/_deploy/current && ~/bin/php vendor/drush/drush/drush.php cr
+
+# Schritt 4: Wartungsmodus AUS
+cd ~/web/_deploy/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0
+```
+
+### Ernstfall-Proben nach Rollback
+
+SOLL-Codes während Beta-Phase (anonym = 403):
+```
+www.watercraft-fishing.com/de        → 403
+boilies.watercraft-fishing.com/de    → 403
+tackle.watercraft-fishing.com/de     → 301
+schnuere.watercraft-fishing.com/de   → 403
+www.watercraft-fishing.com/llms.txt  → 403
+```
+
+Nach Beta-Freigabe: alle 200.
+
+```bash
+curl -s -o /dev/null -w '%{http_code}' https://www.watercraft-fishing.com/de
+curl -s -o /dev/null -w '%{http_code}' https://boilies.watercraft-fishing.com/de
+curl -s -o /dev/null -w '%{http_code}' https://tackle.watercraft-fishing.com/de
+curl -s -o /dev/null -w '%{http_code}' https://schnuere.watercraft-fishing.com/de
+curl -s -o /dev/null -w '%{http_code}' https://www.watercraft-fishing.com/llms.txt
+```
+
+Abweichung = sofort Status prüfen (§1), ggf. erneut rollback oder §4 (DB-Restore).
+
+---
+
+## 4. mv -T schlägt fehl (Platte voll, Permission)
+
+`mv -T` ist atomar — entweder alt oder neu. Kein Mischzustand.
+
+```bash
+# Zustand feststellen
+readlink -f ~/web/_deploy/current
+
+# Plattenplatz prüfen
+df -h ~/
+
+# Erneut versuchen, wenn Platz da
+cd ~/web/_deploy && mv -T current.new current
+
+# Wenn mv -T grundsätzlich nicht funktioniert (W4Y-Constraint): Dual-MV-Verfahren
+# ACHTUNG: 1-2 s Downtime, NICHT atomar!
+cd ~/web/_deploy && mv current current.old && mv current.new current
+# Revert des Dual-MV:
+cd ~/web/_deploy && mv current current.new && mv current.old current
+```
+
+---
+
+## 5. DB-Restore (NUR manuell — kein Automatismus!)
+
+Ablauf:
+1. ZUERST IST-Dump sichern (vor jedem DB-Eingriff)
+2. Wiederherstellungs-Dump wählen
+3. Restore + Cache-Rebuild
+4. Proben
+
+### 5a. IST-Dump sichern
+
+```bash
+cd ~/web/_deploy/current && ~/bin/php vendor/drush/drush/drush.php sql:dump --result-file=~/backup_web_pre_restore_$(date +%Y%m%d_%H%M%S).sql
+```
+
+### 5b. Wiederherstellungs-Dump wählen
+
+```bash
+ls -lt ~/backup_web_*
+```
+
+Kriterium: jüngster Dump VOR dem fehlgeschlagenen Lauf (nicht der IST-Dump von 5a).
+Die Liste zeigt alle Backups chronologisch; den zeitlich passenden wählen.
+
+### 5c. Restore
+
+```bash
+cd ~/web/_deploy/current && ~/bin/php vendor/drush/drush/drush.php sql:query --file=<DUMP_PFAD>
+cd ~/web/_deploy/current && ~/bin/php vendor/drush/drush/drush.php cr
+```
+
+### 5d. Proben nach Restore
+
+```bash
+curl -s -o /dev/null -w '%{http_code}' https://www.watercraft-fishing.com/de
+curl -s -o /dev/null -w '%{http_code}' https://boilies.watercraft-fishing.com/de
+curl -s -o /dev/null -w '%{http_code}' https://tackle.watercraft-fishing.com/de
+curl -s -o /dev/null -w '%{http_code}' https://schnuere.watercraft-fishing.com/de
+curl -s -o /dev/null -w '%{http_code}' https://www.watercraft-fishing.com/llms.txt
+```
+
+---
+
+## 6. Shared-Files-Seed (Phase 2, einmalig)
+
+**WARNUNG:** settings.php, services.yml, .env aus dem LIVE-STAND kopieren.
+NIE aus dem Git-Build (enthält DEV-Defaults!).
+
+```bash
+# Verzeichnis anlegen
+mkdir -p ~/web/_deploy/shared/watercrafthub/sites/default
+
+# settings.php (muss existieren)
+cp -a ~/web/watercrafthub/sites/default/settings.php ~/web/_deploy/shared/watercrafthub/sites/default/
+
+# services.yml (falls vorhanden)
+cp -a ~/web/watercrafthub/sites/default/services.yml ~/web/_deploy/shared/watercrafthub/sites/default/
+
+# .env (falls vorhanden)
+cp -a ~/web/watercrafthub/sites/default/.env ~/web/_deploy/shared/watercrafthub/sites/default/
+```
+
+**Prüfung nach Seed:** jedes File existiert und hat Inhalt (> 0 Bytes).
+
+```bash
+wc -c ~/web/_deploy/shared/watercrafthub/sites/default/settings.php
+wc -c ~/web/_deploy/shared/watercrafthub/sites/default/services.yml
+wc -c ~/web/_deploy/shared/watercrafthub/sites/default/.env
+```
+
+---
+
+## 7. Wartungsmodus Not-Aus (unabhängig vom Deployer-Flow)
+
+```bash
+# AN
+cd ~/web/_deploy/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 1
+
+# AUS
+cd ~/web/_deploy/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0
+```
+
+---
+
+## 8. Eskalation
+
+1. **Philipp** — per Telegram (Direktnachricht).
+2. **W4Y-Support** — Ticket-System (Zugangsdaten im Vaultwarden).
+3. Niemals „probieren" ohne dokumentierten Revert-Pfad.
+
+Grundregel: Vor jedem Eingriff den Revert-Pfad kennen und dokumentieren.
+Im Zweifel: nichts tun, Philipp kontaktieren.

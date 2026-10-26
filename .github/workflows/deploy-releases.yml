@@ -1,0 +1,266 @@
+# Deploy Release (Capistrano-Muster): Build → Upload → Deployer → Proben
+# Laeuft PARALLEL zur alten deploy.yml, ersetzt sie spaeter.
+# Alte Pipeline BLEIBT UNVERAENDERT bis zur Umschaltung.
+name: Deploy Release (Capistrano)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: '"deploy" eingeben zum Bestätigen'
+        required: true
+        default: ''
+
+# G4 Concurrency: nur EIN Release-Deploy gleichzeitig, laufendes NIE abbrechen
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build + Upload + Deployer + Proben
+    # Guard: Nur der EXAKTE Bestaetigungstext deployet (Negativbeweis spaeter)
+    if: inputs.confirm == 'deploy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+
+    steps:
+      # ─────────────────────────────────────────────────────────
+      # G1 SHA-Log: den zu deployenden Commit sichtbar machen
+      # ─────────────────────────────────────────────────────────
+      - name: "G1 SHA-Log"
+        run: |
+          echo "DEPLOY_SHA=${{ github.sha }}"
+          echo "DEPLOY_REF=${{ github.ref_name }}"
+          echo "DEPLOY_RUN=${{ github.run_id }}"
+          RELEASE_TS="$(date -u +'%Y%m%d_%H%M%S')"
+          echo "RELEASE_TS=${RELEASE_TS}"
+          echo "RELEASE_TS=${RELEASE_TS}" >> "$GITHUB_ENV"
+
+      # ─────────────────────────────────────────────────────────
+      # Checkout (SHA-Pin wie ci.yml)
+      # ─────────────────────────────────────────────────────────
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      # ─────────────────────────────────────────────────────────
+      # PHP 8.5 Setup (SHA-Pin wie ci.yml)
+      # ─────────────────────────────────────────────────────────
+      - name: Setup PHP 8.5
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          tools: composer
+
+      # ─────────────────────────────────────────────────────────
+      # Composer Cache (SHA-Pin wie ci.yml)
+      # ─────────────────────────────────────────────────────────
+      - name: Composer Cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: vendor
+          key: composer-deploy-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            composer-deploy-
+
+      # ═════════════════════════════════════════════════════════
+      # BUILD Phase (NUR Composer + Static Checks)
+      # KEIN drush/cim auf dem Runner!
+      # ═════════════════════════════════════════════════════════
+      - name: "START Build-Phase"
+        run: echo "=== START Build $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
+
+      - name: composer validate
+        run: composer validate --strict
+
+      - name: composer install (production, --no-dev)
+        run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+
+      - name: PHP Lint (custom modules/themes)
+        run: |
+          find web/modules/custom web/themes/custom -type f -name '*.php' -print0 \
+            | xargs -0 -n1 php -l \
+            | grep -v 'No syntax errors' && exit 1 || exit 0
+
+      - name: "ENDE Build-Phase"
+        run: echo "=== ENDE Build $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
+
+      # ═════════════════════════════════════════════════════════
+      # Heartbeat (Hintergrund-Loop, alle 5 Min Telegram-Ping)
+      # PID in /tmp/heartbeat.pid → Cleanup-Schritt am Ende
+      # ═════════════════════════════════════════════════════════
+      - name: "START Heartbeat"
+        run: |
+          echo "=== START Heartbeat $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
+          (
+            while true; do
+              curl -s -m 10 "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+                -d "chat_id=${TELEGRAM_CHAT_ID}" \
+                -d "text=Deploy-Lauf aktiv: Run ${{ github.run_id }} — $(date -u '+%H:%M:%S')" \
+                || true
+              sleep 300
+            done
+          ) &
+          echo $! > /tmp/heartbeat.pid
+          echo "Heartbeat gestartet (PID=$(cat /tmp/heartbeat.pid))"
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      # ═════════════════════════════════════════════════════════
+      # SSH Setup (Key aus Secrets, SHA-Pin wie deploy.yml)
+      # ═════════════════════════════════════════════════════════
+      - name: Setup SSH Agent
+        uses: webfactory/ssh-agent@dc588b651fe13675774614f8e6a936a468676387 # v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_DEPLOY_KEY }}
+
+      - name: Configure SSH Known Hosts
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" >> ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      # ═════════════════════════════════════════════════════════
+      # UPLOAD Phase
+      # rsync -rlptD --no-links in FRISCHEN Release-Ordner
+      # KEIN --delete auf Live!
+      # ═════════════════════════════════════════════════════════
+      - name: "START Upload"
+        run: echo "=== START Upload $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
+
+      - name: rsync Release-Upload
+        run: |
+          REMOTE_USER="ftp9715480"
+          REMOTE_HOST="www94.world4you.com"
+          REMOTE_BASE="~/web/_deploy"
+          REMOTE_RELEASE_DIR="${REMOTE_BASE}/releases/${RELEASE_TS}"
+
+          echo "Ziel: ${REMOTE_USER}@${REMOTE_HOST}:${REMOTE_RELEASE_DIR}"
+
+          # Frischen Release-Ordner anlegen
+          ssh -o StrictHostKeyChecking=yes \
+            "${REMOTE_USER}@${REMOTE_HOST}" \
+            "mkdir -p ${REMOTE_RELEASE_DIR}"
+
+          # rsync: -r rekursiv, -l Links kopieren (nicht folgen),
+          #        -p Rechte, -t Zeitstempel, -D Devices
+          # --no-links: Symlinks NICHT folgen (Sicherheit)
+          rsync -rlptD --no-links \
+            --exclude '.git/' \
+            --exclude '.github/' \
+            --exclude 'deploy/sim/' \
+            --exclude 'deploy/tests/' \
+            --exclude 'pub/' \
+            --exclude '*.log' \
+            -e "ssh -o StrictHostKeyChecking=yes" \
+            ./ "${REMOTE_USER}@${REMOTE_HOST}:${REMOTE_RELEASE_DIR}/"
+
+          echo "Upload abgeschlossen: ${REMOTE_RELEASE_DIR}"
+
+      - name: "ENDE Upload"
+        run: echo "=== ENDE Upload $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
+
+      # ═════════════════════════════════════════════════════════
+      # DEPLOYER Phase
+      # Rezept deploy/deployer/deploy.php (gebaut parallel)
+      # Fuehrt aus: shared-Symlinks, Wartungsmodus, Switch,
+      # drush deploy, Cleanup (siehe Plan §3/§9)
+      # ═════════════════════════════════════════════════════════
+      - name: "START Deployer"
+        run: echo "=== START Deployer $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
+
+      - name: Deployer ausführen
+        run: |
+          REMOTE_USER="ftp9715480"
+          REMOTE_HOST="www94.world4you.com"
+          REMOTE_RELEASE_DIR="~/web/_deploy/releases/${RELEASE_TS}"
+
+          ssh -o StrictHostKeyChecking=yes \
+            "${REMOTE_USER}@${REMOTE_HOST}" \
+            "cd ${REMOTE_RELEASE_DIR} && ~/bin/php deploy/deployer/deploy.php deploy --release=${RELEASE_TS}"
+
+      - name: "ENDE Deployer"
+        run: echo "=== ENDE Deployer $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
+
+      # ═════════════════════════════════════════════════════════
+      # PROBEN Phase
+      # curl-Proben gegen deploy/probe-expectations.txt
+      # Retry 2x (3 Versuche insgesamt)
+      # Erwartungen aus der Datei — NICHTS erfinden!
+      # ═════════════════════════════════════════════════════════
+      - name: "START Proben"
+        run: echo "=== START Proben $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
+
+      - name: Health Probes (Retry 2x)
+        run: |
+          # Proben-Erwartungen aus deploy/probe-expectations.txt:
+          #   tackle.*: 200 301 302 403
+          #   *: 200 403
+          # Pfade: /de /llms.txt /robots.txt /sitemap.xml
+
+          HUBS="www.watercraft-fishing.com boilies.watercraft-fishing.com tackle.watercraft-fishing.com schnuere.watercraft-fishing.com"
+          PATHS="/de /llms.txt /robots.txt /sitemap.xml"
+
+          # Erwartete Codes je Hub (gemappt aus probe-expectations.txt):
+          # tackle.* → 200,301,302,403  |  * → 200,403
+          expected_pattern() {
+            case "$1" in
+              tackle.watercraft-fishing.com) echo "200 301 302 403" ;;
+              *)                             echo "200 403" ;;
+            esac
+          }
+
+          probe() {
+            local url="$1" hub="$2"
+            local expected
+            expected=$(expected_pattern "${hub}")
+            for attempt in 1 2 3; do
+              CODE=$(curl -s -o /dev/null -w '%{http_code}' -m 20 "${url}")
+              for exp in ${expected}; do
+                if [ "${CODE}" = "${exp}" ]; then
+                  echo "  OK: ${url} → ${CODE}"
+                  return 0
+                fi
+              done
+              echo "  RETRY ${attempt}/3: ${url} → ${CODE}"
+              sleep 5
+            done
+            echo "  FAIL: ${url} → ${CODE} (erwartet: ${expected})"
+            return 1
+          }
+
+          FAILS=0
+          for HUB in ${HUBS}; do
+            for PATH_ENTRY in ${PATHS}; do
+              URL="https://${HUB}${PATH_ENTRY}"
+              if ! probe "${URL}" "${HUB}"; then
+                FAILS=$((FAILS + 1))
+              fi
+            done
+          done
+
+          echo ""
+          echo "Proben-Ergebnis: ${FAILS} Fehler"
+          exit "${FAILS}"
+
+      - name: "ENDE Proben"
+        if: always()
+        run: echo "=== ENDE Proben $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
+
+      # ═════════════════════════════════════════════════════════
+      # Heartbeat Cleanup (immer, auch bei Fehlerlauf)
+      # ═════════════════════════════════════════════════════════
+      - name: "Heartbeat Cleanup"
+        if: always()
+        run: |
+          if [ -f /tmp/heartbeat.pid ]; then
+            PID=$(cat /tmp/heartbeat.pid)
+            kill "${PID}" 2>/dev/null || true
+            echo "Heartbeat beendet (PID=${PID})"
+          fi
+          echo "=== ENDE Deploy-Run $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
