@@ -305,8 +305,10 @@ before('deploy:symlink', 'vendor:postcheck');
 // 3. NACH Switch: drush deploy (updb + cim + cr)
 after('deploy:symlink', 'drush:deploy');
 
-// 4. NACH drush deploy: HTTP-Proben (vom Runner)
-after('drush:deploy', 'probe:post');
+// 4. NACH drush deploy: ERST Wartungsmodus AUS (sonst sehen die Proben 503!),
+//    DANN HTTP-Proben gegen den echten User-Zustand.
+after('drush:deploy', 'maintenance:off');
+after('maintenance:off', 'probe:post');
 
 // 5. NACH deploy:success (Ende des Default-Flows): Wartungsmodus AUS
 after('deploy:success', 'maintenance:off');
