@@ -125,6 +125,13 @@ task('deploy:cleanup', function () {
     $releasesList = get('releases_list');
     $keep = (int) get('keep_releases');
 
+    // Dump-Rotation (G7): nur die letzten 10 ~/backup_web_pre_*.sql behalten.
+    $dumps = run("ls -t ~/backup_web_pre_*.sql 2>/dev/null | tail -n +11 || true");
+    foreach (array_filter(explode("\n", trim($dumps))) as $old) {
+        run("rm -f " . escapeshellarg(trim($old)));
+        writeln("Cleanup: Alt-Dump gelöscht (" . basename(trim($old)) . ").");
+    }
+
     if (count($releasesList) <= $keep) {
         writeln("Cleanup: {$keep} oder weniger Releases — nichts zu löschen.");
         return;
