@@ -2482,3 +2482,57 @@ function aeo_multihub_update_8034(&$sandbox): void {
     $hub->save();
   }
 }
+
+/**
+ * Baukasten 2.0: field_section_items am Paragraph frontpage_section (entity_reference → node, -1).
+ */
+function aeo_multihub_update_8035(&$sandbox): void {
+  $etm = \Drupal::entityTypeManager();
+  $fs_storage = $etm->getStorage('field_storage_config');
+  $fc_storage = $etm->getStorage('field_config');
+
+  // ── 1. Field Storage: field_section_items (entity_reference → node, cardinality -1) ──
+  if ($fs_storage->load('paragraph.field_section_items') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_section_items',
+      'entity_type' => 'paragraph',
+      'type' => 'entity_reference',
+      'settings' => [
+        'target_type' => 'node',
+      ],
+      'cardinality' => -1,
+      'translatable' => TRUE,
+    ])->save();
+  }
+
+  // ── 2. Field Config auf Bundle paragraph.frontpage_section ──
+  if ($fc_storage->load('paragraph.frontpage_section.field_section_items') === NULL) {
+    FieldConfig::create([
+      'field_storage' => $fs_storage->load('paragraph.field_section_items'),
+      'bundle' => 'frontpage_section',
+      'label' => 'Inhalt (Abschnitt)',
+      'description' => 'Optionale konkrete Auswahl von Produkten/Beiträgen für diesen Abschnitt. Leer = automatisch (Featured-Logik).',
+      'required' => FALSE,
+      'translatable' => TRUE,
+      'settings' => [
+        'handler' => 'default:node',
+        'handler_settings' => [
+          'auto_create' => FALSE,
+        ],
+      ],
+    ])->save();
+  }
+
+  // ── 3. Form-Display: field_section_items auf hidden setzen ──
+  $fd = $etm->getStorage('entity_form_display')->load('paragraph.frontpage_section.default');
+  if ($fd) {
+    $fd->setComponent('field_section_items', [
+      'type' => 'entity_reference_autocomplete',
+      'region' => 'hidden',
+    ]);
+    $fd->save();
+  }
+
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+}
