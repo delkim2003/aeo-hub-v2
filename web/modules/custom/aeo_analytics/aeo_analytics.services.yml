@@ -1,4 +1,8 @@
 services:
+
+  logger.channel.aeo_analytics:
+    parent: logger.channel_base
+    arguments: ['aeo_analytics']
   aeo_analytics.score_calculator:
     class: Drupal\aeo_analytics\Service\ScoreCalculator
     arguments: ['@config.factory']
@@ -24,6 +28,8 @@ services:
       - '@cache.default'
       - '@aeo_analytics.chat_analytics'
       - '@database'
+      - '@logger.factory'
+      - '@config.factory'
 
   aeo_analytics.teamer_login_redirect:
     class: Drupal\aeo_analytics\EventSubscriber\TeamerLoginRedirect

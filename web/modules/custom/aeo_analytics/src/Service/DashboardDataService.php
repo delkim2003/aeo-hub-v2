@@ -14,6 +14,8 @@ use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityRepositoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\node\NodeInterface;
 
 /**
@@ -46,6 +48,13 @@ final class DashboardDataService implements DashboardDataServiceInterface {
    */
   private array $requestCache = [];
 
+  /**
+   * Request-scoped JSON-LD check cache.
+   *
+   * @var array<bool>
+   */
+  private array $jsonLdCache = [];
+
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly EntityRepositoryInterface $entityRepository,
@@ -57,12 +66,14 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     private readonly CacheBackendInterface $cacheBackend,
     private readonly ChatAnalyticsServiceInterface $chatAnalytics,
     private readonly Connection $database,
+    private readonly LoggerChannelFactoryInterface $loggerFactory,
+    private readonly ConfigFactoryInterface $configFactory,
   ) {}
 
   /**
    * Retrieves a value from request cache or computes and stores it.
    */
-  private function cached(string $key, callable $fn) {
+  private function cached(string $key, callable $fn): mixed {
     if (array_key_exists($key, $this->requestCache)) {
       return $this->requestCache[$key];
     }
@@ -105,6 +116,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       $query->groupBy('n.status');
       $query->groupBy('cms.moderation_state');
       $query->addTag('node_access');
+      $query->condition('n.default_langcode', 1);
       $rows = $query->execute()->fetchAll();
 
       $perContentType = [];
@@ -193,6 +205,10 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       $scoreCount = 0;
 
       if (!empty($scoredBundles)) {
+        $config = $this->configFactory->get('aeo_hub.settings');
+        $thresholdGreen = (int) ($config->get('score_threshold_green') ?: 70);
+        $thresholdYellow = (int) ($config->get('score_threshold_yellow') ?: 40);
+
         $query = $db->select('node__field_aeo_score', 's');
         $query->join('node_field_data', 'n', 'n.nid = s.entity_id');
         $query->condition('n.type', $scoredBundles, 'IN');
@@ -201,6 +217,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
         $query->addExpression('COUNT(*)', 'cnt');
         $query->groupBy('s.field_aeo_score_value');
         $query->addTag('node_access');
+        $query->condition('n.default_langcode', 1);
         $rows = $query->execute()->fetchAll();
 
         foreach ($rows as $row) {
@@ -209,10 +226,10 @@ final class DashboardDataService implements DashboardDataServiceInterface {
           $scoreSum += $score * $cnt;
           $scoreCount += $cnt;
 
-          if ($score >= 70) {
+          if ($score >= $thresholdGreen) {
             $green += $cnt;
           }
-          elseif ($score >= 40) {
+          elseif ($score >= $thresholdYellow) {
             $yellow += $cnt;
           }
           else {
@@ -227,6 +244,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
         $noScoreQuery->isNull('s.entity_id');
         $noScoreQuery->addExpression('COUNT(*)');
         $noScoreQuery->addTag('node_access');
+        $noScoreQuery->condition('n.default_langcode', 1);
         $noScoreCount = (int) $noScoreQuery->execute()->fetchField();
         $red += $noScoreCount;
       }
@@ -251,6 +269,8 @@ final class DashboardDataService implements DashboardDataServiceInterface {
    * Gets the latest content nodes.
    */
   public function getLatestNodes(int $limit = 10): array {
+    $this->sitemapCache = $this->getSitemapCached();
+    $this->llmsTxtCache = $this->getLlmsTxtCached();
     return $this->cached(__METHOD__ . ':' . $limit, function () use ($limit) {
       $nodeStorage = $this->entityTypeManager->getStorage('node');
       $nids = $nodeStorage->getQuery()
@@ -258,9 +278,6 @@ final class DashboardDataService implements DashboardDataServiceInterface {
         ->sort('changed', 'DESC')
         ->range(0, $limit)
         ->execute();
-
-      $this->sitemapCache = $this->getSitemapCached();
-      $this->llmsTxtCache = $this->getLlmsTxtCached();
 
       $latest = [];
       if (!empty($nids)) {
@@ -474,13 +491,17 @@ final class DashboardDataService implements DashboardDataServiceInterface {
    * Checks if a node has valid JSON-LD output.
    */
   private function checkJsonLd(NodeInterface $node): bool {
+    $nid = (int) $node->id();
+    if (array_key_exists($nid, $this->jsonLdCache)) {
+      return $this->jsonLdCache[$nid];
+    }
     try {
       $json = $this->jsonLdGenerator->generateForNode($node);
-      return $json !== '' && json_decode($json) !== NULL;
+      return $this->jsonLdCache[$nid] = ($json !== '' && json_decode($json) !== NULL);
     }
     catch (\Throwable $e) {
-      \Drupal::logger('aeo_analytics')->warning('JSON-LD check failed: @msg', ['@msg' => $e->getMessage()]);
-      return FALSE;
+      $this->loggerFactory->get('aeo_analytics')->warning('JSON-LD check failed: @msg', ['@msg' => $e->getMessage()]);
+      return $this->jsonLdCache[$nid] = FALSE;
     }
   }
 
@@ -513,7 +534,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
         return $this->chatAnalytics->getStats(30);
       }
       catch (\Throwable $e) {
-        \Drupal::logger('aeo_analytics')->warning('Chat analytics stats failed: @msg', ['@msg' => $e->getMessage()]);
+        $this->loggerFactory->get('aeo_analytics')->warning('Chat analytics stats failed: @msg', ['@msg' => $e->getMessage()]);
         return [];
       }
     });
@@ -528,7 +549,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
         return $this->chatAnalytics->generateBusinessReport(30);
       }
       catch (\Throwable $e) {
-        \Drupal::logger('aeo_analytics')->warning('Chat analytics stats failed: @msg', ['@msg' => $e->getMessage()]);
+        $this->loggerFactory->get('aeo_analytics')->warning('Chat analytics stats failed: @msg', ['@msg' => $e->getMessage()]);
         return [];
       }
     });
@@ -543,7 +564,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
         return $this->llmTracker->getStats();
       }
       catch (\Throwable $e) {
-        \Drupal::logger('aeo_analytics')->warning('LLM tracker stats failed: @msg', ['@msg' => $e->getMessage()]);
+        $this->loggerFactory->get('aeo_analytics')->warning('LLM tracker stats failed: @msg', ['@msg' => $e->getMessage()]);
         return ['total_calls' => 0, 'total_tokens' => 0, 'avg_duration' => 0.0];
       }
     });
@@ -561,7 +582,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
         return array_slice($this->llmTracker->getRecords(), 0, $limit);
       }
       catch (\Throwable $e) {
-        \Drupal::logger('aeo_analytics')->warning('Chat analytics stats failed: @msg', ['@msg' => $e->getMessage()]);
+        $this->loggerFactory->get('aeo_analytics')->warning('Chat analytics stats failed: @msg', ['@msg' => $e->getMessage()]);
         return [];
       }
     });
