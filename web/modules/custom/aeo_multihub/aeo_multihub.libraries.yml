@@ -33,3 +33,11 @@ aeo-social:
       css/aeo-social.css: {}
   dependencies:
     - core/drupal
+
+baukasten:
+  version: 1.x
+  css:
+    theme:
+      css/baukasten.css: {}
+  dependencies:
+    - core/drupal

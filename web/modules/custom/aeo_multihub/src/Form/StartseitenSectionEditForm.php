@@ -142,6 +142,8 @@ final class StartseitenSectionEditForm extends FormBase {
       '@label' => $aeo_hub->label(),
     ]);
 
+    $form['#attached']['library'][] = 'aeo_multihub/baukasten';
+
     $form['type_info'] = [
       '#markup' => '<p><strong>' . $this->t('Typ:') . '</strong> ' . $type_label . '</p>',
     ];

@@ -1,0 +1,170 @@
+/**
+ * @file
+ * Baukasten Styles – Startseiten-Section-Formular (Add/Edit).
+ * Design-Tokens aus freigegebenem Stitch-Screen.
+ */
+
+/* Design-Tokens */
+:root {
+  --baukasten-canvas: #F8FAFC;
+  --baukasten-card-bg: #FFFFFF;
+  --baukasten-border: #E2E8F0;
+  --baukasten-border-hover: #CBD5E1;
+  --baukasten-radius-card: 1rem;
+  --baukasten-radius-btn: 0.5rem;
+  --baukasten-radius-radio: 0.25rem;
+  --baukasten-padding-card: 1.5rem;
+  --baukasten-shadow-default: 0 1px 3px 0 rgba(15,23,42,.04), 0 1px 2px -1px rgba(15,23,42,.02);
+  --baukasten-shadow-hover: 0 4px 6px -1px rgba(15,23,42,.05), 0 2px 4px -2px rgba(15,23,42,.03);
+  --baukasten-accent: #0D9488;
+  --baukasten-accent-hover: #0F766E;
+  --baukasten-focus-ring: 0 0 0 3px rgba(13,148,136,.25);
+  --baukasten-label: #334155;
+  --baukasten-text: #0F172A;
+  --baukasten-help: #64748B;
+  --baukasten-sketch-fg: #CBD5E1;
+  --baukasten-sketch-fill: #94A3B8;
+  --baukasten-gap: 1rem;
+}
+
+/* Grid für Typ-Auswahl */
+.section-type-selection {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--baukasten-gap);
+  margin-bottom: calc(var(--baukasten-gap) * 2);
+}
+
+/* Karten-Wrapper */
+.section-type-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--baukasten-card-bg);
+  border: 1px solid var(--baukasten-border);
+  border-radius: var(--baukasten-radius-card);
+  padding: var(--baukasten-padding-card);
+  box-shadow: var(--baukasten-shadow-default);
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.section-type-card:hover {
+  box-shadow: var(--baukasten-shadow-hover);
+  border-color: var(--baukasten-border-hover);
+}
+
+/* Ausgewählte Karte */
+.section-type-card:has(input:checked) {
+  border-color: var(--baukasten-accent);
+}
+
+.section-type-card:has(input:checked) .section-type-card__label {
+  color: var(--baukasten-accent);
+}
+
+/* Radio-Input sichtbar oben links */
+.section-type-card__radio {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--baukasten-border-hover);
+  border-radius: var(--baukasten-radius-radio);
+  background: var(--baukasten-card-bg);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.section-type-card__radio:checked {
+  background: var(--baukasten-accent);
+  border-color: var(--baukasten-accent);
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="white"><path d="M13.5 3.5L6 11 2.5 7.5l1-1L6 9l6.5-6.5z"/></svg>');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 0.875rem;
+}
+
+.section-type-card__radio:focus {
+  outline: none;
+  box-shadow: var(--baukasten-focus-ring);
+}
+
+/* Layout-Skizze */
+.section-type-card__sketch {
+  width: 100%;
+  height: 90px;
+  margin-bottom: 1rem;
+  color: currentColor;
+}
+
+.section-type-card__sketch svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Label */
+.section-type-card__label {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--baukasten-label);
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+  transition: color 0.15s ease;
+}
+
+/* Beschreibung */
+.section-type-card__description {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 0.875rem;
+  color: var(--baukasten-help);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Hilfszeile unter dem Grid */
+.section-type-selection-hint {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 0.875rem;
+  color: var(--baukasten-help);
+  margin-top: calc(var(--baukasten-gap) * -1);
+  margin-bottom: var(--baukasten-gap);
+}
+
+/* Button-Styles */
+.form-actions .button--primary,
+.form-actions input[type="submit"] {
+  background: var(--baukasten-accent);
+  color: white;
+  border: none;
+  border-radius: var(--baukasten-radius-btn);
+  padding: 0.625rem 1.25rem;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.form-actions .button--primary:hover,
+.form-actions input[type="submit"]:hover {
+  background: var(--baukasten-accent-hover);
+}
+
+.form-actions .button--primary:focus,
+.form-actions input[type="submit"]:focus {
+  outline: none;
+  box-shadow: var(--baukasten-focus-ring);
+}
+
+.form-actions .button {
+  border-radius: var(--baukasten-radius-btn);
+  padding: 0.625rem 1.25rem;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 500;
+}
