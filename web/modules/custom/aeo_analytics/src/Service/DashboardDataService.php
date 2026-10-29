@@ -196,6 +196,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
         $query = $db->select('node__field_aeo_score', 's');
         $query->join('node_field_data', 'n', 'n.nid = s.entity_id');
         $query->condition('n.type', $scoredBundles, 'IN');
+        $query->condition('n.status', 1);
         $query->addField('s', 'field_aeo_score_value', 'score');
         $query->addExpression('COUNT(*)', 'cnt');
         $query->groupBy('s.field_aeo_score_value');
@@ -222,6 +223,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
         $noScoreQuery = $db->select('node_field_data', 'n');
         $noScoreQuery->leftJoin('node__field_aeo_score', 's', 's.entity_id = n.nid');
         $noScoreQuery->condition('n.type', $scoredBundles, 'IN');
+        $noScoreQuery->condition('n.status', 1);
         $noScoreQuery->isNull('s.entity_id');
         $noScoreQuery->addExpression('COUNT(*)');
         $noScoreQuery->addTag('node_access');
