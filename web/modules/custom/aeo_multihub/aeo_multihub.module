@@ -1262,6 +1262,23 @@ function aeo_multihub_form_alter(&$form, FormStateInterface $form_state, $form_i
   }
   if (isset($form['account']['pass'])) {
     $form['account']['pass']['#title'] = t('Neues Passwort');
-    $form['account']['pass']['#description'] = t('So änderst du dein Passwort: Neues Passwort in beide Felder eingeben (müssen übereinstimmen) und unten auf „Speichern" klicken. Dein bisheriges Passwort ist nicht nötig.');
+    $form['account']['pass']['#description'] = t('So änderst du dein Passwort: Neues Passwort in beide Felder eingeben (müssen übereinstimmen) und unten auf „Speichern\" klicken. Dein bisheriges Passwort ist nicht nötig.');
   }
+}
+
+/**
+ * Implements hook_entity_operation() — "Startseite gestalten" je Hub-Zeile.
+ *
+ * ACHTUNG: KEINE Return-Type-Deklaration (Drupal erkennt Hooks sonst nicht).
+ */
+function aeo_multihub_entity_operation($entity, $cacheability) {
+  $operations = [];
+  if ($entity->getEntityTypeId() === 'aeo_hub') {
+    $operations['startseite'] = [
+      'title' => t('Startseite gestalten'),
+      'weight' => 5,
+      'url' => \Drupal\Core\Url::fromRoute('entity.aeo_hub.startseite_builder', ['aeo_hub' => $entity->id()]),
+    ];
+  }
+  return $operations;
 }

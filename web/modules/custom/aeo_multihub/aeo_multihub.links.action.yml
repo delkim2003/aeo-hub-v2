@@ -8,7 +8,7 @@ entity.aeo_hub.startseite_builder:
   route_name: entity.aeo_hub.startseite_builder
   title: 'Startseite gestalten'
   appears_on:
-    - entity.aeo_hub.collection
+    - entity.aeo_hub.edit_form
   weight: 5
 
 promotion_add_action:
