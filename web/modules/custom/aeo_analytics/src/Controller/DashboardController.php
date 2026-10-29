@@ -100,7 +100,7 @@ final class DashboardController extends ControllerBase {
         'contexts' => ['session'],
         'tags' => array_merge(
           ['node_list', 'aeo_hub_crawler_stats'],
-          array_map(fn($b) => "node_list:$b", array_keys($data['contentTypes'] ?? [])),
+          array_map(fn($b) => "node_list:$b", array_column($data['contentTypes'] ?? [], 'id')),
         ),
         'max-age' => 300,
       ],
