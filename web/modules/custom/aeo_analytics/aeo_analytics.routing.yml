@@ -56,11 +56,3 @@ aeo_analytics.teamer_dashboard:
   options:
     _admin_route: TRUE
 
-aeo_analytics.chat_report_refresh:
-  path: '/admin/aeo/dashboard/chat-refresh'
-  defaults:
-    _controller: '\Drupal\aeo_analytics\Controller\DashboardController::refreshChatReport'
-    _title: 'Chat-Bericht aktualisieren'
-  requirements:
-    _permission: 'view aeo dashboard'
-  methods: [POST]

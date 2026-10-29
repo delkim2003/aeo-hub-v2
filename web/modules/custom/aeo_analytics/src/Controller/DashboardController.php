@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_analytics\Controller;
 
-use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\aeo_analytics\Form\ChatRefreshForm;
 use Drupal\aeo_analytics\Form\ChatReportPdfForm;
 use Drupal\aeo_sov\Service\SovAggregatorInterface;
 use Drupal\aeo_analytics\Service\ChatAnalyticsServiceInterface;
@@ -31,8 +31,7 @@ final class DashboardController extends ControllerBase {
     private readonly ChatAnalyticsServiceInterface $chatAnalytics,
     private readonly StateInterface $state,
     private readonly DateFormatterInterface $dateFormatter,
-    private readonly CsrfTokenGenerator $csrfToken,
-    EntityTypeManagerInterface $entity_type_manager,
+      EntityTypeManagerInterface $entity_type_manager,
   ) {
     $this->entityTypeManager = $entity_type_manager;
   }
@@ -47,7 +46,6 @@ final class DashboardController extends ControllerBase {
       $container->get('aeo_analytics.chat_analytics'),
       $container->get('state'),
       $container->get('date.formatter'),
-      $container->get('csrf_token'),
       $container->get('entity_type.manager'),
     );
   }
@@ -243,12 +241,7 @@ final class DashboardController extends ControllerBase {
       'refresh' => [
         '#type' => 'container',
         '#attributes' => ['class' => ['aeo-chat-refresh']],
-        'link' => [
-          '#type' => 'link',
-          '#title' => $this->t('Bericht aktualisieren'),
-          '#url' => Url::fromRoute('aeo_analytics.chat_report_refresh'),
-          '#attributes' => ['class' => ['button', 'aeo-chat-refresh-btn']],
-        ],
+        'form' => $this->formBuilder()->getForm(ChatRefreshForm::class),
       ],
       'pdf_form' => [
         '#type' => 'container',
@@ -551,31 +544,6 @@ final class DashboardController extends ControllerBase {
     }
 
     return $build;
-  }
-
-  /**
-   * Refreshes the chat report via POST (with CSRF validation).
-   */
-  public function refreshChatReport(Request $request): RedirectResponse {
-    // CSRF validation.
-    $token = $request->request->get('form_token', '');
-    if (!$this->csrfToken->validate($token, 'aeo_chat_refresh')) {
-      $this->messenger()->addError($this->t('Ungültiges Sicherheitstoken.'));
-      return new RedirectResponse(Url::fromRoute('aeo_analytics.dashboard')->toString());
-    }
-    $lastRefresh = (int) $this->state->get('aeos_chat_refresh_last', 0);
-    $now = \time();
-
-    if ($lastRefresh > 0 && ($now - $lastRefresh) < 6 * 3600) {
-      $this->messenger()->addStatus($this->t('Bericht wurde vor weniger als 6 Stunden aktualisiert.'));
-    }
-    else {
-      $this->chatAnalytics->generateBusinessReport(30, TRUE);
-      $this->state->set('aeos_chat_refresh_last', $now);
-      $this->messenger()->addStatus($this->t('Bericht aktualisiert.'));
-    }
-
-    return new RedirectResponse(Url::fromRoute('aeo_analytics.dashboard')->toString());
   }
 
   /**
