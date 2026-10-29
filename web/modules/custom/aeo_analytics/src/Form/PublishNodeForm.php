@@ -20,7 +20,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 final class PublishNodeForm extends FormBase {
 
   public function __construct(
-    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private EntityTypeManagerInterface $entityTypeManager,
   ) {}
 
   /**
