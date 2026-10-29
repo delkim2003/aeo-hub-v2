@@ -92,7 +92,7 @@ final class PublishNodeForm extends FormBase {
     // Guard: needs_review -> published ODER draft -> published (Admin).
     // Die jeweilige Transition-Permission wird als Defense-in-Depth geprüft
     // (die Route prüft ebenfalls).
-    $state = $node->hasField('moderation_state') ? (string) $node->moderation_state->value : '';
+    $state = $node->hasField('moderation_state') ? $node->get('moderation_state')->value : '';
     $canPublish = ($state === 'needs_review'
         && $this->currentUser()->hasPermission('use editorial transition needs_review_published'))
       || ($state === 'draft'

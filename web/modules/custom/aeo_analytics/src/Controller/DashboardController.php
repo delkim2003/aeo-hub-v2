@@ -188,7 +188,7 @@ final class DashboardController extends ControllerBase {
       ? ' <span class="aeo-chat-report-badge aeo-chat-report-badge--' . htmlspecialchars($reportType) . '">' . $reportTypeLabel . '</span>'
       : '';
 
-    return [
+    $section = [
       '#type' => 'details',
       '#title' => $this->t('KI-Chat-Analyse (30 Tage)'),
       '#open' => TRUE,
@@ -233,14 +233,30 @@ final class DashboardController extends ControllerBase {
       'refresh' => [
         '#type' => 'container',
         '#attributes' => ['class' => ['aeo-chat-refresh']],
-        'form' => $this->formBuilder()->getForm(ChatRefreshForm::class),
       ],
       'pdf_form' => [
         '#type' => 'container',
         '#attributes' => ['class' => ['aeo-chat-pdf-form']],
-        'form' => $this->formBuilder()->getForm(ChatReportPdfForm::class),
       ],
     ];
+
+    try {
+      $section['refresh']['form'] = $this->formBuilder()->getForm(ChatRefreshForm::class);
+    }
+    catch (\Throwable $e) {
+      $this->messenger()->addWarning($this->t('Chat-Refresh-Formular konnte nicht geladen werden: @error', ['@error' => $e->getMessage()]));
+      $section['refresh']['form'] = ['#markup' => ''];
+    }
+
+    try {
+      $section['pdf_form']['form'] = $this->formBuilder()->getForm(ChatReportPdfForm::class);
+    }
+    catch (\Throwable $e) {
+      $this->messenger()->addWarning($this->t('Chat-Report-PDF-Formular konnte nicht geladen werden: @error', ['@error' => $e->getMessage()]));
+      $section['pdf_form']['form'] = ['#markup' => ''];
+    }
+
+    return $section;
   }
 
   /**

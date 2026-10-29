@@ -12,6 +12,8 @@ use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\PageCache\ResponsePolicyInterface;
 use Drupal\Core\Url;
+use Drupal\Core\Block\BlockManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -24,6 +26,9 @@ final class TeamerDashboardController extends ControllerBase {
     private readonly ResponsePolicyInterface $pageCacheKillSwitch,
     private readonly CreditServiceInterface $creditService,
     private readonly LeaderboardService $leaderboardService,
+    private readonly BlockManagerInterface $blockManager,
+    private readonly LoggerInterface $analyticsLogger,
+    private readonly LoggerInterface $feedbackLogger,
     EntityTypeManagerInterface $entity_type_manager,
   ) {
     $this->entityTypeManager = $entity_type_manager;
@@ -38,6 +43,9 @@ final class TeamerDashboardController extends ControllerBase {
       $container->get('page_cache_kill_switch'),
       $container->get('aeo_challenges.credit_service'),
       $container->get('aeo_challenges.leaderboard_service'),
+      $container->get('plugin.manager.block'),
+      $container->get('logger.channel.aeo_analytics'),
+      $container->get('logger.channel.aeo_feedback'),
       $container->get('entity_type.manager'),
     );
   }
@@ -165,13 +173,13 @@ final class TeamerDashboardController extends ControllerBase {
     ];
     // Block „Naechste Teamer-Termine" (aeo_teamer_terms) inline rendern.
     try {
-      $block_manager = \Drupal::service('plugin.manager.block');
+      $block_manager = $this->blockManager;
       if ($block_manager->hasDefinition('next_termine_block')) {
         $build['challenges']['termine_block'] = $block_manager->createInstance('next_termine_block')->build();
       }
     }
     catch (\Throwable $e) {
-      \Drupal::logger('aeo_analytics')->error('NextTermineBlock-Render fehlgeschlagen: @m', ['@m' => $e->getMessage()]);
+      $this->analyticsLogger->error('NextTermineBlock-Render fehlgeschlagen: @m', ['@m' => $e->getMessage()]);
     }
 
     // Inline leaderboard (top 5).
@@ -250,7 +258,7 @@ final class TeamerDashboardController extends ControllerBase {
     ];
 
     // ── Feedback & Fragen ───────────────────────────────────────────
-    if (\Drupal::currentUser()->hasPermission('submit team feedback')) {
+    if ($this->currentUser()->hasPermission('submit team feedback')) {
       $build['feedback'] = [
         '#type' => 'details',
         '#title' => 'Feedback & Fragen',
@@ -261,10 +269,10 @@ final class TeamerDashboardController extends ControllerBase {
         '#markup' => '<p>Anregungen, Bugs, Produktprobleme oder Fragen? Schreib uns direkt — das Team liest jede Nachricht.</p>',
       ];
       try {
-        $build['feedback']['form'] = \Drupal::service('form_builder')->getForm('Drupal\aeo_feedback\Form\FeedbackForm');
+        $build['feedback']['form'] = $this->formBuilder()->getForm('Drupal\aeo_feedback\Form\FeedbackForm');
       }
       catch (\Throwable $e) {
-        \Drupal::logger('aeo_feedback')->error('Feedback-Formular konnte nicht geladen werden: @message (@class in @file:@line)', [
+        $this->feedbackLogger->error('Feedback-Formular konnte nicht geladen werden: @message (@class in @file:@line)', [
           '@message' => $e->getMessage() ?: '(leere Message)',
           '@class' => get_class($e),
           '@file' => $e->getFile(),
