@@ -683,6 +683,10 @@ function aeo_theme_get_active_promotions(string $hub_id = 'default'): array {
     ->condition('status', 1)
     ->condition('field_promo_active', 1)
     ->sort('created', 'DESC')
+    // Opt-Out der Hub-Isolation (aeo_multihub_entity_query_alter): der
+    // Aktionen-Slider ist per Design hub-uebergreifend (default = Dach-Hub),
+    // siehe OR-Gruppe unten. Ohne Tag verschwindet der Slider auf Sub-Hubs.
+    ->addTag('aeo_hub_cross_hub')
     ->accessCheck(TRUE);
 
   // Multi-Hub: eigene Promotionen des Hubs PLUS globale des default-Hubs
