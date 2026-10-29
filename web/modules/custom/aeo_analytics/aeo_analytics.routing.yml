@@ -39,7 +39,7 @@ aeo_analytics.dashboard_publish:
     _form: '\Drupal\aeo_analytics\Form\PublishNodeForm'
     _title: 'Veröffentlichen'
   requirements:
-    _permission: 'use editorial transition needs_review_published'
+    _permission: 'use editorial transition needs_review_published+use editorial transition draft_published'
     node: '\d+'
   options:
     parameters:
