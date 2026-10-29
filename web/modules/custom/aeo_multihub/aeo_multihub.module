@@ -1269,7 +1269,16 @@ function aeo_multihub_form_alter(&$form, FormStateInterface $form_state, $form_i
 /**
  * Implements hook_entity_operation() — "Startseite gestalten" je Hub-Zeile.
  *
- * ACHTUNG: KEINE Return-Type-Deklaration (Drupal erkennt Hooks sonst nicht).
+ * ACHTUNG: KEINE native Return-Type-Deklaration (Drupal erkennt Hooks sonst
+ * nicht) — Typen kommen als PHPDoc (PHPStan-konform).
+ *
+ * @param \Drupal\Core\Entity\EntityInterface $entity
+ *   The entity the operations are built for.
+ * @param \Drupal\Core\Cache\CacheableMetadata $cacheability
+ *   The cacheability metadata.
+ *
+ * @return array<string, array<string, mixed>>
+ *   The operation links, keyed by operation name.
  */
 function aeo_multihub_entity_operation($entity, $cacheability) {
   $operations = [];
