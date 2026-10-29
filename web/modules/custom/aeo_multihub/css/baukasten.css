@@ -325,3 +325,137 @@
   margin-top: 0.5rem;
   font-style: italic;
 }
+
+/* Builder-Grid (Startseiten-Liste + Vorschau) */
+.baukasten-builder {
+  display: grid;
+  grid-template-columns: 1fr minmax(320px, 480px);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 1024px) {
+  .baukasten-builder {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Vorschau-Panel für Startseite (rechts, sticky) */
+.baukasten-frontpreview {
+  position: sticky;
+  top: 1rem;
+  background: #E2E8F0;
+  border: 1px solid var(--baukasten-border);
+  border-radius: 0.75rem;
+  padding: var(--baukasten-padding-card);
+  box-shadow: var(--baukasten-shadow-default);
+}
+
+.baukasten-frontpreview__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.baukasten-frontpreview__title {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--baukasten-label);
+  margin: 0;
+}
+
+/* Device-Toggle (Desktop | Handy) */
+.baukasten-frontpreview__toggle {
+  display: inline-flex;
+  border: 1px solid var(--baukasten-border);
+  border-radius: var(--baukasten-radius-btn);
+  overflow: hidden;
+  background: var(--baukasten-card-bg);
+}
+
+.baukasten-frontpreview__toggle-btn {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.375rem 0.75rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--baukasten-label);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.baukasten-frontpreview__toggle-btn:hover {
+  background: rgba(13, 148, 136, 0.05);
+}
+
+.baukasten-frontpreview__toggle-btn.is-active {
+  background: var(--baukasten-accent);
+  color: white;
+}
+
+.baukasten-frontpreview__toggle-btn:focus {
+  outline: none;
+  box-shadow: inset var(--baukasten-focus-ring);
+}
+
+/* Browser-Rahmen */
+.baukasten-frontpreview__browser {
+  background: var(--baukasten-card-bg);
+  border: 1px solid var(--baukasten-border);
+  border-radius: 0.75rem;
+  padding: 1rem 1rem 0;
+  margin-bottom: 1rem;
+  box-shadow: var(--baukasten-shadow-default);
+}
+
+.baukasten-frontpreview__browser-chrome {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-bottom: 1rem;
+}
+
+.baukasten-frontpreview__browser-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #CBD5E1;
+}
+
+.baukasten-frontpreview__iframe-wrapper {
+  width: 100%;
+  transition: width 0.3s ease;
+}
+
+.baukasten-frontpreview__iframe-wrapper.is-mobile {
+  width: 375px;
+  margin: 0 auto;
+}
+
+.baukasten-frontpreview__iframe {
+  width: 100%;
+  height: 640px;
+  border: none;
+  display: block;
+  background: white;
+}
+
+/* Hinweiszeile unten */
+.baukasten-frontpreview__hint {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 0.875rem;
+  color: var(--baukasten-help);
+  line-height: 1.5;
+}
+
+.baukasten-frontpreview__hint-link {
+  color: var(--baukasten-accent);
+  text-decoration: none;
+}
+
+.baukasten-frontpreview__hint-link:hover {
+  text-decoration: underline;
+}

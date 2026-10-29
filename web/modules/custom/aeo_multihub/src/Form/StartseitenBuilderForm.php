@@ -70,19 +70,31 @@ final class StartseitenBuilderForm extends FormBase {
       '@label' => $aeo_hub->label(),
     ]);
 
-    $form['description'] = [
+    // Attach baukasten library.
+    $form['#attached']['library'][] = 'aeo_multihub/baukasten';
+
+    // Grid-Container für Builder + Vorschau.
+    $form['#attributes']['class'][] = 'baukasten-builder';
+
+    // Linke Spalte: Sektionsliste.
+    $form['left'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['baukasten-builder__left']],
+    ];
+
+    $form['left']['description'] = [
       '#type' => 'container',
       '#attributes' => ['class' => ['form-description']],
     ];
-    $form['description']['title'] = [
+    $form['left']['description']['title'] = [
       '#markup' => '<strong>' . $this->t('Abschnitte deiner Startseite') . '</strong>',
     ];
-    $form['description']['text'] = [
+    $form['left']['description']['text'] = [
       '#markup' => '<p>' . $this->t('Reihenfolge ändern per Ziehen am Griff, danach speichern.') . '</p>',
     ];
 
     // Add section button.
-    $form['add_section'] = [
+    $form['left']['add_section'] = [
       '#type' => 'link',
       '#title' => $this->t('+ Abschnitt hinzufügen'),
       '#url' => Url::fromRoute('entity.aeo_hub.startseite_section_add', [
@@ -100,7 +112,7 @@ final class StartseitenBuilderForm extends FormBase {
     }
 
     // Build table.
-    $form['sections'] = [
+    $form['left']['sections'] = [
       '#type' => 'table',
       '#header' => [
         '',
@@ -159,31 +171,31 @@ final class StartseitenBuilderForm extends FormBase {
       $type_label = self::SECTION_TYPE_LABELS[$section_type] ?? $section_type;
       $title_display = $section_title ?: $this->t('Ohne Titel');
 
-      $form['sections'][$paragraph_id]['#attributes']['class'][] = 'draggable';
-      $form['sections'][$paragraph_id]['#weight'] = $weight;
+      $form['left']['sections'][$paragraph_id]['#attributes']['class'][] = 'draggable';
+      $form['left']['sections'][$paragraph_id]['#weight'] = $weight;
 
       // Drag handle.
-      $form['sections'][$paragraph_id]['drag'] = [
+      $form['left']['sections'][$paragraph_id]['drag'] = [
         '#plain_text' => '',
       ];
 
       // Type.
-      $form['sections'][$paragraph_id]['type'] = [
+      $form['left']['sections'][$paragraph_id]['type'] = [
         '#plain_text' => (string) $type_label,
       ];
 
       // Title.
-      $form['sections'][$paragraph_id]['title'] = [
+      $form['left']['sections'][$paragraph_id]['title'] = [
         '#plain_text' => (string) $title_display,
       ];
 
       // Items count.
-      $form['sections'][$paragraph_id]['items'] = [
+      $form['left']['sections'][$paragraph_id]['items'] = [
         '#markup' => (string) $items_label,
       ];
 
       // Edit link.
-      $form['sections'][$paragraph_id]['actions'] = [
+      $form['left']['sections'][$paragraph_id]['actions'] = [
         '#type' => 'link',
         '#title' => $this->t('Bearbeiten'),
         '#url' => Url::fromRoute('entity.aeo_hub.startseite_section_edit', [
@@ -193,14 +205,14 @@ final class StartseitenBuilderForm extends FormBase {
       ];
 
       // Remove checkbox.
-      $form['sections'][$paragraph_id]['remove'] = [
+      $form['left']['sections'][$paragraph_id]['remove'] = [
         '#type' => 'checkbox',
         '#title' => $this->t('Entfernen'),
         '#title_display' => 'invisible',
       ];
 
       // Weight.
-      $form['sections'][$paragraph_id]['weight'] = [
+      $form['left']['sections'][$paragraph_id]['weight'] = [
         '#type' => 'weight',
         '#title' => $this->t('Gewichtung'),
         '#title_display' => 'invisible',
@@ -212,23 +224,108 @@ final class StartseitenBuilderForm extends FormBase {
     }
 
     // Actions.
-    $form['actions'] = [
+    $form['left']['actions'] = [
       '#type' => 'actions',
     ];
 
-    $form['actions']['submit'] = [
+    $form['left']['actions']['submit'] = [
       '#type' => 'submit',
       '#value' => $this->t('Reihenfolge speichern'),
       '#button_type' => 'primary',
     ];
 
-    $form['actions']['remove_selected'] = [
+    $form['left']['actions']['remove_selected'] = [
       '#type' => 'submit',
       '#value' => $this->t('Ausgewählte entfernen'),
       '#submit' => ['::removeSelected'],
     ];
 
+    // Rechte Spalte: Vorschau-Panel.
+    $form['right'] = $this->buildPreviewPanel($aeo_hub);
+
     return $form;
+  }
+
+  /**
+   * Builds the preview panel for the hub frontpage.
+   */
+  private function buildPreviewPanel(Hub $aeo_hub): array {
+    // Determine preview URL.
+    $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    $preview_url = '/' . $language;
+
+    $panel = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['baukasten-frontpreview']],
+    ];
+
+    // Header: Titel + Device-Toggle.
+    $panel['header'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['baukasten-frontpreview__header']],
+    ];
+
+    $panel['header']['title'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'h3',
+      '#value' => $this->t('Vorschau'),
+      '#attributes' => ['class' => ['baukasten-frontpreview__title']],
+    ];
+
+    // Device-Toggle: Desktop | Handy.
+    $toggle_buttons = '<div class="baukasten-frontpreview__toggle">'
+      . '<button type="button" class="baukasten-frontpreview__toggle-btn is-active" data-device="desktop">'
+      . $this->t('Desktop')
+      . '</button>'
+      . '<button type="button" class="baukasten-frontpreview__toggle-btn" data-device="mobile">'
+      . $this->t('Handy')
+      . '</button>'
+      . '</div>';
+
+    $panel['header']['toggle'] = [
+      '#markup' => \Drupal\Core\Render\Markup::create($toggle_buttons),
+    ];
+
+    // Browser-Rahmen mit Chrome (3 Punkte).
+    $panel['browser'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['baukasten-frontpreview__browser']],
+    ];
+
+    $browser_chrome = '<div class="baukasten-frontpreview__browser-chrome">'
+      . '<span class="baukasten-frontpreview__browser-dot"></span>'
+      . '<span class="baukasten-frontpreview__browser-dot"></span>'
+      . '<span class="baukasten-frontpreview__browser-dot"></span>'
+      . '</div>';
+
+    $panel['browser']['chrome'] = [
+      '#markup' => \Drupal\Core\Render\Markup::create($browser_chrome),
+    ];
+
+    // iframe-Wrapper (mit .is-mobile per JS).
+    $iframe_markup = '<div class="baukasten-frontpreview__iframe-wrapper">'
+      . '<iframe class="baukasten-frontpreview__iframe" src="' . htmlspecialchars($preview_url, ENT_QUOTES, 'UTF-8') . '"></iframe>'
+      . '</div>';
+
+    $panel['browser']['iframe'] = [
+      '#markup' => \Drupal\Core\Render\Markup::create($iframe_markup),
+    ];
+
+    // Hinweiszeile unten.
+    $hint_text = $this->t('Vorschau zeigt den gespeicherten Stand — bei Änderungen zuerst speichern.')
+      . ' '
+      . '<a href="' . htmlspecialchars($preview_url, ENT_QUOTES, 'UTF-8') . '" target="_blank" class="baukasten-frontpreview__hint-link">'
+      . $this->t('Vorschau in neuem Tab öffnen')
+      . '</a>';
+
+    $panel['hint'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'div',
+      '#value' => \Drupal\Core\Render\Markup::create($hint_text),
+      '#attributes' => ['class' => ['baukasten-frontpreview__hint']],
+    ];
+
+    return $panel;
   }
 
   /**
@@ -243,6 +340,7 @@ final class StartseitenBuilderForm extends FormBase {
       return;
     }
 
+    // ACHTUNG: Container ohne #tree = FLACHE Werte: 'sections', nicht ['left','sections'].
     $sections_values = $form_state->getValue('sections', []);
     
     // Sort by weight.
@@ -283,6 +381,7 @@ final class StartseitenBuilderForm extends FormBase {
       return;
     }
 
+    // ACHTUNG: Container ohne #tree = FLACHE Werte: 'sections', nicht ['left','sections'].
     $sections_values = $form_state->getValue('sections', []);
     $to_remove = [];
 

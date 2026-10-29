@@ -1,8 +1,8 @@
 /**
  * @file
- * Live-Vorschau für Startseiten-Section-Edit-Form.
+ * Live-Vorschau für Startseiten-Section-Edit-Form und Frontpage-Preview-Toggle.
  *
- * Zeigt eingegebene Texte live in der SVG-Skizze an.
+ * Zeigt eingegebene Texte live in der SVG-Skizze an und steuert Desktop/Handy-Toggle.
  */
 
 (function (Drupal, once) {
@@ -10,7 +10,7 @@
 
   Drupal.behaviors.baukastenPreview = {
     attach: function (context, settings) {
-      // Einmal-Initialisierung auf dem Formular.
+      // Einmal-Initialisierung auf dem Formular (Edit).
       const forms = once('baukasten-preview', 'form.baukasten-edit', context);
       
       forms.forEach(function (form) {
@@ -69,6 +69,38 @@
           input.addEventListener('keyup', updateSlot);
           input.addEventListener('change', updateSlot);
           input.addEventListener('input', updateSlot);
+        });
+      });
+    }
+  };
+
+  Drupal.behaviors.baukastenFrontPreview = {
+    attach: function (context, settings) {
+      // Einmal-Initialisierung für Frontpage-Preview-Panel.
+      const previews = once('baukasten-frontpreview', '.baukasten-frontpreview', context);
+      
+      previews.forEach(function (preview) {
+        const desktopBtn = preview.querySelector('[data-device="desktop"]');
+        const mobileBtn = preview.querySelector('[data-device="mobile"]');
+        const iframeWrapper = preview.querySelector('.baukasten-frontpreview__iframe-wrapper');
+        
+        if (!desktopBtn || !mobileBtn || !iframeWrapper) {
+          return;
+        }
+        
+        // Toggle-Handler.
+        desktopBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          iframeWrapper.classList.remove('is-mobile');
+          desktopBtn.classList.add('is-active');
+          mobileBtn.classList.remove('is-active');
+        });
+        
+        mobileBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          iframeWrapper.classList.add('is-mobile');
+          mobileBtn.classList.add('is-active');
+          desktopBtn.classList.remove('is-active');
         });
       });
     }
