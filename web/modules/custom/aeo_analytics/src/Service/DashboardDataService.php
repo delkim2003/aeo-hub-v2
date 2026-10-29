@@ -370,7 +370,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       $hubData = [];
       $hubIds = [];
       foreach ($hubRows as $row) {
-        $hubId = (int) $row->field_hub_reference_target_id;
+        $hubId = (string) $row->field_hub_reference_target_id;
         $hubIds[] = $hubId;
         $hubData[$hubId] = [
           'total' => (int) $row->nodeCount,
@@ -392,7 +392,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
 
       $latestNids = [];
       foreach ($allPublished as $row) {
-        $hubId = (int) $row->field_hub_reference_target_id;
+        $hubId = (string) $row->field_hub_reference_target_id;
         if (!isset($latestNids[$hubId])) {
           $latestNids[$hubId] = (int) $row->nid;
         }
