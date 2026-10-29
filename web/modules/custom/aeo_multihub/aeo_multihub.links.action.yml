@@ -4,6 +4,13 @@ entity.aeo_hub.add_form:
   appears_on:
     - entity.aeo_hub.collection
 
+entity.aeo_hub.startseite_builder:
+  route_name: entity.aeo_hub.startseite_builder
+  title: 'Startseite gestalten'
+  appears_on:
+    - entity.aeo_hub.collection
+  weight: 5
+
 promotion_add_action:
   route_name: node.add
   route_parameters: { node_type: promotion }

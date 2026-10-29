@@ -12,3 +12,28 @@ aeo_multihub.collection.detail:
   requirements:
     _permission: 'access content'
     type: '[a-z0-9-]+'
+
+entity.aeo_hub.startseite_builder:
+  path: '/admin/aeo/hubs/{aeo_hub}/startseite'
+  defaults:
+    _form: '\Drupal\aeo_multihub\Form\StartseitenBuilderForm'
+    _title: 'Startseite gestalten'
+  requirements:
+    _entity_access: 'aeo_hub.update'
+
+entity.aeo_hub.startseite_section_add:
+  path: '/admin/aeo/hubs/{aeo_hub}/startseite/add'
+  defaults:
+    _form: '\Drupal\aeo_multihub\Form\StartseitenSectionAddForm'
+    _title: 'Abschnitt hinzufügen'
+  requirements:
+    _entity_access: 'aeo_hub.update'
+
+entity.aeo_hub.startseite_section_edit:
+  path: '/admin/aeo/hubs/{aeo_hub}/startseite/{paragraph}/edit'
+  defaults:
+    _form: '\Drupal\aeo_multihub\Form\StartseitenSectionEditForm'
+    _title: 'Abschnitt bearbeiten'
+  requirements:
+    _entity_access: 'aeo_hub.update'
+    paragraph: '\d+'
