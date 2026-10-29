@@ -5,7 +5,7 @@ services:
 
   aeo_analytics.live_score:
     class: Drupal\aeo_analytics\Service\LiveScoreService
-    arguments: ['@http_client', '@config.factory']
+    arguments: ['@http_client', '@config.factory', '@logger.factory']
 
   aeo_analytics.live_score_controller:
     class: Drupal\aeo_analytics\Controller\LiveScoreController

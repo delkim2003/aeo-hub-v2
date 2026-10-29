@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_analytics\Service;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use GuzzleHttp\ClientInterface;
 
 /**
@@ -17,6 +18,7 @@ final class LiveScoreService implements LiveScoreServiceInterface {
   public function __construct(
     private readonly ClientInterface $httpClient,
     private readonly ConfigFactoryInterface $configFactory,
+    private readonly LoggerChannelFactoryInterface $loggerFactory,
   ) {}
 
   /**
@@ -64,9 +66,11 @@ final class LiveScoreService implements LiveScoreServiceInterface {
         return $result;
       }
 
+      $this->loggerFactory->get('aeo_analytics')->warning('Live-Score: unexpected API response shape (no score key).');
       return ['error' => '503 Service Unavailable'];
     }
-    catch (\Throwable) {
+    catch (\Throwable $e) {
+      $this->loggerFactory->get('aeo_analytics')->error('Live-Score API call failed: @msg', ['@msg' => $e->getMessage()]);
       return ['error' => '503 Service Unavailable'];
     }
   }
