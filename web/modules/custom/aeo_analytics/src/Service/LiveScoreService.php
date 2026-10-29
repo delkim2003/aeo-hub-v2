@@ -92,7 +92,7 @@ final class LiveScoreService implements LiveScoreServiceInterface {
   /**
    * Extracts the first balanced JSON object from a string.
    *
-   * @return array|null
+   * @return array<string, mixed>|null
    *   Decoded JSON array, or NULL if no valid object found.
    */
   private function extractJsonBlock(string $content): ?array {
