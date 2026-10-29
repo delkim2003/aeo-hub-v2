@@ -98,10 +98,11 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       $query->leftJoin('content_moderation_state_field_data', 'cms',
         'cms.content_entity_id = n.nid AND cms.content_entity_type_id = :type',
         [':type' => 'node']);
-      $query->fields('n', ['type']);
+      $query->fields('n', ['type', 'status']);
       $query->addField('cms', 'moderation_state');
       $query->addExpression('COUNT(*)', 'cnt');
       $query->groupBy('n.type');
+      $query->groupBy('n.status');
       $query->groupBy('cms.moderation_state');
       $query->addTag('node_access');
       $rows = $query->execute()->fetchAll();
@@ -124,11 +125,14 @@ final class DashboardDataService implements DashboardDataServiceInterface {
 
       foreach ($rows as $row) {
         $type = $row->type;
-        $state = $row->moderation_state ?? 'unmoderated';
+        $state = $row->moderation_state;
         $cnt = (int) $row->cnt;
 
+        // Ohne Moderationseintrag gilt der Node-Status (1 = live, 0 = Entwurf).
+        $isPublished = $state === 'published' || ($state === NULL && (int) $row->status === 1);
+
         $total += $cnt;
-        if ($state === 'published') {
+        if ($isPublished) {
           $published += $cnt;
         }
         elseif ($state === 'needs_review') {
@@ -140,7 +144,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
 
         if (isset($perContentType[$type])) {
           $perContentType[$type]['total'] += $cnt;
-          if ($state === 'published') {
+          if ($isPublished) {
             $perContentType[$type]['published'] += $cnt;
           }
           elseif ($state === 'needs_review') {
