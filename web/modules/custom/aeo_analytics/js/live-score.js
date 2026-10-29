@@ -159,8 +159,9 @@
           debounceTimer = setTimeout(fetchScore, debounceMs);
         }
 
-        async function fetchScore() {
+        async function fetchScore(options = {}) {
           const title = (titleField?.value || '').trim();
+          const withAnalysis = options.analysis === true;
 
           if (!title) {
             renderHint(widget, 'Titel eingeben, um den AEO Score zu sehen\u2026');
@@ -187,22 +188,28 @@
           renderLoading(widget);
 
           try {
+            const payload = {
+              title,
+              body: bodyContent,
+              answer: answerContent,
+              type: contentType,
+              faq_items: collectFaqItems(),
+              tags: collectTags(),
+              image: collectImageFlag(),
+              image_alt: collectImageAlt(),
+            };
+
+            if (withAnalysis) {
+              payload.analysis = true;
+            }
+
             const response = await fetch(endpoint, {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
                 'X-CSRF-Token': config.csrfToken || (drupalSettings.aeo_hub?.csrfToken || ''),
               },
-              body: JSON.stringify({
-                title,
-                body: bodyContent,
-                answer: answerContent,
-                type: contentType,
-                faq_items: collectFaqItems(),
-                tags: collectTags(),
-                image: collectImageFlag(),
-                image_alt: collectImageAlt(),
-              }),
+              body: JSON.stringify(payload),
               signal: abortController.signal,
             });
 
@@ -247,6 +254,33 @@
           return btn;
         }
 
+        function ensureAiAnalysisButton(el) {
+          let btn = el.querySelector('.aeo-live-score-ai-analysis');
+          if (!btn) {
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'aeo-live-score-ai-analysis';
+            btn.textContent = 'KI-Analyse';
+            btn.style.cursor = 'pointer';
+            btn.addEventListener('click', e => {
+              e.preventDefault();
+              fetchScore({ analysis: true });
+            });
+          }
+          // Insert after refresh button if present.
+          const refreshBtn = el.querySelector('.aeo-live-score-refresh');
+          if (refreshBtn && refreshBtn.nextSibling) {
+            el.insertBefore(btn, refreshBtn.nextSibling);
+          } else if (refreshBtn) {
+            refreshBtn.parentNode.insertBefore(btn, refreshBtn.nextSibling);
+          } else if (el.firstChild) {
+            el.insertBefore(btn, el.firstChild);
+          } else {
+            el.appendChild(btn);
+          }
+          return btn;
+        }
+
         function renderHint(el, message) {
           el.setAttribute('aria-live', 'polite');
           clearWidget(el);
@@ -255,6 +289,7 @@
           p.textContent = message;
           el.appendChild(p);
           ensureRefreshButton(el);
+          ensureAiAnalysisButton(el);
         }
 
         function renderLoading(el) {
@@ -265,6 +300,7 @@
           div.textContent = 'Score wird berechnet\u2026';
           el.appendChild(div);
           ensureRefreshButton(el);
+          ensureAiAnalysisButton(el);
         }
 
         function renderError(el, message) {
@@ -392,7 +428,120 @@
             el.appendChild(sugSection);
           }
 
+          // KI-Analyse section.
+          if (data.analysis) {
+            renderAiAnalysis(el, data.analysis);
+          }
+
           ensureRefreshButton(el);
+          ensureAiAnalysisButton(el);
+        }
+
+        function renderAiAnalysis(el, analysis) {
+          if (!analysis || typeof analysis !== 'object') {
+            return;
+          }
+
+          if (analysis.error) {
+            const hint = document.createElement('p');
+            hint.className = 'aeo-live-score-ai-hint';
+            hint.textContent = 'KI-Analyse derzeit nicht verfügbar.';
+            el.appendChild(hint);
+            return;
+          }
+
+          const section = document.createElement('div');
+          section.className = 'aeo-live-score-ai-analysis';
+
+          const title = document.createElement('h4');
+          title.textContent = 'KI-Analyse';
+          section.appendChild(title);
+
+          // Strengths as green list.
+          if (Array.isArray(analysis.strengths) && analysis.strengths.length > 0) {
+            const strengthsDiv = document.createElement('div');
+            strengthsDiv.className = 'aeo-live-score-ai-strengths';
+
+            const strengthsTitle = document.createElement('h5');
+            strengthsTitle.textContent = 'Stärken';
+            strengthsDiv.appendChild(strengthsTitle);
+
+            const ul = document.createElement('ul');
+            analysis.strengths.forEach(item => {
+              const li = document.createElement('li');
+              li.className = 'aeo-live-score-ai-strength-item';
+              li.textContent = typeof item === 'string' ? item : (item.label || item.text || String(item));
+              ul.appendChild(li);
+            });
+            strengthsDiv.appendChild(ul);
+            section.appendChild(strengthsDiv);
+          }
+
+          // Improvements as cards.
+          if (Array.isArray(analysis.improvements) && analysis.improvements.length > 0) {
+            const impDiv = document.createElement('div');
+            impDiv.className = 'aeo-live-score-ai-improvements';
+
+            const impTitle = document.createElement('h5');
+            impTitle.textContent = 'Verbesserungsvorschläge';
+            impDiv.appendChild(impTitle);
+
+            analysis.improvements.forEach(item => {
+              const card = document.createElement('div');
+              card.className = 'aeo-live-score-suggestion-card';
+
+              if (typeof item === 'string') {
+                const p = document.createElement('p');
+                p.textContent = item;
+                card.appendChild(p);
+              } else {
+                if (item.label || item.title || item.factor) {
+                  const head = document.createElement('h5');
+                  head.textContent = item.label || item.title || item.factor || '';
+                  card.appendChild(head);
+                }
+                if (item.problem) {
+                  const p = document.createElement('p');
+                  p.className = 'aeo-live-score-suggestion-card__line';
+                  const strong = document.createElement('strong');
+                  strong.textContent = 'Problem:';
+                  p.appendChild(strong);
+                  p.appendChild(document.createTextNode(' ' + String(item.problem)));
+                  card.appendChild(p);
+                }
+                if (item.how) {
+                  const p = document.createElement('p');
+                  p.className = 'aeo-live-score-suggestion-card__line aeo-live-score-suggestion-card__how';
+                  const strong = document.createElement('strong');
+                  strong.textContent = "So geht's:";
+                  p.appendChild(strong);
+                  p.appendChild(document.createTextNode(' ' + String(item.how)));
+                  card.appendChild(p);
+                }
+                if (item.description || item.text) {
+                  const p = document.createElement('p');
+                  p.textContent = String(item.description || item.text || '');
+                  card.appendChild(p);
+                }
+              }
+
+              impDiv.appendChild(card);
+            });
+            section.appendChild(impDiv);
+          }
+
+          // If no strengths and no improvements, show unavailable hint.
+          if (
+            (!Array.isArray(analysis.strengths) || analysis.strengths.length === 0) &&
+            (!Array.isArray(analysis.improvements) || analysis.improvements.length === 0)
+          ) {
+            const hint = document.createElement('p');
+            hint.className = 'aeo-live-score-ai-hint';
+            hint.textContent = 'KI-Analyse derzeit nicht verfügbar.';
+            section.appendChild(hint);
+          }
+
+          el.appendChild(section);
         }
       });
     },

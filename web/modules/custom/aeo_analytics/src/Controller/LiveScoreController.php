@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Drupal\aeo_analytics\Controller;
 
 use Drupal\paragraphs\Entity\Paragraph;
+use Drupal\aeo_analytics\Service\LiveScoreServiceInterface;
 use Drupal\aeo_analytics\Service\ScoreCalculatorInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Access\CsrfTokenGenerator;
+use Drupal\Core\Flood\FloodInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,6 +24,8 @@ final class LiveScoreController extends ControllerBase {
     private readonly ScoreCalculatorInterface $scoreCalculator,
     EntityTypeManagerInterface $entityTypeManager,
     private readonly CsrfTokenGenerator $csrfTokenGenerator,
+    private readonly LiveScoreServiceInterface $liveScoreService,
+    private readonly FloodInterface $flood,
   ) {
     $this->entityTypeManager = $entityTypeManager;
   }
@@ -34,6 +38,8 @@ final class LiveScoreController extends ControllerBase {
       $container->get('aeo_analytics.score_calculator'),
       $container->get('entity_type.manager'),
       $container->get('csrf_token'),
+      $container->get('aeo_analytics.live_score'),
+      $container->get('flood'),
     );
   }
 
@@ -47,10 +53,10 @@ final class LiveScoreController extends ControllerBase {
     }
     // Flood protection: max 30 requests per minute per client IP.
     $floodId = $request->getClientIp();
-    if (!\Drupal::flood()->isAllowed('aeo_live_score', 30, 60, $floodId)) {
+    if (!$this->flood->isAllowed('aeo_live_score', 30, 60, $floodId)) {
       return new JsonResponse(['error' => 'Zu viele Anfragen, bitte kurz warten.'], 429);
     }
-    \Drupal::flood()->register('aeo_live_score', 60, $floodId);
+    $this->flood->register('aeo_live_score', 60, $floodId);
     $token = $request->headers->get('X-CSRF-Token', '');
     if (!$this->csrfTokenGenerator->validate($token)) {
       return new JsonResponse(['error' => 'Invalid CSRF token'], 403);
@@ -106,18 +112,32 @@ final class LiveScoreController extends ControllerBase {
       $node->set('field_image', [['target_id' => 1, 'alt' => (string) ($data['image_alt'] ?? '')]]);
     }
 
-    $result = $this->scoreCalculator->calculateNodeScore($node);
+    try {
+      $result = $this->scoreCalculator->calculateNodeScore($node);
+    }
+    catch (\Throwable $e) {
+      $this->getLogger('aeo_analytics')->error('Score-Berechnung fehlgeschlagen: @msg', ['@msg' => $e->getMessage()]);
+      return new JsonResponse(['error' => 'Score-Berechnung fehlgeschlagen.'], 500);
+    }
 
     $checks = $this->buildChecks($result['factors'] ?? []);
     $suggestions = $this->buildSuggestions($result['factors'] ?? []);
 
-    return new JsonResponse([
+    $response = [
       'score' => $result['score'],
       'status' => $result['level'] ?? 'red',
       'checks' => $checks,
       'suggestions' => $suggestions,
       'timestamp' => time(),
-    ]);
+    ];
+
+    // When analysis:true is sent, also run the LLM analysis.
+    if (!empty($data['analysis'])) {
+      $analysisBody = strip_tags($body);
+      $response['analysis'] = $this->liveScoreService->analyze($title, $analysisBody, $type);
+    }
+
+    return new JsonResponse($response);
   }
 
   /**

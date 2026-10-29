@@ -15,6 +15,8 @@ final class LiveScoreService implements LiveScoreServiceInterface {
 
   private const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
 
+  private const DEFAULT_SYSTEM_PROMPT = 'Analysiere Content SEO/GEO: Antwort in JSON {score:int, level:green|yellow|red, strengths:[...], improvements:[...]}';
+
   public function __construct(
     private readonly ClientInterface $httpClient,
     private readonly ConfigFactoryInterface $configFactory,
@@ -26,9 +28,15 @@ final class LiveScoreService implements LiveScoreServiceInterface {
    */
   public function analyze(string $title, string $body, string $type): array {
     try {
-      $apiKey = $this->configFactory->get('aeo_hub.settings')->get('deepseek_api_key');
+      $config = $this->configFactory->get('aeo_hub.settings');
+      $apiKey = $config->get('deepseek_api_key');
       if (empty($apiKey)) {
         return ['error' => '503 Service Unavailable'];
+      }
+
+      $systemPrompt = $config->get('livescore_prompt');
+      if (empty($systemPrompt) || !is_string($systemPrompt)) {
+        $systemPrompt = self::DEFAULT_SYSTEM_PROMPT;
       }
 
       $bodySummary = mb_substr(strip_tags($body), 0, 2000);
@@ -43,7 +51,7 @@ final class LiveScoreService implements LiveScoreServiceInterface {
           'messages' => [
             [
               'role' => 'system',
-              'content' => 'Analysiere Content SEO/GEO: Antwort in JSON {score:int, level:green|yellow|red, strengths:[...], improvements:[...]}',
+              'content' => $systemPrompt,
             ],
             [
               'role' => 'user',
@@ -56,11 +64,17 @@ final class LiveScoreService implements LiveScoreServiceInterface {
         'timeout' => 30,
       ]);
 
-      $body = (string) $response->getBody();
-      $data = json_decode($body, TRUE);
+      $bodyRaw = (string) $response->getBody();
+      $data = json_decode($bodyRaw, TRUE);
 
       $content = $data['choices'][0]['message']['content'] ?? '';
       $result = json_decode($content, TRUE);
+
+      // Robust fallback: if json_decode failed, extract first {...} block
+      // (handles ```json fences and other LLM wrapping).
+      if (!is_array($result)) {
+        $result = $this->extractJsonBlock($content);
+      }
 
       if (is_array($result) && isset($result['score'])) {
         return $result;
@@ -73,6 +87,44 @@ final class LiveScoreService implements LiveScoreServiceInterface {
       $this->loggerFactory->get('aeo_analytics')->error('Live-Score API call failed: @msg', ['@msg' => $e->getMessage()]);
       return ['error' => '503 Service Unavailable'];
     }
+  }
+
+  /**
+   * Extracts the first balanced JSON object from a string.
+   *
+   * @return array|null
+   *   Decoded JSON array, or NULL if no valid object found.
+   */
+  private function extractJsonBlock(string $content): ?array {
+    $start = strpos($content, '{');
+    if ($start === FALSE) {
+      return NULL;
+    }
+
+    $depth = 0;
+    $end = $start;
+    $len = strlen($content);
+    while ($end < $len) {
+      $ch = $content[$end];
+      if ($ch === '{') {
+        $depth++;
+      }
+      elseif ($ch === '}') {
+        $depth--;
+        if ($depth === 0) {
+          break;
+        }
+      }
+      $end++;
+    }
+
+    if ($depth !== 0) {
+      return NULL;
+    }
+
+    $jsonBlock = substr($content, $start, $end - $start + 1);
+    $parsed = json_decode($jsonBlock, TRUE);
+    return is_array($parsed) ? $parsed : NULL;
   }
 
 }
