@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Drupal\Tests\aeo_analytics\Unit;
 
 use Drupal\aeo_analytics\Service\ScoreCalculator;
-use Drupal\aeo_hub\Service\JsonLdGeneratorInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Config\ImmutableConfig;
 use Drupal\node\NodeInterface;
@@ -20,10 +19,9 @@ class ScoreCalculatorTest extends TestCase {
    *
    */
   public function testServiceInstantiable(): void {
-    $jsonLdGen = $this->createMock(JsonLdGeneratorInterface::class);
     $configFactory = $this->createMock(ConfigFactoryInterface::class);
 
-    $calc = new ScoreCalculator($jsonLdGen, $configFactory);
+    $calc = new ScoreCalculator($configFactory);
     $this->assertInstanceOf(ScoreCalculator::class, $calc);
   }
 
@@ -31,7 +29,6 @@ class ScoreCalculatorTest extends TestCase {
    *
    */
   public function testCalculateNodeScoreReturnsStructure(): void {
-    $jsonLdGen = $this->createMock(JsonLdGeneratorInterface::class);
 
     $config = $this->createMock(ImmutableConfig::class);
     $config->method('get')->willReturnMap([
@@ -46,7 +43,7 @@ class ScoreCalculatorTest extends TestCase {
     $node->method('hasField')->willReturn(FALSE);
     $node->method('getTitle')->willReturn('');
 
-    $calc = new ScoreCalculator($jsonLdGen, $configFactory);
+    $calc = new ScoreCalculator($configFactory);
     $result = $calc->calculateNodeScore($node);
 
     $this->assertIsArray($result);
@@ -63,8 +60,6 @@ class ScoreCalculatorTest extends TestCase {
    *
    */
   public function testAnswerFirstScoring(): void {
-    $jsonLdGen = $this->createMock(JsonLdGeneratorInterface::class);
-    $jsonLdGen->method('generateForNode')->willReturn('');
 
     $config = $this->createMock(ImmutableConfig::class);
     $config->method('get')->willReturnMap([
@@ -93,7 +88,7 @@ class ScoreCalculatorTest extends TestCase {
     $node->method('getTitle')->willReturn('Test Title');
     $node->method('get')->willReturnCallback(fn(string $field) => $answerField);
 
-    $calc = new ScoreCalculator($jsonLdGen, $configFactory);
+    $calc = new ScoreCalculator($configFactory);
     $result = $calc->calculateNodeScore($node);
 
     $answerFactor = $this->findFactor($result, 'answer');
@@ -115,8 +110,6 @@ class ScoreCalculatorTest extends TestCase {
    *
    */
   public function testThresholdLevels(): void {
-    $jsonLdGen = $this->createMock(JsonLdGeneratorInterface::class);
-    $jsonLdGen->method('generateForNode')->willReturn('');
 
     $answerField = new class {
       public mixed $value;
@@ -145,7 +138,7 @@ class ScoreCalculatorTest extends TestCase {
     $configFactory = $this->createMock(ConfigFactoryInterface::class);
     $configFactory->method('get')->with('aeo_hub.settings')->willReturn($lowConfig);
 
-    $calc = new ScoreCalculator($jsonLdGen, $configFactory);
+    $calc = new ScoreCalculator($configFactory);
     $result = $calc->calculateNodeScore($node);
     $this->assertEquals('green', $result['level']);
 
@@ -162,7 +155,7 @@ class ScoreCalculatorTest extends TestCase {
     $emptyNode->method('hasField')->willReturn(FALSE);
     $emptyNode->method('getTitle')->willReturn('');
 
-    $calc2 = new ScoreCalculator($jsonLdGen, $configFactory2);
+    $calc2 = new ScoreCalculator($configFactory2);
     $result2 = $calc2->calculateNodeScore($emptyNode);
     $this->assertEquals('red', $result2['level']);
   }
@@ -183,8 +176,6 @@ class ScoreCalculatorTest extends TestCase {
    *
    */
   public function testTagsFactorFullScore(): void {
-    $jsonLdGen = $this->createMock(JsonLdGeneratorInterface::class);
-    $jsonLdGen->method('generateForNode')->willReturn('');
 
     $config = $this->createMock(ImmutableConfig::class);
     $config->method('get')->willReturnMap([
@@ -220,7 +211,7 @@ class ScoreCalculatorTest extends TestCase {
     $node->method('getTitle')->willReturn('');
     $node->method('get')->willReturnCallback(fn(string $field) => $tagsField);
 
-    $calc = new ScoreCalculator($jsonLdGen, $configFactory);
+    $calc = new ScoreCalculator($configFactory);
     $result = $calc->calculateNodeScore($node);
 
     $tagsFactor = $this->findFactor($result, 'tags');
@@ -236,8 +227,6 @@ class ScoreCalculatorTest extends TestCase {
    *
    */
   public function testTagsFactorEmptyField(): void {
-    $jsonLdGen = $this->createMock(JsonLdGeneratorInterface::class);
-    $jsonLdGen->method('generateForNode')->willReturn('');
 
     $config = $this->createMock(ImmutableConfig::class);
     $config->method('get')->willReturnMap([
@@ -272,7 +261,7 @@ class ScoreCalculatorTest extends TestCase {
     $node->method('getTitle')->willReturn('');
     $node->method('get')->willReturnCallback(fn(string $field) => $tagsField);
 
-    $calc = new ScoreCalculator($jsonLdGen, $configFactory);
+    $calc = new ScoreCalculator($configFactory);
     $result = $calc->calculateNodeScore($node);
 
     $tagsFactor = $this->findFactor($result, 'tags');
@@ -288,8 +277,6 @@ class ScoreCalculatorTest extends TestCase {
    *
    */
   public function testTagsFactorMissingField(): void {
-    $jsonLdGen = $this->createMock(JsonLdGeneratorInterface::class);
-    $jsonLdGen->method('generateForNode')->willReturn('');
 
     $config = $this->createMock(ImmutableConfig::class);
     $config->method('get')->willReturnMap([
@@ -305,7 +292,7 @@ class ScoreCalculatorTest extends TestCase {
     $node->method('getTitle')->willReturn('');
     $node->expects($this->never())->method('get');
 
-    $calc = new ScoreCalculator($jsonLdGen, $configFactory);
+    $calc = new ScoreCalculator($configFactory);
     $result = $calc->calculateNodeScore($node);
 
     $tagsFactor = $this->findFactor($result, 'tags');
@@ -320,8 +307,6 @@ class ScoreCalculatorTest extends TestCase {
    *
    */
   public function testTagsFactorKeepsExistingScoring(): void {
-    $jsonLdGen = $this->createMock(JsonLdGeneratorInterface::class);
-    $jsonLdGen->method('generateForNode')->willReturn('');
 
     $config = $this->createMock(ImmutableConfig::class);
     $config->method('get')->willReturnMap([
@@ -370,7 +355,7 @@ class ScoreCalculatorTest extends TestCase {
     $node->method('getTitle')->willReturn('');
     $node->method('get')->willReturnCallback(fn(string $field) => $field === 'field_tags' ? $tagsField : $answerField);
 
-    $calc = new ScoreCalculator($jsonLdGen, $configFactory);
+    $calc = new ScoreCalculator($configFactory);
     $result = $calc->calculateNodeScore($node);
 
     $this->assertCount(12, $result['factors']);
