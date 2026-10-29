@@ -35,6 +35,18 @@ final class StartseitenSectionEditForm extends FormBase {
   ];
 
   /**
+   * Section types with content selection.
+   */
+  private const CONTENT_SELECTION_TYPES = [
+    'products_cards' => 'product',
+    'products_merch' => 'product',
+    'products_merch_kompakt' => 'product',
+    'blog_list' => 'blog',
+    'blog_grid' => 'blog',
+    'blog_lead' => 'blog',
+  ];
+
+  /**
    * Field visibility per section type.
    * Based on page--front.html.twig (rendered fields per type).
    */
@@ -192,6 +204,105 @@ final class StartseitenSectionEditForm extends FormBase {
       ];
     }
 
+    // Content selection for product/blog sections.
+    if (isset(self::CONTENT_SELECTION_TYPES[$section_type])) {
+      $target_bundle = self::CONTENT_SELECTION_TYPES[$section_type];
+      $bundle_label = $target_bundle === 'product' ? 'Produkt' : 'Beitrag';
+      
+      $form['content_selection'] = [
+        '#type' => 'fieldset',
+        '#title' => $this->t('Inhalt'),
+        '#description' => $this->t('Welche Inhalte sollen erscheinen? Ohne Auswahl greift automatisch die Featured-Logik.'),
+      ];
+
+      // Get current items.
+      $current_items = [];
+      if ($paragraph_entity->hasField('field_section_items')) {
+        foreach ($paragraph_entity->get('field_section_items')->referencedEntities() as $node) {
+          $current_items[] = $node;
+        }
+      }
+
+      // Store items in form_state for rebuild.
+      $stored_items = $form_state->get('content_items');
+      if ($stored_items === NULL) {
+        $form_state->set('content_items', $current_items);
+      } else {
+        $current_items = $stored_items;
+      }
+
+      // Build draggable table.
+      $form['content_selection']['items_table'] = [
+        '#type' => 'table',
+        '#header' => [
+          $this->t('Titel'),
+          $this->t('Typ'),
+          $this->t('Entfernen'),
+          $this->t('Reihenfolge'),
+        ],
+        '#empty' => $this->t('Noch keine Inhalte ausgewählt.'),
+        '#tabledrag' => [
+          [
+            'action' => 'order',
+            'relationship' => 'sibling',
+            'group' => 'item-weight',
+          ],
+        ],
+        '#attributes' => ['id' => 'items-table'],
+      ];
+
+      foreach ($current_items as $delta => $node) {
+        $form['content_selection']['items_table'][$delta] = [
+          '#attributes' => ['class' => ['draggable']],
+          'title' => [
+            '#plain_text' => $node->label(),
+          ],
+          'bundle' => [
+            '#plain_text' => $bundle_label,
+          ],
+          'remove' => [
+            '#type' => 'checkbox',
+            '#title' => $this->t('Entfernen'),
+            '#title_display' => 'invisible',
+          ],
+          'weight' => [
+            '#type' => 'weight',
+            '#title' => $this->t('Reihenfolge'),
+            '#title_display' => 'invisible',
+            '#default_value' => $delta,
+            '#attributes' => ['class' => ['item-weight']],
+          ],
+          'nid' => [
+            '#type' => 'value',
+            '#value' => $node->id(),
+          ],
+        ];
+      }
+
+      // Add new items autocomplete.
+      $form['content_selection']['add_items'] = [
+        '#type' => 'entity_autocomplete',
+        '#target_type' => 'node',
+        '#selection_settings' => [
+          'target_bundles' => [$target_bundle],
+        ],
+        '#tags' => TRUE,
+        '#title' => $this->t('Hinzufügen'),
+        '#description' => $this->t('Geben Sie Titel ein, um Inhalte zu suchen.'),
+      ];
+
+      $form['content_selection']['add_button'] = [
+        '#type' => 'submit',
+        '#value' => $this->t('Hinzufügen'),
+        '#submit' => ['::addItemSubmit'],
+        '#validate' => ['::validateAddItem'],
+        '#ajax' => [
+          'callback' => '::ajaxRebuildForm',
+          'wrapper' => 'aeo-multihub-startseiten-section-edit-form-wrapper',
+        ],
+      ];
+    }
+
     // Actions.
     $form['actions'] = [
       '#type' => 'actions',
@@ -217,6 +328,9 @@ final class StartseitenSectionEditForm extends FormBase {
       ]),
       '#attributes' => ['class' => ['button']],
     ];
+
+    $form['#prefix'] = '<div id="aeo-multihub-startseiten-section-edit-form-wrapper">';
+    $form['#suffix'] = '</div>';
 
     return $form;
   }
@@ -255,6 +369,30 @@ final class StartseitenSectionEditForm extends FormBase {
       $paragraph->set('field_section_note', $form_state->getValue('field_section_note'));
     }
 
+    // Process content selection if applicable.
+    if (isset(self::CONTENT_SELECTION_TYPES[$section_type]) && $paragraph->hasField('field_section_items')) {
+      // ACHTUNG: Container ohne #tree = flache Werte (getValue('items_table')).
+      $items_table = $form_state->getValue('items_table') ?: [];
+      
+      // Sort by weight.
+      uasort($items_table, function ($a, $b) {
+        return ($a['weight'] ?? 0) <=> ($b['weight'] ?? 0);
+      });
+
+      // Build final items list (exclude removed items).
+      $final_items = [];
+      foreach ($items_table as $row) {
+        $remove = $row['remove'] ?? FALSE;
+        $nid = $row['nid'] ?? NULL;
+        
+        if (!$remove && $nid) {
+          $final_items[] = ['target_id' => $nid];
+        }
+      }
+
+      $paragraph->set('field_section_items', $final_items);
+    }
+
     $paragraph->save();
 
     // Update hub reference with fresh revision ID.
@@ -278,7 +416,77 @@ final class StartseitenSectionEditForm extends FormBase {
   }
 
   /**
-   * Submit handler for delete action.
+   * Validate add item.
+   */
+  public function validateAddItem(array &$form, FormStateInterface $form_state) {
+    $new_items = $form_state->getValue('add_items');
+    if (empty($new_items)) {
+      return;
+    }
+
+    /** @var \Drupal\paragraphs\ParagraphInterface $paragraph */
+    $paragraph = $form_state->get('paragraph');
+    $section_type = $paragraph->hasField('field_section_type') 
+      ? $paragraph->get('field_section_type')->value 
+      : '';
+    
+    $target_bundle = self::CONTENT_SELECTION_TYPES[$section_type] ?? NULL;
+    if (!$target_bundle) {
+      return;
+    }
+
+    // Validate each node.
+    foreach ($new_items as $item) {
+      $nid = $item['target_id'] ?? NULL;
+      if (!$nid) {
+        continue;
+      }
+
+      $node = $this->entityTypeManager->getStorage('node')->load($nid);
+      if (!$node || $node->bundle() !== $target_bundle) {
+        $form_state->setErrorByName('add_items', $this->t('Bitte nur passende Inhalte auswählen.'));
+        return;
+      }
+    }
+  }
+
+  /**
+   * Submit handler for add item.
+   */
+  public function addItemSubmit(array &$form, FormStateInterface $form_state) {
+    $new_items = $form_state->getValue('add_items');
+    if (empty($new_items)) {
+      $form_state->setRebuild();
+      return;
+    }
+
+    $current_items = $form_state->get('content_items') ?: [];
+    
+    // Add new items to the end.
+    foreach ($new_items as $item) {
+      $nid = $item['target_id'] ?? NULL;
+      if ($nid) {
+        $node = $this->entityTypeManager->getStorage('node')->load($nid);
+        if ($node) {
+          $current_items[] = $node;
+        }
+      }
+    }
+
+    $form_state->set('content_items', $current_items);
+    $form_state->setValue('add_items', NULL);
+    $form_state->setRebuild();
+  }
+
+  /**
+   * AJAX callback for form rebuild.
+   */
+  public function ajaxRebuildForm(array &$form, FormStateInterface $form_state) {
+    return $form;
+  }
+
+  /**
+   * {@inheritdoc}
    */
   public function deleteSubmit(array &$form, FormStateInterface $form_state) {
     /** @var \Drupal\paragraphs\ParagraphInterface $paragraph */
