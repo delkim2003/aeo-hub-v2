@@ -8,6 +8,7 @@ use Drupal\Core\Access\AccessException;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Markup;
 use Drupal\Core\Url;
 use Drupal\aeo_multihub\Entity\Hub;
 use Drupal\paragraphs\ParagraphInterface;
@@ -144,7 +145,15 @@ final class StartseitenSectionEditForm extends FormBase {
 
     $form['#attached']['library'][] = 'aeo_multihub/baukasten';
 
-    $form['type_info'] = [
+    $form['#attributes']['class'][] = 'baukasten-edit';
+
+    // Linke Spalte: Formularfelder.
+    $form['fields_wrapper'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['baukasten-edit__fields']],
+    ];
+
+    $form['fields_wrapper']['type_info'] = [
       '#markup' => '<p><strong>' . $this->t('Typ:') . '</strong> ' . $type_label . '</p>',
     ];
 
@@ -158,7 +167,7 @@ final class StartseitenSectionEditForm extends FormBase {
 
     // Show only fields that are used by this section type in the template.
     if (in_array('eyebrow', $visible_fields)) {
-      $form['field_section_eyebrow'] = [
+      $form['fields_wrapper']['field_section_eyebrow'] = [
         '#type' => 'textfield',
         '#title' => $this->t('Überzeile'),
         '#description' => $this->t('Erscheint klein über der Überschrift.'),
@@ -170,7 +179,7 @@ final class StartseitenSectionEditForm extends FormBase {
     }
 
     if (in_array('title', $visible_fields)) {
-      $form['field_section_title'] = [
+      $form['fields_wrapper']['field_section_title'] = [
         '#type' => 'textfield',
         '#title' => $this->t('Überschrift'),
         '#default_value' => $paragraph_entity->hasField('field_section_title') 
@@ -182,7 +191,7 @@ final class StartseitenSectionEditForm extends FormBase {
     }
 
     if (in_array('subtitle', $visible_fields)) {
-      $form['field_section_subtitle'] = [
+      $form['fields_wrapper']['field_section_subtitle'] = [
         '#type' => 'textarea',
         '#title' => $this->t('Untertitel'),
         '#description' => $this->t('Text unter der Überschrift.'),
@@ -195,7 +204,7 @@ final class StartseitenSectionEditForm extends FormBase {
 
     if (in_array('note', $visible_fields)) {
       $note_help = self::NOTE_HELP_TEXTS[$section_type] ?? $this->t('Zusatzzeile für den Abschnitt.');
-      $form['field_section_note'] = [
+      $form['fields_wrapper']['field_section_note'] = [
         '#type' => 'textfield',
         '#title' => $this->t('Zusatzzeile'),
         '#description' => $note_help,
@@ -211,7 +220,7 @@ final class StartseitenSectionEditForm extends FormBase {
       $target_bundle = self::CONTENT_SELECTION_TYPES[$section_type];
       $bundle_label = $target_bundle === 'product' ? 'Produkt' : 'Beitrag';
       
-      $form['content_selection'] = [
+      $form['fields_wrapper']['content_selection'] = [
         '#type' => 'fieldset',
         '#title' => $this->t('Inhalt'),
         '#description' => $this->t('Welche Inhalte sollen erscheinen? Ohne Auswahl greift automatisch die Featured-Logik.'),
@@ -234,7 +243,7 @@ final class StartseitenSectionEditForm extends FormBase {
       }
 
       // Build draggable table.
-      $form['content_selection']['items_table'] = [
+      $form['fields_wrapper']['content_selection']['items_table'] = [
         '#type' => 'table',
         '#header' => [
           $this->t('Titel'),
@@ -254,7 +263,7 @@ final class StartseitenSectionEditForm extends FormBase {
       ];
 
       foreach ($current_items as $delta => $node) {
-        $form['content_selection']['items_table'][$delta] = [
+        $form['fields_wrapper']['content_selection']['items_table'][$delta] = [
           '#attributes' => ['class' => ['draggable']],
           'title' => [
             '#plain_text' => $node->label(),
@@ -282,7 +291,7 @@ final class StartseitenSectionEditForm extends FormBase {
       }
 
       // Add new items autocomplete.
-      $form['content_selection']['add_items'] = [
+      $form['fields_wrapper']['content_selection']['add_items'] = [
         '#type' => 'entity_autocomplete',
         '#target_type' => 'node',
         '#selection_settings' => [
@@ -293,7 +302,7 @@ final class StartseitenSectionEditForm extends FormBase {
         '#description' => $this->t('Geben Sie Titel ein, um Inhalte zu suchen.'),
       ];
 
-      $form['content_selection']['add_button'] = [
+      $form['fields_wrapper']['content_selection']['add_button'] = [
         '#type' => 'submit',
         '#value' => $this->t('Hinzufügen'),
         '#submit' => ['::addItemSubmit'],
@@ -305,24 +314,63 @@ final class StartseitenSectionEditForm extends FormBase {
       ];
     }
 
+    // Rechte Spalte: Live-Vorschau-Panel.
+    $form['preview_panel'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['baukasten-preview']],
+    ];
+
+    $form['preview_panel']['title'] = [
+      '#markup' => '<h3 class="baukasten-preview__title">' . $this->t('Vorschau') . '</h3>',
+    ];
+
+    $form['preview_panel']['device'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['baukasten-preview__device']],
+    ];
+
+    $form['preview_panel']['device']['sketch'] = [
+      '#markup' => $this->buildPreviewSketch($section_type, $visible_fields),
+    ];
+
+    // Enthält-Liste (nur bei Content-Typen).
+    if (isset(self::CONTENT_SELECTION_TYPES[$section_type])) {
+      $form['preview_panel']['contents'] = [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['baukasten-preview__contents']],
+      ];
+
+      $form['preview_panel']['contents']['title'] = [
+        '#markup' => '<h4 class="baukasten-preview__contents-title">' . $this->t('Enthält') . '</h4>',
+      ];
+
+      $form['preview_panel']['contents']['list'] = [
+        '#markup' => $this->buildContentsList($paragraph_entity),
+      ];
+
+      $form['preview_panel']['contents']['hint'] = [
+        '#markup' => '<p class="baukasten-preview__contents-hint">' . $this->t('Wird nach dem Speichern aktualisiert.') . '</p>',
+      ];
+    }
+
     // Actions.
-    $form['actions'] = [
+    $form['fields_wrapper']['actions'] = [
       '#type' => 'actions',
     ];
 
-    $form['actions']['submit'] = [
+    $form['fields_wrapper']['actions']['submit'] = [
       '#type' => 'submit',
       '#value' => $this->t('Speichern'),
       '#button_type' => 'primary',
     ];
 
-    $form['actions']['delete'] = [
+    $form['fields_wrapper']['actions']['delete'] = [
       '#type' => 'submit',
       '#value' => $this->t('Löschen'),
       '#submit' => ['::deleteSubmit'],
     ];
 
-    $form['actions']['cancel'] = [
+    $form['fields_wrapper']['actions']['cancel'] = [
       '#type' => 'link',
       '#title' => $this->t('Abbrechen'),
       '#url' => Url::fromRoute('entity.aeo_hub.startseite_builder', [
@@ -523,6 +571,97 @@ final class StartseitenSectionEditForm extends FormBase {
     $form_state->setRedirect('entity.aeo_hub.startseite_builder', [
       'aeo_hub' => $hub->id(),
     ]);
+  }
+
+  /**
+   * Builds the preview sketch SVG with position badges.
+   *
+   * @param string $section_type
+   *   The section type.
+   * @param array $visible_fields
+   *   Array of visible field names for this type.
+   *
+   * @return \Drupal\Core\Render\Markup
+   *   The SVG markup.
+   */
+  private function buildPreviewSketch(string $section_type, array $visible_fields): Markup {
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200" class="baukasten-preview__sketch">';
+    
+    // Background.
+    $svg .= '<rect width="360" height="200" fill="#F8FAFC" rx="8"/>';
+    
+    $y_offset = 30;
+    
+    // Eyebrow.
+    if (in_array('eyebrow', $visible_fields)) {
+      $svg .= '<rect x="20" y="' . $y_offset . '" width="60" height="12" rx="6" class="preview-badge"/>';
+      $svg .= '<text x="50" y="' . ($y_offset + 9) . '" text-anchor="middle" class="preview-badge-text">Überzeile</text>';
+      $svg .= '<text x="30" y="' . ($y_offset + 28) . '" class="preview-slot preview-slot--eyebrow" data-slot="eyebrow">(leer)</text>';
+      $y_offset += 45;
+    }
+    
+    // Title.
+    if (in_array('title', $visible_fields)) {
+      $svg .= '<rect x="20" y="' . $y_offset . '" width="70" height="12" rx="6" class="preview-badge"/>';
+      $svg .= '<text x="55" y="' . ($y_offset + 9) . '" text-anchor="middle" class="preview-badge-text">Überschrift</text>';
+      $svg .= '<text x="30" y="' . ($y_offset + 28) . '" class="preview-slot preview-slot--title" data-slot="title">(leer)</text>';
+      $y_offset += 45;
+    }
+    
+    // Subtitle.
+    if (in_array('subtitle', $visible_fields)) {
+      $svg .= '<rect x="20" y="' . $y_offset . '" width="60" height="12" rx="6" class="preview-badge"/>';
+      $svg .= '<text x="50" y="' . ($y_offset + 9) . '" text-anchor="middle" class="preview-badge-text">Untertitel</text>';
+      $svg .= '<text x="30" y="' . ($y_offset + 28) . '" class="preview-slot preview-slot--subtitle" data-slot="subtitle">(leer)</text>';
+      $y_offset += 40;
+    }
+    
+    // Note.
+    if (in_array('note', $visible_fields)) {
+      $svg .= '<rect x="20" y="' . $y_offset . '" width="70" height="12" rx="6" class="preview-badge"/>';
+      $svg .= '<text x="55" y="' . ($y_offset + 9) . '" text-anchor="middle" class="preview-badge-text">Zusatzzeile</text>';
+      $svg .= '<text x="30" y="' . ($y_offset + 26) . '" class="preview-slot preview-slot--note" data-slot="note">(leer)</text>';
+    }
+    
+    $svg .= '</svg>';
+    
+    return Markup::create($svg);
+  }
+
+  /**
+   * Builds the contents list markup.
+   *
+   * @param \Drupal\paragraphs\ParagraphInterface $paragraph
+   *   The paragraph entity.
+   *
+   * @return string
+   *   The HTML markup.
+   */
+  private function buildContentsList(ParagraphInterface $paragraph): string {
+    if (!$paragraph->hasField('field_section_items')) {
+      return '<p class="baukasten-preview__contents-hint">' . $this->t('Keine Inhalte ausgewählt.') . '</p>';
+    }
+    
+    $items = $paragraph->get('field_section_items')->referencedEntities();
+    
+    if (empty($items)) {
+      return '<p class="baukasten-preview__contents-hint">' . $this->t('Keine Inhalte ausgewählt.') . '</p>';
+    }
+    
+    $markup = '<ul class="baukasten-preview__contents-list">';
+    
+    foreach ($items as $index => $node) {
+      $number = $index + 1;
+      $title = htmlspecialchars($node->label(), ENT_QUOTES, 'UTF-8');
+      $markup .= '<li class="baukasten-preview__contents-item">';
+      $markup .= '<span class="baukasten-preview__contents-number">' . $number . '</span>';
+      $markup .= '<span>' . $title . '</span>';
+      $markup .= '</li>';
+    }
+    
+    $markup .= '</ul>';
+    
+    return $markup;
   }
 
 }

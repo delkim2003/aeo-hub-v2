@@ -39,5 +39,8 @@ baukasten:
   css:
     theme:
       css/baukasten.css: {}
+  js:
+    js/baukasten-preview.js: {}
   dependencies:
     - core/drupal
+    - core/once
