@@ -830,17 +830,6 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
     $variables['brand_name'] = $hub->label();
     $variables['hub_id'] = $hub_id;
 
-    // Frontpage-Sektionen aus Hub (show_* + *_title).
-    $variables['show_products'] = (bool) $hub->get('show_products')->value;
-    $variables['products_title'] = $hub->get('products_title')->value ?: 'Unsere Produkte';
-    $variables['show_promotions'] = (bool) $hub->get('show_promotions')->value;
-    $variables['promotions_title'] = $hub->get('promotions_title')->value ?: 'Aktionen';
-    $variables['show_features'] = (bool) $hub->get('show_features')->value;
-    $variables['features_title'] = $hub->get('features_title')->value ?: 'Warum Watercraft?';
-    $variables['show_blog'] = (bool) $hub->get('show_blog')->value;
-    $variables['blog_title'] = $hub->get('blog_title')->value ?: 'Neueste Beiträge';
-    $variables['show_instagram'] = (bool) $hub->get('show_instagram')->value;
-
     // Menü aus Hub.
     $menu_ref = $hub->get('menu_entity_id');
     if (!$menu_ref->isEmpty()) {

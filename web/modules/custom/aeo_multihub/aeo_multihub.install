@@ -2539,3 +2539,33 @@ function aeo_multihub_update_8035(&$sandbox): void {
   \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
   \Drupal::entityTypeManager()->clearCachedDefinitions();
 }
+
+/**
+ * Remove 9 obsolete boolean/title base-fields from aeo_hub.
+ *
+ * @param array<string,mixed> $sandbox
+ *   Batch context.
+ */
+function aeo_multihub_update_8036(&$sandbox): void {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  $last = \Drupal::service('entity.last_installed_schema.repository')
+    ->getLastInstalledFieldStorageDefinitions('aeo_hub');
+  $names = [
+    'show_products',
+    'products_title',
+    'show_promotions',
+    'promotions_title',
+    'show_features',
+    'features_title',
+    'show_blog',
+    'blog_title',
+    'show_instagram',
+  ];
+  foreach ($names as $name) {
+    if (isset($last[$name])) {
+      $manager->uninstallFieldStorageDefinition($last[$name]);
+    }
+  }
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+}

@@ -182,7 +182,6 @@
 } only %}
 {% endif %}
 {% elseif section.type == 'features' %}
-{% if show_features is not defined or show_features %}
 <div class="js-fade-in">
 {% include 'aeo_theme:feature-section' with {
   title: section.title|default('Warum Watercraft?'),
@@ -196,16 +195,13 @@
   cta_url: '/produkte',
 } only %}
 </div>
-{% endif %}
 {% elseif section.type == 'instagram' %}
-{% if show_instagram is not defined or show_instagram %}
 {# Instagram Block via twig_tweak drupal_block() — NICHT drupal_entity('block',...)
    (das rendert die Config-Entity ohne ViewBuilder = immer leer).
-   Block-Config region: -1 (nicht platziert), Render erfolgt NUR hier (show_instagram). #}
+   Block-Config region: -1 (nicht platziert), Render erfolgt NUR hier. #}
 <div class="js-fade-in">
 {{ drupal_block('block_content:7458bb63-6242-4e6e-be47-fd231260f36a') }}
 </div>
-{% endif %}
 {% endif %}
 {% endfor %}
 

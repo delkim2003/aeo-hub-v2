@@ -103,23 +103,6 @@ final class HubForm extends ContentEntityForm {
     $this->moveFieldInto($form, 'footer_email', 'group_footer');
     $this->moveFieldInto($form, 'footer_phone', 'group_footer');
 
-    // ── Frontpage ──────────────────────────────────────────────
-    $form['group_frontpage'] = [
-      '#type' => 'details',
-      '#title' => $this->t('Frontpage'),
-      '#group' => 'tabs',
-      '#weight' => 10,
-    ];
-    $this->moveFieldInto($form, 'show_products', 'group_frontpage');
-    $this->moveFieldInto($form, 'products_title', 'group_frontpage');
-    $this->moveFieldInto($form, 'show_promotions', 'group_frontpage');
-    $this->moveFieldInto($form, 'promotions_title', 'group_frontpage');
-    $this->moveFieldInto($form, 'show_features', 'group_frontpage');
-    $this->moveFieldInto($form, 'features_title', 'group_frontpage');
-    $this->moveFieldInto($form, 'show_blog', 'group_frontpage');
-    $this->moveFieldInto($form, 'blog_title', 'group_frontpage');
-    $this->moveFieldInto($form, 'show_instagram', 'group_frontpage');
-
     // ── Advanced ───────────────────────────────────────────────
     $form['group_advanced'] = [
       '#type' => 'details',
