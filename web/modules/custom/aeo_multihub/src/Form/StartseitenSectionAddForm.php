@@ -89,6 +89,12 @@ final class StartseitenSectionAddForm extends FormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @param array<string,mixed> $form
+   *   The form array.
+   *
+   * @return array<string,mixed>
+   *   The form array.
    */
   public function buildForm(array $form, FormStateInterface $form_state, ?Hub $aeo_hub = NULL): array {
     if (!$aeo_hub) {
@@ -177,8 +183,11 @@ final class StartseitenSectionAddForm extends FormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @param array<string,mixed> $form
+   *   The form array.
    */
-  public function validateForm(array &$form, FormStateInterface $form_state) {
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
     $type = $form_state->getValue('type');
     if (empty($type)) {
       $form_state->setErrorByName('type', $this->t('Bitte wähle einen Abschnittstyp aus.'));
@@ -187,8 +196,11 @@ final class StartseitenSectionAddForm extends FormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @param array<string,mixed> $form
+   *   The form array.
    */
-  public function submitForm(array &$form, FormStateInterface $form_state) {
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
     /** @var \Drupal\aeo_multihub\Entity\Hub $hub */
     $hub = $form_state->get('hub');
     $type = $form_state->getValue('type');

@@ -57,6 +57,12 @@ final class StartseitenBuilderForm extends FormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @param array<string,mixed> $form
+   *   The form array.
+   *
+   * @return array<string,mixed>
+   *   The form array.
    */
   public function buildForm(array $form, FormStateInterface $form_state, ?Hub $aeo_hub = NULL): array {
     if (!$aeo_hub) {
@@ -248,6 +254,12 @@ final class StartseitenBuilderForm extends FormBase {
 
   /**
    * Builds the preview panel for the hub frontpage.
+   *
+   * @param \Drupal\aeo_multihub\Entity\Hub $aeo_hub
+   *   The hub entity.
+   *
+   * @return array<string,mixed>
+   *   Render array for the preview panel.
    */
   private function buildPreviewPanel(Hub $aeo_hub): array {
     // Determine preview URL.
@@ -330,8 +342,11 @@ final class StartseitenBuilderForm extends FormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @param array<string,mixed> $form
+   *   The form array.
    */
-  public function submitForm(array &$form, FormStateInterface $form_state) {
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
     /** @var \Drupal\aeo_multihub\Entity\Hub $hub */
     $hub = $form_state->get('hub');
     
@@ -354,6 +369,7 @@ final class StartseitenBuilderForm extends FormBase {
     $paragraph_storage = $this->entityTypeManager->getStorage('paragraph');
     $new_order = [];
     foreach (array_keys($sections_values) as $paragraph_id) {
+      /** @var \Drupal\paragraphs\ParagraphInterface|null $paragraph */
       $paragraph = $paragraph_storage->load($paragraph_id);
       if ($paragraph) {
         $new_order[] = [
@@ -371,8 +387,11 @@ final class StartseitenBuilderForm extends FormBase {
 
   /**
    * Submit handler for removing selected sections.
+   *
+   * @param array<string,mixed> $form
+   *   The form array.
    */
-  public function removeSelected(array &$form, FormStateInterface $form_state) {
+  public function removeSelected(array &$form, FormStateInterface $form_state): void {
     /** @var \Drupal\aeo_multihub\Entity\Hub $hub */
     $hub = $form_state->get('hub');
     

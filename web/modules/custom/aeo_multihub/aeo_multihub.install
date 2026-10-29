@@ -2485,6 +2485,9 @@ function aeo_multihub_update_8034(&$sandbox): void {
 
 /**
  * Baukasten 2.0: field_section_items am Paragraph frontpage_section (entity_reference → node, -1).
+ *
+ * @param array<string,mixed> $sandbox
+ *   Batch context.
  */
 function aeo_multihub_update_8035(&$sandbox): void {
   $etm = \Drupal::entityTypeManager();

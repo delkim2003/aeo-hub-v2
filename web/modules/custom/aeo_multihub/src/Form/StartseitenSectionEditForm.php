@@ -97,6 +97,12 @@ final class StartseitenSectionEditForm extends FormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @param array<string,mixed> $form
+   *   The form array.
+   *
+   * @return array<string,mixed>
+   *   The form array.
    */
   public function buildForm(array $form, FormStateInterface $form_state, ?Hub $aeo_hub = NULL, ?string $paragraph = NULL): array {
     if (!$aeo_hub) {
@@ -387,8 +393,11 @@ final class StartseitenSectionEditForm extends FormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @param array<string,mixed> $form
+   *   The form array.
    */
-  public function submitForm(array &$form, FormStateInterface $form_state) {
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
     /** @var \Drupal\paragraphs\ParagraphInterface $paragraph */
     $paragraph = $form_state->get('paragraph');
     /** @var \Drupal\aeo_multihub\Entity\Hub $hub */
@@ -467,8 +476,11 @@ final class StartseitenSectionEditForm extends FormBase {
 
   /**
    * Validate add item.
+   *
+   * @param array<string,mixed> $form
+   *   The form array.
    */
-  public function validateAddItem(array &$form, FormStateInterface $form_state) {
+  public function validateAddItem(array &$form, FormStateInterface $form_state): void {
     $new_items = $form_state->getValue('add_items');
     if (empty($new_items)) {
       return;
@@ -502,8 +514,11 @@ final class StartseitenSectionEditForm extends FormBase {
 
   /**
    * Submit handler for add item.
+   *
+   * @param array<string,mixed> $form
+   *   The form array.
    */
-  public function addItemSubmit(array &$form, FormStateInterface $form_state) {
+  public function addItemSubmit(array &$form, FormStateInterface $form_state): void {
     $new_items = $form_state->getValue('add_items');
     if (empty($new_items)) {
       $form_state->setRebuild();
@@ -530,15 +545,24 @@ final class StartseitenSectionEditForm extends FormBase {
 
   /**
    * AJAX callback for form rebuild.
+   *
+   * @param array<string,mixed> $form
+   *   The form array.
+   *
+   * @return array<string,mixed>
+   *   The form array.
    */
-  public function ajaxRebuildForm(array &$form, FormStateInterface $form_state) {
+  public function ajaxRebuildForm(array &$form, FormStateInterface $form_state): array {
     return $form;
   }
 
   /**
    * {@inheritdoc}
+   *
+   * @param array<string,mixed> $form
+   *   The form array.
    */
-  public function deleteSubmit(array &$form, FormStateInterface $form_state) {
+  public function deleteSubmit(array &$form, FormStateInterface $form_state): void {
     /** @var \Drupal\paragraphs\ParagraphInterface $paragraph */
     $paragraph = $form_state->get('paragraph');
     /** @var \Drupal\aeo_multihub\Entity\Hub $hub */
@@ -578,13 +602,13 @@ final class StartseitenSectionEditForm extends FormBase {
    *
    * @param string $section_type
    *   The section type.
-   * @param array $visible_fields
+   * @param array<int,string> $visible_fields
    *   Array of visible field names for this type.
    *
-   * @return \Drupal\Core\Render\Markup
+   * @return \Drupal\Component\Render\MarkupInterface
    *   The SVG markup.
    */
-  private function buildPreviewSketch(string $section_type, array $visible_fields): Markup {
+  private function buildPreviewSketch(string $section_type, array $visible_fields): \Drupal\Component\Render\MarkupInterface {
     $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200" class="baukasten-preview__sketch">';
     
     // Background.
