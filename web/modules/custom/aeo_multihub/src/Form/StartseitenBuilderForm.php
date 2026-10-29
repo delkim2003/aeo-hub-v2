@@ -21,15 +21,15 @@ final class StartseitenBuilderForm extends FormBase {
    */
   private const SECTION_TYPE_LABELS = [
     'products_cards' => 'Produkte – Karten',
-    'products_grid' => 'Produkte – Raster',
-    'products_grid_compact' => 'Produkte – Raster kompakt',
-    'products_merch' => 'Produkte – Merch',
+    'products_merch' => 'Produkte – Raster',
+    'products_merch_kompakt' => 'Produkte – Raster kompakt',
     'blog_list' => 'Blog – Liste',
     'blog_grid' => 'Blog – Raster',
-    'blog_lead' => 'Blog – Leitartikel',
-    'features' => 'Warum Watercraft? – Vorteile',
-    'guides' => 'Köder-Guide',
-    'ctas' => 'Aktionen-Banner',
+    'blog_lead' => 'Blog – Leitartikel + Raster',
+    'guide' => 'Köder-Guide',
+    'features' => 'Vorteile',
+    'promotions' => 'Aktionen',
+    'instagram' => 'Instagram',
   ];
 
   /**
