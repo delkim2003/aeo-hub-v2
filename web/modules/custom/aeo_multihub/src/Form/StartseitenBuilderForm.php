@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_multihub\Form;
 
+use Drupal\Core\Render\Markup;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -60,6 +61,10 @@ final class StartseitenBuilderForm extends FormBase {
    *
    * @param array<string,mixed> $form
    *   The form array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state.
+   * @param \Drupal\aeo_multihub\Entity\Hub|null $aeo_hub
+   *   The hub entity.
    *
    * @return array<string,mixed>
    *   The form array.
@@ -147,13 +152,13 @@ final class StartseitenBuilderForm extends FormBase {
       $paragraph_id = $section->id();
       $section_type = $section->hasField('field_section_type') ? $section->get('field_section_type')->value : '';
       $section_title = $section->hasField('field_section_title') ? $section->get('field_section_title')->value : '';
-      
+
       // Count items.
       $items_count = 0;
       $items_label = '';
       if ($section->hasField('field_section_items') && !$section->get('field_section_items')->isEmpty()) {
         $items_count = $section->get('field_section_items')->count();
-        
+
         // Determine type from section items.
         $referenced_items = $section->get('field_section_items')->referencedEntities();
         if (!empty($referenced_items)) {
@@ -295,7 +300,7 @@ final class StartseitenBuilderForm extends FormBase {
       . '</div>';
 
     $panel['header']['toggle'] = [
-      '#markup' => \Drupal\Core\Render\Markup::create($toggle_buttons),
+      '#markup' => Markup::create($toggle_buttons),
     ];
 
     // Browser-Rahmen mit Chrome (3 Punkte).
@@ -311,7 +316,7 @@ final class StartseitenBuilderForm extends FormBase {
       . '</div>';
 
     $panel['browser']['chrome'] = [
-      '#markup' => \Drupal\Core\Render\Markup::create($browser_chrome),
+      '#markup' => Markup::create($browser_chrome),
     ];
 
     // iframe-Wrapper (mit .is-mobile per JS).
@@ -320,7 +325,7 @@ final class StartseitenBuilderForm extends FormBase {
       . '</div>';
 
     $panel['browser']['iframe'] = [
-      '#markup' => \Drupal\Core\Render\Markup::create($iframe_markup),
+      '#markup' => Markup::create($iframe_markup),
     ];
 
     // Hinweiszeile unten.
@@ -333,7 +338,7 @@ final class StartseitenBuilderForm extends FormBase {
     $panel['hint'] = [
       '#type' => 'html_tag',
       '#tag' => 'div',
-      '#value' => \Drupal\Core\Render\Markup::create($hint_text),
+      '#value' => Markup::create($hint_text),
       '#attributes' => ['class' => ['baukasten-frontpreview__hint']],
     ];
 
@@ -345,11 +350,13 @@ final class StartseitenBuilderForm extends FormBase {
    *
    * @param array<string,mixed> $form
    *   The form array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state.
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     /** @var \Drupal\aeo_multihub\Entity\Hub $hub */
     $hub = $form_state->get('hub');
-    
+
     if (!$hub || !$hub->hasField('field_frontpage_sections')) {
       $this->messenger()->addError($this->t('Hub oder Feld nicht gefunden.'));
       return;
@@ -357,7 +364,7 @@ final class StartseitenBuilderForm extends FormBase {
 
     // ACHTUNG: Container ohne #tree = FLACHE Werte: 'sections', nicht ['left','sections'].
     $sections_values = $form_state->getValue('sections', []);
-    
+
     // Sort by weight.
     uasort($sections_values, function ($a, $b) {
       return ($a['weight'] ?? 0) <=> ($b['weight'] ?? 0);
@@ -390,11 +397,13 @@ final class StartseitenBuilderForm extends FormBase {
    *
    * @param array<string,mixed> $form
    *   The form array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state.
    */
   public function removeSelected(array &$form, FormStateInterface $form_state): void {
     /** @var \Drupal\aeo_multihub\Entity\Hub $hub */
     $hub = $form_state->get('hub');
-    
+
     if (!$hub || !$hub->hasField('field_frontpage_sections')) {
       $this->messenger()->addError($this->t('Hub oder Feld nicht gefunden.'));
       return;

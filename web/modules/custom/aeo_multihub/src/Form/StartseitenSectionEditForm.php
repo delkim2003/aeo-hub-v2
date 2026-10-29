@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_multihub\Form;
 
+use Drupal\Component\Render\MarkupInterface;
 use Drupal\Core\Access\AccessException;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormBase;
@@ -49,6 +50,7 @@ final class StartseitenSectionEditForm extends FormBase {
 
   /**
    * Field visibility per section type.
+   *
    * Based on page--front.html.twig (rendered fields per type).
    */
   private const SECTION_FIELDS = [
@@ -100,6 +102,12 @@ final class StartseitenSectionEditForm extends FormBase {
    *
    * @param array<string,mixed> $form
    *   The form array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state.
+   * @param \Drupal\aeo_multihub\Entity\Hub|null $aeo_hub
+   *   The hub entity.
+   * @param string|null $paragraph
+   *   The paragraph ID.
    *
    * @return array<string,mixed>
    *   The form array.
@@ -139,8 +147,8 @@ final class StartseitenSectionEditForm extends FormBase {
     $form_state->set('paragraph', $paragraph_entity);
 
     // Get section type.
-    $section_type = $paragraph_entity->hasField('field_section_type') 
-      ? $paragraph_entity->get('field_section_type')->value 
+    $section_type = $paragraph_entity->hasField('field_section_type')
+      ? $paragraph_entity->get('field_section_type')->value
       : '';
 
     $type_label = self::SECTION_TYPE_LABELS[$section_type] ?? $section_type;
@@ -177,8 +185,8 @@ final class StartseitenSectionEditForm extends FormBase {
         '#type' => 'textfield',
         '#title' => $this->t('Überzeile'),
         '#description' => $this->t('Erscheint klein über der Überschrift.'),
-        '#default_value' => $paragraph_entity->hasField('field_section_eyebrow') 
-          ? $paragraph_entity->get('field_section_eyebrow')->value 
+        '#default_value' => $paragraph_entity->hasField('field_section_eyebrow')
+          ? $paragraph_entity->get('field_section_eyebrow')->value
           : '',
         '#maxlength' => 255,
       ];
@@ -188,8 +196,8 @@ final class StartseitenSectionEditForm extends FormBase {
       $form['fields_wrapper']['field_section_title'] = [
         '#type' => 'textfield',
         '#title' => $this->t('Überschrift'),
-        '#default_value' => $paragraph_entity->hasField('field_section_title') 
-          ? $paragraph_entity->get('field_section_title')->value 
+        '#default_value' => $paragraph_entity->hasField('field_section_title')
+          ? $paragraph_entity->get('field_section_title')->value
           : '',
         '#maxlength' => 255,
         '#required' => TRUE,
@@ -201,8 +209,8 @@ final class StartseitenSectionEditForm extends FormBase {
         '#type' => 'textarea',
         '#title' => $this->t('Untertitel'),
         '#description' => $this->t('Text unter der Überschrift.'),
-        '#default_value' => $paragraph_entity->hasField('field_section_subtitle') 
-          ? $paragraph_entity->get('field_section_subtitle')->value 
+        '#default_value' => $paragraph_entity->hasField('field_section_subtitle')
+          ? $paragraph_entity->get('field_section_subtitle')->value
           : '',
         '#rows' => 3,
       ];
@@ -214,8 +222,8 @@ final class StartseitenSectionEditForm extends FormBase {
         '#type' => 'textfield',
         '#title' => $this->t('Zusatzzeile'),
         '#description' => $note_help,
-        '#default_value' => $paragraph_entity->hasField('field_section_note') 
-          ? $paragraph_entity->get('field_section_note')->value 
+        '#default_value' => $paragraph_entity->hasField('field_section_note')
+          ? $paragraph_entity->get('field_section_note')->value
           : '',
         '#maxlength' => 255,
       ];
@@ -225,7 +233,7 @@ final class StartseitenSectionEditForm extends FormBase {
     if (isset(self::CONTENT_SELECTION_TYPES[$section_type])) {
       $target_bundle = self::CONTENT_SELECTION_TYPES[$section_type];
       $bundle_label = $target_bundle === 'product' ? 'Produkt' : 'Beitrag';
-      
+
       $form['fields_wrapper']['content_selection'] = [
         '#type' => 'fieldset',
         '#title' => $this->t('Inhalt'),
@@ -244,7 +252,8 @@ final class StartseitenSectionEditForm extends FormBase {
       $stored_items = $form_state->get('content_items');
       if ($stored_items === NULL) {
         $form_state->set('content_items', $current_items);
-      } else {
+      }
+      else {
         $current_items = $stored_items;
       }
 
@@ -396,6 +405,8 @@ final class StartseitenSectionEditForm extends FormBase {
    *
    * @param array<string,mixed> $form
    *   The form array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state.
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     /** @var \Drupal\paragraphs\ParagraphInterface $paragraph */
@@ -409,8 +420,8 @@ final class StartseitenSectionEditForm extends FormBase {
     }
 
     // Get section type to determine which fields to save.
-    $section_type = $paragraph->hasField('field_section_type') 
-      ? $paragraph->get('field_section_type')->value 
+    $section_type = $paragraph->hasField('field_section_type')
+      ? $paragraph->get('field_section_type')->value
       : '';
     $visible_fields = self::SECTION_FIELDS[$section_type] ?? ['title'];
 
@@ -432,7 +443,7 @@ final class StartseitenSectionEditForm extends FormBase {
     if (isset(self::CONTENT_SELECTION_TYPES[$section_type]) && $paragraph->hasField('field_section_items')) {
       // ACHTUNG: Container ohne #tree = flache Werte (getValue('items_table')).
       $items_table = $form_state->getValue('items_table') ?: [];
-      
+
       // Sort by weight.
       uasort($items_table, function ($a, $b) {
         return ($a['weight'] ?? 0) <=> ($b['weight'] ?? 0);
@@ -443,7 +454,7 @@ final class StartseitenSectionEditForm extends FormBase {
       foreach ($items_table as $row) {
         $remove = $row['remove'] ?? FALSE;
         $nid = $row['nid'] ?? NULL;
-        
+
         if (!$remove && $nid) {
           $final_items[] = ['target_id' => $nid];
         }
@@ -479,6 +490,8 @@ final class StartseitenSectionEditForm extends FormBase {
    *
    * @param array<string,mixed> $form
    *   The form array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state.
    */
   public function validateAddItem(array &$form, FormStateInterface $form_state): void {
     $new_items = $form_state->getValue('add_items');
@@ -488,10 +501,10 @@ final class StartseitenSectionEditForm extends FormBase {
 
     /** @var \Drupal\paragraphs\ParagraphInterface $paragraph */
     $paragraph = $form_state->get('paragraph');
-    $section_type = $paragraph->hasField('field_section_type') 
-      ? $paragraph->get('field_section_type')->value 
+    $section_type = $paragraph->hasField('field_section_type')
+      ? $paragraph->get('field_section_type')->value
       : '';
-    
+
     $target_bundle = self::CONTENT_SELECTION_TYPES[$section_type] ?? NULL;
     if (!$target_bundle) {
       return;
@@ -517,6 +530,8 @@ final class StartseitenSectionEditForm extends FormBase {
    *
    * @param array<string,mixed> $form
    *   The form array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state.
    */
   public function addItemSubmit(array &$form, FormStateInterface $form_state): void {
     $new_items = $form_state->getValue('add_items');
@@ -526,7 +541,7 @@ final class StartseitenSectionEditForm extends FormBase {
     }
 
     $current_items = $form_state->get('content_items') ?: [];
-    
+
     // Add new items to the end.
     foreach ($new_items as $item) {
       $nid = $item['target_id'] ?? NULL;
@@ -548,6 +563,8 @@ final class StartseitenSectionEditForm extends FormBase {
    *
    * @param array<string,mixed> $form
    *   The form array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state.
    *
    * @return array<string,mixed>
    *   The form array.
@@ -561,6 +578,8 @@ final class StartseitenSectionEditForm extends FormBase {
    *
    * @param array<string,mixed> $form
    *   The form array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state.
    */
   public function deleteSubmit(array &$form, FormStateInterface $form_state): void {
     /** @var \Drupal\paragraphs\ParagraphInterface $paragraph */
@@ -608,14 +627,14 @@ final class StartseitenSectionEditForm extends FormBase {
    * @return \Drupal\Component\Render\MarkupInterface
    *   The SVG markup.
    */
-  private function buildPreviewSketch(string $section_type, array $visible_fields): \Drupal\Component\Render\MarkupInterface {
+  private function buildPreviewSketch(string $section_type, array $visible_fields): MarkupInterface {
     $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200" class="baukasten-preview__sketch">';
-    
+
     // Background.
     $svg .= '<rect width="360" height="200" fill="#F8FAFC" rx="8"/>';
-    
+
     $y_offset = 30;
-    
+
     // Eyebrow.
     if (in_array('eyebrow', $visible_fields)) {
       $svg .= '<rect x="20" y="' . $y_offset . '" width="60" height="12" rx="6" class="preview-badge"/>';
@@ -623,7 +642,7 @@ final class StartseitenSectionEditForm extends FormBase {
       $svg .= '<text x="30" y="' . ($y_offset + 28) . '" class="preview-slot preview-slot--eyebrow" data-slot="eyebrow">(leer)</text>';
       $y_offset += 45;
     }
-    
+
     // Title.
     if (in_array('title', $visible_fields)) {
       $svg .= '<rect x="20" y="' . $y_offset . '" width="70" height="12" rx="6" class="preview-badge"/>';
@@ -631,7 +650,7 @@ final class StartseitenSectionEditForm extends FormBase {
       $svg .= '<text x="30" y="' . ($y_offset + 28) . '" class="preview-slot preview-slot--title" data-slot="title">(leer)</text>';
       $y_offset += 45;
     }
-    
+
     // Subtitle.
     if (in_array('subtitle', $visible_fields)) {
       $svg .= '<rect x="20" y="' . $y_offset . '" width="60" height="12" rx="6" class="preview-badge"/>';
@@ -639,16 +658,16 @@ final class StartseitenSectionEditForm extends FormBase {
       $svg .= '<text x="30" y="' . ($y_offset + 28) . '" class="preview-slot preview-slot--subtitle" data-slot="subtitle">(leer)</text>';
       $y_offset += 40;
     }
-    
+
     // Note.
     if (in_array('note', $visible_fields)) {
       $svg .= '<rect x="20" y="' . $y_offset . '" width="70" height="12" rx="6" class="preview-badge"/>';
       $svg .= '<text x="55" y="' . ($y_offset + 9) . '" text-anchor="middle" class="preview-badge-text">Zusatzzeile</text>';
       $svg .= '<text x="30" y="' . ($y_offset + 26) . '" class="preview-slot preview-slot--note" data-slot="note">(leer)</text>';
     }
-    
+
     $svg .= '</svg>';
-    
+
     return Markup::create($svg);
   }
 
@@ -665,15 +684,15 @@ final class StartseitenSectionEditForm extends FormBase {
     if (!$paragraph->hasField('field_section_items')) {
       return '<p class="baukasten-preview__contents-hint">' . $this->t('Keine Inhalte ausgewählt.') . '</p>';
     }
-    
+
     $items = $paragraph->get('field_section_items')->referencedEntities();
-    
+
     if (empty($items)) {
       return '<p class="baukasten-preview__contents-hint">' . $this->t('Keine Inhalte ausgewählt.') . '</p>';
     }
-    
+
     $markup = '<ul class="baukasten-preview__contents-list">';
-    
+
     foreach ($items as $index => $node) {
       $number = $index + 1;
       $title = htmlspecialchars($node->label(), ENT_QUOTES, 'UTF-8');
@@ -682,9 +701,9 @@ final class StartseitenSectionEditForm extends FormBase {
       $markup .= '<span>' . $title . '</span>';
       $markup .= '</li>';
     }
-    
+
     $markup .= '</ul>';
-    
+
     return $markup;
   }
 

@@ -1277,7 +1277,7 @@ function aeo_multihub_entity_operation($entity, $cacheability) {
     $operations['startseite'] = [
       'title' => t('Startseite gestalten'),
       'weight' => 5,
-      'url' => \Drupal\Core\Url::fromRoute('entity.aeo_hub.startseite_builder', ['aeo_hub' => $entity->id()]),
+      'url' => Url::fromRoute('entity.aeo_hub.startseite_builder', ['aeo_hub' => $entity->id()]),
     ];
   }
   return $operations;
