@@ -12,13 +12,9 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\aeo_analytics\Form\ChatRefreshForm;
 use Drupal\aeo_analytics\Form\ChatReportPdfForm;
 use Drupal\aeo_sov\Service\SovAggregatorInterface;
-use Drupal\aeo_analytics\Service\ChatAnalyticsServiceInterface;
 use Drupal\aeo_analytics\Service\DashboardDataServiceInterface;
-use Drupal\Core\State\StateInterface;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Controller for the AEO dashboard.
@@ -28,10 +24,8 @@ final class DashboardController extends ControllerBase {
   public function __construct(
     private readonly DashboardDataServiceInterface $dashboardData,
     private readonly SovAggregatorInterface $sovAggregator,
-    private readonly ChatAnalyticsServiceInterface $chatAnalytics,
-    private readonly StateInterface $state,
     private readonly DateFormatterInterface $dateFormatter,
-      EntityTypeManagerInterface $entity_type_manager,
+    EntityTypeManagerInterface $entity_type_manager,
   ) {
     $this->entityTypeManager = $entity_type_manager;
   }
@@ -43,8 +37,6 @@ final class DashboardController extends ControllerBase {
     return new static(
       $container->get('aeo_analytics.dashboard_data'),
       $container->get('aeo_sov.sov_aggregator'),
-      $container->get('aeo_analytics.chat_analytics'),
-      $container->get('state'),
       $container->get('date.formatter'),
       $container->get('entity_type.manager'),
     );

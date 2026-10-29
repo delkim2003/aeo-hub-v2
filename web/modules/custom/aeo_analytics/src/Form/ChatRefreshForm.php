@@ -44,6 +44,14 @@ final class ChatRefreshForm extends FormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @param array<string, mixed> $form
+   *   Das Formular-Render-Array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   Der aktuelle Formularstatus.
+   *
+   * @return array<string, mixed>
+   *   Das Formular-Render-Array.
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $form['refresh'] = [
@@ -56,6 +64,11 @@ final class ChatRefreshForm extends FormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @param array<string, mixed> $form
+   *   Das Formular-Render-Array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   Der aktuelle Formularstatus.
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $lastRefresh = (int) $this->state->get('aeos_chat_refresh_last', 0);
