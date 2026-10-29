@@ -1,7 +1,7 @@
 services:
   aeo_analytics.score_calculator:
     class: Drupal\aeo_analytics\Service\ScoreCalculator
-    arguments: ['@aeo_hub.jsonld_generator', '@config.factory']
+    arguments: ['@config.factory']
 
   aeo_analytics.live_score:
     class: Drupal\aeo_analytics\Service\LiveScoreService

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_analytics\Service;
 
-use Drupal\aeo_hub\Service\JsonLdGeneratorInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\node\NodeInterface;
 
@@ -17,7 +16,6 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
    * Constructs a ScoreCalculator.
    */
   public function __construct(
-    JsonLdGeneratorInterface $jsonLdGenerator,
     private readonly ConfigFactoryInterface $configFactory,
   ) {}
 
