@@ -681,10 +681,20 @@ function aeo_theme_get_active_promotions(string $hub_id = 'default'): array {
   $query = \Drupal::entityQuery('node')
     ->condition('type', 'promotion')
     ->condition('status', 1)
-    ->condition('field_hub_reference.target_id', $hub_id)
     ->condition('field_promo_active', 1)
     ->sort('created', 'DESC')
     ->accessCheck(TRUE);
+
+  // Multi-Hub: eigene Promotionen des Hubs PLUS globale des default-Hubs
+  // (Dach-Hub — dort landen alle Shopify-Aktionen zuerst). Ohne diese
+  // Erweiterung bliebe der Aktionen-Slider auf Sub-Hubs (boilies/tackle)
+  // immer leer, da Promotion-Nodes per Kardinalitaet 1 an einen Hub haengen.
+  $hubOr = $query->orConditionGroup()
+    ->condition('field_hub_reference.target_id', $hub_id);
+  if ($hub_id !== 'default') {
+    $hubOr->condition('field_hub_reference.target_id', 'default');
+  }
+  $query->condition($hubOr);
 
   // field_promo_date_from: <= now ODER IS NULL (kein Startdatum = immer aktiv).
   $or_from = $query->orConditionGroup()
