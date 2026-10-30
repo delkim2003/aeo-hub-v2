@@ -615,6 +615,11 @@ function aeo_challenges_update_8014(&$sandbox) {
  * Der file_hash ist siteweit eindeutig (globaler Duplikat-Check in
  * SocialSubmissionForm); ohne Primary Key meldet der Core-Check
  * "Transaction isolation level" einen Fehler.
+ *
+ * @param array<string, mixed>|\ArrayObject<string, mixed> $sandbox
+ *   Der Update-Kontext (ungenutzt; einzelne DDL-Anweisung).
+ *
+ * @return void
  */
 function aeo_challenges_update_8015(&$sandbox) {
   $schema = \Drupal::database()->schema();
