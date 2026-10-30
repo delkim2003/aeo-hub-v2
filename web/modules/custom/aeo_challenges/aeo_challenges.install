@@ -612,7 +612,7 @@ function aeo_challenges_update_8014(&$sandbox) {
 /**
  * Fehlenden Primary Key für team_submission_file_hash nachziehen.
  *
- * file_hash ist siteweit eindeutig (globaler Duplikat-Check in
+ * Der file_hash ist siteweit eindeutig (globaler Duplikat-Check in
  * SocialSubmissionForm); ohne Primary Key meldet der Core-Check
  * "Transaction isolation level" einen Fehler.
  */
