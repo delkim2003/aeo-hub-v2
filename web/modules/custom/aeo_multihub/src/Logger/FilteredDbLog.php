@@ -16,27 +16,31 @@ use Psr\Log\LoggerInterface;
  * Alle anderen access-denied-Gründe (z. B. fehlende Admin-Permissions)
  * sowie sämtliche andere Kanäle bleiben unangetastet erhalten.
  */
-final class FilteredDbLog extends AbstractLogger
-{
-    protected LoggerInterface $inner;
+final class FilteredDbLog extends AbstractLogger {
 
-    public function __construct(LoggerInterface $inner)
-    {
-        $this->inner = $inner;
+  /**
+   * Der umschlossene Logger (der eigentliche dblog-Logger).
+   *
+   * @var \Psr\Log\LoggerInterface
+   */
+  protected LoggerInterface $inner;
+
+  public function __construct(LoggerInterface $inner) {
+    $this->inner = $inner;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function log($level, string|\Stringable $message, array $context = []): void {
+    if (
+          ($context['channel'] ?? '') === 'access denied'
+          && ($context['@message'] ?? NULL) === "The 'access content' permission is required."
+      ) {
+      return;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function log($level, string|\Stringable $message, array $context = []): void
-    {
-        if (
-            ($context['channel'] ?? '') === 'access denied'
-            && ($context['@message'] ?? NULL) === "The 'access content' permission is required."
-        ) {
-            return;
-        }
+    $this->inner->log($level, $message, $context);
+  }
 
-        $this->inner->log($level, $message, $context);
-    }
 }
