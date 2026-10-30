@@ -2015,6 +2015,16 @@ function aeo_theme_get_collection_items(string $hub_id): array {
     if ($title === '') {
       continue;
     }
+    // Featured = fuer diesen Hub geflaggt (field_featured_hubs, siehe
+    // aeo_theme_get_product_items). Ohne Priorisierung verschwinden geflaggte
+    // Produkte hinter der 6er-Grenze des Grids ("MEHR LADEN").
+    $featured = FALSE;
+    foreach ($node->get('field_featured_hubs')->getValue() as $ref) {
+      if (($ref['target_id'] ?? NULL) === $hub_id) {
+        $featured = TRUE;
+        break;
+      }
+    }
     $price = (string) $node->get('field_shopify_price')->value ?? '';
     if ($price !== '' && strpos($price, '€') === FALSE) {
       $price = $price . ' €';
@@ -2028,6 +2038,7 @@ function aeo_theme_get_collection_items(string $hub_id): array {
       'badge' => (string) ($node->get('field_shopify_product_type')->value ?? ''),
       'badge_variant' => 'tag',
       'link_label' => 'DETAILS',
+      '_featured' => $featured ? 0 : 1,
     ];
     if (!isset($groups[$title])) {
       $groups[$title] = [
@@ -2042,6 +2053,22 @@ function aeo_theme_get_collection_items(string $hub_id): array {
     $groups[$title]['items'][] = $item;
     $groups[$title]['count']++;
   }
+  // Featured-Produkte nach vorne (stabil: Originalreihenfolge als Tie-Break).
+  foreach ($groups as &$group) {
+    $idx = 0;
+    foreach ($group['items'] as &$entry) {
+      $entry['_idx'] = $idx++;
+    }
+    unset($entry);
+    usort($group['items'], static function ($a, $b) {
+      return [$a['_featured'], $a['_idx']] <=> [$b['_featured'], $b['_idx']];
+    });
+    foreach ($group['items'] as &$entry) {
+      unset($entry['_featured'], $entry['_idx']);
+    }
+    unset($entry);
+  }
+  unset($group);
   $groups = array_values($groups);
   usort($groups, function ($a, $b) {
     if ($a['count'] === $b['count']) {
