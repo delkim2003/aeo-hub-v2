@@ -40,3 +40,8 @@ services:
   aeo_multihub.product_hub_mapper:
     class: Drupal\aeo_multihub\Service\ProductHubMapper
     arguments: ['@entity_type.manager', '@logger.factory']
+
+  aeo_multihub.filtered_dblog:
+    class: Drupal\aeo_multihub\Logger\FilteredDbLog
+    decorates: logger.dblog
+    arguments: ['@aeo_multihub.filtered_dblog.inner']
