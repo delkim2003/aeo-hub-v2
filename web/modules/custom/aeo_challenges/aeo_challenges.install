@@ -114,6 +114,9 @@ function aeo_challenges_schema() {
       'team_submission_file_hash__user_id_file_hash' => ['user_id', 'file_hash'],
       'team_submission_file_hash__file_hash' => ['file_hash'],
     ],
+    'primary key' => [
+      'file_hash',
+    ],
     'mysql_engine' => 'InnoDB',
     'mysql_character_set' => 'utf8mb4',
   ];
@@ -604,6 +607,20 @@ function aeo_challenges_update_8013(&$sandbox) {
  */
 function aeo_challenges_update_8014(&$sandbox) {
   aeo_challenges_apply_entity_definition_updates($sandbox);
+}
+
+/**
+ * Fehlenden Primary Key für team_submission_file_hash nachziehen.
+ *
+ * file_hash ist siteweit eindeutig (globaler Duplikat-Check in
+ * SocialSubmissionForm); ohne Primary Key meldet der Core-Check
+ * "Transaction isolation level" einen Fehler.
+ */
+function aeo_challenges_update_8015(&$sandbox) {
+  $schema = \Drupal::database()->schema();
+  if ($schema->tableExists('team_submission_file_hash')) {
+    $schema->addPrimaryKey('team_submission_file_hash', ['file_hash']);
+  }
 }
 
 /**
