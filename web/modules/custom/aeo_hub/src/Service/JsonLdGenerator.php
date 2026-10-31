@@ -538,6 +538,48 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
   }
 
   /**
+   * Generates FAQPage JSON-LD listing all published FAQ nodes.
+   */
+  public function generateFaqListingJsonLd(): array {
+    $nids = $this->entityTypeManager->getStorage('node')->getQuery()
+      ->condition('type', 'faq')
+      ->condition('status', 1)
+      ->sort('title', 'ASC')
+      ->accessCheck(FALSE)
+      ->execute();
+    $nodes = $this->entityTypeManager->getStorage('node')->loadMultiple($nids);
+
+    $questions = [];
+    /** @var \Drupal\node\NodeInterface $node */
+    foreach ($nodes as $node) {
+      if (!$node->access('view')) {
+        continue;
+      }
+      if (!$node->hasField('field_aeo_answer') || $node->get('field_aeo_answer')->isEmpty()) {
+        continue;
+      }
+      $answer = $node->get('field_aeo_answer')->value;
+      if ($answer === NULL || $answer === '') {
+        continue;
+      }
+      $questions[] = [
+        '@type' => 'Question',
+        'name' => $node->label(),
+        'acceptedAnswer' => [
+          '@type' => 'Answer',
+          'text' => $answer,
+        ],
+      ];
+    }
+
+    return [
+      '@context' => 'https://schema.org',
+      '@type' => 'FAQPage',
+      'mainEntity' => $questions,
+    ];
+  }
+
+  /**
    * Generates BreadcrumbList JSON-LD.
    */
   public function generateBreadcrumbList(): array {

@@ -33,6 +33,11 @@ interface JsonLdGeneratorInterface {
   public function generateFaqPageJsonLd(NodeInterface $node): array;
 
   /**
+   * Generates FAQPage JSON-LD listing all published FAQ nodes.
+   */
+  public function generateFaqListingJsonLd(): array;
+
+  /**
    * Generates Person JSON-LD for a node.
    */
   public function generatePersonJsonLd(NodeInterface $node): array;
