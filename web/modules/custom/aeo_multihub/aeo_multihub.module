@@ -369,6 +369,30 @@ function aeo_multihub_page_attachments(array &$attachments): void {
     // Silently skip if JSON-LD generation fails.
   }
   }
+
+  // FAQPage-JSON-LD auf der /faq-Listing-Route (View 'faq-overview', Display
+  // page_1). Hub-abhaengig → Cache-Contexts url.site + hub (Multi-Hub-Falle).
+  if (\Drupal::routeMatch()->getRouteName() === 'view.faq_overview.page_1') {
+    try {
+      $faqJsonLd = \Drupal::service('aeo_hub.jsonld_generator')->generateFaqListingJsonLd();
+      if (!empty($faqJsonLd)) {
+        $attachments['#attached']['html_head'][] = [
+          [
+            '#tag' => 'script',
+            '#attributes' => ['type' => 'application/ld+json'],
+            '#value' => json_encode($faqJsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT),
+          ],
+          'aeo_hub_faq_page',
+        ];
+        $attachments['#cache']['contexts'][] = 'url.site';
+        $attachments['#cache']['contexts'][] = 'hub';
+      }
+    }
+    catch (\Exception $e) {
+      \Drupal::logger('aeo_multihub')->warning('FAQ listing JSON-LD generation failed: @msg', ['@msg' => $e->getMessage()]);
+      // Silently skip if JSON-LD generation fails.
+    }
+  }
 }
 
 /**
