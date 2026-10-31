@@ -94,6 +94,9 @@ class CollectionController extends ControllerBase {
     return [
       '#theme' => 'aeo_collection_overview',
       '#collections' => $collections,
+      '#cache' => [
+        'contexts' => ['url.site', 'hub'],
+      ],
     ];
   }
 
