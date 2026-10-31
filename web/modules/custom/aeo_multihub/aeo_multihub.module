@@ -743,6 +743,11 @@ function aeo_multihub_metatags_alter(array &$metatags, array &$context): void {
   if (PHP_SAPI === 'cli') {
     return;
   }
+  // Frontpage = hub-spezifische Inhalte, self-canonical (Amendment zu WAITING 302, SEO-Audit 31.10.2026).
+  if (\Drupal::routeMatch()->getRouteName() === '<front>') {
+    $metatags['canonical_url'] = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
+    return;
+  }
   $entity = $context['entity'] ?? NULL;
   if (!$entity instanceof NodeInterface) {
     return;
