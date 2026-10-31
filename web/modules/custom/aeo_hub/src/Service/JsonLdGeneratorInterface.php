@@ -34,6 +34,9 @@ interface JsonLdGeneratorInterface {
 
   /**
    * Generates FAQPage JSON-LD listing all published FAQ nodes.
+   *
+   * @return array<string, mixed>
+   *   The FAQPage JSON-LD structure.
    */
   public function generateFaqListingJsonLd(): array;
 
