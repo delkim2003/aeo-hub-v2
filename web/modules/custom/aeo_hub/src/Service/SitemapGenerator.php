@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_hub\Service;
 
+use Drupal\aeo_multihub\Service\HubResolverInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Entity\Query\QueryInterface;
 use Drupal\Core\Url;
 
 /**
@@ -14,6 +16,7 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
 
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly HubResolverInterface $hubResolver,
   ) {}
 
   /**
@@ -35,12 +38,17 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
       'weekly'
     );
 
+    // WAITING 302: Sitemap listet NUR Nodes der aktiven Hub-Heimat
+    // (field_hub_reference), damit Sitemap == Canonical jeder Node.
+    $hubId = $this->hubResolver->getHubId();
+
     $query = $this->entityTypeManager->getStorage('node')->getQuery();
     $query->condition('status', 1)
       ->sort('changed', 'DESC')
       // Public sitemap endpoint: list all published nodes regardless of the
       // current user's permissions (crawlers/anonymous users must see them).
       ->accessCheck(FALSE);
+    $this->applyHubFilter($query, $hubId);
 
     $nids = $query->execute();
 
@@ -82,27 +90,30 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
       foreach ($terms as $term) {
         /** @var \Drupal\taxonomy\TermInterface $term */
         $tid = $term->id();
-        $count = $this->entityTypeManager->getStorage('node')->getQuery()
+        // Count-Query und Lastmod-Query sind getrennte Query-Objekte
+        // (count() mutiert die Query).
+        $count_query = $this->entityTypeManager->getStorage('node')->getQuery()
           ->condition('type', 'blog')
           ->condition('status', 1)
           ->condition('field_tags', $tid)
-          ->accessCheck(FALSE)
-          ->count()
-          ->execute();
+          ->accessCheck(FALSE);
+        $this->applyHubFilter($count_query, $hubId);
+        $count = $count_query->count()->execute();
 
         if ($count < 2) {
           continue;
         }
 
         // Lastmod = max(changed) der getaggten Blog-Nodes.
-        $nids_tagged = $this->entityTypeManager->getStorage('node')->getQuery()
+        $tagged_query = $this->entityTypeManager->getStorage('node')->getQuery()
           ->condition('type', 'blog')
           ->condition('status', 1)
           ->condition('field_tags', $tid)
           ->sort('changed', 'DESC')
           ->range(0, 1)
-          ->accessCheck(FALSE)
-          ->execute();
+          ->accessCheck(FALSE);
+        $this->applyHubFilter($tagged_query, $hubId);
+        $nids_tagged = $tagged_query->execute();
 
         if (!empty($nids_tagged)) {
           $latest_node = $this->entityTypeManager->getStorage('node')->load(reset($nids_tagged));
@@ -125,6 +136,29 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
       . "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
       . implode("\n", $urls) . "\n"
       . "</urlset>\n";
+  }
+
+  /**
+   * Filters a node query to the active hub's home assignment.
+   *
+   * Mirrors the canonical-heimat logic (WAITING 302):
+   * - field_hub_reference.target_id == aktive Hub-ID, ODER
+   * - Feld leer/NULL UND aktive Hub-ID == 'default'.
+   *
+   * @param \Drupal\Core\Entity\Query\QueryInterface $query
+   *   The node query to filter.
+   * @param string $hubId
+   *   The active hub ID.
+   */
+  private function applyHubFilter(QueryInterface $query, string $hubId): void {
+    if ($hubId === 'default') {
+      $or = $query->orConditionGroup()
+        ->condition('field_hub_reference', 'default')
+        ->condition('field_hub_reference', NULL, 'IS NULL');
+      $query->condition($or);
+      return;
+    }
+    $query->condition('field_hub_reference', $hubId);
   }
 
   /**
