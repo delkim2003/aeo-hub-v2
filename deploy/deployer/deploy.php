@@ -147,8 +147,10 @@ task('deploy:cleanup', function () {
 
     $toDelete = array_slice($complete, $keep);
     foreach ($toDelete as $release) {
-        run("rm -rf {{deploy_path}}/releases/{$release}");
-        writeln("Cleanup: release/{$release} gelöscht.");
+        // Best-effort: Cleanup darf einen ansonsten erfolgreichen Deploy nie
+        // zu Fall bringen (rm scheiterte an 555-härtung in alten Releases).
+        run("chmod -R u+w {{deploy_path}}/releases/{$release} 2>/dev/null || true; rm -rf {{deploy_path}}/releases/{$release} 2>/dev/null || true");
+        writeln("Cleanup: release/{$release} gelöscht (best-effort).");
     }
 
     $skipped = count($releasesList) - count($complete);
