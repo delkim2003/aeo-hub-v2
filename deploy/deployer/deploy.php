@@ -305,7 +305,7 @@ task('probe:post', function () {
                 }
                 $sep = strrpos($out, '---HTTP:');
                 $body = ($sep === false) ? '' : substr($out, 0, $sep);
-                $code = ($sep === false) ? '000' : trim(substr($out, $sep + 7));
+                $code = ($sep === false) ? '000' : trim(substr($out, $sep + 8));
                 if ($code !== '' && $code !== '000') {
                     break;
                 }
