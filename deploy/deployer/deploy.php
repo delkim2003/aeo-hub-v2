@@ -330,6 +330,27 @@ task('probe:post', function () {
     writeln("probe:post — alle Proben bestanden (" . count($domains) * count($paths) . " Checks).");
 })->desc('HTTP-Proben vom Runner aus');
 
+// ─── watchdog:pre / watchdog:post (Watchdog-Diff) ────────────────────────────
+task('watchdog:pre', function () {
+    cd('{{deploy_path}}/current');
+    $count = trim(run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; ~/bin/php vendor/drush/drush/drush.php sqlq 'SELECT COUNT(*) FROM watchdog WHERE severity <= 3'"));
+    set('wd_error_before', (int) $count);
+    writeln("watchdog:pre — {$count} php-Errors (severity<=3) vor dem Deploy.");
+})->desc('Zaehler php-Errors VOR dem Deploy');
+
+task('watchdog:post', function () {
+    cd('{{deploy_path}}/current');
+    $count = trim(run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; ~/bin/php vendor/drush/drush/drush.php sqlq 'SELECT COUNT(*) FROM watchdog WHERE severity <= 3'"));
+    $before = (int) get('wd_error_before', 0);
+    $delta = ((int) $count) - $before;
+    if ($delta > 0) {
+        writeln("::warning::watchdog: {$delta} NEUE php-Errors seit Deploy (severity<=3: {$before} -> {$count}). Details: drush watchdog:show --type=php");
+        writeln("watchdog:post — WARN: {$delta} neue Errors (kein Rollback).");
+    } else {
+        writeln("watchdog:post — OK: keine neuen php-Errors ({$count}).");
+    }
+})->desc('Vergleicht php-Errors NACH dem Deploy (WARN, kein Rollback)');
+
 // ═══════════════════════════════════════════════════════════════════════════════
 // HOOKS (Wartungsmodus-Reihenfolge nach §9)
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -351,6 +372,7 @@ after('deploy:symlink', 'drush:deploy');
 //    DANN HTTP-Proben gegen den echten User-Zustand.
 after('drush:deploy', 'maintenance:off');
 after('maintenance:off', 'probe:post');
+after('probe:post', 'watchdog:post');
 
 // 5. NACH deploy:success (Ende des Default-Flows): Wartungsmodus AUS
 after('deploy:success', 'maintenance:off');
@@ -369,6 +391,7 @@ task('deploy:record_previous', function () {
     writeln("Rollback-Anker gemerkt: PREVIOUS_RELEASE = {$target}");
 })->desc('Merkt den vor dem Deploy aktiven Release-Stand');
 before('deploy:symlink', 'deploy:record_previous');
+before('deploy:symlink', 'watchdog:pre');
 
 task('rollback', function () {
     $deployPath = get('deploy_path');
