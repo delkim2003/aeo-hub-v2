@@ -16,6 +16,11 @@ $autoloader->addPsr4('Drupal\\Tests\\aeo_analytics\\Unit\\', __DIR__ . '/../web/
 $autoloader->addPsr4('Drupal\\Tests\\aeo_multihub\\Unit\\', __DIR__ . '/../web/modules/custom/aeo_multihub/tests/src/Unit');
 $autoloader->addPsr4('Drupal\\Core\\', __DIR__ . '/../web/core/lib/Drupal/Core');
 $autoloader->addPsr4('Drupal\\Component\\', __DIR__ . '/../web/core/lib/Drupal/Component');
+$autoloader->addPsr4('Drupal\\KernelTests\\', __DIR__ . '/../web/core/tests/Drupal/KernelTests');
+$autoloader->addPsr4('Drupal\\Tests\\', __DIR__ . '/../web/core/tests/Drupal/Tests');
+$autoloader->addPsr4('Drupal\\TestTools\\', __DIR__ . '/../web/core/tests/Drupal/TestTools');
+$autoloader->addPsr4('Drupal\\Tests\\aeo_hub\\Kernel\\', __DIR__ . '/../web/modules/custom/aeo_hub/tests/src/Kernel');
+$autoloader->addPsr4('Drupal\\Tests\\aeo_multihub\\Kernel\\', __DIR__ . '/../web/modules/custom/aeo_multihub/tests/src/Kernel');
 $autoloader->addPsr4('Drupal\\node\\', __DIR__ . '/../web/core/modules/node/src');
 $autoloader->addPsr4('Drupal\\user\\', __DIR__ . '/../web/core/modules/user/src');
 
