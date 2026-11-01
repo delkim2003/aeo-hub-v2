@@ -749,6 +749,28 @@ function aeo_multihub_page_attachments_alter(array &$attachments): void {
 }
 
 /**
+ * Implements hook_views_pre_render().
+ *
+ * Views mit hub-abhaengigem Render-Output (Thema-Preprocess filtert pro Hub)
+ * muessen pro Hub getrennt gecacht werden — sonst zeigt ein Hub den Katalog
+ * eines anderen (bewiesen im SEO-Re-Audit 01.11.2026, /produkte).
+ */
+function aeo_multihub_views_pre_render($view) {
+  if (!in_array($view->id(), ['produktbereiche', 'frontpage_products'], TRUE)) {
+    return;
+  }
+  try {
+    $hubId = \Drupal::service('aeo_multihub.hub_resolver')->getHubId();
+  }
+  catch (\Throwable) {
+    return;
+  }
+  $view->element['#cache']['keys'][] = 'aeo_multihub_view:' . $view->id() . ':' . $hubId;
+  $view->element['#cache']['contexts'][] = 'hub';
+  $view->element['#cache']['contexts'][] = 'url.site';
+}
+
+/**
  * Implements hook_metatags_alter().
  *
  * Cross-Domain-Canonical je Node auf heimat-Hub (WAITING 302):
