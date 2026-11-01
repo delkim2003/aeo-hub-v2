@@ -17,9 +17,19 @@ Zusätzlich bestätigt: `PREVIOUS_RELEASE`-Anker zeigt jeweils den korrekt vorhe
 - **Restore-Ergebnis:** `node=191|users=5|watchdog=512` — **IDENTISCH. Import-Status 0.**
 - **Ergebnis:** ✅ **DB-Restore-Pfad bewiesen** (Dump intakt, Restore-Mechanik funktioniert, keine Datenverfälschung).
 
-## 3. KRITISCHER ZUSATZBEFUND: Restore auf PROD unmöglich (Shared-Hosting-Limit)
-`CREATE DATABASE` auf World4You ist für den DB-User `sql8658104` **verweigert** (ERROR 1044) — der User hat nur Rechte auf seine eigene DB. **Ein echtes DB-Restore direkt auf PROD ist mit den vorhandenen Mitteln NICHT möglich** (keine Zweit-DB zum Einspielen, kein `mysql root`).
-→ Das ist eine harte Grenze für den geplanten P2.3 „DB-Restore-Entscheidungs-Assistent“: Bevor der gebaut wird, muss geklärt werden, wie ein Restore auf W4Y überhaupt stattfinden kann (z. B. W4Y-Support-Fall, Kontrollpanel-Import, oder „Restore nur als DEV-Vorschau + manueller Import über Support“). **Ohne diesen Weg ist jeder DB-Restore-Plan ein Blindflug.**
+## 3. Shared-Hosting-Limit & Lösung (2026-11-01, später am Tag)
+`CREATE DATABASE` auf World4You ist für den DB-User `sql8658104` **verweigert** (ERROR 1044) — der User hat nur Rechte auf seine eigenen DBs, kein `mysql root`. Ein Restore in eine *neu angelegte* DB per SQL war damit zunächst unmöglich.
+**Lösung:** Philipp hat im W4You-Panel eine **Zweit-DB `9715480db13`** angelegt, zugeordnet zum selben User `sql8658104` (gleicher Server `mysqlsvr88.world4you.com`). Damit existiert ein dauerhafter, leerer **Restore-Target** direkt auf PROD-Infrastruktur.
+
+## 3b. Restore-Drill Live → Zweit-DB (PROD-Infrastruktur) — BEWIESEN
+- **Referenz (LIVE direkt vor dem Dump):** `node=191|users=5` (watchdog=512, nur Info — wächst laufend)
+- **Dump:** frisch via `drush sql:dump --gzip` (3.622.609 bytes) auf dem W4You-Server.
+- **Import** nach `9715480db13`: **Status 0**. **Counts in der Restore-DB:** `node=191|users=5` = **IDENTISCH**.
+- **Ergebnis:** ✅ **Restore-Pfad `LIVE → 9715480db13` auf PROD-Infrastruktur bewiesen.** Voraussetzung für P2.3 „DB-Restore-Entscheidungs-Assistent“ ist damit erfüllt (Workflow künftig: Dump → Zweit-DB → dort verifizieren → dann erst Live-Bereinigung).
+- **Nach dem Test:** Zweit-DB komplett geleert (0 Resttabellen) — bleibt als leerer Restore-Target bereit. Dump gelöscht, Zugangs-Creds geschreddert (`shred -u`).
+
+## 3c. Sicherheitshinweis (Rotationsliste „vor Live“)
+Die DB-Zugangsdaten des Users `sql8658104` (dieser User bedient AUCH die LIVE-DB) sind über einen Screenshot in Telegram transitiert. Sie werden hier nie wiederholt und nicht gespeichert, gelten aber als **exponiert**. → **Passwort-Rotation des DB-Users** gemeinsam mit der **Deploy-Key-Rotation** auf die „vor Live“-Liste setzen (beides in einer Aktion, mit settings.php-Update auf PROD und sofortigem Re-Test).
 
 ## 4. Durchgeführte Schritte (Reproduzierbarkeit)
 1. `drush sql:dump --gzip` auf PROD (Zugang via SSH, Creds via Drush in 0600-Datei, nie argv).
