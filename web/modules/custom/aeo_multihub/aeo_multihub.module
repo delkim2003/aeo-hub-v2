@@ -736,6 +736,19 @@ function aeo_multihub_page_attachments_alter(array &$attachments): void {
   if (PHP_SAPI === 'cli') {
     return;
   }
+  // hreflang-Policy: nur Sprachen mit Live-Inhalt bekommen Alternates
+  // (P2 SEO-Audit 01.11.2026). EN hat 0 Inhalte, tote /en/-Ziele = schaedlich.
+  if (!empty($attachments['#attached']['html_head_link'])) {
+    $live = ['de', 'x-default'];
+    foreach ($attachments['#attached']['html_head_link'] as $key => $list) {
+      foreach ($list as $element) {
+        if (!empty($element['rel']) && $element['rel'] === 'alternate'
+          && !empty($element['hreflang']) && !in_array($element['hreflang'], $live, TRUE)) {
+          unset($attachments['#attached']['html_head_link'][$key]);
+        }
+      }
+    }
+  }
   $head = &$attachments['#attached']['html_head'];
   if (empty($head)) {
     return;
@@ -809,6 +822,24 @@ function aeo_multihub_metatags_alter(array &$metatags, array &$context): void {
   }
   if ($isSurface) {
     return;
+  }
+  // Titel hub-gebrandet: '[site:name]' im Titel-Muster durch die Hub-Marke
+  // ersetzen (P2 SEO-Audit 01.11.2026). Literal-Titel (Front) bleiben unangetastet.
+  if (isset($metatags['title']) && is_string($metatags['title']) && str_contains($metatags['title'], '[site:name]')) {
+    $brand = 'Watercraft';
+    try {
+      $hubId = \Drupal::service('aeo_multihub.hub_resolver')->getHubId();
+      if ($hubId !== 'default') {
+        $hub = \Drupal::entityTypeManager()->getStorage('aeo_hub')->load($hubId);
+        if ($hub !== NULL) {
+          $brand = 'Watercraft ' . $hub->label();
+        }
+      }
+    }
+    catch (\Throwable) {
+      // Fallback 'Watercraft' bleibt.
+    }
+    $metatags['title'] = str_replace('[site:name]', $brand, $metatags['title']);
   }
   if (!$entity instanceof NodeInterface) {
     return;
