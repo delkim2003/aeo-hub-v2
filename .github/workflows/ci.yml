@@ -80,9 +80,9 @@ jobs:
       - name: PHPStan Level 6
         run: php vendor/phpstan/phpstan/phpstan.phar analyse --no-progress --memory-limit=1G
 
-      # PHPUnit Unit
-      - name: PHPUnit Unit
-        run: vendor/bin/phpunit --testsuite unit
+      # PHPUnit Unit + Kernel
+      - name: PHPUnit Unit + Kernel
+        run: vendor/bin/phpunit --testsuite unit,kernel
 
   # ── PHP-Version Matrix (Tests) ──
   matrix:
@@ -115,5 +115,5 @@ jobs:
       - name: composer install
         run: composer install --no-interaction --no-progress
 
-      - name: PHPUnit Unit
-        run: vendor/bin/phpunit --testsuite unit
+      - name: PHPUnit Unit + Kernel
+        run: vendor/bin/phpunit --testsuite unit,kernel
