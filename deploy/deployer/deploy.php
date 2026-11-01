@@ -342,6 +342,17 @@ after('deploy:success', 'maintenance:off');
 // ROLLBACK (override des Default-Tasks)
 // ═══════════════════════════════════════════════════════════════════════════════
 
+// Vor dem Switch den AKTIVEN Stand merken (echtes Rollback-Ziel).
+// Registrations-UMKEHR: dieser Hook wird als letzter registriert → läuft zuerst.
+task('deploy:record_previous', function () {
+    $deployPath = get('deploy_path');
+    $currentLink = get('current_path');
+    $target = basename(run("readlink -f {$currentLink}"));
+    run("echo '{$target}' > {$deployPath}/PREVIOUS_RELEASE");
+    writeln("Rollback-Anker gemerkt: PREVIOUS_RELEASE = {$target}");
+})->desc('Merkt den vor dem Deploy aktiven Release-Stand');
+before('deploy:symlink', 'deploy:record_previous');
+
 task('rollback', function () {
     $deployPath = get('deploy_path');
     $currentLink = get('current_path');
@@ -353,11 +364,19 @@ task('rollback', function () {
     run("echo 'BAD_RELEASE' > {$deployPath}/releases/{$currentRelease}/BAD_RELEASE");
     writeln("BAD_RELEASE marker in releases/{$currentRelease}");
 
-    // Voriges Release bestimmen
-    $releasesList = get('releases_list');
-    $previous = $releasesList[1] ?? null;
+    // Voriges Release: der beim Switch gemerkte Stand (PREVIOUS_RELEASE).
+    // NICHT releases_list[1] — das zweitneueste Verzeichnis ist nicht der
+    // vorher aktive Stand (bewiesen: Run 41278521105 rollte auf das Release
+    // eines zuvor MISSLUNGENEN Laufs zurück statt auf den Alt-Stand).
+    $previous = basename(run("cat {$deployPath}/PREVIOUS_RELEASE 2>/dev/null || true"));
     if (!$previous) {
-        throw new \RuntimeException("Kein voriges Release für Rollback vorhanden.");
+        // Fail-safe: ohne Anker lieber zweitneuestes Release als gar kein Rollback.
+        $releasesList = get('releases_list');
+        $previous = $releasesList[1] ?? null;
+        writeln("WARNUNG: PREVIOUS_RELEASE fehlt — Fallback auf releases_list[1] = " . ($previous ?? 'keins'));
+    }
+    if (!$previous || $previous === $currentRelease) {
+        throw new \RuntimeException("Kein gültiges voriges Release für Rollback vorhanden.");
     }
 
     // Wartungsmodus AN auf aktuellem Release
