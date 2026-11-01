@@ -240,6 +240,14 @@ task('probe:post', function () {
         'https://schnuere.watercraft-fishing.com',
     ];
 
+    $markers = [
+        '/de' => '<main',
+        '/produkte' => 'views-row',
+        '/llms.txt' => 'watercraft',
+        '/robots.txt' => 'User-agent',
+        '/sitemap.xml' => '<urlset',
+    ];
+
     $paths = ['/de', '/produkte', '/llms.txt', '/robots.txt', '/sitemap.xml'];
 
     // Regeln aus probe-expectations.txt laden
@@ -285,18 +293,19 @@ task('probe:post', function () {
             // Bis zu 3 Versuche: transienter Netzfehler (curl exit 56 → http_code 000)
             // soll keinen ganzen Deploy-Lauf in den Auto-Rollback schicken
             // (Skill cicd-pipelines: Remote-Aufrufe brauchen 2+ Versuche).
-            $code = '';
+            $out = '';
             for ($attempt = 1; $attempt <= 3; $attempt++) {
                 // runLocally() wirft bei curl-exit != 0, bevor $code je gesetzt
                 // wird — der Fang ist Voraussetzung fuer den Retry.
                 try {
-                    $code = trim(runLocally(
-                        "curl -s -o /dev/null -w '%{http_code}' -m 20 " . escapeshellarg($url)
-                    ));
+                    $out = runLocally("curl -s -m 20 -w '\n---HTTP:%{http_code}' " . escapeshellarg($url));
                 }
                 catch (\Throwable) {
-                    $code = '000';
+                    $out = '';
                 }
+                $sep = strrpos($out, '---HTTP:');
+                $body = ($sep === false) ? '' : substr($out, 0, $sep);
+                $code = ($sep === false) ? '000' : trim(substr($out, $sep + 7));
                 if ($code !== '' && $code !== '000') {
                     break;
                 }
@@ -309,7 +318,13 @@ task('probe:post', function () {
                     . " (erwartet: " . implode(',', $allowedCodes) . ", 3 Versuche)"
                 );
             }
-            writeln("Probe OK: {$url} → HTTP {$code}");
+            if (!isset($markers[$path])) {
+                throw new \RuntimeException("KEIN CONTENT-MARKER DEFINIERT für Pfad: {$path}");
+            }
+            if (strpos($body, $markers[$path]) === false) {
+                throw new \RuntimeException("CONTENT-MARKER FEHLT: {$url} → erwartet '{$markers[$path]}' im Body (HTTP {$code})");
+            }
+            writeln("Probe OK: {$url} → HTTP {$code} (Marker '{$markers[$path]}')");
         }
     }
     writeln("probe:post — alle Proben bestanden (" . count($domains) * count($paths) . " Checks).");
