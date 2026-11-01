@@ -280,13 +280,24 @@ task('probe:post', function () {
 
         foreach ($paths as $path) {
             $url = $domain . $path;
-            $code = trim(runLocally(
-                "curl -s -o /dev/null -w '%{http_code}' -m 20 " . escapeshellarg($url)
-            ));
+            // Bis zu 3 Versuche: transienter Netzfehler (curl exit 56 → http_code 000)
+            // soll keinen ganzen Deploy-Lauf in den Auto-Rollback schicken
+            // (Skill cicd-pipelines: Remote-Aufrufe brauchen 2+ Versuche).
+            $code = '';
+            for ($attempt = 1; $attempt <= 3; $attempt++) {
+                $code = trim(runLocally(
+                    "curl -s -o /dev/null -w '%{http_code}' -m 20 " . escapeshellarg($url)
+                ));
+                if ($code !== '' && $code !== '000') {
+                    break;
+                }
+                writeln("Probe: transienter Fehler (HTTP {$code}) auf {$url}, Versuch {$attempt}/3");
+                sleep(2);
+            }
             if (!in_array($code, $allowedCodes, true)) {
                 throw new \RuntimeException(
                     "PROBE FEHLGESCHLAGEN: {$url} → HTTP {$code}"
-                    . " (erwartet: " . implode(',', $allowedCodes) . ")"
+                    . " (erwartet: " . implode(',', $allowedCodes) . ", 3 Versuche)"
                 );
             }
             writeln("Probe OK: {$url} → HTTP {$code}");
