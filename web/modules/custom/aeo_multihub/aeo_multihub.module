@@ -764,13 +764,9 @@ function aeo_multihub_views_pre_render($view) {
   if (!in_array($view->id(), ['produktbereiche', 'frontpage_products'], TRUE)) {
     return;
   }
-  try {
-    $hubId = \Drupal::service('aeo_multihub.hub_resolver')->getHubId();
-  }
-  catch (\Throwable) {
-    return;
-  }
-  $view->element['#cache']['keys'][] = 'aeo_multihub_view:' . $view->id() . ':' . $hubId;
+  // Nur CONTEXTS — Cache-Keys duerfen nach Initialisierung nicht mehr gesetzt
+  // werden (LogicException "Cache keys may not be changed after initial setup",
+  // WSOD 01.11.2026). Contexts bubbeln spaeter legal und splitten den Eintrag.
   $view->element['#cache']['contexts'][] = 'hub';
   $view->element['#cache']['contexts'][] = 'url.site';
 }

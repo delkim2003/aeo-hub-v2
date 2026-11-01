@@ -240,7 +240,7 @@ task('probe:post', function () {
         'https://schnuere.watercraft-fishing.com',
     ];
 
-    $paths = ['/de', '/llms.txt', '/robots.txt', '/sitemap.xml'];
+    $paths = ['/de', '/produkte', '/llms.txt', '/robots.txt', '/sitemap.xml'];
 
     // Regeln aus probe-expectations.txt laden
     // Format: <hostname-glob>: <erlaubte Codes>
