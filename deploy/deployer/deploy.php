@@ -285,9 +285,16 @@ task('probe:post', function () {
             // (Skill cicd-pipelines: Remote-Aufrufe brauchen 2+ Versuche).
             $code = '';
             for ($attempt = 1; $attempt <= 3; $attempt++) {
-                $code = trim(runLocally(
-                    "curl -s -o /dev/null -w '%{http_code}' -m 20 " . escapeshellarg($url)
-                ));
+                // runLocally() wirft bei curl-exit != 0, bevor $code je gesetzt
+                // wird — der Fang ist Voraussetzung fuer den Retry.
+                try {
+                    $code = trim(runLocally(
+                        "curl -s -o /dev/null -w '%{http_code}' -m 20 " . escapeshellarg($url)
+                    ));
+                }
+                catch (\Throwable) {
+                    $code = '000';
+                }
                 if ($code !== '' && $code !== '000') {
                     break;
                 }
