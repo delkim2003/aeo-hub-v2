@@ -767,12 +767,26 @@ function aeo_multihub_metatags_alter(array &$metatags, array &$context): void {
   if (PHP_SAPI === 'cli') {
     return;
   }
-  // Frontpage = hub-spezifische Inhalte, self-canonical (Amendment zu WAITING 302, SEO-Audit 31.10.2026).
-  if (\Drupal::routeMatch()->getRouteName() === '<front>') {
-    $metatags['canonical_url'] = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
+  $entity = $context['entity'] ?? NULL;
+  // Front-/Landing-Pages = hub-spezifische Surfaces → self-canonical
+  // (Amendment zu WAITING 302, SEO-Audit 31.10.2026). Pfad-Check wie in
+  // HubFrontPageSubscriber ('/', '/de', '/en' …) plus Hub-Frontpage-Knoten —
+  // Route '<front>' allein greift nicht, weil die Surfaces auf Node-Routen
+  // gerendert werden.
+  $reqPath = \Drupal::request()->getPathInfo();
+  $isSurface = ($reqPath === '/' || (bool) preg_match('#^/[a-z]{2}/?$#', $reqPath));
+  if (!$isSurface && $entity instanceof NodeInterface) {
+    foreach (\Drupal::entityTypeManager()->getStorage('aeo_hub')->loadMultiple() as $hub) {
+      $fp = $hub->hasField('field_front_page') ? $hub->get('field_front_page') : NULL;
+      if ($fp && !$fp->isEmpty() && (string) $fp->target_id === (string) $entity->id()) {
+        $isSurface = TRUE;
+        break;
+      }
+    }
+  }
+  if ($isSurface) {
     return;
   }
-  $entity = $context['entity'] ?? NULL;
   if (!$entity instanceof NodeInterface) {
     return;
   }
