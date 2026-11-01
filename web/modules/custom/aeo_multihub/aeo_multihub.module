@@ -754,6 +754,11 @@ function aeo_multihub_page_attachments_alter(array &$attachments): void {
  * Views mit hub-abhaengigem Render-Output (Thema-Preprocess filtert pro Hub)
  * muessen pro Hub getrennt gecacht werden — sonst zeigt ein Hub den Katalog
  * eines anderen (bewiesen im SEO-Re-Audit 01.11.2026, /produkte).
+ *
+ * @param \Drupal\views\ViewExecutable $view
+ *   The view about to be rendered.
+ *
+ * @return void
  */
 function aeo_multihub_views_pre_render($view) {
   if (!in_array($view->id(), ['produktbereiche', 'frontpage_products'], TRUE)) {
