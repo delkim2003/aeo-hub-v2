@@ -1222,8 +1222,6 @@ function aeo_theme_preprocess_html(array &$variables): void {
   if (!$node instanceof NodeInterface) {
     return;
   }
-
-
 }
 
 /**
