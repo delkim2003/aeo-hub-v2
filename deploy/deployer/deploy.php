@@ -318,13 +318,20 @@ task('probe:post', function () {
                     . " (erwartet: " . implode(',', $allowedCodes) . ", 3 Versuche)"
                 );
             }
-            if (!isset($markers[$path])) {
-                throw new \RuntimeException("KEIN CONTENT-MARKER DEFINIERT für Pfad: {$path}");
+            // Content-Marker NUR bei HTTP 200: 403 = Beta-Gate (by Design),
+            // dort liefert der Body die Login-Seite ohne Inhalts-Marker.
+            if ($code === '200') {
+                if (!isset($markers[$path])) {
+                    throw new \RuntimeException("KEIN CONTENT-MARKER DEFINIERT für Pfad: {$path}");
+                }
+                if (strpos($body, $markers[$path]) === false) {
+                    throw new \RuntimeException("CONTENT-MARKER FEHLT: {$url} → erwartet '{$markers[$path]}' im Body (HTTP {$code})");
+                }
+                writeln("Probe OK: {$url} → HTTP {$code} (Marker '{$markers[$path]}')");
             }
-            if (strpos($body, $markers[$path]) === false) {
-                throw new \RuntimeException("CONTENT-MARKER FEHLT: {$url} → erwartet '{$markers[$path]}' im Body (HTTP {$code})");
+            else {
+                writeln("Probe OK: {$url} → HTTP {$code} (Beta-Gate, kein Marker-Check)");
             }
-            writeln("Probe OK: {$url} → HTTP {$code} (Marker '{$markers[$path]}')");
         }
     }
     writeln("probe:post — alle Proben bestanden (" . count($domains) * count($paths) . " Checks).");
