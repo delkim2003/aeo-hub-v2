@@ -1,0 +1,8 @@
+#!/bin/sh
+# Gitleaks Pre-Commit-Hook (AEO Hub V2).
+# Aktivieren: git config core.hooksPath githooks
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --config .gitleaks.toml --redact --no-banner
+else
+  echo "Hinweis: gitleaks nicht installiert — Secrets-Scan uebersprungen (CI scannt trotzdem)." >&2
+fi
