@@ -11,4 +11,5 @@ tags:
   title: '[current-page:title] | [site:name]'
   og_url: '[current-page:url]'
   og_locale: de_AT
+  og_image_alt: 'Watercraft – Premium Köder & Tackle'
   robots: 'index, follow'

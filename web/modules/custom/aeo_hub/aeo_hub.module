@@ -371,6 +371,17 @@ function _aeo_hub_og_image_fallback_url(NodeInterface $node): string {
     }
   }
 
+  // Shopify-Produktbild (Produkte haben keine Drupal-Files).
+  if ($node->hasField('field_shopify_image_url') && !$node->get('field_shopify_image_url')->isEmpty()) {
+    $img = trim((string) $node->get('field_shopify_image_url')->value);
+    if ($img !== '') {
+      if (str_starts_with($img, '/')) {
+        $img = rtrim(\Drupal::request()->getSchemeAndHttpHost(), '/') . $img;
+      }
+      return $img;
+    }
+  }
+
   $themePath = \Drupal::service('theme.manager')->getActiveTheme()->getPath();
   $logoFile = NULL;
   foreach (['logo.png', 'logo.svg'] as $candidate) {
