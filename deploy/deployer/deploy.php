@@ -61,6 +61,7 @@ set('keep_releases', 5);
 
 // Release-Name = Timestamp (Deployer-Default waere der Zaehler "1", "2", ...)
 set('release_name', date('Ymd_His'));
+set('audit_start', microtime(true));
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TASK-OVERRIDES
@@ -358,6 +359,25 @@ task('watchdog:post', function () {
     }
 })->desc('Vergleicht php-Errors NACH dem Deploy (WARN, kein Rollback)');
 
+function audit_line(string $status): void {
+    $path = get('deploy_path');
+    $dur = (int) round(microtime(true) - (float) get('audit_start', microtime(true)));
+    $sha = trim((string) runLocally('git rev-parse --short HEAD 2>/dev/null || echo unknown'));
+    $line = date('c') . ' | ' . $sha . ' | ' . $status . ' | ' . $dur . 's';
+    try {
+        run("echo " . escapeshellarg($line) . " >> {$path}/revisions.log && tail -n 100 {$path}/revisions.log > {$path}/revisions.log.t && mv {$path}/revisions.log.t {$path}/revisions.log");
+    } catch (\Throwable $e) {
+        writeln("::warning::audit: revisions.log nicht beschreibbar (Deploy läuft weiter).");
+        return;
+    }
+    writeln("audit: revisions.log → " . $line);
+}
+
+task('audit:log', function () {
+    audit_line('success');
+})->desc('P1.2: revisions.log-Zeile nach Erfolg');
+after('deploy:success', 'audit:log');
+
 // ═══════════════════════════════════════════════════════════════════════════════
 // HOOKS (Wartungsmodus-Reihenfolge nach §9)
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -401,6 +421,7 @@ before('deploy:symlink', 'deploy:record_previous');
 before('deploy:symlink', 'watchdog:pre');
 
 task('rollback', function () {
+    set('audit_status', 'rolled_back');
     $deployPath = get('deploy_path');
     $currentLink = get('current_path');
 
@@ -479,6 +500,7 @@ task('deploy:failed', function () {
         }
         run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
         run("rm -f {{deploy_path}}/.dep/deploy.lock");
+        audit_line((string) get('audit_status', 'rolled_back'));
         return;
     }
     // Sicherheitsnetz: Wartungsmodus AUS auf dem aktiven (alten) Release —
@@ -490,4 +512,5 @@ task('deploy:failed', function () {
     }
     // Lock auf jeden Fall entfernen
     run("rm -f {{deploy_path}}/.dep/deploy.lock");
+    audit_line((string) get('audit_status', 'failed'));
 })->desc('Cleanup nach Fehlschlag: partielles Release löschen (nie das aktive!)');
