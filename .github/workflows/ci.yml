@@ -80,6 +80,14 @@ jobs:
       - name: PHPStan Level 6
         run: php vendor/phpstan/phpstan/phpstan.phar analyse --no-progress --memory-limit=1G
 
+      # Psalm (normal) + Psalm Taint (explizit, P1.4)
+      - name: Psalm
+        working-directory: web
+        run: ../vendor/bin/psalm --no-cache
+      - name: Psalm Taint
+        working-directory: web
+        run: ../vendor/bin/psalm --taint-analysis --no-cache
+
       # PHPUnit Unit + Kernel
       - name: PHPUnit Unit + Kernel
         run: vendor/bin/phpunit --testsuite unit,kernel

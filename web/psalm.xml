@@ -32,6 +32,7 @@
         <module name="node" />
         <module name="user" />
         <module name="taxonomy" />
+        <module name="dblog" />
       </extensions>
     </pluginClass>
   </plugins>
