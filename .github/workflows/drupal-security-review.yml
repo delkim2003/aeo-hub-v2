@@ -1,0 +1,65 @@
+# Drupal Security Review (Nightly, P1.6): drush security-review auf PROD
+# (das Modul ist fuer den Produktivbetrieb gedacht — Checks wie Dateirechte,
+# Header, Private-Files, Textformate = die "PHPStan-blinde Flecken").
+# Bericht = Job-Summary; Findings gesichtet nach dem Lauf. Alarmierung = roter
+# Run bei Crash (Dashboard-only-Entscheidung 02.11.). Read-only-Zugriff auf PROD
+# (ausser --store = Modul-eigene Ergebnis-Tabelle, designed so).
+name: Drupal Security Review (Nightly)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 03:33 UTC — versetzt zu dependency-audit (04:17), kein Lauf-Stau.
+    - cron: '33 3 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  security-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+    steps:
+      - name: Harden runner
+        run: |
+          for f in "$HOME/.netrc" "$HOME/.npmrc" "$HOME/.pypirc"; do rm -f "$f"; done
+          echo "NODE_EXTRA_CA_CERTS=" >> "$GITHUB_ENV"
+          echo "GIT_ASKPASS=" >> "$GITHUB_ENV"
+
+      - name: Setup SSH Agent
+        uses: webfactory/ssh-agent@dc588b651fe13675774614f8e6a936a468676387 # v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_DEPLOY_KEY }}
+
+      - name: Configure SSH Known Hosts
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" >> ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: drush security-review (PROD)
+        run: |
+          set +e
+          ssh -o BatchMode=yes -o ConnectTimeout=20 ftp9715480@www94.world4you.com 'bash -s' > security-review.txt 2>&1 <<'EOF'
+          cd "$HOME/web"
+          export PATH="$HOME/bin:$PATH"
+          ~/bin/php vendor/drush/drush/drush.php security-review --results --store
+          EOF
+          EXIT=$?
+          set -e
+          echo "drush_exit=$EXIT"
+          head -60 security-review.txt
+          exit $EXIT
+
+      - name: Bericht in Step-Summary
+        if: always()
+        run: |
+          {
+            echo "## Drupal Security Review — $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo
+            echo '```'
+            cat security-review.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
