@@ -80,7 +80,11 @@ jobs:
       - name: PHPStan Level 6
         run: php vendor/phpstan/phpstan/phpstan.phar analyse --no-progress --memory-limit=1G
 
-      # Psalm (normal) + Psalm Taint (explizit, P1.4)
+      # Psalm (normal) + Psalm Taint (explizit, P1.4) — DB-Stub: der Plugin-Autoloader
+      # bootstrapped Drupal und braucht eine default-DB-Verbindung; settings.php ist
+      # gitignored (deploy-only) -> Analyse-Stub mit SQLite-Memory (deploy/tests/ci-settings-stub.php).
+      - name: Psalm DB-Stub
+        run: cp deploy/tests/ci-settings-stub.php web/sites/default/settings.php
       - name: Psalm
         working-directory: web
         run: ../vendor/bin/psalm --no-cache
