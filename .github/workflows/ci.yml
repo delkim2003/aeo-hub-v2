@@ -92,6 +92,24 @@ jobs:
       - name: PHPUnit Unit + Kernel
         run: vendor/bin/phpunit --testsuite unit,kernel
 
+      # SAST-Reports (P1.4c): SARIF-Artifact + GitHub-Annotations.
+      # Hinweis: upload-sarif in die Security-Tab braucht fuer Privat-Repos
+      # GitHub Code Security ($30/Committer/Monat) — 0-Euro-Substitution:
+      # SARIF als Workflow-Artifact + Annotations (beide Tools liefern Sichtbarkeit).
+      - name: Psalm SARIF-Report
+        if: always()
+        working-directory: web
+        run: ../vendor/bin/psalm --output-format=sarif --no-cache > psalm.sarif
+      - name: PHPStan Annotations (github)
+        if: always()
+        run: php vendor/phpstan/phpstan/phpstan.phar analyse --no-progress --memory-limit=1G --error-format=github
+      - name: SARIF-Artifact hochladen
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sast-sarif
+          path: web/psalm.sarif
+
   # ── PHP-Version Matrix (Tests) ──
   matrix:
     name: "Test: PHP ${{ matrix.php-version }}"
