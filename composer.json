@@ -51,6 +51,8 @@
         "phpspec/prophecy-phpunit": "^2",
         "phpstan/phpstan": "^2.2",
         "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
         "phpunit/phpunit": "^11",
         "psalm/plugin-symfony": "^5.3",
         "vimeo/psalm": "^6.17",

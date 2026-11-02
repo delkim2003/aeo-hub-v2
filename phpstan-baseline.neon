@@ -1,6 +1,12 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.install
+
+		-
 			message: '#^Function aeo_analytics_schema\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -11,6 +17,18 @@ parameters:
 			identifier: missingType.parameter
 			count: 1
 			path: web/modules/custom/aeo_analytics/aeo_analytics.install
+
+		-
+			message: '#^Implicit array creation is not allowed \- variable \$schema does not exist\.$#'
+			identifier: variable.implicitArray
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.install
+
+		-
+			message: '#^Call to function in_array\(\) requires parameter \#3 to be set\.$#'
+			identifier: function.strict
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.module
 
 		-
 			message: '#^Function aeo_analytics_form_alter\(\) has no return type specified\.$#'
@@ -97,6 +115,30 @@ parameters:
 			path: web/modules/custom/aeo_analytics/aeo_analytics.module
 
 		-
+			message: '#^Only booleans are allowed in &&, string\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.module
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\user\\Entity\\User\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.module
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, mixed given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_analytics/aeo_analytics.module
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 8
+			path: web/modules/custom/aeo_analytics/src/Controller/ChatReportPdfController.php
+
+		-
 			message: '#^Method Drupal\\aeo_analytics\\Controller\\ChatReportPdfController\:\:buildPdfHtml\(\) has parameter \$report with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -107,6 +149,18 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_analytics/src/Controller/ChatReportPdfController.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/ChatReportPdfController.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 9
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
 
 		-
 			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildBusinessReportContent\(\) has parameter \$report with no value type specified in iterable type array\.$#'
@@ -281,6 +335,18 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\Core\\StringTranslation\\TranslatableMarkup\|string given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 7
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
 
 		-
 			message: '#^Method Drupal\\aeo_analytics\\Controller\\LiveScoreController\:\:buildChecks\(\) has parameter \$factors with no value type specified in iterable type array\.$#'
@@ -499,6 +565,24 @@ parameters:
 			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
 
 		-
+			message: '#^Only booleans are allowed in a negated boolean, mixed given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/LiveScoreController.php
+
+		-
+			message: '#^Casting to int something that''s already int\.$#'
+			identifier: cast.useless
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/TeamerDashboardController.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 4
+			path: web/modules/custom/aeo_analytics/src/Controller/TeamerDashboardController.php
+
+		-
 			message: '#^Method Drupal\\aeo_analytics\\Controller\\TeamerDashboardController\:\:dashboard\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -515,6 +599,36 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_analytics/src/Controller/TeamerDashboardController.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\user\\Entity\\User\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/TeamerDashboardController.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Controller/TeamerDashboardController.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Symfony\\Component\\HttpFoundation\\Session\\SessionInterface given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/EventSubscriber/TeamerLoginRedirect.php
+
+		-
+			message: '#^Parameter \#1 \$form \(array\<string, mixed\>\) of method Drupal\\aeo_analytics\\Form\\ChatRefreshForm\:\:buildForm\(\) should be contravariant with parameter \$form \(array\) of method Drupal\\Core\\Form\\FormInterface\:\:buildForm\(\)$#'
+			identifier: method.childParameterType
+			count: 2
+			path: web/modules/custom/aeo_analytics/src/Form/ChatRefreshForm.php
+
+		-
+			message: '#^Parameter \#1 \$form \(array\<string, mixed\>\) of method Drupal\\aeo_analytics\\Form\\ChatRefreshForm\:\:submitForm\(\) should be contravariant with parameter \$form \(array\) of method Drupal\\Core\\Form\\FormInterface\:\:submitForm\(\)$#'
+			identifier: method.childParameterType
+			count: 2
+			path: web/modules/custom/aeo_analytics/src/Form/ChatRefreshForm.php
 
 		-
 			message: '#^Method Drupal\\aeo_analytics\\Form\\ChatReportPdfForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
@@ -577,6 +691,12 @@ parameters:
 			path: web/modules/custom/aeo_analytics/src/Service/AeoAnalyticsServiceInterface.php
 
 		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 6
+			path: web/modules/custom/aeo_analytics/src/Service/ChatAnalyticsService.php
+
+		-
 			message: '#^Method Drupal\\aeo_analytics\\Service\\ChatAnalyticsService\:\:generateBusinessReport\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -631,6 +751,12 @@ parameters:
 			path: web/modules/custom/aeo_analytics/src/Service/ChatAnalyticsService.php
 
 		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ChatAnalyticsService.php
+
+		-
 			message: '#^Method Drupal\\aeo_analytics\\Service\\ChatAnalyticsServiceInterface\:\:generateBusinessReport\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -667,15 +793,21 @@ parameters:
 			path: web/modules/custom/aeo_analytics/src/Service/ChatLoggerServiceInterface.php
 
 		-
-			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataService\:\:buildDashboardData\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 5
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 1
 			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
 
 		-
-			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataService\:\:cached\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 4
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
+
+		-
+			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataService\:\:buildDashboardData\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 5
 			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
 
 		-
@@ -733,9 +865,27 @@ parameters:
 			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
 
 		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\Core\\Entity\\EntityInterface\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\user\\UserInterface given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
+
+		-
 			message: '#^Property Drupal\\aeo_analytics\\Service\\DashboardDataService\:\:\$requestCache type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 2
 			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
 
 		-
@@ -775,6 +925,12 @@ parameters:
 			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataServiceInterface.php
 
 		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 2
+			path: web/modules/custom/aeo_analytics/src/Service/LiveScoreService.php
+
+		-
 			message: '#^Method Drupal\\aeo_analytics\\Service\\LiveScoreService\:\:analyze\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 2
@@ -787,9 +943,9 @@ parameters:
 			path: web/modules/custom/aeo_analytics/src/Service/LiveScoreServiceInterface.php
 
 		-
-			message: '#^Constructor of class Drupal\\aeo_analytics\\Service\\ScoreCalculator has an unused parameter \$jsonLdGenerator\.$#'
-			identifier: constructor.unusedParameter
-			count: 1
+			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
+			identifier: cast.useless
+			count: 6
 			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
 
 		-
@@ -871,10 +1027,34 @@ parameters:
 			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
 
 		-
+			message: '#^Only booleans are allowed in an if condition, Drupal\\Core\\Field\\FieldItemInterface\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, int given\.$#'
+			identifier: if.condNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
+
+		-
+			message: '#^Return type \(array\) of method Drupal\\aeo_analytics\\Service\\ScoreCalculator\:\:calculateNodeScore\(\) should be covariant with return type \(array\{score\: int, level\: string, factors\: array\}\) of method Drupal\\aeo_analytics\\Service\\ScoreCalculatorInterface\:\:calculateNodeScore\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
+
+		-
 			message: '#^Method Drupal\\aeo_analytics\\Service\\ScoreCalculatorInterface\:\:calculateNodeScore\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculatorInterface.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 7
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
 
 		-
 			message: '#^Function aeo_challenges_apply_entity_definition_updates\(\) has no return type specified\.$#'
@@ -1063,6 +1243,24 @@ parameters:
 			path: web/modules/custom/aeo_challenges/aeo_challenges.install
 
 		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\Core\\Entity\\Entity\\EntityFormDisplay\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Only booleans are allowed in an if condition, Drupal\\Core\\Entity\\Entity\\EntityFormDisplay\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 2
+			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
 			message: '#^Function aeo_challenges_entity_access\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -1147,10 +1345,22 @@ parameters:
 			path: web/modules/custom/aeo_challenges/aeo_challenges.module
 
 		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
 			message: '#^PHPDoc tag @var for variable \$user_item contains generic class Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem but does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1
 			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeAdminController.php
 
 		-
 			message: '#^Method Drupal\\aeo_challenges\\Controller\\ChallengeAdminController\:\:leaderboard\(\) return type has no value type specified in iterable type array\.$#'
@@ -1175,6 +1385,84 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeAdminController.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\Core\\Field\\FieldItemInterface\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeAdminController.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\user\\Entity\\User\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeAdminController.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\user\\UserInterface\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeAdminController.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, int\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeAdminController.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, list\<string\> given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeAdminController.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, mixed given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeAdminController.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, string given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeAdminController.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, array given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeAdminController.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, mixed given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeAdminController.php
+
+		-
+			message: '#^PHPDoc tag @var with type Drupal\\user\\UserInterface\|null is not subtype of type Drupal\\user\\Entity\\User\|null\.$#'
+			identifier: varTag.type
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeAdminController.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 5
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeAdminController.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 4
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
+
+		-
+			message: '#^Implicit array creation is not allowed \- variable \$rows might not exist\.$#'
+			identifier: variable.implicitArray
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
 
 		-
 			message: '#^Method Drupal\\aeo_challenges\\Controller\\ChallengeTeamerController\:\:challenges\(\) return type has no value type specified in iterable type array\.$#'
@@ -1219,6 +1507,66 @@ parameters:
 			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
 
 		-
+			message: '#^Only booleans are allowed in &&, mixed given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 3
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
+
+		-
+			message: '#^Only booleans are allowed in &&, mixed given on the right side\.$#'
+			identifier: booleanAnd.rightNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, mixed given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\Core\\Entity\\EntityInterface\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\Core\\Field\\FieldItemInterface\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, int given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
+
+		-
+			message: '#^Only booleans are allowed in an elseif condition, mixed given\.$#'
+			identifier: elseif.condNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, array\<string, list\<Drupal\\Core\\StringTranslation\\TranslatableMarkup\|list\<array\<string, mixed\>\>\>\|string\> given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, mixed given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
+
+		-
+			message: '#^Variable \$rows might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
+
+		-
 			message: '#^Method Drupal\\aeo_challenges\\Controller\\RulesController\:\:catalog\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1229,6 +1577,24 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_challenges/src/Controller/RulesController.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\file\\FileInterface\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/SocialDownloadController.php
+
+		-
+			message: '#^PHPDoc tag @var with type Drupal\\file\\FileInterface\|null is not subtype of type Drupal\\file\\Entity\\File\|null\.$#'
+			identifier: varTag.type
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Controller/SocialDownloadController.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_challenges/src/Entity/TeamChallenge.php
 
 		-
 			message: '#^PHPDoc tag @var for variable \$item contains generic class Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem but does not specify its types\: T$#'
@@ -1249,6 +1615,18 @@ parameters:
 			path: web/modules/custom/aeo_challenges/src/Entity/TeamCreditListBuilder.php
 
 		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\user\\Entity\\User\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Entity/TeamCreditListBuilder.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, int given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 3
+			path: web/modules/custom/aeo_challenges/src/Entity/TeamCreditListBuilder.php
+
+		-
 			message: '#^Method Drupal\\aeo_challenges\\Entity\\TeamRewardListBuilder\:\:buildHeader\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1259,6 +1637,18 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_challenges/src/Entity/TeamRewardListBuilder.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, mixed given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Entity/TeamRewardListBuilder.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/ChallengeCompleteForm.php
 
 		-
 			message: '#^Method Drupal\\aeo_challenges\\Form\\ChallengeCompleteForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
@@ -1287,6 +1677,18 @@ parameters:
 		-
 			message: '#^Method Drupal\\aeo_challenges\\Form\\ChallengeCompleteForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/ChallengeCompleteForm.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\aeo_challenges\\Entity\\TeamChallenge\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/ChallengeCompleteForm.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\user\\Entity\\User\|null given\.$#'
+			identifier: ternary.condNotBoolean
 			count: 1
 			path: web/modules/custom/aeo_challenges/src/Form/ChallengeCompleteForm.php
 
@@ -1323,6 +1725,18 @@ parameters:
 		-
 			message: '#^Method Drupal\\aeo_challenges\\Form\\ChallengeForm\:\:validateForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/ChallengeForm.php
+
+		-
+			message: '#^Only booleans are allowed in &&, string given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/ChallengeForm.php
+
+		-
+			message: '#^Only booleans are allowed in &&, string given on the right side\.$#'
+			identifier: booleanAnd.rightNotBoolean
 			count: 1
 			path: web/modules/custom/aeo_challenges/src/Form/ChallengeForm.php
 
@@ -1453,6 +1867,12 @@ parameters:
 			path: web/modules/custom/aeo_challenges/src/Form/RewardRedeemForm.php
 
 		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\aeo_challenges\\Entity\\TeamReward\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/RewardRedeemForm.php
+
+		-
 			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionAdminDeleteForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1483,6 +1903,12 @@ parameters:
 			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionAdminDeleteForm.php
 
 		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 2
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionApproveForm.php
+
+		-
 			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionApproveForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1511,6 +1937,24 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionApproveForm.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, int given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionApproveForm.php
+
+		-
+			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'
+			identifier: arrayFilter.strict
+			count: 5
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionForm.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 4
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionForm.php
 
 		-
 			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
@@ -1555,6 +1999,48 @@ parameters:
 			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionForm.php
 
 		-
+			message: '#^Only booleans are allowed in &&, Drupal\\aeo_challenges\\Entity\\TeamChallenge\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionForm.php
+
+		-
+			message: '#^Only booleans are allowed in &&, array\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionForm.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, mixed given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionForm.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, array given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionForm.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, array\<mixed, mixed\> given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionForm.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, list\<array\<string, int\|string\|false\>\> given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionForm.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, mixed given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionForm.php
+
+		-
 			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionRejectForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1569,6 +2055,12 @@ parameters:
 		-
 			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionRejectForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionRejectForm.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, string given\.$#'
+			identifier: if.condNotBoolean
 			count: 1
 			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionRejectForm.php
 
@@ -1607,6 +2099,24 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerDeleteForm.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\aeo_challenges\\Entity\\TeamSocialSubmission\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerDeleteForm.php
+
+		-
+			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'
+			identifier: arrayFilter.strict
+			count: 4
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerEditForm.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 2
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerEditForm.php
 
 		-
 			message: '#^Method Drupal\\aeo_challenges\\Form\\SocialSubmissionTeamerEditForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
@@ -1649,6 +2159,24 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerEditForm.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\aeo_challenges\\Entity\\TeamSocialSubmission\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerEditForm.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, array\<int\<0, max\>, mixed\> given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerEditForm.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ChallengeCompletionService.php
 
 		-
 			message: '#^Method Drupal\\aeo_challenges\\Service\\ChallengeCompletionService\:\:calculatePayouts\(\) has parameter \$contributors with no value type specified in iterable type array\.$#'
@@ -1699,6 +2227,18 @@ parameters:
 			path: web/modules/custom/aeo_challenges/src/Service/ChallengeCompletionService.php
 
 		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\Core\\Entity\\EntityInterface\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_challenges/src/Service/ChallengeCompletionService.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, list\<string\> given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ChallengeCompletionService.php
+
+		-
 			message: '#^Method Drupal\\aeo_challenges\\Service\\ChallengeCompletionServiceInterface\:\:complete\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1711,8 +2251,26 @@ parameters:
 			path: web/modules/custom/aeo_challenges/src/Service/ChallengeCompletionServiceInterface.php
 
 		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 2
+			path: web/modules/custom/aeo_challenges/src/Service/ChallengeProgressService.php
+
+		-
 			message: '#^Method Drupal\\aeo_challenges\\Service\\ChallengeProgressService\:\:getProgress\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ChallengeProgressService.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\aeo_challenges\\Entity\\TeamChallenge given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ChallengeProgressService.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
 			count: 1
 			path: web/modules/custom/aeo_challenges/src/Service/ChallengeProgressService.php
 
@@ -1721,6 +2279,12 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_challenges/src/Service/ChallengeProgressServiceInterface.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 4
+			path: web/modules/custom/aeo_challenges/src/Service/ContributionService.php
 
 		-
 			message: '#^Method Drupal\\aeo_challenges\\Service\\ContributionService\:\:grantForPublishedNode\(\) return type has no value type specified in iterable type array\.$#'
@@ -1732,6 +2296,12 @@ parameters:
 			message: '#^Method Drupal\\aeo_challenges\\Service\\ContributionService\:\:grantStandardCompensation\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/ContributionService.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, mixed given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 2
 			path: web/modules/custom/aeo_challenges/src/Service/ContributionService.php
 
 		-
@@ -1751,6 +2321,12 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_challenges/src/Service/ContributionServiceInterface.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 7
+			path: web/modules/custom/aeo_challenges/src/Service/CreditService.php
 
 		-
 			message: '#^Method Drupal\\aeo_challenges\\Service\\CreditService\:\:computeFifoRemaining\(\) has parameter \$user_rows with no value type specified in iterable type array\.$#'
@@ -1777,9 +2353,51 @@ parameters:
 			path: web/modules/custom/aeo_challenges/src/Service/CreditService.php
 
 		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\Core\\Entity\\ContentEntityInterface given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_challenges/src/Service/CreditService.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\Core\\Entity\\EntityInterface\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/CreditService.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, mixed given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/CreditService.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\Core\\Entity\\EntityInterface\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/CreditService.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_challenges/src/Service/CreditService.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, string given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/CreditService.php
+
+		-
 			message: '#^PHPDoc tag @var for variable \$user_item contains generic class Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem but does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 2
+			path: web/modules/custom/aeo_challenges/src/Service/CreditService.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 1
 			path: web/modules/custom/aeo_challenges/src/Service/CreditService.php
 
 		-
@@ -1793,6 +2411,18 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_challenges/src/Service/CreditServiceInterface.php
+
+		-
+			message: '#^Casting to int something that''s already int\.$#'
+			identifier: cast.useless
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/LeaderboardService.php
+
+		-
+			message: '#^Foreach overwrites \$row with its value variable\.$#'
+			identifier: foreach.valueOverwrite
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/LeaderboardService.php
 
 		-
 			message: '#^Method Drupal\\aeo_challenges\\Service\\LeaderboardService\:\:getLeaderboard\(\) return type has no value type specified in iterable type array\.$#'
@@ -1819,6 +2449,12 @@ parameters:
 			path: web/modules/custom/aeo_challenges/src/Service/LeaderboardService.php
 
 		-
+			message: '#^Casting to int something that''s already int\.$#'
+			identifier: cast.useless
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/NotificationService.php
+
+		-
 			message: '#^Method Drupal\\aeo_challenges\\Service\\NotificationService\:\:notifyAdmin\(\) has parameter \$params with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1833,6 +2469,12 @@ parameters:
 		-
 			message: '#^Method Drupal\\aeo_challenges\\Service\\NotificationService\:\:sendMail\(\) has parameter \$params with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Service/NotificationService.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\user\\Entity\\User\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
 			count: 1
 			path: web/modules/custom/aeo_challenges/src/Service/NotificationService.php
 
@@ -1897,6 +2539,24 @@ parameters:
 			path: web/modules/custom/aeo_feedback/src/Entity/TeamFeedbackListBuilder.php
 
 		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\user\\Entity\\User\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_feedback/src/Entity/TeamFeedbackListBuilder.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, int given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_feedback/src/Entity/TeamFeedbackListBuilder.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: web/modules/custom/aeo_feedback/src/Form/FeedbackForm.php
+
+		-
 			message: '#^Method Drupal\\aeo_feedback\\Form\\FeedbackForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1915,6 +2575,12 @@ parameters:
 			path: web/modules/custom/aeo_feedback/src/Form/FeedbackForm.php
 
 		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: web/modules/custom/aeo_feedback/src/Form/TeamFeedbackForm.php
+
+		-
 			message: '#^Method Drupal\\aeo_feedback\\Form\\TeamFeedbackForm\:\:save\(\) has parameter \$form with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1925,6 +2591,36 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_hub/aeo_hub.install
+
+		-
+			message: '#^Implicit array creation is not allowed \- variable \$schema does not exist\.$#'
+			identifier: variable.implicitArray
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.install
+
+		-
+			message: '#^Access to an undefined property Drupal\\Core\\Field\\FieldItemInterface\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Casting to int something that''s already int\.$#'
+			identifier: cast.useless
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
+			identifier: cast.useless
+			count: 2
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 2
+			path: web/modules/custom/aeo_hub/aeo_hub.module
 
 		-
 			message: '#^Function _aeo_hub_resolve_image_field_url\(\) has parameter \$field with no type specified\.$#'
@@ -2041,16 +2737,70 @@ parameters:
 			path: web/modules/custom/aeo_hub/aeo_hub.module
 
 		-
+			message: '#^Implicit array creation is not allowed \- variable \$info does not exist\.$#'
+			identifier: variable.implicitArray
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\node\\NodeInterface\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_hub/aeo_hub.module
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 3
+			path: web/modules/custom/aeo_hub/src/Commands/AeoHubCommands.php
+
+		-
 			message: '#^Method Drupal\\aeo_hub\\Commands\\AeoHubCommands\:\:simulateSync\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_hub/src/Commands/AeoHubCommands.php
 
 		-
+			message: '#^Only booleans are allowed in a ternary operator condition, mixed given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Commands/AeoHubCommands.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\node\\Entity\\Node\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/AnswerController.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, Symfony\\Component\\HttpFoundation\\JsonResponse\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_hub/src/Controller/AnswerController.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/ChatApiController.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, mixed given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/ChatApiController.php
+
+		-
 			message: '#^Method Drupal\\aeo_hub\\Controller\\ChatTestController\:\:page\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_hub/src/Controller/ChatTestController.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 2
+			path: web/modules/custom/aeo_hub/src/Controller/CrawlerReportController.php
 
 		-
 			message: '#^Method Drupal\\aeo_hub\\Controller\\CrawlerReportController\:\:buildCrawlerBreakdown\(\) has parameter \$stats with no value type specified in iterable type array\.$#'
@@ -2107,6 +2857,24 @@ parameters:
 			path: web/modules/custom/aeo_hub/src/Controller/CrawlerReportController.php
 
 		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/HubApiController.php
+
+		-
+			message: '#^Only booleans are allowed in &&, Drupal\\Core\\Entity\\ContentEntityInterface given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/HubApiController.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\aeo_multihub\\Entity\\Hub\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/HubApiController.php
+
+		-
 			message: '#^Method Drupal\\aeo_hub\\Controller\\SearchController\:\:buildResultItem\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -2129,6 +2897,42 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_hub/src/Controller/SearchController.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\node\\Entity\\NodeType\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/SearchController.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Controller/ShopifyWebhookController.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, mixed given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_hub/src/Controller/ShopifyWebhookController.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, string\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_hub/src/Controller/ShopifyWebhookController.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 3
+			path: web/modules/custom/aeo_hub/src/Form/ChatSettingsForm.php
+
+		-
+			message: '#^Drupal\\aeo_hub\\Form\\ChatSettingsForm\:\:__construct\(\) does not call parent constructor from Drupal\\Core\\Form\\ConfigFormBase\.$#'
+			identifier: constructor.missingParentCall
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/ChatSettingsForm.php
 
 		-
 			message: '#^Method Drupal\\aeo_hub\\Form\\ChatSettingsForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
@@ -2179,9 +2983,21 @@ parameters:
 			path: web/modules/custom/aeo_hub/src/Form/ChatSettingsForm.php
 
 		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 11
+			path: web/modules/custom/aeo_hub/src/Form/ChatSettingsForm.php
+
+		-
 			message: '#^Call to deprecated function curl_close\(\)\.$#'
 			identifier: function.deprecated
 			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 4
 			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
 
 		-
@@ -2233,6 +3049,18 @@ parameters:
 			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
 
 		-
+			message: '#^Only booleans are allowed in an if condition, string given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
+
+		-
+			message: '#^Only booleans are allowed in &&, string\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_hub/src/OEmbed/NocookieResourceFetcher.php
+
+		-
 			message: '#^Method Drupal\\aeo_hub\\Plugin\\Block\\AeoChatWidgetBlock\:\:__construct\(\) has parameter \$configuration with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -2263,6 +3091,18 @@ parameters:
 			path: web/modules/custom/aeo_hub/src/Plugin/QueueWorker/ShopifyImportWorker.php
 
 		-
+			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'
+			identifier: arrayFilter.strict
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/AeoChatService.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 5
+			path: web/modules/custom/aeo_hub/src/Service/AeoChatService.php
+
+		-
 			message: '#^Method Drupal\\aeo_hub\\Service\\AeoChatService\:\:callWithRetry\(\) has parameter \$messages with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -2287,6 +3127,12 @@ parameters:
 			path: web/modules/custom/aeo_hub/src/Service/AeoChatService.php
 
 		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 5
+			path: web/modules/custom/aeo_hub/src/Service/AeoChatService.php
+
+		-
 			message: '#^Method Drupal\\aeo_hub\\Service\\AeoHubServiceInterface\:\:process\(\) has parameter \$context with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -2297,6 +3143,18 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_hub/src/Service/AeoHubServiceInterface.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 5
+			path: web/modules/custom/aeo_hub/src/Service/ChatBudgetService.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 15
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
 
 		-
 			message: '#^Method Drupal\\aeo_hub\\Service\\JsonLdGenerator\:\:buildFaqPageFromReferences\(\) return type has no value type specified in iterable type array\.$#'
@@ -2377,8 +3235,80 @@ parameters:
 			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
 
 		-
+			message: '#^Only booleans are allowed in &&, Drupal\\Core\\Entity\\ContentEntityInterface\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 4
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Only booleans are allowed in &&, Drupal\\user\\UserInterface given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Only booleans are allowed in &&, mixed given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Only booleans are allowed in &&, string given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\Core\\Entity\\EntityInterface\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\aeo_multihub\\Entity\\Hub\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, array\<string, string\|null\>\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, int\|string\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\Core\\Field\\FieldItemInterface\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, Drupal\\file\\FileInterface\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 4
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
 			message: '#^PHPDoc tag @var for variable \$logo_item contains generic class Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem but does not specify its types\: T$#'
 			identifier: missingType.generics
+			count: 2
+			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
 			count: 2
 			path: web/modules/custom/aeo_hub/src/Service/JsonLdGenerator.php
 
@@ -2431,6 +3361,12 @@ parameters:
 			path: web/modules/custom/aeo_hub/src/Service/JsonLdGeneratorInterface.php
 
 		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 5
+			path: web/modules/custom/aeo_hub/src/Service/LlmClient.php
+
+		-
 			message: '#^Method Drupal\\aeo_hub\\Service\\LlmClient\:\:chat\(\) has parameter \$messages with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -2440,6 +3376,12 @@ parameters:
 			message: '#^Method Drupal\\aeo_hub\\Service\\LlmClient\:\:chat\(\) has parameter \$options with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/LlmClient.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 2
 			path: web/modules/custom/aeo_hub/src/Service/LlmClient.php
 
 		-
@@ -2491,10 +3433,34 @@ parameters:
 			path: web/modules/custom/aeo_hub/src/Service/LlmTrackerInterface.php
 
 		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 6
+			path: web/modules/custom/aeo_hub/src/Service/LlmsTxtGenerator.php
+
+		-
+			message: '#^Only booleans are allowed in &&, Drupal\\aeo_multihub\\Entity\\Hub\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_hub/src/Service/LlmsTxtGenerator.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/LlmsTxtGenerator.php
+
+		-
 			message: '#^Method Drupal\\aeo_hub\\Service\\ProofreadingServiceInterface\:\:check\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_hub/src/Service/ProofreadingServiceInterface.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 3
+			path: web/modules/custom/aeo_hub/src/Service/ShopifyImportService.php
 
 		-
 			message: '#^Method Drupal\\aeo_hub\\Service\\ShopifyImportService\:\:importProduct\(\) has parameter \$data with no value type specified in iterable type array\.$#'
@@ -2507,6 +3473,18 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_hub/src/Service/ShopifyImportServiceInterface.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 3
+			path: web/modules/custom/aeo_hub/src/Service/SitemapGenerator.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\node\\Entity\\Node\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_hub/src/Service/SitemapGenerator.php
 
 		-
 			message: '#^Call to an undefined method Drupal\\Core\\Entity\\EntityInterface\:\:get\(\)\.$#'
@@ -2524,6 +3502,12 @@ parameters:
 			message: '#^Call to an undefined method Drupal\\Core\\Entity\\EntityInterface\:\:set\(\)\.$#'
 			identifier: method.notFound
 			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 11
 			path: web/modules/custom/aeo_multihub/aeo_multihub.install
 
 		-
@@ -2719,6 +3703,60 @@ parameters:
 			path: web/modules/custom/aeo_multihub/aeo_multihub.install
 
 		-
+			message: '#^Only booleans are allowed in &&, Drupal\\field\\Entity\\FieldStorageConfig\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\field\\Entity\\FieldStorageConfig\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Only booleans are allowed in an if condition, Drupal\\Core\\Entity\\Entity\\EntityFormDisplay\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 9
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Only booleans are allowed in an if condition, Drupal\\Core\\Field\\FieldStorageDefinitionInterface\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Only booleans are allowed in an if condition, Drupal\\aeo_multihub\\Entity\\Hub\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Only booleans are allowed in an if condition, Drupal\\field\\Entity\\FieldConfig\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 3
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Only booleans are allowed in an if condition, Drupal\\field\\Entity\\FieldStorageConfig\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 3
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Only booleans are allowed in an if condition, Drupal\\layout_builder\\Entity\\LayoutBuilderEntityViewDisplay\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 9
+			path: web/modules/custom/aeo_multihub/aeo_multihub.install
+
+		-
+			message: '#^Access to an undefined property Drupal\\views\\Plugin\\views\\query\\QueryPluginBase\:\:\$tables\.$#'
+			identifier: property.notFound
+			count: 5
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
 			message: '''
 				#^Call to deprecated method pluginManager\(\) of class Drupal\\views\\Views\:
 				in drupal\:11\.4\.0 and is removed from drupal\:13\.0\.0\. Use
@@ -2727,6 +3765,12 @@ parameters:
 			'''
 			identifier: staticMethod.deprecated
 			count: 4
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 18
 			path: web/modules/custom/aeo_multihub/aeo_multihub.module
 
 		-
@@ -2850,10 +3894,64 @@ parameters:
 			path: web/modules/custom/aeo_multihub/aeo_multihub.module
 
 		-
+			message: '#^Only booleans are allowed in &&, Drupal\\Core\\Entity\\EntityInterface\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\Core\\Entity\\EntityInterface\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, array given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, string given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Only booleans are allowed in an if condition, Drupal\\file\\FileInterface\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Only booleans are allowed in an if condition, string given\.$#'
+			identifier: if.condNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 3
+			path: web/modules/custom/aeo_multihub/src/Commands/MapProductsCommands.php
+
+		-
+			message: '#^Drupal\\aeo_multihub\\Commands\\MapProductsCommands\:\:__construct\(\) does not call parent constructor from Drush\\Commands\\DrushCommands\.$#'
+			identifier: constructor.missingParentCall
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Commands/MapProductsCommands.php
+
+		-
 			message: '#^Method Drupal\\aeo_multihub\\Commands\\MapProductsCommands\:\:mapProducts\(\) has parameter \$options with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_multihub/src/Commands/MapProductsCommands.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Controller/CollectionController.php
 
 		-
 			message: '#^Method Drupal\\aeo_multihub\\Controller\\CollectionController\:\:detail\(\) return type has no value type specified in iterable type array\.$#'
@@ -2868,10 +3966,58 @@ parameters:
 			path: web/modules/custom/aeo_multihub/src/Controller/CollectionController.php
 
 		-
+			message: '#^Only booleans are allowed in a ternary operator condition, array\<int, string\> given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_multihub/src/Controller/CollectionController.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\Core\\Entity\\ContentEntityInterface given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/EventSubscriber/HubFrontPageSubscriber.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, mixed given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/EventSubscriber/HubFrontPageSubscriber.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/EventSubscriber/HubFrontPageSubscriber.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, string\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/EventSubscriber/HubFrontPageSubscriber.php
+
+		-
 			message: '#^PHPDoc tag @var for variable \$item contains generic class Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem but does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1
 			path: web/modules/custom/aeo_multihub/src/EventSubscriber/HubFrontPageSubscriber.php
+
+		-
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/EventSubscriber/HubResolverSubscriber.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, string\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/EventSubscriber/HubResolverSubscriber.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/HubForm.php
 
 		-
 			message: '#^Method Drupal\\aeo_multihub\\Form\\HubForm\:\:form\(\) has parameter \$form with no value type specified in iterable type array\.$#'
@@ -2902,6 +4048,222 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_multihub/src/Form/HubForm.php
+
+		-
+			message: '#^Only booleans are allowed in &&, mixed given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/HubForm.php
+
+		-
+			message: '#^Return type \(Drupal\\Core\\Entity\\ContentEntityInterface\|null\) of method Drupal\\aeo_multihub\\Form\\HubForm\:\:validateForm\(\) should be covariant with return type \(Drupal\\Core\\Entity\\ContentEntityInterface\) of method Drupal\\Core\\Entity\\ContentEntityFormInterface\:\:validateForm\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/HubForm.php
+
+		-
+			message: '#^Call to function in_array\(\) requires parameter \#3 to be set\.$#'
+			identifier: function.strict
+			count: 2
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenBuilderForm.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 3
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenBuilderForm.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\aeo_multihub\\Entity\\Hub given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenBuilderForm.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\aeo_multihub\\Entity\\Hub\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenBuilderForm.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, Drupal\\paragraphs\\ParagraphInterface\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenBuilderForm.php
+
+		-
+			message: '#^Parameter \#1 \$form \(array\<string, mixed\>\) of method Drupal\\aeo_multihub\\Form\\StartseitenBuilderForm\:\:buildForm\(\) should be contravariant with parameter \$form \(array\) of method Drupal\\Core\\Form\\FormInterface\:\:buildForm\(\)$#'
+			identifier: method.childParameterType
+			count: 2
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenBuilderForm.php
+
+		-
+			message: '#^Parameter \#1 \$form \(array\<string, mixed\>\) of method Drupal\\aeo_multihub\\Form\\StartseitenBuilderForm\:\:submitForm\(\) should be contravariant with parameter \$form \(array\) of method Drupal\\Core\\Form\\FormInterface\:\:submitForm\(\)$#'
+			identifier: method.childParameterType
+			count: 2
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenBuilderForm.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenBuilderForm.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionAddForm.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\aeo_multihub\\Entity\\Hub given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionAddForm.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\aeo_multihub\\Entity\\Hub\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionAddForm.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, mixed given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionAddForm.php
+
+		-
+			message: '#^Parameter \#1 \$form \(array\<string, mixed\>\) of method Drupal\\aeo_multihub\\Form\\StartseitenSectionAddForm\:\:buildForm\(\) should be contravariant with parameter \$form \(array\) of method Drupal\\Core\\Form\\FormInterface\:\:buildForm\(\)$#'
+			identifier: method.childParameterType
+			count: 2
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionAddForm.php
+
+		-
+			message: '#^Parameter \#1 \$form \(array\<string, mixed\>\) of method Drupal\\aeo_multihub\\Form\\StartseitenSectionAddForm\:\:submitForm\(\) should be contravariant with parameter \$form \(array\) of method Drupal\\Core\\Form\\FormInterface\:\:submitForm\(\)$#'
+			identifier: method.childParameterType
+			count: 2
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionAddForm.php
+
+		-
+			message: '#^Parameter \#1 \$form \(array\<string, mixed\>\) of method Drupal\\aeo_multihub\\Form\\StartseitenSectionAddForm\:\:validateForm\(\) should be contravariant with parameter \$form \(array\) of method Drupal\\Core\\Form\\FormBase\:\:validateForm\(\)$#'
+			identifier: method.childParameterType
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionAddForm.php
+
+		-
+			message: '#^Parameter \#1 \$form \(array\<string, mixed\>\) of method Drupal\\aeo_multihub\\Form\\StartseitenSectionAddForm\:\:validateForm\(\) should be contravariant with parameter \$form \(array\) of method Drupal\\Core\\Form\\FormInterface\:\:validateForm\(\)$#'
+			identifier: method.childParameterType
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionAddForm.php
+
+		-
+			message: '#^Call to function in_array\(\) requires parameter \#3 to be set\.$#'
+			identifier: function.strict
+			count: 12
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionEditForm.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 3
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionEditForm.php
+
+		-
+			message: '#^Loose comparison via "\!\=" is not allowed\.$#'
+			identifier: notEqual.notAllowed
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionEditForm.php
+
+		-
+			message: '#^Loose comparison via "\=\=" is not allowed\.$#'
+			identifier: equal.notAllowed
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionEditForm.php
+
+		-
+			message: '#^Only booleans are allowed in &&, mixed given on the right side\.$#'
+			identifier: booleanAnd.rightNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionEditForm.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\Core\\Entity\\ContentEntityInterface\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionEditForm.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\aeo_multihub\\Entity\\Hub given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionEditForm.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\aeo_multihub\\Entity\\Hub\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionEditForm.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\node\\Entity\\Node\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionEditForm.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\paragraphs\\ParagraphInterface given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionEditForm.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\paragraphs\\ParagraphInterface\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionEditForm.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, mixed given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionEditForm.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, string\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionEditForm.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, Drupal\\node\\Entity\\Node\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionEditForm.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, mixed given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionEditForm.php
+
+		-
+			message: '#^Parameter \#1 \$form \(array\<string, mixed\>\) of method Drupal\\aeo_multihub\\Form\\StartseitenSectionEditForm\:\:buildForm\(\) should be contravariant with parameter \$form \(array\) of method Drupal\\Core\\Form\\FormInterface\:\:buildForm\(\)$#'
+			identifier: method.childParameterType
+			count: 2
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionEditForm.php
+
+		-
+			message: '#^Parameter \#1 \$form \(array\<string, mixed\>\) of method Drupal\\aeo_multihub\\Form\\StartseitenSectionEditForm\:\:submitForm\(\) should be contravariant with parameter \$form \(array\) of method Drupal\\Core\\Form\\FormInterface\:\:submitForm\(\)$#'
+			identifier: method.childParameterType
+			count: 2
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionEditForm.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 2
+			path: web/modules/custom/aeo_multihub/src/Form/StartseitenSectionEditForm.php
 
 		-
 			message: '#^Method Drupal\\aeo_multihub\\HubListBuilder\:\:buildHeader\(\) return type has no value type specified in iterable type array\.$#'
@@ -2940,6 +4302,12 @@ parameters:
 			path: web/modules/custom/aeo_multihub/src/Service/AeoMultihubServiceInterface.php
 
 		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 4
+			path: web/modules/custom/aeo_multihub/src/Service/HubResolver.php
+
+		-
 			message: '#^Method Drupal\\aeo_multihub\\Service\\HubResolver\:\:entityToArray\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -2960,6 +4328,24 @@ parameters:
 		-
 			message: '#^Method Drupal\\aeo_multihub\\Service\\HubResolver\:\:getTheme\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Service/HubResolver.php
+
+		-
+			message: '#^Only booleans are allowed in &&, string\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Service/HubResolver.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Symfony\\Component\\HttpFoundation\\Request\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_multihub/src/Service/HubResolver.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem given\.$#'
+			identifier: ternary.condNotBoolean
 			count: 1
 			path: web/modules/custom/aeo_multihub/src/Service/HubResolver.php
 
@@ -3006,16 +4392,34 @@ parameters:
 			path: web/modules/custom/aeo_sov/aeo_sov.install
 
 		-
+			message: '#^Drupal\\aeo_sov\\Commands\\SovRunCommand\:\:__construct\(\) does not call parent constructor from Drush\\Commands\\DrushCommands\.$#'
+			identifier: constructor.missingParentCall
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Commands/SovRunCommand.php
+
+		-
 			message: '#^Method Drupal\\aeo_sov\\Commands\\SovRunCommand\:\:run\(\) has parameter \$options with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_sov/src/Commands/SovRunCommand.php
 
 		-
+			message: '#^Drupal\\aeo_sov\\Commands\\SovScoreCommand\:\:__construct\(\) does not call parent constructor from Drush\\Commands\\DrushCommands\.$#'
+			identifier: constructor.missingParentCall
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Commands/SovScoreCommand.php
+
+		-
 			message: '#^Method Drupal\\aeo_sov\\Commands\\SovScoreCommand\:\:sovScore\(\) has parameter \$options with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_sov/src/Commands/SovScoreCommand.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Controller/SovReportController.php
 
 		-
 			message: '#^Method Drupal\\aeo_sov\\Controller\\SovReportController\:\:methodik\(\) return type has no value type specified in iterable type array\.$#'
@@ -3090,6 +4494,12 @@ parameters:
 			path: web/modules/custom/aeo_sov/src/Form/SovRunForm.php
 
 		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 3
+			path: web/modules/custom/aeo_sov/src/Service/GeminiFreeClient.php
+
+		-
 			message: '#^Method Drupal\\aeo_sov\\Service\\GeminiFreeClient\:\:chat\(\) has parameter \$options with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -3112,6 +4522,24 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_sov/src/Service/GeminiFreeClient.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/GeminiFreeClient.php
+
+		-
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovAggregator.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 3
+			path: web/modules/custom/aeo_sov/src/Service/SovAggregator.php
 
 		-
 			message: '#^Method Drupal\\aeo_sov\\Service\\SovAggregator\:\:aggregate\(\) has parameter \$options with no value type specified in iterable type array\.$#'
@@ -3156,6 +4584,12 @@ parameters:
 			path: web/modules/custom/aeo_sov/src/Service/SovRunState.php
 
 		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 7
+			path: web/modules/custom/aeo_sov/src/Service/SovRunner.php
+
+		-
 			message: '#^Method Drupal\\aeo_sov\\Service\\SovRunner\:\:executeStep\(\) has parameter \$step with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -3192,6 +4626,12 @@ parameters:
 			path: web/modules/custom/aeo_sov/src/Service/SovRunnerInterface.php
 
 		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 6
+			path: web/modules/custom/aeo_sov/src/Service/SovScorer.php
+
+		-
 			message: '#^Method Drupal\\aeo_sov\\Service\\SovScorer\:\:markRunScored\(\) has parameter \$runIds with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -3216,6 +4656,18 @@ parameters:
 			path: web/modules/custom/aeo_sov/src/Service/SovScorer.php
 
 		-
+			message: '#^Only booleans are allowed in an if condition, array given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovScorer.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, array\<int, int\> given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_sov/src/Service/SovScorer.php
+
+		-
 			message: '#^Method Drupal\\aeo_sov\\Service\\SovScorerInterface\:\:score\(\) has parameter \$options with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -3226,6 +4678,12 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_sov/src/Service/SovScorerInterface.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/aeo_teamer_terms.install
 
 		-
 			message: '#^Function aeo_teamer_terms_uninstall\(\) has no return type specified\.$#'
@@ -3284,6 +4742,12 @@ parameters:
 		-
 			message: '#^Call to an undefined method Drupal\\Core\\Entity\\EntityInterface\:\:getTyp\(\)\.$#'
 			identifier: method.notFound
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/Controller/TeamerTerminController.php
+
+		-
+			message: '#^Casting to int something that''s already int\.$#'
+			identifier: cast.useless
 			count: 1
 			path: web/modules/custom/aeo_teamer_terms/src/Controller/TeamerTerminController.php
 
@@ -3360,6 +4824,12 @@ parameters:
 			path: web/modules/custom/aeo_teamer_terms/src/Form/TeamerTerminForm.php
 
 		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/Plugin/Block/NextTermineBlock.php
+
+		-
 			message: '#^Method Drupal\\aeo_teamer_terms\\Plugin\\Block\\NextTermineBlock\:\:__construct\(\) has parameter \$configuration with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -3384,6 +4854,12 @@ parameters:
 			path: web/modules/custom/aeo_teamer_terms/src/TeamerTerminAccessControlHandler.php
 
 		-
+			message: '#^Casting to int something that''s already int\.$#'
+			identifier: cast.useless
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/TeamerTermineListBuilder.php
+
+		-
 			message: '#^Method Drupal\\aeo_teamer_terms\\TeamerTermineListBuilder\:\:buildHeader\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -3396,21 +4872,39 @@ parameters:
 			path: web/modules/custom/aeo_teamer_terms/src/TeamerTermineListBuilder.php
 
 		-
-			message: '#^Access to an undefined property Drupal\\Core\\Field\\FieldItemInterface\:\:\$entity\.$#'
+			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\user\\UserInterface given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/modules/custom/aeo_teamer_terms/src/TeamerTermineListBuilder.php
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, mixed given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 4
+			path: web/modules/custom/aeo_teamer_terms/src/TeamerTermineListBuilder.php
+
+		-
+			message: '#^Access to an undefined property Drupal\\Core\\Field\\FieldItemInterface\:\:\$alt\.$#'
 			identifier: property.notFound
 			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Access to an undefined property Drupal\\Core\\Field\\FieldItemInterface\:\:\$entity\.$#'
+			identifier: property.notFound
+			count: 7
 			path: web/themes/custom/aeo_theme/aeo_theme.theme
 
 		-
 			message: '#^Access to an undefined property Drupal\\Core\\Field\\FieldItemInterface\:\:\$target_id\.$#'
 			identifier: property.notFound
-			count: 1
+			count: 2
 			path: web/themes/custom/aeo_theme/aeo_theme.theme
 
 		-
 			message: '#^Call to an undefined method Drupal\\Core\\Entity\\EntityInterface\:\:get\(\)\.$#'
 			identifier: method.notFound
-			count: 33
+			count: 24
 			path: web/themes/custom/aeo_theme/aeo_theme.theme
 
 		-
@@ -3427,6 +4921,12 @@ parameters:
 			'''
 			identifier: function.deprecated
 			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 25
 			path: web/themes/custom/aeo_theme/aeo_theme.theme
 
 		-
@@ -3664,9 +5164,165 @@ parameters:
 			path: web/themes/custom/aeo_theme/aeo_theme.theme
 
 		-
+			message: '#^Only booleans are allowed in &&, Drupal\\Core\\Entity\\EntityInterface\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 2
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in &&, Drupal\\file\\Entity\\File\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in &&, Drupal\\media\\Entity\\Media\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in &&, Symfony\\Component\\HttpFoundation\\Request\|null given on the left side\.$#'
+			identifier: booleanAnd.leftNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in &&, string\|null given on the right side\.$#'
+			identifier: booleanAnd.rightNotBoolean
+			count: 9
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, Drupal\\Core\\Entity\\EntityInterface\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, array\<int, array\<string, string\>\> given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, string\|null given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, Symfony\\Component\\HttpFoundation\\Request\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, array\<int, string\> given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, int given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, list given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, string given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 6
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in a ternary operator condition, string\|null given\.$#'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in an if condition, Drupal\\Core\\Entity\\EntityInterface\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 3
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in an if condition, Drupal\\contact\\Entity\\ContactForm\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in an if condition, Drupal\\node\\Entity\\Node\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in an if condition, Drupal\\taxonomy\\Entity\\Term\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in an if condition, Drupal\\user\\Entity\\Role\|null given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in an if condition, array given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in an if condition, array\<int, Drupal\\menu_link_content\\Entity\\MenuLinkContent\> given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in an if condition, array\<int, string\> given\.$#'
+			identifier: if.condNotBoolean
+			count: 2
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in an if condition, array\<int\<1, max\>, int\<1, max\>\> given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in an if condition, list given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Only booleans are allowed in an if condition, string given\.$#'
+			identifier: if.condNotBoolean
+			count: 4
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
 			message: '#^Property Drupal\\views\\ResultRow\:\:\$_entity \(Drupal\\Core\\Entity\\EntityInterface\) on left side of \?\? is not nullable\.$#'
 			identifier: nullCoalesce.property
 			count: 6
+			path: web/themes/custom/aeo_theme/aeo_theme.theme
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 22
 			path: web/themes/custom/aeo_theme/aeo_theme.theme
 
 		-
