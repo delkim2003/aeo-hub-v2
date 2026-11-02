@@ -1,0 +1,46 @@
+# Dependency Audit (Nightly, P1.5): composer audit gegen die Packagist-Advisory-DB,
+# auch wenn kein Push stattfindet. Meldung = roter Run (Entscheidung 02.11.:
+# Dashboard-only, kein Notification-Kanal).
+# Hinweis roave/security-advisories: bewusst NICHT eingebunden. Der Paket-Install-
+# Block laeuft ueber composer config audit.block-insecure (composer.json, bewiesen:
+# verwundbare Versionen werden beim Require abgelehnt). Grund Rueckstellung roave:
+# dessen Conflict-Liste vergleicht nur Upstream-PHP-Versionsnummern und blockt auf
+# Distro-Systemen mit gepatchten Revisions (z.B. 8.5.4-0ubuntu1.5 mit resolute-
+# security-Fixes) als Falsch-Positiv — ohne --ignore-platform-req (Umgehung) nicht
+# einbindbar, damit dauerhafter Störfaktor beim lokalen Composer-Arbeiten.
+name: Dependency Audit (Nightly)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 04:17 UTC — versetzt zum top-of-hour, kein Lauf-Stau auf geteilten Runnern.
+    - cron: '17 4 * * *'
+
+permissions: read-all
+
+jobs:
+  composer-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        run: |
+          for f in "$HOME/.netrc" "$HOME/.npmrc" "$HOME/.pypirc"; do rm -f "$f"; done
+          echo "NODE_EXTRA_CA_CERTS=" >> "$GITHUB_ENV"
+          echo "GIT_ASKPASS=" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (SEC-003: SHA-Pin)
+        with:
+          persist-credentials: false
+
+      - name: PHP 8.5 + Composer
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2 (SEC-004: SHA-Pin)
+        with:
+          php-version: "8.5"
+          tools: composer
+          coverage: none
+
+      - name: composer audit (Advisory-DB)
+        run: composer audit --locked

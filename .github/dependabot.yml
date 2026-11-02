@@ -1,0 +1,17 @@
+# Dependabot (P1.5): automatische Update-PRs fuer Composer-Abhaengigkeiten und
+# GitHub-Actions-Pins. Version-Updates + Security-Updates sind auch fuer
+# Privat-Repos im Free-Plan kostenlos (Doku-Lage 11/2026, unabhaengige Quellen).
+# Wirkung wird nach dem ersten Lauf verifiziert (erwartet: woechentliche PRs).
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
