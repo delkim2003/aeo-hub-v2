@@ -13,7 +13,7 @@
   </fileExtensions>
   <projectFiles>
     <directory name="modules/custom" />
-    <file name="psalm_drupal_entrypoint.module" />
+    <file name="../deploy/tests/psalm_drupal_entrypoint.module" />
   </projectFiles>
   <plugins>
     <pluginClass class="mortenson\PsalmPluginDrupal\Plugin">
