@@ -65,6 +65,8 @@ set('release_name', date('Ymd_His'));
 // PHP-Globals sind prozessglobal und kontextunabhängig.
 $GLOBALS['aeo_audit_start'] = microtime(true);
 $GLOBALS['aeo_rolled_back'] = false;
+$GLOBALS['aeo_load_pid'] = getmypid();
+$GLOBALS['aeo_load_seq'] = ($GLOBALS['aeo_load_seq'] ?? 0) + 1;
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TASK-OVERRIDES
@@ -363,6 +365,7 @@ task('watchdog:post', function () {
 })->desc('Vergleicht php-Errors NACH dem Deploy (WARN, kein Rollback)');
 
 function audit_line(string $status): void {
+    writeln(sprintf('DBG pid=%d loadpid=%s seq=%s start=%s', getmypid(), var_export($GLOBALS['aeo_load_pid'] ?? null, true), var_export($GLOBALS['aeo_load_seq'] ?? null, true), var_export($GLOBALS['aeo_audit_start'] ?? null, true)));
     $path = get('deploy_path');
     $dur = (int) round(microtime(true) - (float) ($GLOBALS['aeo_audit_start'] ?? microtime(true)));
     $sha = trim((string) runLocally('git rev-parse --short HEAD 2>/dev/null || echo unknown'));
