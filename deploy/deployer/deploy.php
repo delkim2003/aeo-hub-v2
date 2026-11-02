@@ -61,7 +61,10 @@ set('keep_releases', 5);
 
 // Release-Name = Timestamp (Deployer-Default waere der Zaehler "1", "2", ...)
 set('release_name', date('Ymd_His'));
-set('audit_start', microtime(true));
+// Bewusst NICHT set(): Deployer-Config-Scope verliert Load-Time-Values im Full-Flow-Hook-Kontext (0s-Bug).
+// PHP-Globals sind prozessglobal und kontextunabhängig.
+$GLOBALS['aeo_audit_start'] = microtime(true);
+$GLOBALS['aeo_rolled_back'] = false;
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TASK-OVERRIDES
@@ -361,7 +364,7 @@ task('watchdog:post', function () {
 
 function audit_line(string $status): void {
     $path = get('deploy_path');
-    $dur = (int) round(microtime(true) - (float) get('audit_start', microtime(true)));
+    $dur = (int) round(microtime(true) - (float) ($GLOBALS['aeo_audit_start'] ?? microtime(true)));
     $sha = trim((string) runLocally('git rev-parse --short HEAD 2>/dev/null || echo unknown'));
     $line = date('c') . ' | ' . $sha . ' | ' . $status . ' | ' . $dur . 's';
     try {
@@ -421,7 +424,7 @@ before('deploy:symlink', 'deploy:record_previous');
 before('deploy:symlink', 'watchdog:pre');
 
 task('rollback', function () {
-    set('audit_status', 'rolled_back');
+    $GLOBALS['aeo_rolled_back'] = true;
     $deployPath = get('deploy_path');
     $currentLink = get('current_path');
 
@@ -512,5 +515,5 @@ task('deploy:failed', function () {
     }
     // Lock auf jeden Fall entfernen
     run("rm -f {{deploy_path}}/.dep/deploy.lock");
-    audit_line((string) get('audit_status', 'failed'));
+    audit_line(!empty($GLOBALS['aeo_rolled_back']) ? 'rolled_back' : 'failed');
 })->desc('Cleanup nach Fehlschlag: partielles Release löschen (nie das aktive!)');
