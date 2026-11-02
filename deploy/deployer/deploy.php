@@ -61,12 +61,9 @@ set('keep_releases', 5);
 
 // Release-Name = Timestamp (Deployer-Default waere der Zaehler "1", "2", ...)
 set('release_name', date('Ymd_His'));
-// Bewusst NICHT set(): Deployer-Config-Scope verliert Load-Time-Values im Full-Flow-Hook-Kontext (0s-Bug).
-// PHP-Globals sind prozessglobal und kontextunabhängig.
-$GLOBALS['aeo_audit_start'] = microtime(true);
-$GLOBALS['aeo_rolled_back'] = false;
-$GLOBALS['aeo_load_pid'] = getmypid();
-$GLOBALS['aeo_load_seq'] = ($GLOBALS['aeo_load_seq'] ?? 0) + 1;
+// ACHTUNG (Root Cause 02.11.2026, pid/seq-Instrumentierung bewiesen): after('deploy:success')-Hooks
+// laufen in einem EIGENEN dep-Prozess mit frischem Rezept-Load. Load-Time-State (set()/GLOBALS)
+// steht dort nicht zur Verfügung. Startzeit/Flags daher als DATEIEN unter sys_get_temp_dir().
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TASK-OVERRIDES
@@ -365,19 +362,28 @@ task('watchdog:post', function () {
 })->desc('Vergleicht php-Errors NACH dem Deploy (WARN, kein Rollback)');
 
 function audit_line(string $status): void {
-    writeln(sprintf('DBG pid=%d loadpid=%s seq=%s start=%s', getmypid(), var_export($GLOBALS['aeo_load_pid'] ?? null, true), var_export($GLOBALS['aeo_load_seq'] ?? null, true), var_export($GLOBALS['aeo_audit_start'] ?? null, true)));
     $path = get('deploy_path');
-    $dur = (int) round(microtime(true) - (float) ($GLOBALS['aeo_audit_start'] ?? microtime(true)));
+    $startFile = sys_get_temp_dir() . '/aeo_deploy_start';
+    $start = is_file($startFile) ? (float) file_get_contents($startFile) : 0.0;
+    $durTxt = $start > 0 ? ((int) round(microtime(true) - $start)) . 's' : '?s';
     $sha = trim((string) runLocally('git rev-parse --short HEAD 2>/dev/null || echo unknown'));
-    $line = date('c') . ' | ' . $sha . ' | ' . $status . ' | ' . $dur . 's';
+    $line = date('c') . ' | ' . $sha . ' | ' . $status . ' | ' . $durTxt;
     try {
         run("echo " . escapeshellarg($line) . " >> {$path}/revisions.log && tail -n 100 {$path}/revisions.log > {$path}/revisions.log.t && mv {$path}/revisions.log.t {$path}/revisions.log");
     } catch (\Throwable $e) {
         writeln("::warning::audit: revisions.log nicht beschreibbar (Deploy läuft weiter).");
         return;
+    } finally {
+        @unlink($startFile);
+        @unlink(sys_get_temp_dir() . '/aeo_rolled_back');
     }
     writeln("audit: revisions.log → " . $line);
 }
+
+task('audit:markstart', function () {
+    file_put_contents(sys_get_temp_dir() . '/aeo_deploy_start', (string) microtime(true));
+})->desc('Deploy-Startzeit persistieren (Datei statt Speicher — Hook-Prozess-Wechsel)');
+before('deploy', 'audit:markstart');
 
 task('audit:log', function () {
     audit_line('success');
@@ -427,7 +433,8 @@ before('deploy:symlink', 'deploy:record_previous');
 before('deploy:symlink', 'watchdog:pre');
 
 task('rollback', function () {
-    $GLOBALS['aeo_rolled_back'] = true;
+    $flagFile = sys_get_temp_dir() . '/aeo_rolled_back';
+    file_put_contents($flagFile, '1');
     $deployPath = get('deploy_path');
     $currentLink = get('current_path');
 
@@ -518,5 +525,5 @@ task('deploy:failed', function () {
     }
     // Lock auf jeden Fall entfernen
     run("rm -f {{deploy_path}}/.dep/deploy.lock");
-    audit_line(!empty($GLOBALS['aeo_rolled_back']) ? 'rolled_back' : 'failed');
+    audit_line(is_file(sys_get_temp_dir() . '/aeo_rolled_back') ? 'rolled_back' : 'failed');
 })->desc('Cleanup nach Fehlschlag: partielles Release löschen (nie das aktive!)');
