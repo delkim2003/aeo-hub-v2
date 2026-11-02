@@ -15,6 +15,12 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      # Private-Repo-Reads (offizielle Doku scorecard-action, Issue #1248/PR #1574):
+      # ohne diese Scope laesst der Default-GITHUB_TOKEN das GraphQL-ListCommits nicht zu
+      # ("Resource not accessible by integration").
+      issues: read
+      pull-requests: read
+      checks: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
