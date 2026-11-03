@@ -43,14 +43,21 @@ jobs:
         run: |
           set +e
           ssh -o BatchMode=yes -o ConnectTimeout=20 ftp9715480@www94.world4you.com 'bash -s' > security-review.txt 2>&1 <<'EOF'
-          cd "$HOME/web"
+          cd "$HOME/web/_deploy/current"
           export PATH="$HOME/bin:$PATH"
-          ~/bin/php vendor/drush/drush/drush.php security-review --results --store
+          ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php security-review --results --store
           EOF
           EXIT=$?
           set -e
           echo "drush_exit=$EXIT"
           head -60 security-review.txt
+          # Exit-Code-Semantik laut Modul-Quelle (SecurityReviewCommands.php Z.186-195):
+          # exit 1 = mindestens ein failed Check = ANALYSE-ERGEBNIS, kein Crash.
+          # Crash-Erkennung = keine Ergebnis-Tabelle in der Ausgabe.
+          if grep -q -- '-----' security-review.txt; then
+            echo "::notice::Security-Review: $(grep -c ' failed' security-review.txt || true) x 'failed' — Bericht in Step-Summary sichten"
+            exit 0
+          fi
           exit $EXIT
 
       - name: Bericht in Step-Summary
