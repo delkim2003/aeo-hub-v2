@@ -173,7 +173,7 @@ task('dump:pre', function () {
     $deployPath = get('deploy_path');
     $ts = date('Ymd_His');
     $file = "backup_web_pre_{$ts}.sql";
-    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php sql:dump --result-file=~/{$file}");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php sql:dump --result-file=~/{$file}");
     $bytes = run("stat -c %s ~/{$file} 2>/dev/null || echo 0");
     if ((int) trim($bytes) <= 0) {
         throw new \RuntimeException("Dump-Gate: ~/{$file} ist leer oder fehlt — Abbruch VOR dem Switch.");
@@ -199,7 +199,7 @@ task('vendor:postcheck', function () {
 // ─── maintenance:on ──────────────────────────────────────────────────────────
 
 task('maintenance:on', function () {
-    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {{release_path}} && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 1");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {{release_path}} && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 1");
     writeln("maintenance:on — Wartungsmodus aktiv.");
 })->desc('Wartungsmodus AN');
 
@@ -207,7 +207,7 @@ task('maintenance:on', function () {
 
 task('maintenance:off', function () {
     cd('{{deploy_path}}/current');
-    run("~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0");
+    run("~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 0");
     writeln("maintenance:off — Wartungsmodus AUS.");
 })->desc('Wartungsmodus AUS');
 
@@ -218,9 +218,9 @@ task('drush:deploy', function () {
     cd('{{deploy_path}}/current');
     // DREI direkte Aufrufe statt 'drush deploy': das Meta-Command spawnt Subprozesse
     // ueber #!/usr/bin/env php -> System-PHP 7.2 -> Parse-Error in symfony/string.
-    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; ~/bin/php vendor/drush/drush/drush.php updatedb --yes");
-    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; ~/bin/php vendor/drush/drush/drush.php config:import --yes");
-    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; ~/bin/php vendor/drush/drush/drush.php cr");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php updatedb --yes");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php config:import --yes");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php cr");
     writeln("drush:deploy abgeschlossen (updatedb + config:import + cr).");
 })->desc('DB-Update + Config-Import + Cache-Rebuild (direkte Aufrufe)');
 
@@ -343,14 +343,14 @@ task('probe:post', function () {
 // ─── watchdog:pre / watchdog:post (Watchdog-Diff) ────────────────────────────
 task('watchdog:pre', function () {
     cd('{{deploy_path}}/current');
-    $count = trim(run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; ~/bin/php vendor/drush/drush/drush.php sqlq 'SELECT COUNT(*) FROM watchdog WHERE severity <= 3'"));
+    $count = trim(run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php sqlq 'SELECT COUNT(*) FROM watchdog WHERE severity <= 3'"));
     set('wd_error_before', (int) $count);
     writeln("watchdog:pre — {$count} php-Errors (severity<=3) vor dem Deploy.");
 })->desc('Zaehler php-Errors VOR dem Deploy');
 
 task('watchdog:post', function () {
     cd('{{deploy_path}}/current');
-    $count = trim(run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; ~/bin/php vendor/drush/drush/drush.php sqlq 'SELECT COUNT(*) FROM watchdog WHERE severity <= 3'"));
+    $count = trim(run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php sqlq 'SELECT COUNT(*) FROM watchdog WHERE severity <= 3'"));
     $before = (int) get('wd_error_before', 0);
     $delta = ((int) $count) - $before;
     if ($delta > 0) {
@@ -461,7 +461,7 @@ task('rollback', function () {
     }
 
     // Wartungsmodus AN auf aktuellem Release
-    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 1");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 1");
     writeln("Rollback: Wartungsmodus AN");
 
     // Atomarer Switch: ln -s ... current.new && mv -T current.new current
@@ -469,11 +469,11 @@ task('rollback', function () {
     writeln("Rollback: Symlink atomar geschaltet → releases/{$previous}");
 
     // Cache-Rebuild auf zurückgerolltem Release
-    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php cr");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php cr");
     writeln("Rollback: Cache rebuild abgeschlossen");
 
     // Wartungsmodus AUS
-    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 0");
     writeln("Rollback: Wartungsmodus AUS");
 
     // Lock entfernen
@@ -506,19 +506,19 @@ task('deploy:failed', function () {
         if ($previous) {
             run("echo 'BAD_RELEASE' > {$releasePath}/BAD_RELEASE");
             run("cd {$deployPath} && ln -s releases/{$previous} current.new && mv -T current.new current");
-            run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php cr || true");
+            run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php cr || true");
             writeln("deploy:failed — AUTO-ROLLBACK auf releases/{$previous} (atomar).");
         } else {
             writeln("deploy:failed — KEIN voriges Release! Manuelles Runbook noetig.");
         }
-        run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
+        run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
         run("rm -f {{deploy_path}}/.dep/deploy.lock");
         audit_line((string) get('audit_status', 'rolled_back'));
         return;
     }
     // Sicherheitsnetz: Wartungsmodus AUS auf dem aktiven (alten) Release —
     // idempotent, falls maintenance:on lief, der Lauf aber vor deploy:success scheiterte.
-    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
     if (test("[ -d {$releasePath} ]")) {
         run("rm -rf {$releasePath}");
         writeln("deploy:failed — partielles Release entfernt: {$releasePath}");
