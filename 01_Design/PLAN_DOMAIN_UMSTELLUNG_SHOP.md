@@ -111,6 +111,8 @@ E6 DNS-Gate + B1 Scope-GATE (Blocker!)
 5. Offer-URL: **Shop-Produkt-URL** (Google Merchant-Listing-Doku, A5b) — beweisbasiert entschieden.
 6. Webhooks: **auf aktuellen Stand erneuern** (API-Version 2026-07 = aktuell stabil; Parallelbetrieb B3/B4).
 
+**Infra-Funde DEV (04.11., Debug-Odyssee → Root Causes):** (1) `web/sites/default/.env` war `600` → www-data konnte sie nicht lesen → Web renderte aus der **ALT-DB :3306** (System-MariaDB, alte `aeo_hub_v2`-Kopie: 4 Hubs inkl. `bekleidung`, `footer_email=info@watercraft.at`, `+43 123 456789`) statt :3308. **FIX: chmod 640** ✅. (2) Twig-Cache liegt in `web/pub/php/twig` + `auto_reload: false` → Template-Änderungen ohne `drush cr` unsichtbar (stale Renders). **FIX: `auto_reload: true`** in services.yml ✅. (3) ⚠️ Alt-DB :3306 liegt als Verwechslungsfalle weiterhin herum — nie für Verifikation nutzen; Web-DB per Probe beweisen (s. `drupal-dev-pitfalls`). Final-Beweis nach Fix+cr: Footer zeigt `info@carphunterco.com` / `+43 3136 61878` (:3308-Werte) ✅.
+
 **Restoffen (klein):** — 04.11. restgeklärt: Firmenschreibweise = **RRS GmbH** ✅; Adresse = **Gadystrasse 5, 8501 Lieboch** (Impressum-Node 48 als Quelle) ✅; Community-Seite: **neues Stitch-Design** (Ziel: zum Beitritt anregen) ✅. **Entschieden (04.11.):** (a) „Carphunter & Co, Inhaber: Philipp Schlemmer" → **überall auf RRS GmbH umstellen** (Impressum-Node 48, Shop-Impressum, Firmen-Referenzen) ✅; (b) E-Mail `info@carphunterco.com` **bleibt vorerst** ✅; (c) Kontakt-Node = falscher AEO/GEO-Text mit `info@aeo-hub.de` (Bug → A3).
 
 ## 9. Qualitätsregeln
