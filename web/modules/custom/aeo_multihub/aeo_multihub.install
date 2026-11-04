@@ -2569,3 +2569,13 @@ function aeo_multihub_update_8036(&$sandbox): void {
   \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
   \Drupal::entityTypeManager()->clearCachedDefinitions();
 }
+
+/**
+ * Plan A2: Setze shopify_domain aller Hubs auf shop.watercraft-fishing.com.
+ */
+function aeo_multihub_update_8037() {
+  $domain = strtolower(trim('shop.watercraft-fishing.com'));
+  foreach (\Drupal::entityTypeManager()->getStorage('aeo_hub')->loadMultiple() as $hub) {
+    $hub->set('shopify_domain', $domain)->save();
+  }
+}
