@@ -72,7 +72,7 @@ Der Shop läuft unter **`shop.watercraft-fishing.com`** (DNS → 23.227.38.65 = 
 
 | # | Aufgabe | Beweis |
 |---|---|---|
-| F1 | Community-Seite auf **allen 3 Hubs** (www, boilies, schnuere): erklärt die „la famiglia"-Community + CTA „Jetzt Member werden" → **Warenkorb-Link** `https://shop.watercraft-fishing.com/cart/55329600405842:1` (Add-to-Cart-Permalink). ⚠️ Design-Quelle offen: Stitch-Screen oder Template-Wiederverwendung — **Entscheidung vor Build!** | 3 Seiten live, CTA-Klick-Delta → Cart |
+| F1 | Community-Seite auf **allen 3 Hubs** (www, boilies, schnuere): **neues Stitch-Design** (Entscheidung 04.11.), Ziel: **zum Community-Beitritt anregen** — erklärt „la famiglia" + CTA „Jetzt Member werden" → **Warenkorb-Link** `https://shop.watercraft-fishing.com/cart/55329600405842:1` (Add-to-Cart-Permalink). Ablauf: Stitch-Screen → SDC-Umsetzung (`stitch-to-drupal-sdc-workflow`) | 3 Seiten live, CTA-Klick-Delta → Cart |
 | F2 | Flyer-Text-URL (C1) zeigt auf die www-Community-Seite | Abgleich |
 
 ## 6. Arbeitspaket E — Externe Restanten
@@ -111,10 +111,7 @@ E6 DNS-Gate + B1 Scope-GATE (Blocker!)
 5. Offer-URL: **Shop-Produkt-URL** (Google Merchant-Listing-Doku, A5b) — beweisbasiert entschieden.
 6. Webhooks: **auf aktuellen Stand erneuern** (API-Version 2026-07 = aktuell stabil; Parallelbetrieb B3/B4).
 
-**Restoffen (klein):**
-- Hausnummer/PLZ „Gadystraße" + exakte Firmenschreibweise (RRS vs. RRSH GmbH)
-- Impressum-/Footer-E-Mail: `info@carphunterco.com` belassen oder neue?
-- Design-Quelle Community-Seite (WP F1): Stitch-Screen oder Template-Wiederverwendung?
+**Restoffen (klein):** — 04.11. restgeklärt: Firmenschreibweise = **RRS GmbH** ✅; Adress-/Kontaktdaten: auf der **Kontaktseite korrekt hinterlegt** → A3/B6 per Read-Back übernehmen ✅; Community-Seite: **neues Stitch-Design** (Ziel: zum Beitritt anregen) ✅. Offen nur: E-Mail-Zielwert aus Kontaktseite abgleichen (A3).
 
 ## 9. Qualitätsregeln
 
