@@ -1,6 +1,6 @@
 # PLAN — Domain-Umstellung Shop & Webhooks („nichts vergessen") — v2
 
-**Status:** AUDITIERT (3 Reviewer, 34 Funde, s. §10) → FINAL ENTWURF zur Philipp-Freigabe
+**Status:** v2.1 — Philipp-Entscheidungen 04.11. eingearbeitet (§8) · wartet auf GO zur Ausführung
 **Stand:** 2026-11-04 · **Autor:** watercraftagent · **Ausführung:** erst nach Freigabe
 **Audit-Korrekturen:** Primary-Domain `shop.watercraft-fishing.com` ist laut API bereits gesetzt (B5 → nur noch Verifikation); Webhook-API-Version `2026-07` ist die NEUERE stabile Version (Subagent-Bewertung „veraltet" war falsch) — nur Angleichung, kein Downgrade.
 
@@ -18,7 +18,7 @@ Der Shop läuft unter **`shop.watercraft-fishing.com`** (DNS → 23.227.38.65 = 
 
 ## 1. Faktenbasis (gemessen 04.11.2026)
 
-- Hub-DB `aeo_hub` (nicht revisionable!): 3 Hubs `default`(→www), `boilies`, `tackle`(→schnuere); `shopify_domain = ifc6n7-0w.myshopify.com` (alle); `shopify_api_secret` pro Hub (Webhook-HMAC); `footer_email = info@carphunterco.com` ⚠️ Fremdfirma; `footer_phone = +43 3136 61878` (unbestätigt); `cta_url`: default/boilies=`/produkte`, tackle=`/blog` (by Design).
+- Hub-DB `aeo_hub` (nicht revisionable!): 3 Hubs `default`(→www), `boilies`, `tackle`(→schnuere); `shopify_domain = ifc6n7-0w.myshopify.com` (alle); `shopify_api_secret` pro Hub (Webhook-HMAC); `footer_email = info@carphunterco.com` ⚠️ (Zielwert offen, s. §8); `footer_phone = +43 3136 61878` (**bestätigt** 04.11. = carphunterco); `cta_url`: default/boilies=`/produkte`, tackle=`/blog` (by Design).
 - Keine Alt-Domain in DB-Content (0 Treffer, geprüft). Codebasis hardcode-frei (Audit P1).
 - Shopify-App-Token (24h-Mint): Scopes `write_products, write_themes, write_content, write_online_store_navigation` — **fehlend:** `read/write_webhooks`, `read/write_publications`, `read_legal_policies` (Beweise: Access denied).
 - **Webhooks aktuell: nur 3 Stück, alle auf `https://www.watercraft-fishing.com/aeo-api/shopify/webhook` (PRODUCTS_CREATE/UPDATE/DELETE, API-Version 2026-07). Für boilies + schnuere: KEINE Webhooks** (Audit P2). Hub-Matching über `X-Shopify-Shop-Domain` gegen `shopify_domain` (ShopifyWebhookController.php:52-58).
@@ -32,10 +32,10 @@ Der Shop läuft unter **`shop.watercraft-fishing.com`** (DNS → 23.227.38.65 = 
 |---|---|---|
 | A1 | **PROD-Ist ZUERST erheben** (VOR A2!): `SELECT hub_id, subdomain, shopify_domain, footer_email, footer_phone FROM aeo_hub` auf www94 | Query-Output dokumentiert |
 | A2 | Update-Hook `aeo_multihub_update_8037`: `shopify_domain` aller Hubs → `shop.watercraft-fishing.com` per Entity-API (Load→set→Save; **trim + lowercase** — exakter String-Vergleich im Webhook-Matching!). Kein rohes SQL, kein `drush ev`. (aeo_hub nicht revisionable → Revisions-Parität entfällt) | `php -l`, `drush updb`, Read-Back `drush sqlq` (Daten-Beweis; `getChangeList()` nur „unverändert", kein Schema-Change erwartet) |
-| A3 | Kontakt/Footer: `footer_email` (Fremdfirma!) + `footer_phone` (`+43 3136 61878` — Ground Truth Philipp!) + Kontakt-Section-Hardcodes (`info@watercraft.at`, Fake-Telefon, A5.8) | Read-Back + DOM-Probe |
+| A3 | Kontakt/Footer: Impressum-Firma = **RRS GmbH**, Gadystraße (Hausnummer/PLZ + E-Mail s. §8-Restfragen), Telefon `+43 3136 61878` bleibt. `footer_email`/Hardcodes (`info@watercraft.at`, A5.8) anpassen | Read-Back + DOM-Probe |
 | A4 | Link-Read-Back „Im Shop kaufen" → `https://shop.watercraft-fishing.com/products/...` — **auf PROD** (DEV hat keine Shopify-Produkt-Nodes → DEV-Verify = Code-Review + Twig-Propagation), ≥3 Produkte/Hub, alle 3 Hubs (Cache-Leak 506: `url.site` im Cache-Context verifizieren) | href-Sample PROD |
 | A5 | SEO-Mitlauf: Sitemap/llms.txt/canonical ohne Alt-Domain + **CSP/Security-Header**: keine Alt-Domain in script-src/connect-src/frame-src/form-action | curl-Proben |
-| A5b | **JSON-LD Offer-URLs** zeigen auf Hub-Node statt `shop.watercraft-fishing.com/products/{handle}` (JsonLdGenerator.php:86-92) — SEO-Entscheidung Philipp (Frage 5), sonst dokumentieren | Entscheidung + Test |
+| A5b | **JSON-LD Offer-URLs → Shop-Produkt-URL** `https://shop.watercraft-fishing.com/products/{handle}` ändern (JsonLdGenerator.php:86-92). Beweis: Google Merchant-Listing-Doku definiert `Offer.url` = „A URL of the product web page **from which a shopper can purchase the product**" (developers.google.com/search/docs/appearance/structured-data/merchant-listing) — Kaufseite = Shop, nicht Hub-Node. Voraussetzung: Shop erreichbar (Gate D) | Rich-Results-Test + Read-Back |
 | A6 | PROD-Deploy **strikt über `deploy/prod-deploy.sh`** mit Gate-Lauf G0–G8 (`DEPLOY_GATES.md`), Simulator-Suite T1–T13 VORAB, DRY_RUN-Beweis, **Backup-Integritäts-Gate** (Dump >0 Bytes/Größenschwelle, `mysqlcheck` — 468b!), Upload-Integrität G3 (`pub/`-Protektion, 469), dann klassische Read-Backs + `PATCH-2026-11-04-NNN` | Deploy-Log + alle Read-Backs |
 
 ## 3. Arbeitspaket B — Shopify (Shop + Webhooks)
@@ -44,10 +44,10 @@ Der Shop läuft unter **`shop.watercraft-fishing.com`** (DNS → 23.227.38.65 = 
 |---|---|---|
 | B1 | **BLOCKER-GATE:** App-Scopes erweitern (`read_webhooks, write_webhooks, read_publications, read_legal_policies`) im Dev-Dashboard, Token neu minten (No-Echo-Mint-Kette). Ohne B1: Plan pausieren | Mint-Read-Back `scope=` |
 | B2 | Webhook-Inventar exportieren (Topic, URL, API-Version, Status) — SICHERUNGSKOPIE vor jeder Änderung | Export-Datei |
-| B3 | **Webhooks pro Hub vervollständigen:** boilies + schnuere fehlen → 3 Hubs × 3 Topics = 9 Registrierungen (`https://<hub>/aeo-api/shopify/webhook`, HMAC-Secret je Hub = `shopify_api_secret`); **PARALLEL anlegen, alte NICHT löschen** bis B4 grün; API-Version konsistent halten (2026-07 behalten od. 2026-01 — Frage 6) | Registrations-Read-Back 9/9 |
+| B3 | **Webhooks pro Hub vervollständigen:** boilies + schnuere fehlen → 3 Hubs × 3 Topics = 9 Registrierungen (`https://<hub>/aeo-api/shopify/webhook`, HMAC-Secret je Hub = `shopify_api_secret`); **PARALLEL anlegen, alte NICHT löschen** bis B4 grün; Registrierungen auf aktuellen Stand erneuern (API-Version 2026-07 = aktuell stabil, konsistent halten — Entscheidung 04.11.) | Registrations-Read-Back 9/9 |
 | B4 | E2E 9/9 (create/update/delete × 3 Hubs): Payload → Hub-Node-Update, HMAC ok/403 falsch; **VORHER PROD-Cron aktivieren** (479: sonst staut die Queue!), danach Queue-Leerung beweisen; erst DANN alte/deaktivierte Registrierungen bereinigen | Testlog + DB-Diff + Queue=0 |
 | B5 | Nur Verifikation: `primaryDomain` + myshopify-301 + canonical-Tag | curl/browser |
-| B6 | **Rechtstexte (HARTES GATE vor D1!):** Impressum (MADARO GmbH, Liebochstrasse 8, 8143 Dobl — Ground Truth Frage 1), AGB, Datenschutz, Widerruf — als Pages/Policies anlegen + **Footer-Menü erweitern** (Admin→Navigation) | 4 Seiten erreichbar + Footer-Links |
+| B6 | **Rechtstexte (HARTES GATE vor D1!) — Texte in Arbeit (04.11., agentur-berater):** Impressum (RRS GmbH, Gadystraße — Adressdaten s. §8), AGB, Datenschutz, Widerruf — als Pages/Policies anlegen + **Footer-Menü erweitern** (Admin→Navigation) | 4 Seiten erreichbar + Footer-Links |
 | B7 | Notification-Templates (Admin→Settings→Notifications, API nicht lesbar) auf Alt-Domain prüfen; **Shop-E-Mail `dr550@outlook.com` → professionelle Adresse** (Ground Truth Frage 1) | Prüfprotokoll + Read-Back |
 | B8 | Sales-Channel-Feeds: Publikationen listen (mit `read_publications`), Google Merchant + Meta Commerce manuell prüfen (Domain-Update) | Status-Read-Back |
 | B8a | **Judge.me:** Admin-Panel → Store-Domain `shop.watercraft-fishing.com`, Widget-Callbacks, Storefront-Test mit Bewertungs-Widget | Screenshot/DOM |
@@ -56,7 +56,7 @@ Der Shop läuft unter **`shop.watercraft-fishing.com`** (DNS → 23.227.38.65 = 
 
 | # | Aufgabe | Beweis |
 |---|---|---|
-| C1 | Flyer-Text „www.watercraft.at/community" = ALT → Ziel-URL = Ground Truth Philipp (Frage 2) | angeglicher Text |
+| C1 | Flyer-Text „www.watercraft.at/community" = ALT → Ziel-URL = **`https://www.watercraft-fishing.com/community`** (neue Community-Seite, WP F). MADARO GmbH, Liebochstrasse 8, 8143 Dobl = **Lieferadresse Flyer-Druck** (NICHT Impressum) | angeglicher Text |
 | C2 | **QR-Erzeugung/Druckfreigabe ERST HINTER D3!** Vorher Variant-ID `55329600405842` per API verifizieren (produkt active, Online-Store-Publikation) | E2E-Protokoll + ID-Read-Back + QR SVG/PNG |
 | C3 | Rechtschreibung + QR-Funktionstest (Flyeralarm/agentur-berater) | Prüfprotokoll |
 
@@ -68,9 +68,16 @@ Der Shop läuft unter **`shop.watercraft-fishing.com`** (DNS → 23.227.38.65 = 
 4. D4 Bestandspolitik-Read-Back (gesetzt ✅) + Payments/Versand-Check (477d)
 5. D5 → C2/C3 Druckfreigabe
 
+## 5b. Arbeitspaket F — Community-Seite (NEU, Philipp 04.11.)
+
+| # | Aufgabe | Beweis |
+|---|---|---|
+| F1 | Community-Seite auf **allen 3 Hubs** (www, boilies, schnuere): erklärt die „la famiglia"-Community + CTA „Jetzt Member werden" → **Warenkorb-Link** `https://shop.watercraft-fishing.com/cart/55329600405842:1` (Add-to-Cart-Permalink). ⚠️ Design-Quelle offen: Stitch-Screen oder Template-Wiederverwendung — **Entscheidung vor Build!** | 3 Seiten live, CTA-Klick-Delta → Cart |
+| F2 | Flyer-Text-URL (C1) zeigt auf die www-Community-Seite | Abgleich |
+
 ## 6. Arbeitspaket E — Externe Restanten
 
-- E1a **watercraft.at**: WHOIS/Registrant klären; falls MADARO: 301-Redirect-Mapping (→`watercraft-fishing.com` bzw. `shop.`) definieren + testen; sonst Risiko „fremde Domain mit Verwechslungspotenzial" dokumentieren
+- E1a **watercraft.at: Redirect FEHLT aktuell (gemessen 04.11.):** `http(s)://watercraft.at` → 301 → `www.watercraft.at` → **HTTP 400**. Fix: serverseitiger 301 (World4you-Vhost) `watercraft.at` + `www.watercraft.at` → `https://www.watercraft-fishing.com` (Shop-Pfade → `shop.`), danach Redirect-Kette testen. Philipp-Annahme „sollte schon erfolgt sein" ist durch Messung widerlegt
 - E2 **E-Mail-Zustellung**: SPF (include:spf.zoho.eu), DKIM, DMARC (437) + Test an mail-tester.com (Gate ≥9/10) vor A3/B7
 - E3 Google Search Console: Property/Sitemap neue Shop-Domain, alte archivieren
 - E4 Uptime-Kuma-Monitore umstellen
@@ -94,14 +101,20 @@ E6 DNS-Gate + B1 Scope-GATE (Blocker!)
 
 **Rollback:** A = DB-Backup vor updb + Rücksetzer-Hook 8038; B = Webhook-Altbestand aus B2 (Parallelbetrieb macht Umkehr unschädlich); D = Produkt → DRAFT; C = Druck nicht gestartet.
 
-## 8. Offene Ground-Truth-Fragen (Philipp)
+## 8. Ground-Truth-Stand (Philipp entschieden 04.11.)
 
-1. **Kontaktdaten** Hub-Footer + Shop: E-Mail? Telefon (`+43 3136 61878` korrekt?)? Impressum = MADARO GmbH, Liebochstrasse 8, 8143 Dobl? (Gilt auch für Shop-E-Mail statt `dr550@outlook.com`)
-2. **Flyer-Text-URL** statt `www.watercraft.at/community`?
-3. **watercraft.at**: Registrant/Weiterleitung erwünscht?
-4. **Rechtstexte** (AGB/Datenschutz/Widerruf): Texte liegen vor oder agentur-berater beauftragen? (Lieferzeit einplanen!)
-5. **JSON-LD Offer-URL** (A5b): Shop-Produkt-URL oder Status quo?
-6. **Webhook-API-Version**: 2026-07 behalten (empfohlen) oder 2026-01 angleichen?
+**Entschieden:**
+1. Impressum = **RRS GmbH**, Gadystraße — Telefon `+43 3136 61878` bleibt (wie carphunterco). MADARO GmbH, Liebochstrasse 8, 8143 Dobl = **Lieferadresse Flyer-Druck**, NICHT Impressum.
+2. Flyer-URL → neue **Community-Seite auf allen 3 Hubs** (WP F) → `https://www.watercraft-fishing.com/community` mit CTA direkt in den Warenkorb (Add-to-Cart-Permalink des la-famiglia-Pakets).
+3. Redirect `watercraft.at` soll erfolgen — **ist es aber nicht** (Messung 04.11.: →www → HTTP 400), Fix = E1a.
+4. Rechtstexte **in Arbeit** (agentur-berater) — harte Gate-Regel B6 vor D1 bleibt.
+5. Offer-URL: **Shop-Produkt-URL** (Google Merchant-Listing-Doku, A5b) — beweisbasiert entschieden.
+6. Webhooks: **auf aktuellen Stand erneuern** (API-Version 2026-07 = aktuell stabil; Parallelbetrieb B3/B4).
+
+**Restoffen (klein):**
+- Hausnummer/PLZ „Gadystraße" + exakte Firmenschreibweise (RRS vs. RRSH GmbH)
+- Impressum-/Footer-E-Mail: `info@carphunterco.com` belassen oder neue?
+- Design-Quelle Community-Seite (WP F1): Stitch-Screen oder Template-Wiederverwendung?
 
 ## 9. Qualitätsregeln
 
