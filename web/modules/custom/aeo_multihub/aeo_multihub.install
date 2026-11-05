@@ -2572,23 +2572,30 @@ function aeo_multihub_update_8036(&$sandbox): void {
 
 /**
  * Plan A2: Setze shopify_domain aller Hubs auf shop.watercraft-fishing.com.
+ *
+ * @return void
  */
 function aeo_multihub_update_8037() {
   $domain = strtolower(trim('shop.watercraft-fishing.com'));
   foreach (\Drupal::entityTypeManager()->getStorage('aeo_hub')->loadMultiple() as $hub) {
+    if (!$hub instanceof \Drupal\Core\Entity\ContentEntityInterface) {
+      continue;
+    }
     $hub->set('shopify_domain', $domain)->save();
   }
 }
 
 /**
  * Domain-Matching-Fix: Neues Base-Field shopify_shop_domain + Default-Wert.
+ *
+ * @return void
  */
 function aeo_multihub_update_8038() {
   $manager = \Drupal::entityDefinitionUpdateManager();
   $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('aeo_hub');
   $schema = \Drupal::database()->schema();
   $field_name = 'shopify_shop_domain';
-  if (!empty($fields[$field_name]) && !$schema->fieldExists('aeo_hub', $field_name)) {
+  if (isset($fields[$field_name]) && !$schema->fieldExists('aeo_hub', $field_name)) {
     $manager->installFieldStorageDefinition($field_name, 'aeo_hub', 'aeo_multihub', $fields[$field_name]);
   }
 
@@ -2597,6 +2604,9 @@ function aeo_multihub_update_8038() {
 
   $domain = strtolower(trim('ifc6n7-0w.myshopify.com'));
   foreach (\Drupal::entityTypeManager()->getStorage('aeo_hub')->loadMultiple() as $hub) {
+    if (!$hub instanceof \Drupal\Core\Entity\ContentEntityInterface) {
+      continue;
+    }
     $hub->set($field_name, $domain)->save();
   }
 }
