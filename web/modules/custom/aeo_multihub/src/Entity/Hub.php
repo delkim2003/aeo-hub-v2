@@ -482,6 +482,16 @@ final class Hub extends ContentEntityBase {
         'weight' => 32,
       ]);
 
+    $fields['shopify_shop_domain'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Shopify Shop Domain'))
+      ->setDescription(t('Shopify .myshopify.com domain for webhook matching.'))
+      ->setSetting('max_length', 255)
+      ->setTranslatable(FALSE)
+      ->setDisplayOptions('form', [
+        'type' => 'string_textfield',
+        'weight' => 32.5,
+      ]);
+
     // The form widget is 'string_textfield' here; the actual password-style
     // rendering (#type password, autocomplete off) is applied in HubForm::form().
     $fields['shopify_api_secret'] = BaseFieldDefinition::create('string')

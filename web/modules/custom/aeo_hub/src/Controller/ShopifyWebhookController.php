@@ -55,7 +55,13 @@ final class ShopifyWebhookController extends ControllerBase {
       return new JsonResponse(['error' => 'Missing X-Shopify-Shop-Domain header'], 400);
     }
 
-    $hubs = $this->entityTypeManager->getStorage('aeo_hub')->loadByProperties(['shopify_domain' => $domain]);
+    $query = $this->entityTypeManager->getStorage('aeo_hub')->getQuery()
+      ->accessCheck(FALSE);
+    $or = $query->orConditionGroup()
+      ->condition('shopify_shop_domain', $domain)
+      ->condition('shopify_domain', $domain);
+    $hub_ids = $query->condition($or)->execute();
+    $hubs = $this->entityTypeManager->getStorage('aeo_hub')->loadMultiple($hub_ids);
     if (empty($hubs)) {
       $this->getLogger('aeo_hub')->warning('No hub found for Shopify domain @domain', ['@domain' => $domain]);
       return new JsonResponse(['error' => 'Hub not found'], 404);

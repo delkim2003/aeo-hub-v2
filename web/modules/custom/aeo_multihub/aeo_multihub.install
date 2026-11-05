@@ -2579,3 +2579,24 @@ function aeo_multihub_update_8037() {
     $hub->set('shopify_domain', $domain)->save();
   }
 }
+
+/**
+ * Domain-Matching-Fix: Neues Base-Field shopify_shop_domain + Default-Wert.
+ */
+function aeo_multihub_update_8038() {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('aeo_hub');
+  $schema = \Drupal::database()->schema();
+  $field_name = 'shopify_shop_domain';
+  if (!empty($fields[$field_name]) && !$schema->fieldExists('aeo_hub', $field_name)) {
+    $manager->installFieldStorageDefinition($field_name, 'aeo_hub', 'aeo_multihub', $fields[$field_name]);
+  }
+
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+
+  $domain = strtolower(trim('ifc6n7-0w.myshopify.com'));
+  foreach (\Drupal::entityTypeManager()->getStorage('aeo_hub')->loadMultiple() as $hub) {
+    $hub->set($field_name, $domain)->save();
+  }
+}
