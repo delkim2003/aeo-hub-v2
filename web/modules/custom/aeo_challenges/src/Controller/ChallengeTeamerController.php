@@ -109,12 +109,12 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
 
     $entities = $storage->loadMultiple($ids);
     $filtered = [];
-    foreach ($entities as $challenge) {
-      /** @var \Drupal\aeo_challenges\Entity\TeamChallenge $challenge */
-      $start = $challenge->get('start_date')->value;
-      $end = $challenge->get('end_date')->value;
+    foreach ($entities as $entity) {
+      /** @var \Drupal\aeo_challenges\Entity\TeamChallenge $entity */
+      $start = $entity->get('start_date')->value;
+      $end = $entity->get('end_date')->value;
       if (!$start && !$end) {
-        $filtered[] = $challenge;
+        $filtered[] = $entity;
         continue;
       }
       if ($start && $now < strtotime((string) $start)) {
@@ -123,7 +123,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       if ($end && $now > strtotime((string) $end)) {
         continue;
       }
-      $filtered[] = $challenge;
+      $filtered[] = $entity;
     }
 
     if (empty($filtered)) {
@@ -138,7 +138,6 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       ];
     }
 
-    /** @var \Drupal\aeo_challenges\Entity\TeamChallenge $challenge */
     $userId = (int) $this->currentUser()->id();
     foreach ($filtered as $challenge) {
       $start = $challenge->get('start_date')->value;
