@@ -1251,6 +1251,17 @@ function aeo_theme_theme_suggestions_page__front_alter(array &$suggestions, arra
  */
 function aeo_theme_theme_suggestions_page_alter(array &$suggestions, array $variables): void {
   if (!in_array('page__front', $suggestions, TRUE)) {
+    // Community-Landingpage: Pfad /community → page--community.
+    // ABER nicht beim Error-Rendering (403/404): dort stehen page__403/
+    // page__404 in den Suggestions und müssen gewinnen — sonst rendert der
+    // Beta-Gate-Fall den vollen Landing-Body (Content-Leak, gemessen 06.11.:
+    // /community anonym = 403 + voller Inhalt, /de/impressum = Gate ohne Inhalt).
+    $request = \Drupal::request();
+    $path = $request->getPathInfo();
+    $is_error = in_array('page__403', $suggestions, TRUE) || in_array('page__404', $suggestions, TRUE);
+    if (!$is_error && preg_match('#^/community(/.*|$)#', $path)) {
+      $suggestions[] = 'page__community';
+    }
     return;
   }
   aeo_theme_theme_suggestions_page__front_alter($suggestions, $variables);
@@ -2224,4 +2235,25 @@ function aeo_theme_preprocess_user__full(array &$variables): void {
       $variables['autor_url'] = $node->toUrl()->toString();
     }
   }
+}
+
+/**
+ * Page--Community: CTA-URLs und Variablen für die la-famiglia-Landingpage.
+ *
+ * @param array<string, mixed> $variables
+ *   Template variables.
+ */
+function aeo_theme_preprocess_page__community(array &$variables): void {
+  // CTA 'Jetzt Member werden' → Shopify Cart
+  $variables['cta_member_url'] = 'https://shop.watercraft-fishing.com/cart/55329600405842:1';
+  // Sekundär-CTA 'Mehr erfahren' → Paket-Sektion
+  $variables['cta_mehr_url'] = '#paket';
+  // Navbar: bestehende Menü-Items laden
+  $variables['items'] = aeo_theme_get_main_menu_items();
+  // Navbar CTA: laut freigegebenem Design „Jetzt Member werden" → Cart-Permalink
+  $variables['cta_nav_label'] = 'Jetzt Member werden';
+  $variables['cta_nav_url'] = 'https://shop.watercraft-fishing.com/cart/55329600405842:1';
+  // Hero-Bild: lokales Asset
+  $variables['hero_image_url'] = '/themes/custom/aeo_theme/ref/hero-sunset.webp';
+  $variables['package_image_url'] = '/themes/custom/aeo_theme/ref/hero-sunset.webp';
 }
