@@ -2263,15 +2263,16 @@ function aeo_theme_preprocess_user__full(array &$variables): void {
  *   Template variables.
  */
 function aeo_theme_preprocess_page__community(array &$variables): void {
-  // CTA 'Jetzt Member werden' → Shopify Cart.
-  $variables['cta_member_url'] = 'https://shop.watercraft-fishing.com/cart/55329600405842:1';
+  // CTA 'Jetzt Member werden' → Shopify-Produktseite (Auswahl der Optionen dort).
+  $variables['cta_member_url'] = 'https://shop.watercraft-fishing.com/products/watercraft-la-famiglia-community-paket';
   // Sekundär-CTA 'Mehr erfahren' → Paket-Sektion.
   $variables['cta_mehr_url'] = '#paket';
   // Navbar: bestehende Menü-Items laden.
   $variables['items'] = aeo_theme_get_main_menu_items();
-  // Navbar CTA: laut freigegebenem Design „Jetzt Member werden" → Cart-Permalink.
+  // Navbar CTA 'Jetzt Member werden' → Shopify-Produktseite (kein Cart-Permalink:
+  // der fuehrt in den Express Checkout ohne Auswahlmoeglichkeit).
   $variables['cta_nav_label'] = 'Jetzt Member werden';
-  $variables['cta_nav_url'] = 'https://shop.watercraft-fishing.com/cart/55329600405842:1';
+  $variables['cta_nav_url'] = 'https://shop.watercraft-fishing.com/products/watercraft-la-famiglia-community-paket';
   // Hero-Bild: lokales Asset.
   $variables['hero_image_url'] = '/themes/custom/aeo_theme/ref/hero-sunset.webp';
   $variables['package_image_url'] = '/themes/custom/aeo_theme/ref/hero-sunset.webp';
