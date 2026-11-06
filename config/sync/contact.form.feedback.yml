@@ -6,7 +6,7 @@ id: feedback
 label: Kontakt
 recipients:
   - info@einfach-online.dev
-reply: 'Vielen Dank für Ihre Nachricht. Wir werden uns schnellstmöglich bei Ihnen melden.'
+reply: ''
 weight: 0
 message: 'Vielen Dank! Ihre Nachricht wurde erfolgreich gesendet.'
 redirect: ''
