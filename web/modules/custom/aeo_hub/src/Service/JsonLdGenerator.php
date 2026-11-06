@@ -76,6 +76,24 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         ? 'https://schema.org/InStock'
         : 'https://schema.org/OutOfStock';
 
+      // Offer.url = Kaufseite im Shop (Google Merchant-Listing: "from which a
+      // shopper can purchase the product"), nicht die Hub-Node-URL.
+      $offerUrl = $canonicalUrl;
+      if (!$node->get('field_shopify_handle')->isEmpty()) {
+        $handle = $node->get('field_shopify_handle')->value;
+        $shopDomain = '';
+        if (!$node->get('field_hub_reference')->isEmpty()) {
+          $hub = $this->entityTypeManager->getStorage('aeo_hub')->load($node->get('field_hub_reference')->target_id);
+          /** @var \Drupal\aeo_multihub\Entity\Hub|null $hub */
+          if ($hub !== NULL && $hub->hasField('shopify_domain') && !$hub->get('shopify_domain')->isEmpty()) {
+            $shopDomain = $hub->get('shopify_domain')->value;
+          }
+        }
+        if ($shopDomain !== '' && $handle !== '') {
+          $offerUrl = 'https://' . $shopDomain . '/products/' . $handle;
+        }
+      }
+
       $jsonLd = [
         '@context' => 'https://schema.org',
         '@type' => 'Product',
@@ -88,7 +106,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
           'price' => $price,
           'priceCurrency' => 'EUR',
           'availability' => $availability,
-          'url' => $canonicalUrl,
+          'url' => $offerUrl,
         ],
       ];
 
