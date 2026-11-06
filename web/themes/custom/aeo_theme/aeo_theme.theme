@@ -300,10 +300,21 @@ function aeo_theme_get_main_menu_items(): array {
   $menu_tree = \Drupal::menuTree();
   $parameters = $menu_tree->getCurrentRouteMenuTreeParameters('main');
   $tree = $menu_tree->load('main', $parameters);
+  // Navbar-Ausblendung (Beta-Phase): KI-Chat, Videos und FAQ sind noch nicht
+  // freigegeben und werden nicht gerendert (Desktop + Mobile-Panel). Die Seiten
+  // bleiben per URL erreichbar; Reaktivierung = Route aus dieser Liste entfernen.
+  $hidden_nav_routes = [
+    'aeo_hub.chat_test',
+    'view.video_overview.page_1',
+    'view.faq_overview.page_1',
+  ];
   $items = [];
   foreach ($tree as $element) {
     $link = $element->link;
     $url = $link->getUrlObject();
+    if ($url->isRouted() && in_array($url->getRouteName(), $hidden_nav_routes, TRUE)) {
+      continue;
+    }
     if ($url->access()) {
       $items[] = [
         'label' => $link->getTitle(),
