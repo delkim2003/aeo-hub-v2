@@ -1251,15 +1251,23 @@ function aeo_theme_theme_suggestions_page__front_alter(array &$suggestions, arra
  */
 function aeo_theme_theme_suggestions_page_alter(array &$suggestions, array $variables): void {
   if (!in_array('page__front', $suggestions, TRUE)) {
-    // Community-Landingpage: Pfad /community → page--community.
+    // Community-Landingpage: Alias /community → page--community.
+    // Alias-basiert statt Pfad-Regex: /de/community (Sprachpräfix, so rendert
+    // der Menülink) matchte die Pfad-Regex nicht und renderte den nackten
+    // Node-Default (Fund Philipp 06.11.). Der Alias ist sprachneutral.
     // ABER nicht beim Error-Rendering (403/404): dort stehen page__403/
     // page__404 in den Suggestions und müssen gewinnen — sonst rendert der
     // Beta-Gate-Fall den vollen Landing-Body (Content-Leak, gemessen 06.11.:
     // /community anonym = 403 + voller Inhalt, /de/impressum = Gate ohne Inhalt).
-    $request = \Drupal::request();
-    $path = $request->getPathInfo();
     $is_error = in_array('page__403', $suggestions, TRUE) || in_array('page__404', $suggestions, TRUE);
-    if (!$is_error && preg_match('#^/community(/.*|$)#', $path)) {
+    $alias = '';
+    try {
+      $internal = '/' . ltrim(\Drupal::service('path.current')->getPath(), '/');
+      $alias = \Drupal::service('path_alias.manager')->getAliasByPath($internal);
+    }
+    catch (\Exception) {
+    }
+    if (!$is_error && preg_match('#^/community(/.*|$)#', $alias)) {
       $suggestions[] = 'page__community';
     }
     return;
