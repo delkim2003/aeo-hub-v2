@@ -25,7 +25,7 @@
           </li>
         {% endfor %}
           <li class="footer__link-item">
-            <a class="footer__link" href="#" data-klaro-reopen="1">Cookie-Einstellungen</a>
+            <a class="footer__link" href="#" onclick="var q=document.querySelector('#klaro .cn-learn-more');if(q){q.click();return false}document.cookie='klaro=;path=/;max-age=0';var k=document.cookie;if(k.indexOf('klaro=')<0){window.location.reload()}else if(window.klaro){var m=window.klaro.getManager();if(m)m.resetConsents();window.klaro.setup(window.klaroConfig)}return false;">Cookie-Einstellungen</a>
           </li>
       </ul>
     </div>
