@@ -368,6 +368,21 @@ window.klaroConfig = {
             klaro.show();
           }
         });
+        // Cookie-Einstellungen Footer-Link: öffnet das Consent-Modal via setup
+        document.addEventListener('click', function (e) {
+          var trigger = e.target.closest('[data-klaro-reopen]');
+          if (trigger) {
+            e.preventDefault();
+            var mgr = window.klaro ? window.klaro.getManager() : null;
+            if (mgr) {
+              mgr.resetConsents();
+            }
+            var cfg = window.klaroConfig ? JSON.parse(JSON.stringify(window.klaroConfig)) : {};
+            cfg.mustConsent = true;
+            cfg.noticeAsModal = true;
+            window.klaro.setup(cfg);
+          }
+        });
         insertModalPrivacyLink();
         restructureConsentModal();
       }
