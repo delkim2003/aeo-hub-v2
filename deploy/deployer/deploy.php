@@ -132,11 +132,11 @@ task('deploy:cleanup', function () {
     $dumps = run("ls -t ~/backup_web_pre_*.sql 2>/dev/null | tail -n +11 || true");
     foreach (array_filter(explode("\n", trim($dumps))) as $old) {
         run("rm -f " . escapeshellarg(trim($old)));
-        writeln("Cleanup: Alt-Dump gelöscht (" . basename(trim($old)) . ").");
+    writeln("Cleanup: Alt-Dump gelöscht (" . basename(trim($old)) . ").");
     }
 
     if (count($releasesList) <= $keep) {
-        writeln("Cleanup: {$keep} oder weniger Releases — nichts zu löschen.");
+    writeln("Cleanup: {$keep} oder weniger Releases — nichts zu löschen.");
         return;
     }
 
@@ -153,12 +153,12 @@ task('deploy:cleanup', function () {
         // Best-effort: Cleanup darf einen ansonsten erfolgreichen Deploy nie
         // zu Fall bringen (rm scheiterte an 555-härtung in alten Releases).
         run("chmod -R u+w {{deploy_path}}/releases/{$release} 2>/dev/null || true; rm -rf {{deploy_path}}/releases/{$release} 2>/dev/null || true");
-        writeln("Cleanup: release/{$release} gelöscht (best-effort).");
+    writeln("Cleanup: release/{$release} gelöscht (best-effort).");
     }
 
     $skipped = count($releasesList) - count($complete);
     if ($skipped > 0) {
-        writeln("Cleanup: {$skipped} unvollständige Release(s) übersprungen (kein vendor/).");
+    writeln("Cleanup: {$skipped} unvollständige Release(s) übersprungen (kein vendor/).");
     }
 })->desc('Cleanup: löscht nur Releases mit vendor/');
 
@@ -301,7 +301,7 @@ task('probe:post', function () {
         }
 
         if ($allowedCodes === null) {
-            throw new \RuntimeException("Keine Regel für Hostname: {$hostname}");
+        throw new \RuntimeException("Keine Regel für Hostname: {$hostname}");
         }
 
         foreach ($paths as $path) {
@@ -367,10 +367,10 @@ task('watchdog:post', function () {
     $before = (int) get('wd_error_before', 0);
     $delta = ((int) $count) - $before;
     if ($delta > 0) {
-        writeln("::warning::watchdog: {$delta} NEUE php-Errors seit Deploy (severity<=3: {$before} -> {$count}). Details: drush watchdog:show --type=php");
-        writeln("watchdog:post — WARN: {$delta} neue Errors (kein Rollback).");
+    writeln("::warning::watchdog: {$delta} NEUE php-Errors seit Deploy (severity<=3: {$before} -> {$count}). Details: drush watchdog:show --type=php");
+    writeln("watchdog:post — WARN: {$delta} neue Errors (kein Rollback).");
     } else {
-        writeln("watchdog:post — OK: keine neuen php-Errors ({$count}).");
+    writeln("watchdog:post — OK: keine neuen php-Errors ({$count}).");
     }
 })->desc('Vergleicht php-Errors NACH dem Deploy (WARN, kein Rollback)');
 
@@ -384,7 +384,7 @@ function audit_line(string $status): void {
     try {
         run("echo " . escapeshellarg($line) . " >> {$path}/revisions.log && tail -n 100 {$path}/revisions.log > {$path}/revisions.log.t && mv {$path}/revisions.log.t {$path}/revisions.log");
     } catch (\Throwable $e) {
-        writeln("::warning::audit: revisions.log nicht beschreibbar (Deploy läuft weiter).");
+    writeln("::warning::audit: revisions.log nicht beschreibbar (Deploy läuft weiter).");
         return;
     } finally {
         @unlink($startFile);
@@ -438,7 +438,15 @@ after('deploy:success', 'maintenance:off');
 task('deploy:record_previous', function () {
     $deployPath = get('deploy_path');
     $currentLink = get('current_path');
-    $target = basename(run("readlink -f {$currentLink}"));
+    // readlink tolerant: fehlt der Symlink (Erst-Deploy, Disaster Recovery),
+    // schreiben wir NO_PREVIOUS_RELEASE als Platzhalter.
+    $link = trim(run("readlink -f {$currentLink} 2>/dev/null || true"));
+    if (!$link) {
+        $target = "NO_PREVIOUS_RELEASE";
+        writeln("WARNUNG: {$currentLink} existiert nicht — PREVIOUS_RELEASE = NO_PREVIOUS_RELEASE (Erst-Deploy oder Disaster Recovery).");
+    } else {
+        $target = basename($link);
+    }
     run("echo '{$target}' > {$deployPath}/PREVIOUS_RELEASE");
     writeln("Rollback-Anker gemerkt: PREVIOUS_RELEASE = {$target}");
 })->desc('Merkt den vor dem Deploy aktiven Release-Stand');
@@ -467,7 +475,7 @@ task('rollback', function () {
         // Fail-safe: ohne Anker lieber zweitneuestes Release als gar kein Rollback.
         $releasesList = get('releases_list');
         $previous = $releasesList[1] ?? null;
-        writeln("WARNUNG: PREVIOUS_RELEASE fehlt — Fallback auf releases_list[1] = " . ($previous ?? 'keins'));
+    writeln("WARNUNG: PREVIOUS_RELEASE fehlt — Fallback auf releases_list[1] = " . ($previous ?? 'keins'));
     }
     if (!$previous || $previous === $currentRelease) {
         throw new \RuntimeException("Kein gültiges voriges Release für Rollback vorhanden.");
@@ -477,20 +485,27 @@ task('rollback', function () {
     run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 1");
     writeln("Rollback: Wartungsmodus AN");
 
-    // Atomarer Switch: ln -s ... current.new && mv -T current.new current
-    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath} && ln -s releases/{$previous} current.new && mv -T current.new current");
-    writeln("Rollback: Symlink atomar geschaltet → releases/{$previous}");
+    // Prüfen ob das Ziel-Release existiert, bevor der Symlink geschaltet wird
+    if (!test("[ -d {$deployPath}/releases/{$previous} ]")) {
+        throw new \RuntimeException("Rollback-Ziel releases/{$previous} existiert nicht — Symlink-Switch abgebrochen.");
+    }
 
-    // Cache-Rebuild auf zurückgerolltem Release
-    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php cr");
-    writeln("Rollback: Cache rebuild abgeschlossen");
+    try {
+        // Atomarer Switch: ln -s ... current.new && mv -T current.new current
+        run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath} && ln -s releases/{$previous} current.new && mv -T current.new current");
+        writeln("Rollback: Symlink atomar geschaltet → releases/{$previous}");
 
-    // Wartungsmodus AUS
-    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 0");
-    writeln("Rollback: Wartungsmodus AUS");
+        // Cache-Rebuild auf zurückgerolltem Release
+        run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php cr");
+        writeln("Rollback: Cache rebuild abgeschlossen");
 
-    // Lock entfernen
-    run("rm -f {$deployPath}/.dep/deploy.lock");
+        // Wartungsmodus AUS
+        run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 0");
+        writeln("Rollback: Wartungsmodus AUS");
+    } finally {
+        // Lock auf jeden Fall entfernen — auch bei Fehlschlag der drush-Aufrufe
+        run("rm -f {$deployPath}/.dep/deploy.lock");
+    }
     writeln("Rollback abgeschlossen.");
 })->desc('Rollback: atomarer Switch auf voriges Release + Wartungsmodus');
 
@@ -514,8 +529,12 @@ task('deploy:failed', function () {
         // nur aufräumen, falls noch aktiv (dann ist rollback selbst gescheitert).
         // INLINE-AUTO-ROLLBACK: fail()-Hooks feuern bei After-Hook-Fehlern NICHT
         // (bewiesen Run 40302285072) — deshalb wird hier garantiert zurueckgeschaltet.
-        $releasesList = get('releases_list');
-        $previous = $releasesList[1] ?? null;
+        $previous = basename(run("cat {$deployPath}/PREVIOUS_RELEASE 2>/dev/null || true"));
+        if (!$previous) {
+            $releasesList = get('releases_list');
+            $previous = $releasesList[1] ?? null;
+            writeln("WARNUNG: PREVIOUS_RELEASE fehlt — Fallback auf releases_list[1] = " . ($previous ?? 'keins'));
+        }
         if ($previous) {
             run("echo 'BAD_RELEASE' > {$releasePath}/BAD_RELEASE");
             run("cd {$deployPath} && ln -s releases/{$previous} current.new && mv -T current.new current");
@@ -524,7 +543,7 @@ task('deploy:failed', function () {
         } else {
             writeln("deploy:failed — KEIN voriges Release! Manuelles Runbook noetig.");
         }
-        run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
         run("rm -f {{deploy_path}}/.dep/deploy.lock");
         audit_line((string) get('audit_status', 'rolled_back'));
         return;
@@ -534,7 +553,7 @@ task('deploy:failed', function () {
     run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
     if (test("[ -d {$releasePath} ]")) {
         run("rm -rf {$releasePath}");
-        writeln("deploy:failed — partielles Release entfernt: {$releasePath}");
+    writeln("deploy:failed — partielles Release entfernt: {$releasePath}");
     }
     // Lock auf jeden Fall entfernen
     run("rm -f {{deploy_path}}/.dep/deploy.lock");
