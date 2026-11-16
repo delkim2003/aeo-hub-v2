@@ -1,5 +1,15 @@
 #!/bin/bash
 # =============================================================================
+# DEAKTIVIERT (16.11.2026) — Rollback laeuft NUR noch ueber die Capistrano-Pipeline
+# (deploy/deployer/deploy.php: rollback-Task mit PREVIOUS_RELEASE-Anker).
+# Dieses Skript spielt per rsync --delete OHNE Deletion-Guard zurueck (Audit-Fund C3).
+# Ausfuehrbar bleibt es NUR fuer die Simulator-Testsuite (SIM=1).
+if [ "${SIM:-0}" != "1" ]; then
+  echo "DEAKTIVIERT: prod-rollback.sh ist ersetzt durch die Capistrano-Pipeline." >&2
+  echo "Rollback: 'dep rollback production -f deploy/deployer/deploy.php' bzw. deploy:failed-Auto-Rollback." >&2
+  exit 1
+fi
+# ==============================================================================
 # AEO Hub V2 — Production Rollback (World4You Shared Hosting)
 #
 # Stellt ein Backup wieder her (Dateien + DB) und prüft die Gesundheit.

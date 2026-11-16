@@ -1,5 +1,15 @@
 #!/bin/bash
 # =============================================================================
+# DEAKTIVIERT (16.11.2026) — ersetzt durch deploy-releases.yml (Capistrano-Pipeline).
+# Dieses Skript deployt per rsync IN PLACE ohne Wartungsmodus, ohne DB-Updates und
+# ohne atomaren Release-Switch (Audit-Funde C1/C2/C13). Ausfuehrbar bleibt es NUR
+# fuer die Simulator-Testsuite (SIM=1) — alles andere haert ab.
+if [ "${SIM:-0}" != "1" ]; then
+  echo "DEAKTIVIERT: prod-deploy.sh ist ersetzt durch deploy-releases.yml (Capistrano)." >&2
+  echo "Echte Deploys laufen ueber 'gh workflow run deploy-releases.yml -f confirm=deploy'." >&2
+  exit 1
+fi
+# ==============================================================================
 # AEO Hub V2 — Production Deploy (World4You Shared Hosting)
 #
 # Führt ein gehärtetes Zwei-Transfer-Deployment durch:
