@@ -794,10 +794,11 @@ function aeo_multihub_views_pre_render($view) {
  *
  * @param array<string, mixed> $metatags
  *   The metatags array.
- * @param-out array<string, mixed> $metatags
- *   The altered metatags array.
  * @param array{entity?: \Drupal\Core\Entity\ContentEntityInterface|null} $context
  *   Context containing the entity.
+ *
+ * @param-out array<string, mixed> $metatags
+ *   The altered metatags array.
  *
  * @see _aeo_multihub_get_canonical_domain()
  */

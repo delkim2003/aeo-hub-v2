@@ -2613,8 +2613,7 @@ function aeo_multihub_update_8038() {
 }
 
 /**
- * Add base fields meta_title (string) and meta_description (string_long)
- * to aeo_hub, set per-hub default values, and register form display widgets.
+ * Add per-hub SEO meta fields, defaults and form widgets.
  *
  * @param array<string, mixed> $sandbox
  *   The update sandbox.
@@ -2624,13 +2623,13 @@ function aeo_multihub_update_8039(&$sandbox): void {
   $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('aeo_hub');
   $schema = \Drupal::database()->schema();
 
-  // meta_title
+  // meta_title-Feld anlegen.
   $field_name = 'meta_title';
   if (isset($fields[$field_name]) && !$schema->fieldExists('aeo_hub', $field_name)) {
     $manager->installFieldStorageDefinition($field_name, 'aeo_hub', 'aeo_multihub', $fields[$field_name]);
   }
 
-  // meta_description
+  // meta_description-Feld anlegen.
   $field_name = 'meta_description';
   if (isset($fields[$field_name]) && !$schema->fieldExists('aeo_hub', $field_name)) {
     $manager->installFieldStorageDefinition($field_name, 'aeo_hub', 'aeo_multihub', $fields[$field_name]);
@@ -2639,7 +2638,7 @@ function aeo_multihub_update_8039(&$sandbox): void {
   \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
   \Drupal::entityTypeManager()->clearCachedDefinitions();
 
-  // ── Default values per hub (nur wenn Feld leer) ──────────
+  // Default values per hub (nur wenn Feld leer).
   $hub_defaults = [
     'default' => [
       'meta_title' => 'Watercraft | Premium Köder & Tackle',
@@ -2658,7 +2657,7 @@ function aeo_multihub_update_8039(&$sandbox): void {
   $etm = \Drupal::entityTypeManager();
   foreach ($hub_defaults as $hub_id => $values) {
     $hub = $etm->getStorage('aeo_hub')->load($hub_id);
-    if (!$hub instanceof \Drupal\aeo_multihub\Entity\Hub) {
+    if (!$hub instanceof Hub) {
       continue;
     }
     foreach ($values as $value_field => $value) {
@@ -2670,7 +2669,7 @@ function aeo_multihub_update_8039(&$sandbox): void {
     $hub->save();
   }
 
-  // ── Form-Display ──────────────────────────────────────────
+  // Form-Display-Widgets registrieren.
   $display = $etm->getStorage('entity_form_display')->load('aeo_hub.aeo_hub.default');
   if ($display !== NULL) {
     $display->setComponent('meta_title', [
