@@ -7,6 +7,8 @@
 
 declare(strict_types=1);
 
+use Drupal\node\NodeInterface;
+
 /**
  * @file
  * Install, update, and schema hooks for the AEO Hub module.
@@ -114,4 +116,44 @@ function aeo_hub_update_8001(): void {
     ];
     $schema->createTable('aeo_llm_tracker', $spec);
   }
+}
+
+/**
+ * Fixes ASCII transliterations in AEO answers.
+ */
+function aeo_hub_update_8002(mixed &$sandbox): void {
+  $fixed = 0;
+  $id_query = \Drupal::entityQuery('node')
+    ->accessCheck(FALSE)
+    ->exists('field_aeo_answer');
+  $nids = array_values($id_query->execute());
+
+  if (count($nids) > 0) {
+    $storage = \Drupal::entityTypeManager()->getStorage('node');
+    $nodes = $storage->loadMultiple($nids);
+
+    foreach ($nodes as $node) {
+      if (!$node instanceof NodeInterface) {
+        continue;
+      }
+      $value = $node->get('field_aeo_answer')->value;
+      if (!is_string($value) || $value === '') {
+        continue;
+      }
+      $newValue = str_replace('Gewaesser', 'Gewässer', $value);
+      $newValue = str_replace('gewaesser', 'gewässer', $newValue);
+      $newValue = str_replace('Schluessel', 'Schlüssel', $newValue);
+      $newValue = str_replace('schluessel', 'schlüssel', $newValue);
+      $newValue = str_replace('praezise', 'präzise', $newValue);
+      $newValue = str_replace('sorgfaeltige', 'sorgfältige', $newValue);
+      $newValue = str_replace('Sorgfaeltige', 'Sorgfältige', $newValue);
+      if ($newValue !== $value) {
+        $node->set('field_aeo_answer', ['value' => $newValue]);
+        $node->save();
+        $fixed++;
+      }
+    }
+  }
+
+  $sandbox['results']['fixed'] = $fixed;
 }

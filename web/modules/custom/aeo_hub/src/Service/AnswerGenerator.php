@@ -32,7 +32,7 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
       $result = $this->llmClient->chat([
         [
           'role' => 'system',
-          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu. Formuliere wörtlich nah am Originaltext, sinntreu — keine Umdeutung, keine eigene Interpretation, keine Wertung: ' . $title . ' — ' . $bodySummary,
+          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu. Formuliere wörtlich nah am Originaltext, sinntreu — keine Umdeutung, keine eigene Interpretation, keine Wertung. Schreibe korrekte deutsche Rechtschreibung mit Umlauten (ä/ö/ü), niemals ae/oe/ue. Fakten: ' . $title . ' — ' . $bodySummary,
         ],
         [
           'role' => 'user',
@@ -74,7 +74,7 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
       $result = $this->llmClient->chat([
         [
           'role' => 'system',
-          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu. Formuliere wörtlich nah am Originaltext, sinntreu — keine Umdeutung, keine eigene Interpretation, keine Wertung: ' . $title . ' — ' . $bodySummary,
+          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu. Formuliere wörtlich nah am Originaltext, sinntreu — keine Umdeutung, keine eigene Interpretation, keine Wertung. Schreibe korrekte deutsche Rechtschreibung mit Umlauten (ä/ö/ü), niemals ae/oe/ue. Fakten: ' . $title . ' — ' . $bodySummary,
         ],
         [
           'role' => 'user',
@@ -103,7 +103,7 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
       $result = $this->llmClient->chat([
         [
           'role' => 'system',
-          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu. Formuliere wörtlich nah am Originaltext, sinntreu — keine Umdeutung, keine eigene Interpretation, keine Wertung: ' . $title . ' — ' . $bodySummary,
+          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu. Formuliere wörtlich nah am Originaltext, sinntreu — keine Umdeutung, keine eigene Interpretation, keine Wertung. Schreibe korrekte deutsche Rechtschreibung mit Umlauten (ä/ö/ü), niemals ae/oe/ue. Fakten: ' . $title . ' — ' . $bodySummary,
         ],
         [
           'role' => 'user',
