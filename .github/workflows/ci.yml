@@ -64,13 +64,29 @@ jobs:
       # Composer Audit + Validate
       - name: composer validate
         run: composer validate --strict
+      # Audit mit 3 Versuchen: Repo-Rate-Limits/Timeouts sollen keinen False-RED
+      # erzeugen (Netzwerk-Fehler != Code-Fehler), ein echtes Advisory schlaegt
+      # trotzdem nach 3 Versuchen durch.
       - name: composer audit
-        run: composer audit --locked
+        run: |
+          for i in 1 2 3; do
+            if composer audit --locked; then exit 0; fi
+            echo "composer audit Versuch $i fehlgeschlagen — Retry in 5s"
+            sleep 5
+          done
+          exit 1
 
-      # PHP Syntax-Check (alle PHP-Dateien in custom)
+      # PHP Syntax-Check (alle PHP-Dateien in custom).
+      # Gate-Vertrag shell-unabhaengig: erst php -l sammeln, DANN in einem
+      # zweiten Statement auswerten (alte Pipe-Version war pipefail-abhaengig
+      # und unter -eo pipefail IMMER gruen — Audit-Fund A1, 16.11.2026).
       - name: PHP Lint (custom modules/themes)
         run: |
-          find web/modules/custom web/themes/custom -type f -name '*.php' -print0 | xargs -0 -n1 php -l | grep -v 'No syntax errors' && exit 1 || exit 0
+          find web/modules/custom web/themes/custom -type f -name '*.php' -print0 | xargs -0 -n1 php -l > /tmp/php-lint.log 2>&1 || true
+          if grep -v 'No syntax errors' /tmp/php-lint.log > /tmp/php-lint-findings.txt; then
+            echo '::error::PHP-Lint-Funde:'; cat /tmp/php-lint-findings.txt; exit 1
+          fi
+          echo 'PHP Lint OK'
 
       # PHPCS — Full-Scan Drupal-Standard (Altbestand ist sauber: 0 Errors)
       - name: PHPCS (Drupal + DrupalPractice)
@@ -80,17 +96,16 @@ jobs:
       - name: PHPStan Level 6
         run: php vendor/phpstan/phpstan/phpstan.phar analyse --no-progress --memory-limit=1G
 
-      # Psalm (normal) + Psalm Taint (explizit, P1.4) — DB-Stub: der Plugin-Autoloader
-      # bootstrapped Drupal und braucht eine default-DB-Verbindung; settings.php ist
-      # gitignored (deploy-only) -> Analyse-Stub mit SQLite-Memory (deploy/tests/ci-settings-stub.php).
+      # Psalm — DB-Stub: der Plugin-Autoloader bootstrapped Drupal und braucht eine
+      # default-DB-Verbindung; settings.php ist gitignored (deploy-only) ->
+      # Analyse-Stub mit SQLite-Memory (deploy/tests/ci-settings-stub.php).
+      # Taint-Analyse laeuft ueber runTaintAnalysis="true" in web/psalm.xml MIT —
+      # ein separater --taint-analysis-Lauf war redundant (Audit-Fund A2).
       - name: Psalm DB-Stub
         run: cp deploy/tests/ci-settings-stub.php web/sites/default/settings.php
       - name: Psalm
         working-directory: web
         run: ../vendor/bin/psalm --no-cache
-      - name: Psalm Taint
-        working-directory: web
-        run: ../vendor/bin/psalm --taint-analysis --no-cache
 
       # PHPUnit Unit + Kernel
       - name: PHPUnit Unit + Kernel
@@ -100,15 +115,21 @@ jobs:
       # Hinweis: upload-sarif in die Security-Tab braucht fuer Privat-Repos
       # GitHub Code Security ($30/Committer/Monat) — 0-Euro-Substitution:
       # SARIF als Workflow-Artifact + Annotations (beide Tools liefern Sichtbarkeit).
+      # Alle drei Schritte sind REINE Reporting-Schritte (if: always()) und duerfen
+      # einen gruenen Analyse-Lauf nicht durch Infra-Fehler (OOM, fehlende Datei)
+      # nachtraeglich rot machen (Audit-Fund A7) — continue-on-error.
       - name: Psalm SARIF-Report
         if: always()
+        continue-on-error: true
         working-directory: web
         run: ../vendor/bin/psalm --output-format=sarif --no-cache > psalm.sarif
       - name: PHPStan Annotations (github)
         if: always()
+        continue-on-error: true
         run: php vendor/phpstan/phpstan/phpstan.phar analyse --no-progress --memory-limit=1G --error-format=github
       - name: SARIF-Artifact hochladen
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: sast-sarif
