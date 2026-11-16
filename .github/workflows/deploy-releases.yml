@@ -45,6 +45,22 @@ jobs:
           echo "RELEASE_TS=${RELEASE_TS}" >> "$GITHUB_ENV"
 
       # ─────────────────────────────────────────────────────────
+      # G0 CI-Quality-Gate (Audit-Fund R7, 16.11.2026): der zu deployende
+      # SHA muss mit der CI (Static + Tests + Gitleaks) GRUEN sein.
+      # Ohne diesen Schritt konnte ein Deploy auch mit rotem CI starten.
+      # ─────────────────────────────────────────────────────────
+      - name: "G0: CI-Quality-Gate"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          CONCLUSION="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${GITHUB_SHA}" --jq '.workflow_runs[0].conclusion // "kein-lauf"')"
+          echo "CI-Conclusion fuer ${GITHUB_SHA}: ${CONCLUSION}"
+          if [ "${CONCLUSION}" != "success" ]; then
+            echo "::error::G0 verletzt: CI fuer diesen SHA ist nicht gruen (${CONCLUSION}). Deploy abgebrochen — erst CI gruen, dann deployen."
+            exit 1
+          fi
+
+      # ─────────────────────────────────────────────────────────
       # Checkout (SHA-Pin wie ci.yml)
       # ─────────────────────────────────────────────────────────
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -86,9 +102,11 @@ jobs:
 
       - name: PHP Lint (custom modules/themes)
         run: |
-          find web/modules/custom web/themes/custom -type f -name '*.php' -print0 \
-            | xargs -0 -n1 php -l \
-            | grep -v 'No syntax errors' && exit 1 || exit 0
+          find web/modules/custom web/themes/custom -type f -name '*.php' -print0 | xargs -0 -n1 php -l > /tmp/php-lint.log 2>&1 || true
+          if grep -v 'No syntax errors' /tmp/php-lint.log > /tmp/php-lint-findings.txt; then
+            echo '::error::PHP-Lint-Funde:'; cat /tmp/php-lint-findings.txt; exit 1
+          fi
+          echo 'PHP Lint OK'
 
       - name: "ENDE Build-Phase"
         run: echo "=== ENDE Build $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="

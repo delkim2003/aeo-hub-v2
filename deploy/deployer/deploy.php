@@ -58,6 +58,9 @@ set('use_atomic_symlink', true);
 // ─── RETENTION ───────────────────────────────────────────────────────────────
 
 set('keep_releases', 5);
+// Dump-Rotation (G7): eigener Retentionswert, damit die Kopplung an
+// keep_releases sichtbar ist (Audit-Fund R5: vorher hartcodiert tail -n +11).
+set('keep_dumps', 10);
 
 // Release-Name = Timestamp (Deployer-Default waere der Zaehler "1", "2", ...)
 set('release_name', date('Ymd_His'));
@@ -122,6 +125,28 @@ task('deploy:update_code', function () {
     run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$releasePath} && ln -sfn watercrafthub web");
 })->desc('Rsync Runner-Build → remote releases/<ts>');
 
+// ─── deploy:shared_check — Shared-Files muessen existieren (Audit-Fund R6) ───
+// Deployers deploy:shared legt fehlende shared_files als LEERE Dateien an und
+// verlinkt sie — settings.php/.env als 0-Byte-Datei = Drupal-Absturz ohne
+// Fehlermeldung. Harte Pruefung VOR dem Verlinken.
+task('deploy:shared_check', function () {
+    $sharedPath = get('deploy_path') . '/shared';
+    $missing = [];
+    foreach ((array) get('shared_files', []) as $file) {
+        if (!test("[ -s {$sharedPath}/{$file} ]")) {
+            $missing[] = $file;
+        }
+    }
+    if ($missing) {
+        throw new \RuntimeException(
+            'SHARED-FILE(s) fehlen oder sind leer in ' . $sharedPath . ': ' . implode(', ', $missing)
+            . ' — vor dem ersten Deploy manuell anlegen (Betriebsdaten, nicht Repo-Inhalt).'
+        );
+    }
+    writeln('deploy:shared_check — alle shared_files vorhanden und nicht-leer.');
+})->desc('Shared-Files duerfen nicht fehlen/leer sein bevor deploy:shared sie verlinkt');
+before('deploy:shared', 'deploy:shared_check');
+
 // ─── deploy:cleanup — zählt nur Releases mit vendor/ ─────────────────────────
 
 task('deploy:cleanup', function () {
@@ -129,7 +154,7 @@ task('deploy:cleanup', function () {
     $keep = (int) get('keep_releases');
 
     // Dump-Rotation (G7): nur die letzten 10 ~/backup_web_pre_*.sql behalten.
-    $dumps = run("ls -t ~/backup_web_pre_*.sql 2>/dev/null | tail -n +11 || true");
+    $dumps = run("ls -t ~/backup_web_pre_*.sql 2>/dev/null | tail -n +" . ((int) get('keep_dumps', 10) + 1) . " || true");
     foreach (array_filter(explode("\n", trim($dumps))) as $old) {
         run("rm -f " . escapeshellarg(trim($old)));
     writeln("Cleanup: Alt-Dump gelöscht (" . basename(trim($old)) . ").");
@@ -371,7 +396,7 @@ task('watchdog:pre', function () {
     cd('{{deploy_path}}/current');
     $count = trim(run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php sqlq 'SELECT COUNT(*) FROM watchdog WHERE severity <= 3'"));
     set('wd_error_before', (int) $count);
-    writeln("watchdog:pre — {$count} php-Errors (severity<=3) vor dem Deploy.");
+    writeln("watchdog:pre — {$count} Watchdog-Eintraege severity<=3 (Emergency..Error, inkl. php-Typ) vor dem Deploy.");
 })->desc('Zaehler php-Errors VOR dem Deploy');
 
 task('watchdog:post', function () {
@@ -557,8 +582,10 @@ task('deploy:failed', function () {
             writeln("deploy:failed — KEIN voriges Release! Manuelles Runbook noetig.");
         }
     run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
-        run("rm -f {{deploy_path}}/.dep/deploy.lock");
-        audit_line((string) get('audit_status', 'rolled_back'));
+        run("rm -f {$deployPath}/.dep/deploy.lock");
+        // Audit-Status aus dem TATSAECHLICHEN Verlauf, nicht aus einem nie
+        // gesetzten Default (Audit-Fund R9): Inline-Rollback gelaufen = 'rolled_back'.
+        audit_line($previous ? 'rolled_back' : 'failed');
         return;
     }
     // Sicherheitsnetz: Wartungsmodus AUS auf dem aktiven (alten) Release —
@@ -569,6 +596,6 @@ task('deploy:failed', function () {
     writeln("deploy:failed — partielles Release entfernt: {$releasePath}");
     }
     // Lock auf jeden Fall entfernen
-    run("rm -f {{deploy_path}}/.dep/deploy.lock");
+    run("rm -f {$deployPath}/.dep/deploy.lock");
     audit_line(is_file(sys_get_temp_dir() . '/aeo_rolled_back') ? 'rolled_back' : 'failed');
 })->desc('Cleanup nach Fehlschlag: partielles Release löschen (nie das aktive!)');
