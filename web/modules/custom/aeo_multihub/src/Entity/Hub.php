@@ -234,6 +234,26 @@ final class Hub extends ContentEntityBase {
       ])
       ->setCardinality(-1);
 
+    // ── SEO META ────────────────────────────────────────────────
+    $fields['meta_title'] = BaseFieldDefinition::create('string')
+      ->setLabel(t('Meta Title'))
+      ->setDescription(t('SEO title for this hub.'))
+      ->setTranslatable(FALSE)
+      ->setSetting('max_length', 255)
+      ->setDisplayOptions('form', [
+        'type' => 'string_textfield',
+        'weight' => -25,
+      ]);
+
+    $fields['meta_description'] = BaseFieldDefinition::create('string_long')
+      ->setLabel(t('Meta Description'))
+      ->setDescription(t('SEO meta description for this hub.'))
+      ->setTranslatable(FALSE)
+      ->setDisplayOptions('form', [
+        'type' => 'string_textarea',
+        'weight' => -24,
+      ]);
+
     // ── CTA ─────────────────────────────────────────────────────
     $fields['cta_label'] = BaseFieldDefinition::create('string')
       ->setLabel(t('CTA Label'))

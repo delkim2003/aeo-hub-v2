@@ -792,8 +792,10 @@ function aeo_multihub_views_pre_render($view) {
  * Heimat-Hub-URL (https + Heimat-Domain + Pfad inkl. Sprachaefix).
  * Liegt VOR der Renderng-Phase — keine Duplikate.
  *
- * @param array<string, string> $metatags
+ * @param array<string, mixed> $metatags
  *   The metatags array.
+ * @param-out array<string, mixed> $metatags
+ *   The altered metatags array.
  * @param array{entity?: \Drupal\Core\Entity\ContentEntityInterface|null} $context
  *   Context containing the entity.
  *
@@ -803,6 +805,45 @@ function aeo_multihub_metatags_alter(array &$metatags, array &$context): void {
   if (PHP_SAPI === 'cli') {
     return;
   }
+
+  // ── Front page: per-hub SEO meta tags from hub entity ─────
+  // Überschreibt globale Metatag-Defaults mit hub-spezifischen
+  // meta_title/meta_description-Werten. Cache-Kontext 'hub'
+  // wird ergänzt wenn $context Cache-Metadaten trägt.
+  try {
+    if (\Drupal::service('path.matcher')->isFrontPage()) {
+      $hub = \Drupal::service('aeo_multihub.hub_resolver')->getHubEntity();
+      if ($hub !== NULL && $hub->hasField('meta_title') && !$hub->get('meta_title')->isEmpty()) {
+        $metaTitle = $hub->get('meta_title')->value;
+        $metaDescription = $hub->hasField('meta_description')
+          ? $hub->get('meta_description')->value
+          : '';
+
+        $metatags['title'] = $metaTitle;
+        $metatags['og_title'] = $metaTitle;
+        $metatags['twitter_cards_title'] = $metaTitle;
+        if ($metaDescription !== '' && $metaDescription !== NULL) {
+          $metatags['description'] = $metaDescription;
+          $metatags['og_description'] = $metaDescription;
+          $metatags['twitter_cards_description'] = $metaDescription;
+        }
+
+        // Cache-Kontext: falls $context Cache-Metadaten trägt,
+        // Hub-Kontext ergänzen damit keine Titel über Hubs hinweg
+        // gecacht werden.
+        if (isset($context['#cache'])) {
+          $context['#cache']['contexts'][] = 'hub';
+        }
+      }
+      return;
+    }
+  }
+  catch (\Throwable $e) {
+    // Fehler offenlegen (kein stilles Schlucken): Log-Eintrag, globale
+    // Metatag-Defaults bleiben erhalten.
+    \Drupal::logger('aeo_multihub')->error('Hub-Meta-Override fehlgeschlagen: @msg', ['@msg' => $e->getMessage()]);
+  }
+
   $entity = $context['entity'] ?? NULL;
   // Front-/Landing-Pages = hub-spezifische Surfaces → self-canonical
   // (Amendment zu WAITING 302, SEO-Audit 31.10.2026). Pfad-Check wie in

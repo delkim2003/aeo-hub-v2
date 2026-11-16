@@ -2611,3 +2611,78 @@ function aeo_multihub_update_8038() {
     $hub->set($field_name, $domain)->save();
   }
 }
+
+/**
+ * Add base fields meta_title (string) and meta_description (string_long)
+ * to aeo_hub, set per-hub default values, and register form display widgets.
+ *
+ * @param array<string, mixed> $sandbox
+ *   The update sandbox.
+ */
+function aeo_multihub_update_8039(&$sandbox): void {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('aeo_hub');
+  $schema = \Drupal::database()->schema();
+
+  // meta_title
+  $field_name = 'meta_title';
+  if (isset($fields[$field_name]) && !$schema->fieldExists('aeo_hub', $field_name)) {
+    $manager->installFieldStorageDefinition($field_name, 'aeo_hub', 'aeo_multihub', $fields[$field_name]);
+  }
+
+  // meta_description
+  $field_name = 'meta_description';
+  if (isset($fields[$field_name]) && !$schema->fieldExists('aeo_hub', $field_name)) {
+    $manager->installFieldStorageDefinition($field_name, 'aeo_hub', 'aeo_multihub', $fields[$field_name]);
+  }
+
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+
+  // ── Default values per hub (nur wenn Feld leer) ──────────
+  $hub_defaults = [
+    'default' => [
+      'meta_title' => 'Watercraft | Premium Köder & Tackle',
+      'meta_description' => 'Watercraft — Premium Köder & Tackle für Karpfenangler. Entwickelt von Profis für maximale Fangerfolge in jedem Gewässer.',
+    ],
+    'tackle' => [
+      'meta_title' => 'Schnüre & Endgame — Tackle-Guide & Praxiswissen | Watercraft',
+      'meta_description' => 'Montagen, Material & Methoden — redaktionell aufbereitet vom Watercraft-Team für anspruchsvolle Bedingungen.',
+    ],
+    'boilies' => [
+      'meta_title' => 'Boilies — handgerollte Karpfenköder in kleinen Chargen | Watercraft',
+      'meta_description' => 'Handgefertigte Köder in kleinen Chargen — für jede Saison die richtige Kugel.',
+    ],
+  ];
+
+  $etm = \Drupal::entityTypeManager();
+  foreach ($hub_defaults as $hub_id => $values) {
+    $hub = $etm->getStorage('aeo_hub')->load($hub_id);
+    if (!$hub instanceof \Drupal\aeo_multihub\Entity\Hub) {
+      continue;
+    }
+    foreach ($values as $value_field => $value) {
+      if (!$hub->hasField($value_field) || !$hub->get($value_field)->isEmpty()) {
+        continue;
+      }
+      $hub->set($value_field, $value);
+    }
+    $hub->save();
+  }
+
+  // ── Form-Display ──────────────────────────────────────────
+  $display = $etm->getStorage('entity_form_display')->load('aeo_hub.aeo_hub.default');
+  if ($display !== NULL) {
+    $display->setComponent('meta_title', [
+      'type' => 'string_textfield',
+      'weight' => -25,
+      'region' => 'content',
+    ]);
+    $display->setComponent('meta_description', [
+      'type' => 'string_textarea',
+      'weight' => -24,
+      'region' => 'content',
+    ]);
+    $display->save();
+  }
+}
