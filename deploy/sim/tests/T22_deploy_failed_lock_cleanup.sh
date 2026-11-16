@@ -1,0 +1,70 @@
+#!/bin/bash
+# =============================================================================
+# T22: deploy:failed räumt die Lock-Datei auch wenn ein drush-Kommando
+#      davor fehlschlägt (SIM_CRASH_CR=1 → cr bricht ab, Lock muss dennoch weg).
+# Beweis: deploy.lock existiert nach deploy:failed nicht mehr.
+# =============================================================================
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SIM_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+REPO_ROOT="$(cd "$SIM_DIR/../.." && pwd)"
+DEP_PATH="/tmp/aeo-dep-sim-t22-$$"
+LOG_FILE="$SIM_DIR/logs/T22_deploy_failed_lock_cleanup.log"
+DEP_BIN="$REPO_ROOT/tools/vendor/bin/dep"
+WRAPPER="$SIM_DIR/deployer/sim_wrapper.php"
+
+mkdir -p "$SIM_DIR/logs"
+
+{
+    echo "=== T22: deploy:failed — Lock-Räumung trotz drush-Fehlschlag ==="
+
+    # Fixture: current -> rel_base, release (Symlink) -> releases/rel_new (nicht aktiv)
+    rm -rf "$DEP_PATH"
+    mkdir -p "$DEP_PATH/bin"
+    mkdir -p "$DEP_PATH/web/_deploy/releases/rel_base/vendor"
+    mkdir -p "$DEP_PATH/web/_deploy/releases/rel_base/watercrafthub/sites/default"
+    mkdir -p "$DEP_PATH/web/_deploy/releases/rel_new/vendor"
+    mkdir -p "$DEP_PATH/web/_deploy/releases/rel_new/watercrafthub/sites/default"
+    mkdir -p "$DEP_PATH/web/_deploy/.dep"
+
+    # bin/php stub — state:set und andere drush-Befehle
+    cat > "$DEP_PATH/bin/php" << 'STUB'
+#!/bin/bash
+case "$*" in
+    *state:set*) echo "[SIM] drush state:set -- success"; exit 0 ;;
+    *cr*)        echo "[SIM] drush cr -- FAILED (SIM_CRASH_CR=1)" >&2; exit 1 ;;
+    *sql:query*) echo "0"; exit 0 ;;
+    *) echo "[SIM-STUB] php $*"; exit 0 ;;
+esac
+STUB
+    chmod +x "$DEP_PATH/bin/php"
+
+    # release-Symlink (wird von deploy:release erzeugt — für release_path)
+    ln -sfn releases/rel_new "$DEP_PATH/web/_deploy/release"
+    touch "$DEP_PATH/web/_deploy/.dep/deploy.lock"
+    echo 'rel_base' > "$DEP_PATH/web/_deploy/PREVIOUS_RELEASE"
+    ln -sfn releases/rel_base "$DEP_PATH/web/_deploy/current"
+
+    echo "Lock before: $(test -f "$DEP_PATH/web/_deploy/.dep/deploy.lock" && echo EXISTS || echo ABSENT)"
+    echo "release -> $(readlink "$DEP_PATH/web/_deploy/release" 2>/dev/null || echo MISSING)"
+
+    HOME="$DEP_PATH" $DEP_BIN deploy:failed -f "$WRAPPER" sim \
+        -o deploy_path="$DEP_PATH/web/_deploy" 2>&1 || true
+    DEPLOY_EXIT=$?
+
+    LOCK_AFTER=0
+    [ -f "$DEP_PATH/web/_deploy/.dep/deploy.lock" ] && LOCK_AFTER=1 || true
+    echo "Lock after: $([ "$LOCK_AFTER" = "1" ] && echo EXISTS || echo CLEANED)"
+
+    # Nicht-aktives Release sollte gelöscht sein
+    REL_NEW_EXISTS=0
+    [ -d "$DEP_PATH/web/_deploy/releases/rel_new" ] && REL_NEW_EXISTS=1 || true
+    echo "releases/rel_new: $([ "$REL_NEW_EXISTS" = "1" ] && echo EXISTS || echo DELETED)"
+
+    if [ "$LOCK_AFTER" = "0" ]; then
+        echo "RESULT: PASS — T22: Lock gelöscht trotz SIM_CRASH_CR=1 (Exit=$DEPLOY_EXIT)"
+    else
+        echo "RESULT: FAIL — T22: Lock existiert noch! (Exit=$DEPLOY_EXIT)"
+    fi
+} 2>&1 | tee "$LOG_FILE"

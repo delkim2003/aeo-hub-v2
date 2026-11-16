@@ -478,7 +478,10 @@ task('deploy:record_previous', function () {
     $currentLink = get('current_path');
     // readlink tolerant: fehlt der Symlink (Erst-Deploy, Disaster Recovery),
     // schreiben wir NO_PREVIOUS_RELEASE als Platzhalter.
-    $link = trim(run("readlink -f {$currentLink} 2>/dev/null || true"));
+    // ACHTUNG: GNU readlink -f liefert bei fehlendem LETZTEN Pfadteil Exit 0 +
+    // Pfad — deshalb explizit auf das Symlink-Attribut pruefen (Sim-Fund T23:
+    // der reine readlink-Weg schrieb fälschlich 'current' statt des Platzhalters).
+    $link = trim(run("if [ -L {$currentLink} ]; then readlink -f {$currentLink}; fi"));
     if (!$link) {
         $target = "NO_PREVIOUS_RELEASE";
         writeln("WARNUNG: {$currentLink} existiert nicht — PREVIOUS_RELEASE = NO_PREVIOUS_RELEASE (Erst-Deploy oder Disaster Recovery).");
