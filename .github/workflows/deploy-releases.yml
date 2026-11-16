@@ -205,7 +205,12 @@ jobs:
           # Pfade: /de /llms.txt /robots.txt /sitemap.xml
 
           HUBS="www.watercraft-fishing.com boilies.watercraft-fishing.com tackle.watercraft-fishing.com schnuere.watercraft-fishing.com"
-          PATHS="/de /llms.txt /robots.txt /sitemap.xml"
+          # Pfade aus der Single Source (Audit-Fund R4): probe-expectations.txt
+          PATHS="$(grep -E '^path ' deploy/probe-expectations.txt | awk '{print $2}' | tr '\n' ' ')"
+          if [ -z "${PATHS// /}" ]; then
+            echo "::error::Keine Pfade in deploy/probe-expectations.txt gefunden — CI-Proben abgebrochen."
+            exit 1
+          fi
 
           # Erwartete Codes je Hub (gemappt aus probe-expectations.txt):
           # tackle.* → 200,301,302,403  |  * → 200,403
