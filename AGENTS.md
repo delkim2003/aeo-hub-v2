@@ -14,6 +14,7 @@ Regeln für automatisierte Builds (OpenCode/Subagenten) in diesem Repo. Verbindl
 - `entity_reference`-Felder: `->target_id` / `referencedEntities()`, NIE `->value`.
 - `$query->count()->execute()` mutiert die Query — Count und IDs mit zwei getrennten Query-Objekten holen.
 - `hook_update_N` nur mit `$sandbox`-Batch, wenn viele Zeilen; vorher Schema-Version prüfen (`key_value`, collection `system.schema`) — bei Exception ist das Update NICHT markiert und läuft beim nächsten `updb` erneut.
+- **Daten-Update-Hooks (Inhalte ändern) brauchen eine Post-Condition:** am Ende gegenlesen (Count/Value) und bei Abweichung `throw new \RuntimeException(...)` — die Exception verhindert, dass der Lauf still als erledigt markiert wird (Vorfall 16.11.2026: `updb` markierte `aeo_hub_update_8002` ohne Effekt; `update_do_one` markiert auch No-Op-Läufe, wenn `$context['finished']` gesetzt ist). Zusätzlich immer `$sandbox['#finished'] = 1` setzen. Jedes Daten-Update braucht nach dem Deploy einen Read-Back (SQL/Wert) — „updb abgeschlossen" beweist keine Datenänderung; die `updatedb:status`-Assertion im `drush:deploy`-Task fängt abgebrochene Updates ab, nur die Post-Condition im Hook fängt stille No-Op-Markierungen.
 
 ## Hooks & Formulare
 - **Hooks OHNE Return-Type-Deklaration** (`: void`, `: array`) — Drupal erkennt sie sonst nicht (still, kein Fehler).
