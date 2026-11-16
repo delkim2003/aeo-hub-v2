@@ -256,18 +256,9 @@ task('probe:post', function () {
         'https://schnuere.watercraft-fishing.com',
     ];
 
-    $markers = [
-        '/de' => '<main',
-        '/produkte' => 'views-row',
-        '/llms.txt' => 'watercraft',
-        '/robots.txt' => 'User-agent',
-        '/sitemap.xml' => '<urlset',
-    ];
-
-    $paths = ['/de', '/produkte', '/llms.txt', '/robots.txt', '/sitemap.xml'];
-
-    // Regeln aus probe-expectations.txt laden
-    // Format: <hostname-glob>: <erlaubte Codes>
+    // Pfade, Marker und Regeln aus probe-expectations.txt lesen
+    $paths = [];
+    $markers = [];
     $rules = [];
     $lines = file($expectationsFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     foreach ($lines as $line) {
@@ -275,6 +266,20 @@ task('probe:post', function () {
         if ($line === '' || $line[0] === '#') {
             continue;
         }
+        // Format: path /de
+        if (preg_match('/^path\s+(.+)$/', $line, $m)) {
+            $paths[] = trim($m[1]);
+            continue;
+        }
+        // Format: marker <main (gehört zum zuletzt gelesenen path)
+        if (preg_match('/^marker\s+(.+)$/', $line, $m)) {
+            if (count($paths) === 0) {
+                throw new \RuntimeException("{$expectationsFile}: marker-Zeile ohne vorherige path-Zeile");
+            }
+            $markers[ $paths[count($paths)-1] ] = trim($m[1]);
+            continue;
+        }
+        // Regel-Format: <hub-pattern>: <erlaubte Codes>
         if (preg_match('/^([^:]+):\s*(.+)$/', $line, $m)) {
             $rules[] = [
                 'glob' => trim($m[1]),
@@ -283,8 +288,16 @@ task('probe:post', function () {
         }
     }
 
+    if (empty($paths)) {
+        throw new \RuntimeException("{$expectationsFile}: keine path-Zeilen gefunden.");
+    }
     if (empty($rules)) {
         throw new \RuntimeException("{$expectationsFile}: keine Regeln gefunden.");
+    }
+    foreach ($paths as $p) {
+        if (!isset($markers[$p])) {
+            throw new \RuntimeException("{$expectationsFile}: kein Content-Marker für Pfad '{$p}'.");
+        }
     }
 
     // Jede Domain gegen alle Pfade proben

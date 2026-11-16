@@ -10,14 +10,41 @@ mkdir -p "$SIM_DIR/logs"
 cd "$(dirname "$0")/../../.." || exit 9
 EXP=deploy/probe-expectations.txt
 DEP=deploy/prod-deploy.sh
+DEPPHP=deploy/deployer/deploy.php
 FAIL=0
+
+# ===== Alte Checks: probe-expectations.txt vs prod-deploy.sh (still) =====
 grep -q 'tackle\.\*: 200 301 302 403' "$EXP" || { echo "FAIL: tackle-Zeile in $EXP"; FAIL=1; }
 grep -q '\*: 200 403' "$EXP" || { echo "FAIL: Default-Zeile in $EXP"; FAIL=1; }
 grep -Eq 'tackle\.\*\) EXPECT_OK=\(200 301 302 403\)' "$DEP" || { echo "FAIL: prod-deploy.sh tackle-Erwartung weicht ab"; FAIL=1; }
 grep -Eq '\*\)[[:space:]]+EXPECT_OK=\(200 403\)' "$DEP" || { echo "FAIL: prod-deploy.sh Default-Erwartung weicht ab"; FAIL=1; }
+
+# ===== Aktive Pipeline: deploy.php liest Pfade/Marker aus der Datei =====
+grep -q "probe-expectations.txt" "$DEPPHP" \
+  || { echo "FAIL: deploy.php referenziert nicht probe-expectations.txt"; FAIL=1; }
+
+grep -q "preg_match.*path" "$DEPPHP" \
+  || { echo "FAIL: deploy.php hat keine path-Extraktion aus probe-expectations.txt"; FAIL=1; }
+
+# Pfad/Marker-Paare in der Datei prüfen
+PATH_CNT=$(grep -c '^path ' "$EXP" 2>/dev/null || echo 0)
+MARKER_CNT=$(grep -c '^marker ' "$EXP" 2>/dev/null || echo 0)
+if [ "$PATH_CNT" -eq 0 ] || [ "$PATH_CNT" -ne "$MARKER_CNT" ]; then
+  echo "FAIL: $EXP: $PATH_CNT paths, $MARKER_CNT markers (müssen >0 und gleich)"
+  FAIL=1
+fi
+
+# Prüfe: kein hardcodiertes $paths = ['/de', ...] Array-Literal mehr
+if grep -A2 '^\s*\$paths\s*=\s*\[' "$DEPPHP" 2>/dev/null | grep -q "'/de'"; then
+  echo "FAIL: deploy.php hat noch hardcodierte Pfad-Liste (\$paths = [...])"
+  FAIL=1
+fi
+
+# ===== Gesamtergebnis =====
 if [ "$FAIL" = "0" ]; then
-  echo "RESULT: PASS — probe-expectations.txt == prod-deploy.sh Proben-Logik"
+  echo "OK: $EXP path/marker: $PATH_CNT Paare"
+  echo "RESULT: PASS — probe-expectations.txt == prod-deploy.sh + deploy.php konsistent"
 else
-  echo "RESULT: FAIL — Erwartungen weichen von prod-deploy.sh ab"
+  echo "RESULT: FAIL — Inkonsistenzen zwischen Datei und aktiver/alter Pipeline"
 fi
 } 2>&1 | tee "$LOG_FILE"
