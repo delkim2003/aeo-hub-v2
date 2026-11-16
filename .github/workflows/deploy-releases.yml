@@ -23,7 +23,9 @@ jobs:
   deploy:
     name: Build + Upload + Deployer + Proben
     # Guard: Nur der EXAKTE Bestaetigungstext deployet (Negativbeweis spaeter)
-    if: inputs.confirm == 'deploy'
+    # C7 (Audit 16.11.): zusaetzlich Branch-Guard — workflow_dispatch kann von
+    # JEDEM Ref aus getriggert werden; produktiv darf NUR master deployet werden.
+    if: inputs.confirm == 'deploy' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
@@ -154,7 +156,10 @@ jobs:
       - name: Deployer installieren (Runner-Tooling)
         run: |
           mkdir -p tools
-          composer require --working-dir=tools deployer/deployer:^8 --no-interaction --no-progress
+          # C11 (Audit 16.11.): composer install gegen den COMMITTETEN Lock —
+          # 'composer require' wuerde bei jedem Lauf die neueste ^8 auflösen
+          # (ungetestetes Deployer-Upgrade direkt im Produktiv-Lauf).
+          composer install --working-dir=tools --no-interaction --no-progress
 
       - name: Deployer ausfuehren (dep deploy production, Zwei-Host)
         run: |
