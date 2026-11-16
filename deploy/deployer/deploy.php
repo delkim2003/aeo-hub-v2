@@ -220,9 +220,10 @@ task('drush:deploy', function () {
     // DREI direkte Aufrufe statt 'drush deploy': das Meta-Command spawnt Subprozesse
     // ueber #!/usr/bin/env php -> System-PHP 7.2 -> Parse-Error in symfony/string.
     // Ausgaben IMMER ins Log schreiben (Vorfall 16.11.2026: geschluckte updb-Ausgabe
-    // liess einen stillen No-Op-Update-Lauf unentdeckt).
-    writeln('updb: ' . run("$php updatedb --yes"));
-    $status = run("$php updatedb:status");
+    // liess einen stillen No-Op-Update-Lauf unentdeckt). Drush loggt nach STDERR —
+    // 2>&1 ist Pflicht, sonst liefert run() leeren STDOUT und die Assertion feuert falsch.
+    writeln('updb: ' . run("$php updatedb --yes 2>&1"));
+    $status = run("$php updatedb:status 2>&1");
     writeln('updb-status: ' . $status);
     // Assertion: nach updb duerfen KEINE offenen Updates vorliegen. Ein abgebrochenes
     // oder halbes Update bleibt pending -> RuntimeException -> deploy:failed ->
@@ -231,8 +232,8 @@ task('drush:deploy', function () {
     if (stripos($status, 'No database updates required') === false && stripos($status, 'keine Datenbank-Aktualisierungen') === false) {
         throw new \RuntimeException("updatedb:status meldet offene Updates nach dem Lauf: $status");
     }
-    writeln('config:import: ' . run("$php config:import --yes"));
-    writeln('cr: ' . run("$php cr"));
+    writeln('config:import: ' . run("$php config:import --yes 2>&1"));
+    writeln('cr: ' . run("$php cr 2>&1"));
     writeln("drush:deploy abgeschlossen (updatedb + config:import + cr, Status-Assertion OK).");
 })->desc('DB-Update + Config-Import + Cache-Rebuild (direkte Aufrufe)');
 
