@@ -52,33 +52,17 @@ parameters:
         -
             identifier: ternary.alwaysTrue
         -
-            identifier: method.alreadyNarrowedType
-        -
             identifier: function.alreadyNarrowedType
         -
-            identifier: instanceof.alwaysTrue
-        -
             identifier: booleanNot.alwaysFalse
-        -
-            identifier: booleanNot.alwaysTrue
-        -
-            identifier: booleanAnd.leftAlwaysTrue
-        -
-            identifier: greater.alwaysTrue
         -
             identifier: notIdentical.alwaysTrue
         -
             identifier: offsetAccess.notFound
         -
-            identifier: empty.offset
-        -
             identifier: unset.offset
-        -
-            identifier: offsetAssign.dimType
-        -
-            identifier: assignOp.invalid
         -
             identifier: classConstant.unused
         -
             identifier: argument.type
-    reportUnmatchedIgnoredErrors: false
+    reportUnmatchedIgnoredErrors: true
