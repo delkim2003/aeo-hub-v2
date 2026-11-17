@@ -224,7 +224,7 @@ task('vendor:postcheck', function () {
 // ─── maintenance:on ──────────────────────────────────────────────────────────
 
 task('maintenance:on', function () {
-    run("export PATH=\"$HOME/bin:$PATH\" DRUSH_PHP=$HOME/bin/php; cd {{release_path}} && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 1");
+    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {{release_path}} && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 1");
     run("date +%s > {{deploy_path}}/.dep/maintenance.on");
     writeln("maintenance:on — Wartungsmodus aktiv (Marker gesetzt).");
 })->desc('Wartungsmodus AN');
