@@ -44,6 +44,23 @@ Stand 16.11.2026.
 3. `shared/watercrafthub/pub/` anlegen (Upload-Verzeichnis).
 4. Deploy wie oben starten.
 
+## Rollback & DB (R4-Fund G1)
+
+Ein Rollback (Auto via `deploy:failed` oder manuell via `dep rollback`) tauscht **nur den Code**. Die DB bleibt auf dem neuesten Stand:
+
+- **Additive Schema-Updates** (neue Spalten/Tabellen via `hook_update_N`): alter Code gegen neue DB ist meist unkritisch — **kein Restore nötig**.
+- **Destructive Updates** (Spalten entfernen, Typ-Wechsel) + sichtbare SQL-Fehler: dann pre-Deploy-Dump manuell einspielen. Der laufende `deploy:failed`/`rollback`-Output zeigt das passende Kommando mit der neuesten `~/backup_web_pre_*.sql`.
+- **Auto-Restore ist bewusst kein Default:** im Wartungsfenster geschriebene Daten (Shopify-Webhooks, Cron) würden mit dem Dump überschrieben. Restore = bewusste Einzelentscheidung.
+
+## Notfall: Wartungsmodus hängt (R4-Fund G2)
+
+Stirbt der Deploy-Prozess zwischen `maintenance:on` und `maintenance:off` (Runner-Abbruch, ssh-Timeout), bleibt PROD im Wartungsmodus (503). Erkennung: Run-Watcher meldet den fehlgeschlagenen Run (≤10 Min). Sofort-Maßnahme per SSH:
+
+```
+W=$(readlink -f ~/web/_deploy/current)
+~/bin/php "$W/vendor/drush/drush/drush.php" state:set system.maintenance_mode 0
+```
+
 ## Proben & Spezifikation
 
 - Erwartungen (Pfade, Content-Marker, Hub-Codes): `deploy/probe-expectations.txt` — **Single Source**.

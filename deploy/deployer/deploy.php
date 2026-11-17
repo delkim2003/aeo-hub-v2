@@ -412,6 +412,25 @@ task('watchdog:post', function () {
     }
 })->desc('Vergleicht php-Errors NACH dem Deploy (WARN, kein Rollback)');
 
+/**
+ * R4-Fund G1: Rollback/Deploy-Failure tauschen CODE, nicht die DB.
+ * Nach Schema-Updates (hook_update_N) kann alte Code-Version gegen neue DB
+ * laufen — bei additiven Updates meist vertraeglich, bei Spalten-Loeschungen
+ * nicht. Auto-Restore des pre-Deploy-Dumps ist bewusst KEIN Default (im
+ * Wartungsfenster geschriebene Daten, z.B. Shopify-Webhooks/Cron, gingen
+ * verloren) — deshalb zeigt diese Hinweis-Zeile den MANUELLEN Befehl.
+ */
+function db_restore_hint(): void {
+    $latestDump = trim((string) run("ls -t ~/backup_web_pre_*.sql 2>/dev/null | head -1 || true"));
+    writeln("DB-HINWEIS: Code-Stand ALT, DB-Stand NEU (kein automatisches Restore).");
+    if ($latestDump !== '') {
+        writeln("DB-RESTORE nur bei sichtbarer Schema-Inkompatibilitaet (SQL-Fehler), manuell:");
+        writeln("  cd <deploy_path>/current && ~/bin/php vendor/drush/drush/drush.php sql:cli < {$latestDump}");
+    } else {
+        writeln("KEIN pre-Deploy-Dump gefunden — DB-Restore nicht moeglich!");
+    }
+}
+
 function audit_line(string $status): void {
     $path = get('deploy_path');
     $startFile = sys_get_temp_dir() . '/aeo_deploy_start';
@@ -547,6 +566,7 @@ task('rollback', function () {
         // Lock auf jeden Fall entfernen — auch bei Fehlschlag der drush-Aufrufe
         run("rm -f {$deployPath}/.dep/deploy.lock");
     }
+    db_restore_hint();
     writeln("Rollback abgeschlossen.");
 })->desc('Rollback: atomarer Switch auf voriges Release + Wartungsmodus');
 
@@ -584,6 +604,7 @@ task('deploy:failed', function () {
         } else {
             writeln("deploy:failed — KEIN voriges Release! Manuelles Runbook noetig.");
         }
+        db_restore_hint();
     run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
         run("rm -f {$deployPath}/.dep/deploy.lock");
         // Audit-Status aus dem TATSAECHLICHEN Verlauf, nicht aus einem nie
