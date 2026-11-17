@@ -352,7 +352,11 @@ task('probe:post', function () {
                 // runLocally() wirft bei curl-exit != 0, bevor $code je gesetzt
                 // wird — der Fang ist Voraussetzung fuer den Retry.
                 try {
-                    $out = runLocally("curl -s -m 20 -w '\n---HTTP:%{http_code}' " . escapeshellarg($url));
+                    // -L folgt Redirects (R4-Fund G4): eine 301/302-SCHLEIFE
+                    // laesst curl an max-redirs scheitern (Exit 47) statt als
+                    // 'Beta-Gate OK' durchzurutschen; der Marker-Check greift
+                    // dann auf dem Redirect-ZIEL bei finalem 200.
+                    $out = runLocally("curl -s -L --max-redirs 5 -m 20 -w '\n---HTTP:%{http_code}' " . escapeshellarg($url));
                 }
                 catch (\Throwable) {
                     $out = '';
