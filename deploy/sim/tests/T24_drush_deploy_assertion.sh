@@ -64,13 +64,21 @@ STUB
     set -e
     echo "POS_EXIT=$POS_EXIT"
 
-    NEG_MSG=0
-    grep -qi "offene Updates\|meldet offene" "$LOG_FILE" 2>/dev/null && NEG_MSG=1 || true
+    echo "$NEG_EXIT" > "$DEP_PATH/neg_exit"
+    echo "$POS_EXIT" > "$DEP_PATH/pos_exit"
+} 2>&1 | tee "$LOG_FILE"
 
-    # Negativ sollte fehlschlagen (offene Updates), Positiv sollte durchkommen
+# --- Assertionen NACH dem Pipeline-Lauf (keine tee-Race, R3-Fund F4) ---
+NEG_EXIT=$(cat "$DEP_PATH/neg_exit" 2>/dev/null || echo 1)
+POS_EXIT=$(cat "$DEP_PATH/pos_exit" 2>/dev/null || echo 1)
+NEG_MSG=0
+grep -qi "offene Updates\|meldet offene" "$LOG_FILE" 2>/dev/null && NEG_MSG=1 || true
+
+# Negativ sollte fehlschlagen (offene Updates), Positiv sollte durchkommen
+{
     if [ "$NEG_EXIT" != "0" ] && [ "$POS_EXIT" = "0" ] && [ "$NEG_MSG" = "1" ]; then
         echo "RESULT: PASS — T24: Negativ blockierte (Exit=$NEG_EXIT, offene Updates), Positiv passierte (Exit=0)"
     else
         echo "RESULT: FAIL — T24: Negativ=$NEG_EXIT (erw !=0), Positiv=$POS_EXIT (erw =0), NEG_MSG=$NEG_MSG"
     fi
-} 2>&1 | tee "$LOG_FILE"
+} | tee -a "$LOG_FILE"

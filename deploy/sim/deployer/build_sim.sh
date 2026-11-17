@@ -123,7 +123,7 @@ if echo "$ARGS" | grep -q "config:import"; then
 fi
 
 # cache:rebuild / cr
-if echo "$ARGS" | grep -qE "(cache:rebuild| cr )"; then
+if echo "$ARGS" | grep -qE "(cache:rebuild|\bcr\b)"; then
     if [ "${SIM_CRASH_CR:-0}" = "1" ]; then
         echo "[SIM] drush cr -- FAILED (SIM_CRASH_CR=1)" >&2
         exit 1

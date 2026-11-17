@@ -57,14 +57,18 @@ STUB
     [ -f "$DEP_PATH/web/_deploy/.dep/deploy.lock" ] && LOCK_AFTER=1 || true
     echo "Lock after: $([ "$LOCK_AFTER" = "1" ] && echo EXISTS || echo CLEANED)"
 
-    # Nicht-aktives Release sollte gelöscht sein
+    # Soll-Verhalten (R3-Fund F7, per Lauf-Log bewiesen): deploy:failed
+    # ENTFERNT das partielle Release (rel_new), schaltet current auf den
+    # Anker (rel_base) zurueck UND raeumt den Lock trotz drush-Crash (try/finally).
     REL_NEW_EXISTS=0
     [ -d "$DEP_PATH/web/_deploy/releases/rel_new" ] && REL_NEW_EXISTS=1 || true
-    echo "releases/rel_new: $([ "$REL_NEW_EXISTS" = "1" ] && echo EXISTS || echo DELETED)"
+    echo "releases/rel_new: $([ "$REL_NEW_EXISTS" = "1" ] && echo EXISTS || echo DELETED_SOLL)"
+    CURRENT_TARGET=$(readlink "$DEP_PATH/web/_deploy/current" 2>/dev/null || echo NONE)
+    echo "current -> $CURRENT_TARGET (soll releases/rel_base)"
 
-    if [ "$LOCK_AFTER" = "0" ]; then
-        echo "RESULT: PASS — T22: Lock gelöscht trotz SIM_CRASH_CR=1 (Exit=$DEPLOY_EXIT)"
+    if [ "$LOCK_AFTER" = "0" ] && [ "$REL_NEW_EXISTS" = "0" ] && [ "$CURRENT_TARGET" = "releases/rel_base" ]; then
+        echo "RESULT: PASS — T22: Lock geloescht trotz SIM_CRASH_CR=1, partielles rel_new entfernt, current auf rel_base (Exit=$DEPLOY_EXIT)"
     else
-        echo "RESULT: FAIL — T22: Lock existiert noch! (Exit=$DEPLOY_EXIT)"
+        echo "RESULT: FAIL — T22: LOCK_AFTER=$LOCK_AFTER (erw 0), REL_NEW_EXISTS=$REL_NEW_EXISTS (erw 0), CURRENT=$CURRENT_TARGET (erw releases/rel_base)"
     fi
 } 2>&1 | tee "$LOG_FILE"
