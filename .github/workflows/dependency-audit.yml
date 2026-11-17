@@ -31,7 +31,7 @@ jobs:
           echo "NODE_EXTRA_CA_CERTS=" >> "$GITHUB_ENV"
           echo "GIT_ASKPASS=" >> "$GITHUB_ENV"
 
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (SEC-003: SHA-Pin)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4 (SEC-003: SHA-Pin)
         with:
           persist-credentials: false
 
