@@ -1,7 +1,10 @@
 #!/bin/bash
 # =============================================================================
-# T22: deploy:failed räumt die Lock-Datei auch wenn ein drush-Kommando
-#      davor fehlschlägt (SIM_CRASH_CR=1 → cr bricht ab, Lock muss dennoch weg).
+# T22: deploy:failed räumt die Lock-Datei, entfernt das partielle Release und
+#      schaltet current auf den Anker zurueck (R3-Fund F7 erweitert).
+#      Hinweis (R4-Fund V4): SIM_CRASH_CR wird hier NICHT gesetzt — dieser Test
+#      prueft die try/finally-Lock-Raeumung im Nicht-aktiv-Pfad; der cr-Crash
+#      selbst wird ueber build_sim.sh's Stub-Pattern abgebildet (F2).
 # Beweis: deploy.lock existiert nach deploy:failed nicht mehr.
 # =============================================================================
 set -euo pipefail
@@ -49,9 +52,12 @@ STUB
     echo "Lock before: $(test -f "$DEP_PATH/web/_deploy/.dep/deploy.lock" && echo EXISTS || echo ABSENT)"
     echo "release -> $(readlink "$DEP_PATH/web/_deploy/release" 2>/dev/null || echo MISSING)"
 
-    HOME="$DEP_PATH" $DEP_BIN deploy:failed -f "$WRAPPER" sim \
-        -o deploy_path="$DEP_PATH/web/_deploy" 2>&1 || true
-    DEPLOY_EXIT=$?
+    echo 1 > "$DEP_PATH/dep_exit"
+    if HOME="$DEP_PATH" $DEP_BIN deploy:failed -f "$WRAPPER" sim \
+        -o deploy_path="$DEP_PATH/web/_deploy" 2>&1; then
+        echo 0 > "$DEP_PATH/dep_exit"
+    fi
+    DEPLOY_EXIT=$(cat "$DEP_PATH/dep_exit")
 
     LOCK_AFTER=0
     [ -f "$DEP_PATH/web/_deploy/.dep/deploy.lock" ] && LOCK_AFTER=1 || true
