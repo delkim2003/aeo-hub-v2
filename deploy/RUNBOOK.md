@@ -23,7 +23,7 @@ Stand 16.11.2026.
   1. `ls -t ~/web/_deploy/releases/` — letztes Release OHNE `BAD_RELEASE`-Marker suchen.
   2. Atomar schalten: `cd ~/web/_deploy && ln -s releases/<gut> current.new && mv -T current.new current`
   3. `cd ~/web/_deploy/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php cr`
-  4. Proben von Hand: `/de` aller drei Hubs gegen `deploy/probe-expectations.txt` prüfen.
+  4. Proben von Hand: `/de` aller **vier** Hubs (www/boilies/tackle/schnuere) gegen `deploy/probe-expectations.txt` prüfen.
 
 ## Bekannte Zustände & Handgriffe
 
