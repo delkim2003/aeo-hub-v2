@@ -33,7 +33,7 @@ Regeln für automatisierte Builds (OpenCode/Subagenten) in diesem Repo. Verbindl
 5. Erst wenn alle Beweise grün: Commit (eine fachliche Änderung pro Commit, gezielt stagen, kein `git add -A`).
 
 ## Projekt-Gegebenheiten
-- DEV: `100.93.250.103:8088`, DB `aeo_hub_v2`. PROD: www94.world4you.com (MySQL 5.7, PHP-CLI 7.2, `cd ~/web && ~/bin/php vendor/drush/drush/drush.php`).
-- Hubs: `www.` + `tackle.` + `boilies.` — Beta-Sperre (403 anonym) ist by Design, kein Bug.
+- DEV: `100.93.250.103:8088`, DB `aeo_hub_v2`. PROD: www94.world4you.com (MariaDB 10.11, PHP-CLI 8.5 — gemessen 11/2026; `cd ~/web && ~/bin/php vendor/drush/drush/drush.php`).
+- Hubs: `www.` + `tackle.` + `boilies.` + `schnuere.` (4 Domains, tackle → schnuere 301) — Beta-Sperre (403 anonym) ist by Design, kein Bug.
 - `vendor/bin/php` existiert NICHT — PHPStan: `php vendor/phpstan/phpstan/phpstan.phar analyse --no-progress --memory-limit=1G`. `drush` = `./vendor/bin/drush`.
 - DEV = Sandbox ohne Shopify-Daten (leere `field_shopify_*`); PROD = 166 belebte Produkt-Nodes.
