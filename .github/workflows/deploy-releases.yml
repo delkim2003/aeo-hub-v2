@@ -38,7 +38,7 @@ jobs:
       - name: "G1 SHA-Log"
         run: |
           echo "DEPLOY_SHA=${{ github.sha }}"
-          echo "DEPLOY_REF=${{ github.ref_name }}"
+          echo "DEPLOY_REF=$GITHUB_REF_NAME"
           echo "DEPLOY_RUN=${{ github.run_id }}"
           RELEASE_TS="$(date -u +'%Y%m%d_%H%M%S')"
           echo "RELEASE_TS=${RELEASE_TS}"
