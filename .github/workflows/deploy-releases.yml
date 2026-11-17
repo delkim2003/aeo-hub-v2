@@ -18,6 +18,11 @@ concurrency:
 
 permissions:
   contents: read
+  # G0 liest CI-Run-Status ueber die Actions-API (gh api .../actions/workflows/...)
+  # — dafuer braucht der GITHUB_TOKEN 'actions: read'. Ohne diesen Scope failte
+  # G0 closed (HTTP 403, Deploy-Abbruch) — bewiesen beim ersten Live-Lauf des
+  # Gates (Run 44090846218): vorher nie live gelaufen, daher unentdeckt.
+  actions: read
 
 jobs:
   deploy:
