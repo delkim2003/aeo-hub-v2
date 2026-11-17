@@ -27,10 +27,15 @@ mkdir -p "$SIM_DIR/logs"
     echo '<?php // settings.php' > "$DEP_PATH/web/_deploy/shared/watercrafthub/sites/default/settings.php"
     echo 'parameters: {}' > "$DEP_PATH/web/_deploy/shared/watercrafthub/sites/default/services.yml"
     : > "$DEP_PATH/web/_deploy/shared/watercrafthub/sites/default/.env"   # LEER!
-    $DEP_BIN deploy:shared_check -f "$WRAPPER" sim -o deploy_path="$DEP_PATH/web/_deploy" 2>&1 && DEPLOY_EXIT=0 || DEPLOY_EXIT=$?
+    NEG_OUT=$($DEP_BIN deploy:shared_check -f "$WRAPPER" sim -o deploy_path="$DEP_PATH/web/_deploy" 2>&1) && DEPLOY_EXIT=0 || DEPLOY_EXIT=$?
     echo "Exit code: $DEPLOY_EXIT"
+    echo "$NEG_OUT" | tail -3
+    # F6: nicht nur Exit != 0 — die Meldung muss die LEERE Datei benennen,
+    # sonst waere auch ein ganz anderer Fehler (Pfad/Rechte) durchgelaufen.
+    NEG_REASON=0
+    echo "$NEG_OUT" | grep -q "\.env" && NEG_REASON=1
     NEG_PASS=0
-    if [ "$DEPLOY_EXIT" != "0" ]; then
+    if [ "$DEPLOY_EXIT" != "0" ] && [ "$NEG_REASON" = "1" ]; then
         # Blockiert wie erwartet
         mkdir -p "$DEP_PATH/web/_deploy/shared/watercrafthub/sites/default"
         echo 'DB_PASSWORD=sim_secret' > "$DEP_PATH/web/_deploy/shared/watercrafthub/sites/default/.env"
