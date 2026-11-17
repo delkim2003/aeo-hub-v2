@@ -6,7 +6,8 @@ on:
   push:
     branches: [master]
 
-permissions: read-all
+permissions:
+  contents: read
 
 jobs:
   analysis:
@@ -31,3 +32,10 @@ jobs:
           results_format: sarif
           # Privat-Repo: kein Public-Badge/Upload noetig (0-Euro-Policy).
           publish_results: false
+      # SARIF archivieren (R3-Fund W3): sonst ist die Analyse nach Laufende weg.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: scorecard-results
+          path: results.sarif
+          retention-days: 30
