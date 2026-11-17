@@ -1,13 +1,20 @@
 <?php
 
-declare(strict_types=1);
-
 /**
  * @file
  * Entscheidungslogik des G2-Wartungsmodus-Watchdogs.
  *
  * Reine Funktion ohne Seiteneffekte. Wird sowohl vom hook_cron (aeo_hub.module)
  * als auch vom PHPUnit-Test geladen.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Entscheidet, ob der Wartungsmodus beendet werden soll.
+ *
+ * Aus = nichts tun. Kein Marker = manuelle Wartung, unangetastet. Alter
+ * Marker = toter Deploy, beenden. Junger Marker = laufender Deploy, Ruhe.
  *
  * @param bool $maintenanceOn
  *   Aktueller Wartungsmodus-Status (system.maintenance_mode).
