@@ -548,3 +548,81 @@ function aeo_hub_file_insert(FileInterface $file) {
     ]);
   }
 }
+
+require_once __DIR__ . '/includes/maintenance_watchdog.inc';
+
+/**
+ * Implements hook_cron().
+ *
+ * G2-Wartungsmodus-Watchdog: Beendet haengengebliebenen Wartungsmodus,
+ * der von einem abgestorbenen Deploy-Prozess hinterlassen wurde.
+ * Nur Deploy-Marker werden automatisch beendet, NIEMALS manuelle Wartung.
+ *
+ * Kein natives Return-Type (AGENTS.md Hook-Regel) — @return void dokumentiert
+ * den Typ fuer PHPStan (missingType.return) ohne native Deklaration.
+ *
+ * @return void
+ */
+function aeo_hub_cron() {
+  try {
+    // (1) Wartungsmodus lesen.
+    if (!(bool) \Drupal::state()->get('system.maintenance_mode')) {
+      return;
+    }
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_hub')->error('G2-Watchdog: state-get fehlgeschlagen: @message', ['@message' => $e->getMessage()]);
+    return;
+  }
+
+  // (2) Marker suchen: von DRUPAL_ROOT aufwaerts bis 5 Stufen
+  $markerPath = NULL;
+  $searchPath = DRUPAL_ROOT;
+  for ($i = 0; $i <= 5; $i++) {
+    $candidate = $searchPath . '/.dep/maintenance.on';
+    if (is_file($candidate)) {
+      $markerPath = $candidate;
+      break;
+    }
+    // Ein Level hoch.
+    $parent = preg_replace('#/[^/]+$#', '', $searchPath);
+    if ($parent === $searchPath || $parent === '') {
+      break;
+    }
+    $searchPath = $parent;
+  }
+
+  // (3) Kein Marker -> manuelle Wartung, nichts tun.
+  if ($markerPath === NULL) {
+    return;
+  }
+
+  // (4) Marker-Alter berechnen.
+  $content = trim(file_get_contents($markerPath));
+  $markerTime = (int) $content;
+  $age = time() - $markerTime;
+
+  // Negative age = Uhr asymmetrisch / Zukunfts-TS: nicht als "alt" werten.
+  if ($age < 0) {
+    return;
+  }
+
+  // Entscheidung via Hilfsfunktion.
+  if (!aeo_hub_maintenance_watchdog_decision(TRUE, TRUE, $age)) {
+    return;
+  }
+
+  // (5) Abgestorbenen Deploy beenden
+  try {
+    \Drupal::state()->set('system.maintenance_mode', FALSE);
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_hub')->error('G2-Watchdog: state-set fehlgeschlagen: @message', ['@message' => $e->getMessage()]);
+    return;
+  }
+
+  // Marker loeschen (best-effort).
+  @unlink($markerPath);
+
+  \Drupal::logger('aeo_hub')->warning('G2-Watchdog: haengengebliebenen Wartungsmodus beendet (Marker @age s alt).', ['@age' => $age]);
+}

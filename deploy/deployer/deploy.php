@@ -224,8 +224,9 @@ task('vendor:postcheck', function () {
 // ─── maintenance:on ──────────────────────────────────────────────────────────
 
 task('maintenance:on', function () {
-    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {{release_path}} && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 1");
-    writeln("maintenance:on — Wartungsmodus aktiv.");
+    run("export PATH=\"$HOME/bin:$PATH\" DRUSH_PHP=$HOME/bin/php; cd {{release_path}} && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 1");
+    run("date +%s > {{deploy_path}}/.dep/maintenance.on");
+    writeln("maintenance:on — Wartungsmodus aktiv (Marker gesetzt).");
 })->desc('Wartungsmodus AN');
 
 // ─── maintenance:off ─────────────────────────────────────────────────────────
@@ -233,6 +234,7 @@ task('maintenance:on', function () {
 task('maintenance:off', function () {
     cd('{{deploy_path}}/current');
     run("~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 0");
+    run("rm -f {{deploy_path}}/.dep/maintenance.on");
     writeln("maintenance:off — Wartungsmodus AUS.");
 })->desc('Wartungsmodus AUS');
 
@@ -610,6 +612,7 @@ task('deploy:failed', function () {
         }
         db_restore_hint();
     run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
+        run("rm -f {$deployPath}/.dep/maintenance.on");
         run("rm -f {$deployPath}/.dep/deploy.lock");
         // Audit-Status aus dem TATSAECHLICHEN Verlauf, nicht aus einem nie
         // gesetzten Default (Audit-Fund R9): Inline-Rollback gelaufen = 'rolled_back'.
@@ -619,7 +622,8 @@ task('deploy:failed', function () {
     // Sicherheitsnetz: Wartungsmodus AUS auf dem aktiven (alten) Release —
     // idempotent, falls maintenance:on lief, der Lauf aber vor deploy:success scheiterte.
     run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
-    if (test("[ -d {$releasePath} ]")) {
+        run("rm -f {$deployPath}/.dep/maintenance.on");
+        if (test("[ -d {$releasePath} ]")) {
         run("rm -rf {$releasePath}");
     writeln("deploy:failed — partielles Release entfernt: {$releasePath}");
     }
