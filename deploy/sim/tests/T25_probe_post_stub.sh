@@ -88,9 +88,12 @@ EXPEOF
     # PATH stellt NUR den curl-Stub voran (curlbin/); der php-Stub wird von
     # deploy.php ueber HOME/bin/php erreicht. Exit-Code in Datei (Scope).
     echo 0 > "$DEP_PATH/dep_exit"
+    # KEIN zweites tee auf dieselbe Log-Datei (R4-Nachfund: das innere tee
+    # trunkiert die Datei des Block-Tees, Probe-Zeilen fielen dem Ueber-
+    # schreiben zum Opfer — 3 statt 4). Ausgabe fliesst in den Block-Stream.
     if ! ( cd "$DEP_PATH" && HOME="$DEP_PATH" PATH="$DEP_PATH/curlbin:$PATH" \
         "$DEP_BIN" probe:post -f "$WRAPPER" sim \
-        -o deploy_path="$DEP_PATH/web/_deploy" ) 2>&1 | tee "$LOG_FILE"; then
+        -o deploy_path="$DEP_PATH/web/_deploy" ) 2>&1; then
         echo 1 > "$DEP_PATH/dep_exit"
     fi
     echo "dep Exit: $(cat "$DEP_PATH/dep_exit")"
