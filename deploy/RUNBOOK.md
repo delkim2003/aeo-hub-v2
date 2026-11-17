@@ -38,9 +38,10 @@ Stand 16.11.2026.
 ## Erst-Deploy / Disaster Recovery
 
 1. `~/web/_deploy/{releases,shared}` anlegen.
-2. Shared-Dateien anlegen: `shared/sites/default/settings.php`, `shared/sites/default/services.yml`,
-   `shared/sites/default/.env` (G5 gate prüft Existenz + Nicht-Leer vor dem Verlinken).
-3. `shared/pub/` anlegen (Upload-Verzeichnis).
+2. Shared-Dateien anlegen (Pfade relativ zu `shared/`, inkl. `watercrafthub/`-Prefix — R4-Fund D1):
+   `shared/watercrafthub/sites/default/settings.php`, `shared/watercrafthub/sites/default/services.yml`,
+   `shared/watercrafthub/sites/default/.env` (G5 gate prüft Existenz + Nicht-Leer vor dem Verlinken).
+3. `shared/watercrafthub/pub/` anlegen (Upload-Verzeichnis).
 4. Deploy wie oben starten.
 
 ## Proben & Spezifikation

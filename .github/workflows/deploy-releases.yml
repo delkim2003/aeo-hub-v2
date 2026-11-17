@@ -189,74 +189,12 @@ jobs:
         run: echo "=== ENDE Deployer $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
 
       # ═════════════════════════════════════════════════════════
-      # PROBEN Phase
-      # curl-Proben gegen deploy/probe-expectations.txt
-      # Retry 2x (3 Versuche insgesamt)
-      # Erwartungen aus der Datei — NICHTS erfinden!
+      # PROBEN: bewusst NUR ueber deploy.php probe:post (Single Source,
+      # R4-Fund D2). Der fruehere YAML-Doppel-Lauf pruefte nur HTTP-Codes
+      # OHNE Content-Marker und legte die Code-Regeln ein zweites Mal fest —
+      # gruen dort war ein falsches Sicherheitsgefuehl. probe:post laeuft
+      # nach maintenance:off und bricht hart ab (inkl. Marker-Check).
       # ═════════════════════════════════════════════════════════
-      - name: "START Proben"
-        run: echo "=== START Proben $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
-
-      - name: Health Probes (Retry 2x)
-        run: |
-          # Proben-Erwartungen aus deploy/probe-expectations.txt:
-          #   tackle.*: 200 301 302 403
-          #   *: 200 403
-          # Pfade: /de /llms.txt /robots.txt /sitemap.xml
-
-          HUBS="www.watercraft-fishing.com boilies.watercraft-fishing.com tackle.watercraft-fishing.com schnuere.watercraft-fishing.com"
-          # Pfade aus der Single Source (Audit-Fund R4): probe-expectations.txt
-          PATHS="$(grep -E '^path ' deploy/probe-expectations.txt | awk '{print $2}' | tr '\n' ' ')"
-          if [ -z "${PATHS// /}" ]; then
-            echo "::error::Keine Pfade in deploy/probe-expectations.txt gefunden — CI-Proben abgebrochen."
-            exit 1
-          fi
-
-          # Erwartete Codes je Hub (gemappt aus probe-expectations.txt):
-          # tackle.* → 200,301,302,403  |  * → 200,403
-          expected_pattern() {
-            case "$1" in
-              tackle.watercraft-fishing.com) echo "200 301 302 403" ;;
-              *)                             echo "200 403" ;;
-            esac
-          }
-
-          probe() {
-            local url="$1" hub="$2"
-            local expected
-            expected=$(expected_pattern "${hub}")
-            for attempt in 1 2 3; do
-              CODE=$(curl -s -o /dev/null -w '%{http_code}' -m 20 "${url}")
-              for exp in ${expected}; do
-                if [ "${CODE}" = "${exp}" ]; then
-                  echo "  OK: ${url} → ${CODE}"
-                  return 0
-                fi
-              done
-              echo "  RETRY ${attempt}/3: ${url} → ${CODE}"
-              sleep 5
-            done
-            echo "  FAIL: ${url} → ${CODE} (erwartet: ${expected})"
-            return 1
-          }
-
-          FAILS=0
-          for HUB in ${HUBS}; do
-            for PATH_ENTRY in ${PATHS}; do
-              URL="https://${HUB}${PATH_ENTRY}"
-              if ! probe "${URL}" "${HUB}"; then
-                FAILS=$((FAILS + 1))
-              fi
-            done
-          done
-
-          echo ""
-          echo "Proben-Ergebnis: ${FAILS} Fehler"
-          exit "${FAILS}"
-
-      - name: "ENDE Proben"
-        if: always()
-        run: echo "=== ENDE Proben $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
 
       # ═════════════════════════════════════════════════════════
       # Heartbeat Cleanup (immer, auch bei Fehlerlauf)
