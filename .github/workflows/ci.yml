@@ -80,9 +80,9 @@ jobs:
       # Gate-Vertrag shell-unabhaengig: erst php -l sammeln, DANN in einem
       # zweiten Statement auswerten (alte Pipe-Version war pipefail-abhaengig
       # und unter -eo pipefail IMMER gruen — Audit-Fund A1, 16.11.2026).
-      - name: PHP Lint (custom modules/themes)
+      - name: PHP Lint (custom modules/themes + Deployer-Rezept)
         run: |
-          find web/modules/custom web/themes/custom -type f -name '*.php' -print0 | xargs -0 -n1 php -l > /tmp/php-lint.log 2>&1 || true
+          find web/modules/custom web/themes/custom deploy/deployer -type f -name '*.php' -print0 | xargs -0 -n1 php -l > /tmp/php-lint.log 2>&1 || true
           if grep -v 'No syntax errors' /tmp/php-lint.log > /tmp/php-lint-findings.txt; then
             echo '::error::PHP-Lint-Funde:'; cat /tmp/php-lint-findings.txt; exit 1
           fi
@@ -110,6 +110,14 @@ jobs:
       # PHPUnit Unit + Kernel
       - name: PHPUnit Unit + Kernel
         run: vendor/bin/phpunit --testsuite unit,kernel
+
+      # Deployer-Sim-Suite (R4-Fund G3): 35 Simulator-Tests gegen deploy.php —
+      # bisher lief die Suite nie automatisch, Deploy-Rezept-Aenderungen
+      # umgingen jede Pruefung. Laufzeit ~80s.
+      - name: Deployer Sim-Suite (deploy/sim)
+        run: |
+          composer install --working-dir=tools --no-interaction --no-progress
+          bash deploy/sim/run_all.sh
 
       # SAST-Reports (P1.4c): SARIF-Artifact + GitHub-Annotations.
       # Hinweis: upload-sarif in die Security-Tab braucht fuer Privat-Repos

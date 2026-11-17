@@ -102,7 +102,7 @@ jobs:
 
       - name: PHP Lint (custom modules/themes)
         run: |
-          find web/modules/custom web/themes/custom -type f -name '*.php' -print0 | xargs -0 -n1 php -l > /tmp/php-lint.log 2>&1 || true
+          find web/modules/custom web/themes/custom deploy/deployer -type f -name '*.php' -print0 | xargs -0 -n1 php -l > /tmp/php-lint.log 2>&1 || true
           if grep -v 'No syntax errors' /tmp/php-lint.log > /tmp/php-lint-findings.txt; then
             echo '::error::PHP-Lint-Funde:'; cat /tmp/php-lint-findings.txt; exit 1
           fi
