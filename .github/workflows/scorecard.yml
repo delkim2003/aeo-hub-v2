@@ -3,8 +3,8 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '30 5 * * 1'
-  push:
-    branches: [master]
+  # (R3-Fund W8: push-Trigger entfernt — Scorecard-Metriken aendern sich nicht
+  #  pro Commit; der Push-Lauf war reine Runner-Zeit. Woechentlich + manuell.)
 
 permissions:
   contents: read
@@ -26,6 +26,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0  # R3-Fund W7: volle History fuer Scorecard-Metriken
       - uses: ossf/scorecard-action@fa7117db83c52d787ae5a89f350999701505d78e # v2.5.0
         with:
           results_file: results.sarif
