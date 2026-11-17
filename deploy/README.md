@@ -1,5 +1,11 @@
 # Deploy-Workflow — AEO Hub V2 (GEHÄRTET)
 
+> **⚠️ HINWEIS (R4-Fund D4): Diese Datei beschreibt die DEAKTIVIERTE Alt-Pipeline
+> (`prod-deploy.sh`/`prod-rollback.sh`, nur noch Sim-Basis mit `SIM=1`).**
+> Die **aktive** Pipeline ist: `.github/workflows/deploy-releases.yml` →
+> `deploy/deployer/deploy.php` (Deployer 8, Capistrano-Muster). Siehe
+> `deploy/DEPLOY_GATES.md` (Gates) und `deploy/RUNBOOK.md` (Operateur).
+
 Automatisiertes Deployment von AEO Hub V2 auf World4You Shared Hosting (Production).
 **Drei Sicherheitsbarrieren** verhindern eine Wiederholung des Webroot-Lösch-Vorfalls vom 23.10.2026.
 

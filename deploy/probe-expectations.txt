@@ -7,7 +7,7 @@
 tackle.*: 200 301 302 403
 *: 200 403
 #
-# Pfade: /de /llms.txt /robots.txt /sitemap.xml
+# Pfade: /de /produkte /llms.txt /robots.txt /sitemap.xml (5 Pfade × 4 Hubs = 20 Checks)
 #
 # Content-Pfade und -Marker (ausgewertet von deployer/deploy.php)
 # Format: "path PFAD" / "marker INHALT" (alternierend, je Pfad ein Paar)

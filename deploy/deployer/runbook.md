@@ -212,4 +212,4 @@ Danach Lauf erneut starten. Kein weiterer Eingriff noetig.
   Wartungsmodus auf. Nur Proben nach dem Lauf-Ende machen.
 - **DB-Dump vor JEDEM Switch** (Gate G7) — automatisch.
 - **Retention:** 5 Releases, alte werden automatisch geloescht.
-- **Proben:** 16 Checks nach jedem Lauf (4 Hubs × 4 Pfade); erst danach ist er gruen.
+- **Proben:** 20 Checks nach jedem Lauf (4 Hubs × 5 Pfade); erst danach ist er gruen.
