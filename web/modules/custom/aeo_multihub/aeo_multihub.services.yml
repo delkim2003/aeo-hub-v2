@@ -45,3 +45,8 @@ services:
     class: Drupal\aeo_multihub\Logger\FilteredDbLog
     decorates: logger.dblog
     arguments: ['@aeo_multihub.filtered_dblog.inner']
+
+  router.request_context:
+    class: Drupal\aeo_multihub\Routing\RequestContext
+    tags:
+      - { name: persist }
