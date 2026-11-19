@@ -38,6 +38,20 @@ final class ShopifyImportService implements ShopifyImportServiceInterface {
       return 0;
     }
 
+    // B2B-Schutzregel (Philipp 19.11.2026, absolut): Großhandelspreise/B2B-Inhalte
+    // duerfen NIEMALS auf den Hub. B2B-Only-Produkte (Tag) und nicht gelistete
+    // Produkte (published_at leer = nicht im Online Store) werden uebersprungen;
+    // bestehende Nodes werden entfernt (z.B. nach Unpublish).
+    $rawTags = $data['tags'] ?? [];
+    $tagString = strtolower(is_array($rawTags) ? implode(',', $rawTags) : (string) $rawTags);
+    if (str_contains($tagString, 'b2b-only') || empty($data['published_at'])) {
+      $this->deleteProduct((int) $shopifyId);
+      $this->loggerFactory->get('aeo_hub')->notice('Skipping B2B-only or unlisted product @shopify_id (never on hub).', [
+        '@shopify_id' => $shopifyId,
+      ]);
+      return 0;
+    }
+
     if (!$this->shopifyLock->acquire($shopifyId)) {
       $nodes = $this->entityTypeManager->getStorage('node')->loadByProperties([
         'type' => 'product',
