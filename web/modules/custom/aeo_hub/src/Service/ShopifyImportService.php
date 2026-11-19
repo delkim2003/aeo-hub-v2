@@ -44,7 +44,7 @@ final class ShopifyImportService implements ShopifyImportServiceInterface {
     // bestehende Nodes werden entfernt (z.B. nach Unpublish).
     $rawTags = $data['tags'] ?? [];
     $tagString = strtolower(is_array($rawTags) ? implode(',', $rawTags) : (string) $rawTags);
-    if (str_contains($tagString, 'b2b-only') || empty($data['published_at'])) {
+    if (str_contains($tagString, 'b2b-only') || ($data['published_at'] ?? '') === '') {
       $this->deleteProduct((int) $shopifyId);
       $this->loggerFactory->get('aeo_hub')->notice('Skipping B2B-only or unlisted product @shopify_id (never on hub).', [
         '@shopify_id' => $shopifyId,
