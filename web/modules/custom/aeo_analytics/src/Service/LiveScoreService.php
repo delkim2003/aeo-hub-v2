@@ -59,7 +59,9 @@ final class LiveScoreService implements LiveScoreServiceInterface {
         ]
       );
 
-      $content = $response['content'];
+      // GLM 5.3 liefert gelegentlich rohe Control-Chars in Strings — vor dem
+      // Decoding bereinigen, sonst wirft json_decode() einen Control-Char-Fehler.
+      $content = $this->sanitizeJsonStrings($response['content']);
       $result = json_decode($content, TRUE);
 
       // Robust fallback: if json_decode failed, extract first {...} block
@@ -79,6 +81,22 @@ final class LiveScoreService implements LiveScoreServiceInterface {
       $this->loggerFactory->get('aeo_analytics')->error('Live-Score API call failed: @msg', ['@msg' => $e->getMessage()]);
       return ['error' => '503 Service Unavailable'];
     }
+  }
+
+  /**
+   * Replaces stray control characters inside JSON strings with spaces.
+   *
+   * @param string $json
+   *   Raw JSON text from the LLM.
+   *
+   * @return string
+   *   JSON text that json_decode() accepts.
+   */
+  private function sanitizeJsonStrings(string $json): string {
+    $sanitized = preg_replace_callback('/"(?:[^"\\\\]|\\\\.)*"/', static function (array $matches): string {
+      return preg_replace('/[\x00-\x1F]/', ' ', $matches[0]);
+    }, $json);
+    return is_string($sanitized) ? $sanitized : $json;
   }
 
   /**
