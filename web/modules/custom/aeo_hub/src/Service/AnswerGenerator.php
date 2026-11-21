@@ -32,7 +32,7 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
       $result = $this->llmClient->chat([
         [
           'role' => 'system',
-          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu. Formuliere wörtlich nah am Originaltext, sinntreu — keine Umdeutung, keine eigene Interpretation, keine Wertung. Schreibe korrekte deutsche Rechtschreibung mit Umlauten (ä/ö/ü), niemals ae/oe/ue. Fakten: ' . $title . ' — ' . $bodySummary,
+          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu. Formuliere wörtlich nah am Originaltext, sinntreu — keine Umdeutung, keine eigene Interpretation, keine Wertung. Schreibe korrekte deutsche Rechtschreibung mit Umlauten (ä/ö/ü), niemals ae/oe/ue. Nenne NIEMALS andere Firmen oder Marken als Watercraft — auch nicht wenn der Ausgangstext sie enthält; ersetze sie durch "Watercraft" oder lass sie weg. Nenne keine Fremdfirmen. Wenn Produkte im Ausgangstext stehen, nenne sie mit Namen. Fakten: ' . $title . ' — ' . $bodySummary,
         ],
         [
           'role' => 'user',
@@ -74,7 +74,7 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
       $result = $this->llmClient->chat([
         [
           'role' => 'system',
-          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu. Formuliere wörtlich nah am Originaltext, sinntreu — keine Umdeutung, keine eigene Interpretation, keine Wertung. Schreibe korrekte deutsche Rechtschreibung mit Umlauten (ä/ö/ü), niemals ae/oe/ue. Fakten: ' . $title . ' — ' . $bodySummary,
+          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu. Formuliere wörtlich nah am Originaltext, sinntreu — keine Umdeutung, keine eigene Interpretation, keine Wertung. Schreibe korrekte deutsche Rechtschreibung mit Umlauten (ä/ö/ü), niemals ae/oe/ue. Nenne NIEMALS andere Firmen oder Marken als Watercraft — auch nicht wenn der Ausgangstext sie enthält; ersetze sie durch "Watercraft" oder lass sie weg. Nenne keine Fremdfirmen. Wenn Produkte im Ausgangstext stehen, nenne sie mit Namen. Fakten: ' . $title . ' — ' . $bodySummary,
         ],
         [
           'role' => 'user',
@@ -103,7 +103,7 @@ final class AnswerGenerator implements AnswerGeneratorInterface {
       $result = $this->llmClient->chat([
         [
           'role' => 'system',
-          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu. Formuliere wörtlich nah am Originaltext, sinntreu — keine Umdeutung, keine eigene Interpretation, keine Wertung. Schreibe korrekte deutsche Rechtschreibung mit Umlauten (ä/ö/ü), niemals ae/oe/ue. Fakten: ' . $title . ' — ' . $bodySummary,
+          'content' => 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH diese Fakten und erfinde nichts dazu. Formuliere wörtlich nah am Originaltext, sinntreu — keine Umdeutung, keine eigene Interpretation, keine Wertung. Schreibe korrekte deutsche Rechtschreibung mit Umlauten (ä/ö/ü), niemals ae/oe/ue. Nenne NIEMALS andere Firmen oder Marken als Watercraft — auch nicht wenn der Ausgangstext sie enthält; ersetze sie durch "Watercraft" oder lass sie weg. Nenne keine Fremdfirmen. Wenn Produkte im Ausgangstext stehen, nenne sie mit Namen. Fakten: ' . $title . ' — ' . $bodySummary,
         ],
         [
           'role' => 'user',
