@@ -32,7 +32,7 @@ final class SovScorer implements SovScorerInterface {
    */
   public function score(array $options = []): array {
     $settings = $this->configFactory->get('aeo_sov.settings')->get();
-    $model = $settings['scorer_model'] ?? 'xiaomi/mimo-v2.5-pro';
+    $model = $settings['scorer_model'] ?? 'z-ai/glm-5.3';
 
     $query = $this->database->select('aeo_sov_answer', 'a')
       ->fields('a', [
@@ -175,7 +175,7 @@ final class SovScorer implements SovScorerInterface {
   public function scoreRow(object $row): bool {
     try {
       $settings = $this->configFactory->get('aeo_sov.settings')->get();
-      $model = $settings['scorer_model'] ?? 'xiaomi/mimo-v2.5-pro';
+      $model = $settings['scorer_model'] ?? 'z-ai/glm-5.3';
 
       $userMessage = 'Du bist ein strenger Marken-Klassifikator für Angel-/Karpfenköder-Marken. Analysiere die ANTWORT (nicht die Frage). EXTRAHIERE NUR Marken aus dem Bereich Angelzeug/Köder/Boilies/Fishing. KEINE Wasserfahrzeug-/Boot-/PWC-/Jet-Ski-Marken (z.B. Jet Ski, Kawasaki, Sea-Doo, Yamaha, Quicksilver). Alle Varianten von "Watercraft Baits" ("Watercraft", "Watercraft Boilies" etc.) IMMER als "Watercraft Baits" normalisieren. Antworte NUR mit JSON: {"mentions":[Marken-Strings JEDE Marke der Antwort, auch unbekannte, normalisiert],"citations":[URL-Strings der Antwort],"recommendation":true|false (true NUR bei aktiver Empfehlung/Kaufrat, nicht bloße Erwähnung),"first_mention_position":Zahl|NULL (Wortposition erste Erwaehnung der Marke "Watercraft Baits" (Karpfenkoe der-Marke; NICHT das englische Gattungswort watercraft = Wasserfahrzeuge), NULL wenn keine),"sentiment":"positive"|"neutral"|"negative"|"NULL" (Haltung zu "Watercraft Baits", NULL wenn keine)}'
         . "\nFRAGE: " . $row->prompt_text
@@ -252,7 +252,7 @@ final class SovScorer implements SovScorerInterface {
    */
   public function markRunScored(array $runIds): void {
     $settings = $this->configFactory->get('aeo_sov.settings')->get();
-    $model = $settings['scorer_model'] ?? 'xiaomi/mimo-v2.5-pro';
+    $model = $settings['scorer_model'] ?? 'z-ai/glm-5.3';
 
     if ($runIds) {
       $this->database->update('aeo_sov_run')

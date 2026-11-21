@@ -2,7 +2,6 @@ _core:
   default_config_hash: cuQ6gYhKbXG2HI3EQ_5MHShn0Ch7eAvarCftH-sCPWs
 version: v1.0
 frozen: '2026-09-30'
-scorer_model: z-ai/glm-5.3
 prompts:
   -
     id: P01
