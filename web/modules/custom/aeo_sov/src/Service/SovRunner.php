@@ -107,7 +107,9 @@ final class SovRunner implements SovRunnerInterface {
               'max_tokens' => $settings['max_answer_tokens'] ?? 4096,
               'temperature' => $settings['temperature'] ?? 0.7,
             ] + ($useGemini ? ['web_search' => TRUE] : []);
-            $chat = fn(string $t): array => $useGemini ? $this->geminiClient->chat($t, $opts) : $this->llmClient->chat([['role' => 'user', 'content' => $t]], $opts);
+            $chat = fn(string $t): array => $useGemini
+              ? $this->geminiClient->chat($t, $opts)
+              : $this->llmClient->chat([['role' => 'user', 'content' => $t]], $opts);
             $res = $chat($p['text']);
             if ($useGemini) {
               sleep(10);
