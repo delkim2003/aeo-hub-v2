@@ -4,21 +4,19 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_analytics\Service;
 
+use Drupal\aeo_hub\Service\LlmClientInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
-use GuzzleHttp\ClientInterface;
 
 /**
- * Service for live SEO/GEO score analysis using DeepSeek API.
+ * Service for live SEO/GEO score analysis using the shared LLM client.
  */
 final class LiveScoreService implements LiveScoreServiceInterface {
-
-  private const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
 
   private const DEFAULT_SYSTEM_PROMPT = 'Analysiere Content SEO/GEO: Antwort in JSON {score:int, level:green|yellow|red, strengths:[...], improvements:[...]}';
 
   public function __construct(
-    private readonly ClientInterface $httpClient,
+    private readonly LlmClientInterface $llmClient,
     private readonly ConfigFactoryInterface $configFactory,
     private readonly LoggerChannelFactoryInterface $loggerFactory,
   ) {}
@@ -29,45 +27,39 @@ final class LiveScoreService implements LiveScoreServiceInterface {
   public function analyze(string $title, string $body, string $type): array {
     try {
       $config = $this->configFactory->get('aeo_hub.settings');
-      $apiKey = $config->get('deepseek_api_key');
-      if (empty($apiKey)) {
-        return ['error' => '503 Service Unavailable'];
-      }
 
       $systemPrompt = $config->get('livescore_prompt');
-      if (empty($systemPrompt) || !is_string($systemPrompt)) {
+      if (!is_string($systemPrompt) || $systemPrompt === '') {
         $systemPrompt = self::DEFAULT_SYSTEM_PROMPT;
+      }
+
+      $model = $config->get('chat_model');
+      if (!is_string($model) || $model === '') {
+        $model = 'z-ai/glm-5.3';
       }
 
       $bodySummary = mb_substr(strip_tags($body), 0, 2000);
 
-      $response = $this->httpClient->request('POST', self::DEEPSEEK_API_URL, [
-        'headers' => [
-          'Authorization' => 'Bearer ' . $apiKey,
-          'Content-Type' => 'application/json',
-        ],
-        'json' => [
-          'model' => 'deepseek-chat',
-          'messages' => [
-            [
-              'role' => 'system',
-              'content' => $systemPrompt,
-            ],
-            [
-              'role' => 'user',
-              'content' => "Titel: {$title}\nTyp: {$type}\nInhalt: {$bodySummary}",
-            ],
+      $response = $this->llmClient->chat(
+        [
+          [
+            'role' => 'system',
+            'content' => $systemPrompt,
           ],
-          'temperature' => 0.3,
-          'max_tokens' => 500,
+          [
+            'role' => 'user',
+            'content' => "Titel: {$title}\nTyp: {$type}\nInhalt: {$bodySummary}",
+          ],
         ],
-        'timeout' => 30,
-      ]);
+        [
+          'model' => $model,
+          'json_mode' => TRUE,
+          'max_tokens' => 2000,
+          'temperature' => 0,
+        ]
+      );
 
-      $bodyRaw = (string) $response->getBody();
-      $data = json_decode($bodyRaw, TRUE);
-
-      $content = $data['choices'][0]['message']['content'] ?? '';
+      $content = $response['content'];
       $result = json_decode($content, TRUE);
 
       // Robust fallback: if json_decode failed, extract first {...} block
