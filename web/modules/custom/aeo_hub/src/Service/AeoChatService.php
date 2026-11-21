@@ -69,7 +69,17 @@ final class AeoChatService implements AeoChatServiceInterface {
     // Product keyword detection for product-aware retrieval: generische
     // Produktfragen ("was habt ihr im Sortiment?") sollen Produkt-Nodes
     // auch ohne Token-Treffer in die Top-k holen.
-    $productKeywords = ['produkt', 'produkte', 'sortiment', 'shop', 'kaufen', 'angebot', 'angebote', 'was habt ihr', 'im sortiment'];
+    $productKeywords = [
+      'produkt',
+      'produkte',
+      'sortiment',
+      'shop',
+      'kaufen',
+      'angebot',
+      'angebote',
+      'was habt ihr',
+      'im sortiment',
+    ];
     $isProductIntent = FALSE;
     foreach ($productKeywords as $pk) {
       if (str_contains($queryLower, $pk)) {
