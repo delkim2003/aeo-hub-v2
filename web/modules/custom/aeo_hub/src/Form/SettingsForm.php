@@ -47,7 +47,7 @@ final class SettingsForm extends ConfigFormBase {
     $form['system_prompt'] = [
       '#type' => 'textarea',
       '#title' => $this->t('System-Prompt (AnswerGenerator)'),
-      '#default_value' => $config->get('system_prompt'),
+      '#default_value' => ($config->get('system_prompt') ?? '') !== '' ? $config->get('system_prompt') : 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH die Fakten des Ausgangstexts und erfinde nichts dazu. Harte Regeln: (1) Nenne NIEMALS andere Firmen oder Marken als Watercraft — auch nicht wenn Quellen sie enthalten; ignoriere Fremdmarken in Quellen vollständig. (2) Wenn im Kontext Produktquellen (Produktseiten) enthalten sind, nenne die Produkte IMMER mit Namen (z.B. "Watercraft Pro Range Boilies") und mit Preis, falls im Kontext.',
       '#config_target' => 'aeo_hub.settings:system_prompt',
     ];
 
