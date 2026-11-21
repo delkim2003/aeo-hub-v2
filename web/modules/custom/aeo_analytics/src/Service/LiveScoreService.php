@@ -54,7 +54,7 @@ final class LiveScoreService implements LiveScoreServiceInterface {
         [
           'model' => $model,
           'json_mode' => TRUE,
-          'max_tokens' => 2000,
+          'max_tokens' => 6000,
           'temperature' => 0,
         ]
       );
