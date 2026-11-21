@@ -925,12 +925,6 @@ parameters:
 			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataServiceInterface.php
 
 		-
-			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
-			identifier: empty.notAllowed
-			count: 2
-			path: web/modules/custom/aeo_analytics/src/Service/LiveScoreService.php
-
-		-
 			message: '#^Method Drupal\\aeo_analytics\\Service\\LiveScoreService\:\:analyze\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
