@@ -41,7 +41,7 @@
         "drupal/twig_tweak": "^3.4",
         "drush/drush": "^13.7",
         "predis/predis": "^3.5",
-        "twig/twig": "3.28.*"
+        "twig/twig": "3.30.*"
     },
     "require-dev": {
         "drupal/coder": "^9.0",
