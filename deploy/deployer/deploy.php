@@ -366,11 +366,18 @@ task('probe:post', function () {
                 $sep = strrpos($out, '---HTTP:');
                 $body = ($sep === false) ? '' : substr($out, 0, $sep);
                 $code = ($sep === false) ? '000' : trim(substr($out, $sep + 8));
-                if ($code !== '' && $code !== '000') {
+                // Transient = 000 (Netzfehler) ODER 5xx (Wartungsmodus-Lag/FPM-Busy
+                // direkt nach maintenance:off — Vorfall 26.11.2026: HTTP 503 eine
+                // Sekunde nach Wartungs-Aus liess den ganzen Deploy in den
+                // Auto-Rollback laufen, obwohl das Release gesund war).
+                // Persistente 5xx fallen weiterhin durch: erst nach 3 Versuchen.
+                $transient = ($code === '' || $code === '000'
+                    || (strlen($code) === 3 && $code[0] === '5'));
+                if (!$transient) {
                     break;
                 }
                 writeln("Probe: transienter Fehler (HTTP {$code}) auf {$url}, Versuch {$attempt}/3");
-                sleep(2);
+                sleep(3);
             }
             if (!in_array($code, $allowedCodes, true)) {
                 throw new \RuntimeException(
