@@ -157,3 +157,28 @@ function aeo_hub_update_8002(mixed &$sandbox): void {
 
   $sandbox['results']['fixed'] = $fixed;
 }
+
+/**
+ * Backfill: fehlende autor-Knoten fuer bestehende Benutzerkonten anlegen.
+ */
+function aeo_hub_update_8003(&$sandbox): void {
+  $accounts = \Drupal::entityTypeManager()->getStorage('user')->loadMultiple();
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  foreach ($accounts as $account) {
+    if ((int) $account->id() <= 1) {
+      continue;
+    }
+    $name = $account->getAccountName();
+    if (!$storage->loadByProperties(['type' => 'autor', 'title' => $name])) {
+      $node = $storage->create(['type' => 'autor', 'title' => $name, 'status' => 1, 'langcode' => 'de']);
+      $node->save();
+    }
+  }
+  $sandbox['#finished'] = 1;
+  // Post-Condition: kein Benutzer (>1) ohne autor-Knoten — sonst Exception, damit updb nicht still als erledigt markiert.
+  foreach ($accounts as $account) {
+    if ((int) $account->id() > 1 && !$storage->loadByProperties(['type' => 'autor', 'title' => $account->getAccountName()])) {
+      throw new \RuntimeException('autor-Knoten fehlt fuer ' . $account->getAccountName());
+    }
+  }
+}

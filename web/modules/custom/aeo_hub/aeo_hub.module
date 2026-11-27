@@ -626,3 +626,23 @@ function aeo_hub_cron() {
 
   \Drupal::logger('aeo_hub')->warning('G2-Watchdog: haengengebliebenen Wartungsmodus beendet (Marker @age s alt).', ['@age' => $age]);
 }
+
+/**
+ * Implements hook_user_insert().
+ *
+ * Legt zum Benutzerkonto gehoerenden autor-Knoten an (Referenz-Ziel Blog-Autor).
+ */
+function aeo_hub_user_insert($account) {
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $existing = $storage->loadByProperties(['type' => 'autor', 'title' => $account->getAccountName()]);
+  if ($existing) {
+    return;
+  }
+  $node = $storage->create([
+    'type' => 'autor',
+    'title' => $account->getAccountName(),
+    'status' => 1,
+    'langcode' => 'de',
+  ]);
+  $node->save();
+}

@@ -12,7 +12,7 @@ field_name: field_autor_reference
 entity_type: node
 bundle: blog
 label: Autor
-description: ''
+description: 'Nur Autoren-Personen (Typ „autor“). Noch kein Autor? Zuerst unter Inhalt → Autor-Knoten anlegen. Produkte gehören NICHT hierher, sondern in „Produkt-Empfehlung“.'
 required: false
 translatable: true
 default_value: {  }
