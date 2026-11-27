@@ -631,11 +631,17 @@ function aeo_hub_cron() {
  * Implements hook_user_insert().
  *
  * Legt zum Benutzerkonto gehoerenden autor-Knoten an.
+ *
+ * @param \Drupal\user\UserInterface $account
+ *   Das neue Benutzerkonto.
+ *
+ * @return void
  */
 function aeo_hub_user_insert($account) {
   $storage = \Drupal::entityTypeManager()->getStorage('node');
-  $existing = $storage->loadByProperties(['type' => 'autor', 'title' => $account->getAccountName()]);
-  if ($existing) {
+  $name = $account->getAccountName();
+  $existing = $storage->loadByProperties(['type' => 'autor', 'title' => $name]);
+  if ($existing !== []) {
     return;
   }
   $node = $storage->create([
