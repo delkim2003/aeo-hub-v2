@@ -630,7 +630,7 @@ function aeo_hub_cron() {
 /**
  * Implements hook_user_insert().
  *
- * Legt zum Benutzerkonto gehoerenden autor-Knoten an (Referenz-Ziel Blog-Autor).
+ * Legt zum Benutzerkonto gehoerenden autor-Knoten an.
  */
 function aeo_hub_user_insert($account) {
   $storage = \Drupal::entityTypeManager()->getStorage('node');
