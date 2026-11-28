@@ -5,7 +5,7 @@ services:
     arguments: ['aeo_analytics']
   aeo_analytics.score_calculator:
     class: Drupal\aeo_analytics\Service\ScoreCalculator
-    arguments: ['@config.factory']
+    arguments: ['@config.factory', '@request_stack']
 
   aeo_analytics.live_score:
     class: Drupal\aeo_analytics\Service\LiveScoreService

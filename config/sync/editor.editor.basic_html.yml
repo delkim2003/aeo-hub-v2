@@ -25,9 +25,9 @@ settings:
       - drupalInsertImage
       - '|'
       - heading
+      - alignment
       - code
       - '|'
-      - alignment
       - sourceEditing
   plugins:
     ckeditor5_alignment:

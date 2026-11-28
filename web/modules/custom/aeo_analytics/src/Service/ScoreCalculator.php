@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\aeo_analytics\Service;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Component\Utility\UrlHelper;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Drupal\node\NodeInterface;
 
 /**
@@ -17,6 +19,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
    */
   public function __construct(
     private readonly ConfigFactoryInterface $configFactory,
+    private readonly RequestStack $requestStack,
   ) {}
 
   /**
@@ -439,8 +442,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
   protected function factorLinks(string $bodyHtml): array {
     preg_match_all('/<a\s[^>]*href\s*=\s*["\']([^"\']+)["\'][^>]*>/is', $bodyHtml, $aMatches);
     $internal = 0;
+    $host = $this->requestStack->getCurrentRequest()?->getHost() ?? '';
     foreach ($aMatches[1] as $href) {
-      if (str_starts_with($href, '/') && !str_starts_with($href, '//')) {
+      if ($this->isInternalHref((string) $href, $host)) {
         $internal++;
       }
     }
@@ -461,9 +465,34 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'weight' => 4,
       'detail' => ['internal' => $internal],
       'tips' => [
-        'Setze mindestens zwei interne Links mit Pfad beginnend mit Schrägstrich.',
+        'Setze mindestens zwei interne Links (relativer Pfad oder URL mit eigener Domain).',
       ],
     ];
+  }
+
+  /**
+   * Prüft, ob ein Link intern ist: relativ oder gleicher Host.
+   *
+   * @param string $href
+   *   Das href-Attribut des Links.
+   * @param string $host
+   *   Der Host der aktuellen Anfrage.
+   *
+   * @return bool
+   *   TRUE, wenn der Link intern ist.
+   */
+  private function isInternalHref(string $href, string $host): bool {
+    if ($href === '' || str_starts_with($href, '#')) {
+      return FALSE;
+    }
+    if (str_starts_with($href, '/') && !str_starts_with($href, '//')) {
+      return TRUE;
+    }
+    if (!UrlHelper::isExternal($href)) {
+      return TRUE;
+    }
+    $linkHost = parse_url($href, PHP_URL_HOST);
+    return is_string($linkHost) && $host !== '' && strcasecmp($linkHost, $host) === 0;
   }
 
   /**
