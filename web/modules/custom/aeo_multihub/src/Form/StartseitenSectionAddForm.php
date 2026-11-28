@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_multihub\Form;
 
 use Drupal\Core\Render\Markup;
+use Drupal\Core\DependencyInjection\DependencySerializationTrait;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -65,11 +66,14 @@ final class StartseitenSectionAddForm extends FormBase {
     'instagram' => '<svg viewBox="0 0 140 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="8" y="10" width="36" height="36" rx="2" fill="#94A3B8"/><rect x="52" y="10" width="36" height="36" rx="2" fill="#94A3B8"/><rect x="96" y="10" width="36" height="36" rx="2" fill="#94A3B8"/><rect x="8" y="52" width="36" height="36" rx="2" fill="#94A3B8"/><rect x="52" y="52" width="36" height="36" rx="2" fill="#94A3B8"/><rect x="96" y="52" width="36" height="36" rx="2" fill="#94A3B8"/></svg>',
   ];
 
+  /* Services nach dem Unserialisieren wiederherstellen. */
+  use DependencySerializationTrait;
+
   /**
    * Constructs a StartseitenSectionAddForm.
    */
   public function __construct(
-    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private EntityTypeManagerInterface $entityTypeManager,
   ) {}
 
   /**
