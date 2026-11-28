@@ -276,7 +276,9 @@ function aeo_hub_form_alter(&$form, FormStateInterface $form_state, $form_id): v
  * (only one of question/answer filled) trigger a clear error message.
  *
  * @param array<string, mixed> $form
+ *   The form array.
  * @param \Drupal\Core\Form\FormStateInterface $form_state
+ *   The form state.
  */
 function aeo_hub_faq_validate(&$form, $form_state) {
   $faq = $form_state->getValue('field_faq_items');
@@ -293,7 +295,7 @@ function aeo_hub_faq_validate(&$form, $form_state) {
     $question = trim((string) (($item['subform']['field_question'][0]['value'] ?? '') ?: ''));
     $answer = trim((string) (($item['subform']['field_answer'][0]['value'] ?? '') ?: ''));
 
-    // XOR: exactly one is empty = incomplete entry
+    // XOR: exactly one is empty = incomplete entry.
     if (($question === '') !== ($answer === '')) {
       $has_incomplete = TRUE;
     }
@@ -596,7 +598,7 @@ function aeo_hub_file_insert(FileInterface $file) {
  * before saving, preventing orphan paragraph entities.
  *
  * @param \Drupal\node\NodeInterface $node
- * @return void
+ *   The node being saved.
  */
 function aeo_hub_node_presave($node) {
   if (!$node->hasField('field_faq_items')) {
