@@ -24,7 +24,6 @@
       {% if content.field_autor_rolle %}
         <p class="autor-detail__role">{{ content.field_autor_rolle }}</p>
       {% endif %}
-      <div class="autor-detail__bio">{{ content.field_autor_bio }}</div>
       <ul class="autor-detail__social">
         {% if facebook is not empty %}
           <li>
@@ -55,6 +54,7 @@
           <li><a class="autor-detail__social-link" href="{{ youtube }}" target="_blank" rel="noopener noreferrer"><span>YouTube</span></a></li>
         {% endif %}
       </ul>
+      <div class="autor-detail__bio">{{ content.field_autor_bio }}</div>
     </div>
   </div>
   {% if autor_articles %}<div class="autor-detail__articles">{{ autor_articles }}</div>{% endif %}
