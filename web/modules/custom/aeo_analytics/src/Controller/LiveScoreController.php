@@ -111,6 +111,23 @@ final class LiveScoreController extends ControllerBase {
     if (!empty($data['image']) && $node->hasField('field_image')) {
       $node->set('field_image', [['target_id' => 1, 'alt' => (string) ($data['image_alt'] ?? '')]]);
     }
+    // Produkt-Empfehlungen: products[] als Array von Ziel-IDs (Entity-Referenzen
+    // auf product-Nodes). Ein product_embed-Paragraph bündelt alle IDs.
+    if (isset($data['products']) && is_array($data['products']) && $data['products'] !== [] && $node->hasField('field_product_embeds')) {
+      $productIds = array_values(array_filter($data['products'],
+        static fn ($id): bool => is_numeric($id) && (int) $id > 0,
+      ));
+      if ($productIds !== []) {
+        $p = Paragraph::create([
+          'type' => 'product_embed',
+          'field_products' => array_map(
+            static fn ($id): array => ['target_id' => (int) $id],
+            $productIds,
+          ),
+        ]);
+        $node->get('field_product_embeds')->appendItem($p);
+      }
+    }
 
     try {
       $result = $this->scoreCalculator->calculateNodeScore($node);
