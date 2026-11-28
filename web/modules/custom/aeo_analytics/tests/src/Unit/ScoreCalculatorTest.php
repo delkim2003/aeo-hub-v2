@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\aeo_analytics\Unit;
 
 use Drupal\aeo_analytics\Service\ScoreCalculator;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Config\ImmutableConfig;
 use Drupal\node\NodeInterface;
@@ -21,7 +22,7 @@ class ScoreCalculatorTest extends TestCase {
   public function testServiceInstantiable(): void {
     $configFactory = $this->createMock(ConfigFactoryInterface::class);
 
-    $calc = new ScoreCalculator($configFactory);
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
     $this->assertInstanceOf(ScoreCalculator::class, $calc);
   }
 
@@ -43,7 +44,7 @@ class ScoreCalculatorTest extends TestCase {
     $node->method('hasField')->willReturn(FALSE);
     $node->method('getTitle')->willReturn('');
 
-    $calc = new ScoreCalculator($configFactory);
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
     $result = $calc->calculateNodeScore($node);
 
     $this->assertIsArray($result);
@@ -88,7 +89,7 @@ class ScoreCalculatorTest extends TestCase {
     $node->method('getTitle')->willReturn('Test Title');
     $node->method('get')->willReturnCallback(fn(string $field) => $answerField);
 
-    $calc = new ScoreCalculator($configFactory);
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
     $result = $calc->calculateNodeScore($node);
 
     $answerFactor = $this->findFactor($result, 'answer');
@@ -138,7 +139,7 @@ class ScoreCalculatorTest extends TestCase {
     $configFactory = $this->createMock(ConfigFactoryInterface::class);
     $configFactory->method('get')->with('aeo_hub.settings')->willReturn($lowConfig);
 
-    $calc = new ScoreCalculator($configFactory);
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
     $result = $calc->calculateNodeScore($node);
     $this->assertEquals('green', $result['level']);
 
@@ -155,7 +156,7 @@ class ScoreCalculatorTest extends TestCase {
     $emptyNode->method('hasField')->willReturn(FALSE);
     $emptyNode->method('getTitle')->willReturn('');
 
-    $calc2 = new ScoreCalculator($configFactory2);
+    $calc2 = new ScoreCalculator($configFactory2, new RequestStack());
     $result2 = $calc2->calculateNodeScore($emptyNode);
     $this->assertEquals('red', $result2['level']);
   }
@@ -211,7 +212,7 @@ class ScoreCalculatorTest extends TestCase {
     $node->method('getTitle')->willReturn('');
     $node->method('get')->willReturnCallback(fn(string $field) => $tagsField);
 
-    $calc = new ScoreCalculator($configFactory);
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
     $result = $calc->calculateNodeScore($node);
 
     $tagsFactor = $this->findFactor($result, 'tags');
@@ -261,7 +262,7 @@ class ScoreCalculatorTest extends TestCase {
     $node->method('getTitle')->willReturn('');
     $node->method('get')->willReturnCallback(fn(string $field) => $tagsField);
 
-    $calc = new ScoreCalculator($configFactory);
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
     $result = $calc->calculateNodeScore($node);
 
     $tagsFactor = $this->findFactor($result, 'tags');
@@ -292,7 +293,7 @@ class ScoreCalculatorTest extends TestCase {
     $node->method('getTitle')->willReturn('');
     $node->expects($this->never())->method('get');
 
-    $calc = new ScoreCalculator($configFactory);
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
     $result = $calc->calculateNodeScore($node);
 
     $tagsFactor = $this->findFactor($result, 'tags');
@@ -355,7 +356,7 @@ class ScoreCalculatorTest extends TestCase {
     $node->method('getTitle')->willReturn('');
     $node->method('get')->willReturnCallback(fn(string $field) => $field === 'field_tags' ? $tagsField : $answerField);
 
-    $calc = new ScoreCalculator($configFactory);
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
     $result = $calc->calculateNodeScore($node);
 
     $this->assertCount(12, $result['factors']);
