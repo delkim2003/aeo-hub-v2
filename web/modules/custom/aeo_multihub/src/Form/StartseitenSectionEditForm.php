@@ -6,6 +6,7 @@ namespace Drupal\aeo_multihub\Form;
 
 use Drupal\Component\Render\MarkupInterface;
 use Drupal\Core\Access\AccessException;
+use Drupal\Core\DependencyInjection\DependencySerializationTrait;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -74,11 +75,14 @@ final class StartseitenSectionEditForm extends FormBase {
     'blog_lead' => 'Erscheint als Label auf dem Beitragsbild.',
   ];
 
+  /* Services nach dem Unserialisieren wiederherstellen. */
+  use DependencySerializationTrait;
+
   /**
    * Constructs a StartseitenSectionEditForm.
    */
   public function __construct(
-    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private EntityTypeManagerInterface $entityTypeManager,
   ) {}
 
   /**

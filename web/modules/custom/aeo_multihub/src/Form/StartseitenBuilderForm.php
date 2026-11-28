@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_multihub\Form;
 
 use Drupal\Core\Render\Markup;
+use Drupal\Core\DependencyInjection\DependencySerializationTrait;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -33,11 +34,14 @@ final class StartseitenBuilderForm extends FormBase {
     'instagram' => 'Instagram',
   ];
 
+  /* Services nach dem Unserialisieren wiederherstellen. */
+  use DependencySerializationTrait;
+
   /**
    * Constructs a StartseitenBuilderForm.
    */
   public function __construct(
-    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private EntityTypeManagerInterface $entityTypeManager,
   ) {}
 
   /**
