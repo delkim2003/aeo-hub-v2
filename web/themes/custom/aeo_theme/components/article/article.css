@@ -189,6 +189,16 @@
   height: auto;
   border-radius: 8px;
 }
+/* CKEditor data-align: Text umfließt Bilder (responsive) */
+.article__body img[data-align="left"] { float: left; max-width: 45%; margin: 6px 24px 16px 0; }
+.article__body img[data-align="right"] { float: right; max-width: 45%; margin: 6px 0 16px 24px; }
+.article__body img[data-align="center"] { display: block; max-width: 70%; margin: 24px auto; }
+.article__body h2, .article__body h3, .article__faq, .article__cta, .article__products { clear: both; }
+@media (max-width: 767px) {
+  .article__body img[data-align="left"], .article__body img[data-align="right"] {
+    float: none; display: block; max-width: 100%; margin: 0 0 24px;
+  }
+}
 .article__body strong {
   font-weight: 700;
 }
