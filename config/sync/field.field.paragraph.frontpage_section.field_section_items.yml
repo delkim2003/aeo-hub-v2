@@ -1,0 +1,22 @@
+uuid: 294d9f5e-8c56-4289-a46c-8be692aad172
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_section_items
+    - paragraphs.paragraphs_type.frontpage_section
+id: paragraph.frontpage_section.field_section_items
+field_name: field_section_items
+entity_type: paragraph
+bundle: frontpage_section
+label: 'Inhalt (Abschnitt)'
+description: 'Optionale konkrete Auswahl von Produkten/Beitraegen fuer diesen Abschnitt. Leer = automatisch (Featured-Logik).'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    auto_create: false
+field_type: entity_reference

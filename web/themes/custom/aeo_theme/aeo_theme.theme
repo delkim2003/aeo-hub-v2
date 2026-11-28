@@ -843,12 +843,18 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
     $variables['front_sections'] = [];
     if ($hub->hasField('field_frontpage_sections')) {
       foreach ($hub->get('field_frontpage_sections')->referencedEntities() as $p) {
+        // Sektions-Auswahl des Frontpage-Editors (field_section_items) respektieren.
+        $section_items = [];
+        if ($p->hasField('field_section_items') && !$p->get('field_section_items')->isEmpty()) {
+          $section_items = aeo_theme_get_explicit_items(array_column($p->get('field_section_items')->getValue(), 'target_id'), 12);
+        }
         $variables['front_sections'][] = [
           'type' => (string) $p->get('field_section_type')->value,
           'eyebrow' => (string) ($p->get('field_section_eyebrow')->value ?? ''),
           'title' => (string) ($p->get('field_section_title')->value ?? ''),
           'subtitle' => (string) ($p->get('field_section_subtitle')->value ?? ''),
           'note' => (string) ($p->get('field_section_note')->value ?? ''),
+          'items' => $section_items,
         ];
       }
     }

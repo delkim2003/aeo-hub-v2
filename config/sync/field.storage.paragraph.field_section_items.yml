@@ -1,0 +1,20 @@
+uuid: 9c543eb5-32ee-4aee-89af-f74dd59d4e66
+langcode: de
+status: true
+dependencies:
+  module:
+    - node
+    - paragraphs
+id: paragraph.field_section_items
+field_name: field_section_items
+entity_type: paragraph
+type: entity_reference
+settings:
+  target_type: node
+module: core
+locked: false
+cardinality: -1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false
