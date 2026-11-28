@@ -2179,7 +2179,6 @@ function aeo_theme_preprocess_views_view_unformatted__autor_articles(array &$var
   if (!$view instanceof ViewExecutable || empty($view->result)) {
     return;
   }
-  $date_formatter = \Drupal::service('date.formatter');
   $items = [];
   foreach ($view->result as $row) {
     // Views-Ergebnis: Node über _entity (Entity-API), NICHT row->nid->value (nicht verfügbar)
@@ -2187,20 +2186,9 @@ function aeo_theme_preprocess_views_view_unformatted__autor_articles(array &$var
     if (!$node instanceof NodeInterface) {
       continue;
     }
-    $excerpt = '';
-    if ($node->hasField('body') && !$node->get('body')->isEmpty()) {
-      $excerpt = trim(preg_replace('/\s+/', ' ', strip_tags((string) $node->get('body')->value)));
-    }
-    $items[] = [
-      // Blog hat kein Bild-Feld.
-      'image_url' => '',
-      'image_alt' => '',
-      'date' => $date_formatter->format($node->getCreatedTime(), 'custom', 'd. F Y'),
-      'title' => $node->label(),
-      'excerpt' => mb_strimwidth($excerpt, 0, 140, '…'),
-      'link_url' => $node->toUrl()->toString(),
-      'link_label' => 'WEITERLESEN',
-    ];
+    $item = aeo_theme_build_blog_item($node);
+    $item['link_label'] = 'WEITERLESEN';
+    $items[] = $item;
   }
   $variables['items'] = $items;
 }
