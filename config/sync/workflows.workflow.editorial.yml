@@ -27,6 +27,12 @@ type_settings:
       published: true
       default_revision: true
   transitions:
+    draft_draft:
+      label: 'Entwurf bleibt Entwurf'
+      from:
+        - draft
+      to: draft
+      weight: 9
     draft_needs_review:
       label: 'Draft → Needs Review'
       from:
@@ -45,6 +51,12 @@ type_settings:
         - needs_review
       to: draft
       weight: 2
+    needs_review_needs_review:
+      label: 'Needs Review bleibt Needs Review'
+      from:
+        - needs_review
+      to: needs_review
+      weight: 9
     needs_review_published:
       label: 'Needs Review → Published'
       from:
@@ -64,11 +76,11 @@ type_settings:
       to: needs_review
       weight: 4
     published_published:
-      label: 'Published → Published'
+      label: 'Veröffentlicht bleibt Veröffentlicht'
       from:
         - published
       to: published
-      weight: 10
+      weight: 9
   entity_types:
     node:
       - blog
