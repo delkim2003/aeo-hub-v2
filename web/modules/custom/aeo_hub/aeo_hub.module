@@ -132,6 +132,11 @@ function aeo_hub_form_node_form_alter(&$form, FormStateInterface $form_state, $f
     return;
   }
 
+  // ── FAQ-Items Validierung: Beide-oder-Keiner (Blog) ──
+  if ($bundle === 'blog') {
+    $form['#validate'][] = 'aeo_hub_faq_validate';
+  }
+
   if (!$node->hasField('field_aeo_answer')) {
     return;
   }
@@ -261,6 +266,41 @@ function aeo_hub_form_alter(&$form, FormStateInterface $form_state, $form_id): v
   }
   else {
     $form['field_aeo_answer']['widget']['#description'] = 'Maximal 200 Zeichen — die Kurzantwort für KI-Systeme.';
+  }
+}
+
+/**
+ * Validate callback for FAQ items: both-or-neither check.
+ *
+ * Empty rows (both empty) are allowed (no error). Half-filled rows
+ * (only one of question/answer filled) trigger a clear error message.
+ *
+ * @param array<string, mixed> $form
+ * @param \Drupal\Core\Form\FormStateInterface $form_state
+ */
+function aeo_hub_faq_validate(&$form, $form_state) {
+  $faq = $form_state->getValue('field_faq_items');
+  if (!is_array($faq)) {
+    return;
+  }
+
+  $has_incomplete = FALSE;
+
+  foreach ($faq as $item) {
+    if (!is_array($item)) {
+      continue;
+    }
+    $question = trim((string) (($item['subform']['field_question'][0]['value'] ?? '') ?: ''));
+    $answer = trim((string) (($item['subform']['field_answer'][0]['value'] ?? '') ?: ''));
+
+    // XOR: exactly one is empty = incomplete entry
+    if (($question === '') !== ($answer === '')) {
+      $has_incomplete = TRUE;
+    }
+  }
+
+  if ($has_incomplete) {
+    $form_state->setErrorByName('field_faq_items', t('FAQ-Eintrag unvollständig: Bitte Frage UND Antwort ausfüllen.'));
   }
 }
 
@@ -546,6 +586,46 @@ function aeo_hub_file_insert(FileInterface $file) {
       '@fid' => $fid ?? '?',
       '@message' => $e->getMessage(),
     ]);
+  }
+}
+
+/**
+ * Implements hook_node_presave().
+ *
+ * Removes empty faq_item paragraphs (both question and answer empty)
+ * before saving, preventing orphan paragraph entities.
+ *
+ * @param \Drupal\node\NodeInterface $node
+ * @return void
+ */
+function aeo_hub_node_presave($node) {
+  if (!$node->hasField('field_faq_items')) {
+    return;
+  }
+
+  $field = $node->get('field_faq_items');
+  if ($field->isEmpty()) {
+    return;
+  }
+
+  $list = [];
+  foreach ($field as $delta => $item) {
+    // WICHTIG: $item->entity = die referenzierte Paragraph-Entity.
+    // $item->getEntity() gaebe das ELTERN-Entity (den Node) zurueck!
+    $para = $item->entity ?? NULL;
+    if ($para === NULL) {
+      continue;
+    }
+    $qEmpty = !$para->hasField('field_question') || $para->get('field_question')->isEmpty();
+    $aEmpty = !$para->hasField('field_answer') || $para->get('field_answer')->isEmpty();
+    if ($qEmpty && $aEmpty) {
+      $list[] = $delta;
+    }
+  }
+
+  // Remove in reverse delta order to preserve indices.
+  foreach (array_reverse($list) as $delta) {
+    $field->removeItem($delta);
   }
 }
 
