@@ -4,6 +4,7 @@ status: true
 dependencies:
   config:
     - field.field.paragraph.frontpage_section.field_section_eyebrow
+    - field.field.paragraph.frontpage_section.field_section_items
     - field.field.paragraph.frontpage_section.field_section_note
     - field.field.paragraph.frontpage_section.field_section_subtitle
     - field.field.paragraph.frontpage_section.field_section_title
@@ -54,4 +55,5 @@ content:
     third_party_settings: {  }
 hidden:
   created: true
+  field_section_items: true
   status: true
