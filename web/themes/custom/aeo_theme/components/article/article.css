@@ -192,6 +192,11 @@
 /* CKEditor data-align: Text umfließt Bilder (responsive) */
 .article__body img[data-align="left"] { float: left; max-width: 45%; margin: 6px 24px 16px 0; }
 .article__body img[data-align="right"] { float: right; max-width: 45%; margin: 6px 0 16px 24px; }
+/* CKEditor Alignment: Textausrichtung links/zentriert/rechts */
+.article__body .text-align-left { text-align: left; }
+.article__body .text-align-center { text-align: center; }
+.article__body .text-align-right { text-align: right; }
+.article__body .text-align-justify { text-align: justify; }
 .article__body img[data-align="center"] { display: block; max-width: 70%; margin: 24px auto; }
 .article__body h2, .article__body h3, .article__faq, .article__cta, .article__products { clear: both; }
 @media (max-width: 767px) {
@@ -389,7 +394,7 @@
 .article__cta {
   width: 100%;
   box-sizing: border-box;
-  margin: 0 auto;
+  margin: 64px auto 0;
   background: var(--aeo-primary-container, #66b032);
   border-radius: 12px;
   padding: 48px 24px;
