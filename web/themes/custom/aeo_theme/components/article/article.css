@@ -24,9 +24,9 @@
   margin: 0 0 32px;
 }
 
-/* Article Header: zentriert, max 760px */
+/* Article Header: zentriert, volle Breite wie das Hero-Bild (responsive) */
 .article__header {
-  max-width: 760px;
+  width: 100%;
   margin: 0 auto 48px;
   text-align: center;
 }
@@ -114,9 +114,9 @@
   object-fit: cover;
 }
 
-/* Body: max 760, zentriert, Inter 18px */
+/* Body: volle Breite wie das Hero-Bild (responsive), zentriert, Inter 18px */
 .article__body {
-  max-width: 760px;
+  width: 100%;
   margin: 0 auto;
   color: var(--aeo-on-surface, #181d14);
 }
@@ -314,7 +314,7 @@
 
 /* FAQ-Accordion: Frage Bebas, Antwort Inter, Chevron */
 .article__faq {
-  max-width: 760px;
+  width: 100%;
   margin: 0 auto 64px;
 }
 .article__faq-title {
@@ -377,7 +377,8 @@
 
 /* CTA-Box: bg primary-container, Bebas-Titel */
 .article__cta {
-  max-width: 760px;
+  width: 100%;
+  box-sizing: border-box;
   margin: 0 auto;
   background: var(--aeo-primary-container, #66b032);
   border-radius: 12px;
