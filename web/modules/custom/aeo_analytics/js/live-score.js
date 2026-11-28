@@ -47,7 +47,8 @@
             if (
               name.indexOf('field_faq_items') !== -1 ||
               name.indexOf('field_tags') !== -1 ||
-              name.indexOf('field_image') !== -1
+              name.indexOf('field_image') !== -1 ||
+              name.indexOf('field_product_embeds') !== -1
             ) {
               scheduleFetch();
             }
@@ -57,7 +58,8 @@
             if (
               name.indexOf('field_faq_items') !== -1 ||
               name.indexOf('field_tags') !== -1 ||
-              name.indexOf('field_image') !== -1
+              name.indexOf('field_image') !== -1 ||
+              name.indexOf('field_product_embeds') !== -1
             ) {
               scheduleFetch();
             }
@@ -120,11 +122,46 @@
       return document.querySelector('[name="field_image[0][alt]"]')?.value || '';
     }
 
+    /**
+     * Sammelt Ziel-IDs aller im Formular eingebetteten Produkte
+     * (field_product_embeds-Paragraphen, darin field_products).
+     *
+     * entity_reference_autocomplete_tags speichert Werte als
+     * "Label (ID)"-Strings im Text-Input; hidden-Inputs enthalten
+     * direkt die numerische ID.
+     */
+    function collectProducts() {
+      const ids = [];
+      const inputs = document.querySelectorAll(
+        '[name*="field_product_embeds"][name*="field_products"][name$="[target_id]"]',
+      );
+      inputs.forEach(input => {
+        const val = (input.value || '').trim();
+        if (val === '') {
+          return;
+        }
+        // Hidden-Input: Wert ist direkt die Ziel-ID.
+        if (input.type === 'hidden' && /^\d+$/.test(val)) {
+          ids.push(parseInt(val, 10));
+          return;
+        }
+        // Text-Input (entity_autocomplete): Komma-separierte Labels "Name (ID)".
+        val.split(',').forEach(part => {
+          const m = part.trim().match(/\((\d+)\)$/);
+          if (m) {
+            ids.push(parseInt(m[1], 10));
+          }
+        });
+      });
+      return ids;
+    }
+
     function attachCKEditorListeners() {
           let lastInstance = null;
           let lastImageFlag = collectImageFlag();
           let lastFaqCount = collectFaqItems().length;
           let lastTagCount = collectTags().length;
+          let lastProducts = collectProducts().length;
           editorPoll = setInterval(() => {
             const editor = getBodyEditor();
             if (editor && editor !== lastInstance) {
@@ -135,10 +172,12 @@
             const flag = collectImageFlag();
             const faq = collectFaqItems().length;
             const tags = collectTags().length;
-            if (flag !== lastImageFlag || faq !== lastFaqCount || tags !== lastTagCount) {
+            const products = collectProducts().length;
+            if (flag !== lastImageFlag || faq !== lastFaqCount || tags !== lastTagCount || products !== lastProducts) {
               lastImageFlag = flag;
               lastFaqCount = faq;
               lastTagCount = tags;
+              lastProducts = products;
               scheduleFetch();
             }
           }, 1000);
@@ -197,6 +236,7 @@
               tags: collectTags(),
               image: collectImageFlag(),
               image_alt: collectImageAlt(),
+              products: collectProducts(),
             };
 
             if (withAnalysis) {
