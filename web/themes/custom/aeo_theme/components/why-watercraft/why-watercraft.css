@@ -44,6 +44,7 @@
 @media (min-width: 1280px) {
   .why__hero .why__container {
     position: relative;
+    padding-right: 440px;
   }
 
   .why__hero-logo {
