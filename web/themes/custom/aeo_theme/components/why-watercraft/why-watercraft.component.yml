@@ -13,6 +13,12 @@ props:
     intro:
       type: string
       title: Einleitungstext
+    logo_url:
+      type: string
+      title: Logo-URL
+    logo_alt:
+      type: string
+      title: Logo-Alternativtext
     quote:
       type: string
       title: Manifest-Zitat

@@ -31,6 +31,35 @@
   }
 }
 
+.why__hero-logo {
+  margin-top: 40px;
+  text-align: center;
+}
+
+.why__hero-logo img {
+  width: 220px;
+  height: auto;
+}
+
+@media (min-width: 1280px) {
+  .why__hero .why__container {
+    position: relative;
+  }
+
+  .why__hero-logo {
+    position: absolute;
+    right: 48px;
+    top: 50%;
+    bottom: auto;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+
+  .why__hero-logo img {
+    width: 360px;
+  }
+}
+
 .why__badge {
   display: inline-flex;
   gap: 8px;
