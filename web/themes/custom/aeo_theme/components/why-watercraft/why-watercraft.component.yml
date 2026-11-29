@@ -1,0 +1,31 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Why Watercraft (Statement-Baender)
+status: stable
+props:
+  type: object
+  properties:
+    eyebrow:
+      type: string
+      title: Eyebrow-Label
+    title:
+      type: string
+      title: Hauptueberschrift
+    intro:
+      type: string
+      title: Einleitungstext
+    quote:
+      type: string
+      title: Manifest-Zitat
+    bands:
+      type: array
+      title: Wert-Baender
+      description: 'Array aus Objekten {number, title, text}'
+    cta_title:
+      type: string
+      title: Abschluss-Headline
+    cta_url:
+      type: string
+      title: CTA-Link
+    cta_text:
+      type: string
+      title: CTA-Beschriftung

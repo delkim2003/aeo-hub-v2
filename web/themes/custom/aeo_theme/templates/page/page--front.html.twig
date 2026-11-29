@@ -184,16 +184,20 @@
 {% endif %}
 {% elseif section.type == 'features' %}
 <div class="js-fade-in">
-{% include 'aeo_theme:feature-section' with {
-  title: section.title|default('Warum Watercraft?'),
-  subtitle: 'Entwickelt von Profis — getestet von Karpfenanglern in ganz Europa.',
-  features: [
-    { icon: 'profi', title: 'Profi-Entwicklung', text: 'Jeder Köder wird von erfahrenen Karpfenanglern entwickelt und unter realen Bedingungen getestet.' },
-    { icon: 'labor', title: 'Labor-Qualität', text: 'Höchste Reinheit und Konsistenz durch kontrollierte Produktion in kleinen Chargen.' },
-    { icon: 'versand', title: 'Schnelle Lieferung', text: 'Versand innerhalb von 24h — damit du am Wochenende am Wasser bist.' },
+{% include 'aeo_theme:why-watercraft' with {
+  eyebrow: section.eyebrow|default('WARUM WATERCRAFT'),
+  title: section.title|default('MEHR ALS EINE MARKE'),
+  intro: section.subtitle|default('Leidenschaft, Partnerschaft, Vertrauen und ein starkes Miteinander. Unser Antrieb ist es, Neues zu erschaffen, innovative Produkte zu entwickeln und der Angelbranche frische Impulse zu geben.'),
+  quote: section.note|default('Gemeinsam mit euch, den Anglern und Fachhändlern, wollen wir neue Ziele erreichen. Denn ‚la famiglia‘ ist für uns nicht nur ein Wort – es bezeichnet alles.'),
+  bands: [
+    { number: '01', title: 'KOMPROMISSLOSE QUALITÄT', text: 'Hochwertigste Rohstoffe für unsere Baits, kompromisslose Konstruktion unserer Schnüre und Endgamematerialien. Jedes einzelne Produkt wird unter härtesten Praxisbedingungen an den anspruchsvollsten Gewässern getestet, bevor es unseren Namen trägt.' },
+    { number: '02', title: 'INNOVATION AUS DER PRAXIS', text: 'Stillstand gibt es nicht. Wir beobachten genau, was unter Wasser wirklich passiert, und entwickeln Lösungen, die dem Angler den entscheidenden Vorteil verschaffen – von enzymatisch aktivierten Köder-Systemen bis hin zu hochspezialisiertem Endtackle.' },
+    { number: '03', title: 'FÄNGIGKEIT IM EINKLANG MIT DER NATUR', text: 'Ein guter Boilie muss nicht nur schnell fangen, sondern auch langfristig gut für den Fisch sein. Natürliche Inhaltsstoffe, kontrollierte Fermentationsprozesse und schonende Herstellung: optimal verdaulich, schonend zum Gewässer – die Fische bleiben gesund und kehren an den Futterplatz zurück.' },
+    { number: '04', title: 'VERTRAUEN & HANDSCHLAGQUALITÄT', text: 'Ein Wort ist ein Wort. Keine leeren Versprechen, sondern ehrliche Beratung, verlässliche Partnerschaften und direkter Kontakt auf Augenhöhe – für unsere Kunden am Wasser und unsere Handelspartner.' },
   ],
-  cta_label: 'ZUM SHOP',
+  cta_title: 'DAS ALLES IST LA FAMIGLIA.',
   cta_url: '/produkte',
+  cta_text: 'UNSERE PRODUKTE ENTDECKEN',
 } only %}
 </div>
 {% elseif section.type == 'instagram' %}

@@ -1,0 +1,321 @@
+/* why-watercraft — mobile-first, BEM, var(--aeo-*) tokens */
+/* Breakpoints: 560px, 851px, 1280px */
+
+.why {
+  background: var(--aeo-surface);
+  color: var(--aeo-on-surface);
+}
+
+.why__container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+@media (min-width: 851px) {
+  .why__container {
+    padding: 0 48px;
+  }
+}
+
+/* ── Hero ────────────────────────────── */
+
+.why__hero {
+  padding: 48px 0 64px;
+  border-bottom: 1px solid rgba(192, 202, 180, 0.4);
+}
+
+@media (min-width: 851px) {
+  .why__hero {
+    padding: 80px 0 96px;
+  }
+}
+
+.why__badge {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  background: rgba(49, 107, 0, 0.1);
+  padding: 6px 16px;
+  border-radius: 999px;
+  margin-bottom: 32px;
+}
+
+.why__badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--aeo-primary-container);
+  animation: why-pulse 2s ease-in-out infinite;
+}
+
+@keyframes why-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.why__badge-label {
+  font-family: var(--hub-headline-font, 'Bebas Neue', sans-serif);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--aeo-primary);
+}
+
+.why__title {
+  font-family: var(--hub-headline-font, 'Bebas Neue', sans-serif);
+  text-transform: uppercase;
+  font-size: clamp(52px, 11vw, 132px);
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+  color: var(--aeo-on-surface);
+  margin: 0;
+}
+
+.why__dash {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 24px 0 48px;
+}
+
+.why__dash i {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--aeo-primary-container);
+}
+
+.why__dash i:nth-child(1) {
+  width: 112px;
+  opacity: 1;
+}
+
+.why__dash i:nth-child(2) {
+  width: 32px;
+  opacity: 0.4;
+}
+
+.why__dash i:nth-child(3) {
+  width: 8px;
+  opacity: 0.2;
+}
+
+.why__intro {
+  border-top: 1px solid rgba(192, 202, 180, 0.3);
+  padding-top: 24px;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--aeo-on-surface-variant);
+  max-width: 768px;
+}
+
+@media (min-width: 560px) {
+  .why__intro {
+    font-size: 20px;
+  }
+}
+
+/* ── Bands ───────────────────────────── */
+
+.why__band {
+  border-bottom: 1px solid rgba(192, 202, 180, 0.4);
+  background: var(--aeo-surface-container-low);
+  transition: background-color 300ms;
+}
+
+.why__band:hover {
+  background: var(--aeo-surface-container);
+}
+
+.why__band:nth-child(even) {
+  background: var(--aeo-surface);
+}
+
+.why__band:nth-child(even):hover {
+  background: var(--aeo-surface-container);
+}
+
+.why__band-inner {
+  padding: 56px 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: center;
+}
+
+@media (min-width: 851px) {
+  .why__band-inner {
+    grid-template-columns: 3fr 9fr;
+    gap: 32px;
+    padding: 80px 0;
+  }
+}
+
+.why__band-number {
+  font-family: var(--hub-headline-font, 'Bebas Neue', sans-serif);
+  font-size: clamp(72px, 12vw, 150px);
+  line-height: 1;
+  color: rgba(102, 176, 50, 0.25);
+  user-select: none;
+  letter-spacing: -0.02em;
+}
+
+.why__band-title {
+  font-family: var(--hub-headline-font, 'Bebas Neue', sans-serif);
+  text-transform: uppercase;
+  font-size: clamp(30px, 5vw, 54px);
+  line-height: 1.05;
+  margin: 0 0 16px;
+  color: var(--aeo-on-surface);
+}
+
+.why__band-text {
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--aeo-on-surface-variant);
+  max-width: 720px;
+  margin: 0;
+}
+
+/* ── Quote ───────────────────────────── */
+
+.why__quote {
+  background: var(--aeo-surface-container);
+  padding: 64px 0;
+  border-bottom: 1px solid rgba(192, 202, 180, 0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+@media (min-width: 851px) {
+  .why__quote {
+    padding: 96px 0;
+  }
+}
+
+.why__quote-deco {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 384px;
+  height: 384px;
+  color: rgba(192, 202, 180, 0.3);
+  pointer-events: none;
+}
+
+.why__quote-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.why__quote-mark {
+  display: block;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 24px;
+  background: var(--aeo-primary-container);
+  border-radius: 50% 50% 50% 0;
+}
+
+.why__quote-text {
+  font-family: var(--hub-headline-font, 'Bebas Neue', sans-serif);
+  text-transform: uppercase;
+  font-size: clamp(22px, 4vw, 44px);
+  line-height: 1.15;
+  color: var(--aeo-on-surface);
+  max-width: 1024px;
+  margin: 0;
+}
+
+/* ── CTA ─────────────────────────────── */
+
+.why__cta {
+  background: var(--aeo-inverse-surface, #2d3228);
+  color: var(--aeo-inverse-on-surface, #eef3e4);
+  padding: 80px 0;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+
+@media (min-width: 851px) {
+  .why__cta {
+    padding: 128px 0;
+  }
+}
+
+.why__cta::before {
+  content: '';
+  position: absolute;
+  top: -192px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 800px;
+  height: 800px;
+  background: rgba(102, 176, 50, 0.25);
+  border-radius: 50%;
+  filter: blur(140px);
+  pointer-events: none;
+}
+
+.why__cta-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.why__cta-title {
+  font-family: var(--hub-headline-font, 'Bebas Neue', sans-serif);
+  text-transform: uppercase;
+  font-size: clamp(40px, 9vw, 116px);
+  line-height: 0.88;
+  letter-spacing: -0.02em;
+  margin: 0 0 48px;
+}
+
+.why__cta-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--aeo-primary-container);
+  color: var(--aeo-on-primary-container);
+  font-family: var(--hub-headline-font, 'Bebas Neue', sans-serif);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 20px 48px;
+  border-radius: 8px;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  transition: all 200ms;
+}
+
+.why__cta-button:hover {
+  background: var(--aeo-primary);
+  color: var(--aeo-on-primary);
+  transform: scale(1.02);
+}
+
+.why__cta-button:active {
+  transform: scale(0.95);
+}
+
+.why__cta-arrow {
+  width: 22px;
+  height: 22px;
+  transition: transform 200ms;
+}
+
+.why__cta-button:hover .why__cta-arrow {
+  transform: translateX(8px);
+}
