@@ -1,0 +1,56 @@
+<section {{ attributes.addClass('why') }}>
+  <div class="why__hero">
+    <div class="why__container">
+      {% if eyebrow %}
+      <div class="why__badge"><span class="why__badge-dot"></span><span class="why__badge-label">{{ eyebrow }}</span></div>
+      {% endif %}
+      {% if title %}
+      <h2 class="why__title">{{ title }}</h2>
+      {% endif %}
+      <div class="why__dash" aria-hidden="true"><i></i><i></i><i></i></div>
+      {% if intro %}
+      <p class="why__intro">{{ intro }}</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="why__bands">
+    {% for band in bands %}
+    <div class="why__band">
+      <div class="why__container why__band-inner">
+        <div class="why__band-number" aria-hidden="true">{{ band.number }}</div>
+        <div class="why__band-content">
+          <h3 class="why__band-title">{{ band.title }}</h3>
+          <p class="why__band-text">{{ band.text }}</p>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% if quote %}
+  <div class="why__quote">
+    <svg class="why__quote-deco" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+      <circle cx="100" cy="100" r="80" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"></circle>
+      <circle cx="100" cy="100" r="60" stroke="currentColor" stroke-width="2"></circle>
+      <circle cx="100" cy="100" r="40" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2"></circle>
+      <circle cx="100" cy="100" r="20" stroke="currentColor" stroke-width="2"></circle>
+    </svg>
+    <div class="why__container why__quote-inner">
+      <span class="why__quote-mark" aria-hidden="true"></span>
+      <blockquote class="why__quote-text">„{{ quote }}“</blockquote>
+    </div>
+  </div>
+  {% endif %}
+  <div class="why__cta">
+    <div class="why__container why__cta-inner">
+      {% if cta_title %}
+      <h2 class="why__cta-title">{{ cta_title }}</h2>
+      {% endif %}
+      {% if cta_url and cta_text %}
+      <a class="why__cta-button" href="{{ cta_url }}">
+        <span>{{ cta_text }}</span>
+        <svg class="why__cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
