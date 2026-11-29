@@ -35,3 +35,10 @@ required_visible:
     js/required-visible.js: {}
   dependencies:
     - core/drupal
+
+editor_format_resync:
+  version: 1.x
+  js:
+    js/editor-format-resync.js: {}
+  dependencies:
+    - core/drupal

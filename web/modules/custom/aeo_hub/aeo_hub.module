@@ -41,6 +41,9 @@ function aeo_hub_page_attachments(array &$attachments): void {
     return;
   }
   $attachments['#attached']['library'][] = 'aeo_hub/aeo_chat_widget';
+  // Editor-Resync: haengt auf allen Seiten mit (Admin-Theme eingeschlossen),
+  // damit die Format-Auswahl nach Back-Navigation den Editor neu anbindet.
+  $attachments['#attached']['library'][] = 'aeo_hub/editor_format_resync';
 
   // SEO JSON-LD for taxonomy term pages (entity.taxonomy_term.canonical, View
   // rendert via view_id/display_id — Erkennung am taxonomy_term-Parameter).
