@@ -11,6 +11,9 @@
       {% if intro %}
       <p class="why__intro">{{ intro }}</p>
       {% endif %}
+      {% if logo_url %}
+      <div class="why__hero-logo"><img src="{{ logo_url }}" alt="{{ logo_alt|default('Watercraft') }}" /></div>
+      {% endif %}
     </div>
   </div>
   <div class="why__bands">
