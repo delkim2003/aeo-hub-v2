@@ -113,6 +113,9 @@
   height: 100%;
   object-fit: cover;
 }
+.article__hero--portrait {
+  aspect-ratio: 4 / 5;
+}
 
 /* Body: volle Breite wie das Hero-Bild (responsive), zentriert, Inter 18px */
 .article__body {

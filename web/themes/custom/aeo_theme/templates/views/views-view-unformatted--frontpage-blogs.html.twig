@@ -8,6 +8,7 @@
   {% include 'aeo_theme:blog-card' with {
     image_url: item.image_url|default(''),
     image_alt: item.image_alt|default(''),
+    image_portrait: item.image_portrait|default(false),
     date: item.date|default(''),
     title: item.title|default(''),
     excerpt: item.excerpt|default(''),

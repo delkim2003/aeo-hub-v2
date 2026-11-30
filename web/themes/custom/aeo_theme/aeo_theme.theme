@@ -86,8 +86,11 @@ function aeo_theme_preprocess_node__blog(array &$variables): void {
   // Hero-Bild (Guard: target_id + fileuri, NIE file_url() im Twig).
   $variables['image_url'] = '';
   $variables['image_alt'] = '';
+  $variables['image_portrait'] = FALSE;
   if ($node->hasField('field_image') && !$node->get('field_image')->isEmpty()) {
     $variables['image_alt'] = (string) ($node->get('field_image')->alt ?? '');
+    $image_item = $node->get('field_image');
+    $variables['image_portrait'] = $image_item->width !== NULL && $image_item->height !== NULL && $image_item->height > $image_item->width;
     $fid = $node->get('field_image')->target_id;
     $file = $fid ? File::load($fid) : NULL;
     if ($file !== NULL && $file->getFileUri()) {
@@ -372,7 +375,7 @@ function aeo_theme_preprocess_page(array &$variables): void {
  * @param \Drupal\node\NodeInterface $node
  *   Der publizierte Blog-Node.
  *
- * @return array{image_url: string, image_alt: string, date: string, title: string, excerpt: string, link_url: string, category: string, chip: string, read_time: string}
+ * @return array{image_url: string, image_alt: string, image_portrait: bool, date: string, title: string, excerpt: string, link_url: string, category: string, chip: string, read_time: string}
  *   Blog-Card-Props.
  */
 function aeo_theme_build_blog_item(NodeInterface $node): array {
@@ -381,8 +384,11 @@ function aeo_theme_build_blog_item(NodeInterface $node): array {
 
   $image_url = '';
   $image_alt = '';
+  $image_portrait = FALSE;
   if ($node->hasField('field_image') && !$node->get('field_image')->isEmpty()) {
     $image_alt = (string) ($node->get('field_image')->alt ?? '');
+    $image_item = $node->get('field_image');
+    $image_portrait = $image_item->width !== NULL && $image_item->height !== NULL && $image_item->height > $image_item->width;
     $fid = $node->get('field_image')->target_id;
     if ($fid) {
       $file = File::load($fid);
@@ -413,6 +419,7 @@ function aeo_theme_build_blog_item(NodeInterface $node): array {
   return [
     'image_url' => $image_url,
     'image_alt' => $image_alt,
+    'image_portrait' => $image_portrait,
     'date' => $date_formatter->format($node->getCreatedTime(), 'custom', 'd. F Y'),
     'title' => $node->label(),
     'excerpt' => mb_strimwidth($excerpt, 0, 140, '…'),
