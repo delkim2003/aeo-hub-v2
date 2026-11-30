@@ -3,7 +3,7 @@
   Alle Werte sind Props — keine fest codierten Inhalte.
 #}
 <article class="blog-card" {{ attributes }}>
-  <div class="blog-card__media">
+  <div class="blog-card__media{{ image_portrait|default(false) ? ' blog-card__media--portrait' }}">
     {% if image_url %}
       <img class="blog-card__image" src="{{ image_url }}" alt="{{ image_alt|default('') }}" loading="lazy">
     {% endif %}

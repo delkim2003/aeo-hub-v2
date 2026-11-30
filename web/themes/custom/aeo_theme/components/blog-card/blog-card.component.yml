@@ -13,6 +13,11 @@ props:
       type: string
       title: Alt-Text
       description: Alternativtext für das Beitragsbild
+    image_portrait:
+      type: boolean
+      title: Hochformat
+      description: TRUE wenn das Beitragsbild hochformatig ist (4:5-Darstellung)
+      default: false
     date:
       type: string
       title: Datum

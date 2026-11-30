@@ -15,6 +15,9 @@
   overflow: hidden;
   background: var(--aeo-surface-container, #ebf0e1);
 }
+.blog-card__media--portrait {
+  aspect-ratio: 4 / 5;
+}
 .blog-card__image {
   display: block;
   width: 100%;

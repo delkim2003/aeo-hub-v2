@@ -38,7 +38,7 @@
   {% endif %}
 
   {% if image_url|default('') %}
-    <div class="article__hero">
+    <div class="article__hero{{ image_portrait|default(false) ? ' article__hero--portrait' }}">
       <img class="article__hero-img" src="{{ image_url }}" alt="{{ image_alt|default('') }}">
     </div>
   {% endif %}
@@ -134,6 +134,7 @@
           {% include 'aeo_theme:blog-card' with {
             image_url: item.image_url|default(''),
             image_alt: item.image_alt|default(''),
+            image_portrait: item.image_portrait|default(false),
             date: item.date|default(''),
             title: item.title|default(''),
             excerpt: item.excerpt|default(''),
