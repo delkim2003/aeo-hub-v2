@@ -110,6 +110,10 @@ window.klaroConfig = {
   function showOsmEmbeds() {
     var containers = document.querySelectorAll('[data-klaro-consent="osm"]');
     containers.forEach(function (container) {
+      container.querySelectorAll('iframe[data-src]').forEach(function (frame) {
+        frame.src = frame.getAttribute('data-src');
+        frame.removeAttribute('data-src');
+      });
       container.classList.add('is-consented');
     });
   }
@@ -386,7 +390,16 @@ window.klaroConfig = {
           var trigger = e.target.closest('[data-klaro-consent-trigger]');
           if (trigger) {
             e.preventDefault();
-            klaro.show();
+            // klaro.show() ist ab v0.7.47 defekt (oeffnet kein Modal) — Workaround:
+            // 1) sichtbare Notice: .cn-learn-more oeffnet das Modal zuverlaessig.
+            var learnMore = document.querySelector('#klaro .cn-learn-more');
+            if (learnMore) {
+              learnMore.click();
+              return;
+            }
+            // 2) Notice dismissed: Klaro-Cookie loeschen + Reload -> Notice erscheint.
+            document.cookie = 'klaro=; Max-Age=0; path=/';
+            window.location.reload();
           }
         });
         // Cookie-Einstellungen Footer-Link: öffnet das Consent-Modal via setup
