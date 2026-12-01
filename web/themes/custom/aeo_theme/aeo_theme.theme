@@ -1527,14 +1527,14 @@ function aeo_theme_preprocess_views_view_unformatted__produktbereiche(array &$va
   // Editoriale Kicker + Beschreibungen aus dem Stitch-Design (1:1).
   $hub_editorial = [
     'boilies' => [
-      'kicker' => 'KÖDER & ATTRACTORS',
+      'kicker' => '',
       'title' => 'BOILIES & CO.',
       'description' => 'Boilies, Pop-Ups, Wafters, Pellets und Groundbait & Stick Mix – dazu Pasten, Partikel, Flavours und Dip Powder. In den Linien High Range, Pro Range, Big Boost, Competition, Futterboilies und Enzym Spezial Baits.',
       'chips' => ['BOILIES', 'POP-UPS', 'WAFTERS', 'PELLETS', 'GROUNDBAIT & STICK MIX'],
       'image_url' => 'https://cdn.shopify.com/s/files/1/1086/9004/7314/files/AR_57432_0.jpg?v=1790339710',
     ],
     'tackle' => [
-      'kicker' => 'TERMINAL TACKLE & MAINLINES',
+      'kicker' => '',
       'title' => 'SCHNÜRE & ENDGAME',
       'description' => 'Angelschnüre und Shockleader, dazu Hooklink-Material – Ultraskin, Ultraflexible und Musselshield. Für Tragkraft und unauffällige Präsentation.',
       'chips' => ['SCHNÜRE', 'VORFACHMATERIALIEN', 'SHOCKLEADER'],
