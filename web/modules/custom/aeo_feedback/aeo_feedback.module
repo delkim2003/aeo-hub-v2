@@ -47,3 +47,62 @@ function aeo_feedback_mail($key, &$message, $params) {
 function aeo_feedback_entity_delete(EntityInterface $entity) {
   // No-op: cleanup handled by storage.
 }
+
+/**
+ * Implements hook_cron().
+ *
+ * Löscht TeamFeedback- und ContactMessage-Entities,
+ * die älter als 12 Monate sind.
+ * Maximal 500 Entities pro Entity-Typ pro Lauf (DSGVO-Speicherbegrenzung).
+ */
+function aeo_feedback_cron(): void {
+  $twelve_months_ago = \Drupal::time()->getRequestTime() - (365.25 * 86400);
+
+  // (1) TeamFeedback-Entities löschen.
+  try {
+    $storage = \Drupal::entityTypeManager()->getStorage('team_feedback');
+    $query = $storage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('created', $twelve_months_ago, '<')
+      ->range(0, 500)
+      ->sort('created', 'ASC');
+    $ids = $query->execute();
+
+    if (count($ids) > 0) {
+      $entities = $storage->loadMultiple($ids);
+      $count = 0;
+      foreach ($entities as $entity) {
+        $entity->delete();
+        $count++;
+      }
+      \Drupal::logger('aeo_feedback')->info('DSGVO-Cleanup: @count TeamFeedback-Entities gelöscht (älter als 12 Monate).', ['@count' => $count]);
+    }
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_feedback')->error('DSGVO-Cleanup TeamFeedback fehlgeschlagen: @message', ['@message' => $e->getMessage()]);
+  }
+
+  // (2) ContactMessage-Entities löschen.
+  try {
+    $storage = \Drupal::entityTypeManager()->getStorage('contact_message');
+    $query = $storage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('created', $twelve_months_ago, '<')
+      ->range(0, 500)
+      ->sort('created', 'ASC');
+    $ids = $query->execute();
+
+    if (count($ids) > 0) {
+      $entities = $storage->loadMultiple($ids);
+      $count = 0;
+      foreach ($entities as $entity) {
+        $entity->delete();
+        $count++;
+      }
+      \Drupal::logger('aeo_feedback')->info('DSGVO-Cleanup: @count ContactMessage-Entities gelöscht (älter als 12 Monate).', ['@count' => $count]);
+    }
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_feedback')->error('DSGVO-Cleanup ContactMessage fehlgeschlagen: @message', ['@message' => $e->getMessage()]);
+  }
+}
