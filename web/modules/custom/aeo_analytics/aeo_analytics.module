@@ -259,3 +259,18 @@ function aeo_analytics_user_login_redirect_submit(array &$form, FormStateInterfa
   }
   $form_state->setRedirect('aeo_analytics.teamer_dashboard');
 }
+
+/**
+ * Implements hook_cron().
+ *
+ * ChatLogger-Cleanup: Löscht Chat-Log-Einträge, die älter als 30 Tage sind.
+ * Wurde aus log() ausgelagert, um DSGVO-Speicherbegrenzung durchzusetzen.
+ */
+function aeo_analytics_cron(): void {
+  try {
+    \Drupal::service('aeo_analytics.chat_logger')->cleanupOldEntries();
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_analytics')->error('ChatLogger-Cleanup via Cron fehlgeschlagen: @message', ['@message' => $e->getMessage()]);
+  }
+}

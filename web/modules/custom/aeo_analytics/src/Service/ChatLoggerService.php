@@ -41,11 +41,19 @@ final class ChatLoggerService implements ChatLoggerServiceInterface {
     $this->database->insert('aeo_chat_log')
       ->fields($fields)
       ->execute();
+  }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function cleanupOldEntries(): void {
     $cutoff = \time() - self::RETENTION_SECONDS;
-    $this->database->delete('aeo_chat_log')
+    $count = $this->database->delete('aeo_chat_log')
       ->condition('timestamp', $cutoff, '<')
       ->execute();
+    if ($count > 0) {
+      \Drupal::logger('aeo_analytics')->info('ChatLogger-Cleanup: @count alte Logs gelöscht (älter als 30 Tage).', ['@count' => $count]);
+    }
   }
 
   /**
