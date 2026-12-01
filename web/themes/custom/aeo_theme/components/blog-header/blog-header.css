@@ -4,17 +4,17 @@
   width: 100%;
   max-width: var(--aeo-container-max, 1280px);
   margin: 0 auto;
-  padding: 64px var(--aeo-margin-mobile, 16px) 32px;
+  padding: 24px var(--aeo-margin-mobile, 16px) 32px;
 }
 .blog-header__title {
   font-family: var(--hub-headline-font);
-  font-size: clamp(36px, 5vw, 48px);
+  font-size: clamp(48px, 8vw, 80px);
   font-weight: 400;
-  line-height: 1.05;
+  line-height: 0.9;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   color: var(--aeo-on-surface, #181d14);
-  margin: 0 0 8px;
+  margin: 0 0 16px;
 }
 .blog-header__rule {
   width: 64px;
@@ -68,7 +68,7 @@
 }
 @media (min-width: 851px) {
   .blog-header {
-    padding: 64px var(--aeo-margin-desktop, 48px) 48px;
+    padding: 32px var(--aeo-margin-desktop, 48px) 48px;
   }
   .blog-header__chips {
     flex-wrap: wrap;
