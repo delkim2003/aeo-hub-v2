@@ -408,6 +408,14 @@ window.klaroConfig = {
           if (e.target.closest('#klaro')) { startConsentPoll(); }
         });
         startConsentPoll();
+        // Cookie-Einstellungen (Footer) nach Reload: direkt ins Consent-Modal.
+        if (window.sessionStorage && sessionStorage.getItem('wcKlaroOpen') === '1') {
+          sessionStorage.removeItem('wcKlaroOpen');
+          window.setTimeout(function () {
+            var lm = document.querySelector('#klaro .cn-learn-more');
+            if (lm) { lm.click(); }
+          }, 400);
+        }
         document.addEventListener('click', function (e) {
           var trigger = e.target.closest('[data-klaro-consent-trigger]');
           if (trigger) {
@@ -419,8 +427,15 @@ window.klaroConfig = {
               learnMore.click();
               return;
             }
-            // 2) Notice dismissed: Klaro-Cookie loeschen + Reload -> Notice erscheint.
-            document.cookie = 'klaro=; Max-Age=0; path=/';
+            // 2) Notice dismissed: klaro-Cookie ueber ALLE Pfade + Domain loeschen
+            //    (cookieDomain '.watercraft-fishing.com' — Host-Only-Delete trifft ihn nie!),
+            //    Flag setzen + Reload; nach dem Reload oeffnet das Flag das Consent-Modal.
+            var expire = 'klaro=; Max-Age=0; path=';
+            ['/', '/de', '/de/', window.location.pathname].forEach(function (p) {
+              document.cookie = expire + p;
+              document.cookie = expire + p + '; domain=.watercraft-fishing.com';
+            });
+            if (window.sessionStorage) { sessionStorage.setItem('wcKlaroOpen', '1'); }
             window.location.reload();
           }
         });
