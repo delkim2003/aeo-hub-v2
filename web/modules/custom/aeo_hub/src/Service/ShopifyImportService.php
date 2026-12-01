@@ -31,7 +31,12 @@ final class ShopifyImportService implements ShopifyImportServiceInterface {
     $shopifyId = (string) $data['id'];
 
     if (strtolower($data['status'] ?? '') !== 'active') {
-      $this->loggerFactory->get('aeo_hub')->notice('Skipping non-active product @shopify_id (status: @status)', [
+      // Regel (Import-Pipeline): nicht aktive Produkte (draft/archived) duerfen
+      // nicht auf dem Hub bleiben — der Alt-Node wuerde auf einen nicht
+      // gelisteten Shop-Eintrag zeigen. Bestehenden Node entfernen wie im
+      // B2B-/Unlisted-Zweig, statt nur zu skippen.
+      $this->deleteProduct((int) $shopifyId);
+      $this->loggerFactory->get('aeo_hub')->notice('Skipping non-active product @shopify_id (status: @status), existing node removed.', [
         '@shopify_id' => $shopifyId,
         '@status' => $data['status'] ?? 'unknown',
       ]);
