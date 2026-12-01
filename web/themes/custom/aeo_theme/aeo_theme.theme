@@ -1189,8 +1189,8 @@ function aeo_theme_get_legal_footer_links(): array {
     ['label' => 'Impressum', 'url' => '/impressum'],
     ['label' => 'Datenschutz', 'url' => '/datenschutz'],
     ['label' => 'AGB', 'url' => '/agb'],
-    ['label' => 'Versand & Zahlung', 'url' => '/versand-zahlung'],
-    ['label' => 'Widerruf', 'url' => '/widerruf'],
+    ['label' => 'Versand & Zahlung', 'url' => 'https://shop.watercraft-fishing.com/pages/versand'],
+    ['label' => 'Widerruf', 'url' => 'https://shop.watercraft-fishing.com/pages/widerruf'],
   ];
 }
 
