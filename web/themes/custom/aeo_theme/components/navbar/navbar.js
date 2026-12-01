@@ -103,6 +103,80 @@
           });
         }
       });
+
+      context.querySelectorAll('.navbar__hub-switcher').forEach((wrapper) => {
+        if (wrapper.dataset.aeoHubSwitcherBound === 'true') {
+          return;
+        }
+        wrapper.dataset.aeoHubSwitcherBound = 'true';
+        const button = wrapper.querySelector('.navbar__hub-button');
+        const menu = wrapper.querySelector('.navbar__hub-menu');
+        if (!button || !menu) {
+          return;
+        }
+
+        const openMenu = () => {
+          wrapper.classList.add('is-open');
+          button.setAttribute('aria-expanded', 'true');
+          menu.hidden = false;
+        };
+
+        const closeMenu = () => {
+          wrapper.classList.remove('is-open');
+          button.setAttribute('aria-expanded', 'false');
+          menu.hidden = true;
+        };
+
+        button.addEventListener('click', (event) => {
+          event.stopPropagation();
+          if (wrapper.classList.contains('is-open')) {
+            closeMenu();
+          }
+          else {
+            openMenu();
+          }
+        });
+
+        menu.addEventListener('click', (event) => {
+          event.stopPropagation();
+        });
+
+        if (!document.documentElement.dataset.aeoHubEscapeBound) {
+          document.documentElement.dataset.aeoHubEscapeBound = 'true';
+          document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape') {
+              return;
+            }
+            document.querySelectorAll('.navbar__hub-switcher.is-open').forEach((openWrapper) => {
+              const btn = openWrapper.querySelector('.navbar__hub-button');
+              const m = openWrapper.querySelector('.navbar__hub-menu');
+              openWrapper.classList.remove('is-open');
+              if (btn) {
+                btn.setAttribute('aria-expanded', 'false');
+                btn.focus();
+              }
+              if (m) {
+                m.hidden = true;
+              }
+            });
+          });
+          document.addEventListener('click', (event) => {
+            document.querySelectorAll('.navbar__hub-switcher.is-open').forEach((openWrapper) => {
+              const btn = openWrapper.querySelector('.navbar__hub-button');
+              const m = openWrapper.querySelector('.navbar__hub-menu');
+              const inWrapper = openWrapper.contains(event.target);
+              const onButton = btn && (event.target === btn || btn.contains(event.target));
+              if (!inWrapper && !onButton && m) {
+                openWrapper.classList.remove('is-open');
+                if (btn) {
+                  btn.setAttribute('aria-expanded', 'false');
+                }
+                m.hidden = true;
+              }
+            });
+          });
+        }
+      });
     },
   };
 })(Drupal);

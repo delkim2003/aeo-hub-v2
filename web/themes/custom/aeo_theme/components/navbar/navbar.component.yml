@@ -43,3 +43,31 @@ props:
       type: string
       title: CTA-URL
       description: Ziel des Primary-Buttons (z.B. /produkte)
+    hub_switcher:
+      type: object
+      title: Hub-Switcher
+      description: Hub-Wechsel-Dropdown (current_label + hubs-Array)
+      properties:
+        current_label:
+          type: string
+          title: Aktueller Hub-Name
+          description: Anzeigename des aktuellen Hubs (z.B. Watercraft)
+        hubs:
+          type: array
+          title: Hub-Liste
+          description: Alle Hubs mit label, url und active-Status
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+                title: Label
+                description: Anzeigename (z.B. Watercraft)
+              url:
+                type: string
+                title: URL
+                description: Ziel-URL des Hubs
+              active:
+                type: boolean
+                title: Aktiv
+                description: Markiert den aktiven Hub

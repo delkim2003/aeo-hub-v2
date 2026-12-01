@@ -21,6 +21,23 @@
       {% endfor %}
     </ul>
 
+    <div class="navbar__hub-switcher">
+      <button class="navbar__hub-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="navbar-hub-menu" aria-label="Hub wechseln">
+        <span class="navbar__hub-dot" aria-hidden="true"></span>
+        <span class="navbar__hub-current">{{ hub_switcher.current_label }}</span>
+        <svg class="navbar__hub-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      <ul class="navbar__hub-menu" id="navbar-hub-menu" role="menu" hidden>
+        {% for item in hub_switcher.hubs %}
+          <li class="navbar__hub-item{{ item.active ? ' navbar__hub-item--active' : '' }}" role="none">
+            <a class="navbar__hub-link" href="{{ item.url }}" role="menuitemradio" aria-checked="{{ item.active ? 'true' : 'false' }}">{{ item.label }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
     <div class="navbar__actions">
       <button class="navbar__search" type="button" aria-expanded="false" aria-controls="navbar-search-overlay" aria-label="Suche öffnen">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -56,6 +73,16 @@
         </li>
       {% endfor %}
     </ul>
+    <div class="navbar__panel-hub-switcher">
+      <span class="navbar__panel-hub-label">HUB</span>
+      <ul class="navbar__panel-hub-links">
+        {% for item in hub_switcher.hubs %}
+          <li class="navbar__panel-hub-item{{ item.active ? ' navbar__panel-hub-item--active' : '' }}">
+            <a class="navbar__panel-hub-link" href="{{ item.url }}">{{ item.label }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
     {% if cta_label|default('') %}
       <div class="navbar__panel-cta">
         {% include 'aeo_theme:button' with { label: cta_label, url: cta_url|default('#'), variant: 'primary' } only %}
