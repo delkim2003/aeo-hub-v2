@@ -1529,12 +1529,15 @@ function aeo_theme_preprocess_views_view_unformatted__produktbereiche(array &$va
     'boilies' => [
       'kicker' => 'KÖDER & ATTRACTORS',
       'title' => 'BOILIES & CO.',
-      'description' => 'Handgefertigte Nährstoffbomben, enzymatisch aufgeschlossene Boilies und intensive Attraktoren – abgestimmt auf jede Jahreszeit und Wassertemperatur.',
+      'description' => 'Boilies, Pop-Ups, Wafters, Pellets und Groundbait & Stick Mix – dazu Pasten, Partikel, Flavours und Dip Powder. In den Linien High Range, Pro Range, Big Boost, Competition, Futterboilies und Enzym Spezial Baits.',
+      'chips' => ['BOILIES', 'POP-UPS', 'WAFTERS', 'PELLETS', 'GROUNDBAIT & STICK MIX'],
+      'image_url' => 'https://cdn.shopify.com/s/files/1/1086/9004/7314/files/AR_57432_0.jpg?v=1790339710',
     ],
     'tackle' => [
       'kicker' => 'TERMINAL TACKLE & MAINLINES',
       'title' => 'SCHNÜRE & ENDGAME',
-      'description' => 'Extrem abriebfeste Hauptschnüre, geschmeidiges Hooklink-Material und teflonbeschichtete Haken für maximale Tragkraft und unauffällige Präsentation.',
+      'description' => 'Angelschnüre und Shockleader, dazu Hooklink-Material – Ultraskin, Ultraflexible und Musselshield. Für Tragkraft und unauffällige Präsentation.',
+      'chips' => ['SCHNÜRE', 'VORFACHMATERIALIEN', 'SHOCKLEADER'],
     ],
   ];
 
@@ -1546,7 +1549,16 @@ function aeo_theme_preprocess_views_view_unformatted__produktbereiche(array &$va
       continue;
     }
     $editorial = $hub_editorial[$hub_id] ?? [];
-    $cards[] = aeo_theme_build_area_card($hub, $editorial['kicker'] ?? '', $editorial['title'] ?? '', $editorial['description'] ?? '');
+    $card = aeo_theme_build_area_card($hub, $editorial['kicker'] ?? '', $editorial['title'] ?? '', $editorial['description'] ?? '');
+    // Kuratierte Chips statt Mapping-Import-Keys (nur Anzeige, category_mapping bleibt unangetastet).
+    if (!empty($editorial['chips']) && is_array($editorial['chips'])) {
+      $card['chips'] = $editorial['chips'];
+    }
+    // Fest verankertes Kategoriebild (z.B. High-Range-Boilie) schlaegt das Auto-Foto.
+    if (!empty($editorial['image_url']) && is_string($editorial['image_url'])) {
+      $card['image_url'] = $editorial['image_url'];
+    }
+    $cards[] = $card;
   }
   $variables['area_cards'] = $cards;
 
@@ -1555,9 +1567,9 @@ function aeo_theme_preprocess_views_view_unformatted__produktbereiche(array &$va
 
   // Abschluss-Bereich (Stitch-Design).
   $variables['closing_headline'] = 'HÖCHSTE PRÄZISION. KEINE KOMPROMISSE.';
-  $variables['closing_text'] = 'Jedes Produkt wird unter härtesten Bedingungen von unseren Teamanglern getestet und verfeinert.';
+  $variables['closing_text'] = 'Watercraft entwickelt Baits & Tackle aus Leidenschaft, Erfahrung und echter Überzeugung. Mehr als eine Marke – eine Community, die dieselbe Leidenschaft teilt.';
   $variables['closing_link_label'] = 'Alle Produktwelten im Überblick ansehen';
-  $variables['closing_link_url'] = '/produkte';
+  $variables['closing_link_url'] = 'https://shop.watercraft-fishing.com/collections';
 }
 
 /**
