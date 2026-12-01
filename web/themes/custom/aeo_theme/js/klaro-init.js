@@ -378,14 +378,36 @@ window.klaroConfig = {
             }
           });
         }
-        var syncTicks = 0;
-        var syncTimer = window.setInterval(function () {
-          syncMatomoConsent();
-          syncTicks++;
-          if (syncTicks >= 20) {
-            window.clearInterval(syncTimer);
+        // Consent-Sync: watch feuert nach acceptAll/decline NICHT (Klaro v0.7) —
+        // daher Poller (20x500ms), der bei JEDEM Klick in #klaro neu startet.
+        var syncTimer = null;
+        function syncConsentUi() {
+          try {
+            syncMatomoConsent();
+            var mgr = window.klaro ? window.klaro.getManager() : null;
+            if (mgr && mgr.consents) {
+              if (mgr.consents.youtube) { showYoutubeEmbeds(); }
+              if (mgr.consents.osm) { showOsmEmbeds(); }
+            }
+          } catch (e) {
+            // Consent-Sync darf die Seite nie brechen.
           }
-        }, 500);
+        }
+        function startConsentPoll() {
+          if (syncTimer) { window.clearInterval(syncTimer); }
+          var syncTicks = 0;
+          syncTimer = window.setInterval(function () {
+            syncConsentUi();
+            syncTicks++;
+            if (syncTicks >= 20) {
+              window.clearInterval(syncTimer);
+            }
+          }, 500);
+        }
+        document.addEventListener('click', function (e) {
+          if (e.target.closest('#klaro')) { startConsentPoll(); }
+        });
+        startConsentPoll();
         document.addEventListener('click', function (e) {
           var trigger = e.target.closest('[data-klaro-consent-trigger]');
           if (trigger) {
