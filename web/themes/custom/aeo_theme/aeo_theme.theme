@@ -294,6 +294,104 @@ function aeo_theme_preprocess_views_view_unformatted__faq_overview(array &$varia
 }
 
 /**
+ * Baut die Hub-Switcher-Props für die Navbar aus der DB-Tabelle aeo_hub.
+ *
+ * Data-Mapping:
+ *  - current_label: Anzeigename des aktuellen Hubs (hub_name aus DB)
+ *  - hubs: alle 3 Hubs mit label, url, active (Host-basiert)
+ *  - URL-Mapping: default → www, boilies → boilies, tackle → schnuere.
+ *
+ * @return array{current_label: string, hubs: array<int, array{label: string, url: string, active: bool}>}
+ *   Hub-Switcher-Props für die navbar-SDC.
+ */
+function aeo_theme_get_hub_switcher_data(): array {
+  // Host → hub_id Mapping (Ground Truth).
+  $host_map = [
+    'www.watercraft-fishing.com' => 'default',
+    'boilies.watercraft-fishing.com' => 'boilies',
+    'tackle.watercraft-fishing.com' => 'tackle',
+    'schnuere.watercraft-fishing.com' => 'tackle',
+  ];
+
+  // URL-Mapping pro hub_id (Ground Truth, siehe Context).
+  $hub_urls = [
+    'default' => 'https://www.watercraft-fishing.com/',
+    'boilies' => 'https://boilies.watercraft-fishing.com/',
+    'tackle' => 'https://schnuere.watercraft-fishing.com/',
+  ];
+
+  // Alle Hubs in DB-Reihenfolge: default, boilies, tackle.
+  $hub_ids = ['default', 'boilies', 'tackle'];
+
+  $host = '';
+  try {
+    $host = \Drupal::request()->getHost();
+  }
+  catch (\Exception) {
+    // Kein Request-Kontext (CLI/Tests) → Fallback auf tackle.
+  }
+
+  $current_hub_id = $host_map[strtolower((string) $host)] ?? 'tackle';
+
+  $current_label = '';
+  $hub_items = [];
+
+  try {
+    $storage = \Drupal::entityTypeManager()->getStorage('aeo_hub');
+    $hubs = $storage->loadMultiple($hub_ids);
+
+    foreach ($hub_ids as $hub_id) {
+      $hub = $hubs[$hub_id] ?? NULL;
+
+      if ($hub instanceof Hub) {
+        $label = (string) ($hub->get('hub_name')->value ?? $hub->label() ?? '');
+        if ($label === '') {
+          $label = $hub_id;
+        }
+      }
+      else {
+        $label = $hub_id;
+      }
+
+      $is_active = $hub_id === $current_hub_id;
+
+      if ($is_active) {
+        $current_label = $label;
+      }
+
+      $hub_items[] = [
+        'label' => $label,
+        'url' => $hub_urls[$hub_id] ?? '#',
+        'active' => $is_active,
+      ];
+    }
+  }
+  catch (\Exception) {
+    // Storage/DB nicht verfügbar → leerer Switcher (kein kaputter Render).
+  }
+
+  return [
+    'current_label' => $current_label,
+    'hubs' => $hub_items,
+  ];
+}
+
+/**
+ * Navbar (SDC): Hub-Switcher-Daten als Prop bereitstellen.
+ *
+ * Stellt den $hub_switcher-Prop für die navbar-SDC bereit. Der Prop
+ * ist auch ohne explizite Übergabe im `with`-Block verfügbar, da
+ * Drupals Preprocess-System unabhängig von Twigs `only`-Schlüsselwort
+ * arbeitet.
+ *
+ * @param array<string, mixed> $variables
+ *   Template variables.
+ */
+function aeo_theme_preprocess_navbar(array &$variables): void {
+  $variables['hub_switcher'] = aeo_theme_get_hub_switcher_data();
+}
+
+/**
  * Liefert die Links des Main-Menüs als Navbar-Items (SDC-Props).
  *
  * @return array<int, array{label: string, url: string, active: bool}>
@@ -337,6 +435,9 @@ function aeo_theme_preprocess_page(array &$variables): void {
   $variables['footer_nav_links'] = aeo_theme_get_main_footer_links();
   $variables['footer_legal_links'] = aeo_theme_get_legal_footer_links();
   $variables['login_url'] = Url::fromRoute('user.login', [], ['absolute' => FALSE])->toString();
+
+  // Hub-Switcher für die Navbar bereitstellen.
+  $variables['hub_switcher'] = aeo_theme_get_hub_switcher_data();
 
   // Status-Messages (Messenger + Formular-Fehler via FormErrorHandler) auf ALLEN
   // Frontend-Seiten rendern — das Theme hat keine 'messages'-Region; ohne diesen
@@ -973,9 +1074,23 @@ function aeo_theme_preprocess_node__product(array &$variables): void {
       $machine_name = mb_strtolower($collection_title);
       $machine_name = preg_replace('/[^a-z0-9]+/', '-', $machine_name) ?? '';
       $machine_name = trim(preg_replace('/-+/', '-', $machine_name) ?? '', '-');
+      // Kollektions-URL hub-bezogen: die Kollektions-Seite wird im Hub-Kontext
+      // des Aufrufs aufgeloest (Hub-Filter in CollectionController::detail) —
+      // deshalb muss der Link auf den Hub des Produkts zeigen, sonst 404.
+      $hub_id = 'default';
+      if ($node->hasField('field_hub_reference') && !$node->get('field_hub_reference')->isEmpty()) {
+        $hub_id = (string) $node->get('field_hub_reference')->target_id;
+      }
+      $hub_hosts = [
+        'default' => 'https://www.watercraft-fishing.com',
+        'boilies' => 'https://boilies.watercraft-fishing.com',
+        'tackle' => 'https://schnuere.watercraft-fishing.com',
+      ];
+      $hub_host = $hub_hosts[$hub_id] ?? $hub_hosts['default'];
       $variables['collection'] = [
         'title' => $collection_title,
         'machine_name' => $machine_name,
+        'url' => $hub_host . '/kollektion/' . $machine_name,
       ];
     }
   }
