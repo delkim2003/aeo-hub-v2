@@ -2288,7 +2288,8 @@ function aeo_theme_preprocess_page__community(array &$variables): void {
   // der fuehrt in den Express Checkout ohne Auswahlmoeglichkeit).
   $variables['cta_nav_label'] = 'Jetzt Member werden';
   $variables['cta_nav_url'] = 'https://shop.watercraft-fishing.com/products/watercraft-la-famiglia-community-paket';
-  // Hero-Bild: lokales Asset.
-  $variables['hero_image_url'] = '/themes/custom/aeo_theme/ref/hero-sunset.webp';
-  $variables['package_image_url'] = '/themes/custom/aeo_theme/ref/hero-sunset.webp';
+  // Hero-Bild: echtes See-/Nebelfoto aus dem Projektarchiv (INHALT/Hero/PA190755_v1).
+  $variables['hero_image_url'] = '/themes/custom/aeo_theme/ref/community-hero-nebel.webp';
+  // Paket-Bild: echtes Shopify-Produktfoto des Willkommens-Pakets.
+  $variables['package_image_url'] = 'https://cdn.shopify.com/s/files/1/1086/9004/7314/files/produktbild_la_famiglia.png?v=1793966780';
 }
