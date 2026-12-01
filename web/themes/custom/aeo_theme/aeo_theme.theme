@@ -1189,7 +1189,7 @@ function aeo_theme_get_legal_footer_links(): array {
     ['label' => 'Impressum', 'url' => '/impressum'],
     ['label' => 'Datenschutz', 'url' => '/datenschutz'],
     ['label' => 'AGB', 'url' => '/agb'],
-    ['label' => 'Versand & Retoure', 'url' => '/versand-retoure'],
+    ['label' => 'Versand & Zahlung', 'url' => '/versand-zahlung'],
     ['label' => 'Widerruf', 'url' => '/widerruf'],
   ];
 }
