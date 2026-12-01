@@ -1407,7 +1407,7 @@ function aeo_theme_preprocess_page__contact(array &$variables): void {
   }
 
   // Kontaktdaten (Quelle: RRS GmbH Impressum, Stand 04.11.2026).
-  $variables['contact_email'] = 'info@carphunterco.com';
+  $variables['contact_email'] = 'office@watercraft-fishing.com';
   $variables['contact_phone'] = '+43 3136 61878';
   $variables['contact_address'] = [
     'RRS GmbH',
