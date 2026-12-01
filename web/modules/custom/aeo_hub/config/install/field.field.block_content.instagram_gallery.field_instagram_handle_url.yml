@@ -16,7 +16,7 @@ required: false
 translatable: false
 default_value:
   -
-    uri: 'https://www.instagram.com/watercraft'
+    uri: 'https://www.instagram.com/watercraftbaits'
     title: ''
     options: {  }
 default_value_callback: ''
