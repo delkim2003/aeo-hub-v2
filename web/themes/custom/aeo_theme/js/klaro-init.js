@@ -39,6 +39,14 @@ window.klaroConfig = {
       required: false
     },
     {
+      name: 'osm',
+      title: 'OpenStreetMap-Karte',
+      description: 'Eingebettete Karte von OpenStreetMap (OpenStreetMap Foundation).',
+      purposes: ['external'],
+      default: false,
+      required: false
+    },
+    {
       name: 'matomo',
       title: 'Matomo Analytics',
       description: 'Anonyme Besucherstatistik auf eigenem Server.',
@@ -94,6 +102,13 @@ window.klaroConfig = {
 
   function showYoutubeEmbeds() {
     var containers = document.querySelectorAll('[data-klaro-consent="youtube"]');
+    containers.forEach(function (container) {
+      container.classList.add('is-consented');
+    });
+  }
+
+  function showOsmEmbeds() {
+    var containers = document.querySelectorAll('[data-klaro-consent="osm"]');
     containers.forEach(function (container) {
       container.classList.add('is-consented');
     });
@@ -334,6 +349,9 @@ window.klaroConfig = {
         if (manager && manager.consents && manager.consents.youtube) {
           showYoutubeEmbeds();
         }
+        if (manager && manager.consents && manager.consents.osm) {
+          showOsmEmbeds();
+        }
         if (manager && manager.consents && manager.consents.matomo && window._paq) {
           window._paq.push(['setConsentGiven']);
         }
@@ -342,6 +360,9 @@ window.klaroConfig = {
             update: function (consents, changed) {
               if (consents.youtube) {
                 showYoutubeEmbeds();
+              }
+              if (consents.osm) {
+                showOsmEmbeds();
               }
               if (window._paq) {
                 if (consents.matomo) {
