@@ -1551,12 +1551,14 @@ function aeo_theme_preprocess_views_view_unformatted__produktbereiche(array &$va
     $editorial = $hub_editorial[$hub_id] ?? [];
     $card = aeo_theme_build_area_card($hub, $editorial['kicker'] ?? '', $editorial['title'] ?? '', $editorial['description'] ?? '');
     // Kuratierte Chips statt Mapping-Import-Keys (nur Anzeige, category_mapping bleibt unangetastet).
-    if (!empty($editorial['chips']) && is_array($editorial['chips'])) {
-      $card['chips'] = $editorial['chips'];
+    $chips_override = $editorial['chips'] ?? NULL;
+    if (is_array($chips_override) && $chips_override !== []) {
+      $card['chips'] = $chips_override;
     }
     // Fest verankertes Kategoriebild (z.B. High-Range-Boilie) schlaegt das Auto-Foto.
-    if (!empty($editorial['image_url']) && is_string($editorial['image_url'])) {
-      $card['image_url'] = $editorial['image_url'];
+    $image_override = $editorial['image_url'] ?? NULL;
+    if (is_string($image_override) && $image_override !== '') {
+      $card['image_url'] = $image_override;
     }
     $cards[] = $card;
   }
