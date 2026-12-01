@@ -135,14 +135,14 @@ h1, h2, h3 {
 /* === Kontaktseite — Layout-Baseline (BEM, globale Theme-Baseline) === */
 .contact-page { flex-grow: 1; display: flex; flex-direction: column; max-width: 100%; overflow-x: hidden; }
 .contact-page__grid, .contact-page__map, .contact-page__header { box-sizing: border-box; }
-.contact-page__header { max-width: var(--aeo-container-max); margin: 0 auto; padding: 64px var(--aeo-margin-mobile, 16px) 0; width: 100%; }
-.contact-page__title { font-family: var(--hub-headline-font); font-size: clamp(36px, 5vw, 48px); font-weight: 400; line-height: 1.0; letter-spacing: 0.01em; margin: 0 0 1rem; color: var(--aeo-on-surface); }
+.contact-page__header { max-width: var(--aeo-container-max); margin: 0 auto; padding: 24px var(--aeo-margin-mobile, 16px) 0; width: 100%; }
+.contact-page__title { font-family: var(--hub-headline-font); font-size: clamp(48px, 8vw, 80px); font-weight: 400; line-height: 0.9; letter-spacing: -0.02em; text-transform: uppercase; margin: 0 0 16px; color: var(--aeo-on-surface); }
 .contact-page__divider { width: 100%; height: 2px; background: var(--aeo-primary-container); max-width: 120px; }
 .contact-page__grid { max-width: var(--aeo-container-max); margin: 0 auto; padding: 0 var(--aeo-margin-mobile, 16px); width: 100%; display: grid; grid-template-columns: 1fr; gap: 2.5rem; margin-bottom: 4rem; }
 .contact-page__map { max-width: var(--aeo-container-max); margin: 0 auto; padding: 0 var(--aeo-margin-mobile, 16px) 4rem; width: 100%; }
 
 @media (min-width: 851px) {
-  .contact-page__header { padding: 80px var(--aeo-margin-desktop, 48px) 0; }
+  .contact-page__header { padding: 32px var(--aeo-margin-desktop, 48px) 0; }
   .contact-page__grid { grid-template-columns: 1fr 1fr; gap: 4rem; margin-bottom: 6rem; padding: 0 var(--aeo-margin-desktop, 48px); }
   .contact-page__map { padding: 0 var(--aeo-margin-desktop, 48px) 6rem; }
 }
@@ -187,8 +187,8 @@ h1, h2, h3 {
 @media (min-width: 851px) { .video-overview .pager { padding-bottom: 96px; } }
 
 /* === Autoren-Übersicht — Layout-Baseline (BEM, globale Theme-Baseline) === */
-.autoren-overview { box-sizing: border-box; width: 100%; padding-top: 64px; }
-@media (min-width: 851px) { .autoren-overview { padding-top: 80px; } }
+.autoren-overview { box-sizing: border-box; width: 100%; padding-top: 0; }
+@media (min-width: 851px) { .autoren-overview { padding-top: 0; } }
 
 .autoren-overview__main { box-sizing: border-box; width: 100%; max-width: var(--aeo-container-max, 1280px); margin: 0 auto; padding: 0 var(--aeo-margin-mobile, 16px) 64px; }
 @media (min-width: 851px) { .autoren-overview__main { padding: 0 var(--aeo-margin-desktop, 48px) 96px; } }
@@ -242,8 +242,8 @@ h1, h2, h3 {
 }
 
 /* === Blog-Übersicht — Layout-Baseline (BEM, globale Theme-Baseline) === */
-.blog-overview { box-sizing: border-box; width: 100%; padding-top: 64px; }
-@media (min-width: 851px) { .blog-overview { padding-top: 80px; } }
+.blog-overview { box-sizing: border-box; width: 100%; padding-top: 0; }
+@media (min-width: 851px) { .blog-overview { padding-top: 0; } }
 
 .blog-overview__main { box-sizing: border-box; width: 100%; max-width: var(--aeo-container-max, 1280px); margin: 0 auto; padding: 0 var(--aeo-margin-mobile, 16px) 64px; }
 @media (min-width: 851px) { .blog-overview__main { padding: 0 var(--aeo-margin-desktop, 48px) 96px; } }
