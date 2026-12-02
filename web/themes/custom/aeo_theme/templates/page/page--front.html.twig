@@ -158,24 +158,30 @@
 {% endif %}
 {% endif %}
 {% elseif section.type == 'guide' %}
+{{ attach_library('aeo_theme/guide-band') }}
 <section id="guide">
-  <div class="hub-section-header js-fade-in">
+  <div class="hub-section-header hub-section-header--eyebrow js-fade-in">
     <h2 class="hub-section-header__title aeo-headline-section">{{ section.title }}</h2>
   </div>
+  {% if guide_seasons|default([]) is not empty %}
+  <div class="guide-band js-fade-in">
+    {% for card in guide_seasons %}
+    <a class="guide-band__card guide-band__card--season" href="{{ card.url }}">
+      <span class="guide-band__card-name">{{ card.name }}</span>
+      <span class="guide-band__card-count">{{ card.count }} BEITRÄGE</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if guide_topics|default([]) is not empty %}
   <div class="js-fade-in">
-  <div class="hub-season-band">
-    {% include 'aeo_theme:topic-chips' with {
-      items: [
-        {'name': 'Frühjahr', 'url': '/blog'},
-        {'name': 'Hochsommer', 'url': '/blog'},
-        {'name': 'Herbst', 'url': '/blog'},
-        {'name': 'Karpfen-Köderwahl', 'url': '/blog'},
-        {'name': 'Pop-Ups & Wafter', 'url': '/blog'},
-        {'name': 'Wintertipps', 'url': '/blog'},
-      ],
-    } only %}
+    <div class="topic-chips">
+    {% for card in guide_topics %}
+      <a class="topic-chips__item" href="{{ card.url }}">{{ card.name }} ({{ card.count }})</a>
+    {% endfor %}
+    </div>
   </div>
-  </div>
+  {% endif %}
 </section>
 {% elseif section.type == 'promotions' %}
 {% if promotions|default([]) is not empty %}
