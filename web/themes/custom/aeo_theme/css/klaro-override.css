@@ -153,14 +153,20 @@
   color: #181d14;
 }
 
-/* DSB/EDPB: Akzeptieren und Ablehnen muessen gleichwertig sein — keine Warnfarbe fuer Ablehnen */
+/* DSB/EDPB: Akzeptieren und Ablehnen muessen gleichwertig sein — keine Warnfarbe
+   fuer Ablehnen, gleiche Farbintensitaet: BEIDE gefuellt (gruen vs. dunkel-neutral). */
 #klaro .cookie-notice .cn-decline,
 #klaro .cookie-modal .cn-decline,
 #klaro .wc-decline-all {
-  background: transparent !important;
-  color: #181d14 !important;
+  background: #181d14 !important;
+  color: #f7fbec !important;
   border: 2px solid #181d14 !important;
   font-weight: 700;
+}
+#klaro .cookie-notice .cn-decline:hover,
+#klaro .wc-decline-all:hover {
+  background: #2c3327 !important;
+  color: #f7fbec !important;
 }
 
 #klaro .cookie-modal .cm-modal.cm-klaro {
