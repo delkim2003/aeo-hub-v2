@@ -13,7 +13,7 @@ window.klaroConfig = {
         learnMore: 'Lass mich wählen'
       },
       consentNotice: {
-        description: 'Wir nutzen Cookies, um dein Erlebnis auf Watercraft zu verbessern.',
+        description: 'Wir nutzen Cookies, um dein Erlebnis auf Watercraft zu verbessern. Deine Auswahl kannst du jederzeit über Cookie-Einstellungen im Footer ändern.',
         title: 'COOKIE-EINSTELLUNGEN',
         learnMore: 'Lass mich wählen',
         changeDescription: 'Es gab Änderungen seit Ihrem letzten Besuch, bitte erneuern Sie Ihre Einwilligung.'
@@ -297,6 +297,7 @@ window.klaroConfig = {
       }
       if (applyStructure()) {
         inserted = true;
+        addDeclineAllButton();
         stopWatching();
         return true;
       }
@@ -336,6 +337,49 @@ window.klaroConfig = {
       });
       observer.observe(document.body, { childList: true, subtree: true });
     }
+  }
+
+  /* Widerruf in 2 Klicks (Footer-Link + Alle ablehnen) — Art. 7 Abs. 3 DSGVO: so einfach wie die Erteilung. */
+  function addDeclineAllButton() {
+    var modal = document.querySelector('.cookie-modal');
+    if (!modal) { return; }
+    var exists = modal.querySelector('[data-wc-decline-all]');
+    if (exists) { return; }
+    var btn = document.createElement('button');
+    btn.setAttribute('data-wc-decline-all', '1');
+    btn.className = 'wc-decline-all cm-btn';
+    btn.textContent = 'Alle ablehnen';
+    var target = modal.querySelector('.cm-footer, .cn-footer');
+    if (!target) { return; }
+    target.appendChild(btn);
+    btn.addEventListener('click', function () {
+      try {
+        var mgr = window.klaro ? window.klaro.getManager() : null;
+        if (!mgr || !mgr.consents) { return; }
+        var konsentenMap = {};
+        for (var k in mgr.consents) {
+          if (Object.prototype.hasOwnProperty.call(mgr.consents, k)) {
+            konsentenMap[k] = false;
+          }
+        }
+        konsentenMap.notwendig = true;
+        mgr.consents = konsentenMap;
+        var val = 'klaro=' + encodeURIComponent(JSON.stringify(konsentenMap)) + '; Max-Age=15552000; path=';
+        ['/', '/de', '/de/', window.location.pathname].forEach(function (p) {
+          document.cookie = val + p;
+          if (/(^|\.)watercraft-fishing\.com$/.test(window.location.hostname)) {
+            document.cookie = val + p + '; domain=.watercraft-fishing.com';
+          }
+        });
+        if (window.sessionStorage) { sessionStorage.removeItem('wcKlaroBackup'); }
+        var closeBtn = document.querySelector('#klaro .cookie-modal .cm-close');
+        if (closeBtn) { closeBtn.click(); } else {
+          var modStyle = document.querySelector('#klaro .cookie-modal');
+          if (modStyle) { modStyle.style.display = 'none'; }
+        }
+        window.location.reload();
+      } catch (e) {}
+    });
   }
 
   function registerBehavior() {
@@ -565,6 +609,7 @@ window.klaroConfig = {
         });
         insertModalPrivacyLink();
         restructureConsentModal();
+        addDeclineAllButton();
       }
     };
     return true;
