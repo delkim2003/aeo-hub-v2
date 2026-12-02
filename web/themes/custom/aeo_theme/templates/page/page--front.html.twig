@@ -39,6 +39,7 @@
 
 {% for section in front_sections|default([]) %}
 {% set section_items = section.items|default([]) is not empty ? section.items : product_items|default([]) %}
+{% set blog_section_items = section.items|default([]) is not empty ? section.items : blog_items|default([]) %}
 {% if section.type == 'products_cards' %}
 {% if section_items is not empty %}
 <div class="js-fade-in">
@@ -99,16 +100,16 @@
 </section>
 {% endif %}
 {% elseif section.type == 'blog_list' %}
-{% if blog_items|default([]) is not empty %}
+{% if blog_section_items|default([]) is not empty %}
 <div class="js-fade-in">
 {% include 'aeo_theme:blog-section' with {
   title: section.title|default('Neueste Beiträge'),
-  items: blog_items,
+  items: blog_section_items,
 } only %}
 </div>
 {% endif %}
 {% elseif section.type == 'blog_grid' %}
-{% if blog_items|default([]) is not empty %}
+{% if blog_section_items|default([]) is not empty %}
 <div class="js-fade-in">
 <div class="hub-section-header hub-section-header--eyebrow js-fade-in">
   <span class="hub-section-header__eyebrow aeo-label-caps">{{ section.eyebrow }}</span>
@@ -116,15 +117,15 @@
   <a class="hub-section-header__count hub-cta-link aeo-label-caps" href="/blog">ALLE BEITRÄGE →</a>
 </div>
 <div class="hub-teaser-grid">
-  {% for item in blog_items %}
+  {% for item in blog_section_items %}
     {% include 'aeo_theme:blog-teaser' with item only %}
   {% endfor %}
 </div>
 </div>
 {% endif %}
 {% elseif section.type == 'blog_lead' %}
-{% if blog_items|default([]) is not empty %}
-{% set lead = blog_items[0] %}
+{% if blog_section_items|default([]) is not empty %}
+{% set lead = blog_section_items[0] %}
 <div class="js-fade-in">
 {% include 'aeo_theme:blog-lead' with {
   image_url: lead.image_url|default(''),
@@ -139,17 +140,17 @@
   link_label: lead.link_label|default('WEITERLESEN'),
 } only %}
 </div>
-{% if blog_items|length > 1 %}
+{% if blog_section_items|length > 1 %}
 <div class="js-fade-in">
 <div class="hub-section-header js-fade-in">
   <div class="hub-section-header__text">
     <h2 class="hub-section-header__title aeo-headline-section">{{ section.title }}</h2>
     <p class="hub-section-header__sub aeo-body-md">{{ section.subtitle }}</p>
   </div>
-  <span class="hub-section-header__count aeo-label-caps">{{ blog_items|slice(1, 4)|length }} AKTUELLE ARTIKEL</span>
+  <span class="hub-section-header__count aeo-label-caps">{{ blog_section_items|slice(1, 4)|length }} AKTUELLE ARTIKEL</span>
 </div>
 <div class="hub-teaser-grid">
-  {% for item in blog_items|slice(1, 4) %}
+  {% for item in blog_section_items|slice(1, 4) %}
     {% include 'aeo_theme:blog-teaser' with item only %}
   {% endfor %}
 </div>
