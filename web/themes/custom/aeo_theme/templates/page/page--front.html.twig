@@ -175,11 +175,11 @@
   {% endif %}
   {% if guide_topics|default([]) is not empty %}
   <div class="js-fade-in">
-    <div class="topic-chips">
+    {% set topic_items = [] %}
     {% for card in guide_topics %}
-      <a class="topic-chips__item" href="{{ card.url }}">{{ card.name }} ({{ card.count }})</a>
+      {% set topic_items = topic_items|merge([{ 'name': card.name ~ ' (' ~ card.count ~ ')', 'url': card.url }]) %}
     {% endfor %}
-    </div>
+    {% include 'aeo_theme:topic-chips' with { items: topic_items } only %}
   </div>
   {% endif %}
 </section>
