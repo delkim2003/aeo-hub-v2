@@ -70,7 +70,7 @@ window.klaroConfig = {
   // WICHTIG: Klaro 0.7 liest cookieDomain/cookieExpiresAfterDays TOP-LEVEL (config.cookieDomain),
   // NICHT in storageOptions (bewiesen im Vendor: this.config.cookieDomain || void 0).
   // Auf DEV (IP-Host) bleibt der Cookie host-only (undefined), sonst wird Consent nie gespeichert.
-  cookieDomain: (/\.watercraft-fishing\.com$/.test(window.location.hostname) ? '.watercraft-fishing.com' : undefined),
+  cookieDomain: (/(^|\.)watercraft-fishing\.com$/.test(window.location.hostname) ? '.watercraft-fishing.com' : undefined),  // Bare-Domain (watercraft-fishing.com ohne www) ebenfalls abdecken, sonst Host-Only-Cookie und Consent beim Subdomain-Wechsel verloren.
   cookieExpiresAfterDays: 180,
   privacyPolicyUrl: '/datenschutz',
   styling: { theme: ['light'], background: '#f7fbec', text: '#181d14' },
@@ -439,6 +439,44 @@ window.klaroConfig = {
         if (window.sessionStorage && sessionStorage.getItem('wcKlaroOpen') !== '1') {
           sessionStorage.removeItem('wcKlaroReloading');
           restoreKlaroBackup();
+        }
+        // Selbst-Diagnose-Modus (cd=1): Diagnose-Box fuer Mobile-Bug-Reports.
+        if (window.location && window.location.search && window.location.search.indexOf('cd=1') !== -1) {
+          window.setTimeout(function () {
+            try {
+              var diagHtml = '<div id="wcDiag" style="position:fixed;bottom:0;left:0;width:100%;background:#fff;z-index:2147483647;font-family:monospace;font-size:14px;padding:8px;border-top:2px solid #ccc;max-height:60vh;overflow-y:auto;white-space:pre-wrap;word-break:break-all;">';
+              diagHtml += '<strong>Cookie-Check</strong>\n';
+              diagHtml += 'Hostname: ' + (window.location.hostname || '?') + '\n';
+              var ua = (navigator.userAgent || '?');
+              diagHtml += 'UserAgent: ' + ua.substring(0, 90) + '\n';
+              var klaroCookie = '';
+              try {
+                var cMatch = document.cookie.match(/(?:^|;\s*)klaro=([^;]*)/);
+                if (cMatch) {
+                  var decoded = '';
+                  try { decoded = decodeURIComponent(cMatch[1]); } catch (e) { decoded = cMatch[1]; }
+                  klaroCookie = 'JA (' + decoded.substring(0, 80) + ')';
+                } else {
+                  klaroCookie = 'NEIN';
+                }
+              } catch (e) { klaroCookie = 'NEIN (Fehler)'; }
+              diagHtml += 'klaro-Cookie: ' + klaroCookie + '\n';
+              var ssBackup = '';
+              try { ssBackup = sessionStorage.getItem('wcKlaroBackup') ? 'vorhanden' : 'leer'; } catch (e) { ssBackup = 'Fehler'; }
+              diagHtml += 'sessionStorage.wcKlaroBackup: ' + ssBackup + '\n';
+              var lsCount = '';
+              try { lsCount = localStorage.length; } catch (e) { lsCount = 'Fehler'; }
+              diagHtml += 'localStorage-Zaehler: ' + lsCount + '\n';
+              try {
+                document.cookie = 'wcdiag=1; Max-Age=60; path=/';
+                var written = document.cookie.indexOf('wcdiag=1') !== -1;
+                diagHtml += 'Schreibtest: ' + (written ? 'OK' : 'FEHLER (Cookies blockiert?)') + '\n';
+              } catch (e) { diagHtml += 'Schreibtest: FEHLER (Ausnahme)\n'; }
+              diagHtml += 'document.cookie gesamt: ' + (document.cookie ? 'Ja' : 'Nein') + '\n';
+              diagHtml += '</div>';
+              document.body.insertAdjacentHTML('beforeend', diagHtml);
+            } catch (e) {}
+          }, 600);
         }
         // Cookie-Einstellungen (Footer) nach Reload: direkt ins Consent-Modal.
         if (window.sessionStorage && sessionStorage.getItem('wcKlaroOpen') === '1') {
