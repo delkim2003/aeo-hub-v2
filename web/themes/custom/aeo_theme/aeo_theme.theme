@@ -1032,6 +1032,7 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
       ->condition('status', 1)
       ->condition('field_tags', $tid)
       ->accessCheck(TRUE)
+      ->addTag('aeo_hub_cross_hub')
       ->count()
       ->execute();
     $card = [
@@ -1054,6 +1055,7 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
       ->condition('status', 1)
       ->condition('field_tags', $tid)
       ->accessCheck(TRUE)
+      ->addTag('aeo_hub_cross_hub')
       ->count()
       ->execute();
     $card = [

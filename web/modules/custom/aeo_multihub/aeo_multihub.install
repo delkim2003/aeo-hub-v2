@@ -2388,7 +2388,7 @@ function aeo_multihub_update_8033(&$sandbox): void {
         'MANUFAKTUR-QUALITÃT',
         'UNSERE BOILIES',
         'Frisch gerollt aus besten Rohstoffen, reich an Proteinen und wasserlÃ¶slichen Attraktoren.',
-        'inkl. MwSt. / pro kg',
+        'inkl. MwSt.',
       ],
       ['blog_grid', 'PRAXISWISSEN', 'TIPPS VOM UFER', '', ''],
     ],

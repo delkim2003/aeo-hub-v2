@@ -32,7 +32,7 @@ props:
     price_note:
       type: string
       title: Preis-Hinweis
-      description: Statischer Hinweis unter dem Preis (inkl. MwSt. / pro kg)
+      description: Statischer Hinweis unter dem Preis (inkl. MwSt.)
       default: ''
     body:
       type: [object, 'string', 'null']

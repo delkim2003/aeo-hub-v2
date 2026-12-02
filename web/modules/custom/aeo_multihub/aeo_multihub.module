@@ -988,6 +988,14 @@ function aeo_multihub_views_query_alter(ViewExecutable $view, QueryPluginBase $q
     return;
   }
 
+  // Topic-Filter (?tags=) ist hub-uebergreifend: Tags sind ein globales
+  // Vocabulary, die Themen-Seiten zeigen alle Hubs (Guide-Karten Frontpage,
+  // Beweis: Saison-Posts liegen im default-Hub, Chips auf boilies fuehrten
+  // ins Leere). Opt-out NUR bei aktivem tags-Parameter.
+  if ($view->id() === 'frontpage_blogs' && $request->query->has('tags')) {
+    return;
+  }
+
   try {
     $hubId = \Drupal::service('aeo_multihub.hub_resolver')->getHubId();
   }
