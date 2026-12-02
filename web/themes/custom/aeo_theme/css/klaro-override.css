@@ -143,14 +143,24 @@
 #klaro .cookie-notice .cm-btn.cm-btn-danger,
 #klaro .cookie-modal .cm-btn.cm-btn-danger {
   background: transparent;
-  color: #316b00;
-  border: 1px solid #316b00;
+  color: #181d14;
+  border: 2px solid #181d14;
 }
 
 #klaro .cookie-notice .cm-btn.cm-btn-danger:hover,
 #klaro .cookie-modal .cm-btn.cm-btn-danger:hover {
   background-color: #f1f5e6;
   color: #181d14;
+}
+
+/* DSB/EDPB: Akzeptieren und Ablehnen muessen gleichwertig sein — keine Warnfarbe fuer Ablehnen */
+#klaro .cookie-notice .cn-decline,
+#klaro .cookie-modal .cn-decline,
+#klaro .wc-decline-all {
+  background: transparent !important;
+  color: #181d14 !important;
+  border: 2px solid #181d14 !important;
+  font-weight: 700;
 }
 
 #klaro .cookie-modal .cm-modal.cm-klaro {
@@ -285,7 +295,7 @@
 #klaro .cookie-modal .cm-footer-buttons .cm-btn.cm-btn-danger:hover {
   background-color: transparent;
   color: #181d14;
-  border: 1px solid #181d14;
+  border: 2px solid #181d14;
 }
 
 @media (min-width: 640px) {
