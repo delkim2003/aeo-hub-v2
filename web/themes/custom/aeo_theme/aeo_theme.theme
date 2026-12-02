@@ -1017,6 +1017,56 @@ function aeo_theme_preprocess_page__front(array &$variables): void {
   $promotions = aeo_theme_get_active_promotions($hub_id);
   $variables['promotions'] = $promotions;
   $variables['has_promotions'] = !empty($promotions);
+
+  // Guide-Karten fÃ¼r die guide-Sektion (boilies-Hub): Saison-Terme + Themen-Terme.
+  $guide_cards = [];
+  $guide_seasons = [];
+  $season_tids = [15, 16, 17, 18];
+  foreach ($season_tids as $tid) {
+    $term = Term::load($tid);
+    if ($term === NULL) {
+      continue;
+    }
+    $count = \Drupal::entityQuery('node')
+      ->condition('type', 'blog')
+      ->condition('status', 1)
+      ->condition('field_tags', $tid)
+      ->accessCheck(TRUE)
+      ->count()
+      ->execute();
+    $card = [
+      'name' => (string) $term->label(),
+      'count' => (int) $count,
+      'url' => '/blog?tags=' . $tid,
+    ];
+    $guide_seasons[] = $card;
+    $guide_cards[] = $card;
+  }
+  $guide_topics = [];
+  $topic_tids = [9, 2];
+  foreach ($topic_tids as $tid) {
+    $term = Term::load($tid);
+    if ($term === NULL) {
+      continue;
+    }
+    $count = \Drupal::entityQuery('node')
+      ->condition('type', 'blog')
+      ->condition('status', 1)
+      ->condition('field_tags', $tid)
+      ->accessCheck(TRUE)
+      ->count()
+      ->execute();
+    $card = [
+      'name' => (string) $term->label(),
+      'count' => (int) $count,
+      'url' => '/blog?tags=' . $tid,
+    ];
+    $guide_topics[] = $card;
+    $guide_cards[] = $card;
+  }
+  $variables['guide_cards'] = $guide_cards;
+  $variables['guide_seasons'] = $guide_seasons;
+  $variables['guide_topics'] = $guide_topics;
 }
 
 /**
