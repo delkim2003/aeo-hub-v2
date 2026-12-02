@@ -385,11 +385,12 @@ window.klaroConfig = {
           try {
             syncMatomoConsent();
             // Restore: wurde der Cookie geloescht, aber kein Modal geoeffnet, stellen wir die alte Einwilligung wieder her.
-            if (window.sessionStorage && sessionStorage.getItem('wcKlaroBackup')) {
+            if (window.sessionStorage && sessionStorage.getItem('wcKlaroBackup') && sessionStorage.getItem('wcKlaroReloading') !== '1') {
               var backupNotice = document.querySelector('#klaro .cookie-notice');
               var backupModal = document.querySelector('#klaro .cookie-modal');
               var backupModalVis = backupModal ? window.getComputedStyle(backupModal).display !== 'none' : false;
               if (!(/(?:^|;\s*)klaro=/.test(document.cookie)) && !backupModalVis && backupNotice) {
+                sessionStorage.setItem('wcKlaroReloading', '1');
                 restoreKlaroBackup();
                 window.location.reload();
               }
@@ -436,6 +437,7 @@ window.klaroConfig = {
         // Nutzer ohne Entscheidung ab, gilt die alte Einwilligung weiter. Nicht beim
         // Flag-Flow (wcKlaroOpen): dort muss das Consent-Modal erst geoeffnet werden.
         if (window.sessionStorage && sessionStorage.getItem('wcKlaroOpen') !== '1') {
+          sessionStorage.removeItem('wcKlaroReloading');
           restoreKlaroBackup();
         }
         // Cookie-Einstellungen (Footer) nach Reload: direkt ins Consent-Modal.
@@ -490,6 +492,41 @@ window.klaroConfig = {
             cfg.noticeAsModal = true;
             window.klaro.setup(cfg);
           }
+        });
+        // Fallback: Wenn Klaros eigener Save greift wird dieser Block nicht benoetigt;
+        // er persistiert die Entscheidung als Cookie, falls der Vendor-Save scheitert.
+        document.addEventListener('click', function (e) {
+          try {
+            var isAccept = e.target.closest('#klaro .cm-btn-success, #klaro .cn-ok');
+            var isDecline = e.target.closest('#klaro .cn-decline, #klaro .cm-btn-danger');
+            if (!isAccept && !isDecline) { return; }
+            window.setTimeout(function () {
+              try {
+                if (/(?:^|;\s*)klaro=/.test(document.cookie)) { return; }
+                var mgr = window.klaro ? window.klaro.getManager() : null;
+                if (!mgr || !mgr.consents) { return; }
+                var baked = {};
+                if (isAccept) {
+                  baked.youtube = true;
+                  baked.osm = true;
+                  baked.matomo = true;
+                  baked.notwendig = true;
+                } else {
+                  baked.youtube = false;
+                  baked.osm = false;
+                  baked.matomo = false;
+                  baked.notwendig = true;
+                }
+                // Klaro-Cookie = reine Consents-Map (live bewiesen), NIE {consents:...}.
+                var val = 'klaro=' + encodeURIComponent(JSON.stringify(baked)) + '; Max-Age=15552000; path=';
+                ['/', '/de', '/de/', window.location.pathname].forEach(function (p) {
+                  document.cookie = val + p;
+                  document.cookie = val + p + '; domain=.watercraft-fishing.com';
+                });
+                if (window.sessionStorage) { sessionStorage.removeItem('wcKlaroBackup'); }
+              } catch (e) {}
+            }, 400);
+          } catch (e) {}
         });
         insertModalPrivacyLink();
         restructureConsentModal();
