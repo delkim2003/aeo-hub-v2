@@ -497,25 +497,22 @@ window.klaroConfig = {
         // er persistiert die Entscheidung als Cookie, falls der Vendor-Save scheitert.
         document.addEventListener('click', function (e) {
           try {
-            var isAccept = e.target.closest('#klaro .cm-btn-success, #klaro .cn-ok');
-            var isDecline = e.target.closest('#klaro .cn-decline, #klaro .cm-btn-danger');
-            if (!isAccept && !isDecline) { return; }
+            // NIE .cn-ok pruefen: das ist der Container DIV.cn-ok, nicht der Button
+            // (sonst gilt jeder Klick als Accept - auch Decline, live bewiesen).
+            var isDecision = e.target.closest('#klaro .cm-btn-success, #klaro .cn-decline, #klaro .cm-btn-danger');
+            if (!isDecision) { return; }
             window.setTimeout(function () {
               try {
                 if (/(?:^|;\s*)klaro=/.test(document.cookie)) { return; }
                 var mgr = window.klaro ? window.klaro.getManager() : null;
                 if (!mgr || !mgr.consents) { return; }
+                // Quelle der Wahrheit = manager.consents (deckt Accept, Decline UND
+                // Einzel-Toggles im Modal korrekt ab).
                 var baked = {};
-                if (isAccept) {
-                  baked.youtube = true;
-                  baked.osm = true;
-                  baked.matomo = true;
-                  baked.notwendig = true;
-                } else {
-                  baked.youtube = false;
-                  baked.osm = false;
-                  baked.matomo = false;
-                  baked.notwendig = true;
+                for (var k in mgr.consents) {
+                  if (Object.prototype.hasOwnProperty.call(mgr.consents, k)) {
+                    baked[k] = !!mgr.consents[k];
+                  }
                 }
                 // Klaro-Cookie = reine Consents-Map (live bewiesen), NIE {consents:...}.
                 var val = 'klaro=' + encodeURIComponent(JSON.stringify(baked)) + '; Max-Age=15552000; path=';
