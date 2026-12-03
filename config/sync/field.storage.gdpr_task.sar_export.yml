@@ -1,0 +1,25 @@
+uuid: f954db69-97fa-4268-a7dc-f3570a443a26
+langcode: de
+status: true
+dependencies:
+  module:
+    - file
+    - gdpr_tasks
+_core:
+  default_config_hash: _BdW5JIt_RuSCDab6cvJlMo_nuz4Y32JCqlXB8bAths
+id: gdpr_task.sar_export
+field_name: sar_export
+entity_type: gdpr_task
+type: file
+settings:
+  target_type: file
+  display_field: false
+  display_default: false
+  uri_scheme: private
+module: file
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false
