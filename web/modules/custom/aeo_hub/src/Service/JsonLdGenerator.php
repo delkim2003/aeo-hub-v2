@@ -94,6 +94,71 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         }
       }
 
+      // Schema.org 'Preis nicht mehr gültig ab', rollierend 1 Jahr.
+      $priceValidUntil = date('Y-m-d', strtotime('+1 year'));
+
+      // Shipping-Policy: AT 6,90 €/gratis ab 99 €, DE 9,90 €/gratis ab 149 €,
+      // EU 14,90 €/gratis ab 199 €.
+      $shippingDetails = [
+        [
+          '@type' => 'OfferShippingDetails',
+          'shippingDestination' => [
+            [
+              '@type' => 'DefinedRegion',
+              'addressCountry' => 'AT',
+            ],
+          ],
+          'shippingRate' => [
+            '@type' => 'MonetaryAmount',
+            'value' => 6.90,
+            'currency' => 'EUR',
+          ],
+          'freeShippingThreshold' => [
+            '@type' => 'MonetaryAmount',
+            'value' => 99,
+            'currency' => 'EUR',
+          ],
+        ],
+        [
+          '@type' => 'OfferShippingDetails',
+          'shippingDestination' => [
+            [
+              '@type' => 'DefinedRegion',
+              'addressCountry' => 'DE',
+            ],
+          ],
+          'shippingRate' => [
+            '@type' => 'MonetaryAmount',
+            'value' => 9.90,
+            'currency' => 'EUR',
+          ],
+          'freeShippingThreshold' => [
+            '@type' => 'MonetaryAmount',
+            'value' => 149,
+            'currency' => 'EUR',
+          ],
+        ],
+        [
+          '@type' => 'OfferShippingDetails',
+          'shippingDestination' => [
+            [
+              '@type' => 'DefinedRegion',
+              'addressCountry' => 'EU',
+            ],
+          ],
+          'shippingRate' => [
+            '@type' => 'MonetaryAmount',
+            'value' => 14.90,
+            'currency' => 'EUR',
+          ],
+          'freeShippingThreshold' => [
+            '@type' => 'MonetaryAmount',
+            'value' => 199,
+            'currency' => 'EUR',
+          ],
+        ],
+      ];
+
       $jsonLd = [
         '@context' => 'https://schema.org',
         '@type' => 'Product',
@@ -101,12 +166,23 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         'description' => $body,
         'image' => $imageUrl,
         'sku' => $shopifyId,
+        'hasMerchantReturnPolicy' => [
+          '@type' => 'MerchantReturnPolicy',
+          'applicableCountry' => 'AT',
+          'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+          'merchantReturnDays' => 14,
+          'returnMethod' => 'https://schema.org/ReturnByMail',
+          'returnFees' => 'https://schema.org/ReturnShippingFees',
+        ],
         'offers' => [
           '@type' => 'Offer',
           'price' => $price,
           'priceCurrency' => 'EUR',
+          'priceValidUntil' => $priceValidUntil,
+          'itemCondition' => 'https://schema.org/NewCondition',
           'availability' => $availability,
           'url' => $offerUrl,
+          'shippingDetails' => $shippingDetails,
         ],
       ];
 
