@@ -6,18 +6,18 @@ id: node__blog
 label: Blog
 tags:
   title: '[node:title] | [site:name]'
-  description: '[node:field_aeo_answer:value]'
-  abstract: '[node:field_aeo_answer:value]'
+  description: '[node:aeo_meta_description]'
+  abstract: '[node:aeo_meta_description]'
   keywords: ''
   canonical_url: '[current-page:url]'
   robots: 'index, follow'
   og_title: '[node:title]'
-  og_description: '[node:field_aeo_answer:value]'
+  og_description: '[node:aeo_meta_description]'
   og_type: article
   og_url: '[current-page:url]'
   twitter_cards_type: summary_large_image
   twitter_cards_title: '[node:title]'
-  twitter_cards_description: '[node:field_aeo_answer:value]'
+  twitter_cards_description: '[node:aeo_meta_description]'
   og_image: '[node:og_image_fallback]'
   twitter_cards_image: '[node:og_image_fallback]'
   article_published_time: '[node:created:html_datetime]'
