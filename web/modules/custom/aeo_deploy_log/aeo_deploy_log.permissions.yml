@@ -1,0 +1,6 @@
+'view deploy patches':
+  title: 'View deploy patches'
+
+'administer deploy patches':
+  title: 'Administer deploy patches'
+  restrict access: TRUE

@@ -1,0 +1,123 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\aeo_deploy_log\Commands;
+
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drush\Attributes as CLI;
+use Drush\Commands\DrushCommands;
+
+/**
+ * Drush commands for recording deploy patches.
+ */
+final class AeoDeployLogCommands extends DrushCommands {
+
+  /**
+   * Constructs the deploy log commands.
+   *
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager.
+   */
+  public function __construct(
+    private readonly EntityTypeManagerInterface $entityTypeManager,
+  ) {
+    parent::__construct();
+  }
+
+  /**
+   * Records a deploy patch entry.
+   *
+   * @param array<string, mixed> $options
+   *   Command options.
+   *
+   * @return void
+   *   Nothing.
+   */
+  #[CLI\Command(name: 'aeo-deploy-log:record', aliases: ['adl:record'])]
+  #[CLI\Option(name: 'patch', description: 'Patch-Nummer im Format PATCH-YYYY-MM-DD-NNN (Pflicht).')]
+  #[CLI\Option(name: 'date', description: 'Deploy-Datum (strtotime-kompatibel), Default jetzt.')]
+  #[CLI\Option(name: 'files', description: 'Komma-Liste betroffener Dateien.')]
+  #[CLI\Option(name: 'status', description: 'Status (deployed|rolled_back|failed), Default deployed.')]
+  #[CLI\Option(name: 'note', description: 'Kurzbeschreibung/Changelog.')]
+  #[CLI\Option(name: 'commit', description: 'Git-Commit-Hash.')]
+  #[CLI\Option(name: 'by', description: 'Ausgeführt von.')]
+  #[CLI\Usage(name: 'drush aeo-deploy-log:record --patch=PATCH-2026-12-03-001', description: 'Erfasst einen Deploy-Patch mit aktuellem Datum.')]
+  #[CLI\Usage(name: 'drush adl:record --patch=PATCH-2026-12-03-001 --date=2026-12-03 --status=deployed --note="Bugfix" --commit=abc123 --by=philipp', description: 'Erfasst einen Deploy-Patch mit allen Metadaten.')]
+  public function record(
+    array $options = [
+      'patch' => '',
+      'date' => '',
+      'files' => '',
+      'status' => 'deployed',
+      'note' => '',
+      'commit' => '',
+      'by' => '',
+    ],
+  ): void {
+    try {
+      $patchNumber = (string) ($options['patch'] ?? '');
+      if ($patchNumber === '') {
+        throw new \RuntimeException('Option --patch ist Pflicht.');
+      }
+
+      $ts = $options['date'] !== NULL ? strtotime((string) $options['date']) : FALSE;
+      if ($ts === FALSE) {
+        $ts = time();
+      }
+      $deployTimestamp = $ts;
+
+      $entity = $this->entityTypeManager->getStorage('deploy_patch')->create([
+        'patch_number' => $patchNumber,
+        'deploy_date' => $deployTimestamp,
+        'affected_files' => (string) ($options['files'] ?? ''),
+        'status' => (string) ($options['status'] ?? 'deployed'),
+        'changelog' => (string) ($options['note'] ?? ''),
+        'git_commit' => (string) ($options['commit'] ?? ''),
+        'deployed_by' => (string) ($options['by'] ?? ''),
+      ]);
+      $entity->save();
+
+      $this->output()->writeln(sprintf('Patch %s gespeichert (id %s).', $patchNumber, $entity->id()));
+    }
+    catch (\Exception $e) {
+      \Drupal::logger('aeo_deploy_log')->error('Patch-Erfassung fehlgeschlagen: @message', ['@message' => $e->getMessage()]);
+      $this->output()->writeln(sprintf('Fehler: %s', $e->getMessage()));
+      throw new \RuntimeException(sprintf('Patch-Erfassung fehlgeschlagen: %s', $e->getMessage()), 0, $e);
+    }
+  }
+
+  /**
+   * Shows the most recently recorded patch.
+   *
+   * @return void
+   *   Nothing.
+   */
+  #[CLI\Command(name: 'aeo-deploy-log:latest')]
+  #[CLI\Usage(name: 'drush aeo-deploy-log:latest', description: 'Zeigt die zuletzt gespeicherte Patch-Nummer und das Deploy-Datum.')]
+  public function latest(): void {
+    $storage = $this->entityTypeManager->getStorage('deploy_patch');
+    $ids = $storage->getQuery()
+      ->sort('deploy_date', 'DESC')
+      ->range(0, 1)
+      ->accessCheck(FALSE)
+      ->execute();
+
+    if ($ids === []) {
+      $this->output()->writeln('Noch keine Patches erfasst.');
+      return;
+    }
+
+    $entity = $storage->load(reset($ids));
+    if ($entity === NULL) {
+      $this->output()->writeln('Noch keine Patches erfasst.');
+      return;
+    }
+
+    /** @var \Drupal\aeo_deploy_log\Entity\DeployPatch $entity */
+    $patchNumber = (string) $entity->get('patch_number')->value;
+    $deployDate = date('Y-m-d H:i:s', (int) $entity->get('deploy_date')->value);
+    $this->output()->writeln(sprintf('Patch %s (%s)', $patchNumber, $deployDate));
+  }
+
+}

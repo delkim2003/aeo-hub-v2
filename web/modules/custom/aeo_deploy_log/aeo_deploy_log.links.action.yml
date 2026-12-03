@@ -1,0 +1,5 @@
+aeo_deploy_log.add:
+  title: 'Patch hinzufügen'
+  route_name: entity.deploy_patch.add_form
+  appears_on:
+    - entity.deploy_patch.collection
