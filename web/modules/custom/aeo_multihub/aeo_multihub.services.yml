@@ -27,6 +27,12 @@ services:
     tags:
       - { name: event_subscriber }
 
+  aeo_multihub.legal_route_subscriber:
+    class: Drupal\aeo_multihub\Routing\LegalRouteSubscriber
+    arguments: []
+    tags:
+      - { name: event_subscriber }
+
   cache_context.hub:
     class: Drupal\aeo_multihub\CacheContext\HubCacheContext
     arguments: ['@aeo_multihub.hub_resolver']
