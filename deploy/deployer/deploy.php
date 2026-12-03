@@ -443,7 +443,7 @@ task('patch:record', function () {
     $note = (string) get('deploy_patch_note', '');
     $sha = (string) get('deploy_sha', '');
     $actor = (string) get('deploy_actor', 'deploy-pipeline');
-    $cmd = "{$php} adl:record --files=" . escapeshellarg($files)
+    $cmd = "{$php} adl:record --skip-duplicate --files=" . escapeshellarg($files)
         . ' --note=' . escapeshellarg($note)
         . ' --commit=' . escapeshellarg((string) substr($sha, 0, 8))
         . ' --by=' . escapeshellarg($actor);
