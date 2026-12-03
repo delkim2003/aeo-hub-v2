@@ -451,7 +451,11 @@ task('patch:record', function () {
     // nicht installiert beim ERSTEN Deploy) darf NIEMALS den Deploy-Flow
     // abbrechen oder einen Rollback ausloesen (Sim T24 hat genau das gezeigt).
     try {
-        run($cmd);
+        // cd {{release_path}} ist PROD-Pflicht (der Command liegt im Release);
+        // in der Sim existiert release_path in Einzel-Task-Tests nicht — dort
+        // faengt der try/catch den Fehlschlag als Warning ab statt die Kette
+        // zu brechen (Vorfall: Deploy 47064163327/47065268608).
+        run("cd {{release_path}} && " . $cmd);
         writeln('patch:record — Patch in aeo_deploy_log erfasst.');
     }
     catch (\Throwable $e) {
