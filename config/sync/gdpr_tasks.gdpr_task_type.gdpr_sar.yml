@@ -1,0 +1,8 @@
+uuid: 3def8ca5-ec2d-4c6a-ae59-d61de072b9b1
+langcode: de
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: 28-Rq5VuVDCqUwVtHClWqkvf_i4VhTz2ONb4uGFqLDk
+id: gdpr_sar
+label: 'SARs Request'

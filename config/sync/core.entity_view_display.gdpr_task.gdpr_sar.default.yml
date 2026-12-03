@@ -1,0 +1,76 @@
+uuid: ba5904ac-aa88-46e7-992a-8b58cf4b341a
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.field.gdpr_task.gdpr_sar.manual_data
+    - field.field.gdpr_task.gdpr_sar.sar_export
+    - field.field.gdpr_task.gdpr_sar.sar_export_assets
+    - field.field.gdpr_task.gdpr_sar.sar_export_parts
+    - gdpr_tasks.gdpr_task_type.gdpr_sar
+  module:
+    - file
+    - options
+    - user
+_core:
+  default_config_hash: IfW4-h32qraAv-487RjY01RnPUM9CoJ4JnSm7t3LVxI
+id: gdpr_task.gdpr_sar.default
+targetEntityType: gdpr_task
+bundle: gdpr_sar
+mode: default
+content:
+  notes:
+    type: basic_string
+    label: inline
+    settings: {  }
+    third_party_settings: {  }
+    weight: 6
+    region: content
+  processed_by:
+    type: author
+    label: inline
+    settings: {  }
+    third_party_settings: {  }
+    weight: 5
+    region: content
+  requested_by:
+    type: author
+    label: inline
+    settings: {  }
+    third_party_settings: {  }
+    weight: 4
+    region: content
+  sar_export:
+    type: file_default
+    label: inline
+    settings:
+      use_description_as_link_text: true
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  sar_export_parts:
+    type: file_default
+    label: above
+    settings:
+      use_description_as_link_text: true
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  status:
+    type: list_default
+    label: inline
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  user_id:
+    type: author
+    label: inline
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  langcode: true
+  manual_data: true
+  sar_export_assets: true

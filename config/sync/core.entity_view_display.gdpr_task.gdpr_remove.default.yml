@@ -1,0 +1,62 @@
+uuid: 6153da6c-c87d-4990-a9fd-9f21bb292ca1
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.field.gdpr_task.gdpr_remove.removal_log
+    - gdpr_tasks.gdpr_task_type.gdpr_remove
+  module:
+    - gdpr_tasks
+    - options
+    - user
+_core:
+  default_config_hash: NFUieuluistKxYBiCSWoey_tXysAB1acIAAiNGXIJ4w
+id: gdpr_task.gdpr_remove.default
+targetEntityType: gdpr_task
+bundle: gdpr_remove
+mode: default
+content:
+  notes:
+    type: basic_string
+    label: inline
+    settings: {  }
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  processed_by:
+    type: author
+    label: inline
+    settings: {  }
+    third_party_settings: {  }
+    weight: 4
+    region: content
+  removal_log:
+    type: gdpr_task_item
+    label: inline
+    settings: {  }
+    third_party_settings: {  }
+    weight: 5
+    region: content
+  requested_by:
+    type: author
+    label: inline
+    settings: {  }
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  status:
+    type: list_default
+    label: inline
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  user_id:
+    type: author
+    label: inline
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  langcode: true

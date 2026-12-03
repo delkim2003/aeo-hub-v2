@@ -1,0 +1,20 @@
+uuid: 3017616a-da4d-4608-bc7f-a7a30f0ecd15
+langcode: de
+status: true
+dependencies:
+  module:
+    - gdpr_tasks
+_core:
+  default_config_hash: mxSjUehvCu0QTmiZxt7uLbmhRT6UKQfIBKXmnE6e1ko
+id: gdpr_task.removal_log
+field_name: removal_log
+entity_type: gdpr_task
+type: gdpr_task_item
+settings: {  }
+module: gdpr_tasks
+locked: false
+cardinality: -1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false
