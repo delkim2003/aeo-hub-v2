@@ -48,11 +48,13 @@ class DeployPatchListBuilder extends EntityListBuilder {
 
     $row = [];
     $row['patch_number'] = [
-      '#type' => 'link',
-      '#title' => $entity->get('patch_number')->value,
-      '#url' => $entity->toUrl('canonical'),
+      'data' => [
+        '#type' => 'link',
+        '#title' => $entity->get('patch_number')->value,
+        '#url' => $entity->toUrl('canonical'),
+      ],
     ];
-    $row['deploy_date'] = date('d.m.Y H:i', $entity->get('deploy_date')->value);
+    $row['deploy_date'] = date('d.m.Y H:i', (int) $entity->get('deploy_date')->value);
     $row['status'] = $status_labels[$status] ?? $status;
     $row['git_commit'] = substr($entity->get('git_commit')->value ?? '', 0, 8);
     $row['changelog'] = mb_substr($entity->get('changelog')->value ?? '', 0, 60);
