@@ -26,3 +26,17 @@ audit/reports/
 
 # Build-Artefakte Berichte-Import (Content-Pipeline)
 berichte-content/
+
+# Session-Schutt (G0-Gate): Screenshots, Page-Dumps, Tool-Caches, Build-Notizen
+/*.png
+/*.html
+/*.json
+/*.yml
+/.build-*
+/.run-*
+/T22*.md
+/POLYGLOT_FIX_BRIEFING.md
+/tools/
+web/tmp/
+.playwright-mcp/
+01_Design/stitch-community/
