@@ -1,0 +1,7 @@
+aeo_gdpr_center.overview:
+  path: '/admin/datenschutz'
+  defaults:
+    _controller: '\Drupal\aeo_gdpr_center\Controller\GdprCenterController::overview'
+    _title: 'Datenschutz-Center'
+  requirements:
+    _permission: 'view gdpr tasks'
