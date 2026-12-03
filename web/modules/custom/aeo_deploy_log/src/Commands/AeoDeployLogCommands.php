@@ -35,7 +35,7 @@ final class AeoDeployLogCommands extends DrushCommands {
    *   Nothing.
    */
   #[CLI\Command(name: 'aeo-deploy-log:record', aliases: ['adl:record'])]
-  #[CLI\Option(name: 'patch', description: 'Patch-Nummer im Format PATCH-YYYY-MM-DD-NNN (Pflicht).')]
+  #[CLI\Option(name: 'patch', description: 'Patch-Nummer im Format PATCH-YYYY-MM-DD-NNN. Ohne Angabe: Auto-Nummer des Tages.')]
   #[CLI\Option(name: 'date', description: 'Deploy-Datum (strtotime-kompatibel), Default jetzt.')]
   #[CLI\Option(name: 'files', description: 'Komma-Liste betroffener Dateien.')]
   #[CLI\Option(name: 'status', description: 'Status (deployed|rolled_back|failed), Default deployed.')]
@@ -58,7 +58,26 @@ final class AeoDeployLogCommands extends DrushCommands {
     try {
       $patchNumber = (string) ($options['patch'] ?? '');
       if ($patchNumber === '') {
-        throw new \RuntimeException('Option --patch ist Pflicht.');
+        // Auto-Nummerierung PATCH-YYYY-MM-DD-NNN: naechste freie Nummer des
+        // Tages ueber die hoechste vorhandene (nicht Count — Loecher durch
+        // geloeschte Eintraege duerfen keine Nummer wiederverwenden).
+        $today = date('Y-m-d');
+        $storage = $this->entityTypeManager->getStorage('deploy_patch');
+        $query = $storage->getQuery();
+        $ids = $query->accessCheck(FALSE)
+          ->condition('patch_number', 'PATCH-' . $today . '-', 'STARTS_WITH')
+          ->sort('patch_number', 'DESC')
+          ->range(0, 1)
+          ->execute();
+        $next = 1;
+        if ($ids !== []) {
+          /** @var \Drupal\Core\Entity\ContentEntityInterface $last */
+          $last = $storage->load((int) reset($ids));
+          if ($last !== NULL) {
+            $next = (int) substr((string) $last->get('patch_number')->value, -3) + 1;
+          }
+        }
+        $patchNumber = sprintf('PATCH-%s-%03d', $today, $next);
       }
 
       $ts = $options['date'] !== NULL ? strtotime((string) $options['date']) : FALSE;

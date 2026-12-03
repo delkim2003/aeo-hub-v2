@@ -184,11 +184,27 @@ jobs:
           # (ungetestetes Deployer-Upgrade direkt im Produktiv-Lauf).
           composer install --working-dir=tools --no-interaction --no-progress
 
-      - name: Deployer ausfuehren (dep deploy production, Zwei-Host)
+      - name: "Patch-Metadaten sammeln (Patchhistorie aeo_deploy_log)"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Dateien + Commit-Zusammenfassung gegen den letzten ERFOLGREICHEN
+          # Deploy-Lauf; Fallback letzter Commit, wenn kein Vorgaenger gefunden.
+          PREV_SHA="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/deploy-releases.yml/runs?status=success&per_page=20" --jq ".workflow_runs[] | select(.head_sha != \"${GITHUB_SHA}\") | .head_sha" | head -1)"
+          if [ -z "${PREV_SHA}" ]; then PREV_SHA="${GITHUB_SHA}~1"; fi
+          git fetch --no-tags --depth=100 origin "${PREV_SHA}" 2>/dev/null || PREV_SHA="${GITHUB_SHA}~1"
+          echo "PATCH_FILES=$(git diff --name-only "${PREV_SHA}" "${GITHUB_SHA}" 2>/dev/null | head -50 | tr '\n' ' ')" >> "$GITHUB_ENV"
+          echo "PATCH_NOTE=$(git log --oneline "${PREV_SHA}..${GITHUB_SHA}" 2>/dev/null | head -5 | tr '\n' ';' | cut -c1-200)" >> "$GITHUB_ENV"
+
+      - name: "Deployer ausfuehren (dep deploy production, Zwei-Host)"
         run: |
           tools/vendor/bin/dep deploy production \
             -f deploy/deployer/deploy.php \
-            -o build_path="$GITHUB_WORKSPACE"
+            -o build_path="$GITHUB_WORKSPACE" \
+            -o deploy_sha="$GITHUB_SHA" \
+            -o deploy_actor="$GITHUB_ACTOR" \
+            -o deploy_patch_files="$PATCH_FILES" \
+            -o deploy_patch_note="$PATCH_NOTE"
 
       - name: "ENDE Deployer"
         run: echo "=== ENDE Deployer $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="

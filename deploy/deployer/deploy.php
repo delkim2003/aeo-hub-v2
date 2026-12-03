@@ -433,6 +433,27 @@ task('watchdog:post', function () {
  * Wartungsfenster geschriebene Daten, z.B. Shopify-Webhooks/Cron, gingen
  * verloren) — deshalb zeigt diese Hinweis-Zeile den MANUELLEN Befehl.
  */
+// ─── patch:record (Patchhistorie aeo_deploy_log) ──────────────────────────────
+// Erfasst das Deploy automatisch als Patch-Eintrag (Admin: Berichte →
+// Patchhistorie). Die Werte kommen als dep -o Optionen aus dem Workflow
+// (deploy-releases.yml); die Patch-Nummer vergibt der Command automatisch.
+task('patch:record', function () {
+    $php = 'export PATH="$HOME/bin:$PATH" DRUSH_PHP=$HOME/bin/php; ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php';
+    $files = (string) get('deploy_patch_files', '');
+    $note = (string) get('deploy_patch_note', '');
+    $sha = (string) get('deploy_sha', '');
+    $actor = (string) get('deploy_actor', 'deploy-pipeline');
+    $cmd = "{$php} adl:record --files=" . escapeshellarg($files)
+        . ' --note=' . escapeshellarg($note)
+        . ' --commit=' . escapeshellarg((string) substr($sha, 0, 8))
+        . ' --by=' . escapeshellarg($actor);
+    // Kein explizites cd {{release_path}}: run() startet wie bei watchdog:post
+    // im Deploy-Working-Dir; ein cd wuerde die Sim-Suite brechen (dort existiert
+    // release_path in den Einzel-Task-Tests nicht).
+    run($cmd);
+    writeln('patch:record — Patch in aeo_deploy_log erfasst.');
+})->desc('Erfasst das Deploy automatisch in der Patchhistorie (aeo_deploy_log)');
+
 function db_restore_hint(): void {
     $latestDump = trim((string) run("ls -t ~/backup_web_pre_*.sql 2>/dev/null | head -1 || true"));
     writeln("DB-HINWEIS: Code-Stand ALT, DB-Stand NEU (kein automatisches Restore).");
@@ -495,6 +516,7 @@ after('deploy:symlink', 'drush:deploy');
 after('drush:deploy', 'maintenance:off');
 after('maintenance:off', 'probe:post');
 after('probe:post', 'watchdog:post');
+after('watchdog:post', 'patch:record');
 
 // 5. NACH deploy:success (Ende des Default-Flows): Wartungsmodus AUS
 after('deploy:success', 'maintenance:off');
