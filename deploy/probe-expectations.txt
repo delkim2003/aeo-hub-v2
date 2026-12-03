@@ -14,7 +14,7 @@ tackle.*: 200 301 302 403
 path /de
 marker <main
 path /produkte
-marker page-header__title
+marker page__main
 path /produkte/alle
 marker views-row
 path /llms.txt
