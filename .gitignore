@@ -23,3 +23,6 @@ __pycache__/
 .oc-prompts/
 config/sync/aeo_sov.settings.yml
 audit/reports/
+
+# Build-Artefakte Berichte-Import (Content-Pipeline)
+berichte-content/
