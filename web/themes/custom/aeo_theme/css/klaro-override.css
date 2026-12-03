@@ -169,6 +169,23 @@
   color: #f7fbec !important;
 }
 
+/* DSB: Gleichwertigkeit auch geometrisch — identische Button-Hoehe je Kontext
+   (Border-Paritaet bei den gefuellten Buttons, alle Entscheidungs-Buttons
+   gleich hoch: Notice 52px, Modal 72px). */
+#klaro .cookie-notice .cn-buttons .cm-btn {
+  box-sizing: border-box;
+  min-height: 52px;
+}
+#klaro .cookie-modal .cm-footer .cm-btn,
+#klaro .cookie-modal .cm-footer .wc-decline-all,
+#klaro .wc-decline-all {
+  box-sizing: border-box;
+  min-height: 72px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 #klaro .cookie-modal .cm-modal.cm-klaro {
   background-color: #f7fbec;
   color: #181d14;
