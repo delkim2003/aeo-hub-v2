@@ -71,6 +71,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Patch-Metadaten brauchen die Historie (git diff gegen den letzten
+          # Deploy-Lauf) — ohne fetch-depth: 0 existiert HEAD~1 nicht und der
+          # Diff scheitert still (leere Metadaten, bewiesen Deploy 47062234261).
+          fetch-depth: 0
 
       # ─────────────────────────────────────────────────────────
       # PHP 8.5 Setup (SHA-Pin wie ci.yml)

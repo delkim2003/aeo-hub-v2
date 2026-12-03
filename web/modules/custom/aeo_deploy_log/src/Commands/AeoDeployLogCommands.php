@@ -42,6 +42,7 @@ final class AeoDeployLogCommands extends DrushCommands {
   #[CLI\Option(name: 'note', description: 'Kurzbeschreibung/Changelog.')]
   #[CLI\Option(name: 'commit', description: 'Git-Commit-Hash.')]
   #[CLI\Option(name: 'by', description: 'Ausgeführt von.')]
+  #[CLI\Option(name: 'skip-duplicate', description: 'Ueberspringt den Eintrag, wenn ein Patch mit gleichem git_commit + deployed_by existiert (Deploy-Kette).')]
   #[CLI\Usage(name: 'drush aeo-deploy-log:record --patch=PATCH-2026-12-03-001', description: 'Erfasst einen Deploy-Patch mit aktuellem Datum.')]
   #[CLI\Usage(name: 'drush adl:record --patch=PATCH-2026-12-03-001 --date=2026-12-03 --status=deployed --note="Bugfix" --commit=abc123 --by=philipp', description: 'Erfasst einen Deploy-Patch mit allen Metadaten.')]
   public function record(
@@ -53,6 +54,7 @@ final class AeoDeployLogCommands extends DrushCommands {
       'note' => '',
       'commit' => '',
       'by' => '',
+      'skip-duplicate' => '',
     ],
   ): void {
     try {
@@ -78,6 +80,21 @@ final class AeoDeployLogCommands extends DrushCommands {
           }
         }
         $patchNumber = sprintf('PATCH-%s-%03d', $today, $next);
+      }
+
+      // Idempotenz fuer die Deploy-Kette: gleicher Commit + Ausfuehrender =
+      // derselbe Deploy-Lauf (die Proben-Kette feuert doppelt, siehe Rezept).
+      if (($options['skip-duplicate'] ?? '') !== '') {
+        $dupStorage = $this->entityTypeManager->getStorage('deploy_patch');
+        $existing = $dupStorage->getQuery()->accessCheck(FALSE)
+          ->condition('git_commit', (string) ($options['commit'] ?? ''))
+          ->condition('deployed_by', (string) ($options['by'] ?? ''))
+          ->range(0, 1)
+          ->execute();
+        if ($existing !== []) {
+          $this->output()->writeln(sprintf('Patch zu Commit %s bereits erfasst — uebersprungen.', (string) ($options['commit'] ?? '')));
+          return;
+        }
       }
 
       $ts = $options['date'] !== NULL ? strtotime((string) $options['date']) : FALSE;
