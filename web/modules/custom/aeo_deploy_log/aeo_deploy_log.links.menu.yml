@@ -1,0 +1,5 @@
+aeo_deploy_log.collection:
+  title: 'Patchhistorie'
+  route_name: entity.deploy_patch.collection
+  parent: system.admin_reports
+  weight: 0

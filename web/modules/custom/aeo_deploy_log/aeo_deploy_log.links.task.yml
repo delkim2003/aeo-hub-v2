@@ -1,0 +1,20 @@
+aeo_deploy_log.collection:
+  title: 'Übersicht'
+  route_name: entity.deploy_patch.collection
+  base_route: entity.deploy_patch.collection
+  weight: -10
+
+aeo_deploy_log.canonical:
+  title: 'Ansehen'
+  route_name: entity.deploy_patch.canonical
+  base_route: entity.deploy_patch.canonical
+
+aeo_deploy_log.edit_form:
+  title: 'Bearbeiten'
+  route_name: entity.deploy_patch.edit_form
+  base_route: entity.deploy_patch.canonical
+
+aeo_deploy_log.delete_form:
+  title: 'Löschen'
+  route_name: entity.deploy_patch.delete_form
+  base_route: entity.deploy_patch.canonical
