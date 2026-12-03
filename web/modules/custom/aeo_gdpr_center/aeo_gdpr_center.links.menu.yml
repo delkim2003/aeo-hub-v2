@@ -1,0 +1,5 @@
+aeo_gdpr_center.overview:
+  title: 'Datenschutz-Center'
+  route_name: aeo_gdpr_center.overview
+  parent: system.admin
+  weight: 7

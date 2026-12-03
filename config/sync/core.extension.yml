@@ -5,6 +5,7 @@ module:
   aeo_challenges: 0
   aeo_deploy_log: 0
   aeo_feedback: 0
+  aeo_gdpr_center: 0
   aeo_hub: 0
   aeo_multihub: 0
   aeo_sov: 0
@@ -13,11 +14,13 @@ module:
   ai_ckeditor: 0
   ai_provider_openai: 0
   announcements_feed: 0
+  anonymizer: 0
   autosave_form: 0
   big_pipe: 0
   block: 0
   block_content: 0
   breakpoint: 0
+  checklistapi: 0
   ckeditor5: 0
   config: 0
   contact: 0
@@ -28,12 +31,16 @@ module:
   dblog: 0
   dynamic_page_cache: 0
   editor: 0
+  entity: 0
   entity_reference_revisions: 0
   field: 0
   field_ui: 0
   field_widget_actions: 0
   file: 0
   filter: 0
+  gdpr: 0
+  gdpr_fields: 0
+  gdpr_tasks: 0
   help: 0
   honeypot: 0
   hreflang: 0

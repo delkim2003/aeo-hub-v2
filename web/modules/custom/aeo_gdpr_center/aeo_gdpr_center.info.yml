@@ -1,0 +1,7 @@
+name: 'AEO Datenschutz-Center'
+description: 'Cockpit für DSGVO-Anfragen (gdpr_tasks): Übersicht, Fristen-Warnungen, Quick-Links, Audit-Log.'
+type: module
+package: AEO
+core_version_requirement: ^11
+dependencies:
+  - drupal:gdpr_tasks
