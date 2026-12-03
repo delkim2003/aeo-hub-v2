@@ -11,3 +11,17 @@ paths = [
   '''web/modules/contrib/.*/tests/''',
   '''\.lock$''',
 ]
+# Fehlalarm sourcegraph-access-token (03.12.2026, bewiesen): Research-Zitat-URL
+# mit 40-Hex-Gitea-Commit-Hash (docs/research/rollback-design-2025.md:651).
+# Beweis: Match == der Hash-Teil der URL, reines Hex(40), kein Token-Praefix.
+# Nur diese URL-Form ausgenommen — echte Sourcegraph-Tokens bleiben detektierbar.
+regexes = [
+  '''ngci\.encs\.concordia\.ca/gitea/CERC/s4occ/commit/[0-9a-f]{40}''',
+]
+# Zusaetzlich der Fund-Commit selbst (Allowlist-Regexes matchen den Secret-Wert,
+# nicht die umgebende URL — der Hash allein waere als Regex zu breit, 40-Hex =
+# Format echter GitHub-PATs). bd14127 = unveraenderlicher chore-Commit vom
+# 03.12.2026 (Docs/Verify-Skripte/Plan), dessen einziger Fund dieser Fehlalarm ist.
+commits = [
+  '''bd1412713e1d450d12ae779db2635f64922108dc''',
+]
