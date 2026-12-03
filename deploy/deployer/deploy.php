@@ -447,11 +447,16 @@ task('patch:record', function () {
         . ' --note=' . escapeshellarg($note)
         . ' --commit=' . escapeshellarg((string) substr($sha, 0, 8))
         . ' --by=' . escapeshellarg($actor);
-    // Kein explizites cd {{release_path}}: run() startet wie bei watchdog:post
-    // im Deploy-Working-Dir; ein cd wuerde die Sim-Suite brechen (dort existiert
-    // release_path in den Einzel-Task-Tests nicht).
-    run($cmd);
-    writeln('patch:record — Patch in aeo_deploy_log erfasst.');
+    // Soft-Fail: die Erfassung ist informativ — ein Fehler (z.B. Modul noch
+    // nicht installiert beim ERSTEN Deploy) darf NIEMALS den Deploy-Flow
+    // abbrechen oder einen Rollback ausloesen (Sim T24 hat genau das gezeigt).
+    try {
+        run($cmd);
+        writeln('patch:record — Patch in aeo_deploy_log erfasst.');
+    }
+    catch (\Throwable $e) {
+        writeln('::warning::patch:record fehlgeschlagen (kein Rollback): ' . $e->getMessage());
+    }
 })->desc('Erfasst das Deploy automatisch in der Patchhistorie (aeo_deploy_log)');
 
 function db_restore_hint(): void {
