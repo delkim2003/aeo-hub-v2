@@ -474,6 +474,35 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
           }
         }
       }
+      // Fallback 1: Lead-Bild field_image (File-Entity).
+      if ($imageUrl === '' && $node->hasField('field_image') && !$node->get('field_image')->isEmpty()) {
+        /** @var \Drupal\file\FileInterface|null $leadFile */
+        $leadFile = $node->get('field_image')->entity;
+        if ($leadFile !== NULL) {
+          $imageUrl = $this->fileUrlGenerator->generateAbsoluteString($leadFile->getFileUri());
+        }
+      }
+      // Fallback 2: erstes Body-Bild (data-src vor src, Lazy-Load-Platzhalter
+      // ueberspringen) — field_og_image ist bei Bestands-Blogs unbestueckt (0/24).
+      if ($imageUrl === '' && $node->hasField('body') && !$node->get('body')->isEmpty()) {
+        $bodyHtml = $node->get('body')->getValue()[0]['value'] ?? '';
+        $src = '';
+        if (preg_match('/<img[^>]+data-src="([^"]+)"/', $bodyHtml, $imgMatch)) {
+          $src = html_entity_decode($imgMatch[1]);
+        }
+        elseif (preg_match('/<img[^>]+src="([^"]+)"/', $bodyHtml, $imgMatch)) {
+          $src = html_entity_decode($imgMatch[1]);
+        }
+        if ($src !== '' && !str_starts_with($src, 'data:')) {
+          if (str_starts_with($src, 'http')) {
+            $imageUrl = $src;
+          }
+          else {
+            $front = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
+            $imageUrl = parse_url($front, PHP_URL_SCHEME) . '://' . parse_url($front, PHP_URL_HOST) . '/' . ltrim($src, '/');
+          }
+        }
+      }
 
       $authorData = NULL;
       if ($node->hasField('field_autor_reference') && !$node->get('field_autor_reference')->isEmpty()) {
