@@ -15,7 +15,6 @@ label: Gast
 weight: 0
 is_admin: false
 permissions:
-  - 'access content'
   - 'access site-wide contact form'
   - 'use text format restricted_html'
   - 'view media'
