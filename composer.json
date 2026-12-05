@@ -10,6 +10,24 @@
     },
     "repositories": [
         {
+            "type": "package",
+            "package": {
+                "name": "drupal/smtp",
+                "version": "1.4.0",
+                "type": "drupal-module",
+                "description": "SMTP Authentication Support (Constraint-Override: erlaubt PHPMailer 7 wie upstream dev-1.x)",
+                "license": "GPL-2.0-or-later",
+                "dist": {
+                    "type": "zip",
+                    "url": "https://ftp.drupal.org/files/projects/smtp-8.x-1.4.zip"
+                },
+                "require": {
+                    "drupal/core": "^9.5 || ^10 || ^11",
+                    "phpmailer/phpmailer": "^7.0.0 || ^6.6.3"
+                }
+            }
+        },
+        {
             "type": "composer",
             "url": "https://packages.drupal.org/8"
         }
@@ -40,7 +58,7 @@
         "drupal/security_review": "^3.1",
         "drupal/simple_sitemap": "^4.2",
         "drupal/smtp": "^1.4",
-        "phpmailer/phpmailer": "7.4.0 as 6.12.0",
+        "phpmailer/phpmailer": "^7.4",
         "drupal/twig_tweak": "^3.4",
         "drush/drush": "^13.7",
         "predis/predis": "^3.5",
