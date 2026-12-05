@@ -63,7 +63,11 @@ jobs:
 
       # Composer Audit + Validate
       - name: composer validate
-        run: composer validate --strict
+        # --no-check-publish: dieses composer.json ist ein Projekt, kein veroeffent-
+        # lichtes Composer-Paket. Der Security-Alias phpmailer '7.4.0 as 6.12.0'
+        # (8 Advisories gefixt, siehe Commit 2b7942c) ist ein dokumentierter Einzel-
+        # fall; Publish-Style-Checks (exakte Constraints) monieren jeden Inline-Alias.
+        run: composer validate --strict --no-check-publish
       # Audit mit 3 Versuchen: Repo-Rate-Limits/Timeouts sollen keinen False-RED
       # erzeugen (Netzwerk-Fehler != Code-Fehler), ein echtes Advisory schlaegt
       # trotzdem nach 3 Versuchen durch.
