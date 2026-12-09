@@ -23,12 +23,9 @@
         return;
       }
 
-      // Das zugehörige Textfeld im selben .text-format-wrapper finden
-      var wrapper = select.closest('.text-format-wrapper');
-      if (!wrapper) {
-        return;
-      }
-      var field = wrapper.querySelector('textarea[data-editor-active-text-format]');
+      // Das zugehörige Textfeld über Core-eigenes data-editor-for finden
+      // (identisch zu findFieldForFormatSelector in core/modules/editor/js).
+      var field = document.getElementById(select.getAttribute('data-editor-for') || '');
       if (!field) {
         return;
       }
