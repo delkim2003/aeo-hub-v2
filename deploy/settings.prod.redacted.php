@@ -988,3 +988,8 @@ $config['aeo_sov.settings']['scorer_model'] = 'z-ai/glm-5.3';
 $config['aeo_sov.settings']['n_repetitions'] = 1;
 $config['aeo_sov.settings']['max_answer_tokens'] = 4096;
 $config['aeo_sov.settings']['temperature'] = 0.7;
+
+// PERF-2026-12-11: Core-File-Cache (cache.backend.php, PhpBackend/MTimeProtectedFileStorage)
+// statt DB-Cache fuer alle Bins. Drupal-Standard-Mechanismus (CacheFactory liest
+// $settings['cache']['default']). Rollback: Block entfernen + drush cr.
+$settings['cache']['default'] = 'cache.backend.php';
