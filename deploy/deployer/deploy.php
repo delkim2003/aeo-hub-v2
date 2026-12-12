@@ -57,10 +57,14 @@ set('use_atomic_symlink', true);
 
 // ─── RETENTION ───────────────────────────────────────────────────────────────
 
-set('keep_releases', 5);
+// 3 Releases = current + 2 Rollback-Kandidaten (Quota-Vorfall 2026-12-12:
+// 5 x 363 MB Standing-Kosten waren zuviel fuer das W4Y-Webspace-Kontingent).
+set('keep_releases', 3);
 // Dump-Rotation (G7): eigener Retentionswert, damit die Kopplung an
 // keep_releases sichtbar ist (Audit-Fund R5: vorher hartcodiert tail -n +11).
-set('keep_dumps', 10);
+// 5 statt 10 (Quota-Vorfall 2026-12-12): 5 x 42 MB Standing reichen als
+// Rollback-Punkte; die Dailies liegen zudem offsite (w4y-daily-pull).
+set('keep_dumps', 5);
 
 // Release-Name = Timestamp (Deployer-Default waere der Zaehler "1", "2", ...)
 set('release_name', date('Ymd_His'));
