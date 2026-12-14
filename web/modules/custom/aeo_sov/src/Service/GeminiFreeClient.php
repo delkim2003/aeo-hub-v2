@@ -61,12 +61,11 @@ final class GeminiFreeClient {
     }
 
     $url = sprintf(
-      'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s',
+      'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent',
       $model,
-      $apiKey,
     );
 
-    $result = $this->doRequest($url, $body);
+    $result = $this->doRequest($url, $body, $apiKey);
 
     $this->cache->set($cid, $result['content'], time() + 604800);
 
@@ -76,7 +75,7 @@ final class GeminiFreeClient {
   /**
    * Executes an HTTP request with retry logic.
    */
-  private function doRequest(string $url, array $body, int $attempt = 0): array {
+  private function doRequest(string $url, array $body, string $apiKey, int $attempt = 0): array {
     /** @var \GuzzleHttp\ClientInterface $client */
     $client = $this->httpClientFactory->fromOptions([
       'timeout' => 120,
@@ -84,7 +83,10 @@ final class GeminiFreeClient {
 
     try {
       $response = $client->request('POST', $url, [
-        'headers' => ['Content-Type' => 'application/json'],
+        'headers' => [
+          'Content-Type' => 'application/json',
+          'x-goog-api-key' => $apiKey,
+        ],
         'body' => json_encode($body, JSON_THROW_ON_ERROR),
       ]);
 
@@ -117,7 +119,7 @@ final class GeminiFreeClient {
           '@msg' => $e->getMessage(),
         ]);
         sleep($sleep);
-        return $this->doRequest($url, $body, $attempt + 1);
+        return $this->doRequest($url, $body, $apiKey, $attempt + 1);
       }
 
       throw new \RuntimeException('Gemini API Fehler: ' . $e->getMessage(), 0, $e);
