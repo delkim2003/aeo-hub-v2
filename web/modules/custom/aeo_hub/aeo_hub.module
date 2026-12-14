@@ -320,7 +320,7 @@ function aeo_hub_token_info() {
   ];
   $info['tokens']['node']['aeo_meta_description'] = [
     'name' => t('Meta-Description (generiert)'),
-    'description' => t('Fallback-Kette: field_aeo_answer -> Shopify-Body -> Titel+Preis; auf 160 Zeichen gekürzt.'),
+    'description' => t('Fallback-Kette: field_aeo_answer -> body -> Titel+Preis+Hub; auf 160 Zeichen gekuerzt. Der gespiegelte Shop-Text (field_shopify_body_html) ist bewusst ausgeschlossen.'),
   ];
   return $info;
 }
@@ -357,7 +357,11 @@ function aeo_hub_tokens($type, array $tokens, array $data, array $options, Bubbl
 }
 
 /**
- * Baut die Meta-Description: field_aeo_answer -> Shopify-Body -> Titel+Preis.
+ * Baut die Meta-Description: field_aeo_answer -> body -> Titel+Preis+Hub.
+ *
+ * Der gespiegelte Shop-Text (field_shopify_body_html) ist bewusst NICHT Teil
+ * der Kette: er wuerde die Meta-Description der Hub-Produktseite identisch
+ * mit der Shop-PDP machen (Kanibalisierungs-Fund SEO-3, 14.12.2026).
  */
 function _aeo_hub_meta_description(NodeInterface $node): string {
   if ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
@@ -366,7 +370,7 @@ function _aeo_hub_meta_description(NodeInterface $node): string {
       return _aeo_hub_trim_description($text);
     }
   }
-  foreach (['field_shopify_body_html', 'body'] as $field) {
+  foreach (['body'] as $field) {
     if ($node->hasField($field) && !$node->get($field)->isEmpty()) {
       $raw = $node->get($field)->first()->value ?? '';
       $text = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $raw)));
@@ -379,9 +383,7 @@ function _aeo_hub_meta_description(NodeInterface $node): string {
   if ($node->hasField('field_shopify_price') && !$node->get('field_shopify_price')->isEmpty()) {
     $parts[] = number_format((float) $node->get('field_shopify_price')->value, 2, ',', ' ') . ' €';
   }
-  if ($node->hasField('field_shopify_vendor') && !$node->get('field_shopify_vendor')->isEmpty()) {
-    $parts[] = (string) $node->get('field_shopify_vendor')->value;
-  }
+  $parts[] = 'Details im Watercraft Hub';
   return _aeo_hub_trim_description(implode(' — ', $parts));
 }
 

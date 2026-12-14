@@ -846,6 +846,19 @@ function aeo_multihub_metatags_alter(array &$metatags, array &$context): void {
   }
 
   $entity = $context['entity'] ?? NULL;
+
+  // ── Produktseiten: Meta-Title mit Hub-Suffix (SEO-3, 14.12.2026) ──
+  // Der Default '[node:title] | [site:name]' kollidiert mit dem Shop-PDP-
+  // Title (gleicher Produktname). Erzwungener Suffix unterscheidet die
+  // SERP-Darstellung; individuelle Product-Titles waeren hier zu
+  // priorisieren, falls je gewuenscht.
+  if ($entity instanceof NodeInterface && $entity->bundle() === 'product') {
+    $hubTitle = $entity->getTitle() . ' | Watercraft Hub';
+    $metatags['title'] = $hubTitle;
+    $metatags['og_title'] = $hubTitle;
+    $metatags['twitter_cards_title'] = $hubTitle;
+  }
+
   // Front-/Landing-Pages = hub-spezifische Surfaces → self-canonical
   // (Amendment zu WAITING 302, SEO-Audit 31.10.2026). Pfad-Check wie in
   // HubFrontPageSubscriber ('/', '/de', '/en' …) plus Hub-Frontpage-Knoten —
