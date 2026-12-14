@@ -6,7 +6,10 @@ namespace Drupal\aeo_teamer_terms\Plugin\Block;
 
 use Drupal\aeo_teamer_terms\Entity\TeamerTermin;
 use Drupal\Component\Utility\Html;
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Access\CsrfTokenGenerator;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Render\Markup;
@@ -57,11 +60,18 @@ final class NextTermineBlock extends BlockBase implements ContainerFactoryPlugin
   /**
    * {@inheritdoc}
    */
+  public function blockAccess(AccountInterface $account): AccessResultInterface {
+    return AccessResult::allowedIfHasPermission($account, 'view teamer terms');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function build(): array {
     $now = date('Y-m-d\TH:i:s', \Drupal::time()->getRequestTime());
     $storage = \Drupal::entityTypeManager()->getStorage('teamer_termin');
     $ids = $storage->getQuery()
-      ->accessCheck(FALSE)
+      ->accessCheck(TRUE)
       ->condition('datum', $now, '>=')
       ->sort('datum', 'ASC')
       ->range(0, 5)

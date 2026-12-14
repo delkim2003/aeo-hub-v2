@@ -52,6 +52,9 @@ aeo_hub.shopify_webhook:
   defaults:
     _controller: 'Drupal\aeo_hub\Controller\ShopifyWebhookController::receive'
   requirements:
+    # Intentional: Webhook-Auth erfolgt per X-Shopify-Hmac-Sha256 (hash_equals)
+    # im Controller, dazu Flood-Rate-Limit und POST-only (methods). Zusaetzliche
+    # Route-Access-Pruefung wuerde den Request-Body doppelt lesen muessen.
     _access: 'TRUE'
   methods: [POST]
   options:
