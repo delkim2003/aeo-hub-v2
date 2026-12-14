@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Form;
 
+use Drupal\aeo_challenges\Exception\CreditRedeemException;
 use Drupal\aeo_challenges\Service\CreditServiceInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Component\Utility\Xss;
@@ -144,9 +145,12 @@ final class RewardRedeemForm extends FormBase {
         '%id' => $redemption->id(),
       ]));
     }
+    catch (CreditRedeemException $e) {
+      $this->messenger()->addError($e->getMessage());
+    }
     catch (\Throwable $e) {
       \Drupal::service('logger.channel.aeo_challenges')->error('Credit redeem fehlgeschlagen: @msg', ['@msg' => $e->getMessage()]);
-      $this->messenger()->addError($e->getMessage());
+      $this->messenger()->addError($this->t('Die Einloesung ist fehlgeschlagen. Bitte spaeter erneut versuchen.'));
     }
 
     $form_state->setRedirect('aeo_challenges.teamer_redeem');

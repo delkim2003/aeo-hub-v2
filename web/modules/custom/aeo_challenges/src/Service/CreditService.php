@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Service;
 
+use Drupal\aeo_challenges\Exception\CreditRedeemException;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
@@ -272,20 +273,20 @@ final class CreditService implements CreditServiceInterface {
    * @return \Drupal\Core\Entity\EntityInterface
    *   The team_redemption entity.
    *
-   * @throws \Exception
+   * @throws \Drupal\aeo_challenges\Exception\CreditRedeemException
    *   If the reward does not exist or the user has insufficient credits.
    */
   public function redeemCredits(int $userId, int $rewardId, int $cost): EntityInterface {
     $rewardStorage = $this->entityTypeManager->getStorage('team_reward');
     $reward = $rewardStorage->load($rewardId);
     if (!$reward) {
-      throw new \Exception('Reward nicht verfuegbar');
+      throw new CreditRedeemException('Reward nicht verfuegbar');
     }
     /** @var \Drupal\aeo_challenges\Entity\TeamReward $reward */
 
     $isActive = $reward->get('is_active')->value;
     if ($isActive !== NULL && !$isActive) {
-      throw new \Exception('Reward nicht verfuegbar');
+      throw new CreditRedeemException('Reward nicht verfuegbar');
     }
 
     $rewardCost = (int) $reward->get('credits_cost')->value;
@@ -299,7 +300,7 @@ final class CreditService implements CreditServiceInterface {
       ->range(0, 1)
       ->execute();
     if (!empty($existingIds)) {
-      throw new \Exception('Einloesung bereits offen');
+      throw new CreditRedeemException('Einloesung bereits offen');
     }
 
     $transaction = $this->database->startTransaction('aeo_challenges_redeem');
@@ -307,7 +308,7 @@ final class CreditService implements CreditServiceInterface {
       $this->database->query('SELECT name FROM users_field_data WHERE uid = :uid FOR UPDATE', [':uid' => $userId])->fetchField();
       $balance = $this->getBalance($userId);
       if ($balance < $rewardCost) {
-        throw new \Exception('Zu wenig Guthaben (' . $balance . ' von ' . $rewardCost . ')');
+        throw new CreditRedeemException('Zu wenig Guthaben (' . $balance . ' von ' . $rewardCost . ')');
       }
 
       $redemption = $redemptionStorage->create([

@@ -26,10 +26,12 @@ final class AnswerController extends ControllerBase {
    * Creates an instance of the controller.
    */
   public static function create(ContainerInterface $container): static {
-    return new static(
+    $instance = new static(
       $container->get('csrf_token'),
       $container->get('aeo_hub.answer_generator'),
     );
+    $instance->setLoggerFactory($container->get('logger.factory'));
+    return $instance;
   }
 
   /**
@@ -72,7 +74,8 @@ final class AnswerController extends ControllerBase {
       return new JsonResponse(['answer' => $answer]);
     }
     catch (\Throwable $e) {
-      return new JsonResponse(['error' => $e->getMessage()], 500);
+      $this->getLogger('aeo_hub')->error('Answer generation failed: @message', ['@message' => $e->getMessage()]);
+      return new JsonResponse(['error' => 'Answer generation failed'], 500);
     }
   }
 
@@ -102,7 +105,8 @@ final class AnswerController extends ControllerBase {
       return new JsonResponse(['answer' => $answer]);
     }
     catch (\Throwable $e) {
-      return new JsonResponse(['error' => $e->getMessage()], 500);
+      $this->getLogger('aeo_hub')->error('Answer generation from form data failed: @message', ['@message' => $e->getMessage()]);
+      return new JsonResponse(['error' => 'Answer generation failed'], 500);
     }
   }
 
