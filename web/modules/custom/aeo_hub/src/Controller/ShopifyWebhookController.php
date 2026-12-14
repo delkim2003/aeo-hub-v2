@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_hub\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Flood\FloodInterface;
 use Drupal\Core\Queue\QueueFactory;
 use Drupal\aeo_hub\Service\ShopifyImportServiceInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -19,6 +20,7 @@ final class ShopifyWebhookController extends ControllerBase {
   public function __construct(
     private readonly ShopifyImportServiceInterface $shopifyImport,
     private readonly QueueFactory $queueFactory,
+    private readonly FloodInterface $flood,
   ) {}
 
   /**
@@ -28,6 +30,7 @@ final class ShopifyWebhookController extends ControllerBase {
     $instance = new static(
       $container->get('aeo_hub.shopify_import'),
       $container->get('queue'),
+      $container->get('flood'),
     );
     $instance->setLoggerFactory($container->get('logger.factory'));
     $instance->entityTypeManager = $container->get('entity_type.manager');
@@ -41,10 +44,10 @@ final class ShopifyWebhookController extends ControllerBase {
     // Rate limiting: max 120 requests per minute per client IP.
     // High threshold to accommodate Shopify retries.
     $ip = $request->getClientIp();
-    if (!\Drupal::flood()->isAllowed('aeo_shopify_webhook', 120, 60, $ip)) {
+    if (!$this->flood->isAllowed('aeo_shopify_webhook', 120, 60, $ip)) {
       return new JsonResponse(['error' => 'Too many requests'], 429);
     }
-    \Drupal::flood()->register('aeo_shopify_webhook', 60, $ip);
+    $this->flood->register('aeo_shopify_webhook', 60, $ip);
     // Route restricted to POST via routing YAML; explicit guard for D11.4 method-check bypass.
     if (!$request->isMethod('POST')) {
       return new JsonResponse(['error' => 'Method not allowed'], 405);

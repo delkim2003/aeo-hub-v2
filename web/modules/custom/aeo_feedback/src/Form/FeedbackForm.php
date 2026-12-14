@@ -7,6 +7,7 @@ namespace Drupal\aeo_feedback\Form;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Flood\FloodInterface;
 use Drupal\Core\Url;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -31,14 +32,23 @@ final class FeedbackForm extends FormBase {
   private LoggerInterface $logger;
 
   /**
+   * The flood service for rate limiting.
+   *
+   * @var \Drupal\Core\Flood\FloodInterface
+   */
+  private FloodInterface $flood;
+
+  /**
    * Constructs a FeedbackForm.
    */
   public function __construct(
     EntityTypeManagerInterface $entity_type_manager,
     LoggerInterface $logger,
+    FloodInterface $flood,
   ) {
     $this->entityTypeManager = $entity_type_manager;
     $this->logger = $logger;
+    $this->flood = $flood;
   }
 
   /**
@@ -48,6 +58,7 @@ final class FeedbackForm extends FormBase {
     return new self(
       $container->get('entity_type.manager'),
       $container->get('logger.channel.aeo_feedback'),
+      $container->get('flood'),
     );
   }
 
@@ -61,6 +72,7 @@ final class FeedbackForm extends FormBase {
     $c = \Drupal::getContainer();
     $this->entityTypeManager = $c->get('entity_type.manager');
     $this->logger = $c->get('logger.channel.aeo_feedback');
+    $this->flood = $c->get('flood');
   }
 
   /**
@@ -111,6 +123,20 @@ final class FeedbackForm extends FormBase {
     ];
 
     return $form;
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * @param array<mixed> $form
+   *   The form structure.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state.
+   */
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
+    if (!$this->flood->isAllowed('aeo_feedback_form', 5, 3600)) {
+      $form_state->setErrorByName('message', $this->t('Zu viele Anfragen. Bitte spaeter noch einmal versuchen.'));
+    }
   }
 
   /**
@@ -166,6 +192,9 @@ final class FeedbackForm extends FormBase {
       'created' => $now,
     ]);
     $feedback->save();
+
+    // Rate-Limit: 5 Eintraege pro Stunde und Client.
+    $this->flood->register('aeo_feedback_form', 3600);
 
     // Send mail notification.
     $mail_params = [
