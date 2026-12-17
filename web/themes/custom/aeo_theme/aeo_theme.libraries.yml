@@ -21,7 +21,7 @@ feature-section:
     - core/drupal
 
 klaro-consent:
-  version: 0.7.59
+  version: 0.7.60
   css:
     theme:
       js/vendor/klaro.css: {}

@@ -83,6 +83,56 @@ window.klaroConfig = {
   var klaro = null;
   var attached = false;
 
+  // Schatten-Angleichung (Cookie-Haertung): wenn mehrere klaro-Cookies mit
+  // unterschiedlichen Werten sichtbar sind (z.B. alter Host-only-Cookie + neuer
+  // Domain-Cookie), liest Klaro immer den ERSTEN/AELTESTEN — der frischeste
+  // Accept klebt dann nie. Alle Pfad-/Domain-Varianten werden hier auf den
+  // vollstaendigsten Wert (meiste Service-Keys der aktuellen Config = nie
+  // aelter als unvollstaendige Werte) angeglichen.
+  try {
+    var __wcRaws = [];
+    document.cookie.split('; ').forEach(function (c) {
+      if (c.indexOf('klaro=') === 0) { __wcRaws.push(c.slice(6)); }
+    });
+    var __wcDistinct = [];
+    __wcRaws.forEach(function (r) {
+      if (__wcDistinct.indexOf(r) === -1) { __wcDistinct.push(r); }
+    });
+    if (__wcDistinct.length > 1) {
+      var __wcServices = (window.klaroConfig && window.klaroConfig.services) ? window.klaroConfig.services : [];
+      var __wcBest = __wcDistinct[0];
+      var __wcBestScore = -1;
+      __wcDistinct.forEach(function (r) {
+        var score = 0;
+        try {
+          var obj = JSON.parse(decodeURIComponent(r));
+          __wcServices.forEach(function (s) {
+            if (Object.prototype.hasOwnProperty.call(obj, s.name)) { score++; }
+          });
+        } catch (e2) {}
+        if (score > __wcBestScore) { __wcBestScore = score; __wcBest = r; }
+      });
+      var __wcVal = 'klaro=' + __wcBest + '; Max-Age=15552000; path=';
+      ['/', '/de', '/de/', window.location.pathname].forEach(function (p) {
+        document.cookie = __wcVal + p;
+        if (/(^|\.)watercraft-fishing\.com$/.test(window.location.hostname)) {
+          document.cookie = __wcVal + p + '; domain=.watercraft-fishing.com';
+          document.cookie = __wcVal + p + '; domain=watercraft-fishing.com';
+        }
+      });
+      if (__wcRaws[0] !== __wcBest) {
+        // Klaro wuerde den Alt-Wert lesen: einmalig neu laden (Schleifen-Schutz).
+        if (!window.sessionStorage || sessionStorage.getItem('wcKlaroVariantsReloading') !== '1') {
+          if (window.sessionStorage) { sessionStorage.setItem('wcKlaroVariantsReloading', '1'); }
+          window.location.reload();
+        }
+      }
+    }
+    else if (window.sessionStorage && __wcDistinct.length === 1) {
+      sessionStorage.removeItem('wcKlaroVariantsReloading');
+    }
+  } catch (e) {}
+
   function syncMatomoConsent() {
     if (!window._paq || !window.klaro) {
       return;
@@ -585,7 +635,6 @@ window.klaroConfig = {
             if (!isDecision) { return; }
             window.setTimeout(function () {
               try {
-                if (/(?:^|;\s*)klaro=/.test(document.cookie)) { return; }
                 var mgr = window.klaro ? window.klaro.getManager() : null;
                 if (!mgr || !mgr.consents) { return; }
                 // Quelle der Wahrheit = manager.consents (deckt Accept, Decline UND
