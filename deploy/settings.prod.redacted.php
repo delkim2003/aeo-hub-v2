@@ -936,7 +936,6 @@ if (is_file($_envFile)) {
   }
 }
 if ($key = getenv('[REDACTED]')) {
-  $config['aeo_hub.settings']['deepseek_api_key'] = $key;
 }
 if ($key = getenv('[REDACTED]')) {
   $config['aeo_hub.settings']['shopify_api_key'] = $key;
@@ -975,7 +974,7 @@ if ($key = getenv('[REDACTED]')) {
 
 // AEO Hub LLM-Config (Modelle — deploy-fest, ueberlebt config:import; Keys weiterhin aus .env)
 $config['aeo_hub.settings']['chat_model'] = 'z-ai/glm-5.3';
-$config['aeo_hub.settings']['chat_max_tokens'] = 2500;
+$config['aeo_hub.settings']['chat_max_tokens'] = 4000;
 
 // AEO SoV-Config (deploy-fest; Engines ueber OpenRouter — kein Google-Key noetig)
 $config['aeo_sov.settings']['engines'] = [
@@ -993,3 +992,6 @@ $config['aeo_sov.settings']['temperature'] = 0.7;
 // statt DB-Cache fuer alle Bins. Drupal-Standard-Mechanismus (CacheFactory liest
 // $settings['cache']['default']). Rollback: Block entfernen + drush cr.
 $settings['cache']['default'] = 'cache.backend.php';
+
+// M3 (Chatbot-Audit 2026-12-17): LLM-API-Key aus Config in settings.php verlegt.
+$settings['aeo_llm_api_key'] = '[REDACTED]';

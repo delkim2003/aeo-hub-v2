@@ -6,6 +6,7 @@ namespace Drupal\aeo_hub\Form;
 
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Site\Settings;
 
 /**
  * Configure AEO Hub settings.
@@ -163,10 +164,14 @@ final class SettingsForm extends ConfigFormBase {
    *   A render array for the field description.
    */
   private function buildKeyStatus(?string $key): array {
+    $hasSettingsKey = ((string) Settings::get('aeo_llm_api_key', '')) !== '';
     $hasOpenRouter = !empty(getenv('OPENROUTER_API_KEY'));
     $hasDeepSeekEnv = !empty(getenv('DEEPSEEK_API_KEY'));
     $hasConfigKey = !empty($key);
 
+    if ($hasSettingsKey) {
+      return ['#markup' => '<span style="color:#2e7d32;font-weight:bold;">✅ API-Key konfiguriert (settings.php: aeo_llm_api_key)</span><br><span style="color:#666;">Answer-Generierung und KI-Chat laufen über OpenRouter. Dieser Key wird NICHT in der Config gespeichert.</span>'];
+    }
     if ($hasOpenRouter) {
       return ['#markup' => '<span style="color:#2e7d32;font-weight:bold;">✅ API-Key konfiguriert (OPENROUTER_API_KEY aus .env — OpenRouter/Mistral, EU)</span><br><span style="color:#666;">Answer-Generierung und KI-Chat laufen über OpenRouter. Dieser Key wird NICHT in der Config gespeichert.</span>'];
     }
