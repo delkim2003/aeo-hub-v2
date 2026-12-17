@@ -705,7 +705,7 @@ final class AeoChatService implements AeoChatServiceInterface {
     return [
       'answer' => $answer,
       'sources' => $sources,
-      'tokens_used' => (int) ($response['tokens_used'] ?? 0),
+      'tokens_used' => (int) ($response['usage']['total_tokens'] ?? 0),
     ];
   }
 
