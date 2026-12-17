@@ -705,7 +705,9 @@ final class AeoChatService implements AeoChatServiceInterface {
     return [
       'answer' => $answer,
       'sources' => $sources,
-      'tokens_used' => (int) ($response['usage']['total_tokens'] ?? 0),
+      // LlmClient::chat() liefert tokens_used als Top-Level-Key (bereits aus
+      // usage.total_tokens berechnet) — KEIN usage-Array im Return.
+      'tokens_used' => (int) ($response['tokens_used'] ?? 0),
     ];
   }
 
