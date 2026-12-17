@@ -76,8 +76,9 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       : 0.0;
     $avgAnswerLength = (int) round((float) ($totals['avg_len'] ?? 0));
     $totalTokens = (int) ($totals['total_tokens'] ?? 0);
-    // Geschaetzte Kosten (Mistral/OpenRouter, ~0,5 EUR je 1M Token; Default).
-    $cost = round($totalTokens / 1000000 * 0.5, 2);
+    // B3: Modellabhängiger Mischpreis statt Festpreis. GLM 5.3 (OpenRouter-
+    // Katalog 17.12.2026): prompt $0,07/M, completion $1,4/M; Mischung ~85/15.
+    $cost = round($totalTokens / 1000000 * 0.27, 2);
 
     $dailyRaw = $this->database->query(
       "SELECT FROM_UNIXTIME(timestamp, '%Y-%m-%d') AS date, COUNT(*) AS cnt FROM {aeo_chat_log} WHERE timestamp >= :start AND timestamp <= :end GROUP BY date ORDER BY date ASC",

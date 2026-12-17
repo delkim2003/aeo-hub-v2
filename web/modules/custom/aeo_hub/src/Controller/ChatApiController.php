@@ -99,6 +99,9 @@ final class ChatApiController extends ControllerBase {
     }
 
     $body = json_decode($request->getContent(), TRUE);
+    if (!is_array($body)) {
+      return new JsonResponse(['error' => 'Invalid JSON body'], 400);
+    }
     $question = strip_tags(trim((string) ($body['question'] ?? '')));
     if ($question === '' || mb_strlen($question) > 300) {
       return new JsonResponse(['error' => 'Invalid question'], 400);
@@ -111,10 +114,10 @@ final class ChatApiController extends ControllerBase {
     // Prevents debug/test sessions from filling the flood table.
     if (!(PHP_SAPI === 'cli' || $this->isPrivateIp($ip))) {
       $floodKey = 'aeo_chat_' . $clientKey;
-      if (!$this->flood->isAllowed($floodKey, 3, 30)) {
+      if (!$this->flood->isAllowed($floodKey, 3, 1800)) {
         return new JsonResponse(['error' => 'Too many requests'], 429);
       }
-      $this->flood->register($floodKey, 30);
+      $this->flood->register($floodKey, 1800);
 
       $minuteKey = 'aeo_chat_global_minute_' . date('YmdHi');
       $minuteCount = (int) $this->state->get($minuteKey, 0);
@@ -207,7 +210,13 @@ final class ChatApiController extends ControllerBase {
       return new JsonResponse(['error' => 'An internal error occurred.'], 500);
     }
 
-    $tokens = max(1, (int) (mb_strlen($question) / 4));
+    // M1: Echte Token-Zahl aus der LLM-Response zaehlen; nur bei fehlendem
+    // Wert auf die Groessen-Schaetzung der Frage zurueckfallen.
+    $tokens = (int) ($result['tokens_used'] ?? 0);
+    unset($result['tokens_used']);
+    if ($tokens <= 0) {
+      $tokens = max(1, (int) (mb_strlen($question) / 4));
+    }
     $this->budget->increment($clientKey, $tokens);
 
     // Fallback/Degradierung erkennen: generateAnswer() liefert 'degraded' => TRUE,

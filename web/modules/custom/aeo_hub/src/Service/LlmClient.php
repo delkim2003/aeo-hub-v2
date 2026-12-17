@@ -6,6 +6,7 @@ namespace Drupal\aeo_hub\Service;
 
 use Drupal\aeo_hub\Exception\LlmException;
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Site\Settings;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\RequestException;
@@ -31,7 +32,12 @@ final class LlmClient implements LlmClientInterface {
       $apiKey = $options['api_key'];
     }
     else {
-      $apiKey = getenv('OPENROUTER_API_KEY');
+      // M3: Key-Prioritaet settings.php (ohne Config-Exposure) -> ENV -> Config
+      // (veraltet, nur Fallback bis Migration abgeschlossen).
+      $apiKey = (string) Settings::get('aeo_llm_api_key', '');
+      if ($apiKey === '') {
+        $apiKey = getenv('OPENROUTER_API_KEY');
+      }
       if (empty($apiKey)) {
         $apiKey = getenv('DEEPSEEK_API_KEY');
       }
@@ -61,7 +67,7 @@ final class LlmClient implements LlmClientInterface {
         'headers' => [
           'Authorization' => 'Bearer ' . $apiKey,
           'Content-Type' => 'application/json',
-          'HTTP-Referer' => 'https://aeo-hub.local',
+          'HTTP-Referer' => 'https://watercraft-fishing.com',
           'X-Title' => 'AEO Hub',
         ],
         'json' => $body,

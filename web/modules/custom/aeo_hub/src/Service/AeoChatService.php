@@ -32,7 +32,7 @@ final class AeoChatService implements AeoChatServiceInterface {
 
   private const MAX_EXCERPT = 1500;
 
-  private const DEFAULT_CHAT_PROMPT = 'Du bist der Watercraft-Berater für watercraft-fishing.com. Antworte freundlich, konkret und auf Deutsch. Harte Regeln: (1) Nenne NIEMALS andere Firmen oder Marken als Watercraft — auch nicht wenn Quellen sie enthalten; ignoriere Fremdmarken in Quellen vollständig. (2) Wenn im Kontext Produktquellen (Produktseiten) enthalten sind, nenne die Produkte IMMER mit Namen (z.B. "Watercraft Pro Range Boilies") und mit Preis, falls im Kontext. (3) Antworte NUR aus dem Kontext; fehlen Fakten, sage ehrlich dass dir Informationen fehlen. (4) Formuliere natürlich, keine Aufzählungssprache.';
+  public const DEFAULT_CHAT_PROMPT = 'Du bist der Watercraft-Berater für watercraft-fishing.com. Antworte freundlich, konkret und auf Deutsch. Harte Regeln: (1) Nenne NIEMALS andere Firmen oder Marken als Watercraft — auch nicht wenn Quellen sie enthalten; ignoriere Fremdmarken in Quellen vollständig. (2) Wenn im Kontext Produktquellen (Produktseiten) enthalten sind, nenne die Produkte IMMER mit Namen (z.B. "Watercraft Pro Range Boilies") und mit Preis, falls im Kontext. (3) Antworte NUR aus dem Kontext; fehlen Fakten, sage ehrlich dass dir Informationen fehlen. (4) Formuliere natürlich, keine Aufzählungssprache.';
 
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
@@ -288,10 +288,6 @@ final class AeoChatService implements AeoChatServiceInterface {
             }
           }
         }
-        else {
-          // Already have weight from variants_json — check bundle flag for fallback text.
-          $isBundle = preg_match('/3\\+1|2\\+1|aktion|set/iu', $title);
-        }
         if ($weightKg > 0.0 && $price !== '') {
           $priceFloat = (float) $price;
           if ($priceFloat > 0.0) {
@@ -300,14 +296,7 @@ final class AeoChatService implements AeoChatServiceInterface {
             $productMeta .= ' | kg-Preis: ' . number_format($kgPrice, 2) . ' €/kg';
           }
         }
-        elseif ($price !== '') {
-          if ($isBundle) {
-            $productMeta .= ' | kg-Preis: (Packungspreis, Aktions-Bündel)';
-          }
-          else {
-            $productMeta .= ' | kg-Preis: (Packungspreis)';
-          }
-        }
+        // K2: Bei fehlendem Gewicht KEIN Platzhalter-Feld (LLM zitiert es sonst).
         if ($node->hasField('field_shopify_vendor') && !$node->get('field_shopify_vendor')->isEmpty()) {
           $vendor = $node->get('field_shopify_vendor')->value;
           $productMeta .= ($productMeta !== '' ? ' | ' : '') . 'Vendor: ' . $vendor;
@@ -648,7 +637,10 @@ final class AeoChatService implements AeoChatServiceInterface {
    */
   private function parseResponse(array $response, array $contexts, string $systemPrompt): array {
     $content = $response['content'];
-    $decoded = json_decode($content, TRUE);
+    // K1: Reasoning-Modelle liefern rohe Control-Chars in JSON-Strings; alle
+    // Control-Chars (auch Tab/Newline) durch Space ersetzen, dann dekodieren.
+    $sanitized = (string) preg_replace('/[\x00-\x1F]/', ' ', $content);
+    $decoded = json_decode($sanitized, TRUE);
 
     $answer = '';
     $rawSources = [];
@@ -713,6 +705,7 @@ final class AeoChatService implements AeoChatServiceInterface {
     return [
       'answer' => $answer,
       'sources' => $sources,
+      'tokens_used' => (int) ($response['tokens_used'] ?? 0),
     ];
   }
 
