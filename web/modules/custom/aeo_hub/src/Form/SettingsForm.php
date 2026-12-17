@@ -36,12 +36,15 @@ final class SettingsForm extends ConfigFormBase {
     $keyStatus = $this->buildKeyStatus($key);
 
     $form['deepseek_api_key'] = [
-      '#type' => 'textfield',
+      // B1: Key nie als Klartext-Prefill rendern (sonst im HTML sichtbar).
+      '#type' => 'password',
       '#title' => $this->t('API-Key (LLM-Override)'),
-      '#default_value' => $key,
-      '#config_target' => 'aeo_hub.settings:deepseek_api_key',
-      '#description' => $keyStatus,
-      '#attributes' => ['autocomplete' => 'off'],
+      '#default_value' => '',
+      '#description' => [
+        'status' => $keyStatus,
+        'hint' => ['#markup' => '<br>' . $this->t('Neuen Key eingeben zum Ersetzen; leer lassen, um den aktuellen zu behalten. Bevorzugter Ablageort: settings.php (aeo_llm_api_key).')],
+      ],
+      '#attributes' => ['autocomplete' => 'new-password'],
     ];
 
     $form['system_prompt'] = [
@@ -110,6 +113,8 @@ final class SettingsForm extends ConfigFormBase {
 
     $key = $form_state->getValue('deepseek_api_key');
     if (!empty($key)) {
+      // B1: Key nur bei neuer Eingabe speichern (leer lassen = unveraendert).
+      $this->config('aeo_hub.settings')->set('deepseek_api_key', $key)->save();
       try {
         $result = $this->validateDeepSeekKey($key);
         switch ($result['status']) {
