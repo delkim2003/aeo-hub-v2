@@ -1573,12 +1573,12 @@ function aeo_theme_preprocess_page__contact(array &$variables): void {
     // Form nicht verfügbar — leere Section.
   }
 
-  // Kontaktdaten (Quelle: RRS GmbH Impressum, Stand 04.11.2026).
+  // Kontaktdaten (Quelle: RRS Fishing GmbH Impressum, Stand 17.12.2026).
   $variables['contact_email'] = 'office@watercraft-fishing.com';
   $variables['contact_phone'] = '+43 3136 61878';
   $variables['contact_address'] = [
-    'RRS GmbH',
-    'Gadystrasse 5',
+    'RRS Fishing GmbH',
+    'Gadystraße 5',
     '8501 Lieboch, Österreich',
   ];
   $variables['contact_social'] = [
