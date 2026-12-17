@@ -83,6 +83,37 @@ window.klaroConfig = {
   var klaro = null;
   var attached = false;
 
+  // NodeList.forEach-Polyfill (aeltere Browser, z.B. IE11) — sonst bricht der
+  // gesamte Consent-Mechanismus an querySelectorAll(...).forEach still.
+  if (window.NodeList && NodeList.prototype && !NodeList.prototype.forEach) {
+    NodeList.prototype.forEach = Array.prototype.forEach;
+  }
+
+  // HTML-Escaping fuer das Diagnose-Panel (?cd=1) — Cookie-Werte und
+  // UserAgent sind nicht vertrauenswuerdig (DOM-XSS-Fund Runde 2).
+  function wcEsc(s) {
+    return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  // Zentraler Cookie-Schreibblock (EIN Muster fuer alle Stellen; vorher 5x
+  // dupliziert mit abweichenden Pfad-/Domain-Mustern). Schreibt Host-only UND
+  // Domain-Variante (zwei echte Cookie-Slots — Domain .x == x laut RFC 6265),
+  // Pfade inkl. aktuellem Pfad, SameSite=Lax explizit. value = roher
+  // URL-kodierter Consent-String; maxAge 0 = loeschen.
+  function wcWriteKlaro(value, maxAge) {
+    var age = (maxAge === 0) ? 0 : 15552000;
+    var attr = 'klaro=' + value + '; Max-Age=' + age + '; path=';
+    var isWfc = /(^|\.)watercraft-fishing\.com$/.test(window.location.hostname);
+    ['/', '/de', '/de/', window.location.pathname].forEach(function (p) {
+      document.cookie = attr + p + '; SameSite=Lax';
+      if (isWfc) {
+        document.cookie = attr + p + '; domain=.watercraft-fishing.com; SameSite=Lax';
+      }
+    });
+  }
+
   // Schatten-Angleichung (Cookie-Haertung): wenn mehrere klaro-Cookies mit
   // unterschiedlichen Werten sichtbar sind (z.B. alter Host-only-Cookie + neuer
   // Domain-Cookie), liest Klaro immer den ERSTEN/AELTESTEN — der frischeste
@@ -129,7 +160,9 @@ window.klaroConfig = {
               });
             }
           } catch (e2) {
-            try { JSON.parse(r); } catch (e3) { /* Kaputter Wert bleibt Score 0. */ }
+            try { JSON.parse(r); } catch (e3) {
+              try { console.warn('Klaro kaputter Cookie-Wert:', r.substring(0, 40)); } catch (e4) {}
+            }
           }
           var slots = __wcCounts[r] || 0;
           if (slots > __wcBestSlots
@@ -141,26 +174,25 @@ window.klaroConfig = {
             __wcBest = r;
           }
         });
-        var __wcVal = 'klaro=' + __wcBest + '; Max-Age=15552000; path=';
-        ['/', '/de', '/de/', window.location.pathname].forEach(function (p) {
-          document.cookie = __wcVal + p;
-          if (/(^|\.)watercraft-fishing\.com$/.test(window.location.hostname)) {
-            document.cookie = __wcVal + p + '; domain=.watercraft-fishing.com';
-            document.cookie = __wcVal + p + '; domain=watercraft-fishing.com';
-          }
-        });
+        wcWriteKlaro(__wcBest);
+        var __wcDidReload = false;
         if (__wcRaws[0] !== __wcBest) {
           // Klaro wuerde den Alt-Wert lesen: einmalig neu laden. Gleicher
           // Schleifen-Schutz wie der Restore-Flow (ein Sonder-Reload je Lauf).
           // OHNE sessionStorage KEIN Reload — sonst Endlosschleife.
           if (window.sessionStorage && sessionStorage.getItem('wcKlaroReloading') !== '1') {
             sessionStorage.setItem('wcKlaroReloading', '1');
+            __wcDidReload = true;
             window.location.reload();
           }
         }
-      }
-      else if (window.sessionStorage && __wcDistinct.length <= 1) {
-        sessionStorage.removeItem('wcKlaroVariantsReloading');
+        // Kein Reload in DIESEM Lauf: Guards bereinigen (gesetzter Key ist
+        // wcKlaroReloading; der Altname wcKlaroVariantsReloading wird mit
+        // entfernt — sonst blockiert ein haengender Flag den Restore-Flow).
+        if (window.sessionStorage && !__wcDidReload) {
+          sessionStorage.removeItem('wcKlaroReloading');
+          sessionStorage.removeItem('wcKlaroVariantsReloading');
+        }
       }
     }
   } catch (e) {
@@ -443,18 +475,15 @@ window.klaroConfig = {
         var konsentenMap = {};
         for (var k in mgr.consents) {
           if (Object.prototype.hasOwnProperty.call(mgr.consents, k)) {
+            // Key-weise mutieren statt Objekt ersetzen — Klaros interne
+            // Watcher haengen an der Referenz (State-Machine-Fund Runde 2).
+            mgr.consents[k] = false;
             konsentenMap[k] = false;
           }
         }
+        mgr.consents.notwendig = true;
         konsentenMap.notwendig = true;
-        mgr.consents = konsentenMap;
-        var val = 'klaro=' + encodeURIComponent(JSON.stringify(konsentenMap)) + '; Max-Age=15552000; path=';
-        ['/', '/de', '/de/', window.location.pathname].forEach(function (p) {
-          document.cookie = val + p;
-          if (/(^|\.)watercraft-fishing\.com$/.test(window.location.hostname)) {
-            document.cookie = val + p + '; domain=.watercraft-fishing.com';
-          }
-        });
+        wcWriteKlaro(encodeURIComponent(JSON.stringify(konsentenMap)));
         if (window.sessionStorage) { sessionStorage.removeItem('wcKlaroBackup'); }
         var closeBtn = document.querySelector('#klaro .cookie-modal .cm-close');
         if (closeBtn) { closeBtn.click(); } else {
@@ -462,7 +491,9 @@ window.klaroConfig = {
           if (modStyle) { modStyle.style.display = 'none'; }
         }
         window.location.reload();
-      } catch (e) {}
+      } catch (e) {
+        try { console.warn('Klaro Decline-All fehlgeschlagen:', e); } catch (e2) {}
+      }
     });
   }
 
@@ -486,6 +517,11 @@ window.klaroConfig = {
         }
         if (manager && manager.consents && manager.consents.matomo && window._paq) {
           window._paq.push(['setConsentGiven']);
+        }
+        else if (window._paq) {
+          // Kein Matomo-Consent: Tracking-Fenster SOFORT schliessen (der Poller
+          // wuerde erst nach 500ms greifen — DSGVO-Fund Runde 2).
+          window._paq.push(['forgetConsentGiven']);
         }
         if (manager && typeof manager.watch === 'function') {
           manager.watch({
@@ -529,7 +565,8 @@ window.klaroConfig = {
               if (mgr.consents.osm) { showOsmEmbeds(); }
             }
           } catch (e) {
-            // Consent-Sync darf die Seite nie brechen.
+            // Consent-Sync darf die Seite nie brechen — Fehler aber sichtbar machen.
+            try { console.warn('Klaro syncConsentUi fehlgeschlagen:', e); } catch (e2) {}
           }
         }
         function startConsentPoll() {
@@ -555,11 +592,7 @@ window.klaroConfig = {
             sessionStorage.removeItem('wcKlaroBackup');
             return;
           }
-          var val = 'klaro=' + backup + '; Max-Age=15552000; path=';
-          ['/', '/de', '/de/', window.location.pathname].forEach(function (p) {
-            document.cookie = val + p;
-            document.cookie = val + p + '; domain=.watercraft-fishing.com';
-          });
+          wcWriteKlaro(backup);
         }
         // Restore: Wurde der Cookie fuer die Modal-Oeffnung geloescht und bricht der
         // Nutzer ohne Entscheidung ab, gilt die alte Einwilligung weiter. Nicht beim
@@ -574,16 +607,16 @@ window.klaroConfig = {
             try {
               var diagHtml = '<div id="wcDiag" style="position:fixed;bottom:0;left:0;width:100%;background:#fff;z-index:2147483647;font-family:monospace;font-size:14px;padding:8px;border-top:2px solid #ccc;max-height:60vh;overflow-y:auto;white-space:pre-wrap;word-break:break-all;">';
               diagHtml += '<strong>Cookie-Check</strong>\n';
-              diagHtml += 'Hostname: ' + (window.location.hostname || '?') + '\n';
+              diagHtml += 'Hostname: ' + wcEsc(window.location.hostname || '?') + '\n';
               var ua = (navigator.userAgent || '?');
-              diagHtml += 'UserAgent: ' + ua.substring(0, 90) + '\n';
+              diagHtml += 'UserAgent: ' + wcEsc(ua.substring(0, 90)) + '\n';
               var klaroCookie = '';
               try {
                 var cMatch = document.cookie.match(/(?:^|;\s*)klaro=([^;]*)/);
                 if (cMatch) {
                   var decoded = '';
                   try { decoded = decodeURIComponent(cMatch[1]); } catch (e) { decoded = cMatch[1]; }
-                  klaroCookie = 'JA (' + decoded.substring(0, 80) + ')';
+                  klaroCookie = 'JA (' + wcEsc(decoded.substring(0, 80)) + ')';
                 } else {
                   klaroCookie = 'NEIN';
                 }
@@ -634,12 +667,10 @@ window.klaroConfig = {
               if (klaroMatch) {
                 sessionStorage.setItem('wcKlaroBackup', klaroMatch[1]);
               }
-            } catch (e) {}
-            var expire = 'klaro=; Max-Age=0; path=';
-            ['/', '/de', '/de/', window.location.pathname].forEach(function (p) {
-              document.cookie = expire + p;
-              document.cookie = expire + p + '; domain=.watercraft-fishing.com';
-            });
+            } catch (e) {
+              try { console.warn('Klaro Trigger-Backup fehlgeschlagen:', e); } catch (e2) {}
+            }
+            wcWriteKlaro('', 0);
             if (window.sessionStorage) { sessionStorage.setItem('wcKlaroOpen', '1'); }
             window.location.reload();
           }
@@ -682,11 +713,7 @@ window.klaroConfig = {
                   }
                 }
                 // Klaro-Cookie = reine Consents-Map (live bewiesen), NIE {consents:...}.
-                var val = 'klaro=' + encodeURIComponent(JSON.stringify(baked)) + '; Max-Age=15552000; path=';
-                ['/', '/de', '/de/', window.location.pathname].forEach(function (p) {
-                  document.cookie = val + p;
-                  document.cookie = val + p + '; domain=.watercraft-fishing.com';
-                });
+                wcWriteKlaro(encodeURIComponent(JSON.stringify(baked)));
                 if (window.sessionStorage) { sessionStorage.removeItem('wcKlaroBackup'); }
               } catch (e) {
                 try { console.warn('Klaro Entscheidungs-Sync fehlgeschlagen:', e); } catch (e2) {}
