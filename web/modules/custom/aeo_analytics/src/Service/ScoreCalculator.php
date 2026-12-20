@@ -23,6 +23,71 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
   ) {}
 
   /**
+   * Body-Parse-Cache: ein Durchlauf je Pattern pro calculateNodeScore().
+   *
+   * @var array{raw: string, plain: string, h2_full: array<int, array{0: string, 1: int}>,
+   *   h2_inner: array<int, string>, h3_count: int, p_count: int, list_count: int,
+   *   table_count: int, hrefs: array<int, string>, imgs: array<int, string>}|null
+   */
+  private ?array $bodyParse = NULL;
+
+  /**
+   * Parst den Body genau einmal und cached die Teile fuer alle Faktoren.
+   *
+   * Vorher hat jeder Faktor selbst geparst (bis zu 10 Regex-Durchlaeufe
+   * ueber denselben 50-KB-String je Score-Berechnung).
+   *
+   * @param string $bodyHtml
+   *   Das rohe Body-HTML.
+   *
+   * @return array{raw: string, plain: string, h2_full: array<int, array{0: string, 1: int}>,
+   *   h2_inner: array<int, string>, h3_count: int, p_count: int, list_count: int,
+   *   table_count: int, hrefs: array<int, string>, imgs: array<int, string>}
+   *   Die geparsten Bestandteile.
+   */
+  private function parseBody(string $bodyHtml): array {
+    if ($this->bodyParse !== NULL && $this->bodyParse['raw'] === $bodyHtml) {
+      return $this->bodyParse;
+    }
+    preg_match_all('/<h2[^>]*>(.*?)<\/h2>/is', $bodyHtml, $h2, PREG_OFFSET_CAPTURE);
+    preg_match_all('/<h3[^>]*>(.*?)<\/h3>/is', $bodyHtml, $h3);
+    preg_match_all('/<p[^>]*>.*?<\/p>/is', $bodyHtml, $p);
+    preg_match_all('/<(ul|ol)[^>]*>.*?<\/\1>/is', $bodyHtml, $lists);
+    preg_match_all('/<table[^>]*>.*?<\/table>/is', $bodyHtml, $tables);
+    preg_match_all('/<a\s[^>]*href\s*=\s*["\']([^"\']+)["\'][^>]*>/is', $bodyHtml, $a);
+    preg_match_all('/<img[^>]*>/is', $bodyHtml, $imgTags);
+
+    $h2Full = [];
+    $h2Inner = [];
+    foreach ($h2[0] as $i => $m) {
+      $h2Full[] = [(string) $m[0], (int) $m[1]];
+      $h2Inner[] = (string) $h2[1][$i][0];
+    }
+    $hrefs = [];
+    foreach ($a[1] as $href) {
+      $hrefs[] = (string) $href;
+    }
+    $imgs = [];
+    foreach ($imgTags[0] as $img) {
+      $imgs[] = (string) $img;
+    }
+
+    $this->bodyParse = [
+      'raw' => $bodyHtml,
+      'plain' => trim(strip_tags($bodyHtml)),
+      'h2_full' => $h2Full,
+      'h2_inner' => $h2Inner,
+      'h3_count' => count($h3[1]),
+      'p_count' => count($p[0]),
+      'list_count' => count($lists[0]),
+      'table_count' => count($tables[0]),
+      'hrefs' => $hrefs,
+      'imgs' => $imgs,
+    ];
+    return $this->bodyParse;
+  }
+
+  /**
    * Berechnet den AEO-Score für den übergebenen Node.
    *
    * @return array
@@ -195,14 +260,12 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
    * Bewertet H2-Ueberschriften mit direkt folgenden Antwortabsaetzen.
    */
   protected function factorHeadings(string $bodyHtml): array {
-    $h2Count = preg_match_all('/<h2[^>]*>.*?<\/h2>/is', $bodyHtml);
-    $h3Count = preg_match_all('/<h3[^>]*>.*?<\/h3>/is', $bodyHtml);
-    $h2Count = $h2Count === FALSE ? 0 : (int) $h2Count;
-    $h3Count = $h3Count === FALSE ? 0 : (int) $h3Count;
+    $parsed = $this->parseBody($bodyHtml);
+    $h2Count = count($parsed['h2_full']);
+    $h3Count = $parsed['h3_count'];
 
     $questionH2 = 0;
-    preg_match_all('/<h2[^>]*>(.*?)<\/h2>/is', $bodyHtml, $h2Matches);
-    foreach ($h2Matches[1] as $inner) {
+    foreach ($parsed['h2_inner'] as $inner) {
       $text = trim(strip_tags($inner));
       if ($text === '') {
         continue;
@@ -243,16 +306,14 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
    * Bewertet Umfang und Struktur des Body-Inhalts.
    */
   protected function factorContent(string $bodyHtml): array {
-    $plainText = trim(strip_tags($bodyHtml));
+    $parsed = $this->parseBody($bodyHtml);
+    $plainText = $parsed['plain'];
     $words = $plainText === '' ? 0 : preg_match_all('/\S+/u', $plainText);
-    $words = $words === FALSE ? 0 : (int) $words;
+    $words = $words === FALSE ? 0 : $words;
 
-    $pCount = preg_match_all('/<p[^>]*>.*?<\/p>/is', $bodyHtml);
-    $listCount = preg_match_all('/<(ul|ol)[^>]*>.*?<\/\1>/is', $bodyHtml);
-    $tableCount = preg_match_all('/<table[^>]*>.*?<\/table>/is', $bodyHtml);
-    $pCount = $pCount === FALSE ? 0 : (int) $pCount;
-    $listCount = $listCount === FALSE ? 0 : (int) $listCount;
-    $tableCount = $tableCount === FALSE ? 0 : (int) $tableCount;
+    $pCount = $parsed['p_count'];
+    $listCount = $parsed['list_count'];
+    $tableCount = $parsed['table_count'];
 
     $score = 0;
     if ($words >= 800) {
@@ -299,12 +360,12 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
    * Bewertet Antwort-Absaetze unter Ueberschriften.
    */
   protected function factorAnswerSections(string $bodyHtml): array {
-    preg_match_all('/<h2[^>]*>.*?<\/h2>/is', $bodyHtml, $h2Full, PREG_OFFSET_CAPTURE);
-    $h2Count = count($h2Full[0]);
+    $h2Full = $this->parseBody($bodyHtml)['h2_full'];
+    $h2Count = count($h2Full);
     $direct = 0;
     $near = 0;
     $credits = 0.0;
-    foreach ($h2Full[0] as $match) {
+    foreach ($h2Full as $match) {
       $after = substr($bodyHtml, $match[1] + strlen($match[0]));
       $afterTrimmed = ltrim($after);
       if (preg_match('/^<p[^>]*>(.*?)<\/p>/is', $afterTrimmed, $pm)) {
@@ -397,7 +458,8 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     });
     $keywords = array_slice($keywords, 0, 3);
 
-    $plainText = trim(strip_tags($bodyHtml));
+    $parsed = $this->parseBody($bodyHtml);
+    $plainText = $parsed['plain'];
     $first200 = mb_substr($plainText, 0, 200);
 
     $inBody = FALSE;
@@ -414,8 +476,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
         break;
       }
     }
-    preg_match_all('/<h2[^>]*>(.*?)<\/h2>/is', $bodyHtml, $h2Inner);
-    $h2Concat = implode(' ', $h2Inner[1]);
+    $h2Concat = implode(' ', $parsed['h2_inner']);
     $inAnswerH2 = FALSE;
     foreach ($keywords as $kw) {
       if (mb_stripos($aeoAnswer, $kw) !== FALSE || mb_stripos($h2Concat, $kw) !== FALSE) {
@@ -485,10 +546,10 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
    * Bewertet die interne und externe Verlinkung.
    */
   protected function factorLinks(string $bodyHtml): array {
-    preg_match_all('/<a\s[^>]*href\s*=\s*["\']([^"\']+)["\'][^>]*>/is', $bodyHtml, $aMatches);
+    $parsed = $this->parseBody($bodyHtml);
     $internal = 0;
     $host = $this->requestStack->getCurrentRequest()?->getHost() ?? '';
-    foreach ($aMatches[1] as $href) {
+    foreach ($parsed['hrefs'] as $href) {
       if ($this->isInternalHref((string) $href, $host)) {
         $internal++;
       }
@@ -592,10 +653,10 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
    * Bewertet Bildanzahl und Alt-Texte im Inhalt.
    */
   protected function factorImages(string $bodyHtml): array {
-    preg_match_all('/<img[^>]*>/is', $bodyHtml, $imgMatches);
-    $bodyImages = count($imgMatches[0]);
+    $imgMatches = $this->parseBody($bodyHtml)['imgs'];
+    $bodyImages = count($imgMatches);
     $bodyWithAlt = 0;
-    foreach ($imgMatches[0] as $img) {
+    foreach ($imgMatches as $img) {
       if (preg_match('/\balt\s*=\s*["\']([^"\']*)["\']/i', $img, $am)) {
         if (trim($am[1]) !== '') {
           $bodyWithAlt++;

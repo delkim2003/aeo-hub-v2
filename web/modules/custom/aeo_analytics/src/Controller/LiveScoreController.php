@@ -51,8 +51,9 @@ final class LiveScoreController extends ControllerBase {
     if (!$request->isMethod('POST')) {
       return new JsonResponse(['error' => 'Method not allowed'], 405);
     }
-    // Flood protection: max 30 requests per minute per client IP.
-    $floodId = $request->getClientIp();
+    // Flood protection: 30 requests per minute per user+IP. Nicht nur IP:
+    // hinter NAT teilen sonst alle Redakteure dasselbe Kontingent.
+    $floodId = $request->getClientIp() . ':' . $this->currentUser()->id();
     if (!$this->flood->isAllowed('aeo_live_score', 30, 60, $floodId)) {
       return new JsonResponse(['error' => 'Zu viele Anfragen, bitte kurz warten.'], 429);
     }
@@ -76,8 +77,19 @@ final class LiveScoreController extends ControllerBase {
     // (H2/H3, <a>, <img>) für headings/images/links-Kriterien.
     // Er strippt selbst via getBodyText() für Text-Kriterien.
     $body = (string) ($data['body'] ?? '');
+    // Body-Limit: 200 KB. Begrenzt die Regex-Analyse (ScoreCalculator) und
+    // haelt den Request auch bei boesartig konstruierten Payloads klein.
+    if (mb_strlen($body) > 200000) {
+      return new JsonResponse(['error' => 'Body zu groß (maximal 200 KB).'], 413);
+    }
     $answer = strip_tags($data['answer'] ?? '');
     $type = $data['type'] ?? 'blog';
+    // Type-Whitelist: nur existierende Node-Bundles zulassen. Verhindert
+    // FieldException/500er und Error-Log-Muell bei unbekanntem Type.
+    $allowedTypes = array_keys($this->entityTypeManager->getStorage('node_type')->loadMultiple());
+    if (!is_string($type) || !in_array($type, $allowedTypes, TRUE)) {
+      return new JsonResponse(['error' => 'Ungültiger Inhaltstyp.'], 400);
+    }
 
     $node = $this->entityTypeManager->getStorage('node')->create([
       'type' => $type,
@@ -117,6 +129,16 @@ final class LiveScoreController extends ControllerBase {
       $productIds = array_values(array_filter($data['products'],
         static fn ($id): bool => is_numeric($id) && (int) $id > 0,
       ));
+      if ($productIds !== []) {
+        // Defensive Pruefung: nur echte, existierende product-Nodes zaehlen.
+        $requestedIds = array_map('intval', $productIds);
+        $productIds = [];
+        foreach ($this->entityTypeManager->getStorage('node')->loadMultiple($requestedIds) as $candidate) {
+          if ($candidate->bundle() === 'product') {
+            $productIds[] = $candidate->id();
+          }
+        }
+      }
       if ($productIds !== []) {
         $p = Paragraph::create([
           'type' => 'product_embed',
