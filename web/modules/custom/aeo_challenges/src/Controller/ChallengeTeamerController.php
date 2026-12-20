@@ -502,6 +502,9 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     if (empty($ids)) {
       return [
         '#cache' => ['contexts' => ['user']],
+        '#attached' => [
+          'library' => ['aeo_challenges/admin_mobile'],
+        ],
         '#markup' => Markup::create(
           '<p class="empty-state"><strong>Noch keine Einreichungen.</strong>'
           . ' <strong>Starte jetzt und sammle deinen ersten Social-Credit!</strong></p>'
