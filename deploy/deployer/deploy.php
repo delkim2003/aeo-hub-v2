@@ -578,6 +578,31 @@ function db_restore_hint(): void {
     }
 }
 
+/**
+ * Schaltet den Wartungsmodus aus und BEWEIST den Zustand per Read-Back.
+ *
+ * Vorfall 20.12.2026: Im DB-Sturm (Too many connections) scheiterte das
+ * drush-Kommando; `|| true` verschluckte den Fehler still — der Wartungsmodus
+ * blieb an (503 auf allen Hubs), obwohl der Failed-Pfad „erfolgreich" lief.
+ * Deshalb: bis zu 3 Versuche, danach Read-Back und ::warning:: statt stiller
+ * Annahme.
+ */
+function maintenance_off_verified(string $deployPath): void {
+    $php = 'export PATH="$HOME/bin:$PATH" DRUSH_PHP=$HOME/bin/php; cd ' . $deployPath . '/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php';
+    for ($i = 1; $i <= 3; $i++) {
+        run("$php state:set system.maintenance_mode 0 2>&1 | tail -1 || true");
+        run("rm -f {$deployPath}/.dep/maintenance.on");
+        $state = trim((string) run("$php state:get system.maintenance_mode 2>&1 | tail -1 || true"));
+        if ($state === '0') {
+            writeln("maintenance:off verifiziert (Read-Back = 0, Versuch {$i}).");
+            return;
+        }
+        writeln("::warning::maintenance:off Read-Back = '{$state}' (Versuch {$i}) — erneut.");
+        sleep(3);
+    }
+    writeln('::warning::maintenance:off NICHT verifiziert — Wartungsmodus manuell pruefen (drush state:set system.maintenance_mode 0)!');
+}
+
 function audit_line(string $status): void {
     $path = get('deploy_path');
     $startFile = sys_get_temp_dir() . '/aeo_deploy_start';
@@ -753,8 +778,11 @@ task('deploy:failed', function () {
             writeln("deploy:failed — KEIN voriges Release! Manuelles Runbook noetig.");
         }
         db_restore_hint();
-    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
-        run("rm -f {$deployPath}/.dep/maintenance.on");
+    // Wartungsmodus AUS + READ-BACK (Vorfall 20.12.2026: im DB-Sturm scheiterte
+    // das drush-Kommando, `|| true` verschluckte es still — der Wartungsmodus
+    // blieb an und alle Hubs lieferten 503, obwohl der Failed-Pfad „gelaufen"
+    // war. Jetzt wird der Zustand zurueckgelesen und notfalls 2x wiederholt.
+    maintenance_off_verified($deployPath);
         run("rm -f {$deployPath}/.dep/deploy.lock");
         // Audit-Status aus dem TATSAECHLICHEN Verlauf, nicht aus einem nie
         // gesetzten Default (Audit-Fund R9): Inline-Rollback gelaufen = 'rolled_back'.
@@ -763,8 +791,7 @@ task('deploy:failed', function () {
     }
     // Sicherheitsnetz: Wartungsmodus AUS auf dem aktiven (alten) Release —
     // idempotent, falls maintenance:on lief, der Lauf aber vor deploy:success scheiterte.
-    run("export PATH=\"\$HOME/bin:\$PATH\" DRUSH_PHP=\$HOME/bin/php; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 0 || true");
-        run("rm -f {$deployPath}/.dep/maintenance.on");
+    maintenance_off_verified($deployPath);
         if (test("[ -d {$releasePath} ]")) {
         run("rm -rf {$releasePath}");
     writeln("deploy:failed — partielles Release entfernt: {$releasePath}");
