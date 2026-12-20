@@ -163,7 +163,7 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
     $challenge_status = $challenge instanceof TeamChallenge ? (string) $challenge->get('status')->value : '';
     $frozen_at = $challenge instanceof TeamChallenge ? (int) ($challenge->get('frozen_at')->value ?? 0) : 0;
     $submitted_ts = (int) ($this->submission->get('created')->value ?? 0);
-    $late_after_freeze = $challenge_status === 'frozen' && $frozen_at > 0 && $submitted_ts <= $frozen_at;
+    $late_after_freeze = $challenge_status === 'frozen' && $frozen_at > 0 && $submitted_ts < $frozen_at;
     $challenge_open = $challenge instanceof TeamChallenge
       && ($challenge_status === 'active' || $late_after_freeze);
 
