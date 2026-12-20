@@ -20,3 +20,7 @@ services:
   aeo_challenges.contribution:
     class: Drupal\aeo_challenges\Service\ContributionService
     arguments: ['@entity_type.manager', '@database', '@aeo_challenges.credit_service', '@datetime.time', '@logger.channel.aeo_challenges', '@aeo_challenges.notification_service']
+  aeo_challenges.admin_theme_route_subscriber:
+    class: Drupal\aeo_challenges\EventSubscriber\AdminThemeRouteSubscriber
+    tags:
+      - { name: event_subscriber }
