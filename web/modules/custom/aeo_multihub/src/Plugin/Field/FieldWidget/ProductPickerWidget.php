@@ -167,9 +167,6 @@ final class ProductPickerWidget extends WidgetBase {
       '#default_value' => $selected,
       '#required' => $element['#required'] ?? FALSE,
       '#weight' => 0,
-      '#attributes' => [
-        'class' => ['wc-product-picker__list'],
-      ],
     ];
 
     if ($options === []) {

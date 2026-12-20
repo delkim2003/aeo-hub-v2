@@ -1,13 +1,39 @@
 /**
  * @file
- * Produkt-Picker: Sofort-Filter und Auswahl-Chips.
+ * Produkt-Picker: Suche-zuerst mit begrenzter Trefferliste.
  *
- * Progressive Erweiterung: Ohne JavaScript bleibt die Checkbox-Liste
- * vollstaendig nutzbar; hier kommen nur Filter, Chips und Zaehler dazu.
+ * Verhalten OHNE JavaScript: vollstaendige Checkbox-Liste (alle Produkte).
+ * Verhalten MIT JavaScript: nur wenige Zeilen sichtbar, Suche filtert sofort
+ * (max. MAX_RESULTS Treffer), „Alle anzeigen“ klappt die Liste auf, Chips
+ * zeigen die Auswahl.
+ *
+ * WICHTIG (D11-Markup, gegen das hier selektiert wird):
+ * - Listen-Wrapper: div.form-checkboxes
+ * - Zeile:           div.form-type--checkbox  (Doppelstrich!)
+ * - Checkbox-Input:  input.form-checkbox
  */
 
 (function (Drupal, once) {
   'use strict';
+
+  var MAX_DEFAULT = 8;
+  var MAX_RESULTS = 12;
+
+  /**
+   * Liefert die Produktzeilen des Pickers.
+   *
+   * @param {HTMLElement} picker
+   *   Der Produkt-Picker-Container.
+   *
+   * @returns {Array}
+   *   Die Zeilen-Elemente.
+   */
+  function rowsOf(picker) {
+    var root = picker.querySelector('.form-checkboxes');
+    return root
+      ? Array.prototype.slice.call(root.querySelectorAll('.form-type--checkbox'))
+      : [];
+  }
 
   /**
    * Baut die Chip-Uebersicht aus den gesetzten Haekchen neu auf.
@@ -17,14 +43,15 @@
    */
   function renderChips(picker) {
     var chips = picker.querySelector('.wc-product-picker__chips');
-    if (!chips) {
+    var root = picker.querySelector('.form-checkboxes');
+    if (!chips || !root) {
       return;
     }
     // Ohne Produkte bleibt der Server-Hinweis stehen.
     if (picker.getAttribute('data-wc-product-count') === '0') {
       return;
     }
-    var checked = picker.querySelectorAll('.wc-product-picker__list input[type="checkbox"]:checked');
+    var checked = root.querySelectorAll('input[type="checkbox"]:checked');
     chips.textContent = '';
 
     if (checked.length === 0) {
@@ -34,7 +61,7 @@
     chips.hidden = false;
 
     Array.prototype.forEach.call(checked, function (input) {
-      var row = input.closest('.form-type-checkbox');
+      var row = input.closest('.form-type--checkbox');
       var label = row ? row.querySelector('label') : null;
       var chip = document.createElement('span');
       chip.className = 'wc-product-picker__chip';
@@ -50,7 +77,8 @@
       remove.textContent = '×';
       remove.addEventListener('click', function () {
         input.checked = false;
-        input.dispatchEvent(new Event('change', {bubbles: true}));
+        applyFilter(picker);
+        renderChips(picker);
       });
       chip.appendChild(remove);
 
@@ -59,59 +87,115 @@
   }
 
   /**
-   * Filtert die Produktliste nach dem Suchbegriff.
+   * Setzt Hinweis-Zeile und „Alle anzeigen“-Button.
    *
    * @param {HTMLElement} picker
    *   Der Produkt-Picker-Container.
-   * @param {string} term
-   *   Der Suchbegriff (Kleinschreibung).
+   * @param {number} shown
+   *   Angezeigte Zeilen.
+   * @param {number} matches
+   *   Treffer insgesamt.
+   * @param {boolean} expanded
+   *   Ob die volle Liste aufgeklappt ist.
    */
-  function applyFilter(picker, term) {
-    var rows = picker.querySelectorAll('.wc-product-picker__list .form-type-checkbox');
-    var visible = 0;
+  function updateHints(picker, shown, matches, expanded) {
+    var hint = picker.querySelector('.wc-product-picker__hint');
+    var more = picker.querySelector('.wc-product-picker__more');
 
-    Array.prototype.forEach.call(rows, function (row) {
-      var match = !term || row.textContent.toLowerCase().indexOf(term) !== -1;
-      row.hidden = !match;
-      if (match) {
-        visible++;
+    if (hint) {
+      if (matches > shown) {
+        hint.textContent = Drupal.t('@shown von @matches Produkten sichtbar – Suche nutzen oder alle anzeigen.', {
+          '@shown': shown,
+          '@matches': matches,
+        });
+        hint.hidden = false;
       }
+      else {
+        hint.hidden = true;
+      }
+    }
+
+    if (more) {
+      more.hidden = matches <= MAX_DEFAULT && !expanded;
+      more.textContent = expanded
+        ? Drupal.t('Weniger anzeigen')
+        : Drupal.t('Alle @n Produkte anzeigen', {'@n': matches});
+    }
+  }
+
+  /**
+   * Filtert die Liste und begrenzt die sichtbaren Zeilen.
+   *
+   * @param {HTMLElement} picker
+   *   Der Produkt-Picker-Container.
+   */
+  function applyFilter(picker) {
+    var filter = picker.querySelector('.wc-product-picker__filter');
+    var term = filter ? filter.value.trim().toLowerCase() : '';
+    var rows = rowsOf(picker);
+    var expanded = picker.getAttribute('data-wc-expanded') === '1';
+    var limit = term ? MAX_RESULTS : (expanded ? rows.length : MAX_DEFAULT);
+    var shown = 0;
+    var matches = 0;
+
+    rows.forEach(function (row) {
+      var match = !term || row.textContent.toLowerCase().indexOf(term) !== -1;
+      if (match) {
+        matches++;
+      }
+      var show = match && shown < limit;
+      if (show) {
+        shown++;
+      }
+      row.hidden = !show;
     });
 
-    var empty = picker.querySelector('.wc-product-picker__no-match');
-    if (empty) {
-      empty.hidden = visible !== 0;
-    }
-    else if (visible === 0 && rows.length > 0) {
-      var hint = document.createElement('p');
-      hint.className = 'wc-product-picker__no-match';
-      hint.textContent = Drupal.t('Kein Produkt passt zu deiner Suche.');
-      var list = picker.querySelector('.wc-product-picker__list');
-      list.appendChild(hint);
-    }
+    updateHints(picker, shown, matches, expanded);
   }
 
   Drupal.behaviors.wcProductPicker = {
     attach: function (context) {
       once('wc-product-picker', '.wc-product-picker', context).forEach(function (picker) {
         var filter = picker.querySelector('.wc-product-picker__filter');
-        var list = picker.querySelector('.wc-product-picker__list');
+        var root = picker.querySelector('.form-checkboxes');
+        var chips = picker.querySelector('.wc-product-picker__chips');
+
+        // Steuerelemente anlegen (Hinweis + „Alle anzeigen“) – nur mit JS.
+        if (root && !picker.querySelector('.wc-product-picker__more')) {
+          var hint = document.createElement('p');
+          hint.className = 'wc-product-picker__hint';
+          hint.hidden = true;
+          root.parentNode.insertBefore(hint, root.nextSibling);
+
+          var more = document.createElement('button');
+          more.type = 'button';
+          more.className = 'wc-product-picker__more';
+          more.addEventListener('click', function () {
+            var expanded = picker.getAttribute('data-wc-expanded') === '1';
+            picker.setAttribute('data-wc-expanded', expanded ? '0' : '1');
+            applyFilter(picker);
+          });
+          hint.parentNode.insertBefore(more, hint.nextSibling);
+        }
 
         if (filter) {
           filter.addEventListener('input', function () {
-            applyFilter(picker, filter.value.trim().toLowerCase());
+            applyFilter(picker);
           });
         }
 
-        if (list) {
-          list.addEventListener('change', function (event) {
+        if (root) {
+          root.addEventListener('change', function (event) {
             if (event.target && event.target.matches('input[type="checkbox"]')) {
               renderChips(picker);
             }
           });
         }
 
-        renderChips(picker);
+        if (chips) {
+          renderChips(picker);
+        }
+        applyFilter(picker);
       });
     }
   };

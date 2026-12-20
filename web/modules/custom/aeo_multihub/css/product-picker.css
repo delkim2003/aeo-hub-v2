@@ -1,6 +1,6 @@
 /**
  * @file
- * Produkt-Picker: Liste, Filter und Auswahl-Chips.
+ * Produkt-Picker: Suche, begrenzte Liste, Auswahl-Chips.
  */
 
 .wc-product-picker {
@@ -10,8 +10,8 @@
 .wc-product-picker__filter {
   width: 100%;
   box-sizing: border-box;
-  font-size: 1rem;
-  padding: 0.65rem 0.75rem;
+  font-size: 1.05rem;
+  padding: 0.75rem 0.75rem;
 }
 
 .wc-product-picker__chips {
@@ -30,7 +30,7 @@
   align-items: center;
   gap: 0.35rem;
   max-width: 100%;
-  padding: 0.25rem 0.5rem;
+  padding: 0.3rem 0.6rem;
   border: 1px solid #0d7a4f;
   border-radius: 999px;
   background: #eefaf4;
@@ -48,7 +48,7 @@
   border: 0;
   background: transparent;
   color: #0d7a4f;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   line-height: 1;
   cursor: pointer;
   padding: 0 0.15rem;
@@ -59,41 +59,66 @@
   color: #b00020;
 }
 
-.wc-product-picker__list {
-  max-height: 22rem;
+/* Listen-Wrapper begrenzen (nicht die einzelnen Inputs!). */
+.wc-product-picker .form-checkboxes {
+  max-height: 20rem;
   overflow-y: auto;
   border: 1px solid #c9ced6;
   border-radius: 4px;
-  padding: 0.35rem 0.5rem;
+  padding: 0.25rem 0.5rem;
   background: #fff;
 }
 
-.wc-product-picker__list .form-type-checkbox {
+.wc-product-picker .form-type--checkbox {
   margin: 0;
   padding: 0.15rem 0;
+  border-bottom: 1px solid #eef1f4;
 }
 
-.wc-product-picker__list .form-type-checkbox label {
+.wc-product-picker .form-type--checkbox:last-child {
+  border-bottom: 0;
+}
+
+.wc-product-picker .form-type--checkbox label {
   display: block;
-  padding: 0.45rem 0.35rem;
-  min-height: 2.5rem;
+  padding: 0.55rem 0.35rem;
+  min-height: 2.75rem;
   box-sizing: border-box;
   cursor: pointer;
   border-radius: 3px;
   line-height: 1.35;
 }
 
-.wc-product-picker__list .form-type-checkbox label:hover {
+.wc-product-picker .form-type--checkbox label:hover {
   background: #f0f4f8;
 }
 
-.wc-product-picker__list .form-type-checkbox input[type="checkbox"] {
-  margin-right: 0.5rem;
-  transform: scale(1.15);
+.wc-product-picker .form-type--checkbox input[type="checkbox"] {
+  margin-right: 0.55rem;
+  transform: scale(1.2);
 }
 
+.wc-product-picker__hint,
 .wc-product-picker__no-match,
 .wc-product-picker__empty {
-  padding: 0.75rem 0.35rem;
+  margin: 0.4rem 0 0;
+  padding: 0.35rem 0.15rem;
   color: #4a5361;
+  font-size: 0.9rem;
+}
+
+.wc-product-picker__more {
+  margin: 0.5rem 0 0;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid #0d7a4f;
+  border-radius: 4px;
+  background: #fff;
+  color: #0d7a4f;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.wc-product-picker__more:hover,
+.wc-product-picker__more:focus {
+  background: #eefaf4;
 }
