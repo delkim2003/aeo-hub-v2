@@ -301,36 +301,45 @@ task('drush:deploy', function () {
                 run("cp /tmp/cfg_autosync_{$stamp}/{$n}.yml {{deploy_path}}/current/config/sync/{$n}.yml");
             }
             run("rm -rf /tmp/cfg_autosync_{$stamp}");
-            // Dieselben Dateien in den Runner-Checkout ziehen und committen —
-            // Repo = Wahrheit fuer zukuenftige Deploys (kein manueller Export noetig).
+            // Der Auto-Sync ist ein Sicherheits-/Bequemlichkeitsnetz und darf den
+            // Deploy NIEMALS abbrechen (Vorfall Run 50659281492: fehlende Git-
+            // Credentials -> Exception -> Auto-Rollback). Jeder Fehler hier laeuft
+            // in ::warning:: weiter; die UI-Aenderung ueberlebt den Deploy trotzdem
+            // (Kopie ins Release-config/sync oben), nur die Repo-Synchronisierung
+            // laeuft dann beim naechsten Deploy erneut.
             $host = currentHost();
             $user = $host->getRemoteUser();
             $hostname = $host->getHostname();
             $port = $host->getPort() ?: 22;
             $repoRoot = dirname(__DIR__, 2);
-            foreach ($syncable as $n) {
-                runLocally(
-                    "rsync -rlptD -e 'ssh -p {$port}' "
-                    . escapeshellarg("{$user}@{$hostname}:{{deploy_path}}/current/config/sync/{$n}.yml") . ' '
-                    . escapeshellarg("{$repoRoot}/config/sync/{$n}.yml")
-                );
+            try {
+                foreach ($syncable as $n) {
+                    runLocally(
+                        "rsync -rlptD -e 'ssh -p {$port}' "
+                        . escapeshellarg("{$user}@{$hostname}:{{deploy_path}}/current/config/sync/{$n}.yml") . ' '
+                        . escapeshellarg("{$repoRoot}/config/sync/{$n}.yml")
+                    );
+                }
+                $git = 'git -C ' . escapeshellarg($repoRoot)
+                    . " -c user.name='aeo-deploy-bot' -c user.email='deploy@aeo-hub.local'";
+                $fileArgs = implode(' ', array_map(static fn ($n) => escapeshellarg("config/sync/{$n}.yml"), $syncable));
+                runLocally("{$git} checkout -B master 2>&1 | tail -1");
+                runLocally("{$git} add {$fileArgs} 2>&1 | tail -1");
+                $commitOut = (string) runLocally("{$git} commit -m 'config:auto-sync: UI-Änderung uebernommen ("
+                    . implode(', ', $syncable) . ")' 2>&1 | tail -2");
+                // Push-Ausgabe VOLLSTAENDIG loggen + breit pruefen: ein tail-cut
+                // schnitt die Fehlermeldung ab (Vorfall c7f0e32: 403 wegen
+                // contents:read blieb unentdeckt).
+                $pushOut = (string) runLocally("{$git} push origin master 2>&1");
+                writeln('config:auto-sync-push: ' . trim($pushOut));
+                if (preg_match('/error|rejected|denied|failed|fatal|!\\[/', $pushOut)) {
+                    writeln('::warning::config: auto-sync Commit lokal, aber Push fehlgeschlagen (Repo-Synchronisierung laeuft beim naechsten Deploy erneut): ' . trim($pushOut));
+                }
+                writeln('config:auto-sync: ' . $commitOut);
             }
-            $git = 'git -C ' . escapeshellarg($repoRoot)
-                . " -c user.name='aeo-deploy-bot' -c user.email='deploy@aeo-hub.local'";
-            $fileArgs = implode(' ', array_map(static fn ($n) => escapeshellarg("config/sync/{$n}.yml"), $syncable));
-            runLocally("{$git} checkout -B master 2>&1 | tail -1");
-            runLocally("{$git} add {$fileArgs} 2>&1 | tail -1");
-            $commitOut = runLocally("{$git} commit -m 'config:auto-sync: UI-Änderung uebernommen ("
-                . implode(', ', $syncable) . ")' 2>&1 | tail -2");
-            // Push-Ausgabe VOLLSTAENDIG loggen + breit pruefen: ein tail-cut
-            // schnitt die Fehlermeldung ab (Vorfall c7f0e32: 403 wegen
-            // contents:read blieb unentdeckt).
-            $pushOut = (string) runLocally("{$git} push origin master 2>&1");
-            writeln('config:auto-sync-push: ' . trim($pushOut));
-            if (preg_match('/error|rejected|denied|failed|fatal|!\\[/', $pushOut)) {
-                writeln('::warning::config: auto-sync Commit lokal, aber Push fehlgeschlagen (nachster Deploy wuerde revertieren!): ' . trim($pushOut));
+            catch (\Throwable $e) {
+                writeln('::warning::config: auto-sync Repo-Synchronisierung fehlgeschlagen (Deploy laeuft weiter, UI-Aenderung bleibt trotzdem erhalten): ' . $e->getMessage());
             }
-            writeln('config:auto-sync: ' . $commitOut);
         }
     }
     writeln('config:import: ' . run("$php config:import --yes 2>&1"));
