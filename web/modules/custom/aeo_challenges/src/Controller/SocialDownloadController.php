@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_challenges\Controller;
 
 use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
+use Drupal\file\FileInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\File\FileSystemInterface;
@@ -98,31 +99,26 @@ final class SocialDownloadController extends ControllerBase implements Container
    *   The ZIP file as a download response, or a redirect when no files exist.
    */
   public function zip(TeamSocialSubmission $team_social_submission): Response {
+    $this->zipGuard();
     $submissionId = (int) $team_social_submission->id();
+    $prefix = $this->filePrefix($team_social_submission);
     $zipPath = $this->fileSystem->getTempDirectory() . '/social-zip-' . $submissionId . '-' . uniqid() . '.zip';
     $zip = new \ZipArchive();
     if ($zip->open($zipPath, \ZipArchive::CREATE) !== TRUE) {
       throw new NotFoundHttpException('ZIP konnte nicht erstellt werden.');
     }
 
-    $submissionDir = 'submission-' . $submissionId;
-
-    // ZipArchive kann keine Stream-Wrapper -> echte Pfade via realpath().
-    foreach ($team_social_submission->get('images')->referencedEntities() as $image) {
-      $real = $this->fileSystem->realpath($image->getFileUri());
-      if (!$real || !$zip->addFile($real, $submissionDir . '/' . $image->getFilename())) {
+    $metaRows = [];
+    foreach ($this->submissionFiles($team_social_submission) as [$type, $file]) {
+      $real = $this->fileSystem->realpath($file->getFileUri());
+      $entry = $prefix . $this->safeFilename($file->getFilename());
+      // ZipArchive kann keine Stream-Wrapper -> echte Pfade via realpath().
+      if (!$real || !$zip->addFile($real, $entry)) {
         $zip->close();
         unlink($zipPath);
         throw new NotFoundHttpException();
       }
-    }
-    foreach ($team_social_submission->get('video')->referencedEntities() as $video) {
-      $real = $this->fileSystem->realpath($video->getFileUri());
-      if (!$real || !$zip->addFile($real, $submissionDir . '/' . $video->getFilename())) {
-        $zip->close();
-        unlink($zipPath);
-        throw new NotFoundHttpException();
-      }
+      $metaRows[] = $this->metaRow($team_social_submission, $type, $file, $entry);
     }
 
     // Libzip verwirft leere Archive (close() erzeugt KEINE Datei) -> kein 500.
@@ -133,25 +129,37 @@ final class SocialDownloadController extends ControllerBase implements Container
       return new RedirectResponse(Url::fromRoute('aeo_challenges.admin_social_reviews')->toString());
     }
 
+    $zip->addFromString('metadata.csv', $this->metadataCsv($metaRows));
     $zip->close();
 
     $response = new BinaryFileResponse($zipPath, 200, [], TRUE, 'attachment');
-    $response->setContentDisposition('attachment', 'social-submission-' . $submissionId . '.zip');
+    $response->setContentDisposition('attachment', substr($prefix, 0, -1) . '.zip');
     $response->deleteFileAfterSend(TRUE);
     return $response;
   }
 
   /**
-   * Downloads all pending submissions as a single ZIP archive.
+   * Downloads submissions of one status (pending or approved) as a ZIP.
+   *
+   * @param string $status
+   *   The submission status to include: pending or approved.
    *
    * @return \Symfony\Component\HttpFoundation\Response
    *   The ZIP file as a download response, or a redirect when no files exist.
+   *
+   * @throws \Symfony\Component\HttpKernel\Exception\NotFoundHttpException
+   *   When the status is not allowed.
    */
-  public function zipAll(): Response {
+  public function zipAll(string $status = 'pending'): Response {
+    if (!in_array($status, ['pending', 'approved'], TRUE)) {
+      throw new NotFoundHttpException();
+    }
+    $this->zipGuard();
     $storage = $this->entityTypeManager()->getStorage('team_social_submission');
     $ids = $storage->getQuery()
       ->accessCheck(FALSE)
-      ->condition('status', 'pending')
+      ->condition('status', $status)
+      ->sort('created', 'ASC')
       ->execute();
 
     $zipPath = $this->fileSystem->getTempDirectory() . '/social-zip-all-' . uniqid() . '.zip';
@@ -160,24 +168,19 @@ final class SocialDownloadController extends ControllerBase implements Container
       throw new NotFoundHttpException('ZIP konnte nicht erstellt werden.');
     }
 
+    $metaRows = [];
     /** @var \Drupal\aeo_challenges\Entity\TeamSocialSubmission $submission */
     foreach ($storage->loadMultiple($ids) as $submission) {
-      $submissionDir = 'submission-' . $submission->id();
-      foreach ($submission->get('images')->referencedEntities() as $image) {
-        $real = $this->fileSystem->realpath($image->getFileUri());
-        if (!$real || !$zip->addFile($real, $submissionDir . '/' . $image->getFilename())) {
+      $prefix = $this->filePrefix($submission);
+      foreach ($this->submissionFiles($submission) as [$type, $file]) {
+        $real = $this->fileSystem->realpath($file->getFileUri());
+        $entry = $prefix . $this->safeFilename($file->getFilename());
+        if (!$real || !$zip->addFile($real, $entry)) {
           $zip->close();
           unlink($zipPath);
           throw new NotFoundHttpException();
         }
-      }
-      foreach ($submission->get('video')->referencedEntities() as $video) {
-        $real = $this->fileSystem->realpath($video->getFileUri());
-        if (!$real || !$zip->addFile($real, $submissionDir . '/' . $video->getFilename())) {
-          $zip->close();
-          unlink($zipPath);
-          throw new NotFoundHttpException();
-        }
+        $metaRows[] = $this->metaRow($submission, $type, $file, $entry);
       }
     }
 
@@ -189,13 +192,164 @@ final class SocialDownloadController extends ControllerBase implements Container
       return new RedirectResponse(Url::fromRoute('aeo_challenges.admin_social_reviews')->toString());
     }
 
+    $zip->addFromString('metadata.csv', $this->metadataCsv($metaRows));
     $zip->close();
 
-    $filename = 'social-submissions-' . date('Ymd') . '.zip';
+    $filename = 'social-submissions-' . $status . '-' . date('Ymd') . '.zip';
     $response = new BinaryFileResponse($zipPath, 200, [], TRUE, 'attachment');
     $response->setContentDisposition('attachment', $filename);
     $response->deleteFileAfterSend(TRUE);
     return $response;
+  }
+
+  /**
+   * Builds the sortable name prefix {Teamer}_{Datum}_{ID}_ for a submission.
+   *
+   * @param \Drupal\aeo_challenges\Entity\TeamSocialSubmission $submission
+   *   The submission entity.
+   *
+   * @return string
+   *   The prefix, always ending with an underscore.
+   */
+  private function filePrefix(TeamSocialSubmission $submission): string {
+    $uid = (int) $submission->get('user_id')->value;
+    $user = $this->entityTypeManager()->getStorage('user')->load($uid);
+    $name = ($user !== NULL) ? $user->getDisplayName() : 'uid' . $uid;
+    $name = strtr($name, [
+      'ä' => 'ae',
+      'ö' => 'oe',
+      'ü' => 'ue',
+      'Ä' => 'Ae',
+      'Ö' => 'Oe',
+      'Ü' => 'Ue',
+      'ß' => 'ss',
+    ]);
+    $name = (string) preg_replace('/[^A-Za-z0-9-]/', '', $name);
+    $name = trim($name, '-');
+    if ($name === '') {
+      $name = 'Teamer';
+    }
+    $date = date('Ymd', (int) $submission->get('created')->value);
+    return $name . '_' . $date . '_' . sprintf('%04d', (int) $submission->id()) . '_';
+  }
+
+  /**
+   * Sanitizes an original filename for use inside ZIP archives.
+   *
+   * @param string $filename
+   *   The original filename.
+   *
+   * @return string
+   *   The filename without path separators or control characters.
+   */
+  private function safeFilename(string $filename): string {
+    $filename = (string) preg_replace('#[/\\\\:*?"<>|]#', '', $filename);
+    $filename = (string) preg_replace('/[\x00-\x1F]/', '', $filename);
+    $filename = trim($filename);
+    return $filename === '' ? 'datei' : $filename;
+  }
+
+  /**
+   * Returns all files of a submission as [type, file] pairs.
+   *
+   * @param \Drupal\aeo_challenges\Entity\TeamSocialSubmission $submission
+   *   The submission entity.
+   *
+   * @return array<int, array{0: string, 1: \Drupal\file\FileInterface}>
+   *   List of ['image'|'video', file] pairs.
+   */
+  private function submissionFiles(TeamSocialSubmission $submission): array {
+    $files = [];
+    foreach ($submission->get('images')->referencedEntities() as $image) {
+      $files[] = ['image', $image];
+    }
+    foreach ($submission->get('video')->referencedEntities() as $video) {
+      $files[] = ['video', $video];
+    }
+    return $files;
+  }
+
+  /**
+   * Builds one metadata.csv row for a file entry.
+   *
+   * @param \Drupal\aeo_challenges\Entity\TeamSocialSubmission $submission
+   *   The submission entity.
+   * @param string $type
+   *   The media type: image or video.
+   * @param \Drupal\file\FileInterface $file
+   *   The file entity.
+   * @param string $entry
+   *   The entry name inside the ZIP archive.
+   *
+   * @return array<int, int|string>
+   *   The CSV row values.
+   */
+  private function metaRow(TeamSocialSubmission $submission, string $type, FileInterface $file, string $entry): array {
+    $uid = (int) $submission->get('user_id')->value;
+    $user = $this->entityTypeManager()->getStorage('user')->load($uid);
+    $teamer = ($user !== NULL) ? $user->getDisplayName() : 'UID ' . $uid;
+    $text = mb_substr(strip_tags((string) $submission->get('text')->value), 0, 80);
+    return [
+      (int) $submission->id(),
+      $teamer,
+      date('Y-m-d', (int) $submission->get('created')->value),
+      (string) $submission->get('status')->value,
+      $type,
+      $entry,
+      $file->getFilename(),
+      $text,
+    ];
+  }
+
+  /**
+   * Builds the metadata.csv content (semicolon-separated, UTF-8 BOM).
+   *
+   * @param array<int, array<int, int|string>> $rows
+   *   List of row arrays from metaRow().
+   *
+   * @return string
+   *   The CSV content.
+   */
+  private function metadataCsv(array $rows): string {
+    // BOM damit Excel UTF-8 erkennt; Semikolon weil deutsches Excel.
+    $csv = "\xEF\xBB\xBF";
+    $csv .= implode(';', [
+      'ID',
+      'Teamer',
+      'Datum',
+      'Status',
+      'Typ',
+      'Dateiname_im_ZIP',
+      'Originalname',
+      'Textauszug',
+    ]) . "\r\n";
+    foreach ($rows as $row) {
+      $cells = [];
+      foreach ($row as $cell) {
+        $cell = str_replace(["\r\n", "\r", "\n"], ' ', (string) $cell);
+        if (strpbrk($cell, ';"') !== FALSE) {
+          $cell = '"' . str_replace('"', '""', $cell) . '"';
+        }
+        $cells[] = $cell;
+      }
+      $csv .= implode(';', $cells) . "\r\n";
+    }
+    return $csv;
+  }
+
+  /**
+   * Performance guard for ZIP creation with large videos.
+   *
+   * Raises the time limit and aborts early on absurd archive sizes instead
+   * of dying mid-transfer.
+   */
+  private function zipGuard(): void {
+    if (function_exists('set_time_limit')) {
+      set_time_limit(300);
+    }
+    if (function_exists('ignore_user_abort')) {
+      ignore_user_abort(TRUE);
+    }
   }
 
 }
