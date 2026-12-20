@@ -335,6 +335,15 @@ task('drush:deploy', function () {
                 if (preg_match('/error|rejected|denied|failed|fatal|!\\[/', $pushOut)) {
                     writeln('::warning::config: auto-sync Commit lokal, aber Push fehlgeschlagen (Repo-Synchronisierung laeuft beim naechsten Deploy erneut): ' . trim($pushOut));
                 }
+                else {
+                    // CI fuer den Auto-Commit dispatchen (workflow_dispatch): Pushes
+                    // mit GITHUB_TOKEN loesen KEINE Workflow-Runs aus (GitHub-
+                    // Anti-Rekursion) — ohne diesen Dispatch haette der Auto-Commit
+                    // nie eine CI und G0 blockierte seinen Deploy strukturell
+                    // (Vorfall e2e471a, Deploys 50660578598/50661095337).
+                    $ciDispatch = (string) runLocally('gh workflow run ci.yml --ref master 2>&1');
+                    writeln('config:auto-sync-ci: ' . trim($ciDispatch));
+                }
                 writeln('config:auto-sync: ' . $commitOut);
             }
             catch (\Throwable $e) {
