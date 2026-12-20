@@ -44,3 +44,14 @@ baukasten:
   dependencies:
     - core/drupal
     - core/once
+
+product_picker:
+  version: 1.x
+  css:
+    theme:
+      css/product-picker.css: {}
+  js:
+    js/product-picker.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
