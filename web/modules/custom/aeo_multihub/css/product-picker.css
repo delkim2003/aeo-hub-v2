@@ -1,0 +1,99 @@
+/**
+ * @file
+ * Produkt-Picker: Liste, Filter und Auswahl-Chips.
+ */
+
+.wc-product-picker {
+  margin-bottom: 1rem;
+}
+
+.wc-product-picker__filter {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 1rem;
+  padding: 0.65rem 0.75rem;
+}
+
+.wc-product-picker__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.5rem 0;
+}
+
+.wc-product-picker__chips[hidden] {
+  display: none;
+}
+
+.wc-product-picker__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #0d7a4f;
+  border-radius: 999px;
+  background: #eefaf4;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.wc-product-picker__chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wc-product-picker__chip-remove {
+  border: 0;
+  background: transparent;
+  color: #0d7a4f;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.15rem;
+}
+
+.wc-product-picker__chip-remove:hover,
+.wc-product-picker__chip-remove:focus {
+  color: #b00020;
+}
+
+.wc-product-picker__list {
+  max-height: 22rem;
+  overflow-y: auto;
+  border: 1px solid #c9ced6;
+  border-radius: 4px;
+  padding: 0.35rem 0.5rem;
+  background: #fff;
+}
+
+.wc-product-picker__list .form-type-checkbox {
+  margin: 0;
+  padding: 0.15rem 0;
+}
+
+.wc-product-picker__list .form-type-checkbox label {
+  display: block;
+  padding: 0.45rem 0.35rem;
+  min-height: 2.5rem;
+  box-sizing: border-box;
+  cursor: pointer;
+  border-radius: 3px;
+  line-height: 1.35;
+}
+
+.wc-product-picker__list .form-type-checkbox label:hover {
+  background: #f0f4f8;
+}
+
+.wc-product-picker__list .form-type-checkbox input[type="checkbox"] {
+  margin-right: 0.5rem;
+  transform: scale(1.15);
+}
+
+.wc-product-picker__no-match,
+.wc-product-picker__empty {
+  padding: 0.75rem 0.35rem;
+  color: #4a5361;
+}
