@@ -318,7 +318,7 @@ final class LiveScoreController extends ControllerBase {
     $lists = $this->intFromDetail($detail, ['lists', 'list_count']);
     $tables = $this->intFromDetail($detail, ['tables', 'table_count']);
     if ($words < 800) {
-      $problem = sprintf('Dein Text hat %d Wörter. Die Punkte für Textlänge gibt es gestaffelt: ab 300 Wörtern erste Punkte, ab 500 die Hälfte, volle Punkte erst ab 800.', $words);
+      $problem = sprintf('Dein Text hat %d Wörter. Punkteverteilung: ab 300 Wörtern 2, ab 500 4, ab 800 volle 6 Punkte – dazu je 2 Punkte für ab 4 Absätze, mindestens eine Liste und mindestens eine Tabelle.', $words);
     }
     else {
       $structure = $lists + $tables;
@@ -362,9 +362,24 @@ final class LiveScoreController extends ControllerBase {
     }
     else {
       $list = implode(', ', $keywords);
-      $problem = sprintf('Die Titelwörter %s stehen nicht gleichzeitig im Fließtext, im AEO-Answer und in einer H2-Überschrift.', $list);
+      $missing = [];
+      if (($detail['in_body'] ?? FALSE) !== TRUE) {
+        $missing[] = 'im Fließtext';
+      }
+      if (($detail['in_first200'] ?? FALSE) !== TRUE) {
+        $missing[] = 'in den ersten 200 Zeichen';
+      }
+      if (($detail['in_answer_h2'] ?? FALSE) !== TRUE) {
+        $missing[] = 'im AEO-Answer oder in einer H2-Überschrift';
+      }
+      if ($missing === []) {
+        $problem = sprintf('Die Titelwörter (%s) sind gesetzt – prüfe die Gewichtung (Fließtext 3, erste 200 Zeichen 2, AEO-Answer/H2 3 Punkte).', $list);
+      }
+      else {
+        $problem = sprintf('Die Titelwörter (%s) fehlen noch %s.', $list, implode(', ', $missing));
+      }
     }
-    $why = 'Antwort-KIs und Google ordnen deinen Beitrag genauer zu, wenn die wichtigsten Titelwörter im Fließtext, im AEO-Answer und in H2-Überschriften wiederkehren. Das stärkt die thematische Relevanz und das Vertrauen (EEAT).';
+    $why = 'Antwort-KIs und Google ordnen deinen Beitrag genauer zu, wenn die wichtigsten Titelwörter im Fließtext, in den ersten 200 Zeichen und im AEO-Answer oder in H2-Überschriften wiederkehren. Das stärkt die thematische Relevanz und das Vertrauen (EEAT).';
     $how = 'Nimm die längsten Wörter aus deinem Titel und baue sie natürlich in den ersten Absatz, ins AEO-Feld und in eine H2 ein. Beispiel bei Titel „Boilies für kühles Wasser": verwende „Boilies" und „kühles Wasser" jeweils im Einleitungssatz, im AEO-Answer und unter einer H2 wie „Boilies für kühles Wasser: die richtige Wahl".';
     return [$problem, $why, $how];
   }
@@ -469,7 +484,7 @@ final class LiveScoreController extends ControllerBase {
       $problem = sprintf('Es ist nur %d Produkt-Empfehlung eingebettet (Ziel: ab 1).', $count);
     }
     $why = 'Konkrete Produktempfehlungen machen deinen Beitrag kaufrelevant — KIs und Google bevorzugen Inhalte mit klarer Lösung inkl. Produkt.';
-    $how = 'Füge unter dem passenden Absatz ein oder zwei Shopify-Produkte hinzu (Suche + Mehrfachauswahl).';
+    $how = 'Füge unter dem passenden Absatz ein oder zwei Shopify-Produkte hinzu: im Produkt-Picker suchen, Häkchen setzen – die Auswahl erscheint als Chip.';
     return [$problem, $why, $how];
   }
 
