@@ -374,4 +374,306 @@ class ScoreCalculatorTest extends TestCase {
     $this->assertEquals('red', $result['level']);
   }
 
+  /**
+   * Konstruktionsbeweis: 100/100 sind realistisch erreichbar.
+   *
+   * Ein vollstaendiger Beitrag (Answer 50–300, 2 FAQs, 2 H2 + H3 + Frage-H2,
+   * 800+ Woerter mit Liste und Tabelle, kurze Antworten unter jeder H2,
+   * Titel 30–65, 2 interne Links, Bilder mit Alt, 2 Tags, 1 Produkt) muss
+   * exakt 100 Punkte erreichen; kein Faktor darf sein Max uebersteigen.
+   */
+  public function testPerfectNodeReachesExactly100(): void {
+    $config = $this->createMock(ImmutableConfig::class);
+    $config->method('get')->willReturnMap([
+      ['score_threshold_green', NULL, NULL],
+      ['score_threshold_yellow', NULL, NULL],
+    ]);
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
+
+    $answer = 'Boilies für kühles Wasser sind proteinreiche, weiche 14–18-mm-Fischmischungen – sie halten länger und fangen im Herbst zuverlässig.';
+
+    $body = '<h2>Welche Boilies für kühles Wasser?</h2>' . "\n"
+      . '<p>Boilies für kühles Wasser: Proteinreiche, weiche 14–18-mm-Fischmischungen fangen bei 8–12 °C zuverlässig.</p>' . "\n"
+      . '<h3>Die besten Sorten</h3>' . "\n"
+      . '<p>' . trim(str_repeat('Fischmischung ', 900)) . '</p>' . "\n"
+      . '<p>Zweiter ausführlicher Absatz mit weiteren Details zur Montage.</p>' . "\n"
+      . '<ul><li>Sorte A</li><li>Sorte B</li></ul>' . "\n"
+      . '<table><tr><td>Sorte</td><td>Einsatz</td></tr><tr><td>A</td><td>Herbst</td></tr></table>' . "\n"
+      . '<h2>Wann fangen Boilies im Winter?</h2>' . "\n"
+      . '<p>Ab 8 °C Wassertemperatur fangen Boilies zuverlässig, wenn die Köder weich und proteinreich sind.</p>' . "\n"
+      . '<p><a href="/de/produkte">Unsere Produkte</a> und <a href="https://boilies.watercraft-fishing.com/test">Boilies Hub</a></p>' . "\n"
+      . '<p><img src="/pub/test.webp" alt="16-mm-Fischboilies für kaltes Wasser"></p>';
+
+    $faqList = [];
+    foreach ([
+      ['Welche Boilies fangen im kühlen Wasser?', 'Proteinreiche 14–18-mm-Fischmischungen, weicher gerollt, fangen bei 8–12 °C zuverlässig.'],
+      ['Wann sollte ich kühles Wasser bevorraten?', 'Ab September lohnt sich die Vorratshaltung für die kalte Jahreszeit am Karpfengewässer.'],
+    ] as [$q, $a]) {
+      $faq = new class($q, $a) {
+        /**
+         *
+         */
+        public function __construct(private string $q, private string $a) {}
+        /**
+         *
+         */
+        public function hasField(string $f): bool {
+          return in_array($f, ['field_question', 'field_answer'], TRUE);
+        }
+        /**
+         *
+         */
+        public function get(string $f): object {
+          $o = new class {
+            public string $value = '';
+          };
+          $o->value = $f === 'field_question' ? $this->q : $this->a;
+          return $o;
+        }
+      };
+      $faqList[] = $faq;
+    }
+
+    $faqItems = new class($faqList) {
+      /**
+       *
+       */
+      public function __construct(private array $items) {}
+      /**
+       *
+       */
+      public function referencedEntities(): array {
+        return $this->items;
+      }
+    };
+
+    $imageField = new class {
+      /**
+       *
+       */
+      public function count(): int {
+        return 1;
+      }
+      /**
+       *
+       */
+      public function first(): object {
+        return new class {
+          /**
+           *
+           */
+          public function getValue(): array {
+            return ['alt' => 'Titelbild Boilies'];
+          }
+        };
+      }
+    };
+
+    $tagsField = new class {
+      /**
+       *
+       */
+      public function count(): int {
+        return 3;
+      }
+    };
+
+    $productsField = new class {
+      /**
+       *
+       */
+      public function isEmpty(): bool {
+        return FALSE;
+      }
+      /**
+       *
+       */
+      public function count(): int {
+        return 2;
+      }
+    };
+    $embed = new class($productsField) {
+      /**
+       *
+       */
+      public function __construct(private object $pf) {}
+      /**
+       *
+       */
+      public function hasField(string $f): bool {
+        return $f === 'field_products';
+      }
+      /**
+       *
+       */
+      public function get(string $f): object {
+        return $this->pf;
+      }
+    };
+    $embeds = new class($embed) {
+      /**
+       *
+       */
+      public function __construct(private object $e) {}
+      /**
+       *
+       */
+      public function referencedEntities(): array {
+        return [$this->e];
+      }
+    };
+
+    $bodyField = new class($body) {
+      /**
+       *
+       */
+      public function __construct(public string $value) {}
+    };
+    $answerField = new class($answer) {
+      /**
+       *
+       */
+      public function __construct(public string $value) {}
+    };
+
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('label')->willReturn('Boilies für kühles Wasser – 6 Sorten für den Herbst');
+    $node->method('hasField')->willReturnCallback(
+      fn(string $f): bool => in_array($f, [
+        'body', 'field_aeo_answer', 'field_faq_items', 'field_image',
+        'field_tags', 'field_product_embeds',
+      ], TRUE)
+    );
+    $node->method('get')->willReturnCallback(fn(string $f): object => match ($f) {
+      'body' => $bodyField,
+      'field_aeo_answer' => $answerField,
+      'field_faq_items' => $faqItems,
+      'field_image' => $imageField,
+      'field_tags' => $tagsField,
+      'field_product_embeds' => $embeds,
+    });
+
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
+    $result = $calc->calculateNodeScore($node);
+
+    // Kein Faktor darf sein Max uebersteigen (Deckel-Regression).
+    foreach ($result['factors'] as $factor) {
+      $this->assertLessThanOrEqual($factor['max'], $factor['score'], 'Faktor ' . $factor['name'] . ' uebersteigt sein Max.');
+    }
+    // Max-Summe bleibt die 100er-Skala.
+    $this->assertEquals(100, array_sum(array_column($result['factors'], 'max')));
+    // Summe = angezeigter Score.
+    $this->assertEquals($result['score'], array_sum(array_column($result['factors'], 'score')));
+    // 100/100 muessen erreichbar sein.
+    $this->assertEquals(100, $result['score']);
+    $this->assertEquals('green', $result['level']);
+
+    $content = $this->findFactor($result, 'content');
+    $this->assertEquals(12, $content['score']);
+    $this->assertEquals(12, $content['max']);
+  }
+
+  /**
+   * Regression: content-Skala ist gedeckelt (6/2/2/2 = 12, nicht 15).
+   */
+  public function testContentFactorCeilingMatchesMax(): void {
+    $config = $this->createMock(ImmutableConfig::class);
+    $config->method('get')->willReturnMap([
+      ['score_threshold_green', NULL, NULL],
+      ['score_threshold_yellow', NULL, NULL],
+    ]);
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
+
+    $body = '<p>' . trim(str_repeat('Wort ', 900)) . '</p><p>Zweiter Absatz.</p>'
+      . '<p>Dritter Absatz.</p><p>Vierter Absatz.</p>'
+      . '<ul><li>A</li></ul><table><tr><td>B</td></tr></table>';
+    $bodyField = new class($body) {
+      /**
+       *
+       */
+      public function __construct(public string $value) {}
+    };
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('label')->willReturn('Test');
+    $node->method('hasField')->willReturnCallback(fn(string $f): bool => $f === 'body');
+    $node->method('get')->willReturnCallback(fn(string $f): object => $bodyField);
+
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
+    $result = $calc->calculateNodeScore($node);
+    $content = $this->findFactor($result, 'content');
+
+    $this->assertEquals(12, $content['max']);
+    $this->assertEquals(12, $content['score']);
+  }
+
+  /**
+   * Regression: kurze Titelwoerter duerfen den keyword-Faktor nicht
+   * unschlagbar machen (Fallback-Extraktion).
+   */
+  public function testKeywordFallbackForShortTitleWords(): void {
+    $config = $this->createMock(ImmutableConfig::class);
+    $config->method('get')->willReturnMap([
+      ['score_threshold_green', NULL, NULL],
+      ['score_threshold_yellow', NULL, NULL],
+    ]);
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
+
+    $body = '<p>Der Lenz ist da und bringt die ersten warmen Tage am Wasser.</p>';
+    $bodyField = new class($body) {
+      /**
+       *
+       */
+      public function __construct(public string $value) {}
+    };
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('label')->willReturn('Der Lenz ist da!');
+    $node->method('hasField')->willReturnCallback(fn(string $f): bool => $f === 'body');
+    $node->method('get')->willReturnCallback(fn(string $f): object => $bodyField);
+
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
+    $result = $calc->calculateNodeScore($node);
+    $keyword = $this->findFactor($result, 'keyword');
+
+    $this->assertNotEmpty($keyword['detail']['keyword']);
+    $this->assertTrue($keyword['detail']['in_body']);
+    $this->assertEquals(5, $keyword['score']);
+  }
+
+  /**
+   * Regression: Links auf andere Hubs (*.watercraft-fishing.com) zaehlen
+   * als intern — auch ohne Request-Host (CLI/Tests).
+   */
+  public function testCrossHubLinksCountAsInternal(): void {
+    $config = $this->createMock(ImmutableConfig::class);
+    $config->method('get')->willReturnMap([
+      ['score_threshold_green', NULL, NULL],
+      ['score_threshold_yellow', NULL, NULL],
+    ]);
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
+
+    $body = '<p>Text</p><p><a href="https://boilies.watercraft-fishing.com/a">A</a></p>'
+      . '<p><a href="https://schnuere.watercraft-fishing.com/b">B</a></p>';
+    $bodyField = new class($body) {
+      /**
+       *
+       */
+      public function __construct(public string $value) {}
+    };
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('label')->willReturn('Test');
+    $node->method('hasField')->willReturnCallback(fn(string $f): bool => $f === 'body');
+    $node->method('get')->willReturnCallback(fn(string $f): object => $bodyField);
+
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
+    $result = $calc->calculateNodeScore($node);
+    $links = $this->findFactor($result, 'links');
+
+    $this->assertEquals(2, $links['detail']['internal']);
+    $this->assertEquals(4, $links['score']);
+  }
+
 }

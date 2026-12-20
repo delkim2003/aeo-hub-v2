@@ -47,8 +47,11 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     $factors[] = $this->factorProducts($node);
 
     $total = 0;
-    foreach ($factors as $f) {
-      $total += $f['score'];
+    foreach ($factors as $i => $f) {
+      // Sicherheitsdeckel: kein Faktor darf sein angezeigtes Max
+      // uebersteigen (sonst kann die 100er-Skala brechen).
+      $factors[$i]['score'] = min((int) $f['score'], (int) $f['max']);
+      $total += $factors[$i]['score'];
     }
 
     $config = $this->configFactory->get('aeo_hub.settings');
@@ -262,16 +265,16 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       $score += 2;
     }
     if ($pCount >= 4) {
-      $score += 3;
-    }
-    elseif ($pCount >= 2) {
       $score += 2;
     }
+    elseif ($pCount >= 2) {
+      $score += 1;
+    }
     if ($listCount >= 1) {
-      $score += 3;
+      $score += 2;
     }
     if ($tableCount >= 1) {
-      $score += 3;
+      $score += 2;
     }
 
     return [
@@ -353,10 +356,18 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       $titleWords = [];
     }
     $keywords = [];
-    foreach ($titleWords as $w) {
-      $clean = trim($w, ".,!?:;\"'()[]{}");
-      if (mb_strlen($clean) > 4) {
-        $keywords[] = $clean;
+    // Fallback-Kaskade: gibt es keine langen Titelwoerter (z. B. „Der Lenz
+    // ist da!“), dann kuerzere zulassen — sonst ist der Faktor fuer kurze
+    // Titel prinzipiell unschlagbar (0/8 egal wie gut der Text ist).
+    foreach ([4, 3, 2] as $minLen) {
+      foreach ($titleWords as $w) {
+        $clean = trim($w, ".,!?:;\"'()[]{}");
+        if (mb_strlen($clean) > $minLen) {
+          $keywords[] = $clean;
+        }
+      }
+      if ($keywords !== []) {
+        break;
       }
     }
     usort($keywords, function ($a, $b) {
@@ -367,27 +378,30 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     $plainText = trim(strip_tags($bodyHtml));
     $first200 = mb_substr($plainText, 0, 200);
 
-    $score = 0;
+    $inBody = FALSE;
     foreach ($keywords as $kw) {
       if (mb_stripos($plainText, $kw) !== FALSE) {
-        $score += 3;
+        $inBody = TRUE;
         break;
       }
     }
+    $inFirst200 = FALSE;
     foreach ($keywords as $kw) {
       if (mb_stripos($first200, $kw) !== FALSE) {
-        $score += 2;
+        $inFirst200 = TRUE;
         break;
       }
     }
     preg_match_all('/<h2[^>]*>(.*?)<\/h2>/is', $bodyHtml, $h2Inner);
     $h2Concat = implode(' ', $h2Inner[1]);
+    $inAnswerH2 = FALSE;
     foreach ($keywords as $kw) {
       if (mb_stripos($aeoAnswer, $kw) !== FALSE || mb_stripos($h2Concat, $kw) !== FALSE) {
-        $score += 3;
+        $inAnswerH2 = TRUE;
         break;
       }
     }
+    $score = ($inBody ? 3 : 0) + ($inFirst200 ? 2 : 0) + ($inAnswerH2 ? 3 : 0);
 
     return [
       'name' => 'keyword',
@@ -395,9 +409,14 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'score' => $score,
       'max' => 8,
       'weight' => 8,
-      'detail' => ['keyword' => $keywords],
+      'detail' => [
+        'keyword' => $keywords,
+        'in_body' => $inBody,
+        'in_first200' => $inFirst200,
+        'in_answer_h2' => $inAnswerH2,
+      ],
       'tips' => [
-        'Verwende die wichtigsten Titelwörter im Fließtext, im AEO-Answer und in H2-Überschriften.',
+        'Nutze mindestens ein Titelwort im Fließtext (3 Punkte), in den ersten 200 Zeichen (2 Punkte) und im AEO-Answer oder in einer H2 (3 Punkte).',
       ],
     ];
   }
@@ -492,7 +511,18 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       return TRUE;
     }
     $linkHost = parse_url($href, PHP_URL_HOST);
-    return is_string($linkHost) && $host !== '' && strcasecmp($linkHost, $host) === 0;
+    if (!is_string($linkHost) || $linkHost === '') {
+      return FALSE;
+    }
+    if ($host !== '' && strcasecmp($linkHost, $host) === 0) {
+      return TRUE;
+    }
+    // Eigene Domain = alle Hubs (www./boilies./schnuere./tackle.) — auch
+    // wenn kein Request-Host gesetzt ist (CLI/Tests) oder der Link von
+    // einem anderen Hub zeigt.
+    $base = 'watercraft-fishing.com';
+    return strcasecmp($linkHost, $base) === 0
+      || str_ends_with(strtolower($linkHost), '.' . $base);
   }
 
   /**
