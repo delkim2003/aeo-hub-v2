@@ -9,9 +9,12 @@ use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
 use Drupal\aeo_challenges\Service\CreditServiceInterface;
 use Drupal\aeo_challenges\Service\NotificationServiceInterface;
 use Drupal\aeo_challenges\Service\StandardCompensation;
+use Drupal\aeo_challenges\SocialFileNaming;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\File\FileExists;
+use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Form\ConfirmFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
@@ -276,6 +279,7 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
         $this->submission->set('reviewed_at', $now);
         $this->submission->set('reviewed_by', (int) $this->currentUser()->id());
         $this->submission->save();
+        $this->copyToMediathek($this->submission);
       }
     }
     catch (\Throwable $e) {
@@ -346,6 +350,66 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
       ],
     ];
     return $form;
+  }
+
+  /**
+   * Copies approved files into the public media library (operator workflow).
+   *
+   * Files land in public://social/{Ym}/ with the sortable naming and are
+   * registered as managed files with usage tracking. Failures never block
+   * the approval itself — they are logged as warnings instead.
+   *
+   * @param \Drupal\aeo_challenges\Entity\TeamSocialSubmission $submission
+   *   The approved submission.
+   */
+  private function copyToMediathek(TeamSocialSubmission $submission): void {
+    try {
+      $fs = \Drupal::service('file_system');
+      $file_storage = $this->entityTypeManager->getStorage('file');
+      $usage = \Drupal::service('file.usage');
+      $prefix = SocialFileNaming::prefix($submission);
+      $dest_dir = 'public://social/' . date('Ym', (int) $submission->get('created')->value);
+      $fs->prepareDirectory($dest_dir, FileSystemInterface::CREATE_DIRECTORY);
+
+      $source_files = [];
+      foreach ($submission->get('images')->referencedEntities() as $image) {
+        $source_files[] = $image;
+      }
+      foreach ($submission->get('video')->referencedEntities() as $video) {
+        $source_files[] = $video;
+      }
+
+      $paths = [];
+      foreach ($source_files as $source_file) {
+        $target = $dest_dir . '/' . $prefix . SocialFileNaming::safeFilename($source_file->getFilename());
+        if ($fs->copy($source_file->getFileUri(), $target, FileExists::Replace) === FALSE) {
+          $this->logger->warning('Mediathek-Kopie fehlgeschlagen (Einreichung @sid): @uri', [
+            '@sid' => (int) $submission->id(),
+            '@uri' => $source_file->getFileUri(),
+          ]);
+          continue;
+        }
+        $public_file = $file_storage->create([
+          'uri' => $target,
+          'uid' => (int) $submission->get('user_id')->value,
+          'status' => 1,
+        ]);
+        $public_file->save();
+        $usage->add($public_file, 'aeo_challenges', 'team_social_submission', (int) $submission->id());
+        $paths[] = $target;
+      }
+
+      if ($paths !== []) {
+        $submission->set('media_public_path', implode("\n", $paths));
+        $submission->save();
+      }
+    }
+    catch (\Throwable $e) {
+      $this->logger->warning('Mediathek-Kopie fehlgeschlagen (Einreichung @sid): @msg', [
+        '@sid' => (int) $submission->id(),
+        '@msg' => $e->getMessage(),
+      ]);
+    }
   }
 
 }

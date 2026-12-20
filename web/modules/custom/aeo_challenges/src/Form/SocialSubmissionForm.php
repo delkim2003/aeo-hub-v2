@@ -179,6 +179,7 @@ final class SocialSubmissionForm extends FormBase {
 
     $form['#attributes']['class'][] = 'social-submit-form';
     $form['#attached']['library'][] = 'aeo_challenges/social_submit_once';
+    $form['#attached']['library'][] = 'aeo_challenges/admin_mobile';
 
     return $form;
   }

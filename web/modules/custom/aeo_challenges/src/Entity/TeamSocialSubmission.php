@@ -238,6 +238,16 @@ final class TeamSocialSubmission extends ContentEntityBase {
       ->setDisplayConfigurable('form', TRUE)
       ->setDisplayConfigurable('view', TRUE);
 
+    $fields['media_public_path'] = BaseFieldDefinition::create('string_long')
+      ->setLabel(t('Mediathek-Pfade'))
+      ->setDescription(t('Pfade der nach Approve in die öffentliche Mediathek kopierten Dateien (eine Zeile pro Datei).'))
+      ->setCardinality(1);
+
+    $fields['used_in'] = BaseFieldDefinition::create('string_long')
+      ->setLabel(t('Verwendet in'))
+      ->setDescription(t('Referenzen, wo das Material verwendet wird (Blog/Shop).'))
+      ->setCardinality(1);
+
     return $fields;
   }
 
