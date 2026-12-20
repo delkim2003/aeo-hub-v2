@@ -291,7 +291,7 @@ final class TeamerDashboardController extends ControllerBase {
       return $build;
     }
 
-    $header = ['Titel', 'Status', 'Score', 'Antwort', 'Struktur', 'Lesbarkeit', 'KI', ''];
+    $header = ['Titel', 'Status', 'Score', 'Antwort', 'FAQ', 'Überschriften', 'Inhalt', ''];
     $rows = [];
     foreach ($nodes as $node) {
       /** @var \Drupal\node\NodeInterface $node */
@@ -309,10 +309,10 @@ final class TeamerDashboardController extends ControllerBase {
           '#template' => '<strong style="color:{{ color }}">{{ score }}/100</strong>',
           '#context' => ['color' => $color, 'score' => $score['score']],
         ]],
-        $f[0]['score'] . '/' . $f[0]['max'],
-        $f[1]['score'] . '/' . $f[1]['max'],
-        $f[2]['score'] . '/' . $f[2]['max'],
-        $f[3]['score'] . '/' . $f[3]['max'],
+        self::factorCell($f, 'answer'),
+        self::factorCell($f, 'faq'),
+        self::factorCell($f, 'headings'),
+        self::factorCell($f, 'content'),
         $node->toLink('✏️ Bearbeiten', 'edit-form', ['attributes' => ['class' => ['button', 'button--small']]])->toString(),
       ];
     }
@@ -358,6 +358,29 @@ final class TeamerDashboardController extends ControllerBase {
         '#value' => $value,
       ],
     ];
+  }
+
+  /**
+   * Liefert die Zelle "score/max" eines Faktors per Namen.
+   *
+   * Namens-Zugriff statt hartem Index: bricht nicht mehr still, wenn sich
+   * die Reihenfolge der Faktoren in calculateNodeScore() aendert.
+   *
+   * @param array<int, array<string, mixed>> $factors
+   *   Die Faktor-Liste des Scores.
+   * @param string $name
+   *   Der Faktor-Name (z. B. 'answer').
+   *
+   * @return string
+   *   "score/max" oder '-', wenn der Faktor fehlt.
+   */
+  private static function factorCell(array $factors, string $name): string {
+    foreach ($factors as $factor) {
+      if (($factor['name'] ?? NULL) === $name) {
+        return $factor['score'] . '/' . $factor['max'];
+      }
+    }
+    return '-';
   }
 
 }

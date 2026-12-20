@@ -358,7 +358,7 @@ final class LiveScoreController extends ControllerBase {
       $keywords = array_values(array_filter($detail['keyword'], static fn ($v): bool => is_string($v) && trim($v) !== ''));
     }
     if ($keywords === []) {
-      $problem = 'Dein Titel enthält keine brauchbaren Keyword-Anker – jedes Titelwort muss länger als 4 Zeichen sein.';
+      $problem = 'Dein Titel enthält keine brauchbaren Keyword-Anker – Titelwörter brauchen mindestens 3 Zeichen, um als Anker zu dienen.';
     }
     else {
       $list = implode(', ', $keywords);

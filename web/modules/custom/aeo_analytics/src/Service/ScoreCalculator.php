@@ -302,6 +302,8 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     preg_match_all('/<h2[^>]*>.*?<\/h2>/is', $bodyHtml, $h2Full, PREG_OFFSET_CAPTURE);
     $h2Count = count($h2Full[0]);
     $direct = 0;
+    $near = 0;
+    $credits = 0.0;
     foreach ($h2Full[0] as $match) {
       $after = substr($bodyHtml, $match[1] + strlen($match[0]));
       $afterTrimmed = ltrim($after);
@@ -309,28 +311,43 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
         $pText = trim(strip_tags($pm[1]));
         // Nur echter Text ab 20 Zeichen zaehlt als direkte Antwort.
         // Ein leeres <p> mit nur einem Bild ist KEINE Antwort.
-        if (mb_strlen($pText) >= 20 && mb_strlen($pText) <= 400) {
+        // 20-400 Zeichen: volle Anerkennung; 401-800: halbe (die Antwort
+        // ist da, aber nicht mehr knapp — vorher 0 fuer 1 Zeichen zu lang).
+        $pLen = mb_strlen($pText);
+        if ($pLen >= 20 && $pLen <= 400) {
           $direct++;
+          $credits += 1.0;
+        }
+        elseif ($pLen >= 20 && $pLen <= 800) {
+          $near++;
+          $credits += 0.5;
         }
       }
     }
+    $ratio = $h2Count > 0 ? $credits / $h2Count : 0.0;
 
     // Volle Punkte erst ab zwei H2 (Widget-Ziel: ab 2 H2).
     $score = 0;
     if ($h2Count >= 2) {
-      if ($direct === $h2Count) {
+      if ($ratio >= 1.0) {
         $score = 10;
       }
-      elseif (($direct / $h2Count) >= 0.5) {
+      elseif ($ratio >= 0.5) {
         $score = 6;
       }
-      elseif ($direct >= 1) {
+      elseif ($ratio > 0.0) {
         $score = 3;
       }
     }
-    elseif ($direct >= 1) {
+    elseif ($ratio >= 1.0) {
       // Eine einzelne H2 bringt hoechstens die Grundpunkte.
       $score = 3;
+    }
+    elseif ($ratio >= 0.5) {
+      $score = 2;
+    }
+    elseif ($ratio > 0.0) {
+      $score = 1;
     }
 
     return [
@@ -339,9 +356,14 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'score' => $score,
       'max' => 10,
       'weight' => 10,
-      'detail' => ['h2' => $h2Count, 'direct' => $direct],
+      'detail' => [
+        'h2' => $h2Count,
+        'direct' => $direct,
+        'near' => $near,
+        'credits' => round($credits, 2),
+      ],
       'tips' => [
-        'Platziere unter jeder H2-Überschrift einen kurzen Antwort-Absatz mit höchstens 400 Zeichen.',
+        'Platziere unter jeder H2-Überschrift einen kurzen Antwort-Absatz mit höchstens 400 Zeichen (401 bis 800 Zeichen zählen halb).',
       ],
     ];
   }
@@ -359,7 +381,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     // Fallback-Kaskade: gibt es keine langen Titelwoerter (z. B. „Der Lenz
     // ist da!“), dann kuerzere zulassen — sonst ist der Faktor fuer kurze
     // Titel prinzipiell unschlagbar (0/8 egal wie gut der Text ist).
-    foreach ([4, 3, 2] as $minLen) {
+    foreach ([4, 3, 2, 0] as $minLen) {
       foreach ($titleWords as $w) {
         $clean = trim($w, ".,!?:;\"'()[]{}");
         if (mb_strlen($clean) > $minLen) {
@@ -430,10 +452,14 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     if ($len >= 30 && $len <= 65) {
       $score = 7;
     }
+    elseif ($len >= 66 && $len <= 80) {
+      // Knapp zu lang: halber Abzug statt Absturz (65->66 kostete 4 Punkte).
+      $score = 5;
+    }
     elseif ($len >= 15 && $len <= 29) {
       $score = 4;
     }
-    elseif ($len > 65) {
+    elseif ($len > 80) {
       $score = 3;
     }
     else {
@@ -577,8 +603,13 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       }
     }
 
+    // Bis zu 20% der Bilder duerfen ohne Alt sein (Aufrunden faellt weg:
+    // 1-4 Bilder bleiben streng, ab 5 Bildern ist 1 Ausnahme toleriert).
+    // Ziel bleibt: alle Bilder mit Alt-Text.
+    $missing = $bodyImages - $bodyWithAlt;
+    $tolerance = (int) floor($bodyImages * 0.2);
     $score = 0;
-    if ($bodyImages >= 1 && $bodyWithAlt === $bodyImages) {
+    if ($bodyImages >= 1 && $missing <= $tolerance) {
       $score = 1;
     }
     return [
@@ -625,7 +656,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
   }
 
   /**
-   * Faktor 'products': eingebettete Produkt-Empfehlungen (field_product_embeds).
+   * Faktor 'products': eingebettete Produkt-Empfehlungen.
    *
    * Zaehlt alle ueber field_product_embeds-Paragraphs eingebetteten Produkte
    * (field_products). +3 bei >= 1 eingebettetem Produkt, sonst 0.
