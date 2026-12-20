@@ -676,4 +676,257 @@ class ScoreCalculatorTest extends TestCase {
     $this->assertEquals(4, $links['score']);
   }
 
+  /**
+   * Regression R2: answer_sections gibt halbe Anerkennung fuer 401-800
+   * Zeichen (vorher 0 fuer 1 Zeichen zu lang).
+   */
+  public function testAnswerSectionsGraduatedCredit(): void {
+    $config = $this->createMock(ImmutableConfig::class);
+    $config->method('get')->willReturnMap([
+      ['score_threshold_green', NULL, NULL],
+      ['score_threshold_yellow', NULL, NULL],
+    ]);
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
+
+    $answer500 = trim(str_repeat('Wort ', 100));
+    $body = '<h2>Erste Frage zum Thema?</h2>' . "\n"
+      . '<p>' . $answer500 . '</p>' . "\n"
+      . '<h2>Zweite Frage zum Thema?</h2>' . "\n"
+      . '<p>' . $answer500 . '</p>';
+    $bodyField = new class($body) {
+      /**
+       *
+       */
+      public function __construct(public string $value) {}
+    };
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('label')->willReturn('Test');
+    $node->method('hasField')->willReturnCallback(fn(string $f): bool => $f === 'body');
+    $node->method('get')->willReturnCallback(fn(string $f): object => $bodyField);
+
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
+    $result = $calc->calculateNodeScore($node);
+    $as = $this->findFactor($result, 'answer_sections');
+
+    // 2 x halbe Anerkennung = ratio 0.5 -> 6 Punkte (vorher 0).
+    $this->assertEquals(2, $as['detail']['near']);
+    $this->assertEquals(0, $as['detail']['direct']);
+    $this->assertEquals(6, $as['score']);
+  }
+
+  /**
+   * Regression R2: Titel 66-80 Zeichen bekommt 5 Punkte statt 3.
+   */
+  public function testTitleSoftCliffAfter65(): void {
+    $config = $this->createMock(ImmutableConfig::class);
+    $config->method('get')->willReturnMap([
+      ['score_threshold_green', NULL, NULL],
+      ['score_threshold_yellow', NULL, NULL],
+    ]);
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
+
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('label')->willReturn(str_repeat('a', 70));
+    $node->method('hasField')->willReturn(FALSE);
+
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
+    $result = $calc->calculateNodeScore($node);
+    $title = $this->findFactor($result, 'title');
+
+    $this->assertEquals(5, $title['score']);
+  }
+
+  /**
+   * Regression R2: images toleriert bis zu 20% fehlende Alt-Texte
+   * (1 von 5 ohne Alt war vorher 0/1); kleine Mengen bleiben streng.
+   */
+  public function testImagesAltTolerance(): void {
+    $config = $this->createMock(ImmutableConfig::class);
+    $config->method('get')->willReturnMap([
+      ['score_threshold_green', NULL, NULL],
+      ['score_threshold_yellow', NULL, NULL],
+    ]);
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
+
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
+
+    $imgs = '';
+    for ($i = 0; $i < 5; $i++) {
+      $imgs .= $i < 4 ? '<img src="a.webp" alt="Gut">' : '<img src="b.webp">';
+    }
+    $bodyField = new class($imgs) {
+      /**
+       *
+       */
+      public function __construct(public string $value) {}
+    };
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('label')->willReturn('Test');
+    $node->method('hasField')->willReturnCallback(fn(string $f): bool => $f === 'body');
+    $node->method('get')->willReturnCallback(fn(string $f): object => $bodyField);
+
+    $result = $calc->calculateNodeScore($node);
+    $images = $this->findFactor($result, 'images');
+    $this->assertEquals(1, $images['score']);
+
+    $single = new class {
+      /**
+       *
+       */
+      public string $value = '<img src="a.webp">';
+    };
+    $node2 = $this->createMock(NodeInterface::class);
+    $node2->method('label')->willReturn('Test');
+    $node2->method('hasField')->willReturnCallback(fn(string $f): bool => $f === 'body');
+    $node2->method('get')->willReturnCallback(fn(string $f): object => $single);
+
+    $result2 = $calc->calculateNodeScore($node2);
+    $images2 = $this->findFactor($result2, 'images');
+    $this->assertEquals(0, $images2['score']);
+  }
+
+  /**
+   * Regression R2: Ultra-Kurztitel (alle Woerter <= 2 Zeichen) bleibt
+   * schlagbar (4. Fallback-Stufe).
+   */
+  public function testKeywordUltraShortTitle(): void {
+    $config = $this->createMock(ImmutableConfig::class);
+    $config->method('get')->willReturnMap([
+      ['score_threshold_green', NULL, NULL],
+      ['score_threshold_yellow', NULL, NULL],
+    ]);
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
+
+    $body = '<p>GO ist das Thema am Wasser.</p>';
+    $bodyField = new class($body) {
+      /**
+       *
+       */
+      public function __construct(public string $value) {}
+    };
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('label')->willReturn('GO HI');
+    $node->method('hasField')->willReturnCallback(fn(string $f): bool => $f === 'body');
+    $node->method('get')->willReturnCallback(fn(string $f): object => $bodyField);
+
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
+    $result = $calc->calculateNodeScore($node);
+    $keyword = $this->findFactor($result, 'keyword');
+
+    $this->assertNotEmpty($keyword['detail']['keyword']);
+    $this->assertGreaterThan(0, $keyword['score']);
+  }
+
+  /**
+   * Coverage: Faktor faq (max 15).
+   */
+  public function testFaqFactorLevels(): void {
+    $config = $this->createMock(ImmutableConfig::class);
+    $config->method('get')->willReturnMap([
+      ['score_threshold_green', NULL, NULL],
+      ['score_threshold_yellow', NULL, NULL],
+    ]);
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
+
+    $mkFaq = function (string $q, string $a): object {
+      return new class($q, $a) {
+        /**
+         *
+         */
+        public function __construct(private string $q, private string $a) {}
+        /**
+         *
+         */
+        public function hasField(string $f): bool {
+          return in_array($f, ['field_question', 'field_answer'], TRUE);
+        }
+        /**
+         *
+         */
+        public function get(string $f): object {
+          $o = new class {
+            public string $value = '';
+          };
+          $o->value = $f === 'field_question' ? $this->q : $this->a;
+          return $o;
+        }
+      };
+    };
+    $mkList = function (array $items): object {
+      return new class($items) {
+        /**
+         *
+         */
+        public function __construct(private array $items) {}
+        /**
+         *
+         */
+        public function referencedEntities(): array {
+          return $this->items;
+        }
+      };
+    };
+
+    $faqOne = $mkList([$mkFaq('Frage ab zehn Zeichen?', str_repeat('Antwort ', 8))]);
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('label')->willReturn('Test');
+    $node->method('hasField')->willReturnCallback(fn(string $f): bool => $f === 'field_faq_items');
+    $node->method('get')->willReturnCallback(fn(string $f): object => $faqOne);
+
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
+    $result = $calc->calculateNodeScore($node);
+    $faq = $this->findFactor($result, 'faq');
+    $this->assertEquals(8, $faq['score']);
+
+    $faqTwo = $mkList([
+      $mkFaq('Frage ab zehn Zeichen?', str_repeat('Antwort ', 8)),
+      $mkFaq('Zweite Frage hier?', str_repeat('Antwort ', 8)),
+    ]);
+    $node2 = $this->createMock(NodeInterface::class);
+    $node2->method('label')->willReturn('Test');
+    $node2->method('hasField')->willReturnCallback(fn(string $f): bool => $f === 'field_faq_items');
+    $node2->method('get')->willReturnCallback(fn(string $f): object => $faqTwo);
+
+    $result2 = $calc->calculateNodeScore($node2);
+    $faq2 = $this->findFactor($result2, 'faq');
+    $this->assertEquals(15, $faq2['score']);
+  }
+
+  /**
+   * Coverage: Faktor headings (max 15 = 7 + 4 + 4).
+   */
+  public function testHeadingsFactorFullScore(): void {
+    $config = $this->createMock(ImmutableConfig::class);
+    $config->method('get')->willReturnMap([
+      ['score_threshold_green', NULL, NULL],
+      ['score_threshold_yellow', NULL, NULL],
+    ]);
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
+
+    $body = '<h2>Welche Boilies im Winter?</h2><p>x</p><h2>Zweite Ueberschrift</h2>'
+      . '<p>y</p><h3>Unterpunkt</h3><p>z</p>';
+    $bodyField = new class($body) {
+      /**
+       *
+       */
+      public function __construct(public string $value) {}
+    };
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('label')->willReturn('Test');
+    $node->method('hasField')->willReturnCallback(fn(string $f): bool => $f === 'body');
+    $node->method('get')->willReturnCallback(fn(string $f): object => $bodyField);
+
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
+    $result = $calc->calculateNodeScore($node);
+    $headings = $this->findFactor($result, 'headings');
+
+    $this->assertEquals(15, $headings['score']);
+  }
+
 }
