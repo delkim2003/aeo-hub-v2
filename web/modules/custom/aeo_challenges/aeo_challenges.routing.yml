@@ -296,9 +296,11 @@ aeo_challenges.admin_social_zip_all:
   path: '/admin/team-challenges/social-reviews/zip-all/{status}'
   defaults:
     _controller: '\Drupal\aeo_challenges\Controller\SocialDownloadController::zipAll'
-    status: 'pending'
   requirements:
     _permission: 'administer team challenges'
+    # Bewusst KEIN Default fuer status: die Site canonicalisiert URLs und stript
+    # Parameter, die dem Default entsprechen (/zip-all/pending -> /zip-all ->
+    # Redirect statt Download, bewiesen im Live-Verify P1).
     status: 'pending|approved'
 
 aeo_challenges.admin_social_delete_confirm:
