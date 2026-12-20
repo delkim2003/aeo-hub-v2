@@ -15,27 +15,38 @@ settings:
     items:
       - bold
       - italic
-      - strikethrough
-      - superscript
-      - subscript
+      - underline
+      - specialCharacters
       - removeFormat
       - '|'
       - link
       - '|'
+      - alignment
+      - indent
+      - outdent
       - bulletedList
       - numberedList
       - '|'
+      - showBlocks
       - blockQuote
       - drupalInsertImage
       - insertTable
       - horizontalLine
+      - fullscreen
       - '|'
       - heading
       - codeBlock
       - '|'
       - sourceEditing
       - '|'
+      - subscript
   plugins:
+    ckeditor5_alignment:
+      enabled_alignments:
+        - center
+        - justify
+        - left
+        - right
     ckeditor5_codeBlock:
       languages:
         -
