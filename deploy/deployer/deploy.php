@@ -263,7 +263,37 @@ task('drush:deploy', function () {
     if (stripos($status, 'No database updates required') === false && stripos($status, 'keine Datenbank-Aktualisierungen') === false) {
         throw new \RuntimeException("updatedb:status meldet offene Updates nach dem Lauf: $status");
     }
+    // ── Config-Sicherheitsnetz (Vorfall 20.12.2026: UI-Config ohne Export wurde von
+    // config:import still revertiert). Drei Teile: (1) Pre-cim-Export des aktiven
+    // Zustands nach ~/backups (liegt ausserhalb des Release-Baums, ueberlebt
+    // Releases und Rollbacks), (2) Drift-Warnung, falls die aktive Config von
+    // config/sync abweicht (typisch: UI-Aenderung ohne cex), (3) Post-cim-Assertion:
+    // nach dem Import darf nichts mehr abweichen. (2) bewusst NUR Warnung — legitime
+    // Repo-Aenderungen zeigen vor dem Import immer Drift (False Positive); die
+    // Haerte kommt aus (3), die Wiederherstellbarkeit aus (1).
+    $stamp = date('Ymd_His');
+    $preExport = run("$php config:export --destination=~/backups/config_pre_cim_{$stamp} 2>&1");
+    writeln('config:pre-cim-export: ' . substr($preExport, -200));
+    // Retention: nur die letzten 10 Pre-cim-Exports behalten (~564 Dateien je Lauf).
+    run('ls -dt ~/backups/config_pre_cim_* 2>/dev/null | tail -n +11 | xargs -r rm -rf');
+    $preStatus = run("$php config:status 2>&1");
+    $hasDrift = (bool) preg_match('/different|noch nie|nur in der datenbank|only in db|missing/i', $preStatus);
+    if ($hasDrift) {
+        writeln("::warning::config: VOR dem Import weicht die aktive Config von config/sync ab (UI-Aenderung ohne Export?). Sicherheitskopie: ~/backups/config_pre_cim_{$stamp}. Workflow: drush cex -> git diff -> commit -> push.");
+    }
     writeln('config:import: ' . run("$php config:import --yes 2>&1"));
+    $postStatus = run("$php config:status 2>&1");
+    writeln('config:post-status: ' . $postStatus);
+    // Assertion: nach dem Import muss Config synchron sein. Notaus per
+    // DEPLOY_IGNORE_CONFIG_DRIFT=1 (z.B. bekannte Phanto-Driften durch
+    // schema-fremde Felder, siehe Commit 7fb3c96) — wird prominent geloggt.
+    $postDrift = (bool) preg_match('/different|noch nie|nur in der datenbank|only in db|missing/i', $postStatus);
+    if ($postDrift && getenv('DEPLOY_IGNORE_CONFIG_DRIFT') !== '1') {
+        throw new \RuntimeException("config:status meldet nach config:import noch Abweichungen: $postStatus");
+    }
+    if ($postDrift) {
+        writeln('::warning::config: Post-cim-Assertion per DEPLOY_IGNORE_CONFIG_DRIFT=1 umgangen — Abweichungen manuell pruefen!');
+    }
     writeln('cr: ' . run("$php cr 2>&1"));
     writeln("drush:deploy abgeschlossen (updatedb + config:import + cr, Status-Assertion OK).");
 })->desc('DB-Update + Config-Import + Cache-Rebuild (direkte Aufrufe)');
