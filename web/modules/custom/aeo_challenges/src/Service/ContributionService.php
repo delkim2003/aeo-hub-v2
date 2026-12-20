@@ -78,7 +78,11 @@ final class ContributionService implements ContributionServiceInterface {
     $submitted_ts = (int) $node->getCreatedTime();
     $late_after_freeze = FALSE;
     if ($challenge_status === 'frozen') {
-      if ($frozen_at <= 0 || $submitted_ts > $frozen_at) {
+      // Strict: gebucht wird nur, wenn VOR dem Freeze eingereicht wurde
+      // (submitted < frozen_at). Die Freeze-Sekunde selbst zaehlt nicht mehr
+      // mit (Plan §4 „vor Freeze eingereicht" — E2E-Fund P2: Gleichstand
+      // buchte sonst als Uebertreffen durch).
+      if ($frozen_at <= 0 || $submitted_ts >= $frozen_at) {
         $this->logger->warning('Challenge @cid ist eingefroren – Beitrag @nid wurde erst nach dem Freeze eingereicht, keine Gutschrift.', [
           '@cid' => $challenge_id,
           '@nid' => $node->id(),
