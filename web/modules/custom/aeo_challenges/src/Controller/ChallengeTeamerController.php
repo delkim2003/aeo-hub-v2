@@ -138,7 +138,6 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       ];
     }
 
-    $userId = (int) $this->currentUser()->id();
     foreach ($filtered as $challenge) {
       $start = $challenge->get('start_date')->value;
       $end = $challenge->get('end_date')->value;
@@ -156,17 +155,31 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
         $lauf = $this->t('Läuft bis @end', ['@end' => date('d.m.Y', strtotime((string) $end))]);
       }
 
-      // Progress bar.
-      $progress = $this->progressService->getProgress($userId, (int) $challenge->id());
-      $pct = round($progress['percentage'], 1);
+      // Fortschritt (P2): globale EINHEITEN – die Anzeige zeigt exakt die
+      // Zahlen, ueber die der Freeze entscheidet (Plan §5), plus die
+      // Uebertreffen-Anzeige „Ziel erreicht (+N)" (Plan §4).
+      $progress = $this->progressService->getGlobalProgress((int) $challenge->id());
+      $current = (int) $progress['current'];
+      $target = (int) $progress['target'];
+      if ($target > 0 && $current > $target) {
+        $label = (string) $this->t('Ziel erreicht (+@over)', ['@over' => $current - $target]);
+      }
+      elseif ($target > 0) {
+        $label = (string) $this->t('@current von @target geschafft — noch @remaining', [
+          '@current' => $current,
+          '@target' => $target,
+          '@remaining' => (int) $progress['remaining'],
+        ]);
+      }
+      else {
+        $label = (string) $this->t('@current Beiträge', ['@current' => $current]);
+      }
       $progressMarkup = sprintf(
-        '<div>%d von %d (%s%%)</div>'
+        '<div>%s</div>'
         . '<div style="width:100%%;flex:0 0 100%%;height:8px;border-radius:4px;background:#f1f5f9;margin-top:4px">'
         . '<div style="width:%s%%;height:8px;border-radius:4px;background:#16a34a"></div>'
         . '</div>',
-        $progress['current'],
-        $progress['target'],
-        $pct,
+        $label,
         min(100, $progress['percentage']),
       );
       $rows[] = [

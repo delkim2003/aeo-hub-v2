@@ -22,11 +22,33 @@ interface ContributionServiceInterface {
    *
    * @return array
    *   Array with keys:
-   *   - status: 'granted', 'credited_standard', 'exists', 'skipped' or
-   *     'credit_failed'.
+   *   - status: 'granted', 'granted_overshoot', 'credited_standard', 'exists',
+   *     'skipped', 'skipped_type', 'skipped_window', 'submitted_after_freeze',
+   *     'no_teamer_owner' or 'credit_failed'.
    *   - contribution_id: The team_contribution ID, or NULL.
    *   - credits: The awarded credits, 0 if none were awarded.
    */
   public function grantForPublishedNode(NodeInterface $node): array;
+
+  /**
+   * Reverses the booking of a deleted social submission (Orphan-Protection).
+   *
+   * When an approved team_social_submission is deleted, its contribution and
+   * credit booking must not survive as orphans (Fund P2-3, Audit 20.12.2026:
+   * contribution ref 'social' #19 + 50 credits outlived their submission).
+   * Creates a mirror (negative) credit booking and removes the contribution,
+   * both in one transaction. No-op when no contribution exists.
+   *
+   * @param int $submission_id
+   *   The deleted team_social_submission ID.
+   * @param int $user_id
+   *   The user the original booking was credited to.
+   *
+   * @return array{status: string, credits: int}
+   *   Array with keys:
+   *   - status: 'reversed', 'nothing_to_reverse' or 'reversal_failed'.
+   *   - credits: The reversed credit amount (0 if none).
+   */
+  public function revokeForDeletedSubmission(int $submission_id, int $user_id): array;
 
 }

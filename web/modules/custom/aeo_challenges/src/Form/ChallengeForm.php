@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Form;
 
-use Drupal\aeo_challenges\Service\ChallengeProgressService;
 use Drupal\Core\Entity\ContentEntityForm;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -31,33 +30,25 @@ final class ChallengeForm extends ContentEntityForm {
       'mix_enabled',
       'mix_factor_percent',
       'target_units',
+      // Alt-System (P2, 21.12.2026): 'metric' + 'credits' gehoeren zur alten
+      // persoenlichen Completion (checkAndComplete), deren Cron-Buchung als
+      // Doppelbuchungs-Quelle entfernt wurde. Die Felder bleiben bis zum
+      // Schema-Drop bestehen, sind im Formular aber ausgeblendet – sichtbar
+      // sind nur die wirksamen Felder (target, credits_per_unit, bonus_*).
+      'metric',
+      'credits',
     ] as $hidden_field) {
       if (isset($form[$hidden_field])) {
         $form[$hidden_field]['#access'] = FALSE;
       }
     }
 
-    $metric_options = [];
-    foreach (ChallengeProgressService::getMetricDefinitions() as $machine_name => $definition) {
-      $metric_options[$machine_name] = $definition['label'] . ' – ' . $definition['description'];
-    }
-    if (isset($form['metric']['widget'][0]['value'])) {
-      $form['metric']['widget'][0]['value']['#type'] = 'select';
-      $form['metric']['widget'][0]['value']['#options'] = $metric_options;
-      $form['metric']['widget'][0]['value']['#required'] = TRUE;
-      $form['metric']['widget'][0]['value']['#description'] = $this->t('Metrik wählen – die Beschreibung zeigt, was gezählt wird.');
-      unset($form['metric']['widget'][0]['value']['#size']);
-      unset($form['metric']['widget'][0]['value']['#maxlength']);
-      unset($form['metric']['widget'][0]['value']['#placeholder']);
-    }
     if (isset($form['target']['widget'][0]['value'])) {
-      $form['target']['widget'][0]['value']['#description'] = $this->t('Zielwert (z. B. 5 Blog-Posts), muss > 0 sein.');
+      $form['target']['widget'][0]['value']['#description'] = $this->t('Zielwert (z. B. 5 Blog-Posts), muss > 0 sein. Der Zähler zählt Beiträge (Einheiten) und friert die Challenge bei Erreichen automatisch ein.');
     }
 
     if (isset($form['credits']['widget'][0]['value'])) {
-      $form['credits']['widget'][0]['value']['#title'] = $this->t('Abschluss-Belohnung (optional)');
-      $form['credits']['widget'][0]['value']['#description'] = $this->t('Credits für den Teamer, wenn das Ziel erreicht wird. Leer lassen = „Credits pro Beitrag“ gilt als Belohnung.');
-      $form['credits']['widget'][0]['value']['#required'] = FALSE;
+      $form['credits']['widget'][0]['value']['#access'] = FALSE;
     }
 
     if (isset($form['credits_per_unit']['widget'][0]['value'])) {

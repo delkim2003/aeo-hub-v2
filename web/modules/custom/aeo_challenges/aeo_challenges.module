@@ -35,31 +35,12 @@ function aeo_challenges_cron(): void {
     \Drupal::logger('aeo_challenges')->error('Credit expiry failed: @message', ['@message' => $e->getMessage()]);
   }
 
-  try {
-    $completion_service = \Drupal::service('aeo_challenges.completion_service');
-    $storage = \Drupal::entityTypeManager()->getStorage('user');
-    $user_ids = $storage->getQuery()
-      ->accessCheck(FALSE)
-      ->condition('status', 1)
-      ->condition('roles', 'content_editor')
-      ->execute();
-
-    foreach ($user_ids as $uid) {
-      try {
-        $completion_service->checkAndComplete((int) $uid);
-      }
-      catch (\Throwable $e) {
-        \Drupal::logger('aeo_challenges')->error('Challenge completion check failed for user @uid: @message', [
-          '@uid' => $uid,
-          '@message' => $e->getMessage(),
-        ]);
-      }
-    }
-  }
-  catch (\Throwable $e) {
-    \Drupal::logger('aeo_challenges')->error('Challenge completion cron failed: @message', ['@message' => $e->getMessage()]);
-  }
-
+  // P2 (Audit 20.12.2026): Der alte Cron-Completion (checkAndComplete, persönliche
+  // Metriken) wurde entfernt – er buchte bei persönlicher Zielerreichung ein
+  // zweites Mal Credits on top der Pro-Beitrag-Gutschrift (Doppelbuchungs-Quelle,
+  // offenes Audit-Feld 2). Gutschriften laufen ausschliesslich über
+  // ContributionService/SocialSubmissionApproveForm; der Abschluss-Bonus wird
+  // beim „Fertig erklären" (ChallengeCompletionService::complete) verteilt.
   aeo_challenges_send_credit_expiry_warnings();
   aeo_challenges_purge_expired_social_submissions();
 }
@@ -135,6 +116,31 @@ function aeo_challenges_node_update(EntityInterface $entity) {
   catch (\Throwable $e) {
     \Drupal::logger('aeo_challenges')->error('Gutschrift-Prüfung bei update für Beitrag @nid fehlgeschlagen: @message', [
       '@nid' => $entity->id(),
+      '@message' => $e->getMessage(),
+    ]);
+  }
+}
+
+/**
+ * Implements hook_entity_delete().
+ *
+ * Orphan-Protection (P2, Fund 3): Wird eine Social-Einreichung geloescht,
+ * muessen ihre Contribution und die Credit-Buchung atomar storniert werden –
+ * sonst ueberleben Buchungen ihre Einreichung (bewiesen 20.12.2026: ref
+ * 'social' #19 + 50 Credits ohne Einreichung im Ledger).
+ */
+function aeo_challenges_entity_delete(EntityInterface $entity): void {
+  if ($entity->getEntityTypeId() !== 'team_social_submission') {
+    return;
+  }
+  $submission_id = (int) $entity->id();
+  $user_id = $entity->hasField('user_id') ? (int) $entity->get('user_id')->value : 0;
+  try {
+    \Drupal::service('aeo_challenges.contribution')->revokeForDeletedSubmission($submission_id, $user_id);
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_challenges')->error('Storno für gelöschte Social-Einreichung @sid fehlgeschlagen: @message', [
+      '@sid' => $submission_id,
       '@message' => $e->getMessage(),
     ]);
   }
