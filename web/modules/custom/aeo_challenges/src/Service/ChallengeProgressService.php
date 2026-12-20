@@ -6,6 +6,7 @@ namespace Drupal\aeo_challenges\Service;
 
 use Drupal\Core\Database\Query\SelectInterface;
 use Drupal\aeo_analytics\Service\ScoreCalculatorInterface;
+use Drupal\aeo_challenges\Entity\TeamChallenge;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 
@@ -28,7 +29,7 @@ final class ChallengeProgressService implements ChallengeProgressServiceInterfac
    */
   public function getGlobalProgress(int $challengeId): array {
     $challenge = $this->entityTypeManager->getStorage('team_challenge')->load($challengeId);
-    if (!$challenge instanceof \Drupal\aeo_challenges\Entity\TeamChallenge) {
+    if (!$challenge instanceof TeamChallenge) {
       return ['current' => 0, 'target' => 0, 'percentage' => 0.0, 'remaining' => 0];
     }
     // Zaehler in EINHEITEN: COUNT(contributions) vs. target (Plan §5). NICHT
