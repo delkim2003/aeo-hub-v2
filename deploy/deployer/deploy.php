@@ -322,9 +322,13 @@ task('drush:deploy', function () {
             runLocally("{$git} add {$fileArgs} 2>&1 | tail -1");
             $commitOut = runLocally("{$git} commit -m 'config:auto-sync: UI-Änderung uebernommen ("
                 . implode(', ', $syncable) . ")' 2>&1 | tail -2");
-            $pushOut = runLocally("{$git} push origin master 2>&1 | tail -2");
-            if (stripos((string) $pushOut, 'error') !== false || stripos((string) $pushOut, 'rejected') !== false) {
-                writeln('::warning::config: auto-sync Commit lokal, aber Push fehlgeschlagen (nachster Deploy wuerde revertieren!): ' . $pushOut);
+            // Push-Ausgabe VOLLSTAENDIG loggen + breit pruefen: ein tail-cut
+            // schnitt die Fehlermeldung ab (Vorfall c7f0e32: 403 wegen
+            // contents:read blieb unentdeckt).
+            $pushOut = (string) runLocally("{$git} push origin master 2>&1");
+            writeln('config:auto-sync-push: ' . trim($pushOut));
+            if (preg_match('/error|rejected|denied|failed|fatal|!\\[/', $pushOut)) {
+                writeln('::warning::config: auto-sync Commit lokal, aber Push fehlgeschlagen (nachster Deploy wuerde revertieren!): ' . trim($pushOut));
             }
             writeln('config:auto-sync: ' . $commitOut);
         }

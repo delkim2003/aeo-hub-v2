@@ -17,7 +17,11 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  # contents: write — der Config-Auto-Sync (deploy.php drush:deploy) committet
+  # UI-Drift per runLocally(git push) zurueck ins Repo (Config-Verlust-Fix
+  # 20.12.2026). Ohne write schlaegt der Push mit 403 still fehl (Vorfall:
+  # Run 50658224494, Commit c7f0e32 erreichte den Remote nie).
+  contents: write
   # G0 liest CI-Run-Status ueber die Actions-API (gh api .../actions/workflows/...)
   # — dafuer braucht der GITHUB_TOKEN 'actions: read'. Ohne diesen Scope failte
   # G0 closed (HTTP 403, Deploy-Abbruch) — bewiesen beim ersten Live-Lauf des
