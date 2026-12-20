@@ -6,7 +6,16 @@
   display: flex;
   align-items: center;
   overflow: hidden;
+  /* Volle Breite: bricht aus main.page__main (padding 24px, max-width 1280) aus,
+     damit das Hero-Bild randlos bis an den Bildschirmrand reicht (Meldung 20.12.2026). */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
 }
+
+/* Scrollbalken-Overflow des 100vw-Breakouts abschneiden (clip = kein Scroll-Container,
+   sticky/Header bleiben funktionsfaehig). Nur Seiten mit Hero betroffen. */
+html { overflow-x: clip; }
 .hero__bg { position: absolute; inset: 0; z-index: 0; background-size: cover; background-position: center; will-change: transform; }
 .hero__gradient { position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.1) 100%); }
 .hero__content { position: relative; z-index: 10; width: 100%; max-width: var(--aeo-container-max, 1280px); margin: 0 auto; padding: 0 var(--aeo-margin-mobile, 16px); box-sizing: border-box; }
