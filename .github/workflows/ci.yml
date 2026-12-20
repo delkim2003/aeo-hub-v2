@@ -6,6 +6,13 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+  # workflow_dispatch: der Config-Auto-Sync (deploy.php) dispatcht nach seinem
+  # Push explizit eine CI — Pushes mit GITHUB_TOKEN loesen KEINE Workflow-Runs
+  # aus (GitHub Anti-Rekursion; Ausnahme: workflow_dispatch/repository_dispatch).
+  # Ohne diesen Trigger haetten Auto-Sync-Commits nie eine CI und G0 wuerde sie
+  # strukturell blockieren (Vorfall: e2e471a, Deploys 50660578598/50661095337).
+  workflow_dispatch:
+
   workflow_call:
 
 permissions:

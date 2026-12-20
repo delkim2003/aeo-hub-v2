@@ -211,6 +211,11 @@ jobs:
           echo "PATCH_NOTE=$(git log --oneline "${PREV_SHA}..${GITHUB_SHA}" 2>/dev/null | head -5 | tr '\n' ';' | cut -c1-200)" >> "$GITHUB_ENV"
 
       - name: "Deployer ausfuehren (dep deploy production, Zwei-Host)"
+        env:
+          # GH_TOKEN: der Config-Auto-Sync (deploy.php) dispatcht nach seinem Push
+          # eine CI per gh workflow run (workflow_dispatch), damit G0 den
+          # Auto-Commit nicht strukturell blockiert.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           tools/vendor/bin/dep deploy production \
             -f deploy/deployer/deploy.php \
