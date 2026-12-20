@@ -1,8 +1,11 @@
 .hero {
   position: relative;
+  /* Hoehe ueber min-height: eine explizite `height: 100vh/100svh` verhindert das
+     Malen der absolut positionierten Hintergrund-Layer (hero__bg/gradient) —
+     bewiesen 20.12.2026: Pixel-Messung flach bis die height-Deklaration entfiel.
+     min-height erreicht dieselbe Vollhoehe ohne den Effekt. */
   min-height: 640px;
-  height: 100vh;   /* Hero = volle Bildschirmhoehe (vorher 85vh = „zu kurz", Meldung 20.12.2026) */
-  height: 100svh;  /* svh: mobile Browser-UI schneidet nicht ab */
+  min-height: 100svh;
   display: flex;
   align-items: center;
   overflow: hidden;
