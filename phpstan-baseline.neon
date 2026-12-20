@@ -936,11 +936,6 @@ parameters:
 			count: 1
 			path: web/modules/custom/aeo_analytics/src/Service/LiveScoreServiceInterface.php
 
-		-
-			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
-			identifier: cast.useless
-			count: 6
-			path: web/modules/custom/aeo_analytics/src/Service/ScoreCalculator.php
 
 		-
 			message: '#^Method Drupal\\aeo_analytics\\Service\\ScoreCalculator\:\:calculateNodeScore\(\) return type has no value type specified in iterable type array\.$#'
