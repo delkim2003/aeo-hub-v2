@@ -263,23 +263,71 @@ task('drush:deploy', function () {
     if (stripos($status, 'No database updates required') === false && stripos($status, 'keine Datenbank-Aktualisierungen') === false) {
         throw new \RuntimeException("updatedb:status meldet offene Updates nach dem Lauf: $status");
     }
-    // ── Config-Sicherheitsnetz (Vorfall 20.12.2026: UI-Config ohne Export wurde von
-    // config:import still revertiert). Drei Teile: (1) Pre-cim-Export des aktiven
-    // Zustands nach ~/backups (liegt ausserhalb des Release-Baums, ueberlebt
-    // Releases und Rollbacks), (2) Drift-Warnung, falls die aktive Config von
-    // config/sync abweicht (typisch: UI-Aenderung ohne cex), (3) Post-cim-Assertion:
-    // nach dem Import darf nichts mehr abweichen. (2) bewusst NUR Warnung — legitime
-    // Repo-Aenderungen zeigen vor dem Import immer Drift (False Positive); die
-    // Haerte kommt aus (3), die Wiederherstellbarkeit aus (1).
+    // ── Config-Sicherheitsnetz + Auto-Sync (Vorfall 20.12.2026: UI-Config ohne
+    // Export wurde von config:import still revertiert). Verhalten bei Drift:
+    // (1) Pre-cim-Export als Sicherheitskopie nach ~/backups (ausserhalb des
+    // Release-Baums, Retention 10), (2) die abweichenden Dateien werden aus der
+    // AKTIVEN Config automatisch uebernommen — ins Release-config/sync (cim wird
+    // fuer sie no-op, die UI-Aenderung bleibt live) UND in den Runner-Checkout
+    // (Commit + Push = Repo-Wahrheit fuer alle folgenden Deploys). Damit ueberlebt
+    // eine UI-Änderung JEDES Deploy ohne manuellen Export. (3) Post-cim-Assertion:
+    // nach dem Import darf nichts mehr abweichen (sonst RuntimeException →
+    // Auto-Rollback). key.* bleibt ausgenommen (Secret-Pflege ist bewusst manuell).
     $stamp = date('Ymd_His');
     $preExport = run("$php config:export --destination=~/backups/config_pre_cim_{$stamp} 2>&1");
     writeln('config:pre-cim-export: ' . substr($preExport, -200));
     // Retention: nur die letzten 10 Pre-cim-Exports behalten (~564 Dateien je Lauf).
     run('ls -dt ~/backups/config_pre_cim_* 2>/dev/null | tail -n +11 | xargs -r rm -rf');
     $preStatus = run("$php config:status 2>&1");
-    $hasDrift = (bool) preg_match('/different|noch nie|nur in der datenbank|only in db|missing/i', $preStatus);
-    if ($hasDrift) {
-        writeln("::warning::config: VOR dem Import weicht die aktive Config von config/sync ab (UI-Aenderung ohne Export?). Sicherheitskopie: ~/backups/config_pre_cim_{$stamp}. Workflow: drush cex -> git diff -> commit -> push.");
+    $driftNames = [];
+    foreach (preg_split('/\r?\n/', (string) $preStatus) as $line) {
+        if (preg_match('/^\s*([a-z0-9_.]+)\s+(Different|Nur in der Datenbank|Noch nie importiert|Only in db|Only in database|Missing)/i', $line, $m)) {
+            $driftNames[] = $m[1];
+        }
+    }
+    if ($driftNames) {
+        $syncable = array_values(array_filter($driftNames, static fn ($n) => !str_starts_with($n, 'key.')));
+        $skipped = array_values(array_diff($driftNames, $syncable));
+        writeln('::warning::config: UI-Drift erkannt (' . count($driftNames) . '): ' . implode(', ', $driftNames) . '. Auto-Sync uebernimmt ' . count($syncable) . ' automatisch ins Repo.');
+        if ($skipped) {
+            writeln('::warning::config: NICHT automatisch uebernommen (manuell entscheiden): ' . implode(', ', $skipped));
+        }
+        if ($syncable) {
+            // Aktiven Zustand auf dem Server exportieren und die Drift-Dateien ins
+            // Release-config/sync kopieren — dadurch ist der folgende Import fuer
+            // sie ein No-Op und die UI-Aenderung bleibt in DIESEM Deploy live.
+            run("$php config:export -y --destination=/tmp/cfg_autosync_{$stamp} 2>&1 | tail -1");
+            foreach ($syncable as $n) {
+                run("cp /tmp/cfg_autosync_{$stamp}/{$n}.yml {{deploy_path}}/current/config/sync/{$n}.yml");
+            }
+            run("rm -rf /tmp/cfg_autosync_{$stamp}");
+            // Dieselben Dateien in den Runner-Checkout ziehen und committen —
+            // Repo = Wahrheit fuer zukuenftige Deploys (kein manueller Export noetig).
+            $host = currentHost();
+            $user = $host->getRemoteUser();
+            $hostname = $host->getHostname();
+            $port = $host->getPort() ?: 22;
+            $repoRoot = dirname(__DIR__, 2);
+            foreach ($syncable as $n) {
+                runLocally(
+                    "rsync -rlptD -e 'ssh -p {$port}' "
+                    . escapeshellarg("{$user}@{$hostname}:{{deploy_path}}/current/config/sync/{$n}.yml") . ' '
+                    . escapeshellarg("{$repoRoot}/config/sync/{$n}.yml")
+                );
+            }
+            $git = 'git -C ' . escapeshellarg($repoRoot)
+                . " -c user.name='aeo-deploy-bot' -c user.email='deploy@aeo-hub.local'";
+            $fileArgs = implode(' ', array_map(static fn ($n) => escapeshellarg("config/sync/{$n}.yml"), $syncable));
+            runLocally("{$git} checkout -B master 2>&1 | tail -1");
+            runLocally("{$git} add {$fileArgs} 2>&1 | tail -1");
+            $commitOut = runLocally("{$git} commit -m 'config:auto-sync: UI-Änderung uebernommen ("
+                . implode(', ', $syncable) . ")' 2>&1 | tail -2");
+            $pushOut = runLocally("{$git} push origin master 2>&1 | tail -2");
+            if (stripos((string) $pushOut, 'error') !== false || stripos((string) $pushOut, 'rejected') !== false) {
+                writeln('::warning::config: auto-sync Commit lokal, aber Push fehlgeschlagen (nachster Deploy wuerde revertieren!): ' . $pushOut);
+            }
+            writeln('config:auto-sync: ' . $commitOut);
+        }
     }
     writeln('config:import: ' . run("$php config:import --yes 2>&1"));
     $postStatus = run("$php config:status 2>&1");
