@@ -388,26 +388,68 @@ final class ChallengeAdminController extends ControllerBase implements Container
   }
 
   /**
-   * Displays pending social submissions for review.
+   * Displays social submissions for review with history tabs and filters.
+   *
+   * Query parameters: status (all|pending|approved|rejected, default pending),
+   * user (uid filter), dir (asc|desc sort by created).
+   *
+   * @param \Symfony\Component\HttpFoundation\Request $request
+   *   The current request with the filter query parameters.
    *
    * @return array
    *   A render array.
    */
-  public function socialReviews(): array {
+  public function socialReviews(Request $request): array {
     $storage = $this->entityTypeManager()->getStorage('team_social_submission');
-    $ids = $storage->getQuery()
-      ->accessCheck(FALSE)
-      ->condition('status', 'pending')
-      ->sort('created', 'ASC')
-      ->execute();
+    $statusFilter = (string) $request->query->get('status', 'pending');
+    if (!in_array($statusFilter, ['all', 'pending', 'approved', 'rejected'], TRUE)) {
+      $statusFilter = 'pending';
+    }
+    $userFilter = (int) $request->query->get('user', 0);
+    $sortDir = $request->query->get('dir') === 'desc' ? 'DESC' : 'ASC';
 
-    if (empty($ids)) {
-      return [
-        '#markup' => '<p>' . $this->t('Keine offenen Social-Einreichungen.') . '</p>',
-        '#attached' => [
-          'library' => ['aeo_challenges/admin_mobile'],
-        ],
-      ];
+    $query = $storage->getQuery()->accessCheck(FALSE);
+    if ($statusFilter !== 'all') {
+      $query->condition('status', $statusFilter);
+    }
+    if ($userFilter > 0) {
+      $query->condition('user_id', $userFilter);
+    }
+    $ids = $query->sort('created', $sortDir)->execute();
+
+    // History-Tabs: Alle / Offen / Freigegeben / Abgelehnt.
+    $tabItems = [];
+    $tabLabels = [
+      'all' => (string) $this->t('Alle'),
+      'pending' => (string) $this->t('Offen'),
+      'approved' => (string) $this->t('Freigegeben'),
+      'rejected' => (string) $this->t('Abgelehnt'),
+    ];
+    foreach ($tabLabels as $key => $label) {
+      $tabParams = ['status' => $key];
+      if ($userFilter > 0) {
+        $tabParams['user'] = $userFilter;
+      }
+      if ($sortDir === 'DESC') {
+        $tabParams['dir'] = 'desc';
+      }
+      $active = ($key === $statusFilter) ? ' aeo-tab--active' : '';
+      $tabUrl = Url::fromRoute('aeo_challenges.admin_social_reviews', [], ['query' => $tabParams])->toString();
+      $tabItems[] = '<a href="' . Html::escape($tabUrl) . '" class="aeo-tab' . $active . '">' . Html::escape($label) . '</a>';
+    }
+    $tabs = '<div class="aeo-tabs">' . implode(' | ', $tabItems) . '</div>';
+    if ($userFilter > 0) {
+      $filterUser = $this->entityTypeManager()->getStorage('user')->load($userFilter);
+      $filterName = ($filterUser !== NULL) ? $filterUser->getDisplayName() : 'UID ' . $userFilter;
+      $clearParams = ['status' => $statusFilter];
+      if ($sortDir === 'DESC') {
+        $clearParams['dir'] = 'desc';
+      }
+      $clearUrl = Url::fromRoute('aeo_challenges.admin_social_reviews', [], ['query' => $clearParams])->toString();
+      $tabs .= '<div>' . (string) $this->t('Filter: Teamer @name — <a href=":url">aufheben</a>', [
+        '@name' => $filterName,
+        ':url' => Html::escape($clearUrl),
+      ]) . '</div>';
     }
 
     /** @var \Drupal\aeo_challenges\Entity\TeamSocialSubmission[] $submissions */
@@ -449,15 +491,39 @@ final class ChallengeAdminController extends ControllerBase implements Container
       $user_id = (int) $submission->get('user_id')->value;
       /** @var \Drupal\user\UserInterface|null $user */
       $user = $user_storage->load($user_id);
-      $user_name = $user ? Html::escape($user->getDisplayName()) : 'UID ' . $user_id;
+      // Username = Klick-Filter auf genau diesen Teamer.
+      $userParams = ['status' => $statusFilter, 'user' => $user_id];
+      if ($sortDir === 'DESC') {
+        $userParams['dir'] = 'desc';
+      }
+      $userUrl = Url::fromRoute('aeo_challenges.admin_social_reviews', [], ['query' => $userParams])->toString();
+      $user_name = '<a href="' . Html::escape($userUrl) . '">' . Html::escape($user ? $user->getDisplayName() : 'UID ' . $user_id) . '</a>';
 
       $created = (int) $submission->get('created')->value;
+      $statusValue = (string) $submission->get('status')->value;
       $age_seconds = max(0, $now - $created);
-      if ($age_seconds < 86400) {
-        $age = $this->t('@h Std', ['@h' => (int) floor($age_seconds / 3600)]);
+      if ($statusValue === 'pending') {
+        if ($age_seconds < 86400) {
+          $age = $this->t('@h Std', ['@h' => (int) floor($age_seconds / 3600)]);
+        }
+        else {
+          $age = $this->t('@d T', ['@d' => (int) floor($age_seconds / 86400)]);
+        }
       }
       else {
-        $age = $this->t('@d T', ['@d' => (int) floor($age_seconds / 86400)]);
+        // History-Zeilen: Eingangsdatum statt Alter.
+        $age = date('d.m.Y', $created);
+      }
+
+      // Status-Badge mit Review-Datum fuer History-Zeilen.
+      $statusBadges = [
+        'pending' => '⏳ ' . (string) $this->t('Offen'),
+        'approved' => '✅ ' . (string) $this->t('Freigegeben'),
+        'rejected' => '❌ ' . (string) $this->t('Abgelehnt'),
+      ];
+      $badge = $statusBadges[$statusValue] ?? Html::escape($statusValue);
+      if ($statusValue !== 'pending' && (int) $submission->get('reviewed_at')->value > 0) {
+        $badge .= '<br><small>' . date('d.m.Y', (int) $submission->get('reviewed_at')->value) . '</small>';
       }
 
       $checklist = '<label><input type="checkbox"> ' . $this->t('Rechte ok') . '</label><br>'
@@ -513,10 +579,13 @@ final class ChallengeAdminController extends ControllerBase implements Container
         'team_social_submission' => $submissionId,
       ])->toString();
 
-      $actions = '<a href="' . $approveUrl . '" class="btn btn-sm btn-success">' . $this->t('Freigeben') . '</a> ';
-      $actions .= '<a href="' . $rejectUrl . '" class="btn btn-sm btn-danger">' . $this->t('Ablehnen') . '</a> ';
-      $actions .= '<a href="' . $deleteUrl . '" class="btn btn-sm btn-danger">' . $this->t('Löschen') . '</a>';
-      $actions .= ' <a href="' . $zipUrl . '" class="btn btn-sm btn-primary">' . $this->t('ZIP') . '</a>';
+      $actions = '';
+      if ($statusValue === 'pending') {
+        $actions .= '<a href="' . $approveUrl . '" class="btn btn-sm btn-success">' . $this->t('Freigeben') . '</a> ';
+        $actions .= '<a href="' . $rejectUrl . '" class="btn btn-sm btn-danger">' . $this->t('Ablehnen') . '</a> ';
+        $actions .= '<a href="' . $deleteUrl . '" class="btn btn-sm btn-danger">' . $this->t('Löschen') . '</a> ';
+      }
+      $actions .= '<a href="' . $zipUrl . '" class="btn btn-sm btn-primary">' . $this->t('ZIP') . '</a>';
 
       $rows[] = [
         ['data' => $previews ?: '-', 'data-label' => $this->t('Medien')],
@@ -525,8 +594,9 @@ final class ChallengeAdminController extends ControllerBase implements Container
             Html::escape((string) $submission->get('text')->value)
           ) ?: '-',
         ], 'data-label' => $this->t('Text')],
-        ['data' => $user_name, 'data-label' => $this->t('User')],
-        ['data' => $age, 'data-label' => $this->t('Alter')],
+        ['data' => ['#markup' => Markup::create($user_name)], 'data-label' => $this->t('User')],
+        ['data' => $age, 'data-label' => $this->t('Datum')],
+        ['data' => ['#markup' => Markup::create($badge)], 'data-label' => $this->t('Status')],
         ['data' => ['#markup' => Markup::create($checklist)], 'data-label' => $this->t('Prüfung')],
         ['data' => ['#markup' => $reference], 'data-label' => $this->t('Letzte Freigaben')],
         ['data' => ['#markup' => $cross_warning ?: '-'], 'data-label' => $this->t('Hash-Warnung')],
@@ -534,24 +604,37 @@ final class ChallengeAdminController extends ControllerBase implements Container
       ];
     }
 
-    $zipAllUrl = Url::fromRoute('aeo_challenges.admin_social_zip_all')->toString();
-    $zipAllLink = '<a href="' . $zipAllUrl . '" class="btn btn-primary">' . $this->t('Alle als ZIP') . '</a>';
+    // Zwei Bulk-Downloads: offene UND freigegebene Einreichungen.
+    $zipAllPending = Url::fromRoute('aeo_challenges.admin_social_zip_all', ['status' => 'pending'])->toString();
+    $zipAllApproved = Url::fromRoute('aeo_challenges.admin_social_zip_all', ['status' => 'approved'])->toString();
+    $zipLinks = '<a href="' . $zipAllPending . '" class="btn btn-primary">' . $this->t('Offene als ZIP') . '</a> '
+      . '<a href="' . $zipAllApproved . '" class="btn btn-primary">' . $this->t('Freigegeben als ZIP') . '</a>';
+
+    // Datum-Spalte = Sortier-Link (auf/absteigend).
+    $sortParams = ['status' => $statusFilter, 'dir' => ($sortDir === 'ASC') ? 'desc' : 'asc'];
+    if ($userFilter > 0) {
+      $sortParams['user'] = $userFilter;
+    }
+    $sortUrl = Url::fromRoute('aeo_challenges.admin_social_reviews', [], ['query' => $sortParams])->toString();
+    $sortIcon = ($sortDir === 'ASC') ? '▲' : '▼';
+    $dateHeader = ['#markup' => Markup::create('<a href="' . Html::escape($sortUrl) . '">' . (string) $this->t('Datum') . ' ' . $sortIcon . '</a>')];
 
     $table = [
-      '#prefix' => $zipAllLink,
+      '#prefix' => $tabs . $zipLinks,
       '#theme' => 'table',
       '#header' => [
         $this->t('Medien'),
         $this->t('Text'),
         $this->t('User'),
-        $this->t('Alter'),
+        $dateHeader,
+        $this->t('Status'),
         $this->t('Prüfung'),
         $this->t('Letzte Freigaben'),
         $this->t('Hash-Warnung'),
         $this->t('Aktion'),
       ],
       '#rows' => $rows,
-      '#empty' => $this->t('Keine offenen Social-Einreichungen.'),
+      '#empty' => $this->t('Keine Social-Einreichungen für diesen Filter.'),
     ];
 
     return [
@@ -560,6 +643,9 @@ final class ChallengeAdminController extends ControllerBase implements Container
       'table' => $table,
       '#attached' => [
         'library' => ['aeo_challenges/admin_mobile'],
+      ],
+      '#cache' => [
+        'contexts' => ['url.query_args'],
       ],
     ];
   }

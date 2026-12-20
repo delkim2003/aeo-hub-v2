@@ -1346,12 +1346,6 @@ parameters:
 			path: web/modules/custom/aeo_challenges/aeo_challenges.module
 
 		-
-			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
-			identifier: empty.notAllowed
-			count: 1
-			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeAdminController.php
-
-		-
 			message: '#^Method Drupal\\aeo_challenges\\Controller\\ChallengeAdminController\:\:leaderboard\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
