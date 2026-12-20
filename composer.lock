@@ -1167,17 +1167,17 @@
         },
         {
             "name": "drupal/ai",
-            "version": "1.5.3",
+            "version": "1.5.4",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/ai.git",
-                "reference": "1.5.3"
+                "reference": "1.5.4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/ai-1.5.3.zip",
-                "reference": "1.5.3",
-                "shasum": "aa97498ca57273483491dc418de99037236ea8cf"
+                "url": "https://ftp.drupal.org/files/projects/ai-1.5.4.zip",
+                "reference": "1.5.4",
+                "shasum": "3a13e3cef32a7ad3eef53caae9ad1e8ddedebeb1"
             },
             "require": {
                 "drupal/ai_content_suggestions": "^1.5",
@@ -1191,6 +1191,9 @@
                 "league/html-to-markdown": "^5.2.3",
                 "openai-php/client": ">=v0.10.1",
                 "yethee/tiktoken": "^0.5.1"
+            },
+            "conflict": {
+                "drupal/tool": "<1.0.0-beta9"
             },
             "require-dev": {
                 "allanpichardo/mysql-vector": "^2.0",
@@ -1217,8 +1220,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "1.5.3",
-                    "datestamp": "1795101176",
+                    "version": "1.5.4",
+                    "datestamp": "1797434719",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -1316,7 +1319,7 @@
                 }
             ],
             "description": "AI module for Drupal",
-            "homepage": "https://www.drupal.org/project/ai",
+            "homepage": "https://classic.drupal.org/project/ai",
             "keywords": [
                 "Actively maintained",
                 "Automation"
@@ -1672,22 +1675,22 @@
         },
         {
             "name": "drupal/ai_validations",
-            "version": "1.4.1",
+            "version": "1.4.2",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/ai_validations.git",
-                "reference": "1.4.1"
+                "reference": "1.4.2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/ai_validations-1.4.1.zip",
-                "reference": "1.4.1",
-                "shasum": "f30e830d7403cb11283b739728bbd66204fdb547"
+                "url": "https://ftp.drupal.org/files/projects/ai_validations-1.4.2.zip",
+                "reference": "1.4.2",
+                "shasum": "00a68c30ad31fca43130c82ee1d274b86ea89ed7"
             },
             "require": {
                 "drupal/ai": "^1.3",
                 "drupal/core": "^10.4 || ^11 || ^12",
-                "drupal/field_validation": "^3.0@beta"
+                "drupal/field_validation": "^3.0.2"
             },
             "require-dev": {
                 "drupal/ai_context": "1.0.x-dev"
@@ -1698,8 +1701,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "1.4.1",
-                    "datestamp": "1795082573",
+                    "version": "1.4.2",
+                    "datestamp": "1796720133",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -2564,29 +2567,29 @@
         },
         {
             "name": "drupal/field_validation",
-            "version": "3.0.0",
+            "version": "3.0.2",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/field_validation.git",
-                "reference": "3.0.0"
+                "reference": "3.0.2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/field_validation-3.0.0.zip",
-                "reference": "3.0.0",
-                "shasum": "01cc1a1221bef003e2709e2ed455a4714d0805c0"
+                "url": "https://ftp.drupal.org/files/projects/field_validation-3.0.2.zip",
+                "reference": "3.0.2",
+                "shasum": "119b6de81e00e469504cd712b47bada6a12c8cb0"
             },
             "require": {
-                "drupal/core": "^10.2 || ^11",
-                "php": "^8.0",
-                "symfony/expression-language": "^6.3 || ^7",
-                "symfony/intl": "^6.3 || ^7"
+                "drupal/core": "^10.3 || ^11 || ^12",
+                "php": ">=8.1",
+                "symfony/expression-language": "^6.4 || ^7.3 || ^8",
+                "symfony/intl": "^6.4 || ^7.3 || ^8"
             },
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "3.0.0",
-                    "datestamp": "1790848976",
+                    "version": "3.0.2",
+                    "datestamp": "1796719694",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -2617,6 +2620,10 @@
             ],
             "description": "Field validation allow you add constraint to field by UI.",
             "homepage": "https://drupal.org/project/field_validation",
+            "keywords": [
+                "Content editing experience",
+                "Minimally maintained"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/field_validation"
             }
@@ -3415,26 +3422,29 @@
         },
         {
             "name": "drupal/redirect",
-            "version": "1.13.0",
+            "version": "1.14.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/redirect.git",
-                "reference": "8.x-1.13"
+                "reference": "8.x-1.14"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/redirect-8.x-1.13.zip",
-                "reference": "8.x-1.13",
-                "shasum": "57185d3b9d9e2a549584b903eab838aeaa72a218"
+                "url": "https://ftp.drupal.org/files/projects/redirect-8.x-1.14.zip",
+                "reference": "8.x-1.14",
+                "shasum": "608c6d154d925dd36fb7bbff88b7d7636da32338"
             },
             "require": {
-                "drupal/core": "^10 || ^11"
+                "drupal/core": "^10.3 || ^11 || ^12"
+            },
+            "require-dev": {
+                "drush/drush": "*"
             },
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "8.x-1.13",
-                    "datestamp": "1777006978",
+                    "version": "8.x-1.14",
+                    "datestamp": "1797529985",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -3465,6 +3475,10 @@
             ],
             "description": "Allows users to redirect from old URLs to new URLs.",
             "homepage": "https://www.drupal.org/project/redirect",
+            "keywords": [
+                "Administration tools",
+                "Seeking co-maintainer(s)"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/redirect"
             }
@@ -4754,16 +4768,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.10.10",
+            "version": "2.10.15",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "3e956235b26ea34ea721a302e27eae9a32cb9ef0"
+                "reference": "6834fd5fd833f721fdfe2786b91a06516a47acd9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/3e956235b26ea34ea721a302e27eae9a32cb9ef0",
-                "reference": "3e956235b26ea34ea721a302e27eae9a32cb9ef0",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/6834fd5fd833f721fdfe2786b91a06516a47acd9",
+                "reference": "6834fd5fd833f721fdfe2786b91a06516a47acd9",
                 "shasum": ""
             },
             "require": {
@@ -4851,13 +4865,9 @@
                 {
                     "url": "https://github.com/colinodell",
                     "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/league/commonmark",
-                    "type": "tidelift"
                 }
             ],
-            "time": "2026-11-26T14:08:53+00:00"
+            "time": "2026-12-18T04:09:16+00:00"
         },
         {
             "name": "league/config",
@@ -5025,16 +5035,16 @@
         },
         {
             "name": "league/html-to-markdown",
-            "version": "5.2.3",
+            "version": "5.2.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/html-to-markdown.git",
-                "reference": "905eb9374feee6cedf9b972fc47c7c26a86bbec1"
+                "reference": "ef2568ed00e5d15e1bb9608a78d9d4290675f2cc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/905eb9374feee6cedf9b972fc47c7c26a86bbec1",
-                "reference": "905eb9374feee6cedf9b972fc47c7c26a86bbec1",
+                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/ef2568ed00e5d15e1bb9608a78d9d4290675f2cc",
+                "reference": "ef2568ed00e5d15e1bb9608a78d9d4290675f2cc",
                 "shasum": ""
             },
             "require": {
@@ -5091,7 +5101,7 @@
             ],
             "support": {
                 "issues": "https://github.com/thephpleague/html-to-markdown/issues",
-                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.2.3"
+                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.2.6"
             },
             "funding": [
                 {
@@ -5105,13 +5115,9 @@
                 {
                     "url": "https://github.com/colinodell",
                     "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/league/html-to-markdown",
-                    "type": "tidelift"
                 }
             ],
-            "time": "2026-10-19T04:13:34+00:00"
+            "time": "2026-12-18T03:45:26+00:00"
         },
         {
             "name": "marc-mabe/php-enum",
@@ -5944,16 +5950,16 @@
         },
         {
             "name": "php-http/discovery",
-            "version": "1.20.0",
+            "version": "1.21.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-http/discovery.git",
-                "reference": "82fe4c73ef3363caed49ff8dd1539ba06044910d"
+                "reference": "ada129ac8a187eadcd9ebaaa48ff6f989bd179f6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-http/discovery/zipball/82fe4c73ef3363caed49ff8dd1539ba06044910d",
-                "reference": "82fe4c73ef3363caed49ff8dd1539ba06044910d",
+                "url": "https://api.github.com/repos/php-http/discovery/zipball/ada129ac8a187eadcd9ebaaa48ff6f989bd179f6",
+                "reference": "ada129ac8a187eadcd9ebaaa48ff6f989bd179f6",
                 "shasum": ""
             },
             "require": {
@@ -5973,12 +5979,11 @@
             },
             "require-dev": {
                 "composer/composer": "^1.0.2|^2.0",
-                "graham-campbell/phpspec-skip-example-extension": "^5.0",
                 "php-http/httplug": "^1.0 || ^2.0",
                 "php-http/message-factory": "^1.0",
-                "phpspec/phpspec": "^5.1 || ^6.1 || ^7.3",
+                "phpspec/phpspec": "^5.1 || ^6.1 || ^7.3 || ^8.0",
                 "sebastian/comparator": "^3.0.5 || ^4.0.8",
-                "symfony/phpunit-bridge": "^6.4.4 || ^7.0.1"
+                "symfony/phpunit-bridge": "^6.4.4 || ^7.0.1 || ^8.0"
             },
             "type": "composer-plugin",
             "extra": {
@@ -6017,9 +6022,9 @@
             ],
             "support": {
                 "issues": "https://github.com/php-http/discovery/issues",
-                "source": "https://github.com/php-http/discovery/tree/1.20.0"
+                "source": "https://github.com/php-http/discovery/tree/1.21.0"
             },
-            "time": "2024-10-02T11:20:13+00:00"
+            "time": "2026-11-29T13:21:59+00:00"
         },
         {
             "name": "php-http/multipart-stream-builder",
@@ -7737,21 +7742,21 @@
         },
         {
             "name": "symfony/expression-language",
-            "version": "v7.4.27",
+            "version": "v8.2.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/expression-language.git",
-                "reference": "0e7dbf9f478e4d9925c849f771283e5373ff67f9"
+                "reference": "0c8950e40c2289fcf351a1b06af10dbc55daf194"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/expression-language/zipball/0e7dbf9f478e4d9925c849f771283e5373ff67f9",
-                "reference": "0e7dbf9f478e4d9925c849f771283e5373ff67f9",
+                "url": "https://api.github.com/repos/symfony/expression-language/zipball/0c8950e40c2289fcf351a1b06af10dbc55daf194",
+                "reference": "0c8950e40c2289fcf351a1b06af10dbc55daf194",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.2",
-                "symfony/cache": "^6.4|^7.0|^8.0",
+                "php": ">=8.4.1",
+                "symfony/cache": "^7.4|^8.0",
                 "symfony/deprecation-contracts": "^2.5|^3",
                 "symfony/service-contracts": "^2.5|^3"
             },
@@ -7781,7 +7786,7 @@
             "description": "Provides an engine that can compile and evaluate expressions",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/expression-language/tree/v7.4.27"
+                "source": "https://github.com/symfony/expression-language/tree/v8.2.2"
             },
             "funding": [
                 {
@@ -7801,7 +7806,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T18:49:24+00:00"
+            "time": "2026-12-15T18:50:07+00:00"
         },
         {
             "name": "symfony/filesystem",
@@ -8146,28 +8151,27 @@
         },
         {
             "name": "symfony/intl",
-            "version": "v7.4.24",
+            "version": "v8.2.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/intl.git",
-                "reference": "d3f16dfda360e7b972f5d0f4bd88b32194000d6d"
+                "reference": "5e80f100e89892c34a0234efd6020ade6b89cad2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/intl/zipball/d3f16dfda360e7b972f5d0f4bd88b32194000d6d",
-                "reference": "d3f16dfda360e7b972f5d0f4bd88b32194000d6d",
+                "url": "https://api.github.com/repos/symfony/intl/zipball/5e80f100e89892c34a0234efd6020ade6b89cad2",
+                "reference": "5e80f100e89892c34a0234efd6020ade6b89cad2",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.2",
-                "symfony/deprecation-contracts": "^2.5|^3"
+                "php": ">=8.4.1"
             },
             "conflict": {
-                "symfony/string": "<7.1"
+                "symfony/string": "<7.4"
             },
             "require-dev": {
-                "symfony/filesystem": "^6.4|^7.0|^8.0",
-                "symfony/var-exporter": "^6.4|^7.0|^8.0"
+                "symfony/filesystem": "^7.4|^8.0",
+                "symfony/var-exporter": "^7.4|^8.0"
             },
             "type": "library",
             "autoload": {
@@ -8212,7 +8216,7 @@
                 "localization"
             ],
             "support": {
-                "source": "https://github.com/symfony/intl/tree/v7.4.24"
+                "source": "https://github.com/symfony/intl/tree/v8.2.2"
             },
             "funding": [
                 {
@@ -8232,7 +8236,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-19T16:20:01+00:00"
+            "time": "2026-12-14T11:32:11+00:00"
         },
         {
             "name": "symfony/mailer",
@@ -10578,16 +10582,16 @@
         },
         {
             "name": "twig/html-extra",
-            "version": "v3.31.1",
+            "version": "v3.32.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/twigphp/html-extra.git",
-                "reference": "e25770102c1447ba769fedb76552864a7c82d900"
+                "reference": "1831727b582e0e12f4bf57dd81a80735c8d887df"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/twigphp/html-extra/zipball/e25770102c1447ba769fedb76552864a7c82d900",
-                "reference": "e25770102c1447ba769fedb76552864a7c82d900",
+                "url": "https://api.github.com/repos/twigphp/html-extra/zipball/1831727b582e0e12f4bf57dd81a80735c8d887df",
+                "reference": "1831727b582e0e12f4bf57dd81a80735c8d887df",
                 "shasum": ""
             },
             "require": {
@@ -10630,7 +10634,7 @@
                 "twig"
             ],
             "support": {
-                "source": "https://github.com/twigphp/html-extra/tree/v3.31.1"
+                "source": "https://github.com/twigphp/html-extra/tree/v3.32.0"
             },
             "funding": [
                 {
@@ -10642,7 +10646,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T11:48:58+00:00"
+            "time": "2026-12-06T22:05:29+00:00"
         },
         {
             "name": "twig/twig",
@@ -12594,16 +12598,16 @@
         },
         {
             "name": "mikey179/vfsstream",
-            "version": "v1.6.12",
+            "version": "v1.6.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bovigo/vfsStream.git",
-                "reference": "fe695ec993e0a55c3abdda10a9364eb31c6f1bf0"
+                "reference": "516eb092b620059d42965d114507ae069ab968d3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bovigo/vfsStream/zipball/fe695ec993e0a55c3abdda10a9364eb31c6f1bf0",
-                "reference": "fe695ec993e0a55c3abdda10a9364eb31c6f1bf0",
+                "url": "https://api.github.com/repos/bovigo/vfsStream/zipball/516eb092b620059d42965d114507ae069ab968d3",
+                "reference": "516eb092b620059d42965d114507ae069ab968d3",
                 "shasum": ""
             },
             "require": {
@@ -12642,7 +12646,7 @@
                 "source": "https://github.com/bovigo/vfsStream/tree/master",
                 "wiki": "https://github.com/bovigo/vfsStream/wiki"
             },
-            "time": "2024-08-29T18:43:31+00:00"
+            "time": "2026-12-17T08:23:42+00:00"
         },
         {
             "name": "mortenson/psalm-plugin-drupal",
@@ -13405,16 +13409,16 @@
         },
         {
             "name": "phpstan/phpstan-phpunit",
-            "version": "2.1.10",
+            "version": "2.1.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpstan/phpstan-phpunit.git",
-                "reference": "7d08a1a33175e0e57fa5e0aceb09d1b4badb69db"
+                "reference": "86f22d8de00a3b8ce9e9b8a263679d454376fafc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpstan-phpunit/zipball/7d08a1a33175e0e57fa5e0aceb09d1b4badb69db",
-                "reference": "7d08a1a33175e0e57fa5e0aceb09d1b4badb69db",
+                "url": "https://api.github.com/repos/phpstan/phpstan-phpunit/zipball/86f22d8de00a3b8ce9e9b8a263679d454376fafc",
+                "reference": "86f22d8de00a3b8ce9e9b8a263679d454376fafc",
                 "shasum": ""
             },
             "require": {
@@ -13457,9 +13461,9 @@
             ],
             "support": {
                 "issues": "https://github.com/phpstan/phpstan-phpunit/issues",
-                "source": "https://github.com/phpstan/phpstan-phpunit/tree/2.1.10"
+                "source": "https://github.com/phpstan/phpstan-phpunit/tree/2.1.11"
             },
-            "time": "2026-12-08T10:07:50+00:00"
+            "time": "2026-12-11T07:42:07+00:00"
         },
         {
             "name": "phpstan/phpstan-strict-rules",
