@@ -488,6 +488,17 @@ final class ChallengeAdminController extends ControllerBase implements Container
         $previews[] = ['#markup' => '<div>' . $this->t('Video: @name', ['@name' => $video->getFilename()]) . ' <a href="' . $videoDownloadUrl . '" class="btn btn-sm btn-outline-primary">' . $this->t('Herunterladen') . '</a></div>'];
       }
 
+      // Mediathek-Links: nach Approve oeffentlich kopierte Dateien.
+      $publicPaths = array_filter(array_map('trim', explode("\n", (string) $submission->get('media_public_path')->value)), static fn (string $v) => $v !== '');
+      if ($publicPaths !== []) {
+        $mediaLinks = [];
+        foreach ($publicPaths as $publicPath) {
+          $publicUrl = \Drupal::service('file_url_generator')->generateAbsoluteString($publicPath);
+          $mediaLinks[] = '<a href="' . Html::escape($publicUrl) . '" target="_blank">' . Html::escape(basename($publicPath)) . '</a>';
+        }
+        $previews[] = ['#markup' => '<div class="aeo-mediathek">' . (string) $this->t('Mediathek:') . '<br>' . implode('<br>', $mediaLinks) . '</div>'];
+      }
+
       $user_id = (int) $submission->get('user_id')->value;
       /** @var \Drupal\user\UserInterface|null $user */
       $user = $user_storage->load($user_id);

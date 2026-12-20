@@ -629,6 +629,45 @@ function aeo_challenges_update_8015(&$sandbox) {
 }
 
 /**
+ * Install media_public_path and used_in on team_social_submission (P1).
+ *
+ * Mediathek-Kopie nach Approve + Nutzungs-Referenz (Blog/Shop).
+ *
+ * @param array<string, mixed> $sandbox
+ *   The update sandbox (unused, DDL only).
+ *
+ * @return string
+ *   The update result message.
+ */
+function aeo_challenges_update_8016(array &$sandbox): string {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  $field_manager = \Drupal::service('entity_field.manager');
+  $schema = \Drupal::database()->schema();
+
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+  $field_manager->clearCachedFieldDefinitions();
+
+  // Muster aeo_multihub_update_8026: NIE updateFieldStorageDefinition() für
+  // neue Felder, immer installFieldStorageDefinition().
+  $fields = $field_manager->getFieldStorageDefinitions('team_social_submission');
+  foreach (['media_public_path', 'used_in'] as $field_name) {
+    if (isset($fields[$field_name]) && !$schema->fieldExists('team_social_submission', $field_name)) {
+      $manager->installFieldStorageDefinition($field_name, 'team_social_submission', 'aeo_challenges', $fields[$field_name]);
+    }
+  }
+
+  $field_manager->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+
+  // Post-Condition: beide Spalten muessen existieren.
+  if (!$schema->fieldExists('team_social_submission', 'media_public_path') || !$schema->fieldExists('team_social_submission', 'used_in')) {
+    throw new \RuntimeException('update_8016: media_public_path/used_in nicht installiert.');
+  }
+
+  return (string) t('media_public_path und used_in auf team_social_submission installiert (P1 Bundle B).');
+}
+
+/**
  * Wendet ausstehende Entity-Definition-Änderungen an (D11, Batch-Kontext).
  */
 function aeo_challenges_apply_entity_definition_updates(&$sandbox) {

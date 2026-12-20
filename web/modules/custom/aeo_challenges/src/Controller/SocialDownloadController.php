@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_challenges\Controller;
 
 use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
+use Drupal\aeo_challenges\SocialFileNaming;
 use Drupal\file\FileInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
@@ -212,25 +213,7 @@ final class SocialDownloadController extends ControllerBase implements Container
    *   The prefix, always ending with an underscore.
    */
   private function filePrefix(TeamSocialSubmission $submission): string {
-    $uid = (int) $submission->get('user_id')->value;
-    $user = $this->entityTypeManager()->getStorage('user')->load($uid);
-    $name = ($user !== NULL) ? $user->getDisplayName() : 'uid' . $uid;
-    $name = strtr($name, [
-      'ä' => 'ae',
-      'ö' => 'oe',
-      'ü' => 'ue',
-      'Ä' => 'Ae',
-      'Ö' => 'Oe',
-      'Ü' => 'Ue',
-      'ß' => 'ss',
-    ]);
-    $name = (string) preg_replace('/[^A-Za-z0-9-]/', '', $name);
-    $name = trim($name, '-');
-    if ($name === '') {
-      $name = 'Teamer';
-    }
-    $date = date('Ymd', (int) $submission->get('created')->value);
-    return $name . '_' . $date . '_' . sprintf('%04d', (int) $submission->id()) . '_';
+    return SocialFileNaming::prefix($submission);
   }
 
   /**
@@ -243,10 +226,7 @@ final class SocialDownloadController extends ControllerBase implements Container
    *   The filename without path separators or control characters.
    */
   private function safeFilename(string $filename): string {
-    $filename = (string) preg_replace('#[/\\\\:*?"<>|]#', '', $filename);
-    $filename = (string) preg_replace('/[\x00-\x1F]/', '', $filename);
-    $filename = trim($filename);
-    return $filename === '' ? 'datei' : $filename;
+    return SocialFileNaming::safeFilename($filename);
   }
 
   /**

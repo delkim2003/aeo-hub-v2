@@ -209,7 +209,12 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       'pager' => ['#type' => 'pager'],
     ];
 
-    return $build;
+    $build['#attached']['library'][] = 'aeo_challenges/admin_mobile';
+    return [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['aeo-table-scroll']],
+      'content' => $build,
+    ];
   }
 
   /**
@@ -386,7 +391,12 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
 
     // Nutzerspezifisch (Guthaben/Redemptions): Render-Cache pro User trennen.
     $build['#cache'] = ['contexts' => ['user']];
-    return $build;
+    $build['#attached']['library'][] = 'aeo_challenges/admin_mobile';
+    return [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['aeo-table-scroll']],
+      'content' => $build,
+    ];
   }
 
   /**
@@ -575,6 +585,11 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     }
 
     return [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['aeo-table-scroll']],
+      '#attached' => [
+        'library' => ['aeo_challenges/admin_mobile'],
+      ],
       'table' => [
         '#theme' => 'table',
         '#cache' => ['contexts' => ['user']],
