@@ -24,6 +24,34 @@ final class ChallengeProgressService implements ChallengeProgressServiceInterfac
   ) {}
 
   /**
+   * {@inheritdoc}
+   */
+  public function getGlobalProgress(int $challengeId): array {
+    $challenge = $this->entityTypeManager->getStorage('team_challenge')->load($challengeId);
+    if (!$challenge instanceof \Drupal\aeo_challenges\Entity\TeamChallenge) {
+      return ['current' => 0, 'target' => 0, 'percentage' => 0.0, 'remaining' => 0];
+    }
+    // Zaehler in EINHEITEN: COUNT(contributions) vs. target (Plan §5). NICHT
+    // die persoenliche Metrik des alten Systems – die Anzeige muss dem
+    // entsprechen, worueber der Freeze entscheidet (P2).
+    $count_query = $this->entityTypeManager->getStorage('team_contribution')
+      ->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('challenge_id', $challengeId);
+    $current = (int) $count_query->count()->execute();
+    $target_units_value = (int) $challenge->get('target_units')->value;
+    $target = $target_units_value > 0 ? $target_units_value : (int) $challenge->get('target')->value;
+    $percentage = $target > 0 ? min(100.0, $current / $target * 100) : 0.0;
+
+    return [
+      'current' => $current,
+      'target' => $target,
+      'percentage' => $percentage,
+      'remaining' => max(0, $target - $current),
+    ];
+  }
+
+  /**
    * Returns the metric definitions for team challenges.
    *
    * @return array<string, array{label: string, description: string}>

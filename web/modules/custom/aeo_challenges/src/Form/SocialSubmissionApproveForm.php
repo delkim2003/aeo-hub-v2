@@ -157,6 +157,16 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
       ? $this->entityTypeManager->getStorage('team_challenge')->load($challenge_id)
       : NULL;
 
+    // Challenge-Filter (P2, analog ContributionService): 'active' bucht immer;
+    // 'frozen' bucht nur Einreichungen, die VOR dem Freeze eingereicht wurden
+    // (Uebertreffen-Regel, Plan TEAM_REWARDS §4). Andere Status buchen nie.
+    $challenge_status = $challenge instanceof TeamChallenge ? (string) $challenge->get('status')->value : '';
+    $frozen_at = $challenge instanceof TeamChallenge ? (int) ($challenge->get('frozen_at')->value ?? 0) : 0;
+    $submitted_ts = (int) ($this->submission->get('created')->value ?? 0);
+    $late_after_freeze = $challenge_status === 'frozen' && $frozen_at > 0 && $submitted_ts <= $frozen_at;
+    $challenge_open = $challenge instanceof TeamChallenge
+      && ($challenge_status === 'active' || $late_after_freeze);
+
     $granted = 0;
     $frozen = FALSE;
     $transaction = $this->database->startTransaction('aeo_challenges_social_approve');
@@ -174,7 +184,7 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
         return;
       }
 
-      if ($challenge instanceof TeamChallenge && (string) $challenge->get('status')->value === 'active') {
+      if ($challenge_open && $challenge instanceof TeamChallenge) {
         // PATCH-V1: content_types beachten – 'social' für reine Bild-Einreichungen,
         // 'video' für Einreichungen mit Video. Leeres content_types = alle Typen.
         $type_allowed = TRUE;
@@ -217,17 +227,27 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
           if ($challenge->get('total_credits')->value === NULL) {
             $challenge->set('total_credits', (int) $challenge->get('target_units')->value * (int) $challenge->get('credits_per_unit')->value);
           }
-          $remaining_before = (int) $challenge->get('total_credits')->value;
-          $remaining = $remaining_before - $credits;
+          // total_credits bleibt reine Budget-Anzeige; der Freeze entscheidet
+          // ueber die EINHEITEN (Plan §5: Zaehler = target − COUNT(contributions)),
+          // analog ContributionService (P2).
+          $remaining = (int) $challenge->get('total_credits')->value - $credits;
           $challenge->set('total_credits', $remaining);
-          if ($remaining_before >= 0 && $remaining <= 0 && (string) $challenge->get('status')->value === 'active') {
-            $challenge->set('status', 'frozen');
-            $challenge->set('frozen_at', $now);
-            $frozen = TRUE;
-            $this->logger->warning('Challenge frozen: Challenge @cid durch Social-Einreichung @sid auf den Zählerstand 0 gesetzt.', [
-              '@cid' => $challenge_id,
-              '@sid' => $submission_id,
-            ]);
+          if ($challenge_status === 'active') {
+            $count_query = $contribution_storage->getQuery()
+              ->accessCheck(FALSE)
+              ->condition('challenge_id', $challenge_id);
+            $unit_count = (int) $count_query->count()->execute();
+            $target_units_value = (int) $challenge->get('target_units')->value;
+            $target = $target_units_value > 0 ? $target_units_value : (int) $challenge->get('target')->value;
+            if ($target > 0 && $unit_count >= $target) {
+              $challenge->set('status', 'frozen');
+              $challenge->set('frozen_at', $now);
+              $frozen = TRUE;
+              $this->logger->warning('Challenge frozen: Challenge @cid durch Social-Einreichung @sid auf das Zielerreicht.', [
+                '@cid' => $challenge_id,
+                '@sid' => $submission_id,
+              ]);
+            }
           }
           $challenge->save();
           $granted = $credits;

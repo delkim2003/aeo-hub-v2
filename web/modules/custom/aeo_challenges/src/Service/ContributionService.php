@@ -8,6 +8,7 @@ use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\aeo_challenges\Entity\TeamChallenge;
+use Drupal\aeo_challenges\Entity\TeamContribution;
 use Drupal\node\NodeInterface;
 use Psr\Log\LoggerInterface;
 
@@ -68,10 +69,29 @@ final class ContributionService implements ContributionServiceInterface {
       ]);
       return $result;
     }
-    if ($challenge->get('status')->value !== 'active') {
+    // Challenge-Filter (P2): 'active' bucht immer; 'frozen' bucht nur noch
+    // Beitraege, die VOR dem Freeze eingereicht wurden (Uebertreffen-Regel,
+    // Plan TEAM_REWARDS §4 – Ziel darf uebertroffen werden, kein Zurueckweisen).
+    // Alle anderen Status (draft/completed/archived) buchen nie.
+    $challenge_status = (string) $challenge->get('status')->value;
+    $frozen_at = (int) ($challenge->get('frozen_at')->value ?? 0);
+    $submitted_ts = (int) $node->getCreatedTime();
+    $late_after_freeze = FALSE;
+    if ($challenge_status === 'frozen') {
+      if ($frozen_at <= 0 || $submitted_ts > $frozen_at) {
+        $this->logger->warning('Challenge @cid ist eingefroren – Beitrag @nid wurde erst nach dem Freeze eingereicht, keine Gutschrift.', [
+          '@cid' => $challenge_id,
+          '@nid' => $node->id(),
+        ]);
+        $result['status'] = 'submitted_after_freeze';
+        return $result;
+      }
+      $late_after_freeze = TRUE;
+    }
+    elseif ($challenge_status !== 'active') {
       $this->logger->warning('Challenge @cid ist nicht aktiv (Status @status) – Beitrag @nid wird nicht gutgeschrieben.', [
         '@cid' => $challenge_id,
-        '@status' => $challenge->get('status')->value,
+        '@status' => $challenge_status,
         '@nid' => $node->id(),
       ]);
       return $result;
@@ -130,6 +150,17 @@ final class ContributionService implements ContributionServiceInterface {
 
     $credits = (int) $challenge->get('credits_per_unit')->value;
     $author_id = (int) $node->getOwnerId();
+    if ($author_id <= 0) {
+      // Fund B1 (Audit 20.12.2026): Migration-Nodes ohne Autor (uid 0) duerfen
+      // nie gutgeschrieben werden – die Alt-Buchungen landeten saemtlich auf
+      // user_id = 0. Ohne Teamer-Autor gibt es keine Buchung, nur eine Warnung.
+      $this->logger->warning('Beitrag @nid hat keinen Teamer-Autor (uid @uid) – keine Gutschrift (Fund B1).', [
+        '@nid' => $node->id(),
+        '@uid' => $author_id,
+      ]);
+      $result['status'] = 'no_teamer_owner';
+      return $result;
+    }
 
     $transaction = $this->database->startTransaction('aeo_challenges_contribution');
     try {
@@ -148,14 +179,25 @@ final class ContributionService implements ContributionServiceInterface {
       if ($challenge->get('total_credits')->value === NULL) {
         $challenge->set('total_credits', (int) $challenge->get('target_units')->value * (int) $challenge->get('credits_per_unit')->value);
       }
+      // total_credits bleibt reine Budget-Anzeige (Resttopf). Der Freeze wird
+      // seit P2 ueber die EINHEITEN entschieden (Plan §5: Zaehler =
+      // target − COUNT(contributions)); die alte Credits-Budget-Logik fror
+      // je nach Pfad bei 0 oder 1 Beitrag ein und widersprach dem Regelblatt.
       $remaining = (int) $challenge->get('total_credits')->value - $credits;
-      $remaining_before = (int) $challenge->get('total_credits')->value;
       $challenge->set('total_credits', $remaining);
       $frozen = FALSE;
-      if ($remaining_before > 0 && $remaining <= 0 && $challenge->get('status')->value === 'active') {
-        $challenge->set('status', 'frozen');
-        $challenge->set('frozen_at', $this->time->getRequestTime());
-        $frozen = TRUE;
+      if ($challenge_status === 'active') {
+        $count_query = $contribution_storage->getQuery()
+          ->accessCheck(FALSE)
+          ->condition('challenge_id', $challenge_id);
+        $unit_count = (int) $count_query->count()->execute();
+        $target_units_value = (int) $challenge->get('target_units')->value;
+        $target = $target_units_value > 0 ? $target_units_value : (int) $challenge->get('target')->value;
+        if ($target > 0 && $unit_count >= $target) {
+          $challenge->set('status', 'frozen');
+          $challenge->set('frozen_at', $this->time->getRequestTime());
+          $frozen = TRUE;
+        }
       }
       $challenge->save();
     }
@@ -210,7 +252,11 @@ final class ContributionService implements ContributionServiceInterface {
       }
     }
 
-    return ['status' => 'granted', 'contribution_id' => (int) $contribution->id(), 'credits' => $credits];
+    return [
+      'status' => $late_after_freeze ? 'granted_overshoot' : 'granted',
+      'contribution_id' => (int) $contribution->id(),
+      'credits' => $credits,
+    ];
   }
 
   /**
@@ -243,6 +289,17 @@ final class ContributionService implements ContributionServiceInterface {
     }
 
     $author_id = (int) $node->getOwnerId();
+    if ($author_id <= 0) {
+      // Fund B1 (Audit 20.12.2026): siehe Challenge-Pfad – ohne Teamer-Autor
+      // (uid 0) keine Buchung. Genau hier landeten die 36 Alt-Buchungen
+      // („Standardvergütung — Beitrag #288–#327") auf user_id = 0.
+      $this->logger->warning('Beitrag @nid hat keinen Teamer-Autor (uid @uid) – keine Standardvergütung (Fund B1).', [
+        '@nid' => $node->id(),
+        '@uid' => $author_id,
+      ]);
+      $result['status'] = 'no_teamer_owner';
+      return $result;
+    }
     $transaction = $this->database->startTransaction('aeo_challenges_contribution');
     try {
       $contribution = $contribution_storage->create([
@@ -285,6 +342,67 @@ final class ContributionService implements ContributionServiceInterface {
     }
 
     return ['status' => 'credited_standard', 'contribution_id' => (int) $contribution->id(), 'credits' => $credits];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function revokeForDeletedSubmission(int $submission_id, int $user_id): array {
+    $result = ['status' => 'nothing_to_reverse', 'credits' => 0];
+
+    $contribution_storage = $this->entityTypeManager->getStorage('team_contribution');
+    $ids = $contribution_storage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('ref_type', 'social')
+      ->condition('ref_id', $submission_id)
+      ->range(0, 1)
+      ->execute();
+    if ($ids === []) {
+      return $result;
+    }
+    $contribution = $contribution_storage->load((int) reset($ids));
+    if (!$contribution instanceof TeamContribution) {
+      return $result;
+    }
+
+    $credits = (int) $contribution->get('credits_awarded')->value;
+    $challenge_id = (int) $contribution->get('challenge_id')->value;
+    $booked = (int) $contribution->get('user_id')->value;
+    $booked_user = $booked > 0 ? $booked : $user_id;
+
+    $transaction = $this->database->startTransaction('aeo_challenges_revoke');
+    try {
+      $contribution->delete();
+      if ($credits > 0) {
+        // Spiegelbuchung (negativ). expireCredits ueberspringt Betraege <= 0
+        // (CreditService.php:223) – ein Storno verfaellt nie ein zweites Mal.
+        $this->creditService->addCredits(
+          $booked_user,
+          $challenge_id,
+          -$credits,
+          'Storno Social-Einreichung #' . $submission_id . ' (gelöscht)'
+        );
+      }
+    }
+    catch (\Throwable $e) {
+      $transaction->rollBack();
+      $contribution_storage->resetCache();
+      $this->logger->error('Storno für gelöschte Social-Einreichung @sid fehlgeschlagen: @message', [
+        '@sid' => $submission_id,
+        '@message' => $e->getMessage(),
+      ]);
+      $result['status'] = 'reversal_failed';
+      return $result;
+    }
+
+    $this->logger->notice('Social-Einreichung @sid gelöscht: Buchung über @credits Credits storniert (User @uid).', [
+      '@sid' => $submission_id,
+      '@credits' => $credits,
+      '@uid' => $booked_user,
+    ]);
+    $result['status'] = 'reversed';
+    $result['credits'] = $credits;
+    return $result;
   }
 
 }
