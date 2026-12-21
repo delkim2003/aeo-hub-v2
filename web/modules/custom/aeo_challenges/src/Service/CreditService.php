@@ -329,17 +329,21 @@ final class CreditService implements CreditServiceInterface {
 
     $rewardCost = (int) $reward->get('credits_cost')->value;
 
-    $redemptionStorage = $this->entityTypeManager->getStorage('team_redemption');
-    $existingIds = $redemptionStorage->getQuery()
-      ->accessCheck(FALSE)
-      ->condition('user_id', $userId)
-      ->condition('reward_id', $rewardId)
-      ->condition('status', 'pending')
-      ->range(0, 1)
-      ->execute();
-    if (!empty($existingIds)) {
+    // Doppel-Guard per direktem SQL, NICHT Entity-Query (E2E-Fund P3): die
+    // User-Isolation (aeo_challenges_entity_query_alter) injiziert fuer
+    // Nicht-Admins 'user_id = aktueller User' — system-interne Checks (CLI,
+    // Cron, uid 0) sehen die eigenen pending-Einloesungen sonst nicht und die
+    // Doppel-Einloesung geht durch. Muster wie complete(): rohes SQL fuer
+    // interne Guards.
+    $existing = (int) $this->database->query(
+      'SELECT COUNT(*) FROM team_redemption WHERE user_id = :u AND reward_id = :r AND status = :s',
+      [':u' => $userId, ':r' => $rewardId, ':s' => 'pending']
+    )->fetchField();
+    if ($existing > 0) {
       throw new CreditRedeemException('Einloesung bereits offen');
     }
+
+    $redemptionStorage = $this->entityTypeManager->getStorage('team_redemption');
 
     $transaction = $this->database->startTransaction('aeo_challenges_redeem');
     try {
