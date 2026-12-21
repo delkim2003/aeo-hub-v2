@@ -244,12 +244,32 @@ final class RulesController extends ControllerBase implements ContainerInjection
         continue;
       }
       $description = trim(strip_tags((string) ($reward->get('description')->value ?? '')));
+      // Gueltigkeitsfenster (Plan §15) + Typ (§6.5: Gutscheine nur auf Meldung).
+      $valid_from = (string) ($reward->get('valid_from')->value ?? '');
+      $valid_until = (string) ($reward->get('valid_until')->value ?? '');
+      if ($valid_from !== '' && $valid_until !== '') {
+        $validity = (string) $this->t('@from – @until', ['@from' => $valid_from, '@until' => $valid_until]);
+      }
+      elseif ($valid_from !== '') {
+        $validity = (string) $this->t('ab @from', ['@from' => $valid_from]);
+      }
+      elseif ($valid_until !== '') {
+        $validity = (string) $this->t('bis @until', ['@until' => $valid_until]);
+      }
+      else {
+        $validity = (string) $this->t('unbefristet');
+      }
+      $type = (string) ($reward->get('reward_type')->value ?? 'perk');
+      if ($type === 'voucher') {
+        $validity .= ' — ' . (string) $this->t('Einlösung nur auf Meldung (kein automatischer Code)');
+      }
       $rows[] = [
         ['data' => (string) $reward->label()],
         ['data' => $description],
         ['data' => $this->t('@credits Credits', [
           '@credits' => number_format((int) ($reward->get('credits_cost')->value ?? 0), 0, ',', '.'),
         ])],
+        ['data' => $validity],
       ];
     }
 
@@ -265,6 +285,7 @@ final class RulesController extends ControllerBase implements ContainerInjection
           $this->t('Titel'),
           $this->t('Beschreibung'),
           $this->t('Credits'),
+          $this->t('Gültigkeit'),
         ],
         '#rows' => $rows,
         '#empty' => $this->t('Zurzeit sind keine Belohnungen verfügbar.'),
