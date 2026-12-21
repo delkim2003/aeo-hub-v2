@@ -172,8 +172,8 @@ final class CreditService implements CreditServiceInterface {
       $amount = (int) $row->amount;
       if ($amount > 0) {
         if ((int) ($row->reverses_id ?? 0) > 0) {
-          // Storno/Korrektur-Buchung (z. B. redeem_refund): stellt die vom
-          // verknuepften Debit konsumierten Quellen wieder her (in umgekehrter
+          // Storno/Korrektur-Buchung (z. B. redeem_refund): rekonstruiert die
+          // vom verknuepften Debit konsumierten Quellen (in umgekehrter
           // Reihenfolge) — KEINE eigene Quelle, kein eigenes Verfallsdatum.
           $consumed = $consumption[(int) $row->reverses_id] ?? [];
           foreach (array_reverse($consumed) as [$front, $take]) {
@@ -458,8 +458,8 @@ final class CreditService implements CreditServiceInterface {
     $cost = (int) $redemption->get('credits_cost')->value;
 
     // Storno-Kette (Plan §6.3): der Refund verweist per reverses_id auf den
-    // zugehoerigen redeem_debit — FIFO stellt damit die konsumierten Quellen
-    // wieder her, der Refund selbst verfaellt nie.
+    // zugehoerigen redeem_debit — FIFO rekonstruiert damit die konsumierten
+    // Quellen; der Refund selbst verfaellt nie.
     $debit_id = (int) $this->database->query(
       'SELECT id FROM team_credit WHERE redemption_id = :rid AND source = :src ORDER BY id DESC',
       [':rid' => $redemptionId, ':src' => 'redeem_debit']
