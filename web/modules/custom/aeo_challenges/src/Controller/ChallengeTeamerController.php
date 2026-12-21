@@ -117,10 +117,10 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
         $filtered[] = $entity;
         continue;
       }
-      if ($start && $now < strtotime((string) $start)) {
+      if ($start && $now < (int) $start) {
         continue;
       }
-      if ($end && $now > strtotime((string) $end)) {
+      if ($end && $now > (int) $end) {
         continue;
       }
       $filtered[] = $entity;
@@ -144,15 +144,15 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       $lauf = '';
       if ($start && $end) {
         $lauf = $this->t('Läuft @start – @end', [
-          '@start' => date('d.m.Y', strtotime((string) $start)),
-          '@end' => date('d.m.Y', strtotime((string) $end)),
+          '@start' => date('d.m.Y', (int) $start),
+          '@end' => date('d.m.Y', (int) $end),
         ]);
       }
       elseif ($start) {
-        $lauf = $this->t('Läuft @start – unbefristet', ['@start' => date('d.m.Y', strtotime((string) $start))]);
+        $lauf = $this->t('Läuft @start – unbefristet', ['@start' => date('d.m.Y', (int) $start)]);
       }
       elseif ($end) {
-        $lauf = $this->t('Läuft bis @end', ['@end' => date('d.m.Y', strtotime((string) $end))]);
+        $lauf = $this->t('Läuft bis @end', ['@end' => date('d.m.Y', (int) $end)]);
       }
 
       // Fortschritt (P2): globale EINHEITEN – die Anzeige zeigt exakt die
