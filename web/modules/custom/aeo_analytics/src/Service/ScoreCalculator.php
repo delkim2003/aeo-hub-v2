@@ -8,11 +8,14 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Component\Utility\UrlHelper;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Drupal\node\NodeInterface;
+use Drupal\Core\StringTranslation\StringTranslationTrait;
 
 /**
  * Berechnet den AEO-Score für einen Node.
  */
 final class ScoreCalculator implements ScoreCalculatorInterface {
+
+  use StringTranslationTrait;
 
   /**
    * Constructs a ScoreCalculator.
@@ -673,6 +676,24 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     if ($bodyImages >= 1 && $missing <= $tolerance) {
       $score = 1;
     }
+    // Konkreter Hinweis statt nackter 0/1 (Abnahme-Fund: „Bilder werden
+    // nicht gezaehlt" — sie wurden gezaehlt, der Alt-Text-Mangel zog auf 0).
+    $tips = [];
+    if ($bodyImages === 0) {
+      $tips[] = 'Ergänze mindestens ein Bild im Text und vergib für jedes einen Alt-Text.';
+    }
+    elseif ($missing > $tolerance) {
+      $tips[] = $this->t('@missing von @total Bildern ohne Alt-Text – ergänze die Bildbeschreibungen.', [
+        '@missing' => $missing,
+        '@total' => $bodyImages,
+      ]);
+    }
+    elseif ($missing > 0) {
+      $tips[] = $this->t('@missing von @total Bildern ohne Alt-Text (noch toleriert).', [
+        '@missing' => $missing,
+        '@total' => $bodyImages,
+      ]);
+    }
     return [
       'name' => 'images',
       'label' => 'Bilder im Text',
@@ -680,9 +701,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'max' => 1,
       'weight' => 1,
       'detail' => ['images' => $bodyImages, 'with_alt' => $bodyWithAlt],
-      'tips' => [
-        'Ergänze mindestens ein Bild im Text und vergib für jedes einen Alt-Text.',
-      ],
+      'tips' => $tips,
     ];
   }
 
