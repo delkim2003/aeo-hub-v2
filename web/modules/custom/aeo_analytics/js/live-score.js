@@ -153,7 +153,17 @@
           }
         });
       });
-      return ids;
+      // ProductPicker-Checkboxen (wc_product_picker): "...[target_id][KEY]"
+      // mit value = Ziel-ID — enden NICHT auf [target_id], daher eigener Selektor.
+      document
+        .querySelectorAll('[name*="field_product_embeds"][name*="field_products"][name*="target_id"]')
+        .forEach(cb => {
+          if (cb.type === 'checkbox' && cb.checked && /^\d+$/.test(cb.value)) {
+            ids.push(parseInt(cb.value, 10));
+          }
+        });
+      // Dedupe: hidden/text UND checkboxen koennen dieselbe ID liefern.
+      return Array.from(new Set(ids));
     }
 
     function attachCKEditorListeners() {
