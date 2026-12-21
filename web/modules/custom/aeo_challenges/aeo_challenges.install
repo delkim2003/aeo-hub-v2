@@ -838,8 +838,12 @@ function aeo_challenges_update_8020(array &$sandbox): string {
   if (!isset($fields['description'])) {
     throw new \RuntimeException('update_8020: Feld description fehlt in den Code-Definitionen.');
   }
-  \Drupal::entityDefinitionUpdateManager()->installFieldStorageDefinition('description', 'team_reward', 'team_reward', $fields['description']);
-  \Drupal::service('entity_definition_update_manager')->clearCachedDefinitions();
+  // Guard: halb gescheiterter Vorlauf darf nicht doppelt installieren
+  // (Muster aeo_multihub_update_8026: Schema-Existenz-Check vorab).
+  if (!\Drupal::database()->schema()->fieldExists('team_reward', 'description')) {
+    \Drupal::entityDefinitionUpdateManager()->installFieldStorageDefinition('description', 'team_reward', 'team_reward', $fields['description']);
+    \Drupal::entityDefinitionUpdateManager()->clearCachedDefinitions();
+  }
 
   // Post-Condition (AGENTS.md): die physische Spalte muss existieren.
   $column = \Drupal::database()->query("SHOW COLUMNS FROM team_reward LIKE 'description'")->fetch();
@@ -848,7 +852,7 @@ function aeo_challenges_update_8020(array &$sandbox): string {
   }
   $sandbox['#finished'] = 1;
 
-  return (string) t('team_reward: description (Katalogzeile) installiert (P6).');
+  return (string) t('Installiert die Katalogzeile description auf team_reward (P6).');
 }
 
 /**
