@@ -8,14 +8,11 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Component\Utility\UrlHelper;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Drupal\node\NodeInterface;
-use Drupal\Core\StringTranslation\StringTranslationTrait;
 
 /**
  * Berechnet den AEO-Score für einen Node.
  */
 final class ScoreCalculator implements ScoreCalculatorInterface {
-
-  use StringTranslationTrait;
 
   /**
    * Constructs a ScoreCalculator.
@@ -683,16 +680,10 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       $tips[] = 'Ergänze mindestens ein Bild im Text und vergib für jedes einen Alt-Text.';
     }
     elseif ($missing > $tolerance) {
-      $tips[] = $this->t('@missing von @total Bildern ohne Alt-Text – ergänze die Bildbeschreibungen.', [
-        '@missing' => $missing,
-        '@total' => $bodyImages,
-      ]);
+      $tips[] = sprintf('%d von %d Bildern ohne Alt-Text – ergänze die Bildbeschreibungen.', $missing, $bodyImages);
     }
     elseif ($missing > 0) {
-      $tips[] = $this->t('@missing von @total Bildern ohne Alt-Text (noch toleriert).', [
-        '@missing' => $missing,
-        '@total' => $bodyImages,
-      ]);
+      $tips[] = sprintf('%d von %d Bildern ohne Alt-Text (noch toleriert).', $missing, $bodyImages);
     }
     return [
       'name' => 'images',
