@@ -181,9 +181,17 @@ final class TeamerDashboardController extends ControllerBase {
         ->range(0, 10)
         ->execute();
       if ($published_nids !== []) {
+        // Explizite skalare Platzhalter (D11: Array-Expansion braucht ':n[]',
+        // funktional hier eindeutiger als IN-Expansion).
+        $placeholders = [];
+        $args = [':t' => 'node'];
+        foreach (array_values($published_nids) as $i => $p5nid) {
+          $placeholders[] = ':n' . $i;
+          $args[':n' . $i] = (int) $p5nid;
+        }
         $booked = array_map('intval', \Drupal::database()->query(
-          'SELECT ref_id FROM team_contribution WHERE ref_type = :t AND ref_id IN (:nids)',
-          [':t' => 'node', ':nids' => array_values($published_nids)]
+          'SELECT ref_id FROM team_contribution WHERE ref_type = :t AND ref_id IN (' . implode(', ', $placeholders) . ')',
+          $args
         )->fetchCol());
         foreach ($published_nids as $nid) {
           if (!in_array((int) $nid, $booked, TRUE)) {
