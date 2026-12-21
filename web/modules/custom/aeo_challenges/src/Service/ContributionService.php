@@ -141,8 +141,8 @@ final class ContributionService implements ContributionServiceInterface {
     $now = $this->time->getRequestTime();
     $start_raw = $challenge->get('start_date')->value;
     $end_raw = $challenge->get('end_date')->value;
-    $start_ts = $start_raw ? strtotime((string) $start_raw) : FALSE;
-    $end_ts = $end_raw ? strtotime((string) $end_raw) : FALSE;
+    $start_ts = $start_raw ? (is_numeric((string) $start_raw) ? (int) $start_raw : strtotime((string) $start_raw)) : FALSE;
+    $end_ts = $end_raw ? (is_numeric((string) $end_raw) ? (int) $end_raw : strtotime((string) $end_raw)) : FALSE;
     if (($start_ts !== FALSE && $now < $start_ts) || ($end_ts !== FALSE && $now > $end_ts)) {
       $this->logger->warning('Challenge @cid: Beitrag @nid liegt ausserhalb des Zeitfensters – keine Gutschrift.', [
         '@cid' => $challenge_id,

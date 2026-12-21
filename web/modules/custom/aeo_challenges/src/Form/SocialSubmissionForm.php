@@ -99,8 +99,8 @@ final class SocialSubmissionForm extends FormBase {
       $end = $challenge->get('end_date')->value;
       // Fensterlogik: Challenge gehoert ins Dropdown, wenn jetzt in [start, end]
       // (offene Enden inklusive) — deckt alle 4 Faelle ab, auch "nur end_date".
-      $in_window = (!$start || $now >= strtotime((string) $start))
-        && (!$end || $now <= strtotime((string) $end));
+      $in_window = (!$start || $now >= (is_numeric((string) $start) ? (int) $start : strtotime((string) $start)))
+        && (!$end || $now <= (is_numeric((string) $end) ? (int) $end : strtotime((string) $end)));
       // PATCH-2026-10-15-027 / PATCH-V1: content_types = zentrale Filter-Dimension.
       // Dropdown zeigt ALLE Challenges mit 'social' ODER 'video'
       // (content_types leer = alle Typen, ungefiltert zeigen).
