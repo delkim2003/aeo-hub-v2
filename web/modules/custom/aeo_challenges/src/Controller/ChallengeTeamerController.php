@@ -376,6 +376,36 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       ],
     ];
 
+    // Belohnungskatalog (P6, Plan §8.4): Name | Punkte | EK/Barwert/Rabatt.
+    $catalogStorage = $this->entityTypeManager->getStorage('team_reward');
+    $catalogIds = $catalogStorage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('is_active', 1)
+      ->sort('credits_cost', 'ASC')
+      ->execute();
+    if ($catalogIds !== []) {
+      $catalogRows = [];
+      foreach ($catalogStorage->loadMultiple($catalogIds) as $reward) {
+        /** @var \Drupal\aeo_challenges\Entity\TeamReward $reward */
+        $catalogRows[] = [
+          ['data' => Html::escape((string) $reward->label())],
+          ['data' => (int) $reward->get('credits_cost')->value],
+          ['data' => Html::escape((string) $reward->get('description')->value)],
+        ];
+      }
+      $build['catalog'] = [
+        '#prefix' => '<h3>' . $this->t('Belohnungskatalog') . '</h3>',
+        '#theme' => 'table',
+        '#header' => [
+          $this->t('Belohnung'),
+          $this->t('Punkte'),
+          $this->t('EK / Barwert / Rabatt'),
+        ],
+        '#rows' => $catalogRows,
+        '#empty' => $this->t('Keine Belohnungen verfügbar.'),
+      ];
+    }
+
     if ($expiring['date'] !== NULL) {
       $build['expiring'] = [
         '#type' => 'html_tag',

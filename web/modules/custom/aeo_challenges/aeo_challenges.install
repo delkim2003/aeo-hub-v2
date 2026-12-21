@@ -819,6 +819,74 @@ function aeo_challenges_update_8019(array &$sandbox): string {
 }
 
 /**
+ * team_reward: description-Feld (Katalogzeile EK/Barwert/Rabatt, P6/Plan §8.4).
+ *
+ * Neues Base-Field per installFieldStorageDefinition (AGENTS.md — NIE
+ * updateFieldStorageDefinition fuer neue Felder). Post-Condition: das Feld
+ * muss danach per Entity-Storage lesbar sein.
+ *
+ * @param array<string, mixed> $sandbox
+ *   The update sandbox.
+ *
+ * @return string
+ *   The update result message.
+ */
+function aeo_challenges_update_8020(array &$sandbox): string {
+  $fields = \Drupal::service('entity_field.manager')->getBaseFieldDefinitions('team_reward');
+  if (!isset($fields['description'])) {
+    throw new \RuntimeException('update_8020: Feld description fehlt in den Code-Definitionen.');
+  }
+  \Drupal::entityDefinitionUpdateManager()->installFieldStorageDefinition('description', 'team_reward', 'team_reward', $fields['description']);
+  \Drupal::service('entity_definition_update_manager')->clearCachedDefinitions();
+
+  // Post-Condition (AGENTS.md): die physische Spalte muss existieren.
+  $column = \Drupal::database()->query("SHOW COLUMNS FROM team_reward LIKE 'description'")->fetch();
+  if ($column === FALSE) {
+    throw new \RuntimeException('update_8020: DB-Spalte team_reward.description fehlt nach der Installation.');
+  }
+  $sandbox['#finished'] = 1;
+
+  return (string) t('team_reward: description (Katalogzeile) installiert (P6).');
+}
+
+/**
+ * Katalogzeilen der 12 Gutscheine befuellen (P6, Plan §8.4).
+ *
+ * Paritaet 10 Credits = 1 EUR (Plan): Gutschein N EUR kostet N*10 Credits,
+ * EK/Barwert = Nennwert, Rabatt 0 %. reward_type='voucher' (alle Bestands-
+ * Eintraege waren NULL). Post-Condition: keine Reward-Zeile ohne description.
+ *
+ * @param array<string, mixed> $sandbox
+ *   The update sandbox.
+ *
+ * @return string
+ *   The update result message.
+ */
+function aeo_challenges_update_8021(array &$sandbox): string {
+  $db = \Drupal::database();
+  $rows = $db->query('SELECT id, credits_cost FROM team_reward')->fetchAll();
+  foreach ($rows as $row) {
+    $euro = (int) ((int) $row->credits_cost / 10);
+    $db->update('team_reward')
+      ->fields([
+        'description' => 'EK ' . $euro . ' € | Barwert ' . $euro . ' € | Rabatt 0 %',
+        'reward_type' => 'voucher',
+      ])
+      ->condition('id', (int) $row->id)
+      ->execute();
+  }
+
+  // Post-Condition (AGENTS.md).
+  $missing = (int) $db->query("SELECT COUNT(*) FROM team_reward WHERE description IS NULL OR description = ''")->fetchField();
+  if ($missing > 0) {
+    throw new \RuntimeException('update_8021: ' . $missing . ' Rewards ohne description.');
+  }
+  $sandbox['#finished'] = 1;
+
+  return (string) t('team_reward: 12 Katalogzeilen (EK/Barwert/Rabatt) befuellt (P6).');
+}
+
+/**
  * Wendet ausstehende Entity-Definition-Änderungen an (D11, Batch-Kontext).
  */
 function aeo_challenges_apply_entity_definition_updates(&$sandbox) {
