@@ -109,10 +109,12 @@ final class ChallengeAdminController extends ControllerBase implements Container
 
       $rows[] = [
         ['data' => $challenge->toLink(), 'data-label' => $this->t('Title')],
-        ['data' => $challenge->get('metric')->value ?? '-', 'data-label' => $this->t('Metric')],
-        ['data' => $challenge->get('target')->value ?? 0, 'data-label' => $this->t('Target')],
-        ['data' => $challenge->get('credits')->value ?? 0, 'data-label' => $this->t('Credits')],
-        ['data' => $challenge->get('difficulty')->value ?? '-', 'data-label' => $this->t('Difficulty')],
+        ['data' => $challenge->get('target')->value ?? 0, 'data-label' => $this->t('Ziel')],
+        ['data' => (int) $challenge->get('credits_per_unit')->value, 'data-label' => $this->t('Credits/Beitrag')],
+        ['data' => (string) $this->t('@bonus (@mode)', [
+          '@bonus' => (int) $challenge->get('bonus_credits')->value,
+          '@mode' => (string) $challenge->get('bonus_mode')->value,
+        ]), 'data-label' => $this->t('Bonus')],
         ['data' => $status, 'data-label' => $this->t('Status')],
         ['data' => $challenge->get('month')->value ?? '-', 'data-label' => $this->t('Month')],
         ['data' => ['#markup' => $actions ?: '-'], 'data-label' => $this->t('Aktion')],
@@ -123,10 +125,9 @@ final class ChallengeAdminController extends ControllerBase implements Container
       '#theme' => 'table',
       '#header' => [
         $this->t('Title'),
-        $this->t('Metric'),
-        $this->t('Target'),
-        $this->t('Credits'),
-        $this->t('Difficulty'),
+        $this->t('Ziel'),
+        $this->t('Credits/Beitrag'),
+        $this->t('Bonus'),
         $this->t('Status'),
         $this->t('Month'),
         $this->t('Aktion'),

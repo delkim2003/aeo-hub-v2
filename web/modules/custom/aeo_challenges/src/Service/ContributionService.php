@@ -183,11 +183,9 @@ final class ContributionService implements ContributionServiceInterface {
       if ($challenge->get('total_credits')->value === NULL) {
         $challenge->set('total_credits', (int) $challenge->get('target_units')->value * (int) $challenge->get('credits_per_unit')->value);
       }
-      // total_credits bleibt reine Budget-Anzeige (Resttopf). Der Freeze wird
-      // seit P2 ueber die EINHEITEN entschieden (Plan §5: Zaehler =
-      // target − COUNT(contributions)); die alte Credits-Budget-Logik fror
-      // je nach Pfad bei 0 oder 1 Beitrag ein und widersprach dem Regelblatt.
-      $remaining = (int) $challenge->get('total_credits')->value - $credits;
+      // total_credits bleibt reine Budget-Anzeige (Resttopf), nie negativ —
+      // Uebertreffen zeigt die Anzeige „Ziel erreicht (+N)" in Einheiten (P2).
+      $remaining = max(0, (int) $challenge->get('total_credits')->value - $credits);
       $challenge->set('total_credits', $remaining);
       $frozen = FALSE;
       if ($challenge_status === 'active') {

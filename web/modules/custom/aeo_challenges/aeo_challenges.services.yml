@@ -4,10 +4,10 @@ services:
     arguments: ['@entity_type.manager', '@database', '@datetime.time', '@logger.factory', '@aeo_challenges.notification_service']
   aeo_challenges.progress_service:
     class: Drupal\aeo_challenges\Service\ChallengeProgressService
-    arguments: ['@entity_type.manager', '@database', '@aeo_analytics.score_calculator']
+    arguments: ['@entity_type.manager']
   aeo_challenges.completion_service:
     class: Drupal\aeo_challenges\Service\ChallengeCompletionService
-    arguments: ['@aeo_challenges.credit_service', '@aeo_challenges.progress_service', '@entity_type.manager', '@database', '@datetime.time', '@logger.channel.aeo_challenges', '@aeo_challenges.notification_service']
+    arguments: ['@aeo_challenges.credit_service', '@entity_type.manager', '@database', '@datetime.time', '@logger.channel.aeo_challenges', '@aeo_challenges.notification_service']
   logger.channel.aeo_challenges:
     parent: logger.channel_base
     arguments: ['aeo_challenges']
