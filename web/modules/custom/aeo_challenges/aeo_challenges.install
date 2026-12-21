@@ -819,8 +819,9 @@ function aeo_challenges_update_8019(array &$sandbox): string {
 }
 
 /**
- * Installiert das description-Feld auf team_reward (Katalogzeile EK/Barwert/
- * Rabatt, P6/Plan §8.4).
+ * Installiert die Katalogzeile description auf team_reward (P6).
+ *
+ * Katalogzeile EK/Barwert/Rabatt nach Plan §8.4.
  *
  * Neues Base-Field per installFieldStorageDefinition (AGENTS.md — NIE
  * updateFieldStorageDefinition fuer neue Felder). Post-Condition: das Feld
