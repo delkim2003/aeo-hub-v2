@@ -2271,7 +2271,7 @@ parameters:
 		-
 			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
 			identifier: empty.notAllowed
-			count: 6
+			count: 5
 			path: web/modules/custom/aeo_challenges/src/Service/CreditService.php
 
 		-
