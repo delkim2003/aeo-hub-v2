@@ -842,7 +842,6 @@ function aeo_challenges_update_8020(array &$sandbox): string {
   // (Muster aeo_multihub_update_8026: Schema-Existenz-Check vorab).
   if (!\Drupal::database()->schema()->fieldExists('team_reward', 'description')) {
     \Drupal::entityDefinitionUpdateManager()->installFieldStorageDefinition('description', 'team_reward', 'team_reward', $fields['description']);
-    \Drupal::entityDefinitionUpdateManager()->clearCachedDefinitions();
   }
 
   // Post-Condition (AGENTS.md): die physische Spalte muss existieren.
