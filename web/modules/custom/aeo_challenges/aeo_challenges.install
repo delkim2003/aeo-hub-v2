@@ -727,6 +727,58 @@ function aeo_challenges_update_8017(array &$sandbox): string {
 }
 
 /**
+ * Reward-Restrukturierung (P3, Plan §15) + Expiry-Migration (§6.2).
+ *
+ * Neue Base-Felder auf team_reward: valid_from, valid_until (datetime) +
+ * reward_type (list_string: perk/voucher). Install-Muster wie update_8016:
+ * NIE updateFieldStorageDefinition() fuer neue Felder, immer
+ * installFieldStorageDefinition(). Ausserdem wird credit_expiry_months bei
+ * Alt-Default (12) auf 24 angehoben (Plan §6.2: 720 Tage).
+ *
+ * @param array<string, mixed> $sandbox
+ *   The update sandbox.
+ *
+ * @return string
+ *   The update result message.
+ */
+function aeo_challenges_update_8018(array &$sandbox): string {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  $field_manager = \Drupal::service('entity_field.manager');
+  $schema = \Drupal::database()->schema();
+
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+  $field_manager->clearCachedFieldDefinitions();
+
+  $fields = $field_manager->getFieldStorageDefinitions('team_reward');
+  foreach (['valid_from', 'valid_until', 'reward_type'] as $field_name) {
+    if (isset($fields[$field_name]) && !$schema->fieldExists('team_reward', $field_name)) {
+      $manager->installFieldStorageDefinition($field_name, 'team_reward', 'aeo_challenges', $fields[$field_name]);
+    }
+  }
+
+  $field_manager->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+
+  // Expiry-Migration (Plan §6.2: 720 Tage = 24 Monate). Nur bei Alt-Default
+  // (<= 12) anheben — bewusst gesetzte kleinere Werte bleiben respektiert.
+  $config = \Drupal::configFactory()->getEditable('aeo_challenges.settings');
+  $months = (int) $config->get('credit_expiry_months');
+  if ($months <= 12) {
+    $config->set('credit_expiry_months', 24)->save();
+  }
+
+  // Post-Condition (AGENTS.md): alle drei Felder muessen existieren.
+  foreach (['valid_from', 'valid_until', 'reward_type'] as $field_name) {
+    if (!$schema->fieldExists('team_reward', $field_name)) {
+      throw new \RuntimeException('update_8018: Feld ' . $field_name . ' auf team_reward fehlt.');
+    }
+  }
+  $sandbox['#finished'] = 1;
+
+  return (string) t('team_reward: valid_from/valid_until/reward_type installiert, credit_expiry_months angehoben (P3).');
+}
+
+/**
  * Wendet ausstehende Entity-Definition-Änderungen an (D11, Batch-Kontext).
  */
 function aeo_challenges_apply_entity_definition_updates(&$sandbox) {

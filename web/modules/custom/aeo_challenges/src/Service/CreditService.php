@@ -161,13 +161,27 @@ final class CreditService implements CreditServiceInterface {
    *   Map of row ID => remaining rest.
    */
   private function computeFifoRemaining(array $user_rows): array {
-    $queue = [];
+    // FIFO-Quellen in chronologischer Reihenfolge; die queue wird NICHT
+    // geloescht (Position bleibt), damit Storno-Buchungen konsumierte Quellen
+    // wiederherstellen koennen (Plan §6.3 Storno-Kette).
+    $sources = [];
     $remaining = [];
+    $consumption = [];
     foreach ($user_rows as $row) {
       $row_id = (int) $row->id;
       $amount = (int) $row->amount;
       if ($amount > 0) {
-        $queue[] = $row_id;
+        if ((int) ($row->reverses_id ?? 0) > 0) {
+          // Storno/Korrektur-Buchung (z. B. redeem_refund): stellt die vom
+          // verknuepften Debit konsumierten Quellen wieder her (in umgekehrter
+          // Reihenfolge) — KEINE eigene Quelle, kein eigenes Verfallsdatum.
+          $consumed = $consumption[(int) $row->reverses_id] ?? [];
+          foreach (array_reverse($consumed) as [$front, $take]) {
+            $remaining[$front] = ($remaining[$front] ?? 0) + $take;
+          }
+          continue;
+        }
+        $sources[] = $row_id;
         $remaining[$row_id] = $amount;
       }
       elseif ($amount < 0) {
@@ -176,15 +190,21 @@ final class CreditService implements CreditServiceInterface {
           continue;
         }
         $need = -$amount;
-        while ($need > 0 && !empty($queue)) {
-          $front = $queue[0];
-          $take = min($remaining[$front], $need);
-          $remaining[$front] -= $take;
-          $need -= $take;
-          if ($remaining[$front] <= 0) {
-            array_shift($queue);
+        $consumed = [];
+        foreach ($sources as $sid) {
+          if ($need <= 0) {
+            break;
           }
+          $avail = $remaining[$sid] ?? 0;
+          if ($avail <= 0) {
+            continue;
+          }
+          $take = min($avail, $need);
+          $remaining[$sid] = $avail - $take;
+          $consumed[] = [$sid, $take];
+          $need -= $take;
         }
+        $consumption[$row_id] = $consumed;
       }
     }
 
@@ -221,6 +241,12 @@ final class CreditService implements CreditServiceInterface {
         foreach ($user_rows as $row) {
           $row_id = (int) $row->id;
           if ((int) $row->amount <= 0) {
+            continue;
+          }
+          // Nur echte Quellen verfallen (Plan §6.2): Storno-Wiederherstellungen
+          // (positive rows MIT reverses_id, z. B. redeem_refund) verfallen nie —
+          // sie tragen kein eigenes Verfallsdatum.
+          if ((int) ($row->reverses_id ?? 0) > 0) {
             continue;
           }
           if ((int) $row->expires_at > $expiryTimestamp) {
@@ -287,6 +313,18 @@ final class CreditService implements CreditServiceInterface {
     $isActive = $reward->get('is_active')->value;
     if ($isActive !== NULL && !$isActive) {
       throw new CreditRedeemException('Reward nicht verfuegbar');
+    }
+
+    // Gueltigkeitsfenster (Plan §15): Reward nur zwischen valid_from/valid_until
+    // einloesbar — leere Felder = sofort/unbefristet.
+    $now = $this->time->getRequestTime();
+    $valid_from = (string) ($reward->get('valid_from')->value ?? '');
+    $valid_until = (string) ($reward->get('valid_until')->value ?? '');
+    if ($valid_from !== '' && strtotime($valid_from) > $now) {
+      throw new CreditRedeemException('Reward noch nicht gültig (ab ' . $valid_from . ')');
+    }
+    if ($valid_until !== '' && strtotime($valid_until . ' 23:59:59') < $now) {
+      throw new CreditRedeemException('Reward nicht mehr gültig (bis ' . $valid_until . ')');
     }
 
     $rewardCost = (int) $reward->get('credits_cost')->value;
@@ -364,16 +402,23 @@ final class CreditService implements CreditServiceInterface {
    */
   public function approveRedemption(int $redemptionId): void {
     $storage = $this->entityTypeManager->getStorage('team_redemption');
+    /** @var \Drupal\aeo_challenges\Entity\TeamRedemption $redemption */
     $redemption = $storage->load($redemptionId);
-    /** @var \Drupal\Core\Entity\ContentEntityInterface $redemption */
-
-    if (!$redemption || $redemption->get('status')->value !== 'pending') {
+    if ($redemption === NULL) {
       return;
     }
 
-    $redemption->set('status', 'approved');
-    $redemption->set('resolved_at', $this->time->getRequestTime());
-    $redemption->save();
+    // Atomarer Statuswechsel (Plan §6.4): nur bei affected_rows == 1 weiter —
+    // verhindert Doppel-Freigabe/Race (Muster complete(): Atomic-Guard).
+    $affected = $this->database->update('team_redemption')
+      ->fields(['status' => 'approved', 'resolved_at' => $this->time->getRequestTime()])
+      ->condition('id', $redemptionId)
+      ->condition('status', 'pending')
+      ->execute();
+    if ($affected !== 1) {
+      return;
+    }
+    $storage->resetCache([$redemptionId]);
 
     /** @var \Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem $user_item */
     $user_item = $redemption->get('user_id')->first();
@@ -412,24 +457,44 @@ final class CreditService implements CreditServiceInterface {
     $userId = (int) ($user_item ? $user_item->target_id : 0);
     $cost = (int) $redemption->get('credits_cost')->value;
 
+    // Storno-Kette (Plan §6.3): der Refund verweist per reverses_id auf den
+    // zugehoerigen redeem_debit — FIFO stellt damit die konsumierten Quellen
+    // wieder her, der Refund selbst verfaellt nie.
+    $debit_id = (int) $this->database->query(
+      'SELECT id FROM team_credit WHERE redemption_id = :rid AND source = :src ORDER BY id DESC',
+      [':rid' => $redemptionId, ':src' => 'redeem_debit']
+    )->fetchField();
+
     $transaction = $this->database->startTransaction('aeo_challenges_reject');
     try {
+      // Atomarer Statuswechsel zuerst (Plan §6.4): nur bei affected_rows == 1
+      // wird erstattet — Doppel-Refund-Race tot.
+      $update_fields = [
+        'status' => 'rejected',
+        'resolved_at' => $this->time->getRequestTime(),
+      ];
+      if ($reason) {
+        $update_fields['admin_note__value'] = $reason;
+      }
+      $affected = $this->database->update('team_redemption')
+        ->fields($update_fields)
+        ->condition('id', $redemptionId)
+        ->condition('status', 'pending')
+        ->execute();
+      if ($affected !== 1) {
+        return;
+      }
+      $storage->resetCache([$redemptionId]);
       $creditStorage = $this->entityTypeManager->getStorage('team_credit');
       $refund = $creditStorage->create([
         'user_id' => $userId,
         'amount' => $cost,
         'source' => 'redeem_refund',
         'redemption_id' => $redemptionId,
-        'expires_at' => $this->time->getRequestTime() + $this->getCreditExpirySeconds(),
+        'reverses_id' => $debit_id > 0 ? $debit_id : NULL,
+        'expires_at' => 0,
       ]);
       $refund->save();
-
-      $redemption->set('status', 'rejected');
-      if ($reason) {
-        $redemption->set('admin_note', ['value' => $reason]);
-      }
-      $redemption->set('resolved_at', $this->time->getRequestTime());
-      $redemption->save();
     }
     catch (\Exception $e) {
       $transaction->rollBack();
@@ -452,7 +517,7 @@ final class CreditService implements CreditServiceInterface {
   }
 
   /**
-   * Returns the credit expiry period in seconds (credit_expiry_months * 30 days).
+   * Returns the credit expiry period in seconds (Plan §6.2: 720 Tage).
    *
    * @return int
    *   The expiry period in seconds.
@@ -460,7 +525,8 @@ final class CreditService implements CreditServiceInterface {
   private function getCreditExpirySeconds(): int {
     $months = (int) \Drupal::config('aeo_challenges.settings')->get('credit_expiry_months');
     if ($months <= 0) {
-      $months = 12;
+      // Plan §6.2: 720 Tage = 24 Monate (frueherer Default 12 Monate war zu kurz).
+      $months = 24;
     }
 
     return $months * 30 * 86400;

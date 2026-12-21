@@ -137,6 +137,46 @@ final class TeamReward extends ContentEntityBase {
       ->setLabel(t('Changed'))
       ->setDescription(t('Timestamp when the reward was last updated.'));
 
+    $fields['valid_from'] = BaseFieldDefinition::create('datetime')
+      ->setLabel(t('Gültig ab'))
+      ->setDescription(t('Der Reward ist erst ab diesem Datum einlösbar (leer = sofort).'))
+      ->setSetting('datetime_type', 'date')
+      ->setRequired(FALSE)
+      ->setDisplayOptions('form', [
+        'type' => 'datetime_default',
+        'weight' => 6,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
+    $fields['valid_until'] = BaseFieldDefinition::create('datetime')
+      ->setLabel(t('Gültig bis'))
+      ->setDescription(t('Der Reward ist nur bis dieses Datum einlösbar (leer = unbefristet).'))
+      ->setSetting('datetime_type', 'date')
+      ->setRequired(FALSE)
+      ->setDisplayOptions('form', [
+        'type' => 'datetime_default',
+        'weight' => 7,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
+    $fields['reward_type'] = BaseFieldDefinition::create('list_string')
+      ->setLabel(t('Typ'))
+      ->setDescription(t('perk = permanenter Vorteil, voucher = Gutschein (Einlösung nur auf Meldung — kein automatischer Code).'))
+      ->setSetting('max_length', 16)
+      ->setSetting('allowed_values', [
+        'perk' => 'Permanenter Vorteil',
+        'voucher' => 'Gutschein (auf Meldung)',
+      ])
+      ->setDefaultValue('perk')
+      ->setDisplayOptions('form', [
+        'type' => 'options_select',
+        'weight' => 5,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
     return $fields;
   }
 
