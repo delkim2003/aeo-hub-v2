@@ -84,6 +84,21 @@ final class TeamReward extends ContentEntityBase {
       ->setDisplayConfigurable('form', TRUE)
       ->setDisplayConfigurable('view', TRUE);
 
+    $fields['description'] = BaseFieldDefinition::create('string_long')
+      ->setLabel(t('Katalogdetails'))
+      ->setDescription(t('Katalogzeile mit EK/Barwert/Rabatt (Plan §8.4), z. B. „EK 10 € | Barwert 10 € | Rabatt 0 %".'))
+      ->setTranslatable(FALSE)
+      ->setDisplayOptions('form', [
+        'type' => 'string_textarea',
+        'weight' => -25,
+      ])
+      ->setDisplayOptions('view', [
+        'type' => 'string',
+        'weight' => -25,
+      ])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
     $fields['credits_cost'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Credits Cost'))
       ->setDescription(t('The number of credits required to redeem this reward.'))
