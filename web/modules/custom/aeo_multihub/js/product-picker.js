@@ -1,11 +1,11 @@
 /**
  * @file
- * Produkt-Picker: Suche-zuerst mit begrenzter Trefferliste.
+ * Produkt-Picker: Suche filtert sofort, ALLE passenden Produkte sichtbar.
  *
  * Verhalten OHNE JavaScript: vollstaendige Checkbox-Liste (alle Produkte).
- * Verhalten MIT JavaScript: nur wenige Zeilen sichtbar, Suche filtert sofort
- * (max. MAX_RESULTS Treffer), „Alle anzeigen“ klappt die Liste auf, Chips
- * zeigen die Auswahl.
+ * Verhalten MIT JavaScript: vollstaendige Liste, das Suchfeld filtert
+ * sofort (alle Treffer, keine kuenstliche Begrenzung), Chips zeigen die
+ * Auswahl.
  *
  * WICHTIG (D11-Markup, gegen das hier selektiert wird):
  * - Listen-Wrapper: div.form-checkboxes
@@ -15,9 +15,6 @@
 
 (function (Drupal, once) {
   'use strict';
-
-  var MAX_DEFAULT = 8;
-  var MAX_RESULTS = 12;
 
   /**
    * Liefert die Produktzeilen des Pickers.
@@ -87,7 +84,7 @@
   }
 
   /**
-   * Setzt Hinweis-Zeile und „Alle anzeigen“-Button.
+   * Setzt den Hinweis bei aktiver Suche.
    *
    * @param {HTMLElement} picker
    *   Der Produkt-Picker-Container.
@@ -95,16 +92,13 @@
    *   Angezeigte Zeilen.
    * @param {number} matches
    *   Treffer insgesamt.
-   * @param {boolean} expanded
-   *   Ob die volle Liste aufgeklappt ist.
    */
-  function updateHints(picker, shown, matches, expanded) {
+  function updateHints(picker, shown, matches) {
     var hint = picker.querySelector('.wc-product-picker__hint');
-    var more = picker.querySelector('.wc-product-picker__more');
 
     if (hint) {
       if (matches > shown) {
-        hint.textContent = Drupal.t('@shown von @matches Produkten sichtbar – Suche nutzen oder alle anzeigen.', {
+        hint.textContent = Drupal.t('@shown von @matches Produkten sichtbar.', {
           '@shown': shown,
           '@matches': matches,
         });
@@ -114,17 +108,11 @@
         hint.hidden = true;
       }
     }
-
-    if (more) {
-      more.hidden = matches <= MAX_DEFAULT && !expanded;
-      more.textContent = expanded
-        ? Drupal.t('Weniger anzeigen')
-        : Drupal.t('Alle @n Produkte anzeigen', {'@n': matches});
-    }
   }
 
   /**
-   * Filtert die Liste und begrenzt die sichtbaren Zeilen.
+   * Filtert die Liste. Alle passenden Zeilen bleiben sichtbar — keine
+   * kuenstliche Begrenzung (Abnahme-Fund: „es fehlen fast alle Produkte").
    *
    * @param {HTMLElement} picker
    *   Der Produkt-Picker-Container.
@@ -133,8 +121,6 @@
     var filter = picker.querySelector('.wc-product-picker__filter');
     var term = filter ? filter.value.trim().toLowerCase() : '';
     var rows = rowsOf(picker);
-    var expanded = picker.getAttribute('data-wc-expanded') === '1';
-    var limit = term ? MAX_RESULTS : (expanded ? rows.length : MAX_DEFAULT);
     var shown = 0;
     var matches = 0;
 
@@ -142,15 +128,12 @@
       var match = !term || row.textContent.toLowerCase().indexOf(term) !== -1;
       if (match) {
         matches++;
-      }
-      var show = match && shown < limit;
-      if (show) {
         shown++;
       }
-      row.hidden = !show;
+      row.hidden = !match;
     });
 
-    updateHints(picker, shown, matches, expanded);
+    updateHints(picker, shown, matches);
   }
 
   Drupal.behaviors.wcProductPicker = {
@@ -160,22 +143,12 @@
         var root = picker.querySelector('.form-checkboxes');
         var chips = picker.querySelector('.wc-product-picker__chips');
 
-        // Steuerelemente anlegen (Hinweis + „Alle anzeigen“) – nur mit JS.
-        if (root && !picker.querySelector('.wc-product-picker__more')) {
+        // Hinweis-Zeile anlegen (nur mit JS).
+        if (root && !picker.querySelector('.wc-product-picker__hint')) {
           var hint = document.createElement('p');
           hint.className = 'wc-product-picker__hint';
           hint.hidden = true;
           root.parentNode.insertBefore(hint, root.nextSibling);
-
-          var more = document.createElement('button');
-          more.type = 'button';
-          more.className = 'wc-product-picker__more';
-          more.addEventListener('click', function () {
-            var expanded = picker.getAttribute('data-wc-expanded') === '1';
-            picker.setAttribute('data-wc-expanded', expanded ? '0' : '1');
-            applyFilter(picker);
-          });
-          hint.parentNode.insertBefore(more, hint.nextSibling);
         }
 
         if (filter) {
