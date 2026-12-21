@@ -188,7 +188,10 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
           (string) ($challenge->get('description')->value ?? '')
         ), 'data-label' => (string) $this->t('Description')],
         ['data' => $challenge->get('target')->value ?? 0, 'data-label' => (string) $this->t('Ziel')],
-        ['data' => (int) $challenge->get('credits_per_unit')->value, 'data-label' => (string) $this->t('Credits/Beitrag')],
+        [
+          'data' => (int) $challenge->get('credits_per_unit')->value,
+          'data-label' => (string) $this->t('Credits/Beitrag'),
+        ],
         ['data' => (string) $this->t('@bonus (@mode)', [
           '@bonus' => (int) $challenge->get('bonus_credits')->value,
           '@mode' => (string) $challenge->get('bonus_mode')->value,
