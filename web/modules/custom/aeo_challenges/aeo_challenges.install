@@ -7,8 +7,6 @@
 
 declare(strict_types=1);
 
-use Drupal\aeo_challenges\Service\ChallengeProgressService;
-
 /**
  * Protect entity data tables from being dropped on module uninstall.
  *
@@ -545,7 +543,18 @@ function aeo_challenges_update_8011(&$sandbox) {
  */
 function aeo_challenges_update_8012(&$sandbox) {
   $db = \Drupal::database();
-  $definitions = ChallengeProgressService::getMetricDefinitions();
+  // Statische Kopie der Alt-Metriken (der Service-Aufruf entfiel mit dem
+  // alten Completion-System; historischer Hook bleibt reproduzierbar).
+  $definitions = [
+    'nodes_published' => [],
+    'blog_posts' => [],
+    'products' => [],
+    'promotions' => [],
+    'high_score_nodes' => [],
+    'total_score' => [],
+    'social_submissions' => [],
+    'video_submissions' => [],
+  ];
 
   $sandbox['metrics_migrated'] = 0;
   $sandbox['zero_credit_rows'] = 0;
@@ -665,6 +674,56 @@ function aeo_challenges_update_8016(array &$sandbox): string {
   }
 
   return (string) t('media_public_path und used_in auf team_social_submission installiert (P1 Bundle B).');
+}
+
+/**
+ * Entfernt die Alt-Felder des alten Completion-Systems (P2-Aufraeumen).
+ *
+ * Plan TEAM_REWARDS §5/§10: metric, credits, difficulty, is_template, unit
+ * gehoernten zum persoenlichen Metrik-System (checkAndComplete, als
+ * Doppelbuchungs-Quelle entfernt) und sind seit P2 tot. Die Felder sind mit
+ * diesem Release aus baseFieldDefinitions entfernt — die Deltas haengen in der
+ * Entity-Change-List und werden hier via applyUpdates() abgearbeitet
+ * (Plan §5: Drops NIE als Roh-SQL — Schema-Fatals, R3 E1-F2).
+ * aeo_challenge_completions wird archiviert (Plan §10: Umbenennung), nicht
+ * geloescht. Rollback-Punkt = Tagesbackup vor dem Deploy (Policy R3 E1-F9).
+ *
+ * @param array<string, mixed> $sandbox
+ *   The update sandbox.
+ *
+ * @return string
+ *   The update result message.
+ */
+function aeo_challenges_update_8017(array &$sandbox): string {
+  $field_manager = \Drupal::service('entity_field.manager');
+  $schema = \Drupal::database()->schema();
+
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+  $field_manager->clearCachedFieldDefinitions();
+
+  // Die 5 Alt-Felder sind aus dem Code entfernt; die resultierenden
+  // 'field: deleted'-Deltas ueber den Repo-Helper abarbeiten
+  // (updateFieldableEntityType, D11-Batch-Muster — s. Helper unten).
+  aeo_challenges_apply_entity_definition_updates($sandbox);
+
+  // Alt-Tabelle archivieren (Plan §10): Umbenennung statt Drop.
+  if ($schema->tableExists('aeo_challenge_completions') && !$schema->tableExists('aeo_challenge_completions_bak_20261221')) {
+    $schema->renameTable('aeo_challenge_completions', 'aeo_challenge_completions_bak_20261221');
+  }
+
+  $field_manager->clearCachedFieldDefinitions();
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+
+  // Post-Condition (AGENTS.md): alle fuenf Felder muessen weg sein, sonst
+  // Exception — der Lauf darf nicht still als erledigt markiert werden.
+  foreach (['metric', 'credits', 'difficulty', 'is_template', 'unit'] as $field_name) {
+    if ($schema->fieldExists('team_challenge', $field_name)) {
+      throw new \RuntimeException('update_8017: Feld ' . $field_name . ' auf team_challenge noch vorhanden.');
+    }
+  }
+  $sandbox['#finished'] = 1;
+
+  return (string) t('Alt-Felder metric/credits/difficulty/is_template/unit entfernt, aeo_challenge_completions archiviert (P2-Aufraeumen).');
 }
 
 /**

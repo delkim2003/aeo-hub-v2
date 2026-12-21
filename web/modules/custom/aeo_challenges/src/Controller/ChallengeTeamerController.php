@@ -187,10 +187,12 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
         ['data' => strip_tags(
           (string) ($challenge->get('description')->value ?? '')
         ), 'data-label' => (string) $this->t('Description')],
-        ['data' => $challenge->get('metric')->value ?? '-', 'data-label' => (string) $this->t('Metric')],
-        ['data' => $challenge->get('target')->value ?? 0, 'data-label' => (string) $this->t('Target')],
-        ['data' => $challenge->get('credits')->value ?? 0, 'data-label' => (string) $this->t('Credits')],
-        ['data' => $challenge->get('difficulty')->value ?? '-', 'data-label' => (string) $this->t('Difficulty')],
+        ['data' => $challenge->get('target')->value ?? 0, 'data-label' => (string) $this->t('Ziel')],
+        ['data' => (int) $challenge->get('credits_per_unit')->value, 'data-label' => (string) $this->t('Credits/Beitrag')],
+        ['data' => (string) $this->t('@bonus (@mode)', [
+          '@bonus' => (int) $challenge->get('bonus_credits')->value,
+          '@mode' => (string) $challenge->get('bonus_mode')->value,
+        ]), 'data-label' => (string) $this->t('Bonus')],
         ['data' => $lauf, 'data-label' => (string) $this->t('Läuft')],
         ['data' => ['#markup' => Markup::create($progressMarkup)], 'data-label' => (string) $this->t('Fortschritt')],
       ];
@@ -208,10 +210,9 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
         '#header' => [
           $this->t('Challenge'),
           $this->t('Description'),
-          $this->t('Metric'),
-          $this->t('Target'),
-          $this->t('Credits'),
-          $this->t('Difficulty'),
+          $this->t('Ziel'),
+          $this->t('Credits/Beitrag'),
+          $this->t('Bonus'),
           $this->t('Läuft'),
           $this->t('Fortschritt'),
         ],

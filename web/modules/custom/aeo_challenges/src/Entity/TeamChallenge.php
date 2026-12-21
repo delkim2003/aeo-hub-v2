@@ -89,21 +89,6 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setDisplayConfigurable('form', TRUE)
       ->setDisplayConfigurable('view', TRUE);
 
-    $fields['metric'] = BaseFieldDefinition::create('string')
-      ->setLabel(t('Metrik'))
-      ->setDescription(t('Die Metrik, mit der der Fortschritt gemessen wird.'))
-      ->setSetting('max_length', 255)
-      ->setDisplayOptions('form', [
-        'type' => 'string_textfield',
-        'weight' => -30,
-      ])
-      ->setDisplayOptions('view', [
-        'type' => 'string',
-        'weight' => -30,
-      ])
-      ->setDisplayConfigurable('form', TRUE)
-      ->setDisplayConfigurable('view', TRUE);
-
     $fields['target'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Target'))
       ->setDescription(t('Der Zielwert, um die Challenge abzuschließen.'))
@@ -115,37 +100,6 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setDisplayOptions('view', [
         'type' => 'number_integer',
         'weight' => -20,
-      ])
-      ->setDisplayConfigurable('form', TRUE)
-      ->setDisplayConfigurable('view', TRUE);
-
-    $fields['credits'] = BaseFieldDefinition::create('integer')
-      ->setLabel(t('Credits'))
-      ->setDescription(t('Credits für den Teamer, wenn das Ziel erreicht wird. Leer lassen = „Credits pro Beitrag" gilt als Belohnung.'))
-      ->setRequired(FALSE)
-      ->setDisplayOptions('form', [
-        'type' => 'number',
-        'weight' => -10,
-      ])
-      ->setDisplayOptions('view', [
-        'type' => 'number_integer',
-        'weight' => -10,
-      ])
-      ->setDisplayConfigurable('form', TRUE)
-      ->setDisplayConfigurable('view', TRUE);
-
-    $fields['difficulty'] = BaseFieldDefinition::create('string')
-      ->setLabel(t('Difficulty'))
-      ->setDescription(t('Schwierigkeitsgrad der Challenge.'))
-      ->setSetting('max_length', 50)
-      ->setDefaultValue('medium')
-      ->setDisplayOptions('form', [
-        'type' => 'options_select',
-        'weight' => 0,
-      ])
-      ->setDisplayOptions('view', [
-        'type' => 'string',
-        'weight' => 0,
       ])
       ->setDisplayConfigurable('form', TRUE)
       ->setDisplayConfigurable('view', TRUE);
@@ -220,21 +174,6 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
       ->setDisplayConfigurable('form', TRUE)
       ->setDisplayConfigurable('view', TRUE);
 
-    $fields['is_template'] = BaseFieldDefinition::create('boolean')
-      ->setLabel(t('Is Template'))
-      ->setDescription(t('Ob diese Challenge als wiederverwendbare Vorlage dient.'))
-      ->setDefaultValue(FALSE)
-      ->setDisplayOptions('form', [
-        'type' => 'boolean_checkbox',
-        'weight' => 30,
-      ])
-      ->setDisplayOptions('view', [
-        'type' => 'boolean',
-        'weight' => 30,
-      ])
-      ->setDisplayConfigurable('form', TRUE)
-      ->setDisplayConfigurable('view', TRUE);
-
     $fields['created'] = BaseFieldDefinition::create('created')
       ->setLabel(t('Created'))
       ->setDescription(t('Timestamp when the challenge was created.'));
@@ -275,12 +214,6 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
         'weight' => 6,
       ])
       ->setDisplayConfigurable('form', TRUE);
-
-    $fields['unit'] = BaseFieldDefinition::create('string')
-      ->setLabel(t('Unit'))
-      ->setDescription(t('Die Einheit, die zum Ziel beiträgt.'))
-      ->setSetting('max_length', 32)
-      ->setDefaultValue('beitrag');
 
     $fields['bonus_mode'] = BaseFieldDefinition::create('list_string')
       ->setLabel(t('Bonus-Modus'))

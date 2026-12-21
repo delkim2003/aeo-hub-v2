@@ -62,6 +62,11 @@ final class RulesController extends ControllerBase implements ContainerInjection
       [
         '#type' => 'html_tag',
         '#tag' => 'p',
+        '#value' => $this->t('Ohne passende Challenge gilt die Standardvergütung: Social-Beitrag 50 Credits, Video 100 Credits, Blog-Post 200 Credits. Sie wird gutgeschrieben, sobald der Beitrag veröffentlicht bzw. die Einreichung freigegeben ist.'),
+      ],
+      [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
         '#value' => $this->t('Beispiel: Challenge X vergibt 10 Credits pro Beitrag. Du reichst 3 Beiträge ein (30 Credits) und löst 12 Credits ein – dein Guthaben beträgt 18 Credits.'),
       ],
       [

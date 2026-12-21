@@ -227,10 +227,10 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
           if ($challenge->get('total_credits')->value === NULL) {
             $challenge->set('total_credits', (int) $challenge->get('target_units')->value * (int) $challenge->get('credits_per_unit')->value);
           }
-          // total_credits bleibt reine Budget-Anzeige; der Freeze entscheidet
-          // ueber die EINHEITEN (Plan §5: Zaehler = target − COUNT(contributions)),
-          // analog ContributionService (P2).
-          $remaining = (int) $challenge->get('total_credits')->value - $credits;
+          // total_credits bleibt reine Budget-Anzeige (nie negativ); der Freeze
+          // entscheidet ueber die EINHEITEN (Plan §5: Zaehler =
+          // target − COUNT(contributions)), analog ContributionService (P2).
+          $remaining = max(0, (int) $challenge->get('total_credits')->value - $credits);
           $challenge->set('total_credits', $remaining);
           if ($challenge_status === 'active') {
             $count_query = $contribution_storage->getQuery()

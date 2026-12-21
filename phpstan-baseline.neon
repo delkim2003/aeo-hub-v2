@@ -936,7 +936,6 @@ parameters:
 			count: 1
 			path: web/modules/custom/aeo_analytics/src/Service/LiveScoreServiceInterface.php
 
-
 		-
 			message: '#^Method Drupal\\aeo_analytics\\Service\\ScoreCalculator\:\:calculateNodeScore\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
@@ -2156,12 +2155,6 @@ parameters:
 			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionTeamerEditForm.php
 
 		-
-			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
-			identifier: empty.notAllowed
-			count: 1
-			path: web/modules/custom/aeo_challenges/src/Service/ChallengeCompletionService.php
-
-		-
 			message: '#^Method Drupal\\aeo_challenges\\Service\\ChallengeCompletionService\:\:calculatePayouts\(\) has parameter \$contributors with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -2232,36 +2225,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_challenges/src/Service/ChallengeCompletionServiceInterface.php
-
-		-
-			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
-			identifier: empty.notAllowed
-			count: 2
-			path: web/modules/custom/aeo_challenges/src/Service/ChallengeProgressService.php
-
-		-
-			message: '#^Method Drupal\\aeo_challenges\\Service\\ChallengeProgressService\:\:getProgress\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: web/modules/custom/aeo_challenges/src/Service/ChallengeProgressService.php
-
-		-
-			message: '#^Only booleans are allowed in a negated boolean, Drupal\\aeo_challenges\\Entity\\TeamChallenge given\.$#'
-			identifier: booleanNot.exprNotBoolean
-			count: 1
-			path: web/modules/custom/aeo_challenges/src/Service/ChallengeProgressService.php
-
-		-
-			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
-			identifier: ternary.shortNotAllowed
-			count: 1
-			path: web/modules/custom/aeo_challenges/src/Service/ChallengeProgressService.php
-
-		-
-			message: '#^Method Drupal\\aeo_challenges\\Service\\ChallengeProgressServiceInterface\:\:getProgress\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: web/modules/custom/aeo_challenges/src/Service/ChallengeProgressServiceInterface.php
 
 		-
 			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'

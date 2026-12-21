@@ -21,22 +21,11 @@ final class ChallengeForm extends ContentEntityForm {
     $form = parent::form($form, $form_state);
 
     foreach ([
-      'difficulty',
-      'is_template',
-      'reward_id',
-      'unit',
       'completed_at',
       'month',
       'mix_enabled',
       'mix_factor_percent',
       'target_units',
-      // Alt-System (P2, 21.12.2026): 'metric' + 'credits' gehoeren zur alten
-      // persoenlichen Completion (checkAndComplete), deren Cron-Buchung als
-      // Doppelbuchungs-Quelle entfernt wurde. Die Felder bleiben bis zum
-      // Schema-Drop bestehen, sind im Formular aber ausgeblendet – sichtbar
-      // sind nur die wirksamen Felder (target, credits_per_unit, bonus_*).
-      'metric',
-      'credits',
     ] as $hidden_field) {
       if (isset($form[$hidden_field])) {
         $form[$hidden_field]['#access'] = FALSE;
@@ -45,10 +34,6 @@ final class ChallengeForm extends ContentEntityForm {
 
     if (isset($form['target']['widget'][0]['value'])) {
       $form['target']['widget'][0]['value']['#description'] = $this->t('Zielwert (z. B. 5 Blog-Posts), muss > 0 sein. Der Zähler zählt Beiträge (Einheiten) und friert die Challenge bei Erreichen automatisch ein.');
-    }
-
-    if (isset($form['credits']['widget'][0]['value'])) {
-      $form['credits']['widget'][0]['value']['#access'] = FALSE;
     }
 
     if (isset($form['credits_per_unit']['widget'][0]['value'])) {
