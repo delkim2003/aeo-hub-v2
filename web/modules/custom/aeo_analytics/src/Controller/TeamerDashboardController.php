@@ -123,6 +123,20 @@ final class TeamerDashboardController extends ControllerBase {
     ];
     $build['challenges']['kpi']['balance'] = $this->kpiCard('Mein Guthaben', $balance . ' Credits', '#06D6A0');
     $build['challenges']['kpi']['active'] = $this->kpiCard('Aktive Challenges', (string) $activeChallengeCount, '#4ADE80');
+    // Ablaufdatum im Guthaben sichtbar (Plan §5 Ablauf-Regel).
+    try {
+      $expiring = $this->creditService->getExpiringSummary((int) $user->id());
+      if ((int) ($expiring['amount'] ?? 0) > 0) {
+        $build['challenges']['kpi']['expiring'] = $this->kpiCard(
+          'Verfallen am',
+          date('d.m.Y', (int) $expiring['date']) . ' (' . (int) $expiring['amount'] . ' Credits)',
+          '#FFD93D'
+        );
+      }
+    }
+    catch (\Throwable $e) {
+      // Tables may not exist.
+    }
     $build['challenges']['redeem_link'] = [
       '#type' => 'link',
       '#title' => 'Credits einlösen →',
@@ -153,6 +167,50 @@ final class TeamerDashboardController extends ControllerBase {
       '#url' => Url::fromRoute('aeo_challenges.teamer_credits'),
       '#attributes' => ['class' => ['button']],
     ];
+    // „Credits folgen"-Marker (Plan R3 E3-F2/P5): veröffentlichte Beiträge
+    // ohne Contribution-Buchung = Gutschrift offen oder fehlgeschlagen.
+    $pending_nids = [];
+    $node_storage = $this->entityTypeManager->getStorage('node');
+    try {
+      $published_nids = $node_storage->getQuery()
+        ->condition('uid', $user->id())
+        ->condition('type', 'blog')
+        ->condition('status', 1)
+        ->accessCheck(TRUE)
+        ->sort('created', 'DESC')
+        ->range(0, 10)
+        ->execute();
+      if ($published_nids !== []) {
+        $booked = array_map('intval', \Drupal::database()->query(
+          'SELECT ref_id FROM team_contribution WHERE ref_type = :t AND ref_id IN (:nids)',
+          [':t' => 'node', ':nids' => array_values($published_nids)]
+        )->fetchCol());
+        foreach ($published_nids as $nid) {
+          if (!in_array((int) $nid, $booked, TRUE)) {
+            $pending_nids[] = (int) $nid;
+          }
+        }
+      }
+    }
+    catch (\Throwable $e) {
+      // Tables may not exist.
+    }
+    if ($pending_nids !== []) {
+      $items = [];
+      foreach ($node_storage->loadMultiple($pending_nids) as $pnode) {
+        $items[] = '⏳ ' . (string) $pnode->label() . ' — Credits folgen';
+      }
+      $build['challenges']['credits_folgen'] = [
+        '#type' => 'details',
+        '#title' => '⏳ Credits folgen (' . count($items) . ')',
+        '#open' => TRUE,
+        '#attributes' => ['class' => ['teamer-credits-folgen']],
+        'list' => [
+          '#theme' => 'item_list',
+          '#items' => $items,
+        ],
+      ];
+    }
     $build['challenges']['challenges_link'] = [
       '#type' => 'link',
       '#title' => 'Alle Challenges anzeigen →',
