@@ -779,6 +779,46 @@ function aeo_challenges_update_8018(array &$sandbox): string {
 }
 
 /**
+ * Mix-Bonus-Config (P4, Plan Entscheidung 19) nachtragen.
+ *
+ * mix_bonus_enabled (Standard AUS) + mix_bonus_factor (Standard 1.3) werden
+ * nur gesetzt, wenn sie noch nicht existieren — spaetere bewusste Aenderungen
+ * bleiben respektiert. credit_expiry_months wird bei Alt-Default auf 24
+ * angehoben (wie update_8018).
+ *
+ * @param array<string, mixed> $sandbox
+ *   The update sandbox.
+ *
+ * @return string
+ *   The update result message.
+ */
+function aeo_challenges_update_8019(array &$sandbox): string {
+  $config = \Drupal::configFactory()->getEditable('aeo_challenges.settings');
+
+  if ($config->get('mix_bonus_enabled') === NULL) {
+    $config->set('mix_bonus_enabled', FALSE);
+  }
+  if ($config->get('mix_bonus_factor') === NULL) {
+    $config->set('mix_bonus_factor', 1.3);
+  }
+  $months = (int) $config->get('credit_expiry_months');
+  if ($months <= 12) {
+    $config->set('credit_expiry_months', 24);
+  }
+  $config->save();
+
+  // Post-Condition (AGENTS.md): alle drei Schluessel muessen gesetzt sein.
+  foreach (['credit_expiry_months', 'mix_bonus_enabled', 'mix_bonus_factor'] as $key) {
+    if ($config->get($key) === NULL) {
+      throw new \RuntimeException('update_8019: Config ' . $key . ' fehlt.');
+    }
+  }
+  $sandbox['#finished'] = 1;
+
+  return (string) t('aeo_challenges.settings: mix_bonus_enabled/mix_factor ergaenzt (P4).');
+}
+
+/**
  * Wendet ausstehende Entity-Definition-Änderungen an (D11, Batch-Kontext).
  */
 function aeo_challenges_apply_entity_definition_updates(&$sandbox) {

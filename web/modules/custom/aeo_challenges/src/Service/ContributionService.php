@@ -254,6 +254,10 @@ final class ContributionService implements ContributionServiceInterface {
       }
     }
 
+    // Mail nach Commit (Plan §6A: contribution_published) — nie in der
+    // Transaktion, damit bei Rollback keine Mail rausgeht.
+    $this->notifyContributionPublished($author_id, $node, $credits, 'Beitrag #' . $node->id());
+
     return [
       'status' => $late_after_freeze ? 'granted_overshoot' : 'granted',
       'contribution_id' => (int) $contribution->id(),
@@ -343,7 +347,45 @@ final class ContributionService implements ContributionServiceInterface {
       return $result;
     }
 
+    $this->notifyContributionPublished($author_id, $node, $credits, 'Standardvergütung (ohne Challenge)');
+
     return ['status' => 'credited_standard', 'contribution_id' => (int) $contribution->id(), 'credits' => $credits];
+  }
+
+  /**
+   * Sends the contribution_published notification after a successful booking.
+   *
+   * Mail-Key contribution_published (Plan §5 Mail-Keys): der Teamer erfährt
+   * direkt bei der Veröffentlichung von der Gutschrift. Fehler werden nur
+   * geloggt — die Buchung ist bereits erfolgt.
+   *
+   * @param int $authorId
+   *   The receiving user ID.
+   * @param \Drupal\node\NodeInterface $node
+   *   The published node.
+   * @param int $credits
+   *   The credits awarded.
+   * @param string $source
+   *   The ledger source label.
+   */
+  private function notifyContributionPublished(int $authorId, NodeInterface $node, int $credits, string $source): void {
+    if ($this->notificationService === NULL) {
+      return;
+    }
+    try {
+      $this->notificationService->notifyUser($authorId, 'contribution_published', [
+        'title' => (string) $node->label(),
+        'credits' => $credits,
+        'source' => $source,
+        'nid' => $node->id(),
+      ]);
+    }
+    catch (\Throwable $e) {
+      $this->logger->error('contribution_published-Mail für Beitrag @nid fehlgeschlagen: @message', [
+        '@nid' => $node->id(),
+        '@message' => $e->getMessage(),
+      ]);
+    }
   }
 
   /**

@@ -5,3 +5,9 @@ aeo_challenges.settings:
     credit_expiry_months:
       type: integer
       label: 'Credit-Gueltigkeit in Monaten'
+    mix_bonus_enabled:
+      type: boolean
+      label: 'Mix-Bonus aktiv (Entscheidung 19)'
+    mix_bonus_factor:
+      type: float
+      label: 'Mix-Bonus-Faktor (z. B. 1.3)'

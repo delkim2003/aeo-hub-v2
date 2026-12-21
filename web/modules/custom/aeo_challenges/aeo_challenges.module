@@ -42,6 +42,8 @@ function aeo_challenges_cron(): void {
   // ContributionService/SocialSubmissionApproveForm; der Abschluss-Bonus wird
   // beim „Fertig erklären" (ChallengeCompletionService::complete) verteilt.
   aeo_challenges_send_credit_expiry_warnings();
+  // Mix-Bonus (P4, Entscheidung 19): nachschuessig, idempotent pro User+Monat.
+  aeo_challenges_apply_mix_bonus();
   aeo_challenges_purge_expired_social_submissions();
 }
 
@@ -254,6 +256,29 @@ function aeo_challenges_mail($key, &$message, array $params) {
       ]);
       break;
 
+    case 'contribution_published':
+      $message['subject'] = t('Beitrag veröffentlicht: @title', [
+        '@title' => $params['title'] ?? '',
+      ]);
+      $message['body'][] = t('Dein Beitrag „@title" wurde veröffentlicht und @credits Credits gutgeschrieben (@source). Dein Guthaben und den Verlauf findest du unter „Meine Credits". Kurs: 10 Credits = 1 EUR.', [
+        '@title' => $params['title'] ?? '',
+        '@credits' => $params['credits'] ?? 0,
+        '@source' => $params['source'] ?? '-',
+      ]);
+      break;
+
+    case 'mix_bonus':
+      $message['subject'] = t('Mix-Bonus gutgeschrieben: @bonus Credits', [
+        '@bonus' => $params['bonus'] ?? 0,
+      ]);
+      $message['body'][] = t('Du hast im @month Beiträge in mehreren Challenge-Typen eingereicht — der Mix-Bonus (Faktor @factor) wurde gutgeschrieben: @bonus Credits auf deine Beitragssumme von @total Credits.', [
+        '@month' => $params['month'] ?? '',
+        '@factor' => $params['factor'] ?? 1,
+        '@bonus' => $params['bonus'] ?? 0,
+        '@total' => $params['total'] ?? 0,
+      ]);
+      break;
+
     case 'social_submission_created':
       $message['subject'] = t('Neue Social-Einreichung');
       $message['body'][] = t('Ein Teamer hat neue Social-Inhalte eingereicht (Einreichung #@sid). Bitte prüfen: /admin/team-challenges/social-reviews', [
@@ -365,6 +390,95 @@ function aeo_challenges_toolbar_alter(&$items): void {
     ],
     '#weight' => -85,
   ];
+}
+
+/**
+ * Mix-Bonus nachschuessig zum Monatsende (P4, Plan Entscheidung 19).
+ *
+ * Regel: User mit Contributions in >= 2 Challenge-TYPEN (content/social) im
+ * Vormonat erhalten den Faktor auf ALLE Beitrag-Credits des Monats —
+ * ausgezahlt als eigene positive Gutschrift (source „Mix-Bonus"). Standard
+ * ist AUS (Config mix_bonus_enabled). Idempotent pro User+Monat: der
+ * Monatsschluessel steckt im source-String, ein zweiter Lauf bucht nichts.
+ *
+ * @return int
+ *   The number of mix bonuses booked.
+ */
+function aeo_challenges_apply_mix_bonus(): int {
+  $config = \Drupal::config('aeo_challenges.settings');
+  if ((int) $config->get('mix_bonus_enabled') === 0) {
+    return 0;
+  }
+  $factor = (float) $config->get('mix_bonus_factor');
+  if ($factor <= 1.0) {
+    return 0;
+  }
+
+  $db = \Drupal::database();
+  $now = \Drupal::time()->getRequestTime();
+  // Vormonat (nachschuessig): [Monatserster -1 Monat, Folgemonatserster - 1].
+  $month_start = (int) strtotime(date('Y-m-01', $now) . ' -1 month');
+  $month_end = (int) strtotime(date('Y-m-01', $now)) - 1;
+  $month_label = date('Y-m', $month_start);
+  $source_prefix = 'Mix-Bonus ' . $month_label;
+
+  $rows = $db->query(
+    'SELECT c.user_id AS uid, COUNT(DISTINCT ch.type) AS types, COALESCE(SUM(c.credits_awarded), 0) AS total
+     FROM team_contribution c
+     LEFT JOIN team_challenge ch ON ch.id = c.challenge_id
+     WHERE c.created >= :a AND c.created <= :b AND c.user_id > 0
+     GROUP BY c.user_id',
+    [':a' => $month_start, ':b' => $month_end]
+  )->fetchAll();
+
+  $credit_service = \Drupal::service('aeo_challenges.credit_service');
+  $notification_service = \Drupal::service('aeo_challenges.notification_service');
+  $count = 0;
+  foreach ($rows as $row) {
+    if ((int) $row->types < 2) {
+      continue;
+    }
+    $uid = (int) $row->uid;
+    $total = (int) $row->total;
+    $bonus = (int) round($total * ($factor - 1.0));
+    if ($bonus <= 0) {
+      continue;
+    }
+    // Idempotenz pro User+Monat ueber den Monatsschluessel im source.
+    $dup = (int) $db->query(
+      "SELECT COUNT(*) FROM team_credit WHERE user_id = :u AND source LIKE :src",
+      [':u' => $uid, ':src' => $source_prefix . '%']
+    )->fetchField();
+    if ($dup > 0) {
+      continue;
+    }
+    $credit_service->addCredits($uid, 0, $bonus, $source_prefix . ' (Faktor ' . $factor . ')');
+    try {
+      $notification_service->notifyUser($uid, 'mix_bonus', [
+        'bonus' => $bonus,
+        'total' => $total,
+        'factor' => $factor,
+        'month' => $month_label,
+      ]);
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('aeo_challenges')->error('Mix-Bonus-Mail fuer @uid fehlgeschlagen: @message', [
+        '@uid' => $uid,
+        '@message' => $e->getMessage(),
+      ]);
+    }
+    $count++;
+    \Drupal::logger('aeo_challenges')->info('Mix-Bonus @bonus an @uid (@month): Beitragssumme @total, Typen @types, Faktor @factor.', [
+      '@bonus' => $bonus,
+      '@uid' => $uid,
+      '@month' => $month_label,
+      '@total' => $total,
+      '@types' => (int) $row->types,
+      '@factor' => $factor,
+    ]);
+  }
+
+  return $count;
 }
 
 /**
