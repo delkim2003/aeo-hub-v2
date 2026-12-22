@@ -157,8 +157,9 @@ task('deploy:cleanup', function () {
     $releasesList = get('releases_list');
     $keep = (int) get('keep_releases');
 
-    // Dump-Rotation (G7): nur die letzten 10 ~/backup_web_pre_*.sql behalten.
-    $dumps = run("ls -t ~/backup_web_pre_*.sql 2>/dev/null | tail -n +" . ((int) get('keep_dumps', 10) + 1) . " || true");
+    // Dump-Rotation (G7): nur die letzten 5 ~/backup_web_pre_*.sql behalten.
+    // (Fallback 10 war stale — set('keep_dumps', 5) bei Z.67 ist die Quelle.)
+    $dumps = run("ls -t ~/backup_web_pre_*.sql 2>/dev/null | tail -n +" . ((int) get('keep_dumps', 5) + 1) . " || true");
     foreach (array_filter(explode("\n", trim($dumps))) as $old) {
         run("rm -f " . escapeshellarg(trim($old)));
     writeln("Cleanup: Alt-Dump gelöscht (" . basename(trim($old)) . ").");
@@ -658,9 +659,9 @@ task('rollback', function () {
         run("export PATH=\"\$HOME/bin:\$PATH\" PHP_INI_SCAN_DIR=\"\$HOME/.cl.selector:/opt/alt/php85/link/conf\"; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php cr");
         writeln("Rollback: Cache rebuild abgeschlossen");
 
-        // Wartungsmodus AUS
-        run("export PATH=\"\$HOME/bin:\$PATH\" PHP_INI_SCAN_DIR=\"\$HOME/.cl.selector:/opt/alt/php85/link/conf\"; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 0");
-        writeln("Rollback: Wartungsmodus AUS");
+        // Wartungsmodus AUS (mit Read-Back — kein stiller state:set wie frueher)
+        maintenance_off_verified($deployPath);
+        writeln("Rollback: Wartungsmodus AUS (maintenance_off_verified)");
     } finally {
         // Lock auf jeden Fall entfernen — auch bei Fehlschlag der drush-Aufrufe
         run("rm -f {$deployPath}/.dep/deploy.lock");
