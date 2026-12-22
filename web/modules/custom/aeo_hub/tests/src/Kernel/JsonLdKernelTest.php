@@ -151,7 +151,7 @@ final class JsonLdKernelTest extends KernelTestBase {
   }
 
   /**
-   * Product-Node: JSON-LD wird erzeugt (description = bekanntes Defizit).
+   * Product-Node: JSON-LD mit description aus field_shopify_body_html.
    */
   public function testProductJsonLdGenerated(): void {
     $node = Node::create([
@@ -166,9 +166,28 @@ final class JsonLdKernelTest extends KernelTestBase {
     // Description MUSS aus field_shopify_body_html kommen (154 Produkte auf PROD).
     $this->assertStringContainsString('"description"', $json, 'Produkt-JSON-LD braucht eine description.');
     $this->assertStringContainsString('Produktbeschreibung', $json, 'description muss den Shopify-Text enthalten.');
-    $this->assertStringNotContainsString('<p>', $json, 'description darf kein HTML enthalten.');
+    // Kein HTML: bei JSON_HEX_TAG waere '<' als \u003C escaped — literales '<' = Bug.
+    $this->assertStringNotContainsString('<', $json, 'description darf kein HTML enthalten.');
     $this->assertStringContainsString('Testprodukt JSON-LD', $json);
     $this->assertStringContainsString('schema.org', $json);
+  }
+
+  /**
+   * Kuerzung auf 500 Zeichen: wird an Wortgrenze geschnitten, nicht mitten im Wort.
+   */
+  public function testProductJsonLdDescriptionTruncatedAtWordBoundary(): void {
+    $long_text = str_repeat('Wort ', 200) . 'ENDE';
+    $node = Node::create([
+      'type' => 'product',
+      'title' => 'Langes Produkt',
+      'field_shopify_body_html' => ['value' => $long_text],
+    ]);
+    $node->save();
+
+    $json = (string) \Drupal::service('aeo_hub.jsonld_generator')->generateForNode($node);
+    // Kuerzung auf 500 Zeichen + '...' — und NIE mitten im Wort (kein 'Wor...').
+    $this->assertStringContainsString('...', $json, 'Kuerzung muss mit ... enden.');
+    $this->assertStringNotContainsString('Wor...', $json, 'Kuerzung darf nicht mitten im Wort enden.');
   }
 
   /**
