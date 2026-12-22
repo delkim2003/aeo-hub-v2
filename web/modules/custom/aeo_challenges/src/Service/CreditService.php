@@ -347,7 +347,11 @@ final class CreditService implements CreditServiceInterface {
 
     $transaction = $this->database->startTransaction('aeo_challenges_redeem');
     try {
-      $this->database->query('SELECT name FROM users_field_data WHERE uid = :uid FOR UPDATE', [':uid' => $userId])->fetchField();
+      // Row-Lock gegen Doppel-Einloesung. 'FOR UPDATE' ist MySQL-spezifisch
+      // (SQLite unterstuetzt es nicht) — nur auf MySQL anwenden.
+      if ($this->database->driver() === 'mysql') {
+        $this->database->query('SELECT name FROM users_field_data WHERE uid = :uid FOR UPDATE', [':uid' => $userId])->fetchField();
+      }
       $balance = $this->getBalance($userId);
       if ($balance < $rewardCost) {
         throw new CreditRedeemException('Zu wenig Guthaben (' . $balance . ' von ' . $rewardCost . ')');
