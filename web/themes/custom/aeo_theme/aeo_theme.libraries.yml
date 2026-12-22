@@ -12,6 +12,16 @@ global-styling:
   dependencies:
     - core/drupal
 
+admin-css:
+  version: 1.x
+  # Claro-Overrides fuer Admin-Dashboards (Responsive Tables, KPI Grid,
+  # Claro Mobile). Rekonstruiert 22.12.2026 (fe68918a beim Deploy verloren).
+  css:
+    theme:
+      css/admin.css: {}
+  dependencies:
+    - core/drupal
+
 feature-section:
   version: 1.x
   css:
