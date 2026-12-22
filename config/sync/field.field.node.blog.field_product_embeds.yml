@@ -6,12 +6,14 @@ dependencies:
     - field.storage.node.field_product_embeds
     - node.type.blog
     - paragraphs.paragraphs_type.product_embed
+  module:
+    - entity_reference_revisions
 id: node.blog.field_product_embeds
 field_name: field_product_embeds
 entity_type: node
 bundle: blog
 label: Produkt-Empfehlungen
-description: 'Produkt-Empfehlungen für den Beitrag. Pro Block: in die Suche tippen und die passenden Produkte per Häkchen auswählen. Mehrere Empfehlungsblöcke über „Produkt-Empfehlung hinzufügen“.'
+description: 'Produkt-Empfehlungen für den Beitrag. Mehrere Produkte: im Feld tippen, Vorschlag wählen und mit Enter bestätigen – für weitere Produkte wiederholen. Mehrere Empfehlungsblöcke über „Produkt-Empfehlung hinzufügen“.'
 required: false
 translatable: true
 default_value: {  }

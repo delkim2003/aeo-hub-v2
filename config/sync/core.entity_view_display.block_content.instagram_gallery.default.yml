@@ -8,6 +8,7 @@ dependencies:
     - field.field.block_content.instagram_gallery.field_instagram_images
     - field.field.block_content.instagram_gallery.field_instagram_subtitle
     - field.field.block_content.instagram_gallery.field_instagram_title
+    - image.style.instagram_thumbnail
   module:
     - image
     - link

@@ -3,7 +3,6 @@ langcode: de
 status: true
 dependencies:
   config:
-    - filter.format.full_html
     - node.type.article
     - node.type.autor
     - node.type.blog
@@ -20,7 +19,6 @@ dependencies:
     - content_moderation
     - contextual
     - file
-    - filter
     - node
     - path
     - system
@@ -74,7 +72,6 @@ permissions:
   - 'use aeo proofreading'
   - 'use editorial transition draft_needs_review'
   - 'use editorial transition needs_review_draft'
-  - 'use text format full_html'
   - 'view all revisions'
   - 'view any unpublished content'
   - 'view latest version'

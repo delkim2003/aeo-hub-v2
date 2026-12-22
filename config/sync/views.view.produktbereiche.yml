@@ -3,7 +3,7 @@ langcode: de
 status: true
 dependencies:
   module:
-    - aeo_multihub
+    - user
 id: produktbereiche
 label: Produktbereiche
 module: views
@@ -88,6 +88,7 @@ display:
       max-age: -1
       contexts:
         - 'languages:language_interface'
+        - url.query_args
         - user.permissions
       tags: {  }
   page_1:
@@ -121,5 +122,6 @@ display:
       max-age: -1
       contexts:
         - 'languages:language_interface'
+        - url.query_args
         - user.permissions
       tags: {  }

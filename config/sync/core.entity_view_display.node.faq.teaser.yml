@@ -5,6 +5,7 @@ dependencies:
   config:
     - core.entity_view_mode.node.teaser
     - field.field.node.faq.field_aeo_answer
+    - field.field.node.faq.field_aeo_score
     - field.field.node.faq.field_hub_reference
     - field.field.node.faq.field_og_image
     - node.type.faq
@@ -15,6 +16,11 @@ targetEntityType: node
 bundle: faq
 mode: teaser
 content:
+  content_moderation_control:
+    settings: {  }
+    third_party_settings: {  }
+    weight: -20
+    region: content
   field_aeo_answer:
     type: basic_string
     label: above
@@ -30,7 +36,16 @@ content:
     third_party_settings: {  }
     weight: 0
     region: content
+  team_challenge_id:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 20
+    region: content
 hidden:
+  field_aeo_score: true
   field_og_image: true
   langcode: true
   links: true

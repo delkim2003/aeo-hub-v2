@@ -5,6 +5,7 @@ dependencies:
   config:
     - field.storage.node.field_autor_reference
     - node.type.article
+    - node.type.autor
 _core:
   default_config_hash: 1OZ5rGax6Jv_gP9UqwofK3lQ2yGmq2U8UOf0vFyy-9o
 id: node.article.field_autor_reference

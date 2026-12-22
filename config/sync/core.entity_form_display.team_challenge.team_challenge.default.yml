@@ -4,6 +4,7 @@ status: null
 dependencies:
   module:
     - aeo_challenges
+    - datetime
     - text
 id: team_challenge.team_challenge.default
 targetEntityType: team_challenge
@@ -59,6 +60,12 @@ content:
     region: content
     settings: {  }
     third_party_settings: {  }
+  end_date:
+    type: datetime_default
+    weight: 9
+    region: content
+    settings: {  }
+    third_party_settings: {  }
   is_template:
     type: boolean_checkbox
     weight: 30
@@ -95,6 +102,12 @@ content:
     settings:
       size: 60
       placeholder: ''
+    third_party_settings: {  }
+  start_date:
+    type: datetime_default
+    weight: 9
+    region: content
+    settings: {  }
     third_party_settings: {  }
   status:
     type: options_select
