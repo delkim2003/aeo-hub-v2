@@ -4,13 +4,21 @@
  * setzt aria-expanded + aria-label am Button.
  * Suche: Icon-Button togglet das Overlay-Panel, Fokus ins Feld,
  * Escape / Klick-außerhalb schließt. Formular wird nativ submittet.
+ *
+ * WICHTIG (Drupal 11.5): SDC-JS wird VOR core/drupal.js geladen — das alte
+ * IIFE (function (Drupal) {...})(Drupal) bekam undefined und registrierte
+ * das Behavior nie (Dropdown/Suche tot). Jetzt wird auf window.Drupal gewartet.
  */
-(function (Drupal) {
+(function () {
   'use strict';
 
   var searchEscapeBound = false;
 
-  Drupal.behaviors.aeoNavbar = {
+  function registerNavbar(Drupal) {
+    if (!Drupal || !Drupal.behaviors) {
+      return;
+    }
+    Drupal.behaviors.aeoNavbar = {
     attach(context) {
       context.querySelectorAll('.navbar__hamburger').forEach((hamburger) => {
         const nav = hamburger.closest('.navbar');
@@ -178,5 +186,20 @@
         }
       });
     },
-  };
-})(Drupal);
+    };
+  }
+
+  if (window.Drupal && window.Drupal.behaviors) {
+    registerNavbar(window.Drupal);
+  }
+  else {
+    // Drupal noch nicht geladen (SDC-JS vor core/drupal.js) — warten.
+    window.addEventListener('load', function () {
+      registerNavbar(window.Drupal);
+      // Behavior kam nach der Initialisierung: attach explizit nachholen.
+      if (window.Drupal && typeof window.Drupal.attachBehaviors === 'function') {
+        window.Drupal.attachBehaviors(document, window.Drupal.settings);
+      }
+    });
+  }
+})();
