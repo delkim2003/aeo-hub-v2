@@ -236,11 +236,11 @@ task('maintenance:on', function () {
 // ─── maintenance:off ─────────────────────────────────────────────────────────
 
 task('maintenance:off', function () {
-    cd('{{deploy_path}}/current');
-    run("~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 0");
-    run("rm -f {{deploy_path}}/.dep/maintenance.on");
-    writeln("maintenance:off — Wartungsmodus AUS.");
-})->desc('Wartungsmodus AUS');
+    // Read-Back-Version (Vorfall 20.12.2026: state:set ohne Pruefung liess den
+    // Wartungsmodus still an -> Proben sahen 503 -> falsches Rollback). Versucht
+    // bis 3x und liest den Zustand zurueck; nur bei '0' ist der Task erledigt.
+    maintenance_off_verified(get('deploy_path'));
+})->desc('Wartungsmodus AUS (verifiziert, mit Read-Back)');
 
 // ─── drush:deploy ────────────────────────────────────────────────────────────
 // Führt drush deploy aus (updb + cim + cr).
@@ -263,93 +263,15 @@ task('drush:deploy', function () {
     if (stripos($status, 'No database updates required') === false && stripos($status, 'keine Datenbank-Aktualisierungen') === false) {
         throw new \RuntimeException("updatedb:status meldet offene Updates nach dem Lauf: $status");
     }
-    // ── Config-Sicherheitsnetz + Auto-Sync (Vorfall 20.12.2026: UI-Config ohne
-    // Export wurde von config:import still revertiert). Verhalten bei Drift:
-    // (1) Pre-cim-Export als Sicherheitskopie nach ~/backups (ausserhalb des
-    // Release-Baums, Retention 10), (2) die abweichenden Dateien werden aus der
-    // AKTIVEN Config automatisch uebernommen — ins Release-config/sync (cim wird
-    // fuer sie no-op, die UI-Aenderung bleibt live) UND in den Runner-Checkout
-    // (Commit + Push = Repo-Wahrheit fuer alle folgenden Deploys). Damit ueberlebt
-    // eine UI-Änderung JEDES Deploy ohne manuellen Export. (3) Post-cim-Assertion:
-    // nach dem Import darf nichts mehr abweichen (sonst RuntimeException →
-    // Auto-Rollback). key.* bleibt ausgenommen (Secret-Pflege ist bewusst manuell).
-    $stamp = date('Ymd_His');
-    $preExport = run("$php config:export --destination=~/backups/config_pre_cim_{$stamp} 2>&1");
-    writeln('config:pre-cim-export: ' . substr($preExport, -200));
-    // Retention: nur die letzten 10 Pre-cim-Exports behalten (~564 Dateien je Lauf).
-    run('ls -dt ~/backups/config_pre_cim_* 2>/dev/null | tail -n +11 | xargs -r rm -rf');
+    // ── Config-Import (Weg B, Experten-Audit 22.12.2026): KEIN Auto-Sync mehr.
+    // VOR jedem Deploy muss `drush cex` auf PROD gelaufen und ins Repo committed
+    // sein (Pre-Deploy-Schritt im RUNBOOK) — dann ist config/sync = DB-Stand und
+    // dieser Import ist ein No-Op. Ein Drift wird NUR als Warning geloggt; der
+    // Import faehrt mit dem REPO-Stand fort (UI-Aenderung geht verloren wenn der
+    // cex fehlt — deshalb ist er Pflichtschritt, kein Automatismus).
     $preStatus = run("$php config:status 2>&1");
-    $driftNames = [];
-    foreach (preg_split('/\r?\n/', (string) $preStatus) as $line) {
-        if (preg_match('/^\s*([a-z0-9_.]+)\s+(Different|Nur in der Datenbank|Noch nie importiert|Only in db|Only in database|Missing)/i', $line, $m)) {
-            $driftNames[] = $m[1];
-        }
-    }
-    if ($driftNames) {
-        $syncable = array_values(array_filter($driftNames, static fn ($n) => !str_starts_with($n, 'key.')));
-        $skipped = array_values(array_diff($driftNames, $syncable));
-        writeln('::warning::config: UI-Drift erkannt (' . count($driftNames) . '): ' . implode(', ', $driftNames) . '. Auto-Sync uebernimmt ' . count($syncable) . ' automatisch ins Repo.');
-        if ($skipped) {
-            writeln('::warning::config: NICHT automatisch uebernommen (manuell entscheiden): ' . implode(', ', $skipped));
-        }
-        if ($syncable) {
-            // Aktiven Zustand auf dem Server exportieren und die Drift-Dateien ins
-            // Release-config/sync kopieren — dadurch ist der folgende Import fuer
-            // sie ein No-Op und die UI-Aenderung bleibt in DIESEM Deploy live.
-            run("$php config:export -y --destination=/tmp/cfg_autosync_{$stamp} 2>&1 | tail -1");
-            foreach ($syncable as $n) {
-                run("cp /tmp/cfg_autosync_{$stamp}/{$n}.yml {{deploy_path}}/current/config/sync/{$n}.yml");
-            }
-            run("rm -rf /tmp/cfg_autosync_{$stamp}");
-            // Der Auto-Sync ist ein Sicherheits-/Bequemlichkeitsnetz und darf den
-            // Deploy NIEMALS abbrechen (Vorfall Run 50659281492: fehlende Git-
-            // Credentials -> Exception -> Auto-Rollback). Jeder Fehler hier laeuft
-            // in ::warning:: weiter; die UI-Aenderung ueberlebt den Deploy trotzdem
-            // (Kopie ins Release-config/sync oben), nur die Repo-Synchronisierung
-            // laeuft dann beim naechsten Deploy erneut.
-            $host = currentHost();
-            $user = $host->getRemoteUser();
-            $hostname = $host->getHostname();
-            $port = $host->getPort() ?: 22;
-            $repoRoot = dirname(__DIR__, 2);
-            try {
-                foreach ($syncable as $n) {
-                    runLocally(
-                        "rsync -rlptD -e 'ssh -p {$port}' "
-                        . escapeshellarg("{$user}@{$hostname}:{{deploy_path}}/current/config/sync/{$n}.yml") . ' '
-                        . escapeshellarg("{$repoRoot}/config/sync/{$n}.yml")
-                    );
-                }
-                $git = 'git -C ' . escapeshellarg($repoRoot)
-                    . " -c user.name='aeo-deploy-bot' -c user.email='deploy@aeo-hub.local'";
-                $fileArgs = implode(' ', array_map(static fn ($n) => escapeshellarg("config/sync/{$n}.yml"), $syncable));
-                runLocally("{$git} checkout -B master 2>&1 | tail -1");
-                runLocally("{$git} add {$fileArgs} 2>&1 | tail -1");
-                $commitOut = (string) runLocally("{$git} commit -m 'config:auto-sync: UI-Änderung uebernommen ("
-                    . implode(', ', $syncable) . ")' 2>&1 | tail -2");
-                // Push-Ausgabe VOLLSTAENDIG loggen + breit pruefen: ein tail-cut
-                // schnitt die Fehlermeldung ab (Vorfall c7f0e32: 403 wegen
-                // contents:read blieb unentdeckt).
-                $pushOut = (string) runLocally("{$git} push origin master 2>&1");
-                writeln('config:auto-sync-push: ' . trim($pushOut));
-                if (preg_match('/error|rejected|denied|failed|fatal|!\\[/', $pushOut)) {
-                    writeln('::warning::config: auto-sync Commit lokal, aber Push fehlgeschlagen (Repo-Synchronisierung laeuft beim naechsten Deploy erneut): ' . trim($pushOut));
-                }
-                else {
-                    // CI fuer den Auto-Commit dispatchen (workflow_dispatch): Pushes
-                    // mit GITHUB_TOKEN loesen KEINE Workflow-Runs aus (GitHub-
-                    // Anti-Rekursion) — ohne diesen Dispatch haette der Auto-Commit
-                    // nie eine CI und G0 blockierte seinen Deploy strukturell
-                    // (Vorfall e2e471a, Deploys 50660578598/50661095337).
-                    $ciDispatch = (string) runLocally('gh workflow run ci.yml --ref master 2>&1');
-                    writeln('config:auto-sync-ci: ' . trim($ciDispatch));
-                }
-                writeln('config:auto-sync: ' . $commitOut);
-            }
-            catch (\Throwable $e) {
-                writeln('::warning::config: auto-sync Repo-Synchronisierung fehlgeschlagen (Deploy laeuft weiter, UI-Aenderung bleibt trotzdem erhalten): ' . $e->getMessage());
-            }
-        }
+    if (preg_match('/different|noch nie|nur in der datenbank|only in db|missing/i', (string) $preStatus)) {
+        writeln('::warning::config: Drift vor config:import erkannt — UI-Aenderungen wuerden mit dem Repo-Stand ueberschrieben. drush cex auf PROD ausfuehren + committen (RUNBOOK Pre-Deploy)! Import faehrt mit REPO-Stand fort.');
     }
     writeln('config:import: ' . run("$php config:import --yes 2>&1"));
     $postStatus = run("$php config:status 2>&1");
@@ -660,7 +582,8 @@ after('probe:post', 'watchdog:post');
 after('watchdog:post', 'patch:record');
 
 // 5. NACH deploy:success (Ende des Default-Flows): Wartungsmodus AUS
-after('deploy:success', 'maintenance:off');
+//    ENTFERNT (22.12.2026): doppelter Aufruf — after('drush:deploy','maintenance:off')
+//    laeuft bereits; der zweite war redundant und verdoppelte die Angriffsflaeche.
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // ROLLBACK (override des Default-Tasks)
