@@ -52,9 +52,18 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         $bodyValue = $node->get('body')->getValue();
         $body = strip_tags($bodyValue[0]['value'] ?? '');
       }
-      $body = trim(preg_replace('/\s+/', ' ', $body));
+      // HTML-Entities dekodieren (&uuml; -> ue, &amp; -> &) — sonst landen sie
+      // literal im JSON-LD und Google zeigt sie als Rohtext.
+      $body = html_entity_decode($body, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+      $body = trim(preg_replace('/\s+/u', ' ', $body));
       if (mb_strlen($body) > 500) {
-        $body = mb_substr($body, 0, 497) . '...';
+        // An Wortgrenze kuerzen, nicht mitten im Wort.
+        $cut = mb_substr($body, 0, 500);
+        $pos = mb_strrpos($cut, ' ');
+        if ($pos !== FALSE && $pos > 350) {
+          $cut = mb_substr($cut, 0, $pos);
+        }
+        $body = $cut . '...';
       }
 
       $imageUrl = '';

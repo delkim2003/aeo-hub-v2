@@ -24,8 +24,8 @@ if [ "${EMPTY:-99}" != "0" ]; then echo "FAIL: $EMPTY Blog-Nodes ohne body!"; FA
 
 echo "--- 2. JSON-LD-Description via drush (ohne HTTP: PROD hat Beta-Gate 403) ---"
 # Blogs: description aus body -> Pflicht (Regression = body-Verlust).
-# Produkte: generateProductJsonLd hat KEINE description-Eigenschaft (bekanntes
-# Defizit Stand 22.12.2026) -> hier wird die DATENQUELLE geprueft.
+# Produkte: description aus field_shopify_body_html (Feature 6370888) -> hier
+# wird die DATENQUELLE geprueft.
 run_drush ev '
 $storage = \Drupal::entityTypeManager()->getStorage("node");
 $fail = 0;
