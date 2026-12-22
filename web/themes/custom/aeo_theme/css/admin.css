@@ -3,7 +3,51 @@
  *
  * Responsive Tables, KPI Grid, SVG Charts.
  * Wird NUR auf Admin-Seiten geladen (nicht Frontend).
+ * Rekonstruiert 22.12.2026 (fe68918a beim 11.5-Deploy verloren).
  */
+
+/* ─── Claro Mobile Overrides (<768px) ─── */
+@media (max-width: 767px) {
+  /* Claro Sidebar ausblenden — frisst auf Mobile den gesamten Content-Bereich. */
+  .claro-toolbar {
+    display: none !important;
+  }
+  body.claro .region-sidebar-first,
+  body.claro .region-sidebar-second {
+    display: none !important;
+  }
+  /* Content volle Breite. */
+  .claro-content,
+  .layout-content,
+  .region-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    float: none !important;
+    margin: 0 !important;
+    padding: 0 0.5rem !important;
+    box-sizing: border-box !important;
+  }
+  /* Tabellen umbrechen statt überlaufen. */
+  .claro-content table,
+  .aeo-dashboard table,
+  .aeo-table {
+    word-break: break-all;
+    table-layout: fixed;
+  }
+  .claro-content table th,
+  .claro-content table td,
+  .aeo-dashboard table th,
+  .aeo-dashboard table td {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* KPI-Grid einspaltig. */
+  .aeo-kpi-grid,
+  .kpi-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
 
 /* ─── Dashboard Container ─── */
 .aeo-dashboard {

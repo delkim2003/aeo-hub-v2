@@ -1,0 +1,35 @@
+/**
+ * Challenge-Admin-Dashboards — Claro-Overrides.
+ *
+ * Wird via attach_library('aeo_theme/admin-css') in ChallengeAdminController
+ * geladen (Overview, Redemptions, Leaderboard).
+ * Rekonstruiert 22.12.2026 (e4d5206c/4b6b1036 beim 11.5-Deploy verloren).
+ */
+
+/* Leaderboard-Tabelle: Spalten begrenzen, umbrechen. */
+.aeo-leaderboard-table {
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+  word-break: break-word;
+}
+
+.aeo-leaderboard-table th,
+.aeo-leaderboard-table td {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Redemptions-Tabelle: Status-Badges kompakt. */
+.aeo-redemption-status {
+  white-space: nowrap;
+  font-size: 0.85em;
+}
+
+/* KPI-Kacheln im Challenge-Grid. */
+.aeo-challenge-kpi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
