@@ -5,9 +5,11 @@ dependencies:
   config:
     - core.entity_view_mode.node.card
     - node.type.blog
+    - taxonomy.vocabulary.tags
   module:
     - aeo_multihub
     - node
+    - taxonomy
     - user
 id: frontpage_blogs
 label: 'Frontpage Blogs'
@@ -214,6 +216,7 @@ display:
       max-age: -1
       contexts:
         - 'languages:language_interface'
+        - url
         - url.query_args
         - url.site
         - 'user.node_grants:view'
@@ -231,6 +234,7 @@ display:
       max-age: -1
       contexts:
         - 'languages:language_interface'
+        - url
         - url.query_args
         - url.site
         - 'user.node_grants:view'
@@ -266,6 +270,7 @@ display:
       max-age: -1
       contexts:
         - 'languages:language_interface'
+        - url
         - url.query_args
         - url.site
         - 'user.node_grants:view'

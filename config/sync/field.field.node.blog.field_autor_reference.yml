@@ -4,6 +4,7 @@ status: true
 dependencies:
   config:
     - field.storage.node.field_autor_reference
+    - node.type.autor
     - node.type.blog
 _core:
   default_config_hash: g6pi7J7VwmvqtsLIqGvMeMrhX0gcJfwGvC1-dB8LdMM

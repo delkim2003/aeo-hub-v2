@@ -15,7 +15,7 @@ dependencies:
     - field.field.node.autor.field_autor_social_youtube
     - field.field.node.autor.field_hub_reference
     - field.field.node.autor.field_og_image
-    - image.style.large
+    - image.style.max_1300x1300
     - node.type.autor
   module:
     - image

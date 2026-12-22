@@ -20,10 +20,14 @@ content:
       placeholder: ''
     third_party_settings: {  }
   field_products:
-    type: wc_product_picker
+    type: entity_reference_autocomplete_tags
     weight: 1
     region: content
-    settings: {  }
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
     third_party_settings: {  }
 hidden:
   created: true

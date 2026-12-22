@@ -22,7 +22,7 @@ dependencies:
     - image
     - paragraphs
     - path
-    - text
+    - text_with_summary
 id: node.blog.default
 targetEntityType: node
 bundle: blog

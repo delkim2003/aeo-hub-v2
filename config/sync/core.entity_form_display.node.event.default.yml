@@ -8,7 +8,9 @@ dependencies:
     - field.field.node.event.field_og_image
     - image.style.thumbnail
     - node.type.event
+    - workflows.workflow.editorial
   module:
+    - content_moderation
     - image
     - path
 id: node.event.default
@@ -51,9 +53,20 @@ content:
     settings:
       include_locked: true
     third_party_settings: {  }
+  moderation_state:
+    type: moderation_state_default
+    weight: 100
+    region: content
+    settings: {  }
+    third_party_settings: {  }
   path:
     type: path
     weight: 30
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  simple_sitemap:
+    weight: 10
     region: content
     settings: {  }
     third_party_settings: {  }
@@ -63,6 +76,12 @@ content:
     region: content
     settings:
       display_label: true
+    third_party_settings: {  }
+  team_challenge_id:
+    type: options_select
+    weight: 20
+    region: content
+    settings: {  }
     third_party_settings: {  }
   title:
     type: string_textfield
