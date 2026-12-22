@@ -15,18 +15,16 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
- * Unit tests for JsonLdGenerator.
+ * Unit tests for JsonLdGenerator (nur noch Instantiierung).
  *
- * @todo Convert generateProductJsonLd (product bundle), generateBlogJsonLd,
- *   generateSiteJsonLd, generateFaqPageJsonLd, generateArticleJsonLd,
- *   generateBreadcrumbList, generatePersonJsonLd, and generateForNode to
- *   Kernel tests — they require the Drupal container for toUrl(),
- *   Url::fromRoute(), entity storage, and file URL generation.
+ * Die Container-abhaengigen Generatoren (generateForNode, generateProductJsonLd,
+ * generateBlogJsonLd, generateSiteJsonLd, generateBreadcrumbList) sind in
+ * \Drupal\Tests\aeo_hub\Kernel\JsonLdKernelTest abgedeckt.
  */
 class JsonLdGeneratorTest extends TestCase {
 
   /**
-   *
+   * Service ist instantiierbar.
    */
   public function testServiceInstantiable(): void {
     $loggerFactory = $this->createMock(LoggerChannelFactoryInterface::class);
@@ -41,7 +39,7 @@ class JsonLdGeneratorTest extends TestCase {
   }
 
   /**
-   *
+   * GenerateProductJsonLd liefert fuer Nicht-Products ein leeres Array.
    */
   public function testGenerateProductJsonLdNonProductReturnsEmpty(): void {
     $loggerFactory = $this->createMock(LoggerChannelFactoryInterface::class);
@@ -62,7 +60,7 @@ class JsonLdGeneratorTest extends TestCase {
   }
 
   /**
-   *
+   * GeneratePersonJsonLd liefert fuer Nicht-Autoren ein leeres Array.
    */
   public function testGeneratePersonJsonLdNonAutorReturnsEmpty(): void {
     $loggerFactory = $this->createMock(LoggerChannelFactoryInterface::class);
