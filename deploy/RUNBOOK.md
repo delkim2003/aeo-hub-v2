@@ -1,7 +1,22 @@
 # RUNBOOK — AEO Hub V2 (Capistrano-Pipeline)
 
 Operateur-Handbuch für die Release-Pipeline (`deploy-releases.yml` + `deploy/deployer/deploy.php`).
-Stand 16.11.2026.
+Stand 22.12.2026 (Update für 11.5-Minor-Update-Vorbereitung).
+
+## Pre-Deploy-Checkliste (VOR jedem Deploy)
+
+1. CI des Deploy-SHA **grün** (G0 blockt sonst) — kein „pushen und in der CI reparieren".
+2. Settings-Drift: `bash deploy/check-settings-drift.sh` muss „KEINE" melden.
+   Bei Drift: Template `deploy/settings.prod.redacted.php` nachziehen, committen, CI abwarten.
+   PROD `settings.php` ist Symlink auf `shared/…/settings.php` (chmod 444) — nie überschreiben!
+3. Quota-Kontrolle (Quota-Vorfall 12.12.2026): max **3 Releases** + max **5 DB-Dumps**.
+   `ls -dt ~/web/_deploy/releases/*/ | wc -l` und `ls ~/backup_web_pre_*.sql | wc -l` —
+   bei Überbelegung vorab aufräumen (nur lokal gesicherte Dumps löschen!).
+4. Deployer-Lock: `test -f ~/web/_deploy/.dep/deploy.lock` → bei Stale-Lock `rm -f` (nur ohne laufenden dep-Prozess).
+5. Shared-Files prüfen (G5): `shared/watercrafthub/sites/default/{settings.php,services.yml,.env}` existieren + nicht leer.
+6. SSH-Weg: direkt (`ftp9715480@www94.world4you.com`) — bei Timeout Fallback Jump-Host `carp24`
+   (`ProxyCommand ssh -p 2222 philipp@46.225.98.79 nc %h %p`, DEPLOY_KNOWN_HOSTS in GitHub Secrets).
+7. DB-Dump manuell ziehen (zusätzlich zum Pipeline-G7): `drush sql:dump --result-file=~/backup_web_pre_$(date +%Y%m%d_%H%M%S).sql`.
 
 ## Normal-Deploy
 
@@ -65,7 +80,26 @@ W=$(readlink -f ~/web/_deploy/current)
 
 - Erwartungen (Pfade, Content-Marker, Hub-Codes): `deploy/probe-expectations.txt` — **Single Source**.
   Änderungen dort wirken direkt auf `probe:post`; Konsistenz sichert `deploy/sim/tests/T13`.
+- Umfang: **6 Pfade × 4 Hubs = 24 Checks** (`/de /produkte /produkte/alle /llms.txt /robots.txt /sitemap.xml`).
+- **Mehrere Marker pro Pfad** möglich (seit 22.12.2026) — alle müssen im Body vorkommen
+  (z. B. `/de` → `<main` + `application/ld+json` = Content + JSON-LD-Generierung).
 - Proben laufen VOM RUNNER (GitHub) gegen PROD; 403 = Beta-Gate (by Design, anonym).
+  Marker-Check nur bei HTTP 200. Transiente 000/5xx: 3 Versuche (Vorfall 26.11.).
+
+## Config-Auto-Sync (Vorfall 20.12.2026)
+
+`drush:deploy` exportiert UI-Config-Drift automatisch nach `config/sync` und pusht ins Repo
+(`config:pre-cim-export` + `config:status`). CI wird per workflow_dispatch nachgezogen.
+→ Nach dem Deploy prüfen ob neue Commits im Repo liegen (Auto-Sync-Commits).
+
+## Post-Deploy-Checks (nach grünem Lauf)
+
+1. `revisions.log`: letzte Zeile muss `deployed` + SHA + Dauer zeigen.
+2. Watchdog-Diff: `drush watchdog:show --type=php` — keine neuen severity≤3 (manuell bewerten, kein Auto-Rollback).
+3. Quota-Nachkontrolle: Cleanup hat alten Release + Pre-Dump rotiert (max 3/5).
+4. Wartungsmodus aus: `drush state:get system.maintenance_mode` → 0 (Read-Back! siehe Notfall unten).
+5. Bei Core/Module-Updates zusätzlich: `drush updatedb:status` → 0 pending, Entity-ChangeList leer,
+   body-/JSON-LD-Read-Back (siehe `deploy/post-deploy-seo-check.sh`).
 
 ## Audit-Log
 
