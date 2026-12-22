@@ -42,9 +42,19 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
       $canonicalUrl = $this->getNodeUrl($node);
 
       $body = '';
-      if ($node->hasField('body') && !$node->get('body')->isEmpty()) {
+      // Datenquelle: field_shopify_body_html (Shopify-Importtext) mit Fallback
+      // auf body. HTML wird auf Plaintext reduziert (schema.org description).
+      if ($node->hasField('field_shopify_body_html') && !$node->get('field_shopify_body_html')->isEmpty()) {
+        $bodyValue = $node->get('field_shopify_body_html')->getValue();
+        $body = strip_tags($bodyValue[0]['value'] ?? '');
+      }
+      elseif ($node->hasField('body') && !$node->get('body')->isEmpty()) {
         $bodyValue = $node->get('body')->getValue();
         $body = strip_tags($bodyValue[0]['value'] ?? '');
+      }
+      $body = trim(preg_replace('/\s+/', ' ', $body));
+      if (mb_strlen($body) > 500) {
+        $body = mb_substr($body, 0, 497) . '...';
       }
 
       $imageUrl = '';

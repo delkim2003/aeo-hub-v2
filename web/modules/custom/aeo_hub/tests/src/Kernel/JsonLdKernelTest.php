@@ -88,6 +88,18 @@ final class JsonLdKernelTest extends KernelTestBase {
         'label' => $f,
       ])->save();
     }
+    // Produktbeschreibung (Shopify-Importtext) = string_long.
+    FieldStorageConfig::create([
+      'field_name' => 'field_shopify_body_html',
+      'entity_type' => 'node',
+      'type' => 'string_long',
+    ])->save();
+    FieldConfig::create([
+      'field_name' => 'field_shopify_body_html',
+      'entity_type' => 'node',
+      'bundle' => 'product',
+      'label' => 'Shopify Body',
+    ])->save();
     FieldStorageConfig::create([
       'field_name' => 'field_hub_reference',
       'entity_type' => 'node',
@@ -151,6 +163,10 @@ final class JsonLdKernelTest extends KernelTestBase {
 
     $json = (string) \Drupal::service('aeo_hub.jsonld_generator')->generateForNode($node);
     $this->assertNotEmpty($json);
+    // Description MUSS aus field_shopify_body_html kommen (154 Produkte auf PROD).
+    $this->assertStringContainsString('"description"', $json, 'Produkt-JSON-LD braucht eine description.');
+    $this->assertStringContainsString('Produktbeschreibung', $json, 'description muss den Shopify-Text enthalten.');
+    $this->assertStringNotContainsString('<p>', $json, 'description darf kein HTML enthalten.');
     $this->assertStringContainsString('Testprodukt JSON-LD', $json);
     $this->assertStringContainsString('schema.org', $json);
   }
