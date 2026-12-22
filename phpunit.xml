@@ -16,6 +16,6 @@
   </testsuites>
   <php>
     <ini name="error_reporting" value="E_ALL"/>
-    <env name="SIMPLETEST_DB" value="sqlite://localhost/tmp/aeo-hub-kernel-test.sqlite"/>
+    <env name="SIMPLETEST_DB" value="sqlite://localhost//tmp/aeo-hub-kernel-test.sqlite"/>
   </php>
 </phpunit>
