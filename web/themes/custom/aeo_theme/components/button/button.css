@@ -53,3 +53,16 @@
 .hero .button {
   padding: 16px 40px;
 }
+
+/* Frontend-Primär-Button: MUSS den Hub-Akzent (--aeo-primary-container, grün)
+   nutzen, NICHT Claros Admin-Blau. Claro (Admin-Theme) lädt mit der Admin-Toolbar
+   und sein button.css überschreibt .button--primary auf var(--button-bg-color--primary)
+   = var(--color-absolutezero) = #003ecc (blau). Höhere Spezifität
+   (.button.button--primary = 0,2,0 > .button--primary = 0,1,0) stellt sicher,
+   dass der Frontend-Akzent gewinnt — egal in welcher Reihenfolge die CSS laden. */
+.button.button--primary {
+  background-color: var(--aeo-primary-container, #66b032);
+}
+.button.button--primary:hover {
+  filter: brightness(1.1);
+}
