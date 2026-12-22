@@ -6,6 +6,8 @@ dependencies:
     - field.field.paragraph.product_embed.field_embed_title
     - field.field.paragraph.product_embed.field_products
     - paragraphs.paragraphs_type.product_embed
+  module:
+    - aeo_multihub
 id: paragraph.product_embed.default
 targetEntityType: paragraph
 bundle: product_embed
@@ -20,14 +22,10 @@ content:
       placeholder: ''
     third_party_settings: {  }
   field_products:
-    type: entity_reference_autocomplete_tags
+    type: wc_product_picker
     weight: 1
     region: content
-    settings:
-      match_operator: CONTAINS
-      match_limit: 10
-      size: 60
-      placeholder: ''
+    settings: {  }
     third_party_settings: {  }
 hidden:
   created: true

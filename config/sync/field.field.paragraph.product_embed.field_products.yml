@@ -11,7 +11,7 @@ field_name: field_products
 entity_type: paragraph
 bundle: product_embed
 label: Produkte
-description: 'Ein oder mehrere Produkte aus dem Shop. Mehrfachauswahl: tippen, Vorschlag wählen, mit Enter bestätigen – für weitere Produkte wiederholen.'
+description: 'Tippe in die Suche und setze bei den passenden Produkten ein Häkchen. Es sind beliebig viele Produkte möglich – zum Entfernen das Häkchen wieder entfernen (oder das × am Chip).'
 required: false
 translatable: true
 default_value: {  }
