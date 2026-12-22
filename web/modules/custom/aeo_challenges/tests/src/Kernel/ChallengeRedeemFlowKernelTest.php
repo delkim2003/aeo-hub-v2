@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\aeo_challenges\Kernel;
 
+use Drupal\aeo_challenges\Exception\CreditRedeemException;
 use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\aeo_challenges\Entity\TeamChallenge;
 use Drupal\aeo_challenges\Entity\TeamReward;
@@ -123,6 +124,52 @@ final class ChallengeRedeemFlowKernelTest extends KernelTestBase {
     // 6. Doppelte Buchung desselben Beitrags wird verhindert.
     $second = $contribution_service->grantForPublishedNode($node);
     $this->assertEquals('exists', $second['status'], 'Doppelte Buchung muss abgefangen werden.');
+  }
+
+  /**
+   * Zu wenig Guthaben wird abgefangen, Balance bleibt unveraendert.
+   */
+  public function testRedeemInsufficientBalance(): void {
+    $user = User::create(['name' => 'flow_poor']);
+    $user->save();
+    $challenge = TeamChallenge::create([
+      'title' => 'Arme-Challenge',
+      'target' => 2,
+      'credits_per_unit' => 10,
+      'status' => 'active',
+    ]);
+    $challenge->save();
+    $reward = TeamReward::create(['name' => 'Teurer-Reward', 'credits_cost' => 99]);
+    $reward->save();
+
+    $credit_service = \Drupal::service('aeo_challenges.credit_service');
+    $this->expectException(CreditRedeemException::class);
+    $credit_service->redeemCredits((int) $user->id(), (int) $reward->id(), 99);
+  }
+
+  /**
+   * Doppel-Einloesung desselben Rewards wird abgefangen.
+   */
+  public function testDoubleRedemption(): void {
+    $user = User::create(['name' => 'flow_rich']);
+    $user->save();
+    $challenge = TeamChallenge::create([
+      'title' => 'Reiche-Challenge',
+      'target' => 2,
+      'credits_per_unit' => 50,
+      'status' => 'active',
+    ]);
+    $challenge->save();
+    $reward = TeamReward::create(['name' => 'Doppelt-Reward', 'credits_cost' => 10]);
+    $reward->save();
+
+    $credit_service = \Drupal::service('aeo_challenges.credit_service');
+    $credit_service->addCredits((int) $user->id(), (int) $challenge->id(), 30, 'Testguthaben');
+    $first = $credit_service->redeemCredits((int) $user->id(), (int) $reward->id(), 10);
+    $this->assertNotEmpty($first->id());
+
+    $this->expectException(CreditRedeemException::class);
+    $credit_service->redeemCredits((int) $user->id(), (int) $reward->id(), 10);
   }
 
   /**

@@ -131,7 +131,11 @@ final class JsonLdKernelTest extends KernelTestBase {
     $node->save();
 
     $json = (string) \Drupal::service('aeo_hub.jsonld_generator')->generateForNode($node);
-    $this->assertStringNotContainsString('"description":"Ein', $json);
+    // Description darf keinen Inhalt haben: Key fehlt ganz oder Wert ist leer.
+    $this->assertTrue(
+      strpos($json, '"description"') === FALSE || strpos($json, '"description":""') !== FALSE,
+      'Leerer body darf keine description mit Inhalt erzeugen. JSON: ' . $json
+    );
   }
 
   /**

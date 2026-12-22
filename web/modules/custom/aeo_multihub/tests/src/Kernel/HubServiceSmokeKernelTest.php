@@ -79,6 +79,16 @@ final class HubServiceSmokeKernelTest extends KernelTestBase {
     $score = \Drupal::service('aeo_analytics.score_calculator')->calculateNodeScore($node);
     $this->assertIsArray($score, 'Score muss ein Array sein.');
     $this->assertNotEmpty($score, 'Score darf nicht leer sein.');
+    // Struktur: Score-Ergebnis muss die erwarteten Schluessel liefern.
+    $this->assertArrayHasKey('score', $score, 'Score-Wert fehlt.');
+    $this->assertIsNumeric($score['score'], 'Score muss numerisch sein.');
+    $this->assertGreaterThanOrEqual(0, $score['score'], 'Score darf nicht negativ sein.');
+    if (isset($score['factors'])) {
+      $this->assertIsArray($score['factors'], 'Factors muss ein Array sein.');
+      foreach ($score['factors'] as $factor) {
+        $this->assertIsArray($factor, 'Jeder Factor muss ein Array sein.');
+      }
+    }
   }
 
 }

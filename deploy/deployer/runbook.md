@@ -1,5 +1,6 @@
 # RUNBOOK — Ernstfall AEO Hub V2
 
+Stand: 22.12.2026 (synchron zu deploy/RUNBOOK.md — bei Änderungen beide pflegen).
 Kurzanleitung mit konkreten Befehlen (inkl. CWD). Jeder Befehl ist copy-paste-fähig.
 Vor jedem Eingriff: aktiven Stand feststellen (§1).
 
@@ -49,7 +50,10 @@ cd ~/web/_deploy/current && ~/bin/php vendor/drush/drush/drush.php state:set sys
 
 ### Ernstfall-Proben nach Rollback
 
-SOLL-Codes während Beta-Phase (anonym = 403):
+SOLL-Codes während Beta-Phase (anonym = 403). **Verbindlich sind die Bereiche aus
+`deploy/probe-expectations.txt`** (`tackle.*: 200 301 302 403`, `*: 200 403`) — die
+folgenden Einzelcodes sind die TYPISCHEN Werte, kein exklusives Soll. Ein Code aus
+dem erlaubten Bereich (z. B. 200 auf www nach Cache-Treffer) ist KEIN Alarm.
 ```
 www.watercraft-fishing.com/de        → 403
 boilies.watercraft-fishing.com/de    → 403
