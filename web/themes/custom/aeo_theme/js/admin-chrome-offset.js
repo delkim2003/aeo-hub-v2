@@ -30,6 +30,21 @@
       // lösen weder resize noch body-Klassenwechsel aus — einmalig nachmessen.
       setTimeout(apply, 750);
       new MutationObserver(apply).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+      // Navbar-Höhe separat messen (fuer den Content-Offset in quickfix.css).
+      // Frueher war dort 81px hartkodiert — die Navbar ist aber 64px → 17px Luecke
+      // zwischen Navbar und Hero. Dynamisch gemessen: passt bei jedem Viewport.
+      const applyNav = () => {
+        const nav = document.querySelector('nav.navbar') || document.querySelector('.navbar');
+        const h = nav ? Math.round(nav.getBoundingClientRect().height) : 0;
+        if (h > 0) {
+          document.documentElement.style.setProperty('--aeo-navbar-h', `${h}px`);
+        }
+      };
+      applyNav();
+      window.addEventListener('resize', applyNav);
+      window.addEventListener('load', applyNav);
+      setTimeout(applyNav, 750);
     },
   };
 })(Drupal);
