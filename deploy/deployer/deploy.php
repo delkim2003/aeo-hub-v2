@@ -402,12 +402,13 @@ task('probe:post', function () {
             $paths[] = trim($m[1]);
             continue;
         }
-        // Format: marker <main (gehört zum zuletzt gelesenen path)
+        // Format: marker <main (gehört zum zuletzt gelesenen path).
+        // Mehrere Marker pro Pfad erlaubt (alle müssen im Body vorkommen).
         if (preg_match('/^marker\s+(.+)$/', $line, $m)) {
             if (count($paths) === 0) {
                 throw new \RuntimeException("{$expectationsFile}: marker-Zeile ohne vorherige path-Zeile");
             }
-            $markers[ $paths[count($paths)-1] ] = trim($m[1]);
+            $markers[ $paths[count($paths)-1] ][] = trim($m[1]);
             continue;
         }
         // Regel-Format: <hub-pattern>: <erlaubte Codes>
@@ -495,10 +496,12 @@ task('probe:post', function () {
                 if (!isset($markers[$path])) {
                     throw new \RuntimeException("KEIN CONTENT-MARKER DEFINIERT für Pfad: {$path}");
                 }
-                if (strpos($body, $markers[$path]) === false) {
-                    throw new \RuntimeException("CONTENT-MARKER FEHLT: {$url} → erwartet '{$markers[$path]}' im Body (HTTP {$code})");
+                foreach ($markers[$path] as $marker) {
+                    if (strpos($body, $marker) === false) {
+                        throw new \RuntimeException("CONTENT-MARKER FEHLT: {$url} → erwartet '{$marker}' im Body (HTTP {$code})");
+                    }
                 }
-                writeln("Probe OK: {$url} → HTTP {$code} (Marker '{$markers[$path]}')");
+                writeln("Probe OK: {$url} → HTTP {$code} (Marker '" . implode("', '", $markers[$path]) . "')");
             }
             else {
                 writeln("Probe OK: {$url} → HTTP {$code} (Beta-Gate, kein Marker-Check)");

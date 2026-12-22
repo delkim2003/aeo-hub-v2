@@ -211,5 +211,6 @@ Danach Lauf erneut starten. Kein weiterer Eingriff noetig.
   (BAD_RELEASE-Markierung + `mv -T`), loescht NIE das aktive Release, raeumt Lock +
   Wartungsmodus auf. Nur Proben nach dem Lauf-Ende machen.
 - **DB-Dump vor JEDEM Switch** (Gate G7) — automatisch.
-- **Retention:** 5 Releases, alte werden automatisch geloescht.
-- **Proben:** 20 Checks nach jedem Lauf (4 Hubs × 5 Pfade); erst danach ist er gruen.
+- **Retention:** 3 Releases + 5 DB-Dumps (seit Quota-Vorfall 12.12.2026), alte werden automatisch geloescht.
+- **Proben:** 24 Checks nach jedem Lauf (4 Hubs × 6 Pfade, siehe `deploy/probe-expectations.txt`);
+  erst danach ist er gruen.

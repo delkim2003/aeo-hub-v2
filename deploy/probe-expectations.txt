@@ -13,6 +13,8 @@ tackle.*: 200 301 302 403
 # Format: "path PFAD" / "marker INHALT" (alternierend, je Pfad ein Paar)
 path /de
 marker <main
+path /de
+marker application/ld+json
 path /produkte
 marker page__main
 path /produkte/alle
