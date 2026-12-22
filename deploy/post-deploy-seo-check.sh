@@ -47,6 +47,8 @@ foreach ($ids as $id) {
 echo "SEOJSONLD_RESULT=" . ($fail ? "FAIL" : "OK") . PHP_EOL;
 ' | tee /tmp/seo_check_out.txt
 grep -q 'SEOJSONLD_RESULT=FAIL' /tmp/seo_check_out.txt && FAIL=1
+# Sentinel: drush ev muss die RESULT-Zeile erzeugt haben (sonst stiller Fehlschlag).
+grep -q 'SEOJSONLD_RESULT=' /tmp/seo_check_out.txt || { echo 'FAIL: drush ev nicht gelaufen (kein SEOJSONLD_RESULT)'; FAIL=1; }
 
 echo "--- 3. Counts-Referenz ---"
 run_drush sqlq "SELECT 'team_challenge', COUNT(*) FROM team_challenge UNION SELECT 'team_reward', COUNT(*) FROM team_reward" 2>/dev/null
