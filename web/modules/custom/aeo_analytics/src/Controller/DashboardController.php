@@ -896,6 +896,8 @@ final class DashboardController extends ControllerBase {
    * The label is real HTML (not CSS attr()) because attr() content does not
    * render reliably — see P3 mobile fix. Desktop hides the label via CSS.
    *
+   * @param string $label
+   *   The visible cell label (translated by the caller).
    * @param mixed $value
    *   Cell content: a render array or a scalar/stringable value.
    *
