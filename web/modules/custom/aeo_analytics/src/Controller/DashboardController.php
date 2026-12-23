@@ -8,6 +8,7 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Component\Utility\Html;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\aeo_analytics\Form\ChatRefreshForm;
@@ -735,55 +736,58 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
-   * Builds the crawler stats table.
+   * Builds the crawler activity section (KPIs + empty state).
    */
   private function buildCrawlerTable(array $crawlerStats): array {
-    $rows = [
-      [
-        ['data' => $this->t('Gesamt-Anfragen'), 'data-label' => 'Metrik', 'class' => ['aeo-stat-label']],
-        ['data' => $crawlerStats['total_requests'], 'data-label' => 'Wert', 'class' => ['aeo-stat-value']],
-      ],
-      [
-        ['data' => $this->t('JSON-LD'), 'data-label' => 'Metrik', 'class' => ['aeo-stat-label']],
-        ['data' => $crawlerStats['total_jsonld'], 'data-label' => 'Wert', 'class' => ['aeo-stat-value']],
-      ],
-      [
-        ['data' => $this->t('llms.txt'), 'data-label' => 'Metrik', 'class' => ['aeo-stat-label']],
-        ['data' => $crawlerStats['total_llmstxt'], 'data-label' => 'Wert', 'class' => ['aeo-stat-value']],
-      ],
-      [
-        ['data' => $this->t('Sitemap'), 'data-label' => 'Metrik', 'class' => ['aeo-stat-label']],
-        ['data' => $crawlerStats['total_sitemap'], 'data-label' => 'Wert', 'class' => ['aeo-stat-value']],
-      ],
-      [
-        ['data' => $this->t('Tage erfasst'), 'data-label' => 'Metrik', 'class' => ['aeo-stat-label']],
-        ['data' => $crawlerStats['tracked_days'], 'data-label' => 'Wert', 'class' => ['aeo-stat-value']],
-      ],
-      [
-        ['data' => $this->t('Tages-Durchschnitt'), 'data-label' => 'Metrik', 'class' => ['aeo-stat-label']],
-        ['data' => $crawlerStats['daily_average'], 'data-label' => 'Wert', 'class' => ['aeo-stat-value']],
-      ],
-    ];
+    $total = (int) ($crawlerStats['total_requests'] ?? 0);
+    $jsonld = (int) ($crawlerStats['total_jsonld'] ?? 0);
+    $llmstxt = (int) ($crawlerStats['total_llmstxt'] ?? 0);
+    $sitemap = (int) ($crawlerStats['total_sitemap'] ?? 0);
+    $days = (int) ($crawlerStats['tracked_days'] ?? 0);
+    $avg = (float) ($crawlerStats['daily_average'] ?? 0);
+    $breakdown = $crawlerStats['crawler_breakdown'] ?? [];
 
-    if (!empty($crawlerStats['crawler_breakdown'])) {
-      $rows[] = [
-        ['data' => $this->t('Crawler-Verteilung'), 'data-label' => 'Metrik', 'class' => ['aeo-stat-label']],
-        ['data' => [
-          '#theme' => 'item_list',
-          '#items' => array_map(
-            fn($name, $count) => "$name: $count",
-            array_keys(array_slice($crawlerStats['crawler_breakdown'], 0, 5, TRUE)),
-            array_slice($crawlerStats['crawler_breakdown'], 0, 5),
-          ),
-        ], 'data-label' => 'Wert'],
+    if ($total === 0) {
+      return [
+        '#markup' => Markup::create('<div class="aeo-empty"><span class="aeo-empty-title">'
+          . (string) $this->t('Noch keine KI-Crawler-Zugriffe erfasst')
+          . '</span>' . (string) $this->t('Das Tracking ist aktiv für JSON-LD, llms.txt und Sitemap. Sobald ein KI-Crawler (z. B. GPTBot, ClaudeBot) eine dieser Dateien abruft, erscheinen hier die Zahlen.')
+          . ' ' . (string) $this->t('Hinweis: Das Beta-Gate blockt unbekannte Crawler — deshalb sind null Zugriffe korrekt und kein Fehler.') . '</div>'),
       ];
     }
 
+    $kpis = [
+      ['label' => (string) $this->t('Anfragen gesamt'), 'value' => (string) $total],
+      ['label' => (string) $this->t('Tage erfasst'), 'value' => (string) $days],
+      ['label' => (string) $this->t('Ø pro Tag'), 'value' => number_format($avg, 1, ',', '.')],
+    ];
+    $kpi = '<div class="aeo-kpi-grid">';
+    foreach ($kpis as $k) {
+      $kpi .= '<div class="aeo-kpi"><span class="aeo-kpi-value">' . $k['value'] . '</span>'
+        . '<span class="aeo-kpi-label">' . $k['label'] . '</span></div>';
+    }
+    $kpi .= '</div>';
+
+    $endpoints = '<div class="aeo-pill-row">'
+      . '<span class="aeo-pill aeo-pill--neutral">'
+      . (string) $this->t('JSON-LD: @n', ['@n' => $jsonld]) . '</span>'
+      . '<span class="aeo-pill aeo-pill--neutral">'
+      . (string) $this->t('llms.txt: @n', ['@n' => $llmstxt]) . '</span>'
+      . '<span class="aeo-pill aeo-pill--neutral">'
+      . (string) $this->t('Sitemap: @n', ['@n' => $sitemap]) . '</span>'
+      . '</div>';
+
+    $list = '';
+    if (!empty($breakdown)) {
+      $list = '<p class="aeo-sov-hinweis">' . (string) $this->t('Crawler-Verteilung') . '</p><ul class="aeo-crawler-list">';
+      foreach (array_slice($breakdown, 0, 5, TRUE) as $name => $count) {
+        $list .= '<li>' . Html::escape((string) $name) . ': ' . (int) $count . '</li>';
+      }
+      $list .= '</ul>';
+    }
+
     return [
-      '#type' => 'table',
-      '#header' => [$this->t('Metrik'), $this->t('Wert')],
-      '#rows' => $rows,
-      '#attributes' => ['class' => ['aeo-crawler-table']],
+      '#markup' => Markup::create('<div class="aeo-crawler-block">' . $kpi . $endpoints . $list . '</div>'),
     ];
   }
 
