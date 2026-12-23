@@ -27,10 +27,21 @@ function aeo_gdpr_center_preprocess_views_view(array &$variables): void {
   if (!$view instanceof ViewExecutable || $view->id() !== 'gdpr_tasks_my_data_requests') {
     return;
   }
-  $user = \Drupal::routeMatch()->getParameter('user');
-  if (!$user instanceof UserInterface) {
+  // Ziel-UID: View-Routen-Param {user} (rohe UID oder Entity) oder eingeloggter User.
+  $route_user = \Drupal::routeMatch()->getParameter('user');
+  if ($route_user instanceof UserInterface) {
+    $uid = (string) $route_user->id();
+  }
+  elseif (is_scalar($route_user) && (string) $route_user !== '' && (string) $route_user !== '0') {
+    $uid = (string) $route_user;
+  }
+  else {
+    $uid = (string) \Drupal::currentUser()->id();
+  }
+  if ($uid === '' || $uid === '0') {
     return;
   }
+
   $links = [];
   $items = [
     'gdpr_sar' => 'Auskunft anfordern (Art. 15 DSGVO)',
@@ -41,16 +52,25 @@ function aeo_gdpr_center_preprocess_views_view(array &$variables): void {
       '#type' => 'link',
       '#title' => $label,
       '#url' => Url::fromRoute('aeo_gdpr_center.request_form', [
-        'user' => $user->id(),
+        'user' => $uid,
         'gdpr_task_type' => $type,
       ]),
       '#attributes' => ['class' => ['button', 'aeo-gdpr-request-link']],
     ];
   }
-  $variables['header']['aeo_gdpr_request_links'] = [
+  $container = [
     '#type' => 'container',
     '#attributes' => ['class' => ['aeo-gdpr-request-links']],
-    '#weight' => -10,
     'links' => $links,
   ];
+  $markup = (string) \Drupal::service('renderer')->render($container);
+
+  // In die View-Ausgabe injizieren (rows rendert garantiert).
+  if (isset($variables['rows']) && is_string($variables['rows'])) {
+    $variables['rows'] = $markup . $variables['rows'];
+  }
+  else {
+    $variables['rows'] = $variables['rows'] ?? [];
+    $variables['rows']['#prefix'] = ($variables['rows']['#prefix'] ?? '') . $markup;
+  }
 }
