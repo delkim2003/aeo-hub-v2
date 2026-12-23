@@ -10,6 +10,7 @@ use Drupal\Core\Site\Settings;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\RequestException;
+use Psr\Log\LoggerInterface;
 
 /**
  * Provides an LLM client service.
@@ -19,6 +20,8 @@ final class LlmClient implements LlmClientInterface {
   public function __construct(
     private readonly ClientInterface $httpClient,
     private readonly ConfigFactoryInterface $configFactory,
+    private readonly LlmTrackerInterface $tracker,
+    private readonly LoggerInterface $logger,
   ) {}
 
   /**
@@ -63,6 +66,7 @@ final class LlmClient implements LlmClientInterface {
     }
 
     try {
+      $start = microtime(TRUE);
       $response = $this->httpClient->request('POST', $baseUrl . '/chat/completions', [
         'headers' => [
           'Authorization' => 'Bearer ' . $apiKey,
@@ -73,6 +77,7 @@ final class LlmClient implements LlmClientInterface {
         'json' => $body,
         'timeout' => 45,
       ]);
+      $duration = microtime(TRUE) - $start;
 
       $responseBody = (string) $response->getBody();
       $data = json_decode($responseBody, TRUE);
@@ -80,6 +85,15 @@ final class LlmClient implements LlmClientInterface {
       $content = $data['choices'][0]['message']['content'] ?? '';
       $tokensUsed = (int) ($data['usage']['total_tokens'] ?? 0);
       $usedModel = $data['model'] ?? $model;
+
+      // LLM-Analytics: jeden erfolgreichen Aufruf tracken (Dashboard-Sektion
+      // "LLM Analytics"). Tracking darf den Call nie brechen.
+      try {
+        $this->tracker->track($usedModel, '/chat/completions', $duration, $tokensUsed);
+      }
+      catch (\Throwable $t) {
+        $this->logger->error('LLM tracking failed: @msg', ['@msg' => $t->getMessage()]);
+      }
 
       return [
         'content' => $content,
