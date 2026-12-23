@@ -146,6 +146,8 @@ final class GdprRequestConfirmForm extends ConfirmFormBase {
    *
    * @param array<array-key, mixed> $form
    *   Das Formular-Array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   Der aktuelle Formular-Zustand.
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $user = $this->getTargetUser();
