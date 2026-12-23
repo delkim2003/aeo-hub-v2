@@ -103,7 +103,7 @@ final class TeamerDashboardController extends ControllerBase {
     $balance = 0;
     $activeChallengeCount = 0;
     try {
-      $balance = (int) $this->creditService->getBalance((int) $user->id());
+      $balance = $this->creditService->getBalance((int) $user->id());
       $activeChallengeCount = (int) $this->entityTypeManager->getStorage('team_challenge')
         ->getQuery()->accessCheck(FALSE)->condition('status', 'active')->count()->execute();
     }

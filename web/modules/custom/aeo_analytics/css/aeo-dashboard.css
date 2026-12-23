@@ -623,6 +623,54 @@
 .aeo-dashboard .aeo-kpi--review { border-top-color: var(--aeo-review); }
 .aeo-dashboard .aeo-kpi--review .aeo-kpi-value { color: var(--aeo-review); }
 
+/* ── Score-Verteilung (P2) ── */
+.aeo-score-block {
+  padding: 0 1.125rem 1.125rem;
+}
+.aeo-score-avg {
+  margin: 1rem 0 0.5rem;
+}
+.aeo-score-avg .aeo-kpi-value {
+  display: block;
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.aeo-dashboard .aeo-score-avg--ok,
+.aeo-score-avg--ok { color: var(--aeo-ok); }
+.aeo-dashboard .aeo-score-avg--warn,
+.aeo-score-avg--warn { color: var(--aeo-warn); }
+.aeo-dashboard .aeo-score-avg--fail,
+.aeo-score-avg--fail { color: var(--aeo-fail); }
+.aeo-stackbar {
+  display: flex;
+  width: 100%;
+  max-width: 640px;
+  height: 24px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--aeo-bg);
+  margin: 0.5rem 0;
+}
+.aeo-stackbar-seg {
+  display: block;
+  height: 100%;
+}
+.aeo-stackbar-seg--ok { background: var(--aeo-ok); }
+.aeo-stackbar-seg--warn { background: var(--aeo-warn); }
+.aeo-stackbar-seg--fail { background: var(--aeo-fail); }
+.aeo-score-legend {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 0;
+}
+.aeo-score-transparency {
+  font-size: 0.8125rem;
+  color: var(--aeo-muted);
+  margin: 0.5rem 0 0;
+}
+
 /* ── Status-Pills ── */
 .aeo-pill {
   display: inline-block;
