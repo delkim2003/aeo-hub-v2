@@ -623,6 +623,17 @@
 .aeo-dashboard .aeo-kpi--review { border-top-color: var(--aeo-review); }
 .aeo-dashboard .aeo-kpi--review .aeo-kpi-value { color: var(--aeo-review); }
 
+/* ── Generische Pill-Row (P4) ── */
+.aeo-pill-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.75rem 0;
+}
+.aeo-crawler-block {
+  padding: 0 1.125rem 1.125rem;
+}
+
 /* ── Share of Voice (P3) ── */
 .aeo-sov-widget {
   padding: 1.125rem;
