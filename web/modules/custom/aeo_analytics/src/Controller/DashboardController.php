@@ -164,7 +164,7 @@ final class DashboardController extends ControllerBase {
     foreach (array_slice($chatData['top_questions'] ?? [], 0, 5) as $q) {
       $rate = (float) ($q['answered_ok_rate'] ?? 0);
       $rateClass = $rate >= 70 ? 'aeo-check-ok' : ($rate >= 40 ? 'aeo-check-na' : 'aeo-check-fail');
-      $stem = $q['stem'] ?? '';
+      $stem = htmlspecialchars((string) ($q['stem'] ?? ''));
       $topQuestionRows[] = [
         ['data' => $stem, 'data-label' => 'Frage'],
         ['data' => (int) ($q['count'] ?? 0), 'data-label' => 'Anzahl'],
@@ -480,7 +480,12 @@ final class DashboardController extends ControllerBase {
         if ($key === 'intent_categories' && isset($value[0]['category'])) {
           // Grafischer Donut (Anteile am Ganzen) + Legende.
           $donut = $this->buildDonut($value);
-          $content = $donut !== '' ? $donut : implode(', ', array_map(static fn (array $i): string => ($i['category'] ?? '') . ': ' . ($i['share_pct'] ?? 0) . '%', $value));
+          $fallback = [];
+          foreach ($value as $i) {
+            $fallback[] = htmlspecialchars((string) ($i['category'] ?? ''))
+              . ': ' . (int) ($i['share_pct'] ?? 0) . '%';
+          }
+          $content = $donut !== '' ? $donut : implode(', ', $fallback);
         }
         elseif ($key === 'knowledge_gaps' && isset($value[0])) {
           $items = [];
