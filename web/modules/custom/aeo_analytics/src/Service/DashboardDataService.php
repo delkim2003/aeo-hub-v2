@@ -15,6 +15,7 @@ use Drupal\Core\Entity\EntityRepositoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\aeo_multihub\Service\HubResolverInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\node\NodeInterface;
 
@@ -68,6 +69,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     private readonly Connection $database,
     private readonly LoggerChannelFactoryInterface $loggerFactory,
     private readonly ConfigFactoryInterface $configFactory,
+    private readonly HubResolverInterface $hubResolver,
   ) {}
 
   /**
@@ -308,7 +310,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
             'checkJsonLd' => $this->checkJsonLd($translated),
             'checkAnswer' => $translated->hasField('field_aeo_answer') && !$translated->get('field_aeo_answer')->isEmpty(),
             'checkLlmsTxt' => $isBlogOrProduct ? str_contains($this->llmsTxtCache, $url) : NULL,
-            'checkSitemap' => str_contains($this->sitemapCache, $url),
+            'checkSitemap' => $this->checkSitemapForNode($translated, $url),
           ];
         }
       }
@@ -448,6 +450,27 @@ final class DashboardDataService implements DashboardDataServiceInterface {
 
       return $result;
     });
+  }
+
+  /**
+   * Checks sitemap membership, scoped to the active hub.
+   *
+   * Nodes of foreign hubs never appear in this domain's sitemap (see
+   * SitemapGenerator::applyHubFilter). Returning NULL renders "—" (not
+   * applicable) instead of a misleading fail mark.
+   */
+  private function checkSitemapForNode(NodeInterface $node, string $url): ?bool {
+    $nodeHub = $node->hasField('field_hub_reference') && !$node->get('field_hub_reference')->isEmpty()
+      ? (string) $node->get('field_hub_reference')->target_id
+      : NULL;
+    $activeHub = $this->hubResolver->getHubId();
+    $inHub = $activeHub === 'default'
+      ? ($nodeHub === NULL || $nodeHub === 'default')
+      : $nodeHub === $activeHub;
+    if (!$inHub) {
+      return NULL;
+    }
+    return str_contains($this->getSitemapCached(), $url);
   }
 
   /**
