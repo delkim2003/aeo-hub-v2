@@ -128,7 +128,7 @@ vollständig + rechtssicher; Kern-Behauptungen code-bedeckt. Funde klein (2 Text
 
 **Nicht aus Code/DB verifizierbar (manuell prüfen):** Matomo-Retention 24 M (→ G1) · SCC/DPA OpenRouter (→ G2) · Server-Logs 14 T (World4You → **G5 neu**).
 
-**G4-Button: Root Cause BESTÄTIGT + sauberer Fix:** `_csrf_token:'TRUE'` → `CsrfAccessCheck` prüft `token`-Query → bei Link-Generierung fehlt er → `forbidden()` → Links rendern nie. Fix: `_csrf_token` raus, `_access:'TRUE'` + CSRF-Validierung im Controller (hook_menu_alter oder gdpr_tasks patchen).
+**G4-Button: Root Cause BESTÄTIGT + BEHOBEN (deployed, Ende-zu-Ende verifiziert):** `_csrf_token:'TRUE'` → `CsrfAccessCheck` prüft `token`-Query → bei Link-Generierung fehlt er → `forbidden()` → Links rendern nie; zusätzlich gibt aeo_theme Local-Actions nie aus. **Fix:** eigenes POST-ConfirmForm `/user/{user}/data-request/{type}` (Form-API-CSRF, access=self ODER 'create gdpr tasks') in `aeo_gdpr_center` + `hook_preprocess_views_view` injiziert die Buttons in die SAR-View. **Verifiziert (ULI):** Buttons rendern → Klick → Formular → „Anfrage stellen" → Task erzeugt (DB id=1 `gdpr_sar`) → Redirect + Meldung → gelöscht (0 Rest).
 
 **Bonus:** `product-detail.css` hat `@import url('https://fonts.googleapis.com/...')` — prüfen ob live geladen (Google-Fonts-Lücke) oder nur Stitch-Referenz.
 
