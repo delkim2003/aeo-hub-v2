@@ -65,12 +65,15 @@ function aeo_gdpr_center_preprocess_views_view(array &$variables): void {
   ];
   $markup = (string) \Drupal::service('renderer')->render($container);
 
-  // In die View-Ausgabe injizieren (rows rendert garantiert).
-  if (isset($variables['rows']) && is_string($variables['rows'])) {
-    $variables['rows'] = $markup . $variables['rows'];
-  }
-  else {
-    $variables['rows'] = $variables['rows'] ?? [];
-    $variables['rows']['#prefix'] = ($variables['rows']['#prefix'] ?? '') . $markup;
+  // In die View-Ausgabe injizieren. Die View rendert je nach Zustand
+  // {{ rows }} (mit Ergebnissen) oder {{ empty }} (ohne) – beides bedecken.
+  foreach (['rows', 'empty'] as $key) {
+    if (isset($variables[$key]) && is_string($variables[$key])) {
+      $variables[$key] = $markup . $variables[$key];
+    }
+    else {
+      $variables[$key] = $variables[$key] ?? [];
+      $variables[$key]['#prefix'] = ($variables[$key]['#prefix'] ?? '') . $markup;
+    }
   }
 }
