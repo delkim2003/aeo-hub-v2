@@ -562,7 +562,130 @@
   }
 }
 
-/* Mobile Card-Layout für die Chat-Tabellen (data-label pro Zelle). */
+/* ══════════════════════════════════════════════
+   P0 DESIGN-GRUNDLAGE (23.12.2026, UI-Redesign)
+   Tokens + Komponenten — Basis für alle Sektionen.
+   ══════════════════════════════════════════════ */
+.aeo-dashboard {
+  --aeo-surface: #ffffff;
+  --aeo-bg: #f3f4f6;
+  --aeo-border: #d4d4d8;
+  --aeo-border-soft: #ececec;
+  --aeo-text: #1a1a1a;
+  --aeo-muted: #6b7280;
+  --aeo-accent: #003ecc;
+  --aeo-ok: #15803d;
+  --aeo-ok-bg: #dcfce7;
+  --aeo-warn: #a16207;
+  --aeo-warn-bg: #fef3c7;
+  --aeo-fail: #b91c1c;
+  --aeo-fail-bg: #fef2f2;
+  --aeo-review: #1e40af;
+  --aeo-review-bg: #dbeafe;
+}
+
+/* ── KPI-Karten ── */
+.aeo-dashboard .aeo-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.aeo-dashboard .aeo-kpi {
+  background: var(--aeo-surface);
+  border: 1px solid var(--aeo-border);
+  border-top: 3px solid var(--aeo-muted);
+  border-radius: 4px;
+  padding: 0.875rem 1rem;
+}
+.aeo-dashboard .aeo-kpi-value {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--aeo-text);
+  font-variant-numeric: tabular-nums;
+}
+.aeo-dashboard .aeo-kpi-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--aeo-muted);
+  margin-top: 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.aeo-dashboard .aeo-kpi--ok { border-top-color: var(--aeo-ok); }
+.aeo-dashboard .aeo-kpi--ok .aeo-kpi-value { color: var(--aeo-ok); }
+.aeo-dashboard .aeo-kpi--warn { border-top-color: var(--aeo-warn); }
+.aeo-dashboard .aeo-kpi--warn .aeo-kpi-value { color: var(--aeo-warn); }
+.aeo-dashboard .aeo-kpi--fail { border-top-color: var(--aeo-fail); }
+.aeo-dashboard .aeo-kpi--fail .aeo-kpi-value { color: var(--aeo-fail); }
+.aeo-dashboard .aeo-kpi--review { border-top-color: var(--aeo-review); }
+.aeo-dashboard .aeo-kpi--review .aeo-kpi-value { color: var(--aeo-review); }
+
+/* ── Status-Pills ── */
+.aeo-pill {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.aeo-pill--ok { background: var(--aeo-ok-bg); color: var(--aeo-ok); }
+.aeo-pill--warn { background: var(--aeo-warn-bg); color: var(--aeo-warn); }
+.aeo-pill--fail { background: var(--aeo-fail-bg); color: var(--aeo-fail); }
+.aeo-pill--neutral { background: var(--aeo-bg); color: var(--aeo-muted); }
+
+/* ── Empty-State ── */
+.aeo-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--aeo-muted);
+  font-size: 0.875rem;
+}
+.aeo-empty .aeo-empty-title {
+  display: block;
+  font-weight: 600;
+  color: var(--aeo-text);
+  margin-bottom: 0.25rem;
+}
+
+/* ── Sektions-Body-Padding ── */
+.aeo-dashboard details > .aeo-stats-block,
+.aeo-dashboard details > .form-item {
+  padding: 0 1.125rem 1.125rem;
+}
+
+/* ── Mobile-Komponenten ── */
+@media (max-width: 767px) {
+  .aeo-dashboard .aeo-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+    margin: 0.75rem 0;
+  }
+  .aeo-dashboard .aeo-kpi {
+    padding: 0.625rem 0.75rem;
+  }
+  .aeo-dashboard .aeo-kpi-value {
+    font-size: 1.375rem;
+  }
+  /* Touch-Target WCAG 2.5.5: min. 44px Klickfläche. */
+  .aeo-dashboard details > summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+}
+@media (max-width: 480px) {
+  .aeo-dashboard .aeo-kpi-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 @media (max-width: 600px) {
   .aeo-dashboard table {
     display: block;

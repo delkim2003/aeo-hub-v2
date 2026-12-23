@@ -558,30 +558,70 @@ final class DashboardController extends ControllerBase {
    * Builds the content stats table.
    */
   private function buildStatsTable(array $stats): array {
-    $rows = [
-      [
-        ['data' => $this->t('Gesamt'), 'data-label' => 'Status', 'class' => ['aeo-stat-label']],
-        ['data' => $stats['total'], 'data-label' => 'Anzahl', 'class' => ['aeo-stat-value']],
+    $total = (int) ($stats['total'] ?? 0);
+    $published = (int) ($stats['published'] ?? 0);
+    $offline = (int) ($stats['offline_published'] ?? 0);
+    $needsReview = (int) ($stats['needs_review'] ?? 0);
+    $draft = (int) ($stats['draft'] ?? 0);
+
+    $kpis = [
+      ['label' => $this->t('Gesamt'), 'value' => $total, 'mod' => ''],
+      ['label' => $this->t('Live'), 'value' => $published, 'mod' => 'ok'],
+      ['label' => $this->t('Veröffentlicht, aber offline'), 'value' => $offline, 'mod' => 'warn'],
+      ['label' => $this->t('Needs Review'), 'value' => $needsReview, 'mod' => 'review'],
+      ['label' => $this->t('Entwurf'), 'value' => $draft, 'mod' => ''],
+    ];
+
+    $kpiBuild = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['aeo-kpi-grid']],
+    ];
+    foreach ($kpis as $i => $kpi) {
+      $kpiBuild['kpi_' . $i] = [
+        '#markup' => '<div class="aeo-kpi'
+          . ($kpi['mod'] !== '' ? ' aeo-kpi--' . $kpi['mod'] : '')
+          . '"><span class="aeo-kpi-value">' . $kpi['value'] . '</span>'
+          . '<span class="aeo-kpi-label">' . (string) $kpi['label'] . '</span></div>',
+      ];
+    }
+
+    // Status-Tabelle pro Content-Type.
+    $rows = [];
+    foreach ($stats['perContentType'] ?? [] as $bundle => $counts) {
+      $bundleTotal = (int) ($counts['total'] ?? 0);
+      if ($bundleTotal === 0) {
+        continue;
+      }
+      $rows[] = [
+        ['data' => $bundle, 'class' => ['aeo-stat-label']],
+        ['data' => $bundleTotal, 'class' => ['aeo-stat-value']],
+        ['data' => (int) ($counts['published'] ?? 0), 'class' => ['aeo-stat-value']],
+        ['data' => (int) ($counts['offline_published'] ?? 0), 'class' => ['aeo-stat-value']],
+        ['data' => (int) ($counts['needs_review'] ?? 0), 'class' => ['aeo-stat-value']],
+        ['data' => (int) ($counts['draft'] ?? 0), 'class' => ['aeo-stat-value']],
+      ];
+    }
+
+    $table = [
+      '#type' => 'table',
+      '#header' => [
+        $this->t('Inhaltstyp'),
+        $this->t('Gesamt'),
+        $this->t('Live'),
+        $this->t('Offline'),
+        $this->t('Needs Review'),
+        $this->t('Entwurf'),
       ],
-      [
-        ['data' => $this->t('Veröffentlicht'), 'data-label' => 'Status', 'class' => ['aeo-stat-label']],
-        ['data' => $stats['published'], 'data-label' => 'Anzahl', 'class' => ['aeo-stat-value']],
-      ],
-      [
-        ['data' => $this->t('Needs Review'), 'data-label' => 'Status', 'class' => ['aeo-stat-label']],
-        ['data' => $stats['needs_review'], 'data-label' => 'Anzahl', 'class' => ['aeo-stat-value']],
-      ],
-      [
-        ['data' => $this->t('Entwurf'), 'data-label' => 'Status', 'class' => ['aeo-stat-label']],
-        ['data' => $stats['draft'], 'data-label' => 'Anzahl', 'class' => ['aeo-stat-value']],
-      ],
+      '#rows' => $rows,
+      '#empty' => $this->t('Keine Inhalte vorhanden.'),
+      '#attributes' => ['class' => ['aeo-stats-table', 'aeo-table']],
     ];
 
     return [
-      '#type' => 'table',
-      '#header' => [$this->t('Status'), $this->t('Anzahl')],
-      '#rows' => $rows,
-      '#attributes' => ['class' => ['aeo-stats-table']],
+      '#type' => 'container',
+      '#attributes' => ['class' => ['aeo-stats-block']],
+      'kpi' => $kpiBuild,
+      'table' => $table,
     ];
   }
 

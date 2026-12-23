@@ -107,7 +107,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
 
       $query = $db->select('node_field_data', 'n');
       $query->leftJoin('content_moderation_state_field_data', 'cms',
-        'cms.content_entity_id = n.nid AND cms.content_entity_type_id = :type',
+        'cms.content_entity_id = n.nid AND cms.content_entity_type_id = :type AND cms.content_entity_revision_id = n.vid AND cms.langcode = n.langcode',
         [':type' => 'node']);
       $query->fields('n', ['type', 'status']);
       $query->addField('cms', 'moderation_state');
@@ -125,6 +125,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
         $perContentType[$bundle] = [
           'total' => 0,
           'published' => 0,
+          'offline_published' => 0,
           'needs_review' => 0,
           'draft' => 0,
         ];
@@ -132,48 +133,48 @@ final class DashboardDataService implements DashboardDataServiceInterface {
 
       $total = 0;
       $published = 0;
+      $offlinePublished = 0;
       $needsReview = 0;
-      $draftFromCms = 0;
+      $draft = 0;
 
       foreach ($rows as $row) {
         $type = $row->type;
         $state = $row->moderation_state;
+        $status = (int) $row->status;
         $cnt = (int) $row->cnt;
 
-        // Ohne Moderationseintrag gilt der Node-Status (1 = live, 0 = Entwurf).
-        $isPublished = $state === 'published' || ($state === NULL && (int) $row->status === 1);
-
-        $total += $cnt;
-        if ($isPublished) {
+        // Live heisst ERREICHBAR (status = 1). Der Moderationsstatus allein
+        // reicht nicht: 'published' + status = 0 ist offline und wurde bisher
+        // fälschlich als veröffentlicht gezählt (Audit 23.12.2026).
+        if ($status === 1) {
+          $bucket = 'published';
           $published += $cnt;
         }
+        elseif ($state === 'published') {
+          $bucket = 'offline_published';
+          $offlinePublished += $cnt;
+        }
         elseif ($state === 'needs_review') {
+          $bucket = 'needs_review';
           $needsReview += $cnt;
         }
         else {
-          $draftFromCms += $cnt;
+          $bucket = 'draft';
+          $draft += $cnt;
         }
+
+        $total += $cnt;
 
         if (isset($perContentType[$type])) {
           $perContentType[$type]['total'] += $cnt;
-          if ($isPublished) {
-            $perContentType[$type]['published'] += $cnt;
-          }
-          elseif ($state === 'needs_review') {
-            $perContentType[$type]['needs_review'] += $cnt;
-          }
-          else {
-            $perContentType[$type]['draft'] += $cnt;
-          }
+          $perContentType[$type][$bucket] += $cnt;
         }
       }
-
-      $moderated = $published + $needsReview + $draftFromCms;
-      $draft = $draftFromCms + max(0, $total - $moderated);
 
       return [
         'total' => $total,
         'published' => $published,
+        'offline_published' => $offlinePublished,
         'needs_review' => $needsReview,
         'draft' => $draft,
         'perContentType' => $perContentType,
