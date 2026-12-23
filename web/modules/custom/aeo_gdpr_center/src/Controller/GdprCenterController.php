@@ -7,6 +7,10 @@ namespace Drupal\aeo_gdpr_center\Controller;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Url;
 use Drupal\user\UserInterface;
+use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\Table\TableExtension;
+use League\CommonMark\MarkdownConverter;
 
 /**
  * Cockpit für DSGVO-Anfragen (Art. 15-17 DSGVO).
@@ -112,6 +116,32 @@ final class GdprCenterController extends ControllerBase {
       '#empty' => 'Noch keine Aktivitäten im Protokoll.',
     ];
     return $build;
+  }
+
+  /**
+   * Art.-30-Verzeichnis (Verzeichnis von Verarbeitungstätigkeiten) rendern.
+   *
+   * Liest die Markdown-Quelle des Moduls (art30.md) und stellt sie als HTML
+   * dar — Single Source, kein HTML-Doppel.
+   *
+   * @return array<mixed>
+   *   Render-Array.
+   */
+  public function art30(): array {
+    $path = dirname(__DIR__, 2) . '/art30.md';
+    if (!is_readable($path)) {
+      return ['#markup' => '<p>Art.-30-Quelldatei nicht gefunden.</p>'];
+    }
+    $markdown = file_get_contents($path);
+    if ($markdown === FALSE) {
+      return ['#markup' => '<p>Art.-30-Quelldatei nicht lesbar.</p>'];
+    }
+    $env = new Environment([]);
+    $env->addExtension(new CommonMarkCoreExtension());
+    $env->addExtension(new TableExtension());
+    $converter = new MarkdownConverter($env);
+    $html = $converter->convert($markdown)->getContent();
+    return ['#markup' => $html];
   }
 
   /**
