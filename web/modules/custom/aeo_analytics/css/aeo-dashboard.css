@@ -623,6 +623,67 @@
 .aeo-dashboard .aeo-kpi--review { border-top-color: var(--aeo-review); }
 .aeo-dashboard .aeo-kpi--review .aeo-kpi-value { color: var(--aeo-review); }
 
+/* ── Share of Voice (P3) ── */
+.aeo-sov-widget {
+  padding: 1.125rem;
+}
+.aeo-sov-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.aeo-sov-ampel {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--aeo-border);
+}
+.aeo-sov-ampel--ok { background: var(--aeo-ok); }
+.aeo-sov-ampel--warn { background: var(--aeo-warn); }
+.aeo-sov-ampel--fail { background: var(--aeo-fail); }
+.aeo-sov-claim {
+  font-size: 1.0625rem;
+  margin: 0.25rem 0 0.75rem;
+  color: var(--aeo-text);
+}
+.aeo-sov-zweit {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0 0 0.75rem;
+}
+.aeo-sov-hinweis {
+  font-size: 0.8125rem;
+  color: var(--aeo-muted);
+  margin: 0 0 0.75rem;
+}
+.aeo-sov-details {
+  font-size: 0.8125rem;
+  color: var(--aeo-muted);
+}
+.aeo-sov-details summary {
+  cursor: pointer;
+  padding: 0.25rem 0;
+}
+
+/* ── Fehler-Box (P3: Fehler ≠ „keine Daten") ── */
+.aeo-error {
+  margin: 1.125rem;
+  padding: 1rem 1.125rem;
+  background: var(--aeo-fail-bg);
+  border-left: 3px solid var(--aeo-fail);
+  border-radius: 4px;
+  font-size: 0.875rem;
+  color: var(--aeo-text);
+}
+.aeo-error .aeo-error-title {
+  display: block;
+  font-weight: 600;
+  color: var(--aeo-fail);
+  margin-bottom: 0.25rem;
+}
+
 /* ── Score-Verteilung (P2) ── */
 .aeo-score-block {
   padding: 0 1.125rem 1.125rem;
@@ -708,15 +769,20 @@
 /* ── Mobile-Komponenten ── */
 @media (max-width: 767px) {
   .aeo-dashboard .aeo-kpi-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
     margin: 0.75rem 0;
   }
   .aeo-dashboard .aeo-kpi {
     padding: 0.625rem 0.75rem;
+    min-width: 0;
   }
   .aeo-dashboard .aeo-kpi-value {
     font-size: 1.375rem;
+  }
+  .aeo-dashboard .aeo-kpi-label {
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
   /* Touch-Target WCAG 2.5.5: min. 44px Klickfläche. */
   .aeo-dashboard details > summary {
@@ -734,48 +800,18 @@
   }
 }
 
+/* Mobile-Tabellen (23.12.2026 neu): Card-Layout mit attr()-Captions entfernt —
+   attr(data-label) rendert im Blink-Kontext nicht (Beweis: computed content:none
+   + Pixel-Probe „nur Wert, kein Label"). Stattdessen bleiben Tabellen Tabellen:
+   Spaltenheader sichtbar, details[open] scrollt horizontal, kompakte Typo. */
 @media (max-width: 600px) {
   .aeo-dashboard table {
-    display: block;
-    width: 100%;
-    max-width: 100%;
+    font-size: 0.8rem;
   }
-  .aeo-dashboard table thead {
-    display: none;
-  }
-  .aeo-dashboard table tbody,
-  .aeo-dashboard table tr,
-  .aeo-dashboard table td {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-  .aeo-dashboard table tr {
-    border: 1px solid #d0d7de;
-    border-radius: 8px;
-    margin: 0 0 10px;
-    padding: 10px 12px;
-    background: #fff;
-  }
-  .aeo-dashboard table td {
-    padding: 4px 0;
-    border: none;
-    text-align: left;
-    white-space: normal;
-    word-break: break-word;
-    overflow-wrap: anywhere;
-    hyphens: none;
-  }
-  .aeo-dashboard table td::before {
-    content: attr(data-label);
-    display: block;
-    margin-bottom: 1px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    color: #57606a;
+  .aeo-dashboard table thead th,
+  .aeo-dashboard table tbody td {
+    padding: 4px 6px;
+    white-space: nowrap;
   }
   .aeo-dashboard table td:empty {
     display: none;
