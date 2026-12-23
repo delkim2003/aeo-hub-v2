@@ -15,6 +15,7 @@ use Drupal\aeo_analytics\Form\ChatReportPdfForm;
 use Drupal\aeo_sov\Service\SovAggregatorInterface;
 use Drupal\aeo_analytics\Service\DashboardDataServiceInterface;
 use Drupal\Core\Url;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -27,6 +28,7 @@ final class DashboardController extends ControllerBase {
     private readonly SovAggregatorInterface $sovAggregator,
     private readonly DateFormatterInterface $dateFormatter,
     private readonly ConfigFactoryInterface $aeoConfigFactory,
+    private readonly LoggerInterface $logger,
     EntityTypeManagerInterface $entity_type_manager,
   ) {
     $this->entityTypeManager = $entity_type_manager;
@@ -41,6 +43,7 @@ final class DashboardController extends ControllerBase {
       $container->get('aeo_sov.sov_aggregator'),
       $container->get('date.formatter'),
       $container->get('config.factory'),
+      $container->get('logger.factory')->get('aeo_analytics'),
       $container->get('entity_type.manager'),
     );
   }
@@ -589,6 +592,14 @@ final class DashboardController extends ControllerBase {
     }
 
     // Status-Tabelle pro Content-Type.
+    $labels = [
+      'type' => 'Inhaltstyp',
+      'total' => 'Gesamt',
+      'published' => 'Live',
+      'offline_published' => 'Offline',
+      'needs_review' => 'Needs Review',
+      'draft' => 'Entwurf',
+    ];
     $rows = [];
     foreach ($stats['perContentType'] ?? [] as $bundle => $counts) {
       $bundleTotal = (int) ($counts['total'] ?? 0);
@@ -596,12 +607,28 @@ final class DashboardController extends ControllerBase {
         continue;
       }
       $rows[] = [
-        ['data' => $bundle, 'class' => ['aeo-stat-label']],
-        ['data' => $bundleTotal, 'class' => ['aeo-stat-value']],
-        ['data' => (int) ($counts['published'] ?? 0), 'class' => ['aeo-stat-value']],
-        ['data' => (int) ($counts['offline_published'] ?? 0), 'class' => ['aeo-stat-value']],
-        ['data' => (int) ($counts['needs_review'] ?? 0), 'class' => ['aeo-stat-value']],
-        ['data' => (int) ($counts['draft'] ?? 0), 'class' => ['aeo-stat-value']],
+        ['data' => $bundle, 'data-label' => $labels['type'], 'class' => ['aeo-stat-label']],
+        ['data' => $bundleTotal, 'data-label' => $labels['total'], 'class' => ['aeo-stat-value']],
+        [
+          'data' => (int) ($counts['published'] ?? 0),
+          'data-label' => $labels['published'],
+          'class' => ['aeo-stat-value'],
+        ],
+        [
+          'data' => (int) ($counts['offline_published'] ?? 0),
+          'data-label' => $labels['offline_published'],
+          'class' => ['aeo-stat-value'],
+        ],
+        [
+          'data' => (int) ($counts['needs_review'] ?? 0),
+          'data-label' => $labels['needs_review'],
+          'class' => ['aeo-stat-value'],
+        ],
+        [
+          'data' => (int) ($counts['draft'] ?? 0),
+          'data-label' => $labels['draft'],
+          'class' => ['aeo-stat-value'],
+        ],
       ];
     }
 
@@ -1067,7 +1094,10 @@ final class DashboardController extends ControllerBase {
           '#title' => $this->t('Share of Voice (P14, 4 Wochen)'),
           '#open' => TRUE,
           'empty' => [
-            '#markup' => '<div class="sov-widget"><p>Noch keine Messdaten — <a href="/admin/reports/share-of-voice">ersten Messlauf starten</a>.</p></div>',
+            '#markup' => Markup::create('<div class="aeo-empty"><span class="aeo-empty-title">'
+              . (string) $this->t('Noch keine Messdaten')
+              . '</span>' . (string) $this->t('Starten Sie den ersten Messlauf, um die Sichtbarkeit von Watercraft Baits in KI-Antworten zu messen.')
+              . ' <a href="/admin/reports/share-of-voice">' . (string) $this->t('Ersten Messlauf starten') . '</a></div>'),
           ],
         ];
       }
@@ -1079,36 +1109,37 @@ final class DashboardController extends ControllerBase {
       $sovPctRaw = $sovAll > 0 ? ($sovWc / $sovAll) * 100 : 0;
       $sovPct = (int) round($sovPctRaw);
 
-      if ($mrPctRaw > 50) {
-        $ampelColor = '#22c55e';
-      }
-      elseif ($mrPctRaw > 20) {
-        $ampelColor = '#eab308';
-      }
-      else {
-        $ampelColor = '#ef4444';
-      }
+      $ampelMod = $mrPctRaw > 50 ? 'ok' : ($mrPctRaw > 20 ? 'warn' : 'fail');
 
-      $html = '<div class="sov-widget">'
-        . '<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">'
-        . '<span class="sov-widget-grosszahl" style="font-size:2.4rem;font-weight:700;line-height:1;">' . $mrPct . '</span>'
-        . '<span class="sov-widget-ampel" style="display:inline-block;width:14px;height:14px;border-radius:50%;background:' . $ampelColor . ';"></span>'
+      $hint = (string) $this->t('Gemessen über @count Fragen an KI-Systeme (Marken-, Beratungs- und Vergleichs-Fragen).', ['@count' => $mrTotal]);
+      $enginesLine = $this->formatPlural($engineCount, '1 Engine', '@count Engines')
+        . ' · ' . $this->formatPlural($clusterCount, '1 Fragengruppe', '@count Fragengruppen')
+        . ' · ' . $this->t('4-Wochen-Fenster');
+
+      $html = '<div class="aeo-sov-widget">'
+        . '<div class="aeo-sov-head">'
+        . '<span class="aeo-kpi-value">' . $mrPct . '</span>'
+        . '<span class="aeo-sov-ampel aeo-sov-ampel--' . $ampelMod . '"></span>'
         . '</div>'
-        . '<p style="font-size:1.1rem;margin:0 0 12px 0;">Watercraft Baits wird in ' . $mrPct . ' von 100 KI-Antworten genannt</p>'
-        . '<div class="sov-widget-zweit" style="display:flex;gap:24px;margin-bottom:12px;font-size:0.95rem;color:#555;">'
-        . '<span>Aktiv empfohlen: <strong>' . $recPct . '</strong> von 100 Antworten</span>'
-        . '<span>Marken-Anteil: <strong>' . $sovPct . '%</strong></span>'
+        . '<p class="aeo-sov-claim">'
+        . (string) $this->t('Watercraft Baits wird in @pct von 100 KI-Antworten genannt', ['@pct' => $mrPct])
+        . '</p>'
+        . '<div class="aeo-sov-zweit">'
+        . '<span class="aeo-pill aeo-pill--neutral">'
+        . (string) $this->t('Aktiv empfohlen: @pct von 100', ['@pct' => $recPct]) . '</span>'
+        . '<span class="aeo-pill aeo-pill--neutral">'
+        . (string) $this->t('Marken-Anteil: @pct%', ['@pct' => $sovPct]) . '</span>'
         . '</div>'
-        . '<p class="sov-widget-hinweis" style="font-size:0.85rem;color:#777;margin:0 0 12px 0;">Gemessen über ' . $this->formatPlural($mrTotal, '1 Frage', '@count Fragen') . ' an KI-Systeme (Marken-, Beratungs- und Vergleichs-Fragen). Mehr Details im <a href="/admin/reports/share-of-voice">Vollbericht</a>.</p>'
-        . '<details style="font-size:0.85rem;color:#666;">'
-        . '<summary>Details anzeigen</summary>'
-        . '<p>' . $this->formatPlural($engineCount, '1 Engine', '@count Engines') . ' · ' . $this->formatPlural($clusterCount, '1 Fragengruppe', '@count Fragengruppen') . ' · ' . $this->formatPlural(4, '1 Woche', '@count Wochen') . '-Fenster</p>'
+        . '<p class="aeo-sov-hinweis">' . $hint
+        . ' <a href="/admin/reports/share-of-voice">' . (string) $this->t('Vollbericht') . '</a></p>'
+        . '<details class="aeo-sov-details"><summary>' . (string) $this->t('Details anzeigen') . '</summary>'
+        . '<p>' . $enginesLine . '</p>'
         . '<p><strong>Share of Voice</strong> = Watercraft-Nennungen ÷ alle Marken-Nennungen. '
         . '<strong>Mention Rate</strong> = Antworten mit Watercraft-Nennung ÷ alle Antworten. '
         . '<strong>Recommendation Rate</strong> = Antworten mit aktiver Empfehlung ÷ alle Antworten.</p>'
-        . '<p><a href="/admin/reports/share-of-voice/methodik">Methodik (P14-Messplan)</a> · <a href="/admin/reports/share-of-voice">Vollbericht</a></p>'
-        . '</details>'
-        . '</div>';
+        . '<p><a href="/admin/reports/share-of-voice/methodik">' . (string) $this->t('Methodik (P14-Messplan)') . '</a>'
+        . ' · <a href="/admin/reports/share-of-voice">' . (string) $this->t('Vollbericht') . '</a></p>'
+        . '</details></div>';
 
       return [
         '#type' => 'details',
@@ -1120,12 +1151,18 @@ final class DashboardController extends ControllerBase {
       ];
     }
     catch (\Throwable $e) {
+      // Fehler ≠ „keine Daten": der Fehlerpfad rendert eine eigene Fehler-Box,
+      // nicht den Empty-State (Audit-Fund F4, 23.12.2026).
+      $this->logger->error('Share of Voice: aggregation failed: @msg', ['@msg' => $e->getMessage()]);
       return [
         '#type' => 'details',
         '#title' => $this->t('Share of Voice'),
         '#open' => TRUE,
-        'empty' => [
-          '#markup' => '<div class="sov-widget"><p>Noch keine Messdaten — <a href="/admin/reports/share-of-voice">ersten Messlauf starten</a>.</p></div>',
+        'error' => [
+          '#markup' => Markup::create('<div class="aeo-error"><span class="aeo-error-title">'
+            . (string) $this->t('Messdaten konnten nicht geladen werden')
+            . '</span>' . (string) $this->t('Beim Abruf der Share-of-Voice-Daten ist ein technischer Fehler aufgetreten. Details stehen im Systemprotokoll.')
+            . ' <a href="/admin/reports/share-of-voice">' . (string) $this->t('Vollbericht öffnen') . '</a></div>'),
         ],
       ];
     }
