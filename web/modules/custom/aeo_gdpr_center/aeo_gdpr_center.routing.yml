@@ -5,3 +5,18 @@ aeo_gdpr_center.overview:
     _title: 'Datenschutz-Center'
   requirements:
     _permission: 'view gdpr tasks'
+
+# Sichere POST-Alternative zu gdpr_tasks.request (dessen CSRF-GET-Links nie rendern).
+aeo_gdpr_center.request_form:
+  path: '/user/{user}/data-request/{gdpr_task_type}'
+  defaults:
+    _form: '\Drupal\aeo_gdpr_center\Form\GdprRequestConfirmForm'
+    _title: 'DSGVO-Anfrage stellen'
+  requirements:
+    _custom_access: '\Drupal\aeo_gdpr_center\Form\GdprRequestConfirmForm::access'
+  options:
+    parameters:
+      user:
+        type: entity:user
+      gdpr_task_type:
+        type: string

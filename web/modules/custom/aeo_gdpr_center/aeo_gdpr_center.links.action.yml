@@ -1,0 +1,17 @@
+aeo_gdpr_center.request_export:
+  route_name: aeo_gdpr_center.request_form
+  route_parameters:
+    gdpr_task_type: 'gdpr_sar'
+  title: 'Auskunft anfordern (Art. 15)'
+  appears_on:
+    - view.gdpr_tasks_my_data_requests.page_1
+  weight: -5
+
+aeo_gdpr_center.request_remove:
+  route_name: aeo_gdpr_center.request_form
+  route_parameters:
+    gdpr_task_type: 'gdpr_remove'
+  title: 'Löschung anfordern (Art. 17)'
+  appears_on:
+    - view.gdpr_tasks_my_data_requests.page_1
+  weight: -4
