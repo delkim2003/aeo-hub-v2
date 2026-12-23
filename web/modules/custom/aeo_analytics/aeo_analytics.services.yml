@@ -30,6 +30,7 @@ services:
       - '@database'
       - '@logger.factory'
       - '@config.factory'
+      - '@aeo_multihub.hub_resolver'
 
   aeo_analytics.teamer_login_redirect:
     class: Drupal\aeo_analytics\EventSubscriber\TeamerLoginRedirect

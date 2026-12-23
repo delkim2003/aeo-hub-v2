@@ -69,6 +69,14 @@
   display: none;
 }
 
+/* ── Section-Actions (Referenz-Buttons, P8) ── */
+.aeo-dashboard .aeo-section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 /* ── Check-Spalten (✅/❌/—) ── */
 .aeo-check {
   display: inline-block;

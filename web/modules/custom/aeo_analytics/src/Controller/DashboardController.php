@@ -957,9 +957,16 @@ final class DashboardController extends ControllerBase {
       }
 
       $sitemapCheck = $node['checkSitemap'];
-      $sitemapCell = $sitemapCheck
-        ? ['#markup' => '<span class="aeo-check aeo-check-ok">✅</span>']
-        : ['#markup' => '<span class="aeo-check aeo-check-fail">❌</span>'];
+      if ($sitemapCheck === NULL) {
+        // Fremder Hub: gehoert nicht in diese Domain-Sitemap (siehe P8-Check).
+        $sitemapCell = ['#markup' => '<span class="aeo-check aeo-check-na">—</span>'];
+      }
+      elseif ($sitemapCheck) {
+        $sitemapCell = ['#markup' => '<span class="aeo-check aeo-check-ok">✅</span>'];
+      }
+      else {
+        $sitemapCell = ['#markup' => '<span class="aeo-check aeo-check-fail">❌</span>'];
+      }
 
       // Score: nur bewertete Bundles (blog/faq) zeigen eine Ampel — alles andere
       // ist „—" statt einer Missverständnis-0 (P7-Audit-Fund).
@@ -1125,28 +1132,60 @@ final class DashboardController extends ControllerBase {
     catch (\Throwable $e) {
     }
 
-    $rows = [
-      [
-        ['data' => $this->t('Aktive Challenges'), 'data-label' => 'Metrik', 'header' => TRUE],
-        ['data' => (string) $activeChallenges, 'data-label' => 'Wert'],
-      ],
-      [
-        ['data' => $this->t('Gesamt Credits vergeben'), 'data-label' => 'Metrik', 'header' => TRUE],
-        ['data' => (string) $totalCredits, 'data-label' => 'Wert'],
-      ],
-      [
-        ['data' => $this->t('Offene Redemptions'), 'data-label' => 'Metrik', 'header' => TRUE],
-        ['data' => (string) $pendingRedemptions, 'data-label' => 'Wert'],
-      ],
-      [
-        ['data' => $this->t('Verwaltung'), 'data-label' => 'Metrik', 'header' => TRUE],
-        ['data' => [
-          '#markup' => '<a href="/admin/team-challenges">'
-            . $this->t('Challenges verwalten')
-            . '</a> | <a href="/admin/team-challenges/manage-redemptions">'
-            . $this->t('Redemptions') . '</a>',
-        ], 'data-label' => 'Wert'],
-      ],
+    $children = [];
+
+    if ($activeChallenges === 0 && $totalCredits === 0 && $pendingRedemptions === 0) {
+      // Empty-State mit CTA statt leerer Nullen-Tabelle.
+      $children['empty'] = [
+        '#markup' => Markup::create(
+          '<div class="aeo-empty">'
+          . '<p class="aeo-empty-title">' . $this->t('Noch keine Challenges geplant') . '</p>'
+          . '<p>' . $this->t('Team Challenges bündeln AEO-Ziele (z. B. „10 neue Blogs bis Freitag“) mit Credits als Anreiz.') . '</p>'
+          . '<p><a class="button button--primary" href="/admin/team-challenges">' . $this->t('Challenge planen') . '</a></p>'
+          . '</div>'
+        ),
+      ];
+    }
+    else {
+      $kpis = [
+        [
+          'label' => $this->t('Aktive Challenges'),
+          'value' => $activeChallenges,
+          'pill' => $activeChallenges > 0 ? 'ok' : 'neutral',
+          'hint' => $activeChallenges > 0 ? $this->t('läuft') : $this->t('keine aktiv'),
+        ],
+        [
+          'label' => $this->t('Credits vergeben'),
+          'value' => $totalCredits,
+          'pill' => 'neutral',
+          'hint' => $this->t('gesamt'),
+        ],
+        [
+          'label' => $this->t('Offene Redemptions'),
+          'value' => $pendingRedemptions,
+          'pill' => $pendingRedemptions > 0 ? 'warn' : 'neutral',
+          'hint' => $pendingRedemptions > 0 ? $this->t('zu prüfen') : $this->t('alles abgearbeitet'),
+        ],
+      ];
+      $grid = '<div class="aeo-kpi-grid">';
+      foreach ($kpis as $kpi) {
+        $grid .= '<div class="aeo-kpi"><div class="aeo-kpi-value">' . $kpi['value'] . '</div>'
+          . '<div class="aeo-kpi-label">' . $kpi['label'] . '</div>'
+          . '<div><span class="aeo-pill aeo-pill--' . $kpi['pill'] . '">' . $kpi['hint'] . '</span></div></div>';
+      }
+      $grid .= '</div>';
+      $children['kpis'] = ['#markup' => Markup::create($grid)];
+    }
+
+    // Referenzen UI-nah: Verwaltung als Buttons direkt unter den KPIs.
+    $children['refs'] = [
+      '#markup' => Markup::create(
+        '<div class="aeo-section-actions">'
+        . '<a class="button" href="/admin/team-challenges">' . $this->t('Challenges verwalten') . '</a> '
+        . '<a class="button" href="/admin/team-challenges/manage-redemptions">' . $this->t('Redemptions') . '</a> '
+        . '<a class="button" href="/admin/teamer">' . $this->t('Team-Dashboard') . '</a>'
+        . '</div>'
+      ),
     ];
 
     return [
@@ -1154,12 +1193,7 @@ final class DashboardController extends ControllerBase {
       '#title' => $this->t('Team Challenges'),
       '#open' => TRUE,
       '#attributes' => ['class' => ['aeo-challenges-section']],
-      'table' => [
-        '#theme' => 'table',
-        '#header' => [$this->t('Metrik'), $this->t('Wert')],
-        '#rows' => $rows,
-        '#attributes' => ['class' => ['aeo-challenges-table']],
-      ],
+      'content' => $children,
       '#cache' => [
         'max-age' => 60,
       ],
