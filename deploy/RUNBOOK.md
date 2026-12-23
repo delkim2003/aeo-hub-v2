@@ -54,6 +54,22 @@ Stand 22.12.2026 (Update für 11.5-Minor-Update-Vorbereitung).
 | Watchdog-Warning im Lauf | Neue severity≤3-Einträge seit Deploy | `drush watchdog:show --type=php` — bewusst KEIN Auto-Rollback, manuell bewerten |
 | „SHARED-FILE(s) fehlen oder sind leer" | `shared/settings.php` / `services.yml` / `.env` fehlen | Dateien manuell in `~/web/_deploy/shared/…` anlegen (Betriebsdaten, nie aus dem Repo) |
 
+## Manuelle Hotfixes in der Patch-Historie erfassen
+
+`patch:record` laeuft NUR bei Pipeline-Deploys (`gh workflow run deploy-releases.yml`).
+Manuelle Hotfixes (scp direkt auf PROD) hinterlassen sonst **keine Spur** in
+`aeo_deploy_log` (Luecke, siehe PATCH-2026-12-23-001..005 = manuelle Nachtraege).
+
+Nach jedem manuellen scp/rsync-Hotfix daher **einmal** erfassen:
+
+```bash
+deploy/record-hotfix.sh PATCH-2026-12-23-006 8967611 "buttons use hub accent"
+```
+
+Das Skript ruft `drush adl:record` auf PROD auf und zeigt den Read-Back des
+letzten Eintrags. Patch-Nummer fortlaufend je Tag vergeben (…-001, -002).
+Shell-Quote-Falle: Beschreibung mit Leerzeichen nur in Anfuehrungszeichen.
+
 ## Erst-Deploy / Disaster Recovery
 
 1. `~/web/_deploy/{releases,shared}` anlegen.
