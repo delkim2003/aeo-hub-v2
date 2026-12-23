@@ -891,6 +891,31 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
+   * Wraps a table cell with a visible label for the mobile card view.
+   *
+   * The label is real HTML (not CSS attr()) because attr() content does not
+   * render reliably — see P3 mobile fix. Desktop hides the label via CSS.
+   *
+   * @param mixed $value
+   *   Cell content: a render array or a scalar/stringable value.
+   *
+   * @return array<string, mixed>
+   *   Render array for the table cell content.
+   */
+  private function cellInner(string $label, mixed $value): array {
+    $labelMarkup = '<span class="aeo-td-label">' . htmlspecialchars($label) . '</span>';
+    if (is_array($value)) {
+      return [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['aeo-td-inner']],
+        'label' => ['#markup' => Markup::create($labelMarkup)],
+        'value' => $value,
+      ];
+    }
+    return ['#markup' => Markup::create($labelMarkup . '<span class="aeo-td-value">' . htmlspecialchars((string) $value) . '</span>')];
+  }
+
+  /**
    * Builds the latest content nodes table.
    */
   private function buildLatestTable(array $nodes): array {
@@ -962,16 +987,16 @@ final class DashboardController extends ControllerBase {
       $statusCell = ['#markup' => Markup::create($statusPill)];
 
       $row = [
-        ['data' => $titleLink, 'data-label' => 'Titel'],
-        ['data' => $node['type'], 'data-label' => 'Typ'],
-        ['data' => $statusCell, 'data-label' => 'Status'],
-        ['data' => $scoreCell, 'data-label' => 'Score'],
-        ['data' => $node['changed'], 'data-label' => 'Geändert'],
-        ['data' => $node['author'], 'data-label' => 'Autor'],
-        ['data' => $jsonLdCell, 'data-label' => 'JSON-LD'],
-        ['data' => $answerCell, 'data-label' => 'Answer'],
-        ['data' => $llmsCell, 'data-label' => 'llms.txt'],
-        ['data' => $sitemapCell, 'data-label' => 'Sitemap'],
+        ['data' => $this->cellInner('Titel', $titleLink), 'data-label' => 'Titel'],
+        ['data' => $this->cellInner('Typ', $node['type']), 'data-label' => 'Typ'],
+        ['data' => $this->cellInner('Status', $statusCell), 'data-label' => 'Status'],
+        ['data' => $this->cellInner('Punktzahl', $scoreCell), 'data-label' => 'Score'],
+        ['data' => $this->cellInner('Geändert', $node['changed']), 'data-label' => 'Geändert'],
+        ['data' => $this->cellInner('Autor', $node['author']), 'data-label' => 'Autor'],
+        ['data' => $this->cellInner('JSON-LD', $jsonLdCell), 'data-label' => 'JSON-LD'],
+        ['data' => $this->cellInner('Answer', $answerCell), 'data-label' => 'Answer'],
+        ['data' => $this->cellInner('llms.txt', $llmsCell), 'data-label' => 'llms.txt'],
+        ['data' => $this->cellInner('Sitemap', $sitemapCell), 'data-label' => 'Sitemap'],
       ];
 
       $canPublish = ($node['moderationState'] === 'needs_review'
@@ -997,7 +1022,7 @@ final class DashboardController extends ControllerBase {
           '#attributes' => ['class' => ['button', 'button--small']],
         ];
       }
-      $row[] = ['data' => $actionRender, 'data-label' => 'Aktion'];
+      $row[] = ['data' => $this->cellInner('Aktion', $actionRender), 'data-label' => 'Aktion'];
 
       $rows[] = $row;
     }
