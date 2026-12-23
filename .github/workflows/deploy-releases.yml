@@ -72,12 +72,10 @@ jobs:
       # ─────────────────────────────────────────────────────────
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # persist-credentials: true — der Config-Auto-Sync (deploy.php) pusht
-          # UI-Drift-Commits zurueck ins Repo; ohne persistierte Credentials
-          # scheitert der Push mit "could not read Username" (Vorfall Run
-          # 50659281492: Exit 128 + Auto-Rollback). Token ist job-gebunden,
-          # Scope contents:write (siehe permissions) — Standard-Pattern fuer
-          # Workflow-Pushes.
+          # persist-credentials: true — bleibt fuer kuenftige Workflow-Pushes
+          # (22.12.2026: Config-Auto-Sync entfernt, Weg B — deploy.php pusht
+          # nichts mehr zurueck; Pre-Deploy drush cex + manueller Commit).
+          # Token job-gebunden, Scope contents:write (siehe permissions).
           persist-credentials: true
           # Patch-Metadaten brauchen die Historie (git diff gegen den letzten
           # Deploy-Lauf) — ohne fetch-depth: 0 existiert HEAD~1 nicht und der

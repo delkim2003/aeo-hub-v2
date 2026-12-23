@@ -2339,7 +2339,7 @@ function aeo_theme_preprocess_views_view__frontpage_blogs__page_1(&$variables) {
  * SEO: gefilterte /blog-Ansichten (?tags=) sind Varianten der Blog-Übersicht —
  * robots noindex,follow gegen Doppel-Content (SEO-Landing = /thema/<slug>).
  */
-function aeo_theme_page_attachments_alter(&$attachments) {
+function aeo_theme_page_attachments_alter(&$attachments): void {
   if (PHP_SAPI === 'cli') {
     return;
   }
@@ -2347,6 +2347,26 @@ function aeo_theme_page_attachments_alter(&$attachments) {
   if ($request === NULL) {
     return;
   }
+
+  // H2 (PATCH-MITTEL): admin-css (Claro-Mobile-Overrides: responsive Tabellen,
+  // Sidebar ausblenden, KPI-Grid) gezielt auf den AEO-Dashboard-Routen laden —
+  // NICHT global, da die !important-Overrides Core-Admin-Seiten
+  // (Config/Views/User) brechen wuerden. Deckt Teamer + Challenges + Analytics +
+  // Hubs ab (vorher nur 2 Controller = TeamerDashboard + ChallengeAdmin).
+  $route_name = (string) \Drupal::routeMatch()->getRouteName();
+  $admin_css_routes = [
+    'aeo_analytics.',
+    'aeo_challenges.',
+    'entity.aeo_hub.',
+    'entity.team_challenge.',
+  ];
+  foreach ($admin_css_routes as $prefix) {
+    if (str_starts_with($route_name, $prefix)) {
+      $attachments['#attached']['library'][] = 'aeo_theme/admin-css';
+      break;
+    }
+  }
+
   if (\Drupal::routeMatch()->getRouteName() !== 'view.frontpage_blogs.page_1') {
     return;
   }
