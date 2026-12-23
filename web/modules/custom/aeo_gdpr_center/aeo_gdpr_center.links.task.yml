@@ -1,0 +1,11 @@
+aeo_gdpr_center.overview.task:
+  title: 'Übersicht'
+  route_name: aeo_gdpr_center.overview
+  base_route: aeo_gdpr_center.overview
+  weight: 0
+
+aeo_gdpr_center.art30.task:
+  title: 'Art.-30-Verzeichnis'
+  route_name: aeo_gdpr_center.art30
+  base_route: aeo_gdpr_center.overview
+  weight: 10

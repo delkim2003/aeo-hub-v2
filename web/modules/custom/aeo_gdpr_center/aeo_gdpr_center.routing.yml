@@ -6,6 +6,15 @@ aeo_gdpr_center.overview:
   requirements:
     _permission: 'view gdpr tasks'
 
+# Art.-30-Verzeichnis (Verzeichnis von Verarbeitungstätigkeiten, Art. 30 DSGVO).
+aeo_gdpr_center.art30:
+  path: '/admin/datenschutz/art30'
+  defaults:
+    _controller: '\Drupal\aeo_gdpr_center\Controller\GdprCenterController::art30'
+    _title: 'Art.-30-Verzeichnis'
+  requirements:
+    _permission: 'view gdpr tasks'
+
 # Sichere POST-Alternative zu gdpr_tasks.request (dessen CSRF-GET-Links nie rendern).
 aeo_gdpr_center.request_form:
   path: '/user/{user}/data-request/{gdpr_task_type}'

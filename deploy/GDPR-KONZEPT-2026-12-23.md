@@ -62,7 +62,7 @@ Alle 12 Pflichtpunkte erfüllt (Details in `datenschutz`, Ziffern 1–19):
 |---|---|---|---|
 | **G1** | **Matomo-Retention 24 Monate** — ✅ **geklärt** (Matomo PrivacyManager: 730 T Logs / 24 M Reports, aktiv — Read-Back bestätigt) | 🟢 | technisch (Config) |
 | **G2** | **AVV (Art. 28)**: DSE behauptet „Verträge bestehen" — sind sie gezeichnet + hinterlegt? (World4You, Zoho, OpenRouter) | 🟠 | Vertrag/Doku |
-| **G3** | **Art.-30-Verzeichnis** (Datenverarbeitungsverzeichnis) — ✅ **angelegt** (`deploy/ART30-VERZEICHNIS-2026-12-23.md`, 10 VT aus DSE abgeleitet) | 🟢 | Doku |
+| **G3** | **Art.-30-Verzeichnis** (Datenverarbeitungsverzeichnis) — ✅ **angelegt + im GDPR-Center** (`/admin/datenschutz/art30`, Quelle `web/modules/custom/aeo_gdpr_center/art30.md`, 10 VT aus DSE abgeleitet) | 🟢 | Doku |
 | **G4** | **Betroffenenrechte-Workflow** — getestet (siehe unten): Engine + Cockpit + Konfiguration VERIFIZIERT, aber Request-Button rendert nicht | 🟠 | Test+FUND |
 
 Nicht betroffen (bereits erledigt): Pflichtseiten erreichbar, Consent-Gates, Cookie-Übersicht,
