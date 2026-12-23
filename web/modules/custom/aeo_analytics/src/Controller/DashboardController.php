@@ -8,6 +8,7 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
@@ -30,6 +31,7 @@ final class DashboardController extends ControllerBase {
     private readonly DateFormatterInterface $dateFormatter,
     private readonly ConfigFactoryInterface $aeoConfigFactory,
     private readonly LoggerInterface $logger,
+    private readonly TimeInterface $time,
     EntityTypeManagerInterface $entity_type_manager,
   ) {
     $this->entityTypeManager = $entity_type_manager;
@@ -45,6 +47,7 @@ final class DashboardController extends ControllerBase {
       $container->get('date.formatter'),
       $container->get('config.factory'),
       $container->get('logger.factory')->get('aeo_analytics'),
+      $container->get('datetime.time'),
       $container->get('entity_type.manager'),
     );
   }
@@ -792,29 +795,67 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
-   * Builds the LLM tracking section.
+   * Builds the LLM tracking section (KPIs, freshness badge, call table).
    */
   private function buildLlmSection(array $stats, array $records): array {
     $totalCalls = (int) ($stats['total_calls'] ?? 0);
     $totalTokens = (int) ($stats['total_tokens'] ?? 0);
     $avgDuration = (float) ($stats['avg_duration'] ?? 0);
 
-    $kpiCards = [
-      '#type' => 'container',
-      '#attributes' => ['class' => ['aeo-chat-kpi-grid']],
-      0 => $this->buildChatKpiCard($this->t('API-Aufrufe gesamt'), (string) $totalCalls),
-      1 => $this->buildChatKpiCard($this->t('Tokens gesamt'), number_format($totalTokens, 0, ',', '.')),
-      2 => $this->buildChatKpiCard($this->t('Ø Dauer'), number_format($avgDuration, 2, ',', '.') . ' s'),
+    if ($totalCalls === 0) {
+      return [
+        '#type' => 'details',
+        '#title' => $this->t('LLM Analytics'),
+        '#open' => TRUE,
+        '#attributes' => ['class' => ['aeo-llm-section']],
+        'empty' => [
+          '#markup' => Markup::create('<div class="aeo-empty"><span class="aeo-empty-title">'
+            . (string) $this->t('Noch keine LLM-Aufrufe erfasst')
+            . '</span>' . (string) $this->t('Sobald eine KI-Funktion (Chat, Score, SoV-Messung) ein Sprachmodell aufruft, erscheinen hier Aufrufe, Tokens und Dauer.') . '</div>'),
+        ],
+      ];
+    }
+
+    $kpis = [
+      ['label' => (string) $this->t('API-Aufrufe gesamt'), 'value' => (string) $totalCalls],
+      ['label' => (string) $this->t('Tokens gesamt'), 'value' => number_format($totalTokens, 0, ',', '.')],
+      ['label' => (string) $this->t('Ø Dauer'), 'value' => number_format($avgDuration, 2, ',', '.') . ' s'],
     ];
+    $kpi = '<div class="aeo-kpi-grid">';
+    foreach ($kpis as $k) {
+      $kpi .= '<div class="aeo-kpi"><span class="aeo-kpi-value">' . $k['value'] . '</span>'
+        . '<span class="aeo-kpi-label">' . $k['label'] . '</span></div>';
+    }
+    $kpi .= '</div>';
+
+    // Alter-Badge: die Datenlage transparent machen (Audit-Fund: nur alte Calls).
+    $newest = (int) ($records[0]['created'] ?? 0);
+    $ageBadge = '';
+    if ($newest > 0) {
+      $ageDays = (int) floor(($this->time->getRequestTime() - $newest) / 86400);
+      $ageText = $ageDays <= 0
+        ? (string) $this->t('heute')
+        : ($ageDays === 1
+          ? (string) $this->t('gestern')
+          : (string) $this->t('vor @d Tagen', ['@d' => $ageDays]));
+      $ageMod = $ageDays > 7 ? 'warn' : 'ok';
+      $dateStr = $this->dateFormatter->format($newest, 'short');
+      $ageBadge = '<div class="aeo-pill-row"><span class="aeo-pill aeo-pill--' . $ageMod . '">'
+        . (string) $this->t('Letzter Aufruf: @date (@age)', ['@date' => $dateStr, '@age' => $ageText])
+        . '</span></div>';
+    }
 
     $rows = [];
     foreach ($records as $record) {
       $rows[] = [
-        ['data' => htmlspecialchars((string) ($record['model'] ?? ''))],
-        ['data' => htmlspecialchars((string) ($record['endpoint'] ?? ''))],
-        ['data' => (int) ($record['tokens'] ?? 0)],
-        ['data' => number_format((float) ($record['duration'] ?? 0), 2, ',', '.') . ' s'],
-        ['data' => $this->dateFormatter->format((int) ($record['created'] ?? 0), 'short')],
+        ['data' => htmlspecialchars((string) ($record['model'] ?? ''), ENT_QUOTES), 'data-label' => 'Modell'],
+        ['data' => htmlspecialchars((string) ($record['endpoint'] ?? ''), ENT_QUOTES), 'data-label' => 'Endpoint'],
+        ['data' => (int) ($record['tokens'] ?? 0), 'data-label' => 'Tokens'],
+        ['data' => number_format((float) ($record['duration'] ?? 0), 2, ',', '.') . ' s', 'data-label' => 'Dauer'],
+        [
+          'data' => $this->dateFormatter->format((int) ($record['created'] ?? 0), 'short'),
+          'data-label' => 'Zeitstempel',
+        ],
       ];
     }
 
@@ -837,7 +878,9 @@ final class DashboardController extends ControllerBase {
       '#title' => $this->t('LLM Analytics'),
       '#open' => TRUE,
       '#attributes' => ['class' => ['aeo-llm-section']],
-      'kpi_cards' => $kpiCards,
+      'content' => [
+        '#markup' => Markup::create('<div class="aeo-crawler-block">' . $kpi . $ageBadge . '</div>'),
+      ],
       'table' => $table,
     ];
   }
