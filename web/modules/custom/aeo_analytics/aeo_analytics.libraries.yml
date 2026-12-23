@@ -11,7 +11,7 @@ live_score:
     - core/once
 
 aeo_dashboard:
-  version: 2026122302
+  version: 2026122303
   css:
     theme:
       css/aeo-dashboard.css: {}

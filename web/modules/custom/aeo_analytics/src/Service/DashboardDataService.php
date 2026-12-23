@@ -204,6 +204,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       $red = 0;
       $scoreSum = 0;
       $scoreCount = 0;
+      $noScoreCount = 0;
 
       if (!empty($scoredBundles)) {
         $config = $this->configFactory->get('aeo_hub.settings');
@@ -247,7 +248,6 @@ final class DashboardDataService implements DashboardDataServiceInterface {
         $noScoreQuery->addTag('node_access');
         $noScoreQuery->condition('n.default_langcode', 1);
         $noScoreCount = (int) $noScoreQuery->execute()->fetchField();
-        $red += $noScoreCount;
       }
 
       return [
@@ -255,6 +255,8 @@ final class DashboardDataService implements DashboardDataServiceInterface {
         'yellow' => $yellow,
         'red' => $red,
         'average' => $scoreCount > 0 ? round($scoreSum / $scoreCount, 1) : 0.0,
+        'scored' => $scoreCount,
+        'unscored' => $noScoreCount,
       ];
     });
   }

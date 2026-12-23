@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_analytics\Controller;
 
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -25,6 +26,7 @@ final class DashboardController extends ControllerBase {
     private readonly DashboardDataServiceInterface $dashboardData,
     private readonly SovAggregatorInterface $sovAggregator,
     private readonly DateFormatterInterface $dateFormatter,
+    private readonly ConfigFactoryInterface $aeoConfigFactory,
     EntityTypeManagerInterface $entity_type_manager,
   ) {
     $this->entityTypeManager = $entity_type_manager;
@@ -38,6 +40,7 @@ final class DashboardController extends ControllerBase {
       $container->get('aeo_analytics.dashboard_data'),
       $container->get('aeo_sov.sov_aggregator'),
       $container->get('date.formatter'),
+      $container->get('config.factory'),
       $container->get('entity_type.manager'),
     );
   }
@@ -61,7 +64,7 @@ final class DashboardController extends ControllerBase {
         '#type' => 'details',
         '#title' => $this->t('Score-Verteilung'),
         '#open' => TRUE,
-        'table' => $this->buildScoreTable($data['scoreDistribution']),
+        'table' => $this->buildScoreTable($data['scoreDistribution'], $data['stats']),
       ],
       'sov' => $this->buildSovSection(),
       'crawler' => [
@@ -626,33 +629,81 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
-   * Builds the AEO score distribution table.
+   * Builds the AEO score distribution section (stacked bar + legend).
+   *
+   * @param array<string, mixed> $distribution
+   *   Score distribution data.
+   * @param array<string, mixed> $stats
+   *   Content stats for the transparency line.
+   *
+   * @return array<string, mixed>
+   *   Render array.
    */
-  private function buildScoreTable(array $distribution): array {
-    $rows = [
-      [
-        ['data' => $this->t('Grün (≥ 70)'), 'data-label' => 'Kategorie', 'class' => ['aeo-score-green']],
-        ['data' => $distribution['green'], 'data-label' => 'Anzahl', 'class' => ['aeo-score-value']],
-      ],
-      [
-        ['data' => $this->t('Gelb (40–69)'), 'data-label' => 'Kategorie', 'class' => ['aeo-score-yellow']],
-        ['data' => $distribution['yellow'], 'data-label' => 'Anzahl', 'class' => ['aeo-score-value']],
-      ],
-      [
-        ['data' => $this->t('Rot (< 40)'), 'data-label' => 'Kategorie', 'class' => ['aeo-score-red']],
-        ['data' => $distribution['red'], 'data-label' => 'Anzahl', 'class' => ['aeo-score-value']],
-      ],
-      [
-        ['data' => $this->t('Durchschnitt'), 'data-label' => 'Kategorie', 'class' => ['aeo-score-label']],
-        ['data' => $distribution['average'], 'data-label' => 'Anzahl', 'class' => ['aeo-score-value']],
-      ],
-    ];
+  private function buildScoreTable(array $distribution, array $stats): array {
+    $green = (int) ($distribution['green'] ?? 0);
+    $yellow = (int) ($distribution['yellow'] ?? 0);
+    $red = (int) ($distribution['red'] ?? 0);
+    $average = (float) ($distribution['average'] ?? 0);
+    $scored = (int) ($distribution['scored'] ?? 0);
+    $unscored = (int) ($distribution['unscored'] ?? 0);
+    $live = (int) ($stats['published'] ?? 0);
 
+    if ($scored === 0) {
+      return [
+        '#markup' => '<div class="aeo-empty"><span class="aeo-empty-title">'
+          . (string) $this->t('Noch keine Scores berechnet')
+          . '</span>' . (string) $this->t('Sobald Blog- oder FAQ-Inhalte bewertet werden, erscheint hier die Verteilung.') . '</div>',
+      ];
+    }
+
+    // Ø-Badge-Farbe an die Konfigurationsschwellen angleichen.
+    $config = $this->aeoConfigFactory->get('aeo_hub.settings');
+    $greenCfg = $config->get('score_threshold_green');
+    $yellowCfg = $config->get('score_threshold_yellow');
+    $thresholdGreen = is_numeric($greenCfg) ? (int) $greenCfg : 70;
+    $thresholdYellow = is_numeric($yellowCfg) ? (int) $yellowCfg : 40;
+    $avgMod = $average >= $thresholdGreen ? 'ok' : ($average >= $thresholdYellow ? 'warn' : 'fail');
+
+    $pct = static fn (int $count): float => round($count / $scored * 100, 1);
+
+    $bar = '<div class="aeo-stackbar" role="img" aria-label="'
+      . (string) $this->t('Grün @g, gelb @y, rot @r', [
+        '@g' => $green, '@y' => $yellow, '@r' => $red,
+      ]) . '">';
+    foreach ([
+      ['ok', $green],
+      ['warn', $yellow],
+      ['fail', $red],
+    ] as [$mod, $count]) {
+      if ($count > 0) {
+        $bar .= '<span class="aeo-stackbar-seg aeo-stackbar-seg--' . $mod . '" style="width:' . $pct($count) . '%"></span>';
+      }
+    }
+    $bar .= '</div>';
+
+    $labelGreen = (string) $this->t('Grün (≥ @t)', ['@t' => $thresholdGreen]);
+    $labelYellow = (string) $this->t('Gelb (@a–@b)', ['@a' => $thresholdYellow, '@b' => $thresholdGreen - 1]);
+    $labelRed = (string) $this->t('Rot (< @t)', ['@t' => $thresholdYellow]);
+    $legend = '<div class="aeo-score-legend">'
+      . '<span class="aeo-pill aeo-pill--ok">' . $labelGreen . ' · ' . $green . '</span>'
+      . '<span class="aeo-pill aeo-pill--warn">' . $labelYellow . ' · ' . $yellow . '</span>'
+      . '<span class="aeo-pill aeo-pill--fail">' . $labelRed . ' · ' . $red . '</span>'
+      . '</div>';
+
+    $avgBadge = '<div class="aeo-score-avg"><span class="aeo-kpi-value aeo-score-avg--' . $avgMod . '">'
+      . number_format($average, 1, ',', '.') . '</span><span class="aeo-kpi-label">'
+      . (string) $this->t('Ø Score') . '</span></div>';
+
+    $transparency = '<p class="aeo-score-transparency">'
+      . (string) $this->t('Bewertet: @scored von @live Live-Inhalten', ['@scored' => $scored, '@live' => $live])
+      . ($unscored > 0 ? ' · ' . (string) $this->t('@n ohne Score', ['@n' => $unscored]) : '')
+      . ' — ' . (string) $this->t('Bewertet werden Blog und FAQ. Produkte und Seiten haben keine AEO-Bewertung.')
+      . '</p>';
+
+    // Markup::create: alle Werte sind int/TranslatableMarkup (safe) — der String
+    // darf style-Attribute behalten, die Xss::filterAdmin bei rohem #markup streicht.
     return [
-      '#type' => 'table',
-      '#header' => [$this->t('Kategorie'), $this->t('Anzahl')],
-      '#rows' => $rows,
-      '#attributes' => ['class' => ['aeo-score-table']],
+      '#markup' => Markup::create('<div class="aeo-score-block">' . $avgBadge . $bar . $legend . $transparency . '</div>'),
     ];
   }
 
