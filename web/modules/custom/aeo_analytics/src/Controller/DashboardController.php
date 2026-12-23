@@ -895,6 +895,12 @@ final class DashboardController extends ControllerBase {
    */
   private function buildLatestTable(array $nodes): array {
     $rows = [];
+    $config = $this->aeoConfigFactory->get('aeo_hub.settings');
+    $greenCfg = $config->get('score_threshold_green');
+    $yellowCfg = $config->get('score_threshold_yellow');
+    $thresholdGreen = is_numeric($greenCfg) ? (int) $greenCfg : 70;
+    $thresholdYellow = is_numeric($yellowCfg) ? (int) $yellowCfg : 40;
+
     foreach ($nodes as $node) {
       $titleLink = [
         '#type' => 'link',
@@ -928,11 +934,38 @@ final class DashboardController extends ControllerBase {
         ? ['#markup' => '<span class="aeo-check aeo-check-ok">✅</span>']
         : ['#markup' => '<span class="aeo-check aeo-check-fail">❌</span>'];
 
+      // Score: nur bewertete Bundles (blog/faq) zeigen eine Ampel — alles andere
+      // ist „—" statt einer Missverständnis-0 (P7-Audit-Fund).
+      $type = (string) ($node['type'] ?? '');
+      $scoreRaw = $node['score'];
+      if (!in_array($type, ['blog', 'faq'], TRUE) || $scoreRaw === NULL || $scoreRaw === '') {
+        $scoreCell = ['#markup' => '<span class="aeo-check aeo-check-na">—</span>'];
+      }
+      else {
+        $score = (int) $scoreRaw;
+        $mod = $score >= $thresholdGreen ? 'green' : ($score >= $thresholdYellow ? 'yellow' : 'red');
+        $scoreCell = ['#markup' => '<span class="aeo-score-' . $mod . '">' . $score . '</span>'];
+      }
+
+      // Status-Pill + Moderation-Transparenz (veröffentlicht-Flag ≠ Workflow).
+      $isPublished = (string) $node['status'] === (string) $this->t('Veröffentlicht');
+      $pillMod = $isPublished ? 'ok' : 'neutral';
+      $statusPill = '<span class="aeo-pill aeo-pill--' . $pillMod . '">' . $node['status'] . '</span>';
+      $modState = (string) ($node['moderationState'] ?? '');
+      $modLabels = [
+        'draft' => (string) $this->t('Entwurf'),
+        'needs_review' => (string) $this->t('Needs Review'),
+      ];
+      if (isset($modLabels[$modState])) {
+        $statusPill .= ' <span class="aeo-check aeo-check-na">' . $modLabels[$modState] . '</span>';
+      }
+      $statusCell = ['#markup' => Markup::create($statusPill)];
+
       $row = [
         ['data' => $titleLink, 'data-label' => 'Titel'],
         ['data' => $node['type'], 'data-label' => 'Typ'],
-        ['data' => $node['status'], 'data-label' => 'Status'],
-        ['data' => $node['score'], 'data-label' => 'Score'],
+        ['data' => $statusCell, 'data-label' => 'Status'],
+        ['data' => $scoreCell, 'data-label' => 'Score'],
         ['data' => $node['changed'], 'data-label' => 'Geändert'],
         ['data' => $node['author'], 'data-label' => 'Autor'],
         ['data' => $jsonLdCell, 'data-label' => 'JSON-LD'],
@@ -946,22 +979,25 @@ final class DashboardController extends ControllerBase {
         || ($node['moderationState'] === 'draft'
           && $this->currentUser()->hasPermission('use editorial transition draft_published'));
 
+      $actions = [
+        '#type' => 'link',
+        '#title' => $this->t('Bearbeiten'),
+        '#url' => Url::fromUri('internal:' . $node['editUrl']),
+        '#attributes' => ['class' => ['button', 'button--small']],
+      ];
+      $actionRender = [$actions];
       if ($canPublish) {
-        $row[] = [
-          'data' => [
-            '#type' => 'link',
-            '#title' => $this->t('Veröffentlichen'),
-            '#url' => Url::fromRoute('aeo_analytics.dashboard_publish', [
-              'node' => $node['nid'],
-            ]),
-            '#attributes' => ['class' => ['button', 'button--small']],
-          ],
-          'data-label' => 'Aktion',
+        $actionRender[] = ' ';
+        $actionRender[] = [
+          '#type' => 'link',
+          '#title' => $this->t('Veröffentlichen'),
+          '#url' => Url::fromRoute('aeo_analytics.dashboard_publish', [
+            'node' => $node['nid'],
+          ]),
+          '#attributes' => ['class' => ['button', 'button--small']],
         ];
       }
-      else {
-        $row[] = ['data' => '', 'data-label' => 'Aktion'];
-      }
+      $row[] = ['data' => $actionRender, 'data-label' => 'Aktion'];
 
       $rows[] = $row;
     }

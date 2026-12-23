@@ -45,12 +45,24 @@
   background: #f8fafc;
 }
 
-/* ── Neueste-Inhalte-Tabelle: 11 Spalten → horizontal scrollbar ── */
+/* ── Neueste-Inhalte-Tabelle (P7): sticky Titel + horizontal scrollbar ── */
 .aeo-dashboard .aeo-latest-table-wrap {
   overflow-x: auto;
+  max-width: 100%;
 }
 .aeo-dashboard .aeo-latest-table {
   max-width: 100%;
+}
+.aeo-dashboard .aeo-latest-table thead th:first-child,
+.aeo-dashboard .aeo-latest-table tbody td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--aeo-bg);
+  border-right: 1px solid var(--aeo-border);
+}
+.aeo-dashboard .aeo-latest-table tbody tr:hover td:first-child {
+  background: var(--aeo-bg-hover);
 }
 
 /* ── Check-Spalten (✅/❌/—) ── */
