@@ -1,0 +1,56 @@
+<?php
+
+/**
+ * @file
+ * Ergänzt die DSGVO-Anfrage-Buttons auf der "My data requests"-View.
+ *
+ * Das aeo_theme gibt Drupal-Local-Actions nie aus, daher rendern die
+ * gdpr_tasks-Action-Links (und unsere) nicht. Dieser Preprocess-Hook injiziert
+ * die Request-Links direkt in die View-Ausgabe, damit Betroffenenrechte
+ * (Art. 15/17 DSGVO) über die UI erreichbar sind.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Url;
+use Drupal\user\UserInterface;
+use Drupal\views\ViewExecutable;
+
+/**
+ * Implements hook_preprocess_views_view().
+ *
+ * @param array<string, mixed> $variables
+ *   Die Template-Variablen der View.
+ */
+function aeo_gdpr_center_preprocess_views_view(array &$variables): void {
+  $view = $variables['view'] ?? NULL;
+  if (!$view instanceof ViewExecutable || $view->id() !== 'gdpr_tasks_my_data_requests') {
+    return;
+  }
+  $user = \Drupal::routeMatch()->getParameter('user');
+  if (!$user instanceof UserInterface) {
+    return;
+  }
+  $links = [];
+  $items = [
+    'gdpr_sar' => 'Auskunft anfordern (Art. 15 DSGVO)',
+    'gdpr_remove' => 'Löschung anfordern (Art. 17 DSGVO)',
+  ];
+  foreach ($items as $type => $label) {
+    $links[] = [
+      '#type' => 'link',
+      '#title' => $label,
+      '#url' => Url::fromRoute('aeo_gdpr_center.request_form', [
+        'user' => $user->id(),
+        'gdpr_task_type' => $type,
+      ]),
+      '#attributes' => ['class' => ['button', 'aeo-gdpr-request-link']],
+    ];
+  }
+  $variables['header']['aeo_gdpr_request_links'] = [
+    '#type' => 'container',
+    '#attributes' => ['class' => ['aeo-gdpr-request-links']],
+    '#weight' => -10,
+    'links' => $links,
+  ];
+}
