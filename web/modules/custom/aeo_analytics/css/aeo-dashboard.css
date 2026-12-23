@@ -64,6 +64,10 @@
 .aeo-dashboard .aeo-latest-table tbody tr:hover td:first-child {
   background: var(--aeo-bg-hover);
 }
+/* Zell-Labels nur mobil (Card-Ansicht) — echtes HTML, kein attr()-Quirk */
+.aeo-dashboard .aeo-td-label {
+  display: none;
+}
 
 /* ── Check-Spalten (✅/❌/—) ── */
 .aeo-check {
@@ -825,7 +829,7 @@
 
 /* Mobile-Tabellen (23.12.2026 neu): Card-Layout mit attr()-Captions entfernt —
    attr(data-label) rendert im Blink-Kontext nicht (Beweis: computed content:none
-   + Pixel-Probe „nur Wert, kein Label"). Stattdessen bleiben Tabellen Tabellen:
+   + Pixel-Probe „nur Wert, kein Label“). Stattdessen bleiben Tabellen Tabellen:
    Spaltenheader sichtbar, details[open] scrollt horizontal, kompakte Typo. */
 @media (max-width: 600px) {
   .aeo-dashboard table {
@@ -838,5 +842,51 @@
   }
   .aeo-dashboard table td:empty {
     display: none;
+  }
+
+  /* Neueste-Inhalte (11 Spalten) als Card-Ansicht mit ECHTEN Labels
+     (cellInner rendert <span class="aeo-td-label"> — kein attr()-Quirk). */
+  .aeo-dashboard .aeo-latest-table thead {
+    display: none;
+  }
+  .aeo-dashboard .aeo-latest-table-wrap {
+    overflow-x: visible;
+  }
+  .aeo-dashboard .aeo-latest-table,
+  .aeo-dashboard .aeo-latest-table tbody {
+    display: block;
+  }
+  .aeo-dashboard .aeo-latest-table tbody tr {
+    display: block;
+    border: 1px solid var(--aeo-border);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    padding: 10px;
+    background: var(--aeo-bg);
+  }
+  .aeo-dashboard .aeo-latest-table tbody td {
+    display: block;
+    border: none;
+    padding: 5px 0;
+    white-space: normal;
+  }
+  .aeo-dashboard .aeo-latest-table tbody td:first-child {
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid var(--aeo-border);
+    padding-bottom: 8px;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .aeo-dashboard .aeo-td-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--aeo-text-muted);
+  }
+  .aeo-dashboard .aeo-td-inner {
+    display: block;
   }
 }
