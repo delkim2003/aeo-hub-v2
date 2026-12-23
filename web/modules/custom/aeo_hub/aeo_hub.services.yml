@@ -17,7 +17,7 @@ services:
 
   aeo_hub.llm_client:
     class: Drupal\aeo_hub\Service\LlmClient
-    arguments: ['@http_client', '@config.factory']
+    arguments: ['@http_client', '@config.factory', '@aeo_hub.llm_tracker', '@logger.channel.aeo_hub']
 
   Drupal\aeo_hub\Service\LlmClientInterface: '@aeo_hub.llm_client'
 
