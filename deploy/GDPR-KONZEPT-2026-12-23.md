@@ -52,7 +52,7 @@ Alle 12 Pflichtpunkte erfüllt (Details in `datenschutz`, Ziffern 1–19):
 | YouTube/OSM 2-Klick | `data-klaro-consent="youtube"/"osm"` | ✅ |
 | Chat-Protokolle 30 Tage | `RETENTION_SECONDS=30*86400` + `delete('aeo_chat_log')` + PII-Anonym. | ✅ |
 | Social-Submissions 180 Tage | `purge_expired_social_submissions` | ✅ |
-| **Matomo-Daten 24 Monate** | NICHT im Drupal-Config → in Matomo-App (PrivacyManager) setzen | ⚠️ |
+| **Matomo-Daten 24 Monate** | Matomo PrivacyManager: `delete_logs_older_than`=730d + `delete_reports_older_than`=24mo, beide aktiv (Read-Back 23.12. via Subagent bestätigt) | ✅ |
 
 ---
 
@@ -126,7 +126,7 @@ vollständig + rechtssicher; Kern-Behauptungen code-bedeckt. Funde klein (2 Text
 
 **claim-vs-code (5/7 code-bedeckt):** Klaro 180 T · Matomo nur nach Consent + self-hosted · KI-Chat-Consent-Gate (403 ohne `aeo_chat_consent`) + OpenRouter · **Chat-Logs 30 T (DB-Beweis: ältester Eintrag 2026-12-02)** · YouTube 2-Klick + `youtube-nocookie` · OSM 2-Klick · Schriften lokal · Social 180 T.
 
-**Nicht aus Code/DB verifizierbar (manuell prüfen):** Matomo-Retention 24 M (→ G1) · SCC/DPA OpenRouter (→ G2) · Server-Logs 14 T (World4You → **G5 neu**).
+**Nicht aus Code/DB verifizierbar (manuell prüfen):** ~~Matomo-Retention 24 M~~ (→ G1 **geklärt**: 730d/24mo bestätigt) · SCC/DPA OpenRouter (→ G2) · Server-Logs 14 T (World4You → **G5 neu**).
 
 **G4-Button: Root Cause BESTÄTIGT + BEHOBEN (deployed, Ende-zu-Ende verifiziert):** `_csrf_token:'TRUE'` → `CsrfAccessCheck` prüft `token`-Query → bei Link-Generierung fehlt er → `forbidden()` → Links rendern nie; zusätzlich gibt aeo_theme Local-Actions nie aus. **Fix:** eigenes POST-ConfirmForm `/user/{user}/data-request/{type}` (Form-API-CSRF, access=self ODER 'create gdpr tasks') in `aeo_gdpr_center` + `hook_preprocess_views_view` injiziert die Buttons in die SAR-View. **Verifiziert (ULI):** Buttons rendern → Klick → Formular → „Anfrage stellen" → Task erzeugt (DB id=1 `gdpr_sar`) → Redirect + Meldung → gelöscht (0 Rest).
 
