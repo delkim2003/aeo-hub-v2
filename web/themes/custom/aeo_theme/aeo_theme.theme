@@ -1376,14 +1376,16 @@ function aeo_theme_preprocess_html(array &$variables): void {
       '/themes/custom/aeo_theme/ref/hero-sunset.webp',
       ['absolute' => TRUE],
     )->toString();
+    $title = 'Kontakt | Watercraft';
+    $description = 'Fragen zu Watercraft Boilies, Ruten oder Schnüren? Schreib uns – wir beraten dich zu Karpfenködern und Ausrüstung und melden uns schnell zurück.';
     $meta = [
-      'description' => 'Kontakt — AEO Hub: Schreib uns für Fragen zu KI-Sichtbarkeit, AEO und GEO. Wir melden uns schnell zurück.',
-      'og:title' => 'Kontakt | ' . \Drupal::config('system.site')->get('name'),
-      'og:description' => 'Kontakt — AEO Hub: Schreib uns für Fragen zu KI-Sichtbarkeit, AEO und GEO.',
+      'description' => $description,
+      'og:title' => $title,
+      'og:description' => $description,
       'og:type' => 'website',
       'og:image' => $og_image,
-      'twitter:title' => 'Kontakt | ' . \Drupal::config('system.site')->get('name'),
-      'twitter:description' => 'Kontakt — AEO Hub: Schreib uns für Fragen zu KI-Sichtbarkeit, AEO und GEO.',
+      'twitter:title' => $title,
+      'twitter:description' => $description,
       'twitter:image' => $og_image,
     ];
     foreach ($meta as $property => $content) {

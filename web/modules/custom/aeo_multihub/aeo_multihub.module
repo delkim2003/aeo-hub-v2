@@ -814,6 +814,8 @@ function _aeo_multihub_product_title(string $title): string {
  * Cross-Domain-Canonical je Node auf heimat-Hub (WAITING 302):
  * Ueberschreibt canonical_url fuer Node-Seiten mit der absoluten
  * Heimat-Hub-URL (https + Heimat-Domain + Pfad inkl. Sprachaefix).
+ * Ausnahme Produkte: Canonical ist die Shop-PDP (SEO-Audit H2, Shop = Kauf,
+ * Hub = Beratung).
  * Liegt VOR der Renderng-Phase — keine Duplikate.
  *
  * @param array<string, mixed> $metatags
@@ -824,7 +826,7 @@ function _aeo_multihub_product_title(string $title): string {
  * @param-out array<string, mixed> $metatags
  *   The altered metatags array.
  *
- * @see _aeo_multihub_get_canonical_domain()
+ * @see _aeo_multihub_get_canonical_url()
  */
 function aeo_multihub_metatags_alter(array &$metatags, array &$context): void {
   if (PHP_SAPI === 'cli') {
@@ -924,18 +926,73 @@ function aeo_multihub_metatags_alter(array &$metatags, array &$context): void {
     return;
   }
 
-  $homeHubDomain = _aeo_multihub_get_canonical_domain($entity);
+  $canonicalUrl = _aeo_multihub_get_canonical_url($entity);
+  if ($canonicalUrl !== '') {
+    $metatags['canonical_url'] = $canonicalUrl;
+  }
+}
+
+/**
+ * Ermittelt die Canonical-URL eines Nodes.
+ *
+ * Produkte zeigen auf die Shop-PDP; ohne Handle oder Shop-Domain gilt wie fuer
+ * alle anderen Node-Typen die URL auf dem Heimat-Hub.
+ *
+ * @param \Drupal\node\NodeInterface $node
+ *   Der Node.
+ *
+ * @return string
+ *   Absolute Canonical-URL oder '' (bestehender Metatag-Wert bleibt).
+ */
+function _aeo_multihub_get_canonical_url(NodeInterface $node): string {
+  $shopUrl = _aeo_multihub_get_product_shop_url($node);
+  if ($shopUrl !== '') {
+    return $shopUrl;
+  }
+
+  $homeHubDomain = _aeo_multihub_get_canonical_domain($node);
   if ($homeHubDomain === '') {
-    return;
+    return '';
   }
 
   try {
-    $nodePath = $entity->toUrl('canonical', ['language' => \Drupal::languageManager()->getCurrentLanguage()])->toString();
-    $metatags['canonical_url'] = 'https://' . $homeHubDomain . $nodePath;
+    $nodePath = $node->toUrl('canonical', ['language' => \Drupal::languageManager()->getCurrentLanguage()])->toString();
+    return 'https://' . $homeHubDomain . $nodePath;
   }
   catch (\Exception) {
     // URL-Bau fehlgeschlagen — bestehender Metatag-Wert bleibt.
+    return '';
   }
+}
+
+/**
+ * Liefert die Shop-PDP-URL eines Produkt-Nodes.
+ *
+ * Muster wie der Kaufen-Button: https://{shopify_domain}/products/{handle},
+ * Domain aus dem referenzierten Hub.
+ *
+ * @param \Drupal\node\NodeInterface $node
+ *   Der Node.
+ *
+ * @return string
+ *   Shop-URL oder '' (kein Produkt, kein Handle oder keine Shop-Domain).
+ */
+function _aeo_multihub_get_product_shop_url(NodeInterface $node): string {
+  if ($node->bundle() !== 'product' || !$node->hasField('field_shopify_handle') || !$node->hasField('field_hub_reference')) {
+    return '';
+  }
+  $handle = (string) $node->get('field_shopify_handle')->value;
+  $hubId = (string) $node->get('field_hub_reference')->target_id;
+  if ($handle === '' || $hubId === '') {
+    return '';
+  }
+
+  $hub = \Drupal::entityTypeManager()->getStorage('aeo_hub')->load($hubId);
+  if (!$hub instanceof Hub) {
+    return '';
+  }
+  $shopDomain = (string) $hub->get('shopify_domain')->value;
+  return $shopDomain !== '' ? 'https://' . $shopDomain . '/products/' . $handle : '';
 }
 
 /**
