@@ -360,16 +360,31 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
    * Bewertet Antwort-Absaetze unter Ueberschriften.
    */
   protected function factorAnswerSections(string $bodyHtml): array {
-    $h2Full = $this->parseBody($bodyHtml)['h2_full'];
-    $h2Count = count($h2Full);
+    // Alle Ueberschriften H2-H4 mit Positionen. Nicht nur H2: der Check heisst
+    // „Ueberschriften“, und Autoren nutzen H3/H4 in verschachtelten Artikeln
+    // (Bug 24.12.2026: H3-Antworten zaehlten 0 Punkte).
+    preg_match_all('/<h[2-4][^>]*>.*?<\/h[2-4]>/is', $bodyHtml, $hm, PREG_OFFSET_CAPTURE);
+    $headings = $hm[0];
+    $headingCount = count($headings);
+    $h2Count = 0;
     $direct = 0;
     $near = 0;
     $credits = 0.0;
-    foreach ($h2Full as $match) {
-      $after = substr($bodyHtml, $match[1] + strlen($match[0]));
-      $afterTrimmed = ltrim($after);
-      if (preg_match('/^<p[^>]*>(.*?)<\/p>/is', $afterTrimmed, $pm)) {
-        $pText = trim(strip_tags($pm[1]));
+    foreach ($headings as $match) {
+      [$headingText, $offset] = $match;
+      if (preg_match('/^<h2/i', $headingText)) {
+        $h2Count++;
+      }
+      $after = substr($bodyHtml, $offset + strlen($headingText));
+      // Erster Absatz nach der Ueberschrift: Wrapper (div/br/figure/Kommentare)
+      // ueberspringen, aber nicht ueber die NAECHSTE Ueberschrift hinweg suchen
+      // (Bug 24.12.2026: Antwort in <div>-Wrapper wurde nicht erkannt).
+      if (preg_match('/<p[^>]*>(.*?)<\/p>/is', $after, $pm, PREG_OFFSET_CAPTURE)) {
+        $beforeP = substr($after, 0, $pm[0][1]);
+        if (preg_match('/<h[2-4][^>]*>/i', $beforeP)) {
+          continue;
+        }
+        $pText = trim(strip_tags($pm[1][0]));
         // Nur echter Text ab 20 Zeichen zaehlt als direkte Antwort.
         // Ein leeres <p> mit nur einem Bild ist KEINE Antwort.
         // 20-400 Zeichen: volle Anerkennung; 401-800: halbe (die Antwort
@@ -385,11 +400,11 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
         }
       }
     }
-    $ratio = $h2Count > 0 ? $credits / $h2Count : 0.0;
+    $ratio = $headingCount > 0 ? $credits / $headingCount : 0.0;
 
-    // Volle Punkte erst ab zwei H2 (Widget-Ziel: ab 2 H2).
+    // Volle Punkte erst ab zwei Ueberschriften (Widget-Ziel: ab 2).
     $score = 0;
-    if ($h2Count >= 2) {
+    if ($headingCount >= 2) {
       if ($ratio >= 1.0) {
         $score = 10;
       }
@@ -401,7 +416,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       }
     }
     elseif ($ratio >= 1.0) {
-      // Eine einzelne H2 bringt hoechstens die Grundpunkte.
+      // Eine einzelne Ueberschrift bringt hoechstens die Grundpunkte.
       $score = 3;
     }
     elseif ($ratio >= 0.5) {
@@ -419,12 +434,13 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'weight' => 10,
       'detail' => [
         'h2' => $h2Count,
+        'headings' => $headingCount,
         'direct' => $direct,
         'near' => $near,
         'credits' => round($credits, 2),
       ],
       'tips' => [
-        'Platziere unter jeder H2-Überschrift einen kurzen Antwort-Absatz mit höchstens 400 Zeichen (401 bis 800 Zeichen zählen halb).',
+        'Platziere unter jeder Überschrift (H2-H4) einen kurzen Antwort-Absatz mit höchstens 400 Zeichen (401 bis 800 Zeichen zählen halb).',
       ],
     ];
   }
