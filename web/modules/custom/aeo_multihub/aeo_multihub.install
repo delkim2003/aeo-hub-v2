@@ -1591,6 +1591,12 @@ function aeo_multihub_update_8024(&$sandbox): void {
  */
 function aeo_multihub_update_8025(): void {
   $manager = \Drupal::entityDefinitionUpdateManager();
+  $field_manager = \Drupal::service('entity_field.manager');
+
+  // Ziel ist die Code-Definition (entity_field.manager). Der Update-Manager
+  // liefert nur die installierte — sie mit sich selbst zu aktualisieren ist
+  // wirkungslos. Nicht installierte Felder ueberspringen (sonst TypeError).
+  $hub_definitions = $field_manager->getFieldStorageDefinitions('aeo_hub');
 
   // Sync aeo_hub field storage definitions.
   $hub_fields = [
@@ -1601,16 +1607,15 @@ function aeo_multihub_update_8025(): void {
   ];
 
   foreach ($hub_fields as $field_name) {
-    $storage_definition = $manager->getFieldStorageDefinition($field_name, 'aeo_hub');
-    if ($storage_definition) {
-      $manager->updateFieldStorageDefinition($storage_definition);
+    if (isset($hub_definitions[$field_name]) && $manager->getFieldStorageDefinition($field_name, 'aeo_hub') !== NULL) {
+      $manager->updateFieldStorageDefinition($hub_definitions[$field_name]);
     }
   }
 
   // Sync node field_aeo_answer.
-  $node_answer = $manager->getFieldStorageDefinition('field_aeo_answer', 'node');
-  if ($node_answer) {
-    $manager->updateFieldStorageDefinition($node_answer);
+  $node_definitions = $field_manager->getFieldStorageDefinitions('node');
+  if (isset($node_definitions['field_aeo_answer']) && $manager->getFieldStorageDefinition('field_aeo_answer', 'node') !== NULL) {
+    $manager->updateFieldStorageDefinition($node_definitions['field_aeo_answer']);
   }
 
   \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
@@ -1741,35 +1746,36 @@ function aeo_multihub_update_8028(&$sandbox): void {
  * Migration und Aufräumarbeiten folgen in 8030.
  */
 function aeo_multihub_update_8029(&$sandbox): void {
-  // ── Guard: Feld existiert bereits ──
-  $existing = \Drupal::entityTypeManager()->getStorage('field_storage_config')
-    ->load('node.field_featured_hubs');
-  if ($existing) {
-    return;
-  }
+  // Kein Gesamt-Guard: Bricht der Lauf nach dem Storage ab, muss der naechste
+  // das Bundle-Feld nachholen. Sonst migriert 8030 nichts und loescht trotzdem
+  // field_featured (Datenverlust, Audit-Fund O5).
+  $etm = \Drupal::entityTypeManager();
 
   // ── 1. Field Storage: entity_reference auf aeo_hub ──
-  FieldStorageConfig::create([
-    'field_name' => 'field_featured_hubs',
-    'entity_type' => 'node',
-    'type' => 'entity_reference',
-    'settings' => ['target_type' => 'aeo_hub'],
-    'cardinality' => -1,
-    'translatable' => TRUE,
-  ])->save();
+  if ($etm->getStorage('field_storage_config')->load('node.field_featured_hubs') === NULL) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_featured_hubs',
+      'entity_type' => 'node',
+      'type' => 'entity_reference',
+      'settings' => ['target_type' => 'aeo_hub'],
+      'cardinality' => -1,
+      'translatable' => TRUE,
+    ])->save();
+  }
 
   // ── 2. Field Config im Bundle 'product' ──
-  FieldConfig::create([
-    'field_name' => 'field_featured_hubs',
-    'entity_type' => 'node',
-    'bundle' => 'product',
-    'label' => 'Auf diesen Hubs zeigen',
-    'description' => 'Das Produkt erscheint auf den Startseiten der gewählten Hubs als Featured-Produkt. Mehrfachauswahl möglich.',
-  ])->save();
+  if ($etm->getStorage('field_config')->load('node.product.field_featured_hubs') === NULL) {
+    FieldConfig::create([
+      'field_name' => 'field_featured_hubs',
+      'entity_type' => 'node',
+      'bundle' => 'product',
+      'label' => 'Auf diesen Hubs zeigen',
+      'description' => 'Das Produkt erscheint auf den Startseiten der gewählten Hubs als Featured-Produkt. Mehrfachauswahl möglich.',
+    ])->save();
+  }
 
   // ── 3. Form-Display: Feld aktivieren, altes field_featured entfernen ──
-  $storage = \Drupal::entityTypeManager()->getStorage('entity_form_display');
-  $display = $storage->load('node.product.default');
+  $display = $etm->getStorage('entity_form_display')->load('node.product.default');
   if ($display) {
     $display->setComponent('field_featured_hubs', ['type' => 'options_buttons', 'weight' => -5]);
     $display->removeComponent('field_featured');

@@ -7,8 +7,9 @@ Stand 22.12.2026 (Update für 11.5-Minor-Update-Vorbereitung).
 
 0. **Config-Export (PFLICHT seit Weg B, 22.12.2026):** `drush cex` auf PROD ausführen
    und die geänderten `config/sync/*.yml` ins Repo committen + pushen. Sonst überschreibt
-   `config:import` beim Deploy UI-Änderungen mit dem Repo-Stand (Deployer warnt per
-   `::warning::`, bricht aber nicht ab).
+   `config:import` beim Deploy UI-Änderungen mit dem Repo-Stand. `config:drift_check` bricht
+   VOR dem Switch ab, wenn der `cex` fehlt — er erkennt aber NICHT, ob der Export auch
+   committed wurde.
 1. CI des Deploy-SHA **grün** (G0 blockt sonst) — kein „pushen und in der CI reparieren".
 2. Settings-Drift: `bash deploy/check-settings-drift.sh` muss „KEINE" melden.
    Bei Drift: Template `deploy/settings.prod.redacted.php` nachziehen, committen, CI abwarten.

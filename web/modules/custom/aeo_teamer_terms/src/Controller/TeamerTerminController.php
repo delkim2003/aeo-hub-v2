@@ -125,7 +125,7 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
     $monatsnamen = [
       1 => 'Januar',
       2 => 'Februar',
-      3 => 'MÃ¤rz',
+      3 => 'März',
       4 => 'April',
       5 => 'Mai',
       6 => 'Juni',
