@@ -8,6 +8,8 @@ use Drupal\aeo_analytics\Service\ScoreCalculator;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Config\ImmutableConfig;
+use Drupal\Core\Entity\FieldableEntityInterface;
+use Drupal\Core\Field\EntityReferenceFieldItemListInterface;
 use Drupal\node\NodeInterface;
 use PHPUnit\Framework\TestCase;
 
@@ -1214,6 +1216,206 @@ class ScoreCalculatorTest extends TestCase {
       $this->assertSame($near, $as['detail']['near'], $name);
       $this->assertSame(0, $as['detail']['direct'], $name);
     }
+  }
+
+  /**
+   * H3/H4 zaehlen so weit mit, wie der Endscore nicht sinkt.
+   */
+  public function testAnswerSectionsSubHeadingsNeverLowerScore(): void {
+    // Je Fall: H2- und H3/H4-Antwortlaengen, erwartete Punkte und Anzahl.
+    // Die alte Quoten-Logik gab in den ersten vier Faellen 3, 3, 3 und 2.
+    $cases = [
+      '1x H2 + near' => [[100], [600], 6, 2],
+      '1x H2 + 5x near' => [[100], [600, 600, 600, 600, 600], 6, 6],
+      'ohne H2: direct + near' => [[], [100, 600], 6, 2],
+      '1x H2 near + partial' => [[600], [900], 3, 2],
+      '1x H2' => [[100], [], 3, 1],
+      '2x H2' => [[100, 100], [], 10, 2],
+      '2x H2 + near' => [[100, 100], [600], 10, 2],
+      '2x H2 + direct' => [[100, 100], [100], 10, 3],
+      '2x H2 + near + direct' => [[100, 100], [600, 100], 10, 3],
+      '3x H2, eine leer' => [[100, 100, 0], [], 6, 3],
+      '3x H2, eine leer + near' => [[100, 100, 0], [600], 6, 4],
+    ];
+    foreach (['h3', 'h4'] as $tag) {
+      foreach ($cases as $name => [$h2, $sub, $score, $headings]) {
+        $as = $this->scoreFactor($this->sections('h2', $h2) . $this->sections($tag, $sub), 'answer_sections');
+        $this->assertSame($score, $as['score'], "$name ($tag)");
+        $this->assertSame($headings, $as['detail']['headings'], "$name ($tag)");
+      }
+    }
+  }
+
+  /**
+   * Eine bessere Antwort senkt den Score nie (bis je 2x H2 und H3).
+   */
+  public function testAnswerSectionsImprovementNeverLowersScore(): void {
+    // Von schlecht nach gut: keine, partial, near, direct.
+    $lengths = [0, 900, 600, 100];
+    $combos = [[]];
+    foreach (array_keys($lengths) as $i) {
+      $combos[] = [$i];
+      foreach (array_slice(array_keys($lengths), $i) as $j) {
+        $combos[] = [$i, $j];
+      }
+    }
+    $score = fn(array $h2, array $h3): int => $this->scoreFactor(
+      $this->sections('h2', array_map(fn(int $l): int => $lengths[$l], $h2))
+      . $this->sections('h3', array_map(fn(int $l): int => $lengths[$l], $h3)),
+      'answer_sections'
+    )['score'];
+
+    foreach ($combos as $h2) {
+      foreach ($combos as $h3) {
+        $before = $score($h2, $h3);
+        $label = implode(',', $h2) . '|' . implode(',', $h3);
+        foreach ($h2 as $i => $level) {
+          if ($level < 3) {
+            $this->assertGreaterThanOrEqual($before, $score(array_replace($h2, [$i => $level + 1]), $h3), "H2 $i in $label");
+          }
+        }
+        foreach ($h3 as $i => $level) {
+          if ($level < 3) {
+            $this->assertGreaterThanOrEqual($before, $score($h2, array_replace($h3, [$i => $level + 1])), "H3 $i in $label");
+          }
+        }
+      }
+    }
+  }
+
+  /**
+   * Exakte Grenzwerte der Absatzlaengen.
+   */
+  public function testAnswerSectionsParagraphLimits(): void {
+    // Je Laenge des H3-Absatzes: Punkte und direct/near/partial mit einer
+    // direkt beantworteten H2 davor.
+    $cases = [
+      19 => [3, 1, 0, 0],
+      20 => [10, 2, 0, 0],
+      400 => [10, 2, 0, 0],
+      401 => [6, 1, 1, 0],
+      800 => [6, 1, 1, 0],
+      801 => [6, 1, 0, 1],
+      1200 => [6, 1, 0, 1],
+      1201 => [3, 1, 0, 0],
+    ];
+    foreach ($cases as $length => [$score, $direct, $near, $partial]) {
+      $as = $this->scoreFactor($this->sections('h2', [100]) . $this->sections('h3', [$length]), 'answer_sections');
+      $this->assertSame($score, $as['score'], "$length Zeichen");
+      $this->assertSame($direct, $as['detail']['direct'], "$length Zeichen");
+      $this->assertSame($near, $as['detail']['near'], "$length Zeichen");
+      $this->assertSame($partial, $as['detail']['partial'], "$length Zeichen");
+    }
+  }
+
+  /**
+   * Listen/Tabellen: hoechstens 400 Zeichen pro Eintrag, Gesamtlaenge egal.
+   */
+  public function testAnswerSectionsListLimitPerEntry(): void {
+    $li = fn(int $length): string => '<li>' . $this->textOfLength($length) . '</li>';
+    $row = fn(int $length): string => '<tr><td>' . $this->textOfLength(50) . '</td><td>' . $this->textOfLength($length) . '</td></tr>';
+    $cases = [
+      'FAQ-Tabelle, 9 Antworten' => ['<table>' . str_repeat($row(200), 9) . '</table>', 6],
+      'Anleitung, 10 Schritte' => ['<ol>' . str_repeat($li(220), 10) . '</ol>', 6],
+      'li 400' => ['<ul>' . $li(30) . $li(400) . '</ul>', 6],
+      'li 401' => ['<ul>' . $li(30) . $li(401) . '</ul>', 0],
+      'td 400' => ['<table>' . $row(400) . '</table>', 6],
+      'td 401' => ['<table>' . $row(401) . '</table>', 0],
+      'th 401' => ['<table><tr><th>' . $this->textOfLength(401) . '</th></tr></table>', 0],
+      'Unterliste, je 300' => ['<ul><li>' . $this->textOfLength(300) . '<ul>' . $li(300) . '</ul></li></ul>', 6],
+    ];
+    foreach ($cases as $name => [$section, $score]) {
+      $this->assertSame($score, $this->scoreFactor(str_repeat('<h2>Frage?</h2>' . $section, 2), 'answer_sections')['score'], $name);
+    }
+  }
+
+  /**
+   * Absaetze nur aus Links (Inhaltsverzeichnis) sind keine Antwort.
+   */
+  public function testAnswerSectionsLinkOnlyParagraph(): void {
+    $toc = '<h2>Inhalt</h2><p><a href="#a">Kapitel eins der Anleitung</a><br><a href="#b">Kapitel zwei der Anleitung</a></p>';
+    $answer = '<p>' . $this->textOfLength(100) . '</p>';
+
+    $this->assertSame(0, $this->scoreFactor($toc . $toc, 'answer_sections')['score']);
+    // Ein Link im Antworttext schadet nicht, und ein Link-Absatz blockiert
+    // die folgende Antwort nicht.
+    $linked = '<h2>Frage?</h2><p><a href="/b">Boilies</a> fangen im Winter gut.</p>';
+    $this->assertSame(10, $this->scoreFactor($linked . $linked, 'answer_sections')['score']);
+    $this->assertSame(10, $this->scoreFactor($toc . $answer . $toc . $answer, 'answer_sections')['score']);
+  }
+
+  /**
+   * Block-Tags trennen Woerter, Inline-Tags nicht.
+   */
+  public function testBlockTagsSeparateWords(): void {
+    $cases = [
+      '<p>Eins</p><p>Zwei</p>' => 2,
+      'Eins<br>Zwei<br/>Drei' => 3,
+      '<ul><li>Eins</li><li>Zwei</li></ul>' => 2,
+      '<table><tr><td>Eins</td><td>Zwei</td></tr></table>' => 2,
+      '<h2>Eins</h2><p>Zwei</p>' => 2,
+      '<p><strong>Boilie</strong>s, <em>gut</em>.</p>' => 2,
+    ];
+    foreach ($cases as $body => $words) {
+      $this->assertSame($words, $this->scoreFactor($body, 'content')['detail']['words'], $body);
+    }
+  }
+
+  /**
+   * H2-Fragen werden trotz unsichtbarer Zeichen erkannt.
+   */
+  public function testQuestionHeadingIgnoresInvisibleCharacters(): void {
+    $questions = [
+      'Ist das gut?&nbsp;',
+      'Ist das gut?&#8203;',
+      '&nbsp;Wie geht das',
+      '<strong>Ist das gut?</strong>&nbsp;',
+    ];
+    foreach ($questions as $heading) {
+      $this->assertSame(1, $this->scoreFactor("<h2>$heading</h2>", 'headings')['detail']['question_h2'], $heading);
+    }
+    $this->assertSame(0, $this->scoreFactor('<h2>Das ist gut&nbsp;</h2>', 'headings')['detail']['question_h2']);
+  }
+
+  /**
+   * FAQ-Antworten aus Markup und Blindzeichen sind nicht vollstaendig.
+   */
+  public function testFaqAnswerCountsVisibleTextOnly(): void {
+    $cases = [
+      str_repeat('&nbsp;', 30) => 0,
+      '<p><strong>' . $this->textOfLength(39) . '</strong></p>' => 0,
+      '<p><strong>' . $this->textOfLength(40) . '</strong></p>' => 1,
+    ];
+    foreach ($cases as $answer => $complete) {
+      $faq = $this->createMock(FieldableEntityInterface::class);
+      $faq->method('hasField')->willReturn(TRUE);
+      $faq->method('get')->willReturnCallback(function (string $f) use ($answer): object {
+        $field = $this->emptyBody();
+        $field->value = $f === 'field_question' ? 'Welche Boilies im Winter?' : $answer;
+        return $field;
+      });
+      $list = $this->createMock(EntityReferenceFieldItemListInterface::class);
+      $list->method('referencedEntities')->willReturn([$faq]);
+      $node = $this->createMock(NodeInterface::class);
+      $node->method('hasField')->willReturnCallback(fn(string $f): bool => $f === 'field_faq_items');
+      $node->method('get')->willReturn($list);
+      $configFactory = $this->createMock(ConfigFactoryInterface::class);
+      $configFactory->method('get')->willReturn($this->createMock(ImmutableConfig::class));
+
+      $result = (new ScoreCalculator($configFactory, new RequestStack()))->calculateNodeScore($node);
+      $this->assertSame($complete, $this->findFactor($result, 'faq')['detail']['complete'], $answer);
+    }
+  }
+
+  /**
+   * Builds one section per answer length; 0 means no answer.
+   */
+  private function sections(string $tag, array $lengths): string {
+    $html = '';
+    foreach ($lengths as $length) {
+      $html .= "<$tag>Frage?</$tag>" . ($length > 0 ? '<p>' . $this->textOfLength($length) . '</p>' : '');
+    }
+    return $html;
   }
 
   /**
