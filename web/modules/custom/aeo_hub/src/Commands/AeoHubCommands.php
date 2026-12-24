@@ -155,12 +155,17 @@ final class AeoHubCommands extends DrushCommands {
 
   /**
    * Calculates scores for all nodes.
+   *
+   * @param array<string, mixed> $options
+   *   Drush options. 'save' persists the score per node; the changed
+   *   timestamp is preserved so re-scoring does not fake freshness.
    */
   #[CLI\Command(name: 'aeo:score-bulk')]
-  #[CLI\Usage(name: 'drush aeo:score-bulk', description: 'Calculate scores for all nodes.')]
-  public function scoreBulk(): void {
+  #[CLI\Usage(name: 'drush aeo:score-bulk --save', description: 'Calculate scores for all nodes; --save persists them (staleness fix).')]
+  public function scoreBulk(array $options = ['save' => FALSE]): void {
     $calculator = $this->scoreCalculator;
     $nodes = $this->entityTypeManager->getStorage('node')->loadMultiple();
+    $save = (bool) ($options['save'] ?? FALSE);
 
     if (empty($nodes)) {
       $this->output()->writeln('No nodes found.');
@@ -168,9 +173,19 @@ final class AeoHubCommands extends DrushCommands {
     }
 
     $rows = [];
+    $saved = 0;
     foreach ($nodes as $node) {
       /** @var \Drupal\node\NodeInterface $node */
       $result = $calculator->calculateNodeScore($node);
+      if ($save && $node->hasField('field_aeo_score')) {
+        // Re-Audit 24.12.2026: Re-Score ohne changed-Faelschung — sonst
+        // tun sich alle Artikel als 'heute geaendert' aus (Freshness-Signal).
+        $originalChanged = $node->getChangedTime();
+        $node->set('field_aeo_score', $result['score']);
+        $node->setChangedTime($originalChanged);
+        $node->save();
+        $saved++;
+      }
       $rows[] = [
         $node->id(),
         $node->getTitle(),
@@ -187,6 +202,12 @@ final class AeoHubCommands extends DrushCommands {
     }
 
     $this->output()->writeln(sprintf('Total: %d nodes scored.', count($rows)));
+    if ($save) {
+      $this->output()->writeln(sprintf('Persisted: %d scores saved (changed time preserved).', $saved));
+    }
+    else {
+      $this->output()->writeln('Dry run — pass --save to persist scores.');
+    }
   }
 
 }
