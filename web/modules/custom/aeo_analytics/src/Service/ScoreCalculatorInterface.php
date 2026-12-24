@@ -14,8 +14,8 @@ interface ScoreCalculatorInterface {
   /**
    * Calculates a score for a given node.
    *
-   * @return array{score: int, level: string, factors: array}
-   *   The score result.
+   * @return array{score: int, level: string, factors: array, scale?: string}
+   *   The score result; scale is 'faq' for nodes rated on the FAQ scale.
    */
   public function calculateNodeScore(NodeInterface $node): array;
 
