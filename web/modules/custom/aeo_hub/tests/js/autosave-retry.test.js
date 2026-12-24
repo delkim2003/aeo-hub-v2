@@ -19,9 +19,9 @@ const source = fs.readFileSync(path.join(__dirname, '../../js/autosave-retry.js'
  * Laedt das Skript mit Attrappen fuer Drupal, jQuery und DOM.
  */
 function setup(t) {
-  t.mock.timers.enable({ apis: ['setTimeout'] });
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
   const button = { classes: new Set() };
-  const state = { requests: 0, notices: [], warnings: [], messages: [], fail: true, contribError: 0, successes: 0 };
+  const state = { requests: 0, notices: [], warnings: [], messages: [], fail: true, status: 500, contribError: 0, successes: 0 };
   const ajax = {
     element: button,
     ajaxing: false,
@@ -46,7 +46,12 @@ function setup(t) {
     ajax.ajaxing = true;
     ajax.beforeSubmit([], {}, options);
     state.requests++;
-    (state.fail ? options.error : options.success)();
+    if (state.fail) {
+      options.error({ status: state.status });
+    }
+    else {
+      options.success();
+    }
   };
   // Wie Core: schon der Konstruktor blendet die Meldung ein.
   class AjaxError extends Error {
@@ -98,6 +103,63 @@ test('wiederholt nach 5, 15 und 45 Sekunden und pausiert erst dann', (t) => {
   assert.strictEqual(state.requests, 4);
   assert.strictEqual(state.contribError, 0);
 });
+
+for (const status of [401, 403]) {
+  test(`HTTP ${status} pausiert sofort ohne Retry`, (t) => {
+    const { button, send, state, tick } = setup(t);
+    state.status = status;
+    send();
+    assert.deepStrictEqual(state.notices, [
+      'Automatisch speichern pausiert: Sitzung abgelaufen oder keine Berechtigung. Kopiere deinen Text und melde dich in einem neuen Tab an, bevor du speicherst.',
+    ]);
+    tick(600000);
+    assert.strictEqual(state.requests, 1);
+    assert.strictEqual(state.notices.length, 1);
+    assert.ok(button.classes.has('is-disabled'));
+    assert.strictEqual(state.contribError, 0);
+  });
+}
+
+test('HTTP 403 waehrend der Wiederholungen beendet sie', (t) => {
+  const { send, state, tick } = setup(t);
+  send();
+  state.status = 403;
+  tick(5000);
+  assert.strictEqual(state.requests, 2);
+  assert.match(state.notices[0], /Sitzung abgelaufen/);
+  tick(600000);
+  assert.strictEqual(state.requests, 2);
+  assert.strictEqual(state.notices.length, 1);
+});
+
+for (const [status, requests] of [[500, 4], [403, 1]]) {
+  test(`nach der Pause (HTTP ${status}) startet Autosave nicht von selbst wieder`, (t) => {
+    const { button, send, state, tick } = setup(t);
+    state.status = status;
+    // Wie das Intervall von autosave_form: sendet, solange is-disabled fehlt.
+    let ticks = 0;
+    setInterval(() => {
+      ticks++;
+      if (!button.classes.has('is-disabled')) {
+        send();
+      }
+    }, 60000);
+    send();
+    // Einzeln, weil der Mock Folge-Timer erst ab dem Ende des Ticks plant.
+    [5000, 15000, 45000].forEach(tick);
+    assert.strictEqual(state.requests, requests);
+    assert.strictEqual(state.notices.length, 1);
+    // Der Server antwortet wieder, trotzdem kommt kein Request mehr.
+    state.fail = false;
+    const before = ticks;
+    tick(3600000);
+    assert.strictEqual(ticks - before, 60);
+    assert.strictEqual(state.requests, requests);
+    assert.strictEqual(state.successes, 0);
+    assert.strictEqual(state.notices.length, 1);
+    assert.ok(button.classes.has('is-disabled'));
+  });
+}
 
 test('Erfolg setzt die Zaehlung zurueck', (t) => {
   const { button, send, state, tick } = setup(t);

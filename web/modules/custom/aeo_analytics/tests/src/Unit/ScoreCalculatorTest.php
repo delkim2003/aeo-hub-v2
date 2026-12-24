@@ -1459,6 +1459,42 @@ class ScoreCalculatorTest extends TestCase {
   }
 
   /**
+   * Listen, Tabellen und Text ohne <p> vor der Antwort zaehlen als Vorlauf.
+   */
+  public function testAnswerSectionsLeadCountsAllVisibleText(): void {
+    $t = fn(int $length): string => $this->textOfLength($length);
+    $answer = '<p>' . $t(100) . '</p>';
+    // 20 Eintraege: Trenner dazwischen duerfen die Grenze nicht verschieben.
+    $items = fn(int $last): string => str_repeat("<li>{$t(20)}</li>\n", 19) . "<li>{$t($last)}</li>";
+    // Je Fall: Vorlauf und erwartete Punkte.
+    $cases = [
+      'Liste 1000' => ['<ul>' . str_repeat("<li>{$t(100)}</li>", 10) . '</ul>', 6],
+      'p 400' => ["<p>{$t(400)}</p>", 10],
+      'p 401' => ["<p>{$t(401)}</p>", 6],
+      'Liste 400' => ["<ul>\n{$items(20)}\n</ul>\n", 10],
+      'Liste 401' => ["<ul>\n{$items(21)}\n</ul>\n", 6],
+      'Tabelle 400' => ["<table><tr><td>{$t(200)}</td><td>{$t(200)}</td></tr></table>", 10],
+      'Tabelle 401' => ["<table><tr><td>{$t(200)}</td><td>{$t(201)}</td></tr></table>", 6],
+      'dl 401' => ["<dl><dt>{$t(200)}</dt><dd>{$t(201)}</dd></dl>", 6],
+      'div 400' => ["<div>{$t(400)}</div>", 10],
+      'div 401' => ["<div>{$t(401)}</div>", 6],
+      'Text ohne Tag 401' => [$t(401), 6],
+      // <p> unter 20 Zeichen: selbst keine Antwort, nur Vorlauf.
+      'gemischt 400' => ["<p>{$t(19)}</p><ul><li>{$t(181)}</li></ul><div>{$t(100)}</div>{$t(100)}", 10],
+      'gemischt 401' => ["<p>{$t(19)}</p><ul><li>{$t(181)}</li></ul><div>{$t(100)}</div>{$t(101)}", 6],
+      'Umlaute 400' => ['<ul><li>' . str_repeat('ä', 400) . '</li></ul>', 10],
+      'Umlaute 401' => ['<ul><li>' . str_repeat('ä', 401) . '</li></ul>', 6],
+      // Aufbau des letzten Abschnitts von nid 312.
+      'nid 312' => ['<ul>' . str_repeat("<li>{$t(65)}</li>\n", 10) . '</ul>', 6],
+    ];
+    foreach ($cases as $name => [$lead, $score]) {
+      $this->assertSame($score, $this->scoreFactor(str_repeat('<h2>Frage?</h2>' . $lead . $answer, 2), 'answer_sections')['score'], $name);
+      // Text NACH der Antwort ist kein Vorlauf.
+      $this->assertSame(10, $this->scoreFactor(str_repeat('<h2>Frage?</h2>' . $answer . $lead, 2), 'answer_sections')['score'], "$name danach");
+    }
+  }
+
+  /**
    * Text vor und nach einer Unterliste gehoert zum selben Eintrag.
    */
   public function testAnswerSectionsNestedEntryLength(): void {
@@ -1577,8 +1613,8 @@ class ScoreCalculatorTest extends TestCase {
     foreach ($cases as $name => [$body, $tooLong]) {
       $as = $this->scoreFactor($body, 'answer_sections');
       $this->assertSame($tooLong, $as['detail']['too_long'], $name);
-      $this->assertStringStartsWith('1 von 2 Überschriften haben eine direkte Antwort; 1 weitere ', $as['tips'][0], $name);
-      $this->assertSame($tooLong === 1, str_contains($as['tips'][0], 'zu lange Antwort'), $name);
+      $this->assertStringStartsWith('1 von 2 Überschriften haben eine direkte Antwort; 1 weitere Antwort ', $as['tips'][0], $name);
+      $this->assertSame($tooLong === 1, str_contains($as['tips'][0], 'ist zu lang'), $name);
     }
     // Ohne near/partial bleibt der allgemeine Tipp.
     $this->assertStringStartsWith('Platziere direkt', $this->scoreFactor($h2 . $p(100) . $h2, 'answer_sections')['tips'][0]);
