@@ -122,6 +122,15 @@ function aeo_hub_update_8001(): void {
  * Fixes ASCII transliterations in AEO answers.
  */
 function aeo_hub_update_8002(mixed &$sandbox): void {
+  $replacements = [
+    'Gewaesser' => 'Gewässer',
+    'gewaesser' => 'gewässer',
+    'Schluessel' => 'Schlüssel',
+    'schluessel' => 'schlüssel',
+    'praezise' => 'präzise',
+    'sorgfaeltige' => 'sorgfältige',
+    'Sorgfaeltige' => 'Sorgfältige',
+  ];
   $fixed = 0;
   $id_query = \Drupal::entityQuery('node')
     ->accessCheck(FALSE)
@@ -140,22 +149,26 @@ function aeo_hub_update_8002(mixed &$sandbox): void {
       if (!is_string($value) || $value === '') {
         continue;
       }
-      $newValue = str_replace('Gewaesser', 'Gewässer', $value);
-      $newValue = str_replace('gewaesser', 'gewässer', $newValue);
-      $newValue = str_replace('Schluessel', 'Schlüssel', $newValue);
-      $newValue = str_replace('schluessel', 'schlüssel', $newValue);
-      $newValue = str_replace('praezise', 'präzise', $newValue);
-      $newValue = str_replace('sorgfaeltige', 'sorgfältige', $newValue);
-      $newValue = str_replace('Sorgfaeltige', 'Sorgfältige', $newValue);
+      $newValue = strtr($value, $replacements);
       if ($newValue !== $value) {
         $node->set('field_aeo_answer', ['value' => $newValue]);
         $node->save();
         $fixed++;
       }
     }
+
+    // Post-Condition (Vorfall 16.11.2026): frisch aus der DB gegenlesen.
+    $storage->resetCache($nids);
+    foreach ($storage->loadMultiple($nids) as $node) {
+      $value = $node instanceof NodeInterface ? (string) $node->get('field_aeo_answer')->value : '';
+      if (strtr($value, $replacements) !== $value) {
+        throw new \RuntimeException('update_8002: AEO-Antwort von Node ' . $node->id() . ' nicht korrigiert.');
+      }
+    }
   }
 
   $sandbox['results']['fixed'] = $fixed;
+  $sandbox['#finished'] = 1;
 }
 
 /**

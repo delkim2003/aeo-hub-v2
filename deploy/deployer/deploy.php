@@ -495,11 +495,16 @@ task('patch:record', function () {
 })->desc('Erfasst das Deploy automatisch in der Patchhistorie (aeo_deploy_log)');
 
 function db_restore_hint(): void {
-    $latestDump = trim((string) run("ls -t ~/backup_web_pre_*.sql 2>/dev/null | head -1 || true"));
+    // dump:pre erzeugt backup_web_pre_<Ymd_His>.sql. [0-9] haelt fremde Dumps wie
+    // backup_web_pre_restore_* draussen: der IST-Dump aus dem Runbook waere sonst
+    // der juengste Treffer und wuerde den kaputten Stand zurueckspielen (R3).
+    $latestDump = trim((string) run("ls -t ~/backup_web_pre_[0-9]*.sql 2>/dev/null | head -1 || true"));
+    $php = '~/bin/php vendor/drush/drush/drush.php';
     writeln("DB-HINWEIS: Code-Stand ALT, DB-Stand NEU (kein automatisches Restore).");
     if ($latestDump !== '') {
         writeln("DB-RESTORE nur bei sichtbarer Schema-Inkompatibilitaet (SQL-Fehler), manuell:");
-        writeln("  cd <deploy_path>/current && ~/bin/php vendor/drush/drush/drush.php sql:cli < {$latestDump}");
+        writeln("  Vorher IST-Stand sichern und Zeitstempel pruefen (deploy/deployer/runbook.md §5).");
+        writeln('  cd ' . get('deploy_path') . "/current && {$php} sql:query --file={$latestDump} && {$php} cr");
     } else {
         writeln("KEIN pre-Deploy-Dump gefunden — DB-Restore nicht moeglich!");
     }

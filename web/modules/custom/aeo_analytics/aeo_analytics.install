@@ -100,6 +100,7 @@ function aeo_analytics_update_8001(&$sandbox): void {
   $storage = \Drupal::entityTypeManager()->getStorage('node');
   $nodes = $storage->loadMultiple($ids);
 
+  $expected = [];
   foreach ($nodes as $node) {
     if (!$node instanceof NodeInterface) {
       continue;
@@ -111,6 +112,7 @@ function aeo_analytics_update_8001(&$sandbox): void {
         $scoreData = \Drupal::service('aeo_analytics.score_calculator')
           ->calculateNodeScore($node);
         $node->set('field_aeo_score', (int) $scoreData['score']);
+        $expected[$node->id()]['field_aeo_score'] = NULL;
       }
       catch (\Throwable $e) {
         \Drupal::logger('aeo_analytics')->warning(
@@ -128,10 +130,25 @@ function aeo_analytics_update_8001(&$sandbox): void {
       else {
         $node->set('moderation_state', 'draft');
       }
+      $expected[$node->id()]['moderation_state'] = $node->isPublished() ? 'published' : 'draft';
     }
 
     $node->save();
-    $sandbox['current']++;
+  }
+  // Ganzen Block zaehlen: ein zwischenzeitlich geloeschter Node haelt den
+  // Batch sonst endlos an.
+  $sandbox['current'] += count($ids);
+
+  // Post-Condition je Block. Der Score wird beim Speichern neu berechnet, daher
+  // zaehlt hier nur, dass er gesetzt ist (NULL).
+  $storage->resetCache($ids);
+  foreach ($storage->loadMultiple(array_keys($expected)) as $nid => $node) {
+    foreach ($expected[$nid] as $field_name => $value) {
+      $actual = $node instanceof NodeInterface ? $node->get($field_name)->value : NULL;
+      if ($actual === NULL || ($value !== NULL && $actual !== $value)) {
+        throw new \RuntimeException('update_8001: ' . $field_name . ' von Node ' . $nid . ' nicht gespeichert.');
+      }
+    }
   }
 
   $sandbox['#finished'] = ($sandbox['total'] > 0)
@@ -177,8 +194,11 @@ function aeo_analytics_uninstall(): void {
  * Restore chat log from backup if main table was lost.
  *
  * Call with: drush updb --entity-updates.
+ *
+ * @param mixed $sandbox
+ *   Der Update-Sandbox-Zustand.
  */
-function aeo_analytics_update_8005(): void {
+function aeo_analytics_update_8005(mixed &$sandbox): void {
   $db = \Drupal::database();
   $schema = $db->schema();
 
@@ -206,6 +226,12 @@ function aeo_analytics_update_8005(): void {
   $db->query("INSERT INTO {aeo_chat_log} SELECT * FROM {{$latest_backup}}");
 
   $count = (int) $db->select('aeo_chat_log')->countQuery()->execute()->fetchField();
+  // Post-Condition: die Zieltabelle war leer, muss also dem Backup entsprechen.
+  $backup_count = (int) $db->query("SELECT COUNT(*) FROM {{$latest_backup}}")->fetchField();
+  if ($count !== $backup_count) {
+    throw new \RuntimeException("update_8005: {$count} von {$backup_count} Zeilen aus {$latest_backup} wiederhergestellt.");
+  }
+  $sandbox['#finished'] = 1;
   \Drupal::logger('aeo_analytics')->notice(
     'Restored @count rows from @backup.',
     ['@count' => $count, '@backup' => $latest_backup]

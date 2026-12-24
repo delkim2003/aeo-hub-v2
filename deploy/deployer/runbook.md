@@ -72,7 +72,7 @@ curl -s -o /dev/null -w '%{http_code}' https://schnuere.watercraft-fishing.com/d
 curl -s -o /dev/null -w '%{http_code}' https://www.watercraft-fishing.com/llms.txt
 ```
 
-Abweichung = sofort Status prüfen (§1), ggf. erneut rollback oder §4 (DB-Restore).
+Abweichung = sofort Status prüfen (§1), ggf. erneut rollback oder §5 (DB-Restore).
 
 ---
 
@@ -110,17 +110,23 @@ Ablauf:
 ### 5a. IST-Dump sichern
 
 ```bash
-cd ~/web/_deploy/current && ~/bin/php vendor/drush/drush/drush.php sql:dump --result-file=~/backup_web_pre_restore_$(date +%Y%m%d_%H%M%S).sql
+cd ~/web/_deploy/current && ~/bin/php vendor/drush/drush/drush.php sql:dump --result-file=~/backup_web_ist_$(date +%Y%m%d_%H%M%S).sql
 ```
+
+Der IST-Dump heißt bewusst `backup_web_ist_*`, nicht `backup_web_pre_*`: So zählt er
+nicht zur 5er-Rotation und wird nie als Restore-Quelle vorgeschlagen. Er wird deshalb
+auch nicht automatisch gelöscht — nach erfolgreichem Restore von Hand entfernen (Quota).
 
 ### 5b. Wiederherstellungs-Dump wählen
 
+Die Pipeline (`dump:pre`) erzeugt `~/backup_web_pre_<JJJJMMTT_HHMMSS>.sql`.
+
 ```bash
-ls -lt ~/backup_web_*
+ls -lt ~/backup_web_pre_[0-9]*.sql
 ```
 
-Kriterium: jüngster Dump VOR dem fehlgeschlagenen Lauf (nicht der IST-Dump von 5a).
-Die Liste zeigt alle Backups chronologisch; den zeitlich passenden wählen.
+Kriterium: jüngster Dump VOR dem fehlgeschlagenen Lauf. Der Zeitstempel im Namen ist
+der Start des Dumps, unmittelbar vor dem Switch.
 
 ### 5c. Restore
 

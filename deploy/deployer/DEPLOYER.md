@@ -57,7 +57,7 @@ Der Rollback-Task:
 6. Entfernt den Lock.
 
 **Achtung:** Ein Rollback setzt NUR den Code zurück. Die Datenbank wird NICHT
-automatisch zurückgerollt — DB-Restore nur manuell nach Runbook (§4).
+automatisch zurückgerollt — DB-Restore nur manuell nach Runbook (§5).
 
 ## Fehlschlag
 
