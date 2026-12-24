@@ -199,17 +199,17 @@ display:
       display_extenders:
         metatag_display_extender:
           metatags:
-            title: 'Produkte | [site:name]'
-            description: 'Produkte — AEO Hub: AEO-optimierte Produktbeschreibungen mit Schema.org-Integration für bessere KI-Sichtbarkeit.'
-            og_title: 'Produkte | [site:name]'
-            og_description: 'Produkte — AEO Hub: AEO-optimierte Produktbeschreibungen mit Schema.org-Integration für bessere KI-Sichtbarkeit.'
+            title: 'Alle Produkte | Watercraft'
+            description: 'Der komplette Watercraft-Katalog: Boilies, Wafter, Pop-Ups, Pellets, Ruten, Schnüre und Zubehör fürs Karpfenangeln – alle Produkte im Überblick.'
+            og_title: 'Alle Produkte | Watercraft'
+            og_description: 'Der komplette Watercraft-Katalog: Boilies, Wafter, Pop-Ups, Pellets, Ruten, Schnüre und Zubehör fürs Karpfenangeln – alle Produkte im Überblick.'
             og_type: website
             og_image: /themes/custom/aeo_theme/ref/hero-sunset.webp
             og_image_width: '1200'
             og_image_height: '630'
             twitter_cards_type: summary_large_image
-            twitter_cards_title: 'Produkte | [site:name]'
-            twitter_cards_description: 'Produkte — AEO Hub: AEO-optimierte Produktbeschreibungen mit Schema.org-Integration für bessere KI-Sichtbarkeit.'
+            twitter_cards_title: 'Alle Produkte | Watercraft'
+            twitter_cards_description: 'Der komplette Watercraft-Katalog: Boilies, Wafter, Pop-Ups, Pellets, Ruten, Schnüre und Zubehör fürs Karpfenangeln – alle Produkte im Überblick.'
             twitter_cards_image: /themes/custom/aeo_theme/ref/hero-sunset.webp
       path: /produkte/alle
       menu:

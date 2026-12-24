@@ -200,17 +200,17 @@ display:
       display_extenders:
         metatag_display_extender:
           metatags:
-            title: 'Videos | [site:name]'
-            description: 'Videos — AEO Hub: Video-Inhalte zu KI-Sichtbarkeit, Answer Engine Optimization (AEO) und Generative Engine Optimization (GEO).'
-            og_title: 'Videos | [site:name]'
-            og_description: 'Videos — AEO Hub: Video-Inhalte zu KI-Sichtbarkeit, Answer Engine Optimization (AEO) und Generative Engine Optimization (GEO).'
+            title: 'Videos | Watercraft'
+            description: 'Videotipps zum Karpfenangeln mit Watercraft: Boilie-Präsentation, Rig-Setups, Futtertaktik und mehr zum Nachmachen.'
+            og_title: 'Videos | Watercraft'
+            og_description: 'Videotipps zum Karpfenangeln mit Watercraft: Boilie-Präsentation, Rig-Setups, Futtertaktik und mehr zum Nachmachen.'
             og_type: website
             og_image: /themes/custom/aeo_theme/ref/hero-sunset.webp
             og_image_width: '1200'
             og_image_height: '630'
             twitter_cards_type: summary_large_image
-            twitter_cards_title: 'Videos | [site:name]'
-            twitter_cards_description: 'Videos — AEO Hub: Video-Inhalte zu KI-Sichtbarkeit, Answer Engine Optimization (AEO) und Generative Engine Optimization (GEO).'
+            twitter_cards_title: 'Videos | Watercraft'
+            twitter_cards_description: 'Videotipps zum Karpfenangeln mit Watercraft: Boilie-Präsentation, Rig-Setups, Futtertaktik und mehr zum Nachmachen.'
             twitter_cards_image: /themes/custom/aeo_theme/ref/hero-sunset.webp
       path: /videos
       menu:

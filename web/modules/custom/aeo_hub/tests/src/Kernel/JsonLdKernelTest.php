@@ -177,6 +177,64 @@ final class JsonLdKernelTest extends KernelTestBase {
   }
 
   /**
+   * Produkt: Canonical, url, mainEntityOfPage und Offer zeigen auf den Shop.
+   */
+  public function testProductCanonicalIsShopUrl(): void {
+    $node = $this->createProductInHub('shop.watercraft-fishing.com', 'boilies-caribbean-dream');
+    $expected = 'https://shop.watercraft-fishing.com/products/boilies-caribbean-dream';
+
+    $this->assertSame($expected, _aeo_multihub_get_canonical_url($node));
+    $jsonLd = \Drupal::service('aeo_hub.jsonld_generator')->generateProductJsonLd($node);
+    $this->assertSame($expected, $jsonLd['url']);
+    $this->assertSame($expected, $jsonLd['mainEntityOfPage']);
+    $this->assertSame($expected, $jsonLd['offers']['url']);
+  }
+
+  /**
+   * Produkt ohne Handle oder Shop-Domain: Canonical bleibt auf dem Heimat-Hub.
+   */
+  #[DataProvider('incompleteShopDataProvider')]
+  public function testProductCanonicalFallsBackToHub(string $shopDomain, string $handle): void {
+    $node = $this->createProductInHub($shopDomain, $handle);
+
+    $this->assertSame(
+      'https://boilies.watercraft-fishing.com/node/' . $node->id(),
+      _aeo_multihub_get_canonical_url($node),
+    );
+    $jsonLd = \Drupal::service('aeo_hub.jsonld_generator')->generateProductJsonLd($node);
+    $this->assertNotEmpty($jsonLd);
+    $this->assertArrayNotHasKey('url', $jsonLd);
+    $this->assertArrayNotHasKey('mainEntityOfPage', $jsonLd);
+  }
+
+  /**
+   * Unvollstaendige Shop-Daten.
+   *
+   * @return array<string, array{string, string}>
+   *   Shop-Domain und Handle.
+   */
+  public static function incompleteShopDataProvider(): array {
+    return [
+      'ohne Handle' => ['shop.watercraft-fishing.com', ''],
+      'ohne Shop-Domain' => ['', 'boilies-caribbean-dream'],
+    ];
+  }
+
+  /**
+   * Andere Node-Typen behalten den Hub-Canonical.
+   */
+  public function testBlogCanonicalStaysOnHub(): void {
+    $node = Node::create(['type' => 'blog', 'title' => 'Canonical-Test']);
+    $node->save();
+
+    $this->assertSame('', _aeo_multihub_get_product_shop_url($node));
+    $this->assertSame(
+      'https://www.watercraft-fishing.com/node/' . $node->id(),
+      _aeo_multihub_get_canonical_url($node),
+    );
+  }
+
+  /**
    * Kuerzung auf 500 Zeichen: wird an Wortgrenze geschnitten, nicht mitten im Wort.
    */
   public function testProductJsonLdDescriptionTruncatedAtWordBoundary(): void {
@@ -301,6 +359,26 @@ final class JsonLdKernelTest extends KernelTestBase {
       '@type' => 'Organization',
       '@id' => 'https://www.watercraft-fishing.com/#org',
     ], $graph[0]['publisher']);
+  }
+
+  /**
+   * Legt einen Boilies-Hub und ein Produkt darin an.
+   */
+  private function createProductInHub(string $shopDomain, string $handle): Node {
+    \Drupal::entityTypeManager()->getStorage('aeo_hub')->create([
+      'hub_id' => 'boilies',
+      'hub_name' => 'Boilies',
+      'subdomain' => 'boilies',
+      'shopify_domain' => $shopDomain,
+    ])->save();
+    $node = Node::create([
+      'type' => 'product',
+      'title' => 'Boilies Caribbean Dream',
+      'field_shopify_handle' => $handle,
+      'field_hub_reference' => 'boilies',
+    ]);
+    $node->save();
+    return $node;
   }
 
   /**
