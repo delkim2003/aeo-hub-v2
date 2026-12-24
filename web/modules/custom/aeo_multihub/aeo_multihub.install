@@ -2863,3 +2863,127 @@ function aeo_multihub_update_8039(&$sandbox): void {
   }
   $sandbox['#finished'] = 1;
 }
+
+/**
+ * Zaehlt doppelt kodierte Umlaute ('Ã'-Reste) in den Abschnitts-Texten.
+ *
+ * Liest frisch ueber die Entity-API und vergleicht byte-genau in PHP. Ein
+ * SQL-LIKE '%Ã%' taugt nicht als Beweis: unter utf8mb4_general_ci ist Ã = A,
+ * es trifft also jeden Text mit einem 'a'.
+ *
+ * @param array<int|string> $ids
+ *   Paragraph-IDs.
+ * @param string[] $field_names
+ *   Zu pruefende Textfelder.
+ *
+ * @return array<string, int>
+ *   Feldname => Anzahl betroffener Werte (nur Felder mit Treffern).
+ */
+function _aeo_multihub_count_mojibake(array $ids, array $field_names): array {
+  $storage = \Drupal::entityTypeManager()->getStorage('paragraph');
+  $counts = [];
+  foreach (array_chunk($ids, 50) as $chunk) {
+    $storage->resetCache($chunk);
+    foreach ($storage->loadMultiple($chunk) as $paragraph) {
+      if (!$paragraph instanceof ContentEntityInterface) {
+        continue;
+      }
+      foreach (array_keys($paragraph->getTranslationLanguages()) as $langcode) {
+        $translation = $paragraph->getTranslation($langcode);
+        foreach ($field_names as $field_name) {
+          if ($translation->hasField($field_name) && str_contains((string) $translation->get($field_name)->value, 'Ã')) {
+            $counts[$field_name] = ($counts[$field_name] ?? 0) + 1;
+          }
+        }
+      }
+    }
+  }
+  return $counts;
+}
+
+/**
+ * Doppelt kodierte Umlaute in den Startseiten-Abschnitten reparieren.
+ *
+ * @param array<string, mixed> $sandbox
+ *   The update sandbox.
+ *
+ * @return string
+ *   The update result message.
+ */
+function aeo_multihub_update_8040(&$sandbox): string {
+  $field_names = ['field_section_eyebrow', 'field_section_subtitle', 'field_section_title'];
+  $storage = \Drupal::entityTypeManager()->getStorage('paragraph');
+
+  if (!isset($sandbox['ids'])) {
+    foreach ($field_names as $field_name) {
+      if (FieldStorageConfig::loadByName('paragraph', $field_name) === NULL) {
+        throw new \RuntimeException("update_8040: {$field_name} fehlt (8032).");
+      }
+    }
+    $query = $storage->getQuery()->accessCheck(FALSE);
+    $filled = $query->orConditionGroup();
+    foreach ($field_names as $field_name) {
+      $filled->exists($field_name);
+    }
+    $sandbox['ids'] = array_values($query->condition($filled)->sort('id')->execute());
+    $sandbox['position'] = 0;
+    $sandbox['before'] = array_sum(_aeo_multihub_count_mojibake($sandbox['ids'], $field_names));
+  }
+
+  // Die UTF-8-Folgebytes von Ä/Ö/Ü/ß liegen in 0x80-0x9F: als Windows-1252
+  // gelesen werden daraus sichtbare Zeichen, als ISO-8859-1 Steuerzeichen.
+  $map = [
+    'Ã¤' => 'ä',
+    'Ã¶' => 'ö',
+    'Ã¼' => 'ü',
+    'Ã„' => 'Ä',
+    'Ã–' => 'Ö',
+    'Ãœ' => 'Ü',
+    'ÃŸ' => 'ß',
+    "Ã\u{84}" => 'Ä',
+    "Ã\u{96}" => 'Ö',
+    "Ã\u{9C}" => 'Ü',
+    "Ã\u{9F}" => 'ß',
+  ];
+  $batch = array_slice($sandbox['ids'], $sandbox['position'], 50);
+  foreach ($storage->loadMultiple($batch) as $paragraph) {
+    if (!$paragraph instanceof ContentEntityInterface) {
+      continue;
+    }
+    $changed = FALSE;
+    foreach (array_keys($paragraph->getTranslationLanguages()) as $langcode) {
+      $translation = $paragraph->getTranslation($langcode);
+      foreach ($field_names as $field_name) {
+        if (!$translation->hasField($field_name)) {
+          continue;
+        }
+        $value = (string) $translation->get($field_name)->value;
+        $fixed = strtr($value, $map);
+        if ($fixed !== $value) {
+          $translation->set($field_name, $fixed);
+          $changed = TRUE;
+        }
+      }
+    }
+    // Ohne neue Revision speichern: die Hubs verweisen auf die Revisions-ID.
+    if ($changed) {
+      $paragraph->save();
+    }
+  }
+  $sandbox['position'] += count($batch);
+
+  $total = count($sandbox['ids']);
+  if ($sandbox['position'] < $total) {
+    $sandbox['#finished'] = $sandbox['position'] / $total;
+    return '';
+  }
+
+  // Post-Condition: kein Rest mehr, frisch aus der DB gelesen.
+  $left = _aeo_multihub_count_mojibake($sandbox['ids'], $field_names);
+  if ($left !== []) {
+    throw new \RuntimeException('update_8040: Umlaut-Reste nach der Reparatur: ' . json_encode($left) . '.');
+  }
+  $sandbox['#finished'] = 1;
+
+  return "Kaputte Umlaute in Startseiten-Abschnitten: vorher {$sandbox['before']}, nachher 0 ({$total} Abschnitte geprueft).";
+}

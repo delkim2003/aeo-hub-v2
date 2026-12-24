@@ -11,6 +11,7 @@ use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
+use Drupal\paragraphs\Entity\Paragraph;
 
 /**
  * Update-Hooks nach abgebrochenem Lauf und vor drohendem Datenverlust.
@@ -292,6 +293,50 @@ final class UpdateHooksKernelTest extends KernelTestBase {
     // Die Post-Condition erkennt einen abweichenden DB-Wert.
     $this->expectException(\RuntimeException::class);
     _aeo_multihub_assert_hub_values('test', ['default' => ['shopify_domain' => 'falsch.example']]);
+  }
+
+  /**
+   * Hook 8040: repariert doppelt kodierte Umlaute ueber mehrere Batches.
+   */
+  public function testUpdate8040RepairsUmlauts(): void {
+    $sandbox = [];
+    aeo_multihub_update_8032($sandbox);
+    // 50 saubere Abschnitte fuellen den ersten Batch.
+    for ($i = 0; $i < 50; $i++) {
+      Paragraph::create(['type' => 'frontpage_section', 'field_section_title' => 'März am Ufer'])->save();
+    }
+    $broken = Paragraph::create([
+      'type' => 'frontpage_section',
+      'field_section_eyebrow' => 'MANUFAKTUR-QUALITÃ„T Ã–L ÃœBER',
+      'field_section_title' => 'MÃ¤rz',
+      'field_section_subtitle' => "geprÃ¼ft, wasserlÃ¶slich, groÃŸ, Ã\u{84}Ã\u{96}Ã\u{9C}Ã\u{9F}",
+    ]);
+    $broken->save();
+    $revision_id = $broken->getRevisionId();
+
+    $sandbox = [];
+    aeo_multihub_update_8040($sandbox);
+    $this->assertLessThan(1, $sandbox['#finished']);
+    $message = aeo_multihub_update_8040($sandbox);
+    $this->assertSame(1, $sandbox['#finished']);
+    $this->assertStringContainsString('vorher 3, nachher 0 (51 ', $message);
+
+    $fixed = $this->container->get('entity_type.manager')->getStorage('paragraph')->loadUnchanged($broken->id());
+    $this->assertSame('März', $fixed->get('field_section_title')->value);
+    $this->assertSame('MANUFAKTUR-QUALITÄT ÖL ÜBER', $fixed->get('field_section_eyebrow')->value);
+    $this->assertSame('geprüft, wasserlöslich, groß, ÄÖÜß', $fixed->get('field_section_subtitle')->value);
+    $this->assertSame($revision_id, $fixed->getRevisionId());
+    $this->assertSame('März am Ufer', Paragraph::load(1)->get('field_section_title')->value);
+  }
+
+  /**
+   * Hook 8040: ein nicht zuordenbarer Rest bricht das Update ab.
+   */
+  public function testUpdate8040StopsOnUnknownLeftovers(): void {
+    $sandbox = [];
+    aeo_multihub_update_8032($sandbox);
+    Paragraph::create(['type' => 'frontpage_section', 'field_section_title' => 'CafÃ©'])->save();
+    $this->assertStringContainsString('{"field_section_title":1}', $this->runExpectingAbort('aeo_multihub_update_8040'));
   }
 
 }
