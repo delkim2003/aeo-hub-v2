@@ -929,4 +929,226 @@ class ScoreCalculatorTest extends TestCase {
     $this->assertEquals(15, $headings['score']);
   }
 
+  /**
+   * Coverage: Faktor titelbild (max 2) — vorher komplett ungetestet.
+   */
+  public function testTitleImageFactorLevels(): void {
+    $config = $this->createMock(ImmutableConfig::class);
+    $config->method('get')->willReturnMap([
+      ['score_threshold_green', NULL, NULL],
+      ['score_threshold_yellow', NULL, NULL],
+    ]);
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
+
+    // Mit Alt-Text: 2 Punkte.
+    $imgAlt = new class {
+      /**
+       *
+       */
+      public function count(): int {
+        return 1;
+      }
+
+      /**
+       *
+       */
+      public function first(): object {
+        return new class {
+          /**
+           *
+           */
+          public function getValue(): array {
+            return ['alt' => 'Boilies im Winter'];
+          }
+        };
+      }
+    };
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('label')->willReturn('Test');
+    $node->method('hasField')->willReturnCallback(
+      fn(string $f): bool => in_array($f, ['body', 'field_image'], TRUE)
+    );
+    $node->method('get')->willReturnCallback(fn(string $f): object => $f === 'field_image' ? $imgAlt : $this->emptyBody());
+    $result = $calc->calculateNodeScore($node);
+    $factor = $this->findFactor($result, 'titelbild');
+    $this->assertEquals(2, $factor['score']);
+
+    // Ohne Alt-Text: 1 Punkt.
+    $imgNoAlt = new class {
+      /**
+       *
+       */
+      public function count(): int {
+        return 1;
+      }
+
+      /**
+       *
+       */
+      public function first(): object {
+        return new class {
+          /**
+           *
+           */
+          public function getValue(): array {
+            return ['alt' => ''];
+          }
+        };
+      }
+    };
+    $node2 = $this->createMock(NodeInterface::class);
+    $node2->method('label')->willReturn('Test');
+    $node2->method('hasField')->willReturnCallback(
+      fn(string $f): bool => in_array($f, ['body', 'field_image'], TRUE)
+    );
+    $node2->method('get')->willReturnCallback(fn(string $f): object => $f === 'field_image' ? $imgNoAlt : $this->emptyBody());
+    $result2 = $calc->calculateNodeScore($node2);
+    $factor2 = $this->findFactor($result2, 'titelbild');
+    $this->assertEquals(1, $factor2['score']);
+
+    // Kein field_image: 0 Punkte.
+    $node3 = $this->createMock(NodeInterface::class);
+    $node3->method('label')->willReturn('Test');
+    $node3->method('hasField')->willReturnCallback(fn(string $f): bool => $f === 'body');
+    $node3->method('get')->willReturnCallback(fn(string $f): object => $this->emptyBody());
+    $result3 = $calc->calculateNodeScore($node3);
+    $factor3 = $this->findFactor($result3, 'titelbild');
+    $this->assertEquals(0, $factor3['score']);
+  }
+
+  /**
+   * Coverage: Faktor products (max 3) — vorher komplett ungetestet.
+   */
+  public function testProductsFactorLevels(): void {
+    $config = $this->createMock(ImmutableConfig::class);
+    $config->method('get')->willReturnMap([
+      ['score_threshold_green', NULL, NULL],
+      ['score_threshold_yellow', NULL, NULL],
+    ]);
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
+
+    // Paragraph mit field_products: 3 Punkte.
+    $productsField = new class {
+      /**
+       *
+       */
+      public function isEmpty(): bool {
+        return FALSE;
+      }
+
+      /**
+       *
+       */
+      public function count(): int {
+        return 1;
+      }
+    };
+    $embed = new class($productsField) {
+      /**
+       *
+       */
+      public function __construct(private object $pf) {}
+
+      /**
+       *
+       */
+      public function hasField(string $f): bool {
+        return $f === 'field_products';
+      }
+
+      /**
+       *
+       */
+      public function get(string $f): object {
+        return $this->pf;
+      }
+    };
+    $embeds = new class($embed) {
+      /**
+       *
+       */
+      public function __construct(private object $e) {}
+
+      /**
+       *
+       */
+      public function referencedEntities(): array {
+        return [$this->e];
+      }
+    };
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('label')->willReturn('Test');
+    $node->method('hasField')->willReturnCallback(
+      fn(string $f): bool => in_array($f, ['body', 'field_product_embeds'], TRUE)
+    );
+    $node->method('get')->willReturnCallback(fn(string $f): object => $f === 'field_product_embeds' ? $embeds : $this->emptyBody());
+    $result = $calc->calculateNodeScore($node);
+    $factor = $this->findFactor($result, 'products');
+    $this->assertEquals(3, $factor['score']);
+
+    // Kein field_product_embeds: 0 Punkte.
+    $node2 = $this->createMock(NodeInterface::class);
+    $node2->method('label')->willReturn('Test');
+    $node2->method('hasField')->willReturnCallback(fn(string $f): bool => $f === 'body');
+    $node2->method('get')->willReturnCallback(fn(string $f): object => $this->emptyBody());
+    $result2 = $calc->calculateNodeScore($node2);
+    $factor2 = $this->findFactor($result2, 'products');
+    $this->assertEquals(0, $factor2['score']);
+  }
+
+  /**
+   * Regression 24.12.2026: H3/H4 + div-Wrapper in answer_sections.
+   *
+   * Vorher zaehlten H3-Antworten 0 Punkte und Antworten in <div>-Wrapper
+   * wurden nicht erkannt.
+   */
+  public function testAnswerSectionsH3AndDivWrapper(): void {
+    $config = $this->createMock(ImmutableConfig::class);
+    $config->method('get')->willReturnMap([
+      ['score_threshold_green', NULL, NULL],
+      ['score_threshold_yellow', NULL, NULL],
+    ]);
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
+
+    $p1 = '<p>Antwort Text mit mindestens zwanzig Zeichen.</p>';
+    $p2 = '<p>Zweite Antwort ist auch lang genug hier.</p>';
+    $body = '<h3>Frage eins?</h3><div>' . $p1 . '</div>'
+      . '<h3>Frage zwei?</h3>' . $p2;
+    $bodyField = new class($body) {
+      /**
+       *
+       */
+      public function __construct(public string $value) {}
+    };
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('label')->willReturn('Test');
+    $node->method('hasField')->willReturnCallback(fn(string $f): bool => $f === 'body');
+    $node->method('get')->willReturnCallback(fn(string $f): object => $bodyField);
+
+    $calc = new ScoreCalculator($configFactory, new RequestStack());
+    $result = $calc->calculateNodeScore($node);
+    $as = $this->findFactor($result, 'answer_sections');
+
+    // H3 + div-Wrapper und H3 + <p> direkt: beide Antworten erkannt.
+    $this->assertEquals(2, $as['detail']['direct']);
+    $this->assertEquals(10, $as['score']);
+  }
+
+  /**
+   * Returns an empty body field stub for node mocks.
+   */
+  private function emptyBody(): object {
+    return new class {
+      /**
+       *
+       */
+      public string $value = '';
+    };
+  }
+
 }

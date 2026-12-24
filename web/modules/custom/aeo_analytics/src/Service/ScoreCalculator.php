@@ -74,7 +74,11 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
 
     $this->bodyParse = [
       'raw' => $bodyHtml,
-      'plain' => trim(strip_tags($bodyHtml)),
+      // Entities dekodieren (&nbsp; etc.): CKEditor erzeugt Blindtext-Paragraphen
+      // aus Entities, die strip_tags ueberleben und sonst als Antwort/Woerter
+      // gezaehlt werden (Re-Audit 24.12.2026). U+00A0 -> normales Leerzeichen,
+      // damit \S+ und trim korrekt zaehlen.
+      'plain' => trim(str_replace("\xC2\xA0", ' ', html_entity_decode(strip_tags($bodyHtml), ENT_QUOTES | ENT_HTML5, 'UTF-8'))),
       'h2_full' => $h2Full,
       'h2_inner' => $h2Inner,
       'h3_count' => count($h3[1]),
@@ -386,7 +390,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       if (preg_match('/<p[^>]*>(.*?)<\/p>/is', $after, $pm, PREG_OFFSET_CAPTURE)) {
         $beforeP = substr($after, 0, $pm[0][1]);
         if (!preg_match('/<h[2-4][^>]*>/i', $beforeP)) {
-          $pText = trim(strip_tags($pm[1][0]));
+          // Entities dekodieren wie in parseBody(): &nbsp;-Blindtext zaehlt sonst
+          // als Antwort (Re-Audit 24.12.2026).
+          $pText = trim(str_replace("\xC2\xA0", ' ', html_entity_decode(strip_tags($pm[1][0]), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
           // Nur echter Text ab 20 Zeichen zaehlt als direkte Antwort.
           // Ein leeres <p> mit nur einem Bild ist KEINE Antwort.
           // 20-400 Zeichen: volle Anerkennung; 401-800: halbe (die Antwort

@@ -363,7 +363,7 @@ final class TeamerDashboardController extends ControllerBase {
       /** @var \Drupal\node\NodeInterface $node */
       $score = $calc->calculateNodeScore($node);
       $f = $score['factors'];
-      $color = $score['score'] >= 70 ? '#06D6A0' : ($score['score'] >= 40 ? '#FFD93D' : '#FF6B6B');
+      $color = $this->scoreColor((int) $score['score']);
 
       $rows[] = [
         $node->toLink()->toString(),
@@ -394,6 +394,21 @@ final class TeamerDashboardController extends ControllerBase {
   }
 
   /**
+   * Returns the traffic-light color for a score from config thresholds.
+   *
+   * Re-Audit 24.12.2026: vorher hardcodierte 70/40 an zwei Stellen — bei
+   * einer Schwellen-Aenderung in aeo_hub.settings wies die Ampel ab.
+   */
+  private function scoreColor(int $score): string {
+    $config = $this->config('aeo_hub.settings');
+    $greenCfg = $config->get('score_threshold_green');
+    $yellowCfg = $config->get('score_threshold_yellow');
+    $green = is_numeric($greenCfg) ? (int) $greenCfg : 70;
+    $yellow = is_numeric($yellowCfg) ? (int) $yellowCfg : 40;
+    return $score >= $green ? '#06D6A0' : ($score >= $yellow ? '#FFD93D' : '#FF6B6B');
+  }
+
+  /**
    * Builds a KPI card render array.
    */
   protected function kpiCard(string $label, $value, string $color): array {
@@ -401,7 +416,7 @@ final class TeamerDashboardController extends ControllerBase {
         ? (int) explode('/', $value)[0]
         : (int) $value;
 
-    $scoreColor = $numericValue >= 70 ? '#06D6A0' : ($numericValue >= 40 ? '#FFD93D' : '#FF6B6B');
+    $scoreColor = $this->scoreColor($numericValue);
 
     $textColor = is_string($value) && str_contains($value, '/') ? $scoreColor : $color;
 
