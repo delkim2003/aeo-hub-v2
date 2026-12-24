@@ -975,6 +975,11 @@ if ($key = getenv('[REDACTED]')) {
 // AEO Hub LLM-Config (Modelle — deploy-fest, ueberlebt config:import; Keys weiterhin aus .env)
 $config['aeo_hub.settings']['chat_model'] = 'z-ai/glm-5.3';
 $config['aeo_hub.settings']['chat_max_tokens'] = 4000;
+// Chat-Budget-Schluessel: ohne diese Overrides wuerde ein cim-Lauf sie auf die
+// Default-Fallbacks zuruecksetzen (Audit-Fund R1). Werte = bewusste Obergrenzen.
+$config['aeo_hub.settings']['chat_budget_ip_daily'] = 5000;
+$config['aeo_hub.settings']['chat_budget_global_daily'] = 100000;
+$config['aeo_hub.settings']['chat_budget_global_monthly'] = 1000000;
 
 // AEO SoV-Config (deploy-fest; Engines ueber OpenRouter — kein Google-Key noetig)
 $config['aeo_sov.settings']['engines'] = [
