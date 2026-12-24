@@ -74,11 +74,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
 
     $this->bodyParse = [
       'raw' => $bodyHtml,
-      // Entities dekodieren (&nbsp; etc.): CKEditor erzeugt Blindtext-Paragraphen
-      // aus Entities, die strip_tags ueberleben und sonst als Antwort/Woerter
-      // gezaehlt werden (Re-Audit 24.12.2026). U+00A0 -> normales Leerzeichen,
-      // damit \S+ und trim korrekt zaehlen.
-      'plain' => trim(str_replace("\xC2\xA0", ' ', html_entity_decode(strip_tags($bodyHtml), ENT_QUOTES | ENT_HTML5, 'UTF-8'))),
+      'plain' => $this->plainText($bodyHtml),
       'h2_full' => $h2Full,
       'h2_inner' => $h2Inner,
       'h3_count' => count($h3[1]),
@@ -89,6 +85,32 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'imgs' => $imgs,
     ];
     return $this->bodyParse;
+  }
+
+  /**
+   * Wandelt HTML in sichtbaren Text ohne Blindzeichen um.
+   *
+   * CKEditor erzeugt Blindtext aus Entities, der strip_tags() ueberlebt und
+   * sonst als Antwort/Woerter zaehlt (Re-Audit 24.12.2026).
+   *
+   * @param string $html
+   *   Das HTML-Fragment.
+   *
+   * @return string
+   *   Der sichtbare Text, Leerraum auf einfache Leerzeichen reduziert.
+   */
+  private function plainText(string $html): string {
+    $text = strip_tags($html);
+    // Zweimal dekodieren: doppelt kodierte Entities (&amp;nbsp;) werden erst
+    // im zweiten Durchlauf zum Zeichen.
+    for ($i = 0; $i < 2; $i++) {
+      $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+    // Breitenlose Steuerzeichen (U+200B, U+200C, U+00AD ...) ersatzlos
+    // entfernen: ein Leerzeichen wuerde "Karpfen&shy;angeln" zerteilen.
+    $text = preg_replace('/\p{Cf}+/u', '', $text) ?? $text;
+    $text = preg_replace('/[\s\p{Z}]+/u', ' ', $text) ?? $text;
+    return trim($text);
   }
 
   /**
@@ -361,6 +383,67 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
   }
 
   /**
+   * Trennt Listen und Tabellen vom uebrigen HTML eines Abschnitts.
+   *
+   * Zaehlt die Verschachtelungstiefe, damit eine Liste mit Unterlisten als
+   * ein Block gilt und nicht am ersten schliessenden Tag endet.
+   *
+   * @param string $html
+   *   Das HTML des Abschnitts.
+   *
+   * @return array{0: string, 1: array<int, string>}
+   *   Das HTML ausserhalb der Bloecke und die aeussersten Bloecke.
+   */
+  private function splitListBlocks(string $html): array {
+    preg_match_all('/<(\/?)(?:ul|ol|table)\b[^>]*>/i', $html, $tags, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+    $flow = '';
+    $blocks = [];
+    $depth = 0;
+    $pos = 0;
+    foreach ($tags as $tag) {
+      [$text, $offset] = $tag[0];
+      if ($tag[1][0] === '') {
+        if ($depth === 0) {
+          $flow .= substr($html, $pos, $offset - $pos);
+          $pos = $offset;
+        }
+        $depth++;
+      }
+      elseif ($depth > 0) {
+        $depth--;
+        if ($depth === 0) {
+          $end = $offset + strlen($text);
+          $blocks[] = substr($html, $pos, $end - $pos);
+          $pos = $end;
+        }
+      }
+    }
+    // Nicht geschlossener Block: der Rest gehoert zur Liste.
+    if ($depth > 0) {
+      $blocks[] = substr($html, $pos);
+    }
+    else {
+      $flow .= substr($html, $pos);
+    }
+    return [$flow, $blocks];
+  }
+
+  /**
+   * Prueft, ob ein Block nur aus Links besteht (Inhaltsverzeichnis).
+   *
+   * @param string $html
+   *   Das HTML der Liste oder Tabelle.
+   *
+   * @return bool
+   *   TRUE, wenn ausserhalb der Links kein Buchstabe steht; Nummern und
+   *   Trennzeichen gelten nicht als Text.
+   */
+  private function isLinkOnly(string $html): bool {
+    $rest = preg_replace('/<a\b[^>]*>.*?<\/a>/is', '', $html, -1, $links) ?? $html;
+    return $links > 0 && preg_match('/\p{L}/u', $this->plainText($rest)) !== 1;
+  }
+
+  /**
    * Bewertet Antwort-Absaetze unter Ueberschriften.
    */
   protected function factorAnswerSections(string $bodyHtml): array {
@@ -369,21 +452,17 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     // (Bug 24.12.2026: H3-Antworten zaehlten 0 Punkte).
     preg_match_all('/<h[2-4][^>]*>.*?<\/h[2-4]>/is', $bodyHtml, $hm, PREG_OFFSET_CAPTURE);
     $headings = $hm[0];
-    // Nenner der Quote: H2 IMMER + H3/H4 nur wenn beantwortet (nicht
-    // count($headings) + Inkremente — das zaehlt doppelt).
-    $headingCount = 0;
     $h2Count = 0;
-    $direct = 0;
-    $near = 0;
-    $partial = 0;
-    $credits = 0.0;
+    // Credit je Ueberschrift (1.0 direct, 0.5 near, 0.25 partial, 0.0 keine).
+    $h2Credits = [];
+    $subCredits = [];
     foreach ($headings as $match) {
       [$headingText, $offset] = $match;
       $isH2 = (bool) preg_match('/^<h2/i', $headingText);
       if ($isH2) {
         $h2Count++;
       }
-      $answered = FALSE;
+      $credit = 0.0;
       $after = substr($bodyHtml, $offset + strlen($headingText));
       // Antwort-Abschnitt = alles bis zur NAECHSTEN Ueberschrift (2a:
       // nicht nur der erste <p>, Re-Audit 24.12.2026).
@@ -391,56 +470,70 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       if (preg_match('/<h[2-4][^>]*>/i', $after, $nextH, PREG_OFFSET_CAPTURE)) {
         $section = substr($after, 0, $nextH[0][1]);
       }
-      // Alle <p>-Absaetze durchsuchen: der erste mit >= 20 Zeichen ist die
-      // Antwort (2a: frueher zaehlte nur der allererste Absatz).
+      // Alle <p>-Absaetze durchsuchen: der erste mit 20-1200 Zeichen ist die
+      // Antwort. Laengere sind Flies-Text und werden uebersprungen, statt die
+      // folgenden Absaetze zu blockieren (Re-Audit 24.12.2026).
+      // <p> in Listen/Tabellen gehoert zum Listen-Fallback, nicht hierher.
+      [$flow, $blocks] = $this->splitListBlocks($section);
       $pLen = 0;
-      if (preg_match_all('/<p[^>]*>(.*?)<\/p>/is', $section, $pms, PREG_SET_ORDER)) {
+      if (preg_match_all('/<p[^>]*>(.*?)<\/p>/is', $flow, $pms, PREG_SET_ORDER)) {
         foreach ($pms as $pm) {
-          // Entities dekodieren wie in parseBody(): &nbsp;-Blindtext zaehlt
-          // sonst als Antwort (Re-Audit 24.12.2026).
-          $pText = trim(str_replace("\xC2\xA0", ' ', html_entity_decode(strip_tags($pm[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
-          $pLen = mb_strlen($pText);
-          if ($pLen >= 20) {
+          $pLen = mb_strlen($this->plainText($pm[1]));
+          if ($pLen >= 20 && $pLen <= 1200) {
             break;
           }
           $pLen = 0;
         }
       }
       // Fallback (2b): Listen/Tabellen-Antworten, wenn kein gueltiger <p>.
-      if ($pLen < 20 && preg_match('/<(ul|ol|table)[^>]*>(.*?)<\/\1>/is', $section, $lm)) {
-        $lText = trim(str_replace("\xC2\xA0", ' ', html_entity_decode(strip_tags($lm[2]), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
-        if (mb_strlen($lText) >= 20) {
-          $near++;
-          $credits += 0.5;
-          $answered = TRUE;
+      // Die erste Liste mit 20-2000 Zeichen zaehlt halb; reine Link-Listen
+      // (Inhaltsverzeichnis) sind keine Antwort.
+      if ($pLen < 20) {
+        foreach ($blocks as $block) {
+          $lLen = mb_strlen($this->plainText($block));
+          if ($lLen >= 20 && $lLen <= 2000 && !$this->isLinkOnly($block)) {
+            $credit = 0.5;
+            break;
+          }
         }
       }
-      if ($pLen >= 20 && $pLen <= 1200) {
+      if ($pLen >= 20) {
         // 20-400: volle Anerkennung; 401-800: halbe; 801-1200: viertel
-        // (2c: vorher harter Cut auf 0 bei 801+). Ueber 1200 Zeichen ist es
-        // kein Antwort-Absatz mehr, sondern Flies-Text (kein Credit).
+        // (2c: vorher harter Cut auf 0 bei 801+).
         if ($pLen <= 400) {
-          $direct++;
-          $credits += 1.0;
+          $credit = 1.0;
         }
         elseif ($pLen <= 800) {
-          $near++;
-          $credits += 0.5;
+          $credit = 0.5;
         }
         else {
-          $partial++;
-          $credits += 0.25;
+          $credit = 0.25;
         }
-        $answered = TRUE;
       }
-      // Quote: H2 zaehlt IMMER (Hauptueberschrift muss beantwortet sein),
-      // H3/H4 nur wenn sie tatsaechlich eine Antwort tragen — reine
-      // Struktur-Zwischenueberschriften senken die Quote sonst (Regression
-      // ScoreCalculatorTest::testPerfectNodeReachesExactly100: 96 statt 100).
-      if ($isH2 || $answered) {
-        $headingCount++;
+      if ($isH2) {
+        $h2Credits[] = $credit;
+      }
+      elseif ($credit > 0.0) {
+        $subCredits[] = $credit;
       }
     }
+    // Quote: H2 zaehlt IMMER (Hauptueberschrift muss beantwortet sein),
+    // H3/H4 nur mit voller Antwort oder wenn sie die Quote nicht senken
+    // (Re-Audit 24.12.2026: H3 mit 900 Zeichen drueckte zwei perfekte H2 von
+    // 10 auf 6). Absteigend sortiert, damit die Reihenfolge im Text egal ist.
+    $counted = $h2Credits;
+    rsort($subCredits);
+    foreach ($subCredits as $credit) {
+      $current = $counted === [] ? 0.0 : array_sum($counted) / count($counted);
+      if ($credit >= $current) {
+        $counted[] = $credit;
+      }
+    }
+    $headingCount = count($counted);
+    $credits = (float) array_sum($counted);
+    $direct = count(array_keys($counted, 1.0, TRUE));
+    $near = count(array_keys($counted, 0.5, TRUE));
+    $partial = count(array_keys($counted, 0.25, TRUE));
     $ratio = $headingCount > 0 ? $credits / $headingCount : 0.0;
 
     // Volle Punkte erst ab zwei Ueberschriften (Widget-Ziel: ab 2).

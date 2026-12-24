@@ -1140,6 +1140,109 @@ class ScoreCalculatorTest extends TestCase {
   }
 
   /**
+   * Regression: H3 ohne volle Antwort darf die Quote nicht senken.
+   */
+  public function testAnswerSectionsH3DoesNotLowerRatio(): void {
+    $h2 = '<h2>Frage?</h2><p>' . $this->textOfLength(100) . '</p>';
+    $h3Long = '<h3>Unterpunkt</h3><p>' . $this->textOfLength(900) . '</p>';
+
+    foreach ([$h2 . $h2 . $h3Long, $h3Long . $h2 . $h2] as $body) {
+      $as = $this->scoreFactor($body, 'answer_sections');
+      $this->assertSame(10, $as['score']);
+      $this->assertSame(2, $as['detail']['headings']);
+    }
+
+    // H3 mit kurzer direkter Antwort zaehlt mit.
+    $as = $this->scoreFactor($h2 . $h2 . '<h3>Unterpunkt</h3><p>' . $this->textOfLength(100) . '</p>', 'answer_sections');
+    $this->assertSame(10, $as['score']);
+    $this->assertSame(3, $as['detail']['headings']);
+  }
+
+  /**
+   * Regression: unsichtbare Zeichen sind weder Antwort noch Wort.
+   */
+  public function testInvisibleCharactersAreNotContent(): void {
+    foreach (['&nbsp;', '&#8203;', '&zwnj;', '&emsp;', '&#8239;', '&amp;nbsp;', '&amp;#8203;'] as $entity) {
+      $body = '<h2></h2><p>' . str_repeat($entity, 30) . '</p><p>' . str_repeat($entity . ' ', 30) . '</p>';
+      $this->assertSame(0, $this->scoreFactor($body, 'answer_sections')['score'], $entity);
+      $this->assertSame(0, $this->scoreFactor($body, 'content')['detail']['words'], $entity);
+    }
+
+    // Echter Text bleibt, das weiche Trennzeichen zerteilt kein Wort.
+    $body = '<h2></h2><p>Karpfen&shy;angeln&nbsp;im&emsp;Winter lohnt sich.</p>';
+    $this->assertSame(1, $this->scoreFactor($body, 'answer_sections')['detail']['direct']);
+    $this->assertSame(5, $this->scoreFactor($body, 'content')['detail']['words']);
+  }
+
+  /**
+   * Regression: Absaetze ueber 1200 Zeichen blockieren den naechsten nicht.
+   */
+  public function testAnswerSectionsSkipsOverlongParagraph(): void {
+    $long = '<h2>Frage?</h2><p>' . $this->textOfLength(1300) . '</p>';
+    $answered = $long . '<p>' . $this->textOfLength(100) . '</p>';
+
+    $as = $this->scoreFactor($answered . $answered, 'answer_sections');
+    $this->assertSame(2, $as['detail']['direct']);
+    $this->assertSame(10, $as['score']);
+
+    // Ohne kurzen Folgeabsatz bleibt es bei 0.
+    $this->assertSame(0, $this->scoreFactor($long . $long, 'answer_sections')['score']);
+  }
+
+  /**
+   * Regression: Listen-Fallback ohne Link-Listen und mit Obergrenze.
+   */
+  public function testAnswerSectionsListFallback(): void {
+    $toc = '<ul><li>1. <a href="#a">Kapitel eins der Anleitung</a></li>'
+      . '<li>2. <a href="#b">Kapitel zwei der Anleitung</a></li></ul>';
+    $list = '<ul><li>' . $this->textOfLength(60) . '</li></ul>';
+    $longList = '<ul>' . str_repeat('<li>' . $this->textOfLength(500) . '</li>', 5) . '</ul>';
+    $answer = '<p>' . $this->textOfLength(100) . '</p>';
+    // Erwartete Anzahl halber Antworten je Abschnitt.
+    $cases = [
+      'Inhaltsverzeichnis' => [$toc, 0],
+      'Echte Liste' => [$list, 1],
+      'Text mit Link' => ['<ul><li><a href="/b">Boilies</a> fangen im Winter gut</li></ul>', 1],
+      'Absatz in Liste' => ['<ul><li>' . $answer . '</li></ul>', 1],
+      'Absatz nach Unterliste' => ['<ul><li>A<ul><li>B</li></ul></li><li>' . $answer . '</li></ul>', 1],
+      'Nur lange Liste' => [$longList, 0],
+      'Lange und kurze Liste' => [$longList . $list, 1],
+      'Inhaltsverzeichnis und Liste' => [$toc . $list, 1],
+    ];
+    foreach ($cases as $name => [$section, $near]) {
+      $as = $this->scoreFactor('<h2>Frage?</h2>' . $section, 'answer_sections');
+      $this->assertSame($near, $as['detail']['near'], $name);
+      $this->assertSame(0, $as['detail']['direct'], $name);
+    }
+  }
+
+  /**
+   * Returns visible text with exactly the given number of characters.
+   */
+  private function textOfLength(int $length): string {
+    return substr(str_repeat('Wort ', $length), 0, $length - 1) . 'x';
+  }
+
+  /**
+   * Scores a node that only has a body and returns one factor.
+   */
+  private function scoreFactor(string $body, string $name): array {
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->willReturn($this->createMock(ImmutableConfig::class));
+    $bodyField = $this->emptyBody();
+    $bodyField->value = $body;
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('label')->willReturn('Test');
+    $node->method('hasField')->willReturnCallback(fn(string $f): bool => $f === 'body');
+    $node->method('get')->willReturnCallback(fn(string $f): object => $bodyField);
+
+    $result = (new ScoreCalculator($configFactory, new RequestStack()))->calculateNodeScore($node);
+    $factor = $this->findFactor($result, $name);
+    $this->assertNotNull($factor);
+    return $factor;
+  }
+
+  /**
    * Returns an empty body field stub for node mocks.
    */
   private function emptyBody(): object {
