@@ -1177,15 +1177,17 @@ class ScoreCalculatorTest extends TestCase {
   }
 
   /**
-   * Regression: Absaetze ueber 1200 Zeichen blockieren den naechsten nicht.
+   * Absaetze ueber 1200 Zeichen blockieren den naechsten nicht.
+   *
+   * Nach so viel Vorlauf zaehlt die Antwort aber nur noch halb.
    */
   public function testAnswerSectionsSkipsOverlongParagraph(): void {
     $long = '<h2>Frage?</h2><p>' . $this->textOfLength(1300) . '</p>';
     $answered = $long . '<p>' . $this->textOfLength(100) . '</p>';
 
     $as = $this->scoreFactor($answered . $answered, 'answer_sections');
-    $this->assertSame(2, $as['detail']['direct']);
-    $this->assertSame(10, $as['score']);
+    $this->assertSame(2, $as['detail']['near']);
+    $this->assertSame(6, $as['score']);
 
     // Ohne kurzen Folgeabsatz bleibt es bei 0.
     $this->assertSame(0, $this->scoreFactor($long . $long, 'answer_sections')['score']);
@@ -1414,17 +1416,140 @@ class ScoreCalculatorTest extends TestCase {
     $p = fn(int $length): string => '<p>' . $this->textOfLength($length) . '</p>';
     $list = '<ul><li>' . $this->textOfLength(100) . '</li></ul>';
     $cases = [
-      '500 + 100' => [$p(500) . $p(100), 10],
+      '500 + 100' => [$p(500) . $p(100), 6],
       '100 + 500' => [$p(100) . $p(500), 10],
       '900 + 600' => [$p(900) . $p(600), 6],
-      '1200 + 100' => [$p(1200) . $p(100), 10],
-      '1201 + 100' => [$p(1201) . $p(100), 10],
-      '1300 + 100' => [$p(1300) . $p(100), 10],
+      '1200 + 100' => [$p(1200) . $p(100), 6],
+      '1201 + 100' => [$p(1201) . $p(100), 6],
+      '1300 + 100' => [$p(1300) . $p(100), 6],
       '900 + Liste' => [$p(900) . $list, 6],
       '100 + Liste' => [$p(100) . $list, 10],
     ];
     foreach ($cases as $name => [$section, $score]) {
       $this->assertSame($score, $this->scoreFactor(str_repeat('<h2>Frage?</h2>' . $section, 2), 'answer_sections')['score'], $name);
+    }
+  }
+
+  /**
+   * Nach mehr als 400 Zeichen Vorlauf zaehlt eine Antwort hoechstens halb.
+   */
+  public function testAnswerSectionsLateAnswerCountsHalf(): void {
+    $p = fn(int $length): string => '<p>' . $this->textOfLength($length) . '</p>';
+    // Absaetze unter 20 Zeichen sind selbst keine Antwort, nur Vorlauf.
+    $lead = str_repeat($p(19), 20);
+    // Je Fall: Abschnitt, Punkte, direct, near, partial.
+    $cases = [
+      '100 + 100' => [$p(100) . $p(100), 10, 2, 0, 0],
+      'Vorlauf 400' => [$lead . $p(10) . $p(10) . $p(100), 10, 2, 0, 0],
+      'Vorlauf 401' => [$lead . $p(10) . $p(11) . $p(100), 6, 0, 2, 0],
+      '500 + 100' => [$p(500) . $p(100), 6, 0, 2, 0],
+      '1200 + 100' => [$p(1200) . $p(100), 6, 0, 2, 0],
+      '1300 + 100' => [$p(1300) . $p(100), 6, 0, 2, 0],
+      '8x 600 + Schlusssatz' => [str_repeat($p(600), 8) . $p(23), 6, 0, 2, 0],
+      // Der Deckel hebt schwaechere Absaetze nicht an.
+      '1300 + 900' => [$p(1300) . $p(900), 3, 0, 0, 2],
+    ];
+    foreach ($cases as $name => [$section, $score, $direct, $near, $partial]) {
+      $as = $this->scoreFactor(str_repeat('<h2>Frage?</h2>' . $section, 2), 'answer_sections');
+      $this->assertSame($score, $as['score'], $name);
+      $this->assertSame($direct, $as['detail']['direct'], $name);
+      $this->assertSame($near, $as['detail']['near'], $name);
+      $this->assertSame($partial, $as['detail']['partial'], $name);
+    }
+  }
+
+  /**
+   * Text vor und nach einer Unterliste gehoert zum selben Eintrag.
+   */
+  public function testAnswerSectionsNestedEntryLength(): void {
+    $t = fn(int $length): string => $this->textOfLength($length);
+    $sub = '<ul><li>Unterpunkt</li></ul>';
+    $table = '<table><tr><td>Zelle</td></tr></table>';
+    $cases = [
+      'li 390 + 390' => ['<ul><li>' . $t(390) . $sub . $t(390) . '</li></ul>', 0],
+      'li 190 + 190' => ['<ul><li>' . $t(190) . $sub . $t(190) . '</li></ul>', 6],
+      'td 390 + 390' => ['<table><tr><td>' . $t(390) . $table . $t(390) . '</td></tr></table>', 0],
+      'dd 390 + 390' => ['<dl><dt>F</dt><dd>' . $t(390) . $sub . $t(390) . '</dd></dl>', 0],
+      'li 390 + Unterpunkt 390' => ['<ul><li>' . $t(390) . '<ul><li>' . $t(390) . '</li></ul></li></ul>', 6],
+      'zwei li je 390' => ['<ul><li>' . $t(390) . '</li><li>' . $t(390) . '</li></ul>', 6],
+    ];
+    foreach ($cases as $name => [$section, $score]) {
+      $this->assertSame($score, $this->scoreFactor(str_repeat('<h2>Frage?</h2>' . $section, 2), 'answer_sections')['score'], $name);
+    }
+  }
+
+  /**
+   * Definitionslisten zaehlen wie andere Listen halb.
+   */
+  public function testAnswerSectionsDefinitionList(): void {
+    $dl = fn(int $length): string => '<dl><dt>F</dt><dd>' . $this->textOfLength($length) . '</dd></dl>';
+    // Erwartete Anzahl halber Antworten je Laenge des dd-Eintrags.
+    foreach ([100 => 1, 400 => 1, 401 => 0] as $length => $near) {
+      $as = $this->scoreFactor('<h2>Frage?</h2>' . $dl($length), 'answer_sections');
+      $this->assertSame($near, $as['detail']['near'], "$length Zeichen");
+      $this->assertSame(0, $as['detail']['direct'], "$length Zeichen");
+    }
+    // Viele kurze Paare: die Grenze gilt je dt/dd, nicht fuer die ganze dl.
+    $this->assertSame(1, $this->scoreFactor('<h2>Frage?</h2><dl>' . str_repeat('<dt>' . $this->textOfLength(50) . '</dt><dd>' . $this->textOfLength(200) . '</dd>', 5) . '</dl>', 'answer_sections')['detail']['near']);
+  }
+
+  /**
+   * Listen zaehlen erst ab 20 sichtbaren Zeichen als Antwort.
+   */
+  public function testAnswerSectionsListMinimumLength(): void {
+    foreach (['ul' => 'li', 'ol' => 'li', 'dl' => 'dd'] as $list => $entry) {
+      foreach ([19 => 0, 20 => 1] as $length => $near) {
+        $body = "<h2>Frage?</h2><$list><$entry>" . $this->textOfLength($length) . "</$entry></$list>";
+        $this->assertSame($near, $this->scoreFactor($body, 'answer_sections')['detail']['near'], "$list, $length Zeichen");
+      }
+    }
+  }
+
+  /**
+   * Alle weiteren Block-Tags trennen Woerter.
+   */
+  public function testMoreBlockTagsSeparateWords(): void {
+    $this->assertSame(2, $this->scoreFactor('<details><summary>Frage</summary>Antwort</details>', 'content')['detail']['words']);
+    $this->assertSame(2, $this->scoreFactor('<dl><dt>Eins</dt><dd>Zwei</dd></dl>', 'content')['detail']['words']);
+    foreach (['div', 'dl', 'blockquote', 'pre', 'h2', 'h3', 'details', 'summary', 'main', 'nav', 'form', 'fieldset'] as $tag) {
+      $this->assertSame(3, $this->scoreFactor("Eins<$tag>Zwei</$tag>Drei", 'content')['detail']['words'], $tag);
+    }
+  }
+
+  /**
+   * Kommentare, Skripte und Styles sind kein Inhalt.
+   */
+  public function testInvisibleBlocksAreNotContent(): void {
+    $text = $this->textOfLength(100);
+    $blocks = [
+      'Kommentar' => "<!-- <h3>Alt</h3><p>$text</p> -->",
+      'script' => "<script type=\"text/javascript\">\nvar a = '<p>$text</p>';\n</script>",
+      'style' => "<STYLE>.a { color: red; }\n.b { color: blue; }</STYLE >",
+    ];
+    foreach ($blocks as $name => $block) {
+      $body = '<h2>Frage?</h2>' . $block . '<p>Eins zwei.</p>';
+      $this->assertSame(3, $this->scoreFactor($body, 'content')['detail']['words'], $name);
+      $this->assertSame(0, $this->scoreFactor($body, 'answer_sections')['score'], $name);
+      $this->assertSame(0, $this->scoreFactor($body, 'headings')['detail']['h3'], $name);
+    }
+    // Ein Kommentar mitten im Wort trennt nicht, Text dazwischen bleibt.
+    $this->assertSame(2, $this->scoreFactor('Boi<!-- a -->lies gut<!-- b -->', 'content')['detail']['words']);
+  }
+
+  /**
+   * Exakte Grenzwerte der AEO-Kurzantwort.
+   */
+  public function testAnswerLengthLimits(): void {
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->willReturn($this->createMock(ImmutableConfig::class));
+    foreach ([0 => 0, 1 => 8, 49 => 8, 50 => 20, 300 => 20, 301 => 14, 400 => 14, 401 => 14] as $length => $score) {
+      $field = $this->emptyBody();
+      $field->value = str_repeat('ä', $length);
+      $node = $this->createMock(NodeInterface::class);
+      $node->method('hasField')->willReturnCallback(fn(string $f): bool => $f === 'field_aeo_answer');
+      $node->method('get')->willReturn($field);
+      $result = (new ScoreCalculator($configFactory, new RequestStack()))->calculateNodeScore($node);
+      $this->assertSame($score, $this->findFactor($result, 'answer')['score'], "$length Zeichen");
     }
   }
 

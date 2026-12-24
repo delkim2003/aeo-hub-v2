@@ -103,7 +103,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
    *   Der sichtbare Text, Leerraum auf einfache Leerzeichen reduziert.
    */
   private function plainText(string $html): string {
-    $blockTags = 'address|article|aside|blockquote|br|caption|dd|div|dl|dt|figcaption|figure|footer|h[1-6]|header|hr|li|ol|p|pre|section|table|tbody|td|tfoot|th|thead|tr|ul';
+    $blockTags = 'address|article|aside|blockquote|br|caption|dd|details|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|summary|table|tbody|td|tfoot|th|thead|tr|ul';
     $text = preg_replace('/<\/?(?:' . $blockTags . ')\b[^>]*>/i', ' ', $html) ?? $html;
     $text = strip_tags($text);
     // Zweimal dekodieren: doppelt kodierte Entities (&amp;nbsp;) werden erst
@@ -119,13 +119,29 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
   }
 
   /**
+   * Entfernt Kommentare, Skripte und Styles samt Inhalt.
+   *
+   * Ihr Inhalt ist nie sichtbar; strip_tags() laesst den Text von script und
+   * style stehen, und ein auskommentiertes <p> zaehlte als Antwort.
+   *
+   * @param string $html
+   *   Das rohe Body-HTML.
+   *
+   * @return string
+   *   Das HTML ohne unsichtbare Bloecke.
+   */
+  private function removeInvisibleBlocks(string $html): string {
+    return preg_replace('/<!--.*?-->|<(script|style)\b[^>]*>.*?<\/\1\s*>/is', '', $html) ?? $html;
+  }
+
+  /**
    * Berechnet den AEO-Score für den übergebenen Node.
    *
    * @return array
    *   Assoc: score (int), level (string), factors (array).
    */
   public function calculateNodeScore(NodeInterface $node): array {
-    $bodyHtml = $this->getBodyHtml($node);
+    $bodyHtml = $this->removeInvisibleBlocks($this->getBodyHtml($node));
     $aeoAnswer = $this->getAeoAnswer($node);
 
     $factors = [];
@@ -400,7 +416,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
    *   Das HTML ausserhalb der Bloecke und die aeussersten Bloecke.
    */
   private function splitListBlocks(string $html): array {
-    preg_match_all('/<(\/?)(?:ul|ol|table)\b[^>]*>/i', $html, $tags, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+    preg_match_all('/<(\/?)(?:ul|ol|dl|table)\b[^>]*>/i', $html, $tags, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
     $flow = '';
     $blocks = [];
     $depth = 0;
@@ -455,13 +471,30 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
    *   Das HTML der Liste oder Tabelle.
    *
    * @return int
-   *   Die Zeichenzahl des laengsten li-, td- oder th-Eintrags. Unterlisten
-   *   zaehlen als eigene Eintraege.
+   *   Die Zeichenzahl des laengsten li-, td-, th-, dt- oder dd-Eintrags.
+   *   Unterlisten zaehlen als eigene Eintraege; der Text davor und danach
+   *   gehoert zusammen zum umgebenden Eintrag.
    */
   private function longestEntryLength(string $html): int {
-    $entries = preg_split('/<\/?(?:li|td|th)\b[^>]*>/i', $html);
-    if ($entries === FALSE) {
-      $entries = [$html];
+    $parts = preg_split('/(<\/?(?:li|td|th|dt|dd)\b[^>]*>)/i', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+    if ($parts === FALSE) {
+      $parts = [$html];
+    }
+    // Index 0 sammelt Text ausserhalb der Eintraege (z. B. caption). $open
+    // haelt die Indizes der offenen Eintraege, der innerste steht am Ende.
+    $entries = [''];
+    $open = [0];
+    foreach ($parts as $i => $part) {
+      if ($i % 2 === 0) {
+        $entries[$open[count($open) - 1]] .= ' ' . $part;
+      }
+      elseif (!str_starts_with($part, '</')) {
+        $open[] = count($entries);
+        $entries[] = '';
+      }
+      elseif (count($open) > 1) {
+        array_pop($open);
+      }
     }
     return max(array_map(fn(string $entry): int => mb_strlen($this->plainText($entry)), $entries));
   }
@@ -557,11 +590,16 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       // Alle <p>-Absaetze durchsuchen: der beste ist die Antwort, nicht der
       // erste passende (Re-Audit 24.12.2026: Kuerzen eines Absatzes von 1300
       // auf 1200 Zeichen verdeckte die kurze Antwort danach, 10 -> 3).
+      // Nach 400 Zeichen Vorlauf zaehlt ein Absatz hoechstens halb: ein kurzer
+      // Satz weit unten ist keine direkte Antwort auf die Ueberschrift.
       // <p> in Listen/Tabellen gehoert zum Listen-Fallback, nicht hierher.
       [$flow, $blocks] = $this->splitListBlocks($section);
       if (preg_match_all('/<p[^>]*>(.*?)<\/p>/is', $flow, $pms, PREG_SET_ORDER)) {
+        $before = 0;
         foreach ($pms as $pm) {
-          $credit = max($credit, $this->paragraphCredit($pm[1]));
+          $paragraph = $this->paragraphCredit($pm[1]);
+          $credit = max($credit, $before > 400 ? min($paragraph, 0.5) : $paragraph);
+          $before += mb_strlen($this->plainText($pm[1]));
         }
       }
       // Fallback (2b): Listen/Tabellen-Antworten, wenn kein <p> mindestens
@@ -619,7 +657,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
         'credits' => round($credits, 2),
       ],
       'tips' => [
-        'Platziere unter jeder H2 einen kurzen Antwort-Absatz (mindestens 20, höchstens 400 Zeichen). Auch unter H3/H4 lohnt sich eine Antwort, und Absätze mit 401 bis 1200 Zeichen zählen abgestuft.',
+        'Platziere direkt unter jeder H2 einen kurzen Antwort-Absatz (mindestens 20, höchstens 400 Zeichen); nach mehr als 400 Zeichen Vorlauf zählt er höchstens halb. Auch unter H3/H4 lohnt sich eine Antwort, und Absätze mit 401 bis 1200 Zeichen zählen abgestuft.',
       ],
     ];
   }

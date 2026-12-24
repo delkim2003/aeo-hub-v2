@@ -352,19 +352,23 @@ final class LiveScoreController extends ControllerBase {
   }
 
   /**
-   * Faktor 'answer_sections': direkte Antwort-Absätze unter jeder H2.
+   * Faktor 'answer_sections': direkte Antwort-Absätze unter Überschriften.
    */
   private function suggestionAnswerSections(array $detail): array {
-    $h2 = $this->intFromDetail($detail, ['h2', 'h2_count', 'headings', 'heading_count']);
+    // 'direct' zählt auch H3/H4, der Nenner muss daher 'headings' sein.
+    $headings = $this->intFromDetail($detail, ['headings', 'heading_count', 'h2', 'h2_count']);
     $direct = $this->intFromDetail($detail, ['direct', 'direct_count', 'direct_answers', 'direct_answer_count']);
-    if ($h2 <= 0) {
-      $problem = 'Dein Text hat keine H2-Überschrift mit einem direkten Antwort-Absatz (max. 400 Zeichen).';
+    if ($headings <= 0) {
+      $problem = 'Dein Text hat keine Überschrift mit einem direkten Antwort-Absatz (max. 400 Zeichen).';
     }
     elseif ($direct <= 0) {
-      $problem = sprintf('Keine deiner %d H2-Überschriften hat darunter einen kurzen Antwort-Absatz (max. 400 Zeichen).', $h2);
+      $problem = sprintf('Keine deiner %d Überschriften hat direkt darunter einen kurzen Antwort-Absatz (max. 400 Zeichen).', $headings);
+    }
+    elseif ($direct >= $headings) {
+      $problem = sprintf('%d von %d Überschriften mit kurzem Antwort-Absatz direkt darunter (volle Punkte ab 2 Überschriften).', $direct, $headings);
     }
     else {
-      $problem = sprintf('Nur %d von %d H2-Überschriften hat darunter einen kurzen Antwort-Absatz (max. 400 Zeichen).', $direct, $h2);
+      $problem = sprintf('Nur %d von %d Überschriften mit kurzem Antwort-Absatz direkt darunter (max. 400 Zeichen).', $direct, $headings);
     }
     $why = 'Antwort-KIs zitieren Kernaussagen à 40 bis 60 Wörter, die direkt unter einer Frage- oder Themen-Überschrift stehen, besonders häufig. Ein kurzer Antwort-Absatz unter jeder H2 liefert der KI sofort verwertbaren Stoff.';
     $how = 'Schreib unter jede H2 als erstes einen kurzen Absatz mit der Kernaussage, maximal 400 Zeichen. Beispiel unter „Boilies für kühles Wasser": „Proteinreiche 14–18-mm-Fischmischungen, weicher gerollt und ohne scharfe Marinade, fangen bei 8–12 °C zuverlässig." Erst danach folgt die ausführliche Erklärung.';
