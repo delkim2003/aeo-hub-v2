@@ -174,20 +174,20 @@ final class AeoHubCommands extends DrushCommands {
 
     $rows = [];
     $saved = 0;
-    $skippedOffline = 0;
+    $skippedMismatch = 0;
     foreach ($nodes as $node) {
       /** @var \Drupal\node\NodeInterface $node */
       $result = $calculator->calculateNodeScore($node);
       if ($save && $node->hasField('field_aeo_score')) {
         $scoreField = $node->get('field_aeo_score');
         $isUnchanged = !$scoreField->isEmpty() && (int) $scoreField->value === (int) $result['score'];
-        // Offline trotz moderation_state=published: save() wuerde den Node
-        // ueber content_moderation wieder veroeffentlichen, daher skip.
-        $isOffline = !$node->isPublished()
-          && $node->hasField('moderation_state')
-          && $node->get('moderation_state')->value === 'published';
-        if ($isOffline) {
-          $skippedOffline++;
+        // Weicht status von moderation_state ab, gleicht content_moderation
+        // den status beim save() an (auch bei setSyncing): status=0+published
+        // ginge online, status=1+draft offline. Daher beide Faelle skippen.
+        // Unmoderierte Bundles haben keinen moderation_state (NULL).
+        $state = $node->hasField('moderation_state') ? $node->get('moderation_state')->value : NULL;
+        if ($state !== NULL && ($state === 'published') !== $node->isPublished()) {
+          $skippedMismatch++;
         }
         elseif (!$isUnchanged) {
           // Re-Audit 24.12.2026: setSyncing() verhindert, dass ChangedItem
@@ -216,7 +216,7 @@ final class AeoHubCommands extends DrushCommands {
 
     $this->output()->writeln(sprintf('Total: %d nodes scored.', count($rows)));
     if ($save) {
-      $this->output()->writeln(sprintf('Persisted: %d scores saved (changed time preserved), %d offline nodes skipped.', $saved, $skippedOffline));
+      $this->output()->writeln(sprintf('Persisted: %d scores saved (changed time preserved), %d nodes skipped (status does not match moderation state).', $saved, $skippedMismatch));
     }
     else {
       $this->output()->writeln('Dry run — pass --save to persist scores.');

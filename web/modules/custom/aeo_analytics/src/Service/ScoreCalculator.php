@@ -93,6 +93,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
    * CKEditor erzeugt Blindtext aus Entities, der strip_tags() ueberlebt und
    * sonst als Antwort/Woerter zaehlt (Re-Audit 24.12.2026).
    *
+   * Block-Tags werden zu Leerzeichen, sonst verklebt "</p><p>" zwei Woerter.
+   * Inline-Tags nicht: "<strong>Boilie</strong>s" bleibt ein Wort.
+   *
    * @param string $html
    *   Das HTML-Fragment.
    *
@@ -100,7 +103,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
    *   Der sichtbare Text, Leerraum auf einfache Leerzeichen reduziert.
    */
   private function plainText(string $html): string {
-    $text = strip_tags($html);
+    $blockTags = 'address|article|aside|blockquote|br|caption|dd|div|dl|dt|figcaption|figure|footer|h[1-6]|header|hr|li|ol|p|pre|section|table|tbody|td|tfoot|th|thead|tr|ul';
+    $text = preg_replace('/<\/?(?:' . $blockTags . ')\b[^>]*>/i', ' ', $html) ?? $html;
+    $text = strip_tags($text);
     // Zweimal dekodieren: doppelt kodierte Entities (&amp;nbsp;) werden erst
     // im zweiten Durchlauf zum Zeichen.
     for ($i = 0; $i < 2; $i++) {
@@ -249,7 +254,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
         if ($p->hasField('field_answer')) {
           $aval = $p->get('field_answer')->value;
           if (is_string($aval)) {
-            $answer = trim($aval);
+            $answer = $this->plainText($aval);
           }
         }
         if (mb_strlen($question) >= 10 && mb_strlen($answer) >= 40) {
@@ -292,7 +297,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
 
     $questionH2 = 0;
     foreach ($parsed['h2_inner'] as $inner) {
-      $text = trim(strip_tags($inner));
+      $text = $this->plainText($inner);
       if ($text === '') {
         continue;
       }
@@ -432,7 +437,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
    * Prueft, ob ein Block nur aus Links besteht (Inhaltsverzeichnis).
    *
    * @param string $html
-   *   Das HTML der Liste oder Tabelle.
+   *   Das HTML der Liste, der Tabelle oder des Absatzes.
    *
    * @return bool
    *   TRUE, wenn ausserhalb der Links kein Buchstabe steht; Nummern und
@@ -441,6 +446,64 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
   private function isLinkOnly(string $html): bool {
     $rest = preg_replace('/<a\b[^>]*>.*?<\/a>/is', '', $html, -1, $links) ?? $html;
     return $links > 0 && preg_match('/\p{L}/u', $this->plainText($rest)) !== 1;
+  }
+
+  /**
+   * Liefert die Textlaenge des laengsten Eintrags einer Liste oder Tabelle.
+   *
+   * @param string $html
+   *   Das HTML der Liste oder Tabelle.
+   *
+   * @return int
+   *   Die Zeichenzahl des laengsten li-, td- oder th-Eintrags. Unterlisten
+   *   zaehlen als eigene Eintraege.
+   */
+  private function longestEntryLength(string $html): int {
+    $entries = preg_split('/<\/?(?:li|td|th)\b[^>]*>/i', $html);
+    if ($entries === FALSE) {
+      $entries = [$html];
+    }
+    return max(array_map(fn(string $entry): int => mb_strlen($this->plainText($entry)), $entries));
+  }
+
+  /**
+   * Berechnet die Punkte fuer die Antworten unter den Ueberschriften.
+   *
+   * @param array<int, float> $credits
+   *   Die Anerkennung je gezaehlter Ueberschrift (0.0 bis 1.0).
+   *
+   * @return int
+   *   Die Punkte (0 bis 10).
+   */
+  private function answerSectionsScore(array $credits): int {
+    $headingCount = count($credits);
+    $ratio = $headingCount > 0 ? array_sum($credits) / $headingCount : 0.0;
+
+    // Volle Punkte erst ab zwei Ueberschriften (Widget-Ziel: ab 2).
+    $score = 0;
+    if ($headingCount >= 2) {
+      if ($ratio >= 1.0) {
+        $score = 10;
+      }
+      elseif ($ratio >= 0.5) {
+        $score = 6;
+      }
+      elseif ($ratio > 0.0) {
+        $score = 3;
+      }
+    }
+    elseif ($ratio >= 1.0) {
+      // Eine einzelne Ueberschrift bringt hoechstens die Grundpunkte.
+      $score = 3;
+    }
+    elseif ($ratio >= 0.5) {
+      $score = 2;
+    }
+    elseif ($ratio > 0.0) {
+      $score = 1;
+    }
+
+    return $score;
   }
 
   /**
@@ -473,25 +536,28 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       // Alle <p>-Absaetze durchsuchen: der erste mit 20-1200 Zeichen ist die
       // Antwort. Laengere sind Flies-Text und werden uebersprungen, statt die
       // folgenden Absaetze zu blockieren (Re-Audit 24.12.2026).
+      // Reine Link-Absaetze (Inhaltsverzeichnis) sind keine Antwort.
       // <p> in Listen/Tabellen gehoert zum Listen-Fallback, nicht hierher.
       [$flow, $blocks] = $this->splitListBlocks($section);
       $pLen = 0;
       if (preg_match_all('/<p[^>]*>(.*?)<\/p>/is', $flow, $pms, PREG_SET_ORDER)) {
         foreach ($pms as $pm) {
           $pLen = mb_strlen($this->plainText($pm[1]));
-          if ($pLen >= 20 && $pLen <= 1200) {
+          if ($pLen >= 20 && $pLen <= 1200 && !$this->isLinkOnly($pm[1])) {
             break;
           }
           $pLen = 0;
         }
       }
       // Fallback (2b): Listen/Tabellen-Antworten, wenn kein gueltiger <p>.
-      // Die erste Liste mit 20-2000 Zeichen zaehlt halb; reine Link-Listen
+      // Die erste Liste ab 20 Zeichen zaehlt halb, wenn kein Eintrag laenger
+      // als 400 Zeichen ist (pro Eintrag, damit FAQ-Tabellen und Anleitungen
+      // mit vielen kurzen Eintraegen zaehlen). Reine Link-Listen
       // (Inhaltsverzeichnis) sind keine Antwort.
       if ($pLen < 20) {
         foreach ($blocks as $block) {
           $lLen = mb_strlen($this->plainText($block));
-          if ($lLen >= 20 && $lLen <= 2000 && !$this->isLinkOnly($block)) {
+          if ($lLen >= 20 && $this->longestEntryLength($block) <= 400 && !$this->isLinkOnly($block)) {
             $credit = 0.5;
             break;
           }
@@ -518,15 +584,16 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       }
     }
     // Quote: H2 zaehlt IMMER (Hauptueberschrift muss beantwortet sein),
-    // H3/H4 nur mit voller Antwort oder wenn sie die Quote nicht senken
-    // (Re-Audit 24.12.2026: H3 mit 900 Zeichen drueckte zwei perfekte H2 von
-    // 10 auf 6). Absteigend sortiert, damit die Reihenfolge im Text egal ist.
-    $counted = $h2Credits;
+    // H3/H4 so weit, wie der Endscore nicht sinkt (Re-Audit 24.12.2026: der
+    // Vergleich der Quote bestrafte 1x H2 + H3-Teilantwort mit 3 statt 6).
+    // Absteigend sortiert, damit die Reihenfolge im Text egal ist.
     rsort($subCredits);
+    $counted = $h2Credits;
+    $candidate = $h2Credits;
     foreach ($subCredits as $credit) {
-      $current = $counted === [] ? 0.0 : array_sum($counted) / count($counted);
-      if ($credit >= $current) {
-        $counted[] = $credit;
+      $candidate[] = $credit;
+      if ($this->answerSectionsScore($candidate) >= $this->answerSectionsScore($counted)) {
+        $counted = $candidate;
       }
     }
     $headingCount = count($counted);
@@ -534,36 +601,11 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     $direct = count(array_keys($counted, 1.0, TRUE));
     $near = count(array_keys($counted, 0.5, TRUE));
     $partial = count(array_keys($counted, 0.25, TRUE));
-    $ratio = $headingCount > 0 ? $credits / $headingCount : 0.0;
-
-    // Volle Punkte erst ab zwei Ueberschriften (Widget-Ziel: ab 2).
-    $score = 0;
-    if ($headingCount >= 2) {
-      if ($ratio >= 1.0) {
-        $score = 10;
-      }
-      elseif ($ratio >= 0.5) {
-        $score = 6;
-      }
-      elseif ($ratio > 0.0) {
-        $score = 3;
-      }
-    }
-    elseif ($ratio >= 1.0) {
-      // Eine einzelne Ueberschrift bringt hoechstens die Grundpunkte.
-      $score = 3;
-    }
-    elseif ($ratio >= 0.5) {
-      $score = 2;
-    }
-    elseif ($ratio > 0.0) {
-      $score = 1;
-    }
 
     return [
       'name' => 'answer_sections',
       'label' => 'Direkte Antworten unter Überschriften',
-      'score' => $score,
+      'score' => $this->answerSectionsScore($counted),
       'max' => 10,
       'weight' => 10,
       'detail' => [
