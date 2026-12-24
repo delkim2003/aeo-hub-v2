@@ -467,6 +467,27 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
   }
 
   /**
+   * Bewertet einen einzelnen Antwort-Absatz nach seiner Laenge.
+   *
+   * @param string $html
+   *   Der Inhalt des <p>-Tags.
+   *
+   * @return float
+   *   20-400 Zeichen: 1.0; 401-800: 0.5; 801-1200: 0.25; sonst 0.0. Reine
+   *   Link-Absaetze (Inhaltsverzeichnis) sind keine Antwort.
+   */
+  private function paragraphCredit(string $html): float {
+    $length = mb_strlen($this->plainText($html));
+    if ($length < 20 || $length > 1200 || $this->isLinkOnly($html)) {
+      return 0.0;
+    }
+    if ($length <= 400) {
+      return 1.0;
+    }
+    return $length <= 800 ? 0.5 : 0.25;
+  }
+
+  /**
    * Berechnet die Punkte fuer die Antworten unter den Ueberschriften.
    *
    * @param array<int, float> $credits
@@ -533,47 +554,28 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       if (preg_match('/<h[2-4][^>]*>/i', $after, $nextH, PREG_OFFSET_CAPTURE)) {
         $section = substr($after, 0, $nextH[0][1]);
       }
-      // Alle <p>-Absaetze durchsuchen: der erste mit 20-1200 Zeichen ist die
-      // Antwort. Laengere sind Flies-Text und werden uebersprungen, statt die
-      // folgenden Absaetze zu blockieren (Re-Audit 24.12.2026).
-      // Reine Link-Absaetze (Inhaltsverzeichnis) sind keine Antwort.
+      // Alle <p>-Absaetze durchsuchen: der beste ist die Antwort, nicht der
+      // erste passende (Re-Audit 24.12.2026: Kuerzen eines Absatzes von 1300
+      // auf 1200 Zeichen verdeckte die kurze Antwort danach, 10 -> 3).
       // <p> in Listen/Tabellen gehoert zum Listen-Fallback, nicht hierher.
       [$flow, $blocks] = $this->splitListBlocks($section);
-      $pLen = 0;
       if (preg_match_all('/<p[^>]*>(.*?)<\/p>/is', $flow, $pms, PREG_SET_ORDER)) {
         foreach ($pms as $pm) {
-          $pLen = mb_strlen($this->plainText($pm[1]));
-          if ($pLen >= 20 && $pLen <= 1200 && !$this->isLinkOnly($pm[1])) {
-            break;
-          }
-          $pLen = 0;
+          $credit = max($credit, $this->paragraphCredit($pm[1]));
         }
       }
-      // Fallback (2b): Listen/Tabellen-Antworten, wenn kein gueltiger <p>.
-      // Die erste Liste ab 20 Zeichen zaehlt halb, wenn kein Eintrag laenger
-      // als 400 Zeichen ist (pro Eintrag, damit FAQ-Tabellen und Anleitungen
-      // mit vielen kurzen Eintraegen zaehlen). Reine Link-Listen
-      // (Inhaltsverzeichnis) sind keine Antwort.
-      if ($pLen < 20) {
+      // Fallback (2b): Listen/Tabellen-Antworten, wenn kein <p> mindestens
+      // halb zaehlt. Die erste Liste ab 20 Zeichen zaehlt halb, wenn kein
+      // Eintrag laenger als 400 Zeichen ist (pro Eintrag, damit FAQ-Tabellen
+      // und Anleitungen mit vielen kurzen Eintraegen zaehlen). Reine
+      // Link-Listen (Inhaltsverzeichnis) sind keine Antwort.
+      if ($credit < 0.5) {
         foreach ($blocks as $block) {
           $lLen = mb_strlen($this->plainText($block));
           if ($lLen >= 20 && $this->longestEntryLength($block) <= 400 && !$this->isLinkOnly($block)) {
             $credit = 0.5;
             break;
           }
-        }
-      }
-      if ($pLen >= 20) {
-        // 20-400: volle Anerkennung; 401-800: halbe; 801-1200: viertel
-        // (2c: vorher harter Cut auf 0 bei 801+).
-        if ($pLen <= 400) {
-          $credit = 1.0;
-        }
-        elseif ($pLen <= 800) {
-          $credit = 0.5;
-        }
-        else {
-          $credit = 0.25;
         }
       }
       if ($isH2) {
