@@ -6,15 +6,19 @@ namespace Drupal\aeo_hub\Service;
 
 use Drupal\aeo_multihub\Service\HubResolverInterface;
 use Drupal\Component\Utility\UrlHelper;
+use Drupal\Core\Controller\TitleResolverInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Path\PathMatcherInterface;
+use Drupal\Core\Routing\RouteObjectInterface;
 use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
 use Drupal\paragraphs\ParagraphInterface;
 use Drupal\taxonomy\Entity\Term;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Route;
 
 /**
  * Generates JSON-LD structured data for the hub.
@@ -36,6 +40,36 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
    */
   private const string MAIN_HUB_ID = 'default';
 
+  /**
+   * Uebersichtsseite je Node-Typ: Name und interner Pfad.
+   */
+  private const array BREADCRUMB_PARENTS = [
+    'blog' => ['Blog', '/blog'],
+    'product' => ['Produkte', '/produkte'],
+    'faq' => ['FAQ', '/faq'],
+    'video' => ['Videos', '/videos'],
+    'autor' => ['Autoren', '/autoren'],
+  ];
+
+  /**
+   * Versandzonen: ISO-3166-1-Laendercodes, Preis und Freigrenze in EUR.
+   *
+   * 'EU' ist kein ISO-Laendercode, daher alle uebrigen EU-Laender einzeln.
+   */
+  private const array SHIPPING_ZONES = [
+    ['countries' => ['AT'], 'rate' => 6.90, 'free_from' => 99],
+    ['countries' => ['DE'], 'rate' => 9.90, 'free_from' => 149],
+    [
+      'countries' => [
+        'BE', 'BG', 'CY', 'CZ', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU',
+        'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI',
+        'SK',
+      ],
+      'rate' => 14.90,
+      'free_from' => 199,
+    ],
+  ];
+
   public function __construct(
     private readonly LoggerChannelFactoryInterface $loggerFactory,
     private readonly HubResolverInterface $hubResolver,
@@ -43,6 +77,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     private readonly FileUrlGeneratorInterface $fileUrlGenerator,
     private readonly RequestStack $requestStack,
     private readonly PathMatcherInterface $pathMatcher,
+    private readonly TitleResolverInterface $titleResolver,
   ) {}
 
   /**
@@ -101,15 +136,6 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         $price = $node->get('field_shopify_price')->value;
       }
 
-      $status = '';
-      if (!$node->get('field_shopify_status')->isEmpty()) {
-        $status = $node->get('field_shopify_status')->value;
-      }
-
-      $availability = (strtolower($status) === 'active')
-        ? 'https://schema.org/InStock'
-        : 'https://schema.org/OutOfStock';
-
       // Offer.url = Kaufseite im Shop (Google Merchant-Listing: "from which a
       // shopper can purchase the product"), nicht die Hub-Node-URL.
       $shopUrl = _aeo_multihub_get_product_shop_url($node);
@@ -117,68 +143,6 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
 
       // Schema.org 'Preis nicht mehr gültig ab', rollierend 1 Jahr.
       $priceValidUntil = date('Y-m-d', strtotime('+1 year'));
-
-      // Shipping-Policy: AT 6,90 €/gratis ab 99 €, DE 9,90 €/gratis ab 149 €,
-      // EU 14,90 €/gratis ab 199 €.
-      $shippingDetails = [
-        [
-          '@type' => 'OfferShippingDetails',
-          'shippingDestination' => [
-            [
-              '@type' => 'DefinedRegion',
-              'addressCountry' => 'AT',
-            ],
-          ],
-          'shippingRate' => [
-            '@type' => 'MonetaryAmount',
-            'value' => 6.90,
-            'currency' => 'EUR',
-          ],
-          'freeShippingThreshold' => [
-            '@type' => 'MonetaryAmount',
-            'value' => 99,
-            'currency' => 'EUR',
-          ],
-        ],
-        [
-          '@type' => 'OfferShippingDetails',
-          'shippingDestination' => [
-            [
-              '@type' => 'DefinedRegion',
-              'addressCountry' => 'DE',
-            ],
-          ],
-          'shippingRate' => [
-            '@type' => 'MonetaryAmount',
-            'value' => 9.90,
-            'currency' => 'EUR',
-          ],
-          'freeShippingThreshold' => [
-            '@type' => 'MonetaryAmount',
-            'value' => 149,
-            'currency' => 'EUR',
-          ],
-        ],
-        [
-          '@type' => 'OfferShippingDetails',
-          'shippingDestination' => [
-            [
-              '@type' => 'DefinedRegion',
-              'addressCountry' => 'EU',
-            ],
-          ],
-          'shippingRate' => [
-            '@type' => 'MonetaryAmount',
-            'value' => 14.90,
-            'currency' => 'EUR',
-          ],
-          'freeShippingThreshold' => [
-            '@type' => 'MonetaryAmount',
-            'value' => 199,
-            'currency' => 'EUR',
-          ],
-        ],
-      ];
 
       $jsonLd = [
         '@context' => 'https://schema.org',
@@ -201,9 +165,9 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
           'priceCurrency' => 'EUR',
           'priceValidUntil' => $priceValidUntil,
           'itemCondition' => 'https://schema.org/NewCondition',
-          'availability' => $availability,
+          'availability' => $this->getAvailability($node),
           'url' => $offerUrl,
-          'shippingDetails' => $shippingDetails,
+          'shippingDetails' => $this->buildShippingDetails($price),
         ],
       ];
 
@@ -497,19 +461,11 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         }
       }
 
-      if (!$authorData) {
-        $hubName = $this->hubResolver->getHubName();
-        $owner = $node->getOwner();
-        if ($owner && !$owner->isAnonymous()) {
-          $authorName = $owner->getDisplayName() ?: $owner->getAccountName();
-        }
-        else {
-          $authorName = $hubName ?: 'Watercraft';
-        }
-        $authorData = [
-          '@type' => 'Person',
-          'name' => $authorName,
-        ];
+      // Ohne gepflegten Autor steht die Marke, nie der Kontoname des
+      // Erstellers ('admin') oder der Hub-Name als Person (SEO-Audit N4).
+      // Rechts- und Infoseiten (WebPage) haben keinen Autor.
+      if ($authorData === NULL && $schemaType !== 'WebPage') {
+        $authorData = $this->getOrganizationReference() + ['name' => self::ORGANIZATION_NAME];
       }
 
       $publisher = $this->getOrganizationData();
@@ -526,12 +482,15 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         '@context' => 'https://schema.org',
         '@type' => $schemaType,
         'headline' => $node->getTitle(),
-        'author' => $authorData,
         'publisher' => $publisher,
         'datePublished' => date('c', (int) $node->getCreatedTime()),
         'dateModified' => date('c', (int) $node->getChangedTime()),
         'url' => $canonicalUrl,
       ];
+
+      if ($authorData !== NULL) {
+        $jsonLd['author'] = $authorData;
+      }
 
       if ($description !== '') {
         $jsonLd['description'] = mb_substr($description, 0, 300);
@@ -687,46 +646,49 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
 
   /**
    * Generates BreadcrumbList JSON-LD.
+   *
+   * Startseite > Uebersicht > Seite. Namen sind Seitentitel, nie URL-Teile;
+   * Seiten ohne Titel (API-Routen) liefern nur die Startseite, die der
+   * Aufrufer nicht ausgibt.
    */
   public function generateBreadcrumbList(): array {
     try {
-      // Auf Themenseiten (Taxonomy Term) keinen generischen Breadcrumb ausgeben —
-      // die bringt der Term-Block selbst als 3-stufigen Breadcrumb.
-      // Route ist entity.taxonomy_term.canonical (View rendert via view_id/display_id),
-      // daher an der Parameter-Erkennung hängen (wie der Term-Block in aeo_hub.module).
       $request = $this->requestStack->getCurrentRequest();
-      if ($request !== NULL && $request->attributes->get('taxonomy_term') !== NULL) {
+      // Themenseiten bringen ihren 3-stufigen Breadcrumb im Term-Block mit
+      // (View-Route, daher am Parameter erkannt). Fehlerseiten (Subrequest mit
+      // 'exception') und die Startseite haben keinen.
+      if ($request !== NULL && ($request->attributes->has('taxonomy_term') || $request->attributes->has('exception'))) {
+        return [];
+      }
+      if ($this->pathMatcher->isFrontPage()) {
         return [];
       }
 
-      $baseUrl = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
-
-      $items = [
-        [
-          '@type' => 'ListItem',
-          'position' => 1,
-          'name' => 'Startseite',
-          'item' => $baseUrl,
-        ],
-      ];
-
-      $request = $this->requestStack->getCurrentRequest();
+      $trail = [['Startseite', Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString()]];
       if ($request !== NULL) {
-        $currentUri = $request->getRequestUri();
+        $node = $request->attributes->get('node');
+        $node = $node instanceof NodeInterface ? $node : NULL;
+        $isFullCatalog = $request->attributes->get(RouteObjectInterface::ROUTE_NAME) === 'view.frontpage_products.page_1';
 
-        if ($currentUri && $currentUri !== '/') {
-          $pathParts = explode('/', trim($currentUri, '/'));
-          $position = 2;
-          $currentUrl = $request->getSchemeAndHttpHost() . $currentUri;
-          $currentName = ucfirst(str_replace(['-', '_'], ' ', (string) end($pathParts)));
-
-          $items[] = [
-            '@type' => 'ListItem',
-            'position' => $position,
-            'name' => $currentName,
-            'item' => $currentUrl,
-          ];
+        $name = $isFullCatalog ? 'Alle Produkte' : $this->getPageTitle($request, $node);
+        if ($name !== '') {
+          $parent = self::BREADCRUMB_PARENTS[$isFullCatalog ? 'product' : (string) $node?->bundle()] ?? NULL;
+          if ($parent !== NULL) {
+            $trail[] = [$parent[0], Url::fromUserInput($parent[1], ['absolute' => TRUE])->toString()];
+          }
+          // Pfad ohne Query-String: ?page=, ?hub= usw. sind keine eigene Ebene.
+          $trail[] = [$name, $request->getSchemeAndHttpHost() . $request->getBaseUrl() . $request->getPathInfo()];
         }
+      }
+
+      $items = [];
+      foreach ($trail as $index => [$name, $url]) {
+        $items[] = [
+          '@type' => 'ListItem',
+          'position' => $index + 1,
+          'name' => $name,
+          'item' => $url,
+        ];
       }
 
       return [
@@ -741,6 +703,24 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
       ]);
       return [];
     }
+  }
+
+  /**
+   * Liefert den Seitentitel als Klartext ('' wenn die Route keinen hat).
+   */
+  private function getPageTitle(Request $request, ?NodeInterface $node): string {
+    if ($node !== NULL) {
+      return (string) $node->label();
+    }
+    $route = $request->attributes->get(RouteObjectInterface::ROUTE_OBJECT);
+    if (!$route instanceof Route) {
+      return '';
+    }
+    $title = $this->titleResolver->getTitle($request, $route);
+    if (is_array($title)) {
+      $title = $title['#markup'] ?? '';
+    }
+    return trim(html_entity_decode(strip_tags((string) $title), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
   }
 
   /**
@@ -1021,6 +1001,52 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
   }
 
   /**
+   * Verfuegbarkeit aus dem Shopify-Status.
+   */
+  private function getAvailability(NodeInterface $node): string {
+    return strtolower((string) $node->get('field_shopify_status')->value) === 'active'
+      ? 'https://schema.org/InStock'
+      : 'https://schema.org/OutOfStock';
+  }
+
+  /**
+   * Liest einen Shopify-Preis ('8.49', '8,49 €') als Zahl.
+   */
+  private function parsePrice(string $price): ?float {
+    $number = str_replace(['€', ' ', ','], ['', '', '.'], $price);
+    return is_numeric($number) ? (float) $number : NULL;
+  }
+
+  /**
+   * Versandkosten je Zielregion.
+   *
+   * Schema.org kennt freeShippingThreshold nicht an OfferShippingDetails;
+   * stattdessen steht ab der Freigrenze direkt 0 als Versandpreis.
+   *
+   * @return array<int, array<string, mixed>>
+   *   OfferShippingDetails je Zone.
+   */
+  private function buildShippingDetails(string $price): array {
+    $amount = $this->parsePrice($price) ?? 0.0;
+    $details = [];
+    foreach (self::SHIPPING_ZONES as $zone) {
+      $details[] = [
+        '@type' => 'OfferShippingDetails',
+        'shippingDestination' => array_map(static fn (string $country): array => [
+          '@type' => 'DefinedRegion',
+          'addressCountry' => $country,
+        ], $zone['countries']),
+        'shippingRate' => [
+          '@type' => 'MonetaryAmount',
+          'value' => $amount >= $zone['free_from'] ? 0 : $zone['rate'],
+          'currency' => 'EUR',
+        ],
+      ];
+    }
+    return $details;
+  }
+
+  /**
    * ItemList-JSON-LD mit den neuesten Produkten (für die Startseite).
    */
   public function generateProductListJsonLd(int $limit = 4): array {
@@ -1039,22 +1065,27 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     $index = 1;
     /** @var \Drupal\node\NodeInterface $node */
     foreach ($nodes as $node) {
-      $price = (string) $node->get('field_shopify_price')->value ?? '';
-      if ($price !== '' && strpos($price, '€') === FALSE) {
-        $price .= ' €';
-      }
-      $priceNumber = str_replace([' €', ','], ['', '.'], $price);
-      $items[] = [
+      $url = $node->toUrl('canonical', ['absolute' => TRUE])->toString();
+      $product = [
         '@type' => 'Product',
         'name' => $node->label(),
-        'url' => $node->toUrl('canonical', ['absolute' => TRUE])->toString(),
-        'offers' => [
+        'url' => $url,
+      ];
+      $price = $this->parsePrice((string) $node->get('field_shopify_price')->value);
+      // Ohne Preis kein Offer: '0' waere eine falsche Preisangabe.
+      if ($price !== NULL) {
+        $product['offers'] = [
           '@type' => 'Offer',
-          'price' => $priceNumber !== '' ? $priceNumber : '0',
+          'price' => number_format($price, 2, '.', ''),
           'priceCurrency' => 'EUR',
-          'availability' => 'https://schema.org/InStock',
-        ],
+          'availability' => $this->getAvailability($node),
+        ];
+      }
+      $items[] = [
+        '@type' => 'ListItem',
         'position' => $index,
+        'url' => $url,
+        'item' => $product,
       ];
       $index++;
     }

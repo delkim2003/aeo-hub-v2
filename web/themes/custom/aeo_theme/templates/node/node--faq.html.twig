@@ -2,17 +2,18 @@
   FAQ Node — Frage + Antwort als faq-item-SDC (Accordion).
   Card-View-Mode (FAQ-Übersicht /faq) UND Vollansicht (/faq/[nid]) nutzen
   dieselbe faq-item-SDC. Kein H1-Duplikat: das H1 der Übersicht liefert der
-  views-page-Header ('FAQ'), die Vollansicht bekommt KEIN zweites H1 — die
-  Frage steht in der Accordion-Summary (wie im SDC definiert).
+  views-page-Header ('FAQ'); in der Vollansicht ist die Frage in der
+  Accordion-Summary selbst die H1 (heading_tag, SEO-Audit M3).
   Keine Inline-Styles, kein {% extends %}. {{ attributes }} aufs Root-Element.
 #}
 {% set faq_question = question|default(label)|default('') %}
 {% set faq_answer = answer|default('') %}
-{% set is_card = elements['#view_mode']|default('full') == 'card' %}
+{% set is_full = elements['#view_mode']|default('full') == 'full' %}
 
 <article {{ attributes.addClass('faq-node') }}>
   {% include 'aeo_theme:faq-item' with {
     question: faq_question,
     answer: faq_answer,
+    heading_tag: is_full ? 'h1' : 'span',
   } only %}
 </article>

@@ -3,9 +3,10 @@
   Alle Werte sind Props — keine fest codierten Inhalte, keine Inline-Styles.
   Plus/Minus über CSS-Pseudoelement (kein Emoji, kein SVG).
 #}
+{% set tag = heading_tag|default('span') == 'h1' ? 'h1' : 'span' %}
 <details class="faq-item" {{ attributes }}>
   <summary class="faq-item__question">
-    <span class="faq-item__question-text">{{ question }}</span>
+    <{{ tag }} class="faq-item__question-text">{{ question }}</{{ tag }}>
     <span class="faq-item__icon" aria-hidden="true"></span>
   </summary>
   <div class="faq-item__answer">

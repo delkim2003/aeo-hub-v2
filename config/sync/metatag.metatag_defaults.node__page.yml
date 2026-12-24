@@ -6,17 +6,17 @@ id: node__page
 label: Page
 tags:
   title: '[node:title] | [site:name]'
-  description: '[node:summary]'
+  description: '[node:aeo_meta_description]'
   abstract: '[node:field_aeo_answer:value]'
   keywords: ''
   canonical_url: '[current-page:url]'
   robots: 'index, follow'
   og_title: '[node:title]'
-  og_description: '[node:summary]'
+  og_description: '[node:aeo_meta_description]'
   og_type: article
   og_url: '[current-page:url]'
   twitter_cards_type: summary_large_image
   twitter_cards_title: '[node:title]'
-  twitter_cards_description: '[node:summary]'
+  twitter_cards_description: '[node:aeo_meta_description]'
   og_image: '[node:og_image_fallback]'
   twitter_cards_image: '[node:og_image_fallback]'

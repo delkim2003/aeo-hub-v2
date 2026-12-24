@@ -13,7 +13,7 @@
     <section class="collections-overview">
       <header class="collections-overview__header">
         <span class="collections-overview__eyebrow aeo-label-caps">KOLLEKTIONEN</span>
-        <h2 class="collections-overview__title aeo-headline-section">UNSERE KOLLEKTIONEN</h2>
+        <h1 class="collections-overview__title aeo-headline-section">UNSERE KOLLEKTIONEN</h1>
       </header>
       <div class="collections-overview__grid">
         {% for c in collections %}
@@ -29,7 +29,7 @@
     {% for c in collections %}
       {% if c.items|default([]) is not empty %}
         <section id="kollektion-{{ c.machine_name }}" class="collection-products">
-          <h3 class="collection-products__title aeo-headline-sm">{{ c.title|default('') }}</h3>
+          <h2 class="collection-products__title aeo-headline-sm">{{ c.title|default('') }}</h2>
           <div class="collection-products__grid">
             {% for item in c.items %}
               {% if loop.index <= 6 %}

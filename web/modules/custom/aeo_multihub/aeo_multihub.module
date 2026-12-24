@@ -748,6 +748,10 @@ function aeo_multihub_page_attachments_alter(array &$attachments): void {
         }
       }
     }
+    $node = \Drupal::routeMatch()->getParameter('node');
+    if ($node instanceof NodeInterface && !_aeo_multihub_is_hub_front($node)) {
+      _aeo_multihub_align_hreflang($attachments['#attached']['html_head_link'], $node);
+    }
   }
   $head = &$attachments['#attached']['html_head'];
   if (empty($head)) {
@@ -890,36 +894,13 @@ function aeo_multihub_metatags_alter(array &$metatags, array &$context): void {
   // HubFrontPageSubscriber ('/', '/de', '/en' …) plus Hub-Frontpage-Knoten —
   // Route '<front>' allein greift nicht, weil die Surfaces auf Node-Routen
   // gerendert werden.
-  $reqPath = \Drupal::request()->getPathInfo();
-  $isSurface = ($reqPath === '/' || (bool) preg_match('#^/[a-z]{2}/?$#', $reqPath));
-  if (!$isSurface && $entity instanceof NodeInterface) {
-    foreach (\Drupal::entityTypeManager()->getStorage('aeo_hub')->loadMultiple() as $hub) {
-      $fp = $hub->hasField('field_front_page') ? $hub->get('field_front_page') : NULL;
-      if ($fp && !$fp->isEmpty() && (string) $fp->target_id === (string) $entity->id()) {
-        $isSurface = TRUE;
-        break;
-      }
-    }
-  }
-  if ($isSurface) {
+  if (_aeo_multihub_is_hub_front($entity)) {
     return;
   }
   // Titel hub-gebrandet: '[site:name]' im Titel-Muster durch die Hub-Marke
   // ersetzen (P2 SEO-Audit 01.11.2026). Literal-Titel (Front) bleiben unangetastet.
   if (isset($metatags['title']) && is_string($metatags['title']) && str_contains($metatags['title'], '[site:name]')) {
-    $brand = 'Watercraft';
-    try {
-      $hubId = \Drupal::service('aeo_multihub.hub_resolver')->getHubId();
-      if ($hubId !== 'default') {
-        $hub = \Drupal::entityTypeManager()->getStorage('aeo_hub')->load($hubId);
-        if ($hub !== NULL) {
-          $brand = 'Watercraft ' . $hub->label();
-        }
-      }
-    }
-    catch (\Throwable) {
-      // Fallback 'Watercraft' bleibt.
-    }
+    $brand = \Drupal::service('aeo_multihub.hub_resolver')->getBrandName();
     $metatags['title'] = str_replace('[site:name]', $brand, $metatags['title']);
   }
   if (!$entity instanceof NodeInterface) {
@@ -929,6 +910,59 @@ function aeo_multihub_metatags_alter(array &$metatags, array &$context): void {
   $canonicalUrl = _aeo_multihub_get_canonical_url($entity);
   if ($canonicalUrl !== '') {
     $metatags['canonical_url'] = $canonicalUrl;
+  }
+}
+
+/**
+ * Prueft, ob die Seite die Startseite eines Hubs ist (self-canonical).
+ *
+ * @param mixed $entity
+ *   Die Entity der Route.
+ *
+ * @return bool
+ *   TRUE auf '/', '/de', … und auf dem konfigurierten Hub-Startseiten-Node.
+ */
+function _aeo_multihub_is_hub_front(mixed $entity): bool {
+  if (preg_match('#^/(?:[a-z]{2}/?)?$#', \Drupal::request()->getPathInfo()) === 1) {
+    return TRUE;
+  }
+  if ($entity instanceof NodeInterface) {
+    foreach (\Drupal::entityTypeManager()->getStorage('aeo_hub')->loadMultiple() as $hub) {
+      $fp = $hub->hasField('field_front_page') ? $hub->get('field_front_page') : NULL;
+      if ($fp && !$fp->isEmpty() && (string) $fp->target_id === (string) $entity->id()) {
+        return TRUE;
+      }
+    }
+  }
+  return FALSE;
+}
+
+/**
+ * Gleicht hreflang-Links mit dem Canonical des Nodes ab (SEO-Audit N5).
+ *
+ * Auf fremden Hubs (z. B. Rechtstexte auf Subdomains) zeigte hreflang auf die
+ * aktuelle Domain, der Canonical aber auf www. Produkte bleiben unveraendert:
+ * ihr Canonical liegt im Shop, der keine Sprachvariante des Hubs ist.
+ *
+ * @param array<int|string, mixed> $links
+ *   Die html_head_link-Eintraege.
+ * @param \Drupal\node\NodeInterface $node
+ *   Der Node der Route.
+ */
+function _aeo_multihub_align_hreflang(array &$links, NodeInterface $node): void {
+  if ($node->bundle() === 'product') {
+    return;
+  }
+  $canonical = _aeo_multihub_get_canonical_url($node);
+  if ($canonical === '') {
+    return;
+  }
+  foreach ($links as $key => $list) {
+    foreach ($list as $delta => $element) {
+      if (is_array($element) && ($element['rel'] ?? '') === 'alternate' && ($element['hreflang'] ?? '') !== '') {
+        $links[$key][$delta]['href'] = $canonical;
+      }
+    }
   }
 }
 

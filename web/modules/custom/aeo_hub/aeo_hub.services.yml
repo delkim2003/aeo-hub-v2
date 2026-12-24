@@ -9,7 +9,7 @@ services:
 
   aeo_hub.jsonld_generator:
     class: Drupal\aeo_hub\Service\JsonLdGenerator
-    arguments: ['@logger.factory', '@aeo_multihub.hub_resolver', '@entity_type.manager', '@file_url_generator', '@request_stack', '@path.matcher']
+    arguments: ['@logger.factory', '@aeo_multihub.hub_resolver', '@entity_type.manager', '@file_url_generator', '@request_stack', '@path.matcher', '@title_resolver']
 
   aeo_hub.llms_txt_generator:
     class: Drupal\aeo_hub\Service\LlmsTxtGenerator
@@ -42,7 +42,12 @@ services:
 
   aeo_hub.sitemap_generator:
     class: Drupal\aeo_hub\Service\SitemapGenerator
-    arguments: ['@entity_type.manager', '@aeo_multihub.hub_resolver']
+    arguments: ['@entity_type.manager', '@aeo_multihub.hub_resolver', '@config.factory']
+
+  aeo_hub.sitemap_route_subscriber:
+    class: Drupal\aeo_hub\Routing\SitemapRouteSubscriber
+    tags:
+      - { name: event_subscriber }
 
   aeo_hub.llm_tracker:
     class: Drupal\aeo_hub\Service\LlmTracker

@@ -6,6 +6,7 @@ namespace Drupal\aeo_multihub\Service;
 
 use Drupal\aeo_multihub\Entity\Hub;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Site\Settings;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
@@ -78,7 +79,7 @@ final class HubResolver implements HubResolverInterface {
     // DEV-Override: ?hub=watercraft auf IP-basierten Dev-Servern.
     // Echte Subdomains haben IMMER Vorrang — Query-Param greift nur
     // wenn resolveHubFromHost 'default' zurückgibt.
-    if ($this->hubId === 'default' && $request->query->has('hub')) {
+    if ($this->hubId === 'default' && $request->query->has('hub') && $this->isQueryOverrideAllowed($host)) {
       $devHubId = $request->query->get('hub');
       if ($devHubId && $devHubId !== 'default') {
         $storage = $this->entityTypeManager->getStorage('aeo_hub');
@@ -191,6 +192,17 @@ final class HubResolver implements HubResolverInterface {
   /**
    * {@inheritdoc}
    */
+  public function getBrandName(): string {
+    // Nur label(), nicht getHubName(): getTheme() berechnet alle Felder, auch
+    // das Metatag-Feld, das hook_metatags_alter() und damit wieder diese
+    // Methode aufruft (Endlosrekursion).
+    $hubName = (string) $this->getHubEntity()?->label();
+    return mb_stripos($hubName, 'Watercraft') === 0 ? $hubName : trim('Watercraft ' . $hubName);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function getAllHubs(): array {
     if ($this->allHubsLoaded) {
       return $this->hubArrays;
@@ -273,6 +285,19 @@ final class HubResolver implements HubResolverInterface {
 
     $theme = $this->getTheme();
     return !empty($theme) ? $theme : NULL;
+  }
+
+  /**
+   * Whether ?hub= may switch the hub (test helper, SEO audit N1).
+   *
+   * Off on the production domain, on everywhere else. Can be forced per
+   * environment in settings.php:
+   * @code
+   * $settings['aeo_multihub_hub_query_override'] = TRUE;
+   * @endcode
+   */
+  private function isQueryOverrideAllowed(string $host): bool {
+    return (bool) Settings::get('aeo_multihub_hub_query_override', !\str_ends_with($host, 'watercraft-fishing.com'));
   }
 
   /**

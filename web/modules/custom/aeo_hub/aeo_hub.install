@@ -211,3 +211,68 @@ function aeo_hub_update_8003(mixed &$sandbox): void {
     }
   }
 }
+
+/**
+ * Tippfehler 'gemß' in Seitentexten (Impressum) korrigieren.
+ *
+ * @param mixed $sandbox
+ *   Der Update-Sandbox-Zustand.
+ *
+ * @return string
+ *   Ergebnis-Meldung.
+ */
+function aeo_hub_update_8004(mixed &$sandbox): string {
+  // Der Editor speichert Umlaute teils als HTML-Entities.
+  $replacements = [
+    'gemß' => 'gemäß',
+    'gem&szlig;' => 'gem&auml;&szlig;',
+  ];
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $nids = array_values($storage->getQuery()
+    ->condition('type', 'page')
+    ->exists('body')
+    ->accessCheck(FALSE)
+    ->execute());
+
+  $fixed = [];
+  foreach ($storage->loadMultiple($nids) as $node) {
+    if (!$node instanceof NodeInterface) {
+      continue;
+    }
+    $changed = FALSE;
+    foreach (array_keys($node->getTranslationLanguages()) as $langcode) {
+      $translation = $node->getTranslation($langcode);
+      $items = $translation->get('body')->getValue();
+      $newItems = $items;
+      foreach ($newItems as &$item) {
+        $item['value'] = strtr((string) $item['value'], $replacements);
+      }
+      unset($item);
+      if ($newItems !== $items) {
+        $translation->set('body', $newItems);
+        $changed = TRUE;
+      }
+    }
+    if ($changed) {
+      $node->save();
+      $fixed[] = $node->id();
+    }
+  }
+
+  // Post-Condition: frisch aus der DB gegenlesen.
+  $storage->resetCache($nids);
+  foreach ($storage->loadMultiple($nids) as $node) {
+    if (!$node instanceof NodeInterface) {
+      continue;
+    }
+    foreach (array_keys($node->getTranslationLanguages()) as $langcode) {
+      $value = (string) $node->getTranslation($langcode)->get('body')->value;
+      if (strtr($value, $replacements) !== $value) {
+        throw new \RuntimeException('update_8004: Tippfehler in Node ' . $node->id() . ' nicht korrigiert.');
+      }
+    }
+  }
+  $sandbox['#finished'] = 1;
+
+  return 'Tippfehler korrigiert in Nodes: ' . ($fixed === [] ? 'keine' : implode(', ', $fixed)) . '.';
+}

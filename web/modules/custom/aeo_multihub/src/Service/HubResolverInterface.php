@@ -54,6 +54,13 @@ interface HubResolverInterface {
   public function getHubName(): string;
 
   /**
+   * Returns the brand name of the active hub for titles and headings.
+   *
+   * 'Watercraft' on the main hub, 'Watercraft {hub name}' on subdomains.
+   */
+  public function getBrandName(): string;
+
+  /**
    * Returns all hub override arrays, indexed by hub_id.
    */
   public function getAllHubs(): array;

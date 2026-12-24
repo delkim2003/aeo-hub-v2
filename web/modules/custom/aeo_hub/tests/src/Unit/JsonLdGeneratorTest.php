@@ -6,6 +6,7 @@ namespace Drupal\Tests\aeo_hub\Unit;
 
 use Drupal\aeo_hub\Service\JsonLdGenerator;
 use Drupal\aeo_multihub\Service\HubResolverInterface;
+use Drupal\Core\Controller\TitleResolverInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
@@ -34,7 +35,7 @@ class JsonLdGeneratorTest extends TestCase {
     $requestStack = $this->createMock(RequestStack::class);
     $pathMatcher = $this->createMock(PathMatcherInterface::class);
 
-    $generator = new JsonLdGenerator($loggerFactory, $hubResolver, $entityTypeManager, $fileUrlGenerator, $requestStack, $pathMatcher);
+    $generator = new JsonLdGenerator($loggerFactory, $hubResolver, $entityTypeManager, $fileUrlGenerator, $requestStack, $pathMatcher, $this->createMock(TitleResolverInterface::class));
     $this->assertInstanceOf(JsonLdGenerator::class, $generator);
   }
 
@@ -52,7 +53,7 @@ class JsonLdGeneratorTest extends TestCase {
     $node = $this->createMock(NodeInterface::class);
     $node->method('bundle')->willReturn('blog');
 
-    $generator = new JsonLdGenerator($loggerFactory, $hubResolver, $entityTypeManager, $fileUrlGenerator, $requestStack, $pathMatcher);
+    $generator = new JsonLdGenerator($loggerFactory, $hubResolver, $entityTypeManager, $fileUrlGenerator, $requestStack, $pathMatcher, $this->createMock(TitleResolverInterface::class));
     $result = $generator->generateProductJsonLd($node);
 
     $this->assertIsArray($result);
@@ -73,7 +74,7 @@ class JsonLdGeneratorTest extends TestCase {
     $node = $this->createMock(NodeInterface::class);
     $node->method('bundle')->willReturn('blog');
 
-    $generator = new JsonLdGenerator($loggerFactory, $hubResolver, $entityTypeManager, $fileUrlGenerator, $requestStack, $pathMatcher);
+    $generator = new JsonLdGenerator($loggerFactory, $hubResolver, $entityTypeManager, $fileUrlGenerator, $requestStack, $pathMatcher, $this->createMock(TitleResolverInterface::class));
     $result = $generator->generatePersonJsonLd($node);
 
     $this->assertIsArray($result);

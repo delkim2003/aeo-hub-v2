@@ -334,11 +334,15 @@ function aeo_hub_faq_validate(&$form, $form_state): void {
 function aeo_hub_token_info() {
   $info['tokens']['node']['og_image_fallback'] = [
     'name' => t('OG-Bild (Fallback)'),
-    'description' => t('Fallback-Kette: field_og_image -> field_image -> Theme-Logo.'),
+    'description' => t('Fallback-Kette: field_og_image -> field_image -> field_promo_image -> Shopify-Bild -> Standardbild.'),
   ];
   $info['tokens']['node']['aeo_meta_description'] = [
     'name' => t('Meta-Description (generiert)'),
-    'description' => t('Fallback-Kette: field_aeo_answer -> body -> Titel+Preis+Hub; auf 160 Zeichen gekuerzt. Der gespiegelte Shop-Text (field_shopify_body_html) ist bewusst ausgeschlossen.'),
+    'description' => t('Fallback-Kette: field_aeo_answer -> body -> field_promo_text -> Titel+Preis+Hub; auf 160 Zeichen gekuerzt. Der gespiegelte Shop-Text (field_shopify_body_html) ist bewusst ausgeschlossen.'),
+  ];
+  $info['tokens']['term']['aeo_meta_description'] = [
+    'name' => t('Meta-Description (gekuerzt)'),
+    'description' => t('field_tag_intro als Klartext, auf 160 Zeichen gekuerzt.'),
   ];
   return $info;
 }
@@ -347,10 +351,23 @@ function aeo_hub_token_info() {
  * Implements hook_tokens().
  */
 function aeo_hub_tokens($type, array $tokens, array $data, array $options, BubbleableMetadata $bubbleable_metadata) {
-  if ($type !== 'node') {
-    return [];
-  }
   $replacements = [];
+  if ($type === 'term') {
+    $term = $data['term'] ?? NULL;
+    foreach ($tokens as $name => $raw) {
+      if ($name === 'aeo_meta_description' && $term instanceof Term && $term->hasField('field_tag_intro')) {
+        $desc = _aeo_hub_plain_text((string) $term->get('field_tag_intro')->value);
+        if ($desc !== '') {
+          $replacements[$raw] = _aeo_hub_trim_description($desc);
+          $bubbleable_metadata->addCacheableDependency($term);
+        }
+      }
+    }
+    return $replacements;
+  }
+  if ($type !== 'node') {
+    return $replacements;
+  }
   $node = $data['node'] ?? NULL;
   if (!$node instanceof NodeInterface) {
     return $replacements;
@@ -375,23 +392,19 @@ function aeo_hub_tokens($type, array $tokens, array $data, array $options, Bubbl
 }
 
 /**
- * Baut die Meta-Description: field_aeo_answer -> body -> Titel+Preis+Hub.
+ * Baut die Meta-Description aus dem ersten gefuellten Feld.
+ *
+ * Kette: field_aeo_answer -> body -> field_promo_text -> Titel+Preis+Hub.
  *
  * Der gespiegelte Shop-Text (field_shopify_body_html) ist bewusst NICHT Teil
  * der Kette: er wuerde die Meta-Description der Hub-Produktseite identisch
  * mit der Shop-PDP machen (Kanibalisierungs-Fund SEO-3, 14.12.2026).
  */
 function _aeo_hub_meta_description(NodeInterface $node): string {
-  if ($node->hasField('field_aeo_answer') && !$node->get('field_aeo_answer')->isEmpty()) {
-    $text = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $node->get('field_aeo_answer')->value)));
-    if ($text !== '') {
-      return _aeo_hub_trim_description($text);
-    }
-  }
-  foreach (['body'] as $field) {
+  foreach (['field_aeo_answer', 'body', 'field_promo_text'] as $field) {
     if ($node->hasField($field) && !$node->get($field)->isEmpty()) {
       $raw = $node->get($field)->first()->value ?? '';
-      $text = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $raw)));
+      $text = _aeo_hub_plain_text((string) $raw);
       if ($text !== '') {
         return _aeo_hub_trim_description($text);
       }
@@ -406,12 +419,25 @@ function _aeo_hub_meta_description(NodeInterface $node): string {
 }
 
 /**
- * Kürzt auf max. 160 Zeichen am Wortende.
+ * Wandelt HTML in einzeiligen Klartext um.
+ *
+ * Blockgrenzen werden zu Leerzeichen, sonst kleben Absaetze zusammen
+ * ('MedienGRRS Fishing'); Entities werden aufgeloest.
+ */
+function _aeo_hub_plain_text(string $html): string {
+  $html = preg_replace('#<(?:br|/?(?:p|div|h[1-6]|ul|ol|li|table|tr|td|th|blockquote))\b[^>]*>#i', ' $0', $html) ?? $html;
+  $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+  return trim(preg_replace('/\s+/u', ' ', $text) ?? $text);
+}
+
+/**
+ * Kürzt auf max. 160 Zeichen am Wortende (inklusive Auslassungszeichen).
  */
 function _aeo_hub_trim_description(string $text, int $max = 160): string {
   if (mb_strlen($text) <= $max) {
     return $text;
   }
+  $max--;
   $cut = mb_substr($text, 0, $max);
   $pos = mb_strrpos($cut, ' ');
   return mb_substr($cut, 0, $pos > 120 ? $pos : $max) . '…';
@@ -437,6 +463,13 @@ function _aeo_hub_og_image_fallback_url(NodeInterface $node): string {
     }
   }
 
+  if ($node->hasField('field_promo_image') && !$node->get('field_promo_image')->isEmpty()) {
+    $url = _aeo_hub_resolve_image_field_url($node->get('field_promo_image'), $file_url_generator);
+    if ($url !== NULL) {
+      return $url;
+    }
+  }
+
   // Shopify-Produktbild (Produkte haben keine Drupal-Files).
   if ($node->hasField('field_shopify_image_url') && !$node->get('field_shopify_image_url')->isEmpty()) {
     $img = trim((string) $node->get('field_shopify_image_url')->value);
@@ -449,19 +482,15 @@ function _aeo_hub_og_image_fallback_url(NodeInterface $node): string {
   }
 
   $themePath = \Drupal::service('theme.manager')->getActiveTheme()->getPath();
-  $logoFile = NULL;
-  foreach (['logo.png', 'logo.svg'] as $candidate) {
-    if (is_file(DRUPAL_ROOT . '/' . $themePath . '/' . $candidate)) {
-      $logoFile = $candidate;
-      break;
-    }
-  }
-  if ($logoFile === NULL) {
-    $logoFile = 'ref/logo-transparent.webp';
+  // Standardbild 1200x630 (SEO-Audit N2). Solange die Datei fehlt, das grosse
+  // Hero-Motiv: das Logo (297x300) ist fuer summary_large_image zu klein.
+  $image = 'ref/og-default.jpg';
+  if (!is_file(DRUPAL_ROOT . '/' . $themePath . '/' . $image)) {
+    $image = 'ref/hero-sunset.webp';
   }
   $host = rtrim(\Drupal::request()->getSchemeAndHttpHost(), '/');
   $basePath = base_path();
-  return $host . $basePath . $themePath . '/' . $logoFile;
+  return $host . $basePath . $themePath . '/' . $image;
 }
 
 /**
