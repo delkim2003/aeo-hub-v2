@@ -9,6 +9,10 @@ use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 /**
  * Kernel-Tests JsonLdGenerator mit echtem Container + Entities.
@@ -215,6 +219,131 @@ final class JsonLdKernelTest extends KernelTestBase {
     $this->assertStringContainsString('Organization', (string) $json);
     $this->assertStringContainsString('WebSite', (string) $json);
     $this->assertStringContainsString('Testhub', (string) $json);
+  }
+
+  /**
+   * Haupt-Hub (www): Organization mit fester @id, LocalBusiness mit Adresse.
+   */
+  public function testMainHubDefinesOrganization(): void {
+    $this->activateHub('www.watercraft-fishing.com');
+
+    $graph = $this->siteGraphByType();
+    $this->assertSame('https://www.watercraft-fishing.com/#org', $graph['Organization']['@id']);
+    $this->assertSame('Watercraft', $graph['Organization']['name']);
+    $this->assertNotEmpty($graph['Organization']['url']);
+    $this->assertSame(['https://www.instagram.com/watercraftbaits'], $graph['Organization']['sameAs']);
+
+    $this->assertSame('Watercraft', $graph['WebSite']['name']);
+    $this->assertSame($graph['Organization']['@id'], $graph['WebSite']['publisher']['@id']);
+
+    $this->assertSame('+43 3136 61878', $graph['LocalBusiness']['telephone']);
+    $this->assertSame([
+      '@type' => 'PostalAddress',
+      'streetAddress' => 'Gadystraße 5',
+      'postalCode' => '8501',
+      'addressLocality' => 'Lieboch',
+      'addressCountry' => 'AT',
+    ], $graph['LocalBusiness']['address']);
+  }
+
+  /**
+   * Subdomains: nur WebSite mit publisher-Verweis, keine eigene Firma.
+   */
+  #[DataProvider('subdomainProvider')]
+  public function testSubdomainReferencesOrganization(string $host, string $siteName): void {
+    $this->activateHub($host);
+
+    $graph = $this->siteGraphByType();
+    $this->assertArrayNotHasKey('Organization', $graph);
+    $this->assertArrayNotHasKey('LocalBusiness', $graph);
+    $this->assertSame($siteName, $graph['WebSite']['name']);
+    $this->assertSame([
+      '@type' => 'Organization',
+      '@id' => 'https://www.watercraft-fishing.com/#org',
+    ], $graph['WebSite']['publisher']);
+  }
+
+  /**
+   * Subdomain-Hosts und erwarteter WebSite-Name.
+   *
+   * @return array<string, array{string, string}>
+   *   Testfaelle.
+   */
+  public static function subdomainProvider(): array {
+    return [
+      'boilies' => ['boilies.watercraft-fishing.com', 'Watercraft Boilies'],
+      // Hub-ID 'tackle' laeuft auf der Subdomain 'schnuere'.
+      'schnuere' => ['schnuere.watercraft-fishing.com', 'Watercraft Schnüre'],
+    ];
+  }
+
+  /**
+   * Blog auf www: Organization-Knoten plus publisher mit derselben @id.
+   */
+  public function testBlogPublisherOnMainHub(): void {
+    $this->activateHub('www.watercraft-fishing.com');
+
+    $graph = $this->blogGraph();
+    $this->assertSame(['Organization', 'BlogPosting'], array_column($graph, '@type'));
+    $this->assertSame('https://www.watercraft-fishing.com/#org', $graph[0]['@id']);
+    $this->assertSame($graph[0], $graph[1]['publisher']);
+  }
+
+  /**
+   * Blog auf Subdomain: publisher ist Verweis, kein Organization-Knoten.
+   */
+  public function testBlogPublisherOnSubdomain(): void {
+    $this->activateHub('boilies.watercraft-fishing.com');
+
+    $graph = $this->blogGraph();
+    $this->assertSame(['BlogPosting'], array_column($graph, '@type'));
+    $this->assertSame([
+      '@type' => 'Organization',
+      '@id' => 'https://www.watercraft-fishing.com/#org',
+    ], $graph[0]['publisher']);
+  }
+
+  /**
+   * Legt die drei Hubs wie auf PROD an und simuliert einen Request am Host.
+   */
+  private function activateHub(string $host): void {
+    $storage = \Drupal::entityTypeManager()->getStorage('aeo_hub');
+    $social = 'https://www.instagram.com/watercraftbaits';
+    foreach ([
+      ['hub_id' => 'default', 'hub_name' => 'Watercraft'],
+      ['hub_id' => 'boilies', 'hub_name' => 'Boilies', 'subdomain' => 'boilies'],
+      ['hub_id' => 'tackle', 'hub_name' => 'Schnüre', 'subdomain' => 'schnuere'],
+    ] as $values) {
+      $storage->create($values + ['social_instagram' => $social])->save();
+    }
+
+    $request = Request::create('https://' . $host . '/');
+    $request->setSession(new Session(new MockArraySessionStorage()));
+    \Drupal::requestStack()->push($request);
+  }
+
+  /**
+   * Site-Graph, indiziert nach @type.
+   *
+   * @return array<string, array<string, mixed>>
+   *   Graph-Knoten je Typ.
+   */
+  private function siteGraphByType(): array {
+    $site = \Drupal::service('aeo_hub.jsonld_generator')->generateSiteJsonLd();
+    return array_column($site['@graph'], NULL, '@type');
+  }
+
+  /**
+   * Graph eines frisch angelegten Blog-Nodes.
+   *
+   * @return array<int, array<string, mixed>>
+   *   Graph-Knoten.
+   */
+  private function blogGraph(): array {
+    $node = Node::create(['type' => 'blog', 'title' => 'Publisher-Test']);
+    $node->save();
+    $json = \Drupal::service('aeo_hub.jsonld_generator')->generateForNode($node);
+    return json_decode($json, TRUE, 512, JSON_THROW_ON_ERROR)['@graph'];
   }
 
 }

@@ -21,6 +21,21 @@ use Symfony\Component\HttpFoundation\RequestStack;
  */
 final class JsonLdGenerator implements JsonLdGeneratorInterface {
 
+  /**
+   * Feste @id der Marken-Entitaet (gilt hub-uebergreifend, auch auf DEV).
+   */
+  private const string ORGANIZATION_ID = 'https://www.watercraft-fishing.com/#org';
+
+  /**
+   * Name der Marken-Entitaet.
+   */
+  private const string ORGANIZATION_NAME = 'Watercraft';
+
+  /**
+   * Hub-ID des Haupt-Hubs (www).
+   */
+  private const string MAIN_HUB_ID = 'default';
+
   public function __construct(
     private readonly LoggerChannelFactoryInterface $loggerFactory,
     private readonly HubResolverInterface $hubResolver,
@@ -250,63 +265,19 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
       }
 
       $canonicalUrl = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
-
-      $logoUrl = '';
-      if ($hub->hasField('logo_path') && !$hub->get('logo_path')->isEmpty()) {
-        /** @var \Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem $logo_item */
-        $logo_item = $hub->get('logo_path')->first();
-        $media = $logo_item ? $logo_item->get('entity')->getValue() : NULL;
-        if ($media && $media->hasField('field_media_image') && !$media->get('field_media_image')->isEmpty()) {
-          $file = $media->get('field_media_image')->entity;
-          if ($file) {
-            $logoUrl = $this->fileUrlGenerator->generateAbsoluteString($file->getFileUri());
-          }
-        }
-      }
-
-      $socialFields = [
-        'social_facebook',
-        'social_instagram',
-        'social_youtube',
-        'social_linkedin',
-        'social_tiktok',
-        'social_twitter',
-      ];
-
-      $sameAs = [];
-      foreach ($socialFields as $fieldName) {
-        if ($hub->hasField($fieldName) && !$hub->get($fieldName)->isEmpty()) {
-          $value = $hub->get($fieldName)->value;
-          if ($value !== NULL && $value !== '') {
-            $safe = UrlHelper::stripDangerousProtocols((string) $value);
-            if ($safe !== '' && UrlHelper::isValid($safe) && (str_starts_with($safe, 'http://') || str_starts_with($safe, 'https://'))) {
-              $sameAs[] = $safe;
-            }
-          }
-        }
-      }
+      $isMainHub = $hub->id() === self::MAIN_HUB_ID;
 
       $graph = [];
-      $organization = [
-        '@type' => 'Organization',
-        'name' => $hubName,
-        'url' => $canonicalUrl,
-      ];
-
-      if ($logoUrl !== '') {
-        $organization['logo'] = $logoUrl;
+      // Nur www definiert die Marke; Subdomains verweisen per publisher darauf.
+      if ($isMainHub) {
+        $graph[] = $this->getOrganizationData();
       }
-
-      if ($sameAs !== []) {
-        $organization['sameAs'] = $sameAs;
-      }
-
-      $graph[] = $organization;
 
       $graph[] = [
         '@type' => 'WebSite',
-        'name' => $hubName,
+        'name' => $isMainHub ? $hubName : $this->getBrandedHubName($hubName),
         'url' => $canonicalUrl,
+        'publisher' => $this->getOrganizationReference(),
         'potentialAction' => [
           '@type' => 'SearchAction',
           'target' => rtrim($canonicalUrl, '/') . '/search?q={search_term}',
@@ -314,13 +285,10 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
         ],
       ];
 
-      // LocalBusiness (Hub-Kontext)
-      $graph[] = [
-        '@type' => 'LocalBusiness',
-        'name' => $hubName ?? 'Watercraft',
-        'url' => $canonicalUrl,
-        'priceRange' => '€€',
-      ];
+      // LocalBusiness nur auf www: ein Unternehmen, ein Standort.
+      if ($isMainHub) {
+        $graph[] = $this->getLocalBusinessData($canonicalUrl);
+      }
 
       // BreadcrumbList (falls Elemente vorhanden)
       $breadcrumb = $this->generateBreadcrumbList();
@@ -818,7 +786,60 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
   }
 
   /**
+   * Verweis auf die Marken-Entitaet, ohne sie erneut zu definieren.
+   *
+   * @return array<string, string>
+   *   Organization-Referenz mit fester @id.
+   */
+  private function getOrganizationReference(): array {
+    return [
+      '@type' => 'Organization',
+      '@id' => self::ORGANIZATION_ID,
+    ];
+  }
+
+  /**
+   * Stellt dem Hub-Namen die Marke voran ('Boilies' → 'Watercraft Boilies').
+   */
+  private function getBrandedHubName(string $hubName): string {
+    if (mb_stripos($hubName, self::ORGANIZATION_NAME) === 0) {
+      return $hubName;
+    }
+    return trim(self::ORGANIZATION_NAME . ' ' . $hubName);
+  }
+
+  /**
+   * LocalBusiness-Daten des Unternehmens.
+   *
+   * Quelle: oeffentliches Impressum (/de/impressum, Stand Dezember 2026) —
+   * bei Umzug oder neuer Telefonnummer hier mitziehen.
+   *
+   * @return array<string, mixed>
+   *   LocalBusiness mit PostalAddress und Telefon.
+   */
+  private function getLocalBusinessData(string $url): array {
+    return [
+      '@type' => 'LocalBusiness',
+      'name' => self::ORGANIZATION_NAME,
+      'legalName' => 'RRS Fishing GmbH',
+      'url' => $url,
+      'telephone' => '+43 3136 61878',
+      'address' => [
+        '@type' => 'PostalAddress',
+        'streetAddress' => 'Gadystraße 5',
+        'postalCode' => '8501',
+        'addressLocality' => 'Lieboch',
+        'addressCountry' => 'AT',
+      ],
+      'priceRange' => '€€',
+    ];
+  }
+
+  /**
    * Returns organization JSON-LD data.
+   *
+   * Auf www die vollstaendige Marken-Entitaet, auf Subdomains nur der Verweis
+   * darauf.
    */
   private function getOrganizationData(): array {
     $hubId = $this->hubResolver->getHubId();
@@ -832,12 +853,11 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
       return [];
     }
 
-    /** @var \Drupal\aeo_multihub\Entity\Hub $hub */
-    $hubName = '';
-    if ($hub->hasField('hub_name') && !$hub->get('hub_name')->isEmpty()) {
-      $hubName = $hub->get('hub_name')->value;
+    if ($hub->id() !== self::MAIN_HUB_ID) {
+      return $this->getOrganizationReference();
     }
 
+    /** @var \Drupal\aeo_multihub\Entity\Hub $hub */
     $canonicalUrl = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
 
     $logoUrl = '';
@@ -875,9 +895,8 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
       }
     }
 
-    $organization = [
-      '@type' => 'Organization',
-      'name' => $hubName,
+    $organization = $this->getOrganizationReference() + [
+      'name' => self::ORGANIZATION_NAME,
       'url' => $canonicalUrl,
     ];
 
@@ -907,7 +926,8 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
     $organization = $this->getOrganizationData();
 
     $graph = [];
-    if (!empty($organization)) {
+    // Subdomains: reiner Verweis (ohne name) ist kein eigener Graph-Knoten.
+    if (isset($organization['name'])) {
       $graph[] = $organization;
     }
 
