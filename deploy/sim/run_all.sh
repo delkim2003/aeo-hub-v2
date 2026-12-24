@@ -72,3 +72,6 @@ fi
 
 echo ""
 echo "Logs directory: $LOGS_DIR"
+
+# Fehlerhafte Tests muessen die Suite rot machen (Audit-Fund O3: vorher immer Exit 0).
+[ "$FAILED" -eq 0 ]
