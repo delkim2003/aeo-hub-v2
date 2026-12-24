@@ -101,6 +101,39 @@ function _aeo_multihub_create_content_types(): void {
 }
 
 /**
+ * Post-Condition: liest Hub-Werte frisch aus der DB gegen.
+ *
+ * Nicht vorhandene Hubs und Felder werden uebersprungen — die Hooks tun das
+ * ebenso.
+ *
+ * @param string $update
+ *   Name des Updates fuer die Fehlermeldung.
+ * @param array<string, array<string, string|null>> $expected
+ *   Hub-ID => Feldname => Sollwert. NULL verlangt nur einen nicht-leeren Wert.
+ *
+ * @throws \RuntimeException
+ *   Wenn ein gespeicherter Wert abweicht.
+ */
+function _aeo_multihub_assert_hub_values(string $update, array $expected): void {
+  $storage = \Drupal::entityTypeManager()->getStorage('aeo_hub');
+  foreach ($expected as $hub_id => $values) {
+    $hub = $storage->loadUnchanged($hub_id);
+    if (!$hub instanceof Hub) {
+      continue;
+    }
+    foreach ($values as $field_name => $value) {
+      if (!$hub->hasField($field_name)) {
+        continue;
+      }
+      $actual = (string) $hub->get($field_name)->value;
+      if ($value === NULL ? $actual === '' : $actual !== $value) {
+        throw new \RuntimeException("{$update}: Hub {$hub_id}, Feld {$field_name} hat den Wert '{$actual}'.");
+      }
+    }
+  }
+}
+
+/**
  * P8.6: Add shopify_api_secret column to aeo_hub table.
  */
 function aeo_multihub_update_8001(&$sandbox): void {
@@ -496,18 +529,18 @@ function aeo_multihub_update_8008(&$sandbox): void {
     $vd->save();
   }
 
-  // ── 7. Migration: nid 18 gets 1 inline faq_item ──
+  // ── 7. Migration: FAQ-Referenzen von nid 18 werden Inline-Paragraphs ──
+  // Nur bei vorhandenen Referenzen: ein zweiter Lauf haengt sonst Duplikate an.
   $node_storage = $etm->getStorage('node');
   $blog = $node_storage->load(18);
-  if ($blog instanceof NodeInterface && $blog->bundle() === 'blog') {
-    $faq_refs = $blog->get('field_faq_reference')->referencedEntities();
-    $faqNode = !empty($faq_refs) ? reset($faq_refs) : NULL;
-
-    $question = 'CT Test faq 1785567476';
-    $answer = 'Das ist die Antwort auf die Test-FAQ.';
-
-    if ($faqNode instanceof NodeInterface && $faqNode->bundle() === 'faq') {
-      $question = $faqNode->getTitle();
+  if ($blog instanceof NodeInterface && $blog->bundle() === 'blog'
+    && $blog->hasField('field_faq_reference') && !$blog->get('field_faq_reference')->isEmpty()) {
+    $not_migrated = [];
+    foreach ($blog->get('field_faq_reference')->referencedEntities() as $faqNode) {
+      if (!$faqNode instanceof NodeInterface || $faqNode->bundle() !== 'faq') {
+        $not_migrated[] = ['target_id' => $faqNode->id()];
+        continue;
+      }
 
       $answer = '';
       if ($faqNode->hasField('field_aeo_answer') && !$faqNode->get('field_aeo_answer')->isEmpty()) {
@@ -520,41 +553,55 @@ function aeo_multihub_update_8008(&$sandbox): void {
       if ($answer === '') {
         $answer = 'Das ist die Antwort auf die Test-FAQ.';
       }
+
+      $paragraph = Paragraph::create([
+        'type' => 'faq_item',
+        'field_question' => $faqNode->getTitle(),
+        'field_answer' => $answer,
+      ]);
+      $paragraph->save();
+      $blog->get('field_faq_items')->appendItem($paragraph);
     }
 
-    $paragraph = Paragraph::create([
-      'type' => 'faq_item',
-      'field_question' => $question,
-      'field_answer' => $answer,
-    ]);
-    $paragraph->save();
-
-    $blog->get('field_faq_items')->appendItem($paragraph);
-    $blog->set('field_faq_reference', []);
+    $expected_items = $blog->get('field_faq_items')->count();
+    $blog->set('field_faq_reference', $not_migrated);
     $blog->save();
+
+    // Post-Condition VOR dem Loeschen: die Paragraphs sind gespeichert.
+    $saved = $node_storage->loadUnchanged(18);
+    if (!$saved instanceof NodeInterface || $saved->get('field_faq_items')->count() !== $expected_items) {
+      throw new \RuntimeException('update_8008: FAQ-Paragraphs an nid 18 nicht gespeichert.');
+    }
   }
 
   // ── 8. Remove field_faq_reference config + storage (if no other bundle uses it) ──
-  $other_fields = $fc_storage->loadByProperties(['field_name' => 'field_faq_reference']);
-  $other_field_ids = array_keys($other_fields);
-  $only_blog = count($other_field_ids) === 1 && $other_field_ids[0] === 'node.blog.field_faq_reference';
+  $field_config = $fc_storage->load('node.blog.field_faq_reference');
+  if ($field_config !== NULL) {
+    // Guard: das Loeschen trifft ALLE Blogs, migriert wurde nur nid 18.
+    $open = (int) $node_storage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('type', 'blog')
+      ->exists('field_faq_reference')
+      ->count()
+      ->execute();
+    if ($open > 0) {
+      throw new \RuntimeException("update_8008: {$open} Blog(s) mit nicht migrierten FAQ-Referenzen — field_faq_reference bleibt erhalten.");
+    }
+    $field_config->delete();
+  }
+  $remaining = $fc_storage->loadByProperties([
+    'entity_type' => 'node',
+    'field_name' => 'field_faq_reference',
+  ]);
+  $field_storage_entity = $fs_storage->load('node.field_faq_reference');
+  if ($field_storage_entity !== NULL && $remaining === []) {
+    $field_storage_entity->delete();
+  }
 
-  if ($only_blog) {
-    $field_config = $fc_storage->load('node.blog.field_faq_reference');
-    if ($field_config) {
-      $field_config->delete();
-    }
-    $field_storage_entity = $fs_storage->load('node.field_faq_reference');
-    if ($field_storage_entity) {
-      $field_storage_entity->delete();
-    }
+  if ($fc_storage->load('node.blog.field_faq_reference') !== NULL) {
+    throw new \RuntimeException('update_8008: field_faq_reference am Blog noch vorhanden.');
   }
-  else {
-    $field_config = $fc_storage->load('node.blog.field_faq_reference');
-    if ($field_config) {
-      $field_config->delete();
-    }
-  }
+  $sandbox['#finished'] = 1;
 }
 
 /**
@@ -687,6 +734,14 @@ function aeo_multihub_update_8011(&$sandbox): void {
     $tags['description'] = 'AEO Hub — Kommandozentrale für KI-Sichtbarkeit. Blog, FAQ, Produkte und strukturierte Daten für Answer Engine Optimization und Generative Engine Optimization.';
   }
   $frontConfig->set('tags', $tags)->save();
+
+  // Post-Condition: gespeicherte Config gegenlesen (ohne Overrides).
+  $stored = \Drupal::service('config.storage');
+  $stored_tags = $stored->read('metatag.metatag_defaults.front')['tags'] ?? [];
+  if (($stored->read('system.site')['name'] ?? '') === 'Drush Site-Install' || !isset($stored_tags['title'], $stored_tags['description'])) {
+    throw new \RuntimeException('update_8011: Site-Name oder Frontpage-Metatags nicht gespeichert.');
+  }
+  $sandbox['#finished'] = 1;
 }
 
 /**
@@ -936,6 +991,30 @@ function aeo_multihub_update_8014(&$sandbox): void {
       $config->set('tags', $tags)->save();
     }
   }
+
+  // Post-Condition: Seite, Alias, Menuelinks und Metatags gegenlesen.
+  $missing = [];
+  if ($node_storage->loadByProperties(['title' => 'Kontakt', 'type' => 'page']) === []) {
+    $missing[] = 'Kontakt-Seite';
+  }
+  if ($alias_storage->loadByProperties(['alias' => '/kontakt']) === []) {
+    $missing[] = 'Alias /kontakt';
+  }
+  foreach ($menu_links as $data) {
+    if ($mlc_storage->loadByProperties(['title' => $data['title'], 'menu_name' => $data['menu']]) === []) {
+      $missing[] = 'Menuelink ' . $data['title'];
+    }
+  }
+  foreach (array_keys($view_metatags) as $id) {
+    $stored = \Drupal::service('config.storage')->read("metatag.metatag_defaults.{$id}");
+    if (($stored['tags'] ?? []) === []) {
+      $missing[] = 'Metatags ' . $id;
+    }
+  }
+  if ($missing !== []) {
+    throw new \RuntimeException('update_8014: nicht gespeichert: ' . implode(', ', $missing));
+  }
+  $sandbox['#finished'] = 1;
 }
 
 /**
@@ -1019,11 +1098,8 @@ function aeo_multihub_update_8017(&$sandbox): void {
  * B0a: Add field_featured (boolean) to product content type.
  */
 function aeo_multihub_update_8018(&$sandbox): void {
-  $database = \Drupal::database();
-  if ($database->schema()->fieldExists('node__field_featured', 'field_featured_value')) {
-    return;
-  }
-
+  // Kein Gesamt-Guard: die Tabelle existiert schon nach dem Storage-Save. Ein
+  // danach abgebrochener Lauf bekaeme sonst nie Bundle-Feld und Widget.
   $fs_storage = \Drupal::entityTypeManager()->getStorage('field_storage_config');
 
   if ($fs_storage->load('node.field_featured') === NULL) {
@@ -1060,16 +1136,15 @@ function aeo_multihub_update_8018(&$sandbox): void {
  * B1a: Create Promotion content type + core fields (image, text, dates, hub ref).
  */
 function aeo_multihub_update_8019(&$sandbox): void {
-  // Idempotenz-Guard.
-  if (NodeType::load('promotion') !== NULL) {
-    return;
+  // Guard nur um den Typ: die Felder unten pruefen sich einzeln und werden nach
+  // einem abgebrochenen Lauf nachgeholt.
+  if (NodeType::load('promotion') === NULL) {
+    NodeType::create([
+      'type' => 'promotion',
+      'name' => 'Aktion',
+      'description' => 'Zeitlich begrenzte Aktion oder Promotion für einen Hub.',
+    ])->save();
   }
-
-  NodeType::create([
-    'type' => 'promotion',
-    'name' => 'Aktion',
-    'description' => 'Zeitlich begrenzte Aktion oder Promotion für einen Hub.',
-  ])->save();
 
   $etm = \Drupal::entityTypeManager();
   $fs_storage = $etm->getStorage('field_storage_config');
@@ -1378,47 +1453,56 @@ function aeo_multihub_update_8020(&$sandbox): void {
  * B1a: Add base fields to aeo_hub entity (featured_count, promotions_enabled, frontpage_hero_style).
  */
 function aeo_multihub_update_8021(&$sandbox): void {
-  $database = \Drupal::database();
-  if ($database->schema()->fieldExists('aeo_hub', 'field_featured_count')) {
-    return;
-  }
-
-  $database->schema()->addField('aeo_hub', 'field_featured_count', [
-    'type' => 'int',
-    'size' => 'normal',
-    'not null' => TRUE,
-    'default' => 4,
-    'description' => 'Number of featured items to display.',
-  ]);
-
-  $database->schema()->addField('aeo_hub', 'field_promotions_enabled', [
-    'type' => 'int',
-    'size' => 'tiny',
-    'not null' => TRUE,
-    'default' => 1,
-    'description' => 'Whether promotions are enabled for this hub.',
-  ]);
-
-  $database->schema()->addField('aeo_hub', 'field_frontpage_hero_style', [
-    'type' => 'varchar',
-    'length' => 255,
-    'not null' => TRUE,
-    'default' => 'standard',
-    'description' => 'Frontpage hero style for this hub.',
-  ]);
-
+  $schema = \Drupal::database()->schema();
+  $repository = \Drupal::service('entity.last_installed_schema.repository');
   $definitions = \Drupal::service('entity_field.manager')
     ->getFieldStorageDefinitions('aeo_hub');
 
-  foreach (['field_featured_count', 'field_promotions_enabled', 'field_frontpage_hero_style'] as $field_name) {
+  $columns = [
+    'field_featured_count' => [
+      'type' => 'int',
+      'size' => 'normal',
+      'not null' => TRUE,
+      'default' => 4,
+      'description' => 'Number of featured items to display.',
+    ],
+    'field_promotions_enabled' => [
+      'type' => 'int',
+      'size' => 'tiny',
+      'not null' => TRUE,
+      'default' => 1,
+      'description' => 'Whether promotions are enabled for this hub.',
+    ],
+    'field_frontpage_hero_style' => [
+      'type' => 'varchar',
+      'length' => 255,
+      'not null' => TRUE,
+      'default' => 'standard',
+      'description' => 'Frontpage hero style for this hub.',
+    ],
+  ];
+
+  // Pruefung je Spalte: ein abgebrochener Lauf holt die fehlenden nach.
+  foreach ($columns as $field_name => $spec) {
+    if (!$schema->fieldExists('aeo_hub', $field_name)) {
+      $schema->addField('aeo_hub', $field_name, $spec);
+    }
     if (isset($definitions[$field_name])) {
-      \Drupal::service('entity.last_installed_schema.repository')
-        ->setLastInstalledFieldStorageDefinition($definitions[$field_name]);
+      $repository->setLastInstalledFieldStorageDefinition($definitions[$field_name]);
     }
   }
 
   \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
   \Drupal::entityTypeManager()->clearCachedDefinitions();
+
+  // Post-Condition: alle Spalten vorhanden, definierte Felder registriert.
+  $installed = $repository->getLastInstalledFieldStorageDefinitions('aeo_hub');
+  foreach (array_keys($columns) as $field_name) {
+    if (!$schema->fieldExists('aeo_hub', $field_name) || (isset($definitions[$field_name]) && !isset($installed[$field_name]))) {
+      throw new \RuntimeException('update_8021: ' . $field_name . ' auf aeo_hub nicht installiert.');
+    }
+  }
+  $sandbox['#finished'] = 1;
 }
 
 /**
@@ -1731,11 +1815,15 @@ function aeo_multihub_update_8028(&$sandbox): void {
   $hub = $storage->load('tackle');
   if ($hub) {
     $hub->set('hub_name', 'Schnüre');
+    $expected = ['hub_name' => 'Schnüre'];
     if ($hub->get('subdomain')->value === 'tackle') {
       $hub->set('subdomain', 'schnuere');
+      $expected['subdomain'] = 'schnuere';
     }
     $hub->save();
+    _aeo_multihub_assert_hub_values('update_8028', ['tackle' => $expected]);
   }
+  $sandbox['#finished'] = 1;
 }
 
 /**
@@ -1796,9 +1884,9 @@ function aeo_multihub_update_8030(&$sandbox): void {
   $etm = \Drupal::entityTypeManager();
 
   // ── Guard: 8029 noch nicht gelaufen ──
-  $new_field = $etm->getStorage('field_storage_config')->load('node.field_featured_hubs');
-  if (!$new_field) {
-    return;
+  // Exception statt return: ein stiller Abbruch wuerde als erledigt markiert.
+  if ($etm->getStorage('field_config')->load('node.product.field_featured_hubs') === NULL) {
+    throw new \RuntimeException('update_8030: field_featured_hubs fehlt am Produkt (8029) — field_featured bleibt erhalten.');
   }
 
   // ── 1. Hub-Filter aus category_mapping bestimmen ──
@@ -1853,6 +1941,10 @@ function aeo_multihub_update_8030(&$sandbox): void {
     if ((int) $node->get('field_featured')->value !== 1) {
       continue;
     }
+    // Schon migriert (abgebrochener Vorlauf) oder redaktionell gepflegt.
+    if (!$node->get('field_featured_hubs')->isEmpty()) {
+      continue;
+    }
 
     $product_type = strtolower(trim((string) ($node->get('field_shopify_product_type')->value ?? '')));
     $tags_value = strtolower(trim((string) ($node->get('field_shopify_tags')->value ?? '')));
@@ -1882,15 +1974,36 @@ function aeo_multihub_update_8030(&$sandbox): void {
 
   // ── 3. Alt-Feld field_featured löschen ──
   $fc = $etm->getStorage('field_config')->load('node.product.field_featured');
-  if ($fc) {
+  if ($fc !== NULL) {
+    // Guard: kein Featured-Produkt darf ohne Hub-Zuordnung zurueckbleiben.
+    $open = (int) $etm->getStorage('node')->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('type', 'product')
+      ->condition('field_featured', 1)
+      ->notExists('field_featured_hubs')
+      ->count()
+      ->execute();
+    if ($open > 0) {
+      throw new \RuntimeException("update_8030: {$open} Featured-Produkt(e) nicht migriert — field_featured bleibt erhalten.");
+    }
     $fc->delete();
   }
+  // Storage nur loeschen, wenn kein anderes Bundle das Feld noch nutzt.
+  $remaining = $etm->getStorage('field_config')->loadByProperties([
+    'entity_type' => 'node',
+    'field_name' => 'field_featured',
+  ]);
   $fs = $etm->getStorage('field_storage_config')->load('node.field_featured');
-  if ($fs) {
+  if ($fs !== NULL && $remaining === []) {
     $fs->delete();
   }
 
   \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+
+  if ($etm->getStorage('field_config')->load('node.product.field_featured') !== NULL) {
+    throw new \RuntimeException('update_8030: field_featured am Produkt noch vorhanden.');
+  }
+  $sandbox['#finished'] = 1;
 }
 
 /**
@@ -2374,8 +2487,9 @@ function aeo_multihub_update_8033(&$sandbox): void {
   $etm = \Drupal::entityTypeManager();
 
   // ── Guard: 8032 muss gelaufen sein ──
-  if ($etm->getStorage('field_storage_config')->load('aeo_hub.field_frontpage_sections') === NULL) {
-    return;
+  // Exception statt return: ein stiller Abbruch wuerde als erledigt markiert.
+  if ($etm->getStorage('field_config')->load('aeo_hub.aeo_hub.field_frontpage_sections') === NULL) {
+    throw new \RuntimeException('update_8033: field_frontpage_sections fehlt (8032).');
   }
 
   // ── Sektionen je Hub: Reihenfolge = Reihenfolge der Anlage (weight 0..n) ──
@@ -2391,9 +2505,9 @@ function aeo_multihub_update_8033(&$sandbox): void {
       ['guide', '', 'KÖDER-GUIDE: NACH SAISON & SITUATION', '', ''],
       [
         'products_merch',
-        'MANUFAKTUR-QUALITÃT',
+        'MANUFAKTUR-QUALITÄT',
         'UNSERE BOILIES',
-        'Frisch gerollt aus besten Rohstoffen, reich an Proteinen und wasserlÃ¶slichen Attraktoren.',
+        'Frisch gerollt aus besten Rohstoffen, reich an Proteinen und wasserlöslichen Attraktoren.',
         'inkl. MwSt.',
       ],
       ['blog_grid', 'PRAXISWISSEN', 'TIPPS VOM UFER', '', ''],
@@ -2404,7 +2518,7 @@ function aeo_multihub_update_8033(&$sandbox): void {
         'products_merch_kompakt',
         'FELDTEST-EMPFEHLUNGEN',
         'PASSGENAUES TACKLE',
-        'Von unseren Autoren im Praxiseinsatz empfohlen & geprÃ¼ft',
+        'Von unseren Autoren im Praxiseinsatz empfohlen & geprüft',
         '',
       ],
     ],
@@ -2435,7 +2549,14 @@ function aeo_multihub_update_8033(&$sandbox): void {
     }
 
     $hub->save();
+
+    // Post-Condition: alle Abschnitte des Hubs sind gespeichert.
+    $saved = $etm->getStorage('aeo_hub')->loadUnchanged($hub_id);
+    if (!$saved instanceof Hub || $saved->get('field_frontpage_sections')->count() !== count($sections)) {
+      throw new \RuntimeException("update_8033: Abschnitte fuer Hub {$hub_id} nicht vollstaendig gespeichert.");
+    }
   }
+  $sandbox['#finished'] = 1;
 }
 
 /**
@@ -2487,7 +2608,13 @@ function aeo_multihub_update_8034(&$sandbox): void {
       $hub->set($value_field, $value);
     }
     $hub->save();
+
+    // Post-Condition: vorbelegte Werte bleiben, leer darf keiner mehr sein.
+    _aeo_multihub_assert_hub_values('update_8034', [
+      $hub_id => array_fill_keys(array_keys($cta_defaults + $values), NULL),
+    ]);
   }
+  $sandbox['#finished'] = 1;
 }
 
 /**
@@ -2557,17 +2684,42 @@ function aeo_multihub_update_8036(&$sandbox): void {
   $manager = \Drupal::entityDefinitionUpdateManager();
   $last = \Drupal::service('entity.last_installed_schema.repository')
     ->getLastInstalledFieldStorageDefinitions('aeo_hub');
-  $names = [
-    'show_products',
-    'products_title',
-    'show_promotions',
-    'promotions_title',
-    'show_features',
-    'features_title',
-    'show_blog',
-    'blog_title',
-    'show_instagram',
+  // Feldname => Standardwert aus 8023.
+  $defaults = [
+    'show_products' => '1',
+    'products_title' => 'Unsere Produkte',
+    'show_promotions' => '1',
+    'promotions_title' => 'Aktionen',
+    'show_features' => '1',
+    'features_title' => 'Warum Watercraft?',
+    'show_blog' => '1',
+    'blog_title' => 'Neueste Beiträge',
+    'show_instagram' => '1',
   ];
+  $names = array_keys($defaults);
+  $database = \Drupal::database();
+  $columns = array_values(array_filter($names, static fn (string $name): bool => $database->schema()->fieldExists('aeo_hub', $name)));
+
+  // Guard: Hat ein Hub noch keine Startseiten-Abschnitte (8033), sind diese
+  // Spalten die einzige Quelle seiner angepassten Werte. Roh gelesen, weil die
+  // Felder im Code schon entfernt sind.
+  if ($columns !== []) {
+    $hub_storage = \Drupal::entityTypeManager()->getStorage('aeo_hub');
+    $rows = $database->select('aeo_hub', 'h')->fields('h', array_merge(['hub_id'], $columns))->execute();
+    foreach ($rows as $row) {
+      $hub = $hub_storage->load($row->hub_id);
+      if ($hub instanceof Hub && $hub->hasField('field_frontpage_sections') && !$hub->get('field_frontpage_sections')->isEmpty()) {
+        continue;
+      }
+      foreach ($columns as $name) {
+        $value = (string) $row->{$name};
+        if ($value !== '' && $value !== $defaults[$name]) {
+          throw new \RuntimeException("update_8036: Hub {$row->hub_id} hat keine Startseiten-Abschnitte, aber {$name} = '{$value}' — Felder bleiben erhalten.");
+        }
+      }
+    }
+  }
+
   foreach ($names as $name) {
     if (isset($last[$name])) {
       $manager->uninstallFieldStorageDefinition($last[$name]);
@@ -2575,29 +2727,43 @@ function aeo_multihub_update_8036(&$sandbox): void {
   }
   \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
   \Drupal::entityTypeManager()->clearCachedDefinitions();
+
+  // Post-Condition: Spalten und Registry-Eintraege sind weg.
+  $installed = \Drupal::service('entity.last_installed_schema.repository')
+    ->getLastInstalledFieldStorageDefinitions('aeo_hub');
+  foreach ($names as $name) {
+    if (isset($installed[$name]) || $database->schema()->fieldExists('aeo_hub', $name)) {
+      throw new \RuntimeException('update_8036: Feld ' . $name . ' auf aeo_hub noch vorhanden.');
+    }
+  }
+  $sandbox['#finished'] = 1;
 }
 
 /**
  * Plan A2: Setze shopify_domain aller Hubs auf shop.watercraft-fishing.com.
  *
- * @return void
+ * @param mixed $sandbox
+ *   Der Update-Sandbox-Zustand.
  */
-function aeo_multihub_update_8037() {
+function aeo_multihub_update_8037(mixed &$sandbox): void {
   $domain = strtolower(trim('shop.watercraft-fishing.com'));
   foreach (\Drupal::entityTypeManager()->getStorage('aeo_hub')->loadMultiple() as $hub) {
     if (!$hub instanceof ContentEntityInterface) {
       continue;
     }
     $hub->set('shopify_domain', $domain)->save();
+    _aeo_multihub_assert_hub_values('update_8037', [$hub->id() => ['shopify_domain' => $domain]]);
   }
+  $sandbox['#finished'] = 1;
 }
 
 /**
  * Domain-Matching-Fix: Neues Base-Field shopify_shop_domain + Default-Wert.
  *
- * @return void
+ * @param mixed $sandbox
+ *   Der Update-Sandbox-Zustand.
  */
-function aeo_multihub_update_8038() {
+function aeo_multihub_update_8038(mixed &$sandbox): void {
   $manager = \Drupal::entityDefinitionUpdateManager();
   $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('aeo_hub');
   $schema = \Drupal::database()->schema();
@@ -2615,7 +2781,9 @@ function aeo_multihub_update_8038() {
       continue;
     }
     $hub->set($field_name, $domain)->save();
+    _aeo_multihub_assert_hub_values('update_8038', [$hub->id() => [$field_name => $domain]]);
   }
+  $sandbox['#finished'] = 1;
 }
 
 /**
@@ -2673,6 +2841,9 @@ function aeo_multihub_update_8039(&$sandbox): void {
       $hub->set($value_field, $value);
     }
     $hub->save();
+
+    // Post-Condition: vorbelegte Werte bleiben, leer darf keiner mehr sein.
+    _aeo_multihub_assert_hub_values('update_8039', [$hub_id => array_fill_keys(array_keys($values), NULL)]);
   }
 
   // Form-Display-Widgets registrieren.
@@ -2690,4 +2861,5 @@ function aeo_multihub_update_8039(&$sandbox): void {
     ]);
     $display->save();
   }
+  $sandbox['#finished'] = 1;
 }

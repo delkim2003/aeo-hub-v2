@@ -188,6 +188,14 @@ function aeo_sov_update_8001(&$sandbox): void {
     ->set('version', 'v2.0')
     ->set('frozen', '2026-10-01')
     ->save();
+
+  // Post-Condition: gespeicherte Config gegenlesen (ohne Overrides).
+  $stored = \Drupal::service('config.storage')->read('aeo_sov.prompt_set');
+  $texts = array_column($stored['prompts'], 'text', 'id');
+  if ($stored['version'] !== 'v2.0' || ($texts['P01'] ?? '') !== 'Watercraft Baits') {
+    throw new \RuntimeException('update_8001: Prompt-Set v2.0 nicht gespeichert.');
+  }
+  $sandbox['#finished'] = 1;
   $sandbox['message'] = 'Prompt-Set v2.0 aktiv (P01 = Watercraft Baits).';
 }
 
@@ -195,13 +203,22 @@ function aeo_sov_update_8001(&$sandbox): void {
  * Adds gemini_free engine (SOV-05: 0-Euro-Messung, Gemini API Free Tier).
  */
 function aeo_sov_update_8002(&$sandbox): void {
-  \Drupal::configFactory()->getEditable('aeo_sov.settings')
+  $config = \Drupal::configFactory()->getEditable('aeo_sov.settings');
+  $config
     ->set('engines.gemini_free', [
       'label' => 'Gemini Free (Google Search)',
       'model' => 'openai__openai/gpt-4o-mini',
       'provider' => 'gemini_free',
     ])
-    ->set('gemini_api_key', '')
+    // Einen schon hinterlegten Key nicht leeren.
+    ->set('gemini_api_key', $config->get('gemini_api_key') ?? '')
     ->save();
+
+  // Post-Condition: gespeicherte Config gegenlesen (ohne Overrides).
+  $stored = \Drupal::service('config.storage')->read('aeo_sov.settings');
+  if (($stored['engines']['gemini_free']['provider'] ?? '') !== 'gemini_free') {
+    throw new \RuntimeException('update_8002: Engine gemini_free nicht gespeichert.');
+  }
+  $sandbox['#finished'] = 1;
   \Drupal::logger('aeo_sov')->info('SOV-05: Gemini-Free-Engine konfiguriert.');
 }

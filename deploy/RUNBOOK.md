@@ -85,7 +85,7 @@ Shell-Quote-Falle: Beschreibung mit Leerzeichen nur in Anfuehrungszeichen.
 Ein Rollback (Auto via `deploy:failed` oder manuell via `dep rollback`) tauscht **nur den Code**. Die DB bleibt auf dem neuesten Stand:
 
 - **Additive Schema-Updates** (neue Spalten/Tabellen via `hook_update_N`): alter Code gegen neue DB ist meist unkritisch — **kein Restore nötig**.
-- **Destructive Updates** (Spalten entfernen, Typ-Wechsel) + sichtbare SQL-Fehler: dann pre-Deploy-Dump manuell einspielen. Der laufende `deploy:failed`/`rollback`-Output zeigt das passende Kommando mit der neuesten `~/backup_web_pre_*.sql`.
+- **Destructive Updates** (Spalten entfernen, Typ-Wechsel) + sichtbare SQL-Fehler: dann pre-Deploy-Dump manuell einspielen. Der laufende `deploy:failed`/`rollback`-Output zeigt das passende Kommando mit dem neuesten Pipeline-Dump `~/backup_web_pre_<JJJJMMTT_HHMMSS>.sql`. Vorher den IST-Stand als `~/backup_web_ist_<ts>.sql` sichern (Ablauf: `deploy/deployer/runbook.md` §5).
 - **Auto-Restore ist bewusst kein Default:** im Wartungsfenster geschriebene Daten (Shopify-Webhooks, Cron) würden mit dem Dump überschrieben. Restore = bewusste Einzelentscheidung.
 
 ## Notfall: Wartungsmodus hängt (R4-Fund G2)

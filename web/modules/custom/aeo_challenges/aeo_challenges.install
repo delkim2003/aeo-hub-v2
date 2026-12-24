@@ -220,6 +220,19 @@ function aeo_challenges_update_8002(&$sandbox) {
     }
   }
 
+  // Post-Condition: jede Zeile muss vollstaendig migriert sein.
+  $bad = (int) $db->query(
+    "SELECT COUNT(*) FROM {team_challenge} WHERE content_types IS NULL OR content_types = ''
+      OR COALESCE(bonus_mode, '') <> 'equal' OR COALESCE(status, '') NOT IN (:valid[])
+      OR COALESCE(bonus_credits, -1) <> COALESCE(credits, 0)
+      OR COALESCE(target_units, -1) <> COALESCE(target, 0)",
+    [':valid[]' => array_values(array_unique($status_map))]
+  )->fetchField();
+  if ($bad > 0) {
+    throw new \RuntimeException('update_8002: ' . $bad . ' Challenges nicht vollstaendig migriert.');
+  }
+  $sandbox['#finished'] = 1;
+
   return t('team_challenge migriert: 9 neue Felder installiert, Alt-Credits nach bonus_credits übernommen.');
 }
 
@@ -428,13 +441,27 @@ function aeo_challenges_update_8009(&$sandbox) {
   $manager = \Drupal::entityDefinitionUpdateManager();
   \Drupal::entityTypeManager()->clearCachedDefinitions();
   $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('team_challenge');
-  $schema = \Drupal::database()->schema();
+  $database = \Drupal::database();
+  $schema = $database->schema();
+  $installed = $repo->getLastInstalledFieldStorageDefinitions('team_challenge');
   foreach (['start_date', 'end_date'] as $field_name) {
     if (empty($fields[$field_name])) {
       continue;
     }
-    // Alte Spalte (int) entfernen, falls vorhanden — Daten sind leer.
     if ($schema->fieldExists('team_challenge', $field_name)) {
+      // Schon umgestellt (abgebrochener Vorlauf): die Spalte nicht anfassen.
+      if (isset($installed[$field_name]) && $installed[$field_name]->getType() === 'datetime') {
+        continue;
+      }
+      // Guard: die alte Spalte (int) nur entfernen, wenn sie leer ist.
+      $filled = (int) $database->select('team_challenge', 'c')
+        ->isNotNull('c.' . $field_name)
+        ->countQuery()
+        ->execute()
+        ->fetchField();
+      if ($filled > 0) {
+        throw new \RuntimeException('update_8009: ' . $field_name . ' hat ' . $filled . ' Werte — Spalte bleibt erhalten, erst migrieren.');
+      }
       $schema->dropField('team_challenge', $field_name);
     }
     $manager->installFieldStorageDefinition($field_name, 'team_challenge', 'aeo_challenges', $fields[$field_name]);
@@ -442,6 +469,16 @@ function aeo_challenges_update_8009(&$sandbox) {
   }
   \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
   \Drupal::entityTypeManager()->clearCachedDefinitions();
+
+  // Post-Condition: beide Spalten vorhanden und als datetime registriert.
+  $installed = $repo->getLastInstalledFieldStorageDefinitions('team_challenge');
+  foreach (['start_date', 'end_date'] as $field_name) {
+    if (!$schema->fieldExists('team_challenge', $field_name) || !isset($installed[$field_name]) || $installed[$field_name]->getType() !== 'datetime') {
+      throw new \RuntimeException('update_8009: ' . $field_name . ' nicht als datetime installiert.');
+    }
+  }
+  $sandbox['#finished'] = 1;
+
   return t('S6: start_date/end_date → datetime (date-only), Spalte neu angelegt.');
 }
 
@@ -499,6 +536,13 @@ function aeo_challenges_update_8010(&$sandbox) {
 
   \Drupal::database()->query("UPDATE {team_credit} SET expiry_warning_sent = 0 WHERE expiry_warning_sent IS NULL");
 
+  // Post-Condition: kein Credit ohne Wert.
+  $open = (int) \Drupal::database()->query('SELECT COUNT(*) FROM {team_credit} WHERE expiry_warning_sent IS NULL')->fetchField();
+  if ($open > 0) {
+    throw new \RuntimeException('update_8010: ' . $open . ' Credits ohne expiry_warning_sent.');
+  }
+  $sandbox['#finished'] = 1;
+
   $field_manager->clearCachedFieldDefinitions();
   \Drupal::entityTypeManager()->clearCachedDefinitions();
 
@@ -532,8 +576,19 @@ function aeo_challenges_update_8011(&$sandbox) {
   \Drupal::entityTypeManager()->clearCachedDefinitions();
 
   // Alt-Daten-Abgleich: einmalig expireCredits-Logik (2f) mit requestTime.
+  $count_debits = static fn (): int => (int) \Drupal::database()
+    ->query("SELECT COUNT(*) FROM {team_credit} WHERE source = 'expiry_debit'")
+    ->fetchField();
+  $debits_before = $count_debits();
   $credit_service = \Drupal::service('aeo_challenges.credit_service');
   $expired = $credit_service->expireCredits(\Drupal::time()->getRequestTime());
+
+  // Post-Condition: jede gemeldete Ablaufbuchung steht im Ledger.
+  $debits_added = $count_debits() - $debits_before;
+  if ($debits_added !== $expired) {
+    throw new \RuntimeException('update_8011: ' . $expired . ' Ablaufbuchungen gemeldet, ' . $debits_added . ' gespeichert.');
+  }
+  $sandbox['#finished'] = 1;
 
   return t('team_credit: redemption_id/reverses_id installiert, @count Alt-Zeilen per expiry_debit abgelaufen.', ['@count' => $expired]);
 }
@@ -594,6 +649,18 @@ function aeo_challenges_update_8012(&$sandbox) {
       ->condition('id', $row->id)
       ->execute();
   }
+
+  // Post-Condition: keine ungueltige Metrik, kein 0-Credit-Artefakt uebrig.
+  $bad_metrics = (int) $db->query("SELECT COUNT(*) FROM {team_challenge} WHERE metric IS NOT NULL AND metric <> '' AND metric NOT IN (:valid[])", [
+    ':valid[]' => array_keys($definitions),
+  ])->fetchField();
+  $left = (int) $db->query("SELECT COUNT(*) FROM {team_credit} WHERE amount = 0 AND source LIKE :source", [
+    ':source' => 'Challenge completed:%',
+  ])->fetchField();
+  if ($bad_metrics > 0 || $left > 0) {
+    throw new \RuntimeException('update_8012: ' . $bad_metrics . ' ungueltige Metriken, ' . $left . ' 0-Credit-Buchungen uebrig.');
+  }
+  $sandbox['#finished'] = 1;
 
   return t('@metrics Metriken migriert, @credits 0-Credit-Buchungen + @markers Marker entfernt.', [
     '@metrics' => $sandbox['metrics_migrated'],
@@ -860,7 +927,8 @@ function aeo_challenges_update_8020(array &$sandbox): string {
  *
  * Paritaet 10 Credits = 1 EUR (Plan): Gutschein N EUR kostet N*10 Credits,
  * EK/Barwert = Nennwert, Rabatt 0 %. reward_type='voucher' (alle Bestands-
- * Eintraege waren NULL). Post-Condition: keine Reward-Zeile ohne description.
+ * Eintraege waren NULL). Gepflegte Zeilen bleiben unangetastet. Post-Condition:
+ * keine Zeile ohne reward_type, kein Gutschein ohne description.
  *
  * @param array<string, mixed> $sandbox
  *   The update sandbox.
@@ -870,7 +938,9 @@ function aeo_challenges_update_8020(array &$sandbox): string {
  */
 function aeo_challenges_update_8021(array &$sandbox): string {
   $db = \Drupal::database();
-  $rows = $db->query('SELECT id, credits_cost FROM team_reward')->fetchAll();
+  // Guard: nur Bestandszeilen ohne Typ und ohne Text. Ein zweiter Lauf wuerde
+  // sonst gepflegte Texte ueberschreiben und Perks zu Gutscheinen machen.
+  $rows = $db->query("SELECT id, credits_cost FROM {team_reward} WHERE (description IS NULL OR description = '') AND (reward_type IS NULL OR reward_type = '')")->fetchAll();
   foreach ($rows as $row) {
     $euro = (int) ((int) $row->credits_cost / 10);
     $db->update('team_reward')
@@ -883,9 +953,9 @@ function aeo_challenges_update_8021(array &$sandbox): string {
   }
 
   // Post-Condition (AGENTS.md).
-  $missing = (int) $db->query("SELECT COUNT(*) FROM team_reward WHERE description IS NULL OR description = ''")->fetchField();
+  $missing = (int) $db->query("SELECT COUNT(*) FROM {team_reward} WHERE reward_type IS NULL OR reward_type = '' OR (reward_type = 'voucher' AND (description IS NULL OR description = ''))")->fetchField();
   if ($missing > 0) {
-    throw new \RuntimeException('update_8021: ' . $missing . ' Rewards ohne description.');
+    throw new \RuntimeException('update_8021: ' . $missing . ' Rewards ohne reward_type oder description.');
   }
   $sandbox['#finished'] = 1;
 
