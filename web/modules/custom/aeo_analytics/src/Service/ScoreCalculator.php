@@ -15,6 +15,11 @@ use Drupal\node\NodeInterface;
 final class ScoreCalculator implements ScoreCalculatorInterface {
 
   /**
+   * Block-Tags als Regex-Alternativen; ohne br, das nur eine Zeile trennt.
+   */
+  private const string BLOCK_TAGS = 'address|article|aside|blockquote|caption|dd|details|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|summary|table|tbody|td|tfoot|th|thead|tr|ul';
+
+  /**
    * Fragewoerter, die einen FAQ-Titel als Frage ausweisen.
    */
   private const QUESTION_WORDS = '/\b(wie|wieso|wieviele?|was|warum|weshalb|wann|wo|woran|womit|wofür|wodurch|woher|wohin|welche[rsnm]?|wer|wen|wem|wessen)\b/iu';
@@ -111,8 +116,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
    *   Der sichtbare Text, Leerraum auf einfache Leerzeichen reduziert.
    */
   private function plainText(string $html): string {
-    $blockTags = 'address|article|aside|blockquote|br|caption|dd|details|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|summary|table|tbody|td|tfoot|th|thead|tr|ul';
-    $text = preg_replace('/<\/?(?:' . $blockTags . ')\b[^>]*>/i', ' ', $html) ?? $html;
+    $text = preg_replace('/<\/?(?:br|' . self::BLOCK_TAGS . ')\b[^>]*>/i', ' ', $html) ?? $html;
     $text = strip_tags($text);
     // Zweimal dekodieren: doppelt kodierte Entities (&amp;nbsp;) werden erst
     // im zweiten Durchlauf zum Zeichen.
@@ -124,6 +128,27 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     $text = preg_replace('/\p{Cf}+/u', '', $text) ?? $text;
     $text = preg_replace('/[\s\p{Z}]+/u', ' ', $text) ?? $text;
     return trim($text);
+  }
+
+  /**
+   * Zaehlt die sichtbaren Zeichen je Block, ohne die Trenner dazwischen.
+   *
+   * Die Leerzeichen, die plainText() zwischen Bloecken einsetzt, stehen nicht
+   * im Text. Mitgezaehlt wuerden sie die 400er-Grenze des Vorlaufs mit jedem
+   * Absatz verschieben.
+   *
+   * @param string $html
+   *   Das HTML-Fragment, auch mit unvollstaendig geschlossenen Bloecken.
+   *
+   * @return int
+   *   Die Summe der Textlaengen aller Bloecke.
+   */
+  private function blockTextLength(string $html): int {
+    $parts = preg_split('/<\/?(?:' . self::BLOCK_TAGS . ')\b[^>]*>/i', $html);
+    if ($parts === FALSE) {
+      $parts = [$html];
+    }
+    return array_sum(array_map(fn(string $part): int => mb_strlen($this->plainText($part)), $parts));
   }
 
   /**
@@ -661,7 +686,8 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
    *   Das HTML des Abschnitts.
    *
    * @return array{0: string, 1: array<int, string>}
-   *   Das HTML ausserhalb der Bloecke und die aeussersten Bloecke.
+   *   Das HTML, in dem jeder Block durch gleich viele Leerzeichen ersetzt ist
+   *   (Positionen bleiben gueltig), und die aeussersten Bloecke.
    */
   private function splitListBlocks(string $html): array {
     preg_match_all('/<(\/?)(?:ul|ol|dl|table)\b[^>]*>/i', $html, $tags, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
@@ -683,6 +709,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
         if ($depth === 0) {
           $end = $offset + strlen($text);
           $blocks[] = substr($html, $pos, $end - $pos);
+          $flow .= str_repeat(' ', $end - $pos);
           $pos = $end;
         }
       }
@@ -690,6 +717,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     // Nicht geschlossener Block: der Rest gehoert zur Liste.
     if ($depth > 0) {
       $blocks[] = substr($html, $pos);
+      $flow .= str_repeat(' ', strlen($html) - $pos);
     }
     else {
       $flow .= substr($html, $pos);
@@ -827,11 +855,11 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
   private function answerSectionsTip(int $headings, int $direct, int $reduced, int $tooLong): string {
     $tip = sprintf('%d von %d Überschriften haben eine direkte Antwort', $direct, $headings);
     if ($tooLong > 0) {
-      $tip .= sprintf('; %d weitere %s eine zu lange Antwort (401+ Zeichen) – kürze sie auf unter 400', $tooLong, $tooLong === 1 ? 'hat' : 'haben');
+      $tip .= sprintf('; %d %s zu lang (401+ Zeichen) – kürze sie auf unter 400', $tooLong, $tooLong === 1 ? 'weitere Antwort ist' : 'weitere Antworten sind');
     }
     $other = $reduced - $tooLong;
     if ($other > 0) {
-      $tip .= sprintf('; %d weitere %s nur per Liste/Tabelle oder zu weit unten – setze einen kurzen Absatz direkt unter die Überschrift', $other, $other === 1 ? 'antwortet' : 'antworten');
+      $tip .= sprintf('; %d %s nur in einer Liste/Tabelle oder zu weit unten – setze einen kurzen Absatz direkt unter die Überschrift', $other, $other === 1 ? 'weitere Antwort steht' : 'weitere Antworten stehen');
     }
     return $tip . '.';
   }
@@ -870,19 +898,24 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       // auf 1200 Zeichen verdeckte die kurze Antwort danach, 10 -> 3).
       // Nach 400 Zeichen Vorlauf zaehlt ein Absatz hoechstens halb: ein kurzer
       // Satz weit unten ist keine direkte Antwort auf die Ueberschrift.
+      // Zum Vorlauf gehoert jeder sichtbare Text davor, auch Listen, Tabellen
+      // und Text direkt in <div> (nid 312: Liste vor dem Absatz).
       // <p> in Listen/Tabellen gehoert zum Listen-Fallback, nicht hierher.
       [$flow, $blocks] = $this->splitListBlocks($section);
-      if (preg_match_all('/<p[^>]*>(.*?)<\/p>/is', $flow, $pms, PREG_SET_ORDER)) {
+      if (preg_match_all('/<p[^>]*>(.*?)<\/p>/is', $flow, $pms, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
         $before = 0;
+        $pos = 0;
         foreach ($pms as $pm) {
-          $paragraph = $this->paragraphCredit($pm[1]);
+          // $flow und $section haben dieselben Positionen.
+          $before += $this->blockTextLength(substr($section, $pos, $pm[0][1] - $pos));
+          $pos = $pm[0][1];
+          $paragraph = $this->paragraphCredit($pm[1][0]);
           $value = $before > 400 ? min($paragraph, 0.5) : $paragraph;
           if ($value > $credit) {
             $credit = $value;
             // Unter 1.0 schon vor dem Vorlauf-Deckel: 401+ Zeichen.
             $tooLong = $paragraph < 1.0;
           }
-          $before += mb_strlen($this->plainText($pm[1]));
         }
       }
       // Fallback (2b): Listen/Tabellen-Antworten, wenn kein <p> mindestens
