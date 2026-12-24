@@ -15,6 +15,11 @@ use Drupal\node\NodeInterface;
 final class ScoreCalculator implements ScoreCalculatorInterface {
 
   /**
+   * Fragewoerter, die einen FAQ-Titel als Frage ausweisen.
+   */
+  private const QUESTION_WORDS = '/\b(wie|wieso|wieviele?|was|warum|weshalb|wann|wo|woran|womit|wofür|wodurch|woher|wohin|welche[rsnm]?|wer|wen|wem|wessen)\b/iu';
+
+  /**
    * Constructs a ScoreCalculator.
    */
   public function __construct(
@@ -60,6 +65,9 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     $h2Full = [];
     $h2Inner = [];
     foreach ($h2[0] as $i => $m) {
+      if ($this->isEmptyHeading((string) $m[0])) {
+        continue;
+      }
       $h2Full[] = [(string) $m[0], (int) $m[1]];
       $h2Inner[] = (string) $h2[1][$i][0];
     }
@@ -77,7 +85,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'plain' => $this->plainText($bodyHtml),
       'h2_full' => $h2Full,
       'h2_inner' => $h2Inner,
-      'h3_count' => count($h3[1]),
+      'h3_count' => count(array_filter($h3[0], fn(string $h): bool => !$this->isEmptyHeading($h))),
       'p_count' => count($p[0]),
       'list_count' => count($lists[0]),
       'table_count' => count($tables[0]),
@@ -119,6 +127,22 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
   }
 
   /**
+   * Prueft, ob eine Ueberschrift praktisch leer ist.
+   *
+   * CKEditor hinterlaesst <h2>&nbsp;</h2>; solche Reste zaehlten im Nenner
+   * und schnitten der echten Ueberschrift davor die Antwort ab (nid 415).
+   *
+   * @param string $html
+   *   Das HTML der Ueberschrift.
+   *
+   * @return bool
+   *   TRUE bei weniger als 3 sichtbaren Zeichen.
+   */
+  private function isEmptyHeading(string $html): bool {
+    return mb_strlen($this->plainText($html)) < 3;
+  }
+
+  /**
    * Entfernt Kommentare, Skripte und Styles samt Inhalt.
    *
    * Ihr Inhalt ist nie sichtbar; strip_tags() laesst den Text von script und
@@ -137,10 +161,17 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
   /**
    * Berechnet den AEO-Score für den übergebenen Node.
    *
-   * @return array
-   *   Assoc: score (int), level (string), factors (array).
+   * FAQs haben weder Body noch Tags oder Bild und laufen deshalb ueber eine
+   * eigene 100-Punkte-Skala.
+   *
+   * @return array{score: int, level: string, factors: array<int, array<string, mixed>>, scale?: string}
+   *   Das Score-Ergebnis, bei FAQs zusaetzlich mit scale ('faq').
    */
   public function calculateNodeScore(NodeInterface $node): array {
+    if ($node->bundle() === 'faq') {
+      return $this->calculateFaqScore($node);
+    }
+
     $bodyHtml = $this->removeInvisibleBlocks($this->getBodyHtml($node));
     $aeoAnswer = $this->getAeoAnswer($node);
 
@@ -158,6 +189,223 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     $factors[] = $this->factorTags($node);
     $factors[] = $this->factorProducts($node);
 
+    return $this->buildResult($factors);
+  }
+
+  /**
+   * Berechnet den Score eines FAQ-Nodes auf eigener 100-Punkte-Skala.
+   *
+   * Bewertet nur, was das Bundle hergibt: Titel und field_aeo_answer. Ohne
+   * Antwort sind alle Faktoren 0, auch bei gutem Titel.
+   *
+   * @param \Drupal\node\NodeInterface $node
+   *   Der FAQ-Node.
+   *
+   * @return array{score: int, level: string, factors: array<int, array<string, mixed>>, scale?: string}
+   *   Das Score-Ergebnis mit scale 'faq'.
+   */
+  public function calculateFaqScore(NodeInterface $node): array {
+    $title = $this->plainText((string) $node->label());
+    $answer = $this->plainText($this->getAeoAnswer($node));
+    // Erster Satz: endet nach mindestens zwei Buchstaben/Ziffern vor einem
+    // Grossbuchstaben, damit "z.B. Fishmeal" den Satz nicht teilt.
+    $sentences = preg_split('/(?<=[\p{L}\p{N})]{2}[.!?])\s+(?=\p{Lu})/u', $answer, 2);
+    $firstSentence = $sentences === FALSE ? $answer : $sentences[0];
+
+    $factors = [
+      $this->factorFaqAnswer($answer),
+      $this->factorFaqDirectness($firstSentence),
+      $this->factorFaqTitle($title),
+      $this->factorFaqKeyword($title, $answer, $firstSentence),
+      $this->factorFaqAnswerability($answer),
+    ];
+    foreach ($factors as $i => $factor) {
+      if ($answer === '') {
+        $factors[$i]['score'] = 0;
+      }
+      $factors[$i]['detail']['scale'] = 'faq';
+    }
+
+    return $this->buildResult($factors) + ['scale' => 'faq'];
+  }
+
+  /**
+   * FAQ-Faktor: Laenge der Antwort (ideal 50 bis 300 Zeichen).
+   *
+   * @param string $answer
+   *   Die Antwort als sichtbarer Text.
+   *
+   * @return array<string, mixed>
+   *   Der bewertete Faktor.
+   */
+  private function factorFaqAnswer(string $answer): array {
+    $len = mb_strlen($answer);
+    $score = match (TRUE) {
+      $len === 0 => 0,
+      $len < 50 => 15,
+      $len <= 300 => 50,
+      $len <= 350 => 30,
+      $len <= 450 => 16,
+      default => 8,
+    };
+    return [
+      'name' => 'answer',
+      'label' => 'Antwort-Länge (AEO Answer)',
+      'score' => $score,
+      'max' => 50,
+      'weight' => 50,
+      'detail' => ['len' => $len],
+      'tips' => [
+        'Schreibe eine kompakte Antwort mit 50 bis 300 Zeichen.',
+      ],
+    ];
+  }
+
+  /**
+   * FAQ-Faktor: der erste Satz ist kurz und traegt eine Aussage.
+   *
+   * @param string $firstSentence
+   *   Der erste Satz der Antwort.
+   *
+   * @return array<string, mixed>
+   *   Der bewertete Faktor.
+   */
+  private function factorFaqDirectness(string $firstSentence): array {
+    $len = mb_strlen($firstSentence);
+    $score = 0;
+    if ($len >= 20 && !str_ends_with($firstSentence, '?')) {
+      $score = $len <= 160 ? 10 : ($len <= 250 ? 5 : 0);
+    }
+    return [
+      'name' => 'faq_directness',
+      'label' => 'Direkte Antwort im ersten Satz',
+      'score' => $score,
+      'max' => 10,
+      'weight' => 10,
+      'detail' => ['first_sentence_len' => $len],
+      'tips' => [
+        'Beantworte die Frage gleich im ersten Satz, mit 20 bis 160 Zeichen und ohne Gegenfrage.',
+      ],
+    ];
+  }
+
+  /**
+   * FAQ-Faktor: der Titel ist eine Frage (Fragewort und Fragezeichen).
+   *
+   * @param string $title
+   *   Der Titel.
+   *
+   * @return array<string, mixed>
+   *   Der bewertete Faktor.
+   */
+  private function factorFaqTitle(string $title): array {
+    $hasWord = preg_match(self::QUESTION_WORDS, $title) === 1;
+    $hasMark = str_ends_with($title, '?');
+    return [
+      'name' => 'faq_title',
+      'label' => 'Titel als Frage',
+      'score' => ($hasWord ? 10 : 0) + ($hasMark ? 10 : 0),
+      'max' => 20,
+      'weight' => 20,
+      'detail' => ['question_word' => $hasWord, 'question_mark' => $hasMark],
+      'tips' => [
+        'Formuliere den Titel als Frage mit Fragewort (Wie, Was, Welche …) und Fragezeichen am Ende.',
+      ],
+    ];
+  }
+
+  /**
+   * FAQ-Faktor: ein Titelwort steht in der Antwort, am besten im ersten Satz.
+   *
+   * @param string $title
+   *   Der Titel.
+   * @param string $answer
+   *   Die Antwort als sichtbarer Text.
+   * @param string $firstSentence
+   *   Der erste Satz der Antwort.
+   *
+   * @return array<string, mixed>
+   *   Der bewertete Faktor.
+   */
+  private function factorFaqKeyword(string $title, string $answer, string $firstSentence): array {
+    // Fragewoerter sind keine Keywords.
+    $keywords = $this->titleKeywords(preg_replace(self::QUESTION_WORDS, ' ', $title) ?? $title);
+    $inAnswer = $this->containsAny($answer, $keywords);
+    $inFirst = $this->containsAny($firstSentence, $keywords);
+    return [
+      'name' => 'faq_keyword',
+      'label' => 'Keyword-Relevanz',
+      'score' => ($inAnswer ? 6 : 0) + ($inFirst ? 4 : 0),
+      'max' => 10,
+      'weight' => 10,
+      'detail' => [
+        'keyword' => $keywords,
+        'in_answer' => $inAnswer,
+        'in_first_sentence' => $inFirst,
+      ],
+      'tips' => [
+        'Greife ein Titelwort in der Antwort auf (6 Punkte), am besten schon im ersten Satz (4 Punkte).',
+      ],
+    ];
+  }
+
+  /**
+   * FAQ-Faktor: die Antwort ist ohne Kontext zitierbar.
+   *
+   * @param string $answer
+   *   Die Antwort als sichtbarer Text.
+   *
+   * @return array<string, mixed>
+   *   Der bewertete Faktor.
+   */
+  private function factorFaqAnswerability(string $answer): array {
+    $words = (int) preg_match_all('/\S+/u', $answer);
+    $complete = $words >= 5 && preg_match('/[.!]["“”»)]*$/u', $answer) === 1;
+    // Verweise und Ausfluechte beantworten die Frage nicht.
+    $standalone = $words >= 5 && preg_match('/^(siehe|hier (findest|finden|klicken|geht)|klick|mehr (dazu|infos?|informationen)|(das|es) kommt (ganz )?(darauf|drauf) an)\b/iu', $answer) !== 1;
+    return [
+      'name' => 'faq_answerability',
+      'label' => 'Antwortbarkeit',
+      'score' => ($complete ? 5 : 0) + ($standalone ? 5 : 0),
+      'max' => 10,
+      'weight' => 10,
+      'detail' => ['words' => $words, 'complete' => $complete, 'standalone' => $standalone],
+      'tips' => [
+        'Schreibe ganze Sätze mit Satzzeichen am Ende, die ohne Verweis („Siehe …“) für sich stehen.',
+      ],
+    ];
+  }
+
+  /**
+   * Prueft, ob der Text mindestens eines der Woerter enthaelt.
+   *
+   * @param string $text
+   *   Der Text.
+   * @param array<int, string> $words
+   *   Die gesuchten Woerter.
+   *
+   * @return bool
+   *   TRUE bei mindestens einem Treffer (ohne Gross-/Kleinschreibung).
+   */
+  private function containsAny(string $text, array $words): bool {
+    foreach ($words as $word) {
+      if (mb_stripos($text, $word) !== FALSE) {
+        return TRUE;
+      }
+    }
+    return FALSE;
+  }
+
+  /**
+   * Summiert die Faktoren und bestimmt die Ampelstufe.
+   *
+   * @param array<int, array<string, mixed>> $factors
+   *   Die bewerteten Faktoren.
+   *
+   * @return array{score: int, level: string, factors: array<int, array<string, mixed>>}
+   *   Das Score-Ergebnis.
+   */
+  private function buildResult(array $factors): array {
     $total = 0;
     foreach ($factors as $i => $f) {
       // Sicherheitsdeckel: kein Faktor darf sein angezeigtes Max
@@ -561,6 +809,34 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
   }
 
   /**
+   * Formuliert den Hinweis, wenn es nur teilweise zaehlende Antworten gibt.
+   *
+   * @param int $headings
+   *   Die Zahl der gezaehlten Ueberschriften.
+   * @param int $direct
+   *   Die Zahl der direkten Antworten.
+   * @param int $reduced
+   *   Die Zahl der Antworten, die nur teilweise zaehlen (near und partial).
+   * @param int $tooLong
+   *   Wie viele davon zu lang sind; der Rest ist eine Liste oder Tabelle
+   *   oder steht erst nach mehr als 400 Zeichen Vorlauf.
+   *
+   * @return string
+   *   Der Hinweistext.
+   */
+  private function answerSectionsTip(int $headings, int $direct, int $reduced, int $tooLong): string {
+    $tip = sprintf('%d von %d Überschriften haben eine direkte Antwort', $direct, $headings);
+    if ($tooLong > 0) {
+      $tip .= sprintf('; %d weitere %s eine zu lange Antwort (401+ Zeichen) – kürze sie auf unter 400', $tooLong, $tooLong === 1 ? 'hat' : 'haben');
+    }
+    $other = $reduced - $tooLong;
+    if ($other > 0) {
+      $tip .= sprintf('; %d weitere %s nur per Liste/Tabelle oder zu weit unten – setze einen kurzen Absatz direkt unter die Überschrift', $other, $other === 1 ? 'antwortet' : 'antworten');
+    }
+    return $tip . '.';
+  }
+
+  /**
    * Bewertet Antwort-Absaetze unter Ueberschriften.
    */
   protected function factorAnswerSections(string $bodyHtml): array {
@@ -568,25 +844,27 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     // „Ueberschriften“, und Autoren nutzen H3/H4 in verschachtelten Artikeln
     // (Bug 24.12.2026: H3-Antworten zaehlten 0 Punkte).
     preg_match_all('/<h[2-4][^>]*>.*?<\/h[2-4]>/is', $bodyHtml, $hm, PREG_OFFSET_CAPTURE);
-    $headings = $hm[0];
+    // Leere Ueberschriften sind weder Nenner noch Abschnittsgrenze: der Text
+    // darunter gehoert zur letzten echten Ueberschrift davor.
+    $headings = array_values(array_filter($hm[0], fn(array $m): bool => !$this->isEmptyHeading($m[0])));
     $h2Count = 0;
-    // Credit je Ueberschrift (1.0 direct, 0.5 near, 0.25 partial, 0.0 keine).
-    $h2Credits = [];
-    $subCredits = [];
-    foreach ($headings as $match) {
+    // Je Ueberschrift: Credit (1.0 direct, 0.5 near, 0.25 partial, 0.0 keine)
+    // und ob die Antwort nur wegen ihrer Laenge nicht voll zaehlt.
+    $h2Answers = [];
+    $subAnswers = [];
+    foreach ($headings as $i => $match) {
       [$headingText, $offset] = $match;
       $isH2 = (bool) preg_match('/^<h2/i', $headingText);
       if ($isH2) {
         $h2Count++;
       }
       $credit = 0.0;
-      $after = substr($bodyHtml, $offset + strlen($headingText));
+      $tooLong = FALSE;
       // Antwort-Abschnitt = alles bis zur NAECHSTEN Ueberschrift (2a:
       // nicht nur der erste <p>, Re-Audit 24.12.2026).
-      $section = $after;
-      if (preg_match('/<h[2-4][^>]*>/i', $after, $nextH, PREG_OFFSET_CAPTURE)) {
-        $section = substr($after, 0, $nextH[0][1]);
-      }
+      $start = $offset + strlen($headingText);
+      $end = $headings[$i + 1][1] ?? strlen($bodyHtml);
+      $section = substr($bodyHtml, $start, $end - $start);
       // Alle <p>-Absaetze durchsuchen: der beste ist die Antwort, nicht der
       // erste passende (Re-Audit 24.12.2026: Kuerzen eines Absatzes von 1300
       // auf 1200 Zeichen verdeckte die kurze Antwort danach, 10 -> 3).
@@ -598,7 +876,12 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
         $before = 0;
         foreach ($pms as $pm) {
           $paragraph = $this->paragraphCredit($pm[1]);
-          $credit = max($credit, $before > 400 ? min($paragraph, 0.5) : $paragraph);
+          $value = $before > 400 ? min($paragraph, 0.5) : $paragraph;
+          if ($value > $credit) {
+            $credit = $value;
+            // Unter 1.0 schon vor dem Vorlauf-Deckel: 401+ Zeichen.
+            $tooLong = $paragraph < 1.0;
+          }
           $before += mb_strlen($this->plainText($pm[1]));
         }
       }
@@ -612,35 +895,38 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
           $lLen = mb_strlen($this->plainText($block));
           if ($lLen >= 20 && $this->longestEntryLength($block) <= 400 && !$this->isLinkOnly($block)) {
             $credit = 0.5;
+            $tooLong = FALSE;
             break;
           }
         }
       }
       if ($isH2) {
-        $h2Credits[] = $credit;
+        $h2Answers[] = ['credit' => $credit, 'too_long' => $tooLong];
       }
       elseif ($credit > 0.0) {
-        $subCredits[] = $credit;
+        $subAnswers[] = ['credit' => $credit, 'too_long' => $tooLong];
       }
     }
     // Quote: H2 zaehlt IMMER (Hauptueberschrift muss beantwortet sein),
     // H3/H4 so weit, wie der Endscore nicht sinkt (Re-Audit 24.12.2026: der
     // Vergleich der Quote bestrafte 1x H2 + H3-Teilantwort mit 3 statt 6).
     // Absteigend sortiert, damit die Reihenfolge im Text egal ist.
-    rsort($subCredits);
-    $counted = $h2Credits;
-    $candidate = $h2Credits;
-    foreach ($subCredits as $credit) {
-      $candidate[] = $credit;
-      if ($this->answerSectionsScore($candidate) >= $this->answerSectionsScore($counted)) {
-        $counted = $candidate;
+    usort($subAnswers, fn(array $a, array $b): int => $b['credit'] <=> $a['credit']);
+    $countedAnswers = $h2Answers;
+    $candidate = $h2Answers;
+    foreach ($subAnswers as $answer) {
+      $candidate[] = $answer;
+      if ($this->answerSectionsScore(array_column($candidate, 'credit')) >= $this->answerSectionsScore(array_column($countedAnswers, 'credit'))) {
+        $countedAnswers = $candidate;
       }
     }
+    $counted = array_column($countedAnswers, 'credit');
     $headingCount = count($counted);
     $credits = (float) array_sum($counted);
     $direct = count(array_keys($counted, 1.0, TRUE));
     $near = count(array_keys($counted, 0.5, TRUE));
     $partial = count(array_keys($counted, 0.25, TRUE));
+    $tooLongCount = count(array_filter(array_column($countedAnswers, 'too_long')));
 
     return [
       'name' => 'answer_sections',
@@ -654,19 +940,27 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
         'direct' => $direct,
         'near' => $near,
         'partial' => $partial,
+        'too_long' => $tooLongCount,
         'credits' => round($credits, 2),
       ],
-      'tips' => [
+      'tips' => $near + $partial > 0 ? [
+        $this->answerSectionsTip($headingCount, $direct, $near + $partial, $tooLongCount),
+      ] : [
         'Platziere direkt unter jeder H2 einen kurzen Antwort-Absatz (mindestens 20, höchstens 400 Zeichen); nach mehr als 400 Zeichen Vorlauf zählt er höchstens halb. Auch unter H3/H4 lohnt sich eine Antwort, und Absätze mit 401 bis 1200 Zeichen zählen abgestuft.',
       ],
     ];
   }
 
   /**
-   * Bewertet die Keyword-Abdeckung in Titel und Inhalt.
+   * Liefert die bis zu drei laengsten Titelwoerter als Keywords.
+   *
+   * @param string $title
+   *   Der Titel.
+   *
+   * @return array<int, string>
+   *   Die Keywords, laengstes zuerst.
    */
-  protected function factorKeyword(NodeInterface $node, string $bodyHtml, string $aeoAnswer): array {
-    $title = trim((string) $node->label());
+  private function titleKeywords(string $title): array {
     $titleWords = preg_split('/\s+/u', $title);
     if ($titleWords === FALSE) {
       $titleWords = [];
@@ -689,34 +983,23 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     usort($keywords, function ($a, $b) {
       return mb_strlen($b) <=> mb_strlen($a);
     });
-    $keywords = array_slice($keywords, 0, 3);
+    return array_slice($keywords, 0, 3);
+  }
+
+  /**
+   * Bewertet die Keyword-Abdeckung in Titel und Inhalt.
+   */
+  protected function factorKeyword(NodeInterface $node, string $bodyHtml, string $aeoAnswer): array {
+    $keywords = $this->titleKeywords(trim((string) $node->label()));
 
     $parsed = $this->parseBody($bodyHtml);
     $plainText = $parsed['plain'];
     $first200 = mb_substr($plainText, 0, 200);
 
-    $inBody = FALSE;
-    foreach ($keywords as $kw) {
-      if (mb_stripos($plainText, $kw) !== FALSE) {
-        $inBody = TRUE;
-        break;
-      }
-    }
-    $inFirst200 = FALSE;
-    foreach ($keywords as $kw) {
-      if (mb_stripos($first200, $kw) !== FALSE) {
-        $inFirst200 = TRUE;
-        break;
-      }
-    }
     $h2Concat = implode(' ', $parsed['h2_inner']);
-    $inAnswerH2 = FALSE;
-    foreach ($keywords as $kw) {
-      if (mb_stripos($aeoAnswer, $kw) !== FALSE || mb_stripos($h2Concat, $kw) !== FALSE) {
-        $inAnswerH2 = TRUE;
-        break;
-      }
-    }
+    $inBody = $this->containsAny($plainText, $keywords);
+    $inFirst200 = $this->containsAny($first200, $keywords);
+    $inAnswerH2 = $this->containsAny($aeoAnswer, $keywords) || $this->containsAny($h2Concat, $keywords);
     $score = ($inBody ? 3 : 0) + ($inFirst200 ? 2 : 0) + ($inAnswerH2 ? 3 : 0);
 
     return [

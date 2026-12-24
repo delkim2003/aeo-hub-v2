@@ -239,6 +239,16 @@ final class LiveScoreController extends ControllerBase {
     }
 
     [$problem, $why, $how] = $this->suggestionTexts($name, $label, $detail);
+    // Bei teilweise zaehlenden Antworten kennt nur der ScoreCalculator den
+    // Grund (zu lang, Liste, zu weit unten) und liefert den fertigen Satz.
+    if ($name === 'answer_sections' && $this->intFromDetail($detail, ['near']) + $this->intFromDetail($detail, ['partial']) > 0) {
+      $problem = (string) ($factor['tips'][0] ?? $problem);
+    }
+    // FAQ-Faktoren haben keine eigenen Textbausteine: der Tipp ist konkret.
+    if (str_starts_with($name, 'faq_')) {
+      $problem = sprintf('%s: %d von %d Punkten.', $label, (int) ($factor['score'] ?? 0), (int) ($factor['max'] ?? 0));
+      $how = (string) ($factor['tips'][0] ?? $how);
+    }
 
     return [
       'factor' => $label,

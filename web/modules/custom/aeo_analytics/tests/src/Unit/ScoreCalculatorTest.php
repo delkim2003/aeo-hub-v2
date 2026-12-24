@@ -1165,15 +1165,15 @@ class ScoreCalculatorTest extends TestCase {
    */
   public function testInvisibleCharactersAreNotContent(): void {
     foreach (['&nbsp;', '&#8203;', '&zwnj;', '&emsp;', '&#8239;', '&amp;nbsp;', '&amp;#8203;'] as $entity) {
-      $body = '<h2></h2><p>' . str_repeat($entity, 30) . '</p><p>' . str_repeat($entity . ' ', 30) . '</p>';
+      $body = '<h2>Frage?</h2><p>' . str_repeat($entity, 30) . '</p><p>' . str_repeat($entity . ' ', 30) . '</p>';
       $this->assertSame(0, $this->scoreFactor($body, 'answer_sections')['score'], $entity);
-      $this->assertSame(0, $this->scoreFactor($body, 'content')['detail']['words'], $entity);
+      $this->assertSame(1, $this->scoreFactor($body, 'content')['detail']['words'], $entity);
     }
 
     // Echter Text bleibt, das weiche Trennzeichen zerteilt kein Wort.
-    $body = '<h2></h2><p>Karpfen&shy;angeln&nbsp;im&emsp;Winter lohnt sich.</p>';
+    $body = '<h2>Frage?</h2><p>Karpfen&shy;angeln&nbsp;im&emsp;Winter lohnt sich.</p>';
     $this->assertSame(1, $this->scoreFactor($body, 'answer_sections')['detail']['direct']);
-    $this->assertSame(5, $this->scoreFactor($body, 'content')['detail']['words']);
+    $this->assertSame(6, $this->scoreFactor($body, 'content')['detail']['words']);
   }
 
   /**
@@ -1537,6 +1537,54 @@ class ScoreCalculatorTest extends TestCase {
   }
 
   /**
+   * Leere Ueberschriften zaehlen nicht und trennen keine Abschnitte.
+   */
+  public function testEmptyHeadingsAreIgnored(): void {
+    $answer = '<p>' . $this->textOfLength(100) . '</p>';
+    foreach (['', '&nbsp;', '&#8203;', '<br>', '<strong>&nbsp;</strong>', 'ab'] as $empty) {
+      $body = "<h2>Frage A?</h2><h2>$empty</h2>$answer<h2>Frage B?</h2>";
+      $as = $this->scoreFactor($body, 'answer_sections');
+      $this->assertSame(2, $as['detail']['headings'], $empty);
+      $this->assertSame(2, $as['detail']['h2'], $empty);
+      // Die Antwort unter der leeren H2 gehoert zu Frage A.
+      $this->assertSame(1, $as['detail']['direct'], $empty);
+      $this->assertSame(2, $this->scoreFactor($body, 'headings')['detail']['h2'], $empty);
+      $this->assertSame(0, $this->scoreFactor("<h3>$empty</h3>", 'headings')['detail']['h3'], $empty);
+    }
+    // Ab 3 Zeichen ist es eine Ueberschrift.
+    $this->assertSame(1, $this->scoreFactor('<h2>PVA</h2>', 'headings')['detail']['h2']);
+    // Nur eine leere H2: keine Ueberschrift, keine Punkte.
+    $as = $this->scoreFactor('<h2>&nbsp;</h2>' . $answer, 'answer_sections');
+    $this->assertSame(0, $as['detail']['headings']);
+    $this->assertSame(0, $as['score']);
+  }
+
+  /**
+   * Der Hinweis nennt den Grund, warum Antworten nur teilweise zaehlen.
+   */
+  public function testAnswerSectionsTipNamesReason(): void {
+    $p = fn(int $length): string => '<p>' . $this->textOfLength($length) . '</p>';
+    $h2 = '<h2>Frage?</h2>';
+    $list = '<ul><li>' . $this->textOfLength(60) . '</li></ul>';
+    // Je Fall: Body und Zahl der zu langen Antworten.
+    $cases = [
+      'near' => [$h2 . $p(100) . $h2 . $p(500), 1],
+      'partial' => [$h2 . $p(100) . $h2 . $p(900), 1],
+      'Liste' => [$h2 . $p(100) . $h2 . $list, 0],
+      'partial und Liste' => [$h2 . $p(100) . $h2 . $p(900) . $list, 0],
+      'spaete Antwort' => [$h2 . $p(100) . $h2 . $p(1300) . $p(100), 0],
+    ];
+    foreach ($cases as $name => [$body, $tooLong]) {
+      $as = $this->scoreFactor($body, 'answer_sections');
+      $this->assertSame($tooLong, $as['detail']['too_long'], $name);
+      $this->assertStringStartsWith('1 von 2 Überschriften haben eine direkte Antwort; 1 weitere ', $as['tips'][0], $name);
+      $this->assertSame($tooLong === 1, str_contains($as['tips'][0], 'zu lange Antwort'), $name);
+    }
+    // Ohne near/partial bleibt der allgemeine Tipp.
+    $this->assertStringStartsWith('Platziere direkt', $this->scoreFactor($h2 . $p(100) . $h2, 'answer_sections')['tips'][0]);
+  }
+
+  /**
    * Exakte Grenzwerte der AEO-Kurzantwort.
    */
   public function testAnswerLengthLimits(): void {
@@ -1551,6 +1599,75 @@ class ScoreCalculatorTest extends TestCase {
       $result = (new ScoreCalculator($configFactory, new RequestStack()))->calculateNodeScore($node);
       $this->assertSame($score, $this->findFactor($result, 'answer')['score'], "$length Zeichen");
     }
+  }
+
+  /**
+   * FAQ-Skala: perfekte FAQ 100, leere Antwort 0, Laenge staffelt.
+   */
+  public function testFaqScale(): void {
+    $title = 'Welche Boilies fangen im Winter?';
+    $first = 'Im Winter fangen kleine, helle Boilies am besten.';
+    // Fuellt mit ganzen Saetzen auf die exakte Laenge auf.
+    $fill = fn(int $length): string => $first . ' ' . $this->textOfLength($length - mb_strlen($first) - 2) . '.';
+    // Je Fall: Titel, Antwort, Punkte, Stufe.
+    $cases = [
+      'perfekt' => [$title, $fill(200), 100, 'green'],
+      'Laenge 300' => [$title, $fill(300), 100, 'green'],
+      'Laenge 301' => [$title, $fill(301), 80, 'green'],
+      'Laenge 351' => [$title, $fill(351), 66, 'yellow'],
+      'Laenge 450' => [$title, $fill(450), 66, 'yellow'],
+      'Laenge 451' => [$title, $fill(451), 58, 'yellow'],
+      'leer' => [$title, '', 0, 'red'],
+      'nur Leerraum' => [$title, "&nbsp; \n", 0, 'red'],
+      'Titel ohne Frage' => ['Boilies im Winter', $fill(200), 80, 'green'],
+      'Verweis' => [$title, 'Siehe unseren Blog.', 35, 'red'],
+      'z.B. trennt nicht' => [$title, 'Im Winter fangen z.B. Boilies mit Fischmehl sehr gut.', 100, 'green'],
+    ];
+    foreach ($cases as $name => [$label, $answer, $score, $level]) {
+      $result = $this->scoreFaq($label, $answer);
+      $this->assertSame($score, $result['score'], $name);
+      $this->assertSame($level, $result['level'], $name);
+      $this->assertSame('faq', $result['scale'], $name);
+      $this->assertSame(100, array_sum(array_column($result['factors'], 'max')), $name);
+      foreach ($result['factors'] as $factor) {
+        $this->assertSame('faq', $factor['detail']['scale'], $name);
+      }
+    }
+  }
+
+  /**
+   * Fragewoerter zaehlen nicht als Keyword.
+   */
+  public function testFaqKeywordIgnoresQuestionWords(): void {
+    $result = $this->scoreFaq('Welche Rute?', 'Welche es wird, hängt vom Gewässer und vom Budget ab.');
+    $keyword = $this->findFactor($result, 'faq_keyword');
+    $this->assertSame(['Rute'], $keyword['detail']['keyword']);
+    $this->assertSame(0, $keyword['score']);
+  }
+
+  /**
+   * Andere Bundles behalten die bisherige Skala.
+   */
+  public function testOtherBundlesKeepDefaultScale(): void {
+    $result = $this->scoreFaq('Welche Boilies fangen im Winter?', 'Kurze Antwort.', 'blog');
+    $this->assertArrayNotHasKey('scale', $result);
+    $this->assertCount(12, $result['factors']);
+  }
+
+  /**
+   * Scores a node that only has a title and an AEO answer.
+   */
+  private function scoreFaq(string $title, string $answer, string $bundle = 'faq'): array {
+    $configFactory = $this->createMock(ConfigFactoryInterface::class);
+    $configFactory->method('get')->willReturn($this->createMock(ImmutableConfig::class));
+    $field = $this->emptyBody();
+    $field->value = $answer;
+    $node = $this->createMock(NodeInterface::class);
+    $node->method('bundle')->willReturn($bundle);
+    $node->method('label')->willReturn($title);
+    $node->method('hasField')->willReturnCallback(fn(string $f): bool => $f === 'field_aeo_answer');
+    $node->method('get')->willReturn($field);
+    return (new ScoreCalculator($configFactory, new RequestStack()))->calculateNodeScore($node);
   }
 
   /**
