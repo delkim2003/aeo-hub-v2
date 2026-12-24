@@ -785,29 +785,27 @@ function aeo_multihub_views_pre_render($view) {
 }
 
 /**
- * Baut den Produkt-Meta-Title mit Hub-Suffix, auf 60 Zeichen begrenzt.
+ * Baut den Produkt-Meta-Title mit Hub-Suffix.
  *
- * Lange Produktnamen werden am Wortende gekuerzt ('…'), damit das
- * Unterscheidungs-Suffix in der Suche sichtbar bleibt (Re-Audit-Hinweis
- * zur Google-Title-Truncation, 14.12.2026).
+ * Passt der Titel samt Suffix nicht in 60 Zeichen, entfaellt das fuehrende
+ * 'Watercraft' (steht bereits im Suffix). Der Rest bleibt immer vollstaendig:
+ * Sorte, Groesse und Geschmack stehen am Titelende, jede weitere Kuerzung
+ * erzeugt doppelte Titel (SEO-Audit H3, 24.12.2026). Ueberlange Titel kuerzt
+ * Google nur in der Anzeige.
  *
  * @param string $title
  *   Der rohe Knotentitel.
  *
  * @return string
- *   Titel mit Suffix, maximal 60 Zeichen.
+ *   Titel mit Suffix.
  */
 function _aeo_multihub_product_title(string $title): string {
   $suffix = ' | Watercraft Hub';
-  if (mb_strlen($title . $suffix) <= 60) {
-    return $title . $suffix;
+  if (mb_strlen($title . $suffix) > 60) {
+    // Case-insensitiv: der Shopify-Import liefert auch 'WATERCRAFT …'.
+    $title = preg_replace('/^watercraft\s+(?=\S)/iu', '', $title) ?? $title;
   }
-  $cut = mb_substr($title, 0, 60 - mb_strlen($suffix) - 1);
-  $pos = mb_strrpos($cut, ' ');
-  if ($pos !== FALSE && $pos > 15) {
-    $cut = mb_substr($cut, 0, $pos);
-  }
-  return $cut . '…' . $suffix;
+  return $title . $suffix;
 }
 
 /**
