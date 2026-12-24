@@ -269,7 +269,8 @@ task('drush:deploy', function () {
     // sein (Pre-Deploy-Schritt im RUNBOOK) — dann ist config/sync = DB-Stand und
     // dieser Import ist ein No-Op. Ein Drift wird NUR als Warning geloggt; der
     // Import faehrt mit dem REPO-Stand fort (UI-Aenderung geht verloren wenn der
-    // cex fehlt — deshalb ist er Pflichtschritt, kein Automatismus).
+    // cex fehlt — deshalb ist er Pflichtschritt, kein Automatismus). Den harten
+    // Abbruch bei Drift macht config:drift_check VOR dem Switch (Audit-Fund R2).
     $preStatus = run("$php config:status 2>&1");
     if (preg_match('/different|noch nie|nur in der datenbank|only in db|missing/i', (string) $preStatus)) {
         writeln('::warning::config: Drift vor config:import erkannt — UI-Aenderungen wuerden mit dem Repo-Stand ueberschrieben. drush cex auf PROD ausfuehren + committen (RUNBOOK Pre-Deploy)! Import faehrt mit REPO-Stand fort.');
@@ -613,6 +614,33 @@ task('deploy:record_previous', function () {
 before('deploy:symlink', 'deploy:record_previous');
 before('deploy:symlink', 'watchdog:pre');
 
+// ─── config:drift_check (Audit-Fund R2) ──────────────────────────────────────
+// Vergleicht im noch AKTIVEN Release die DB-Config mit dessen config/sync.
+// Drift = UI-Aenderung ohne `drush cex` — config:import wuerde sie ueberschreiben.
+// Deshalb harter Abbruch VOR Wartungsmodus, Dump und Switch. JSON statt
+// Text-Regex: jeder Status zaehlt (auch 'Only in sync dir'), und eine unlesbare
+// Antwort bricht ebenfalls ab. Bewusst ohne Umgehung: `drush cex` behebt den Drift.
+task('config:drift_check', function () {
+    if (!test('[ -L {{current_path}} ]')) {
+        writeln('config:drift_check — kein aktives Release (Erst-Deploy), uebersprungen.');
+        return;
+    }
+    $out = run('export PATH="$HOME/bin:$PATH" PHP_INI_SCAN_DIR="$HOME/.cl.selector:/opt/alt/php85/link/conf"; cd {{current_path}} && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php config:status --format=json');
+    $drift = json_decode(trim($out), true);
+    if (!is_array($drift)) {
+        throw new \RuntimeException("CONFIG-DRIFT-CHECK: config:status nicht auswertbar — Abbruch VOR dem Switch. Ausgabe: {$out}");
+    }
+    if ($drift) {
+        throw new \RuntimeException(
+            'CONFIG-DRIFT im aktiven Release (' . count($drift) . '): ' . implode(', ', array_keys($drift))
+            . ' — Abbruch VOR dem Switch. drush cex auf PROD ausfuehren, config/sync committen, neu deployen (RUNBOOK Pre-Deploy).'
+        );
+    }
+    writeln('config:drift_check OK — DB-Config = config/sync des aktiven Release.');
+})->desc('R2: Abbruch bei Config-Drift im aktiven Release');
+// Zuletzt registriert → laeuft als erster Hook vor dem Switch.
+before('deploy:symlink', 'config:drift_check');
+
 task('rollback', function () {
     $flagFile = sys_get_temp_dir() . '/aeo_rolled_back';
     file_put_contents($flagFile, '1');
@@ -695,6 +723,12 @@ task('deploy:failed', function () {
             $releasesList = get('releases_list');
             $previous = $releasesList[1] ?? null;
             writeln("WARNUNG: PREVIOUS_RELEASE fehlt — Fallback auf releases_list[1] = " . ($previous ?? 'keins'));
+        }
+        // O12: NO_PREVIOUS_RELEASE oder ein geloeschtes Release nie verlinken
+        // (gleiche Existenzpruefung wie im rollback-Task).
+        if ($previous && !test("[ -d {$deployPath}/releases/{$previous} ]")) {
+            writeln("WARNUNG: Rollback-Ziel releases/{$previous} existiert nicht — kein Symlink-Switch.");
+            $previous = null;
         }
         if ($previous) {
             run("echo 'BAD_RELEASE' > {$releasePath}/BAD_RELEASE");

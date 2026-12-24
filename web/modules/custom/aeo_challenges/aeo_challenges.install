@@ -759,11 +759,12 @@ function aeo_challenges_update_8018(array &$sandbox): string {
   $field_manager->clearCachedFieldDefinitions();
   \Drupal::entityTypeManager()->clearCachedDefinitions();
 
-  // Expiry-Migration (Plan §6.2: 720 Tage = 24 Monate). Nur bei Alt-Default
-  // (<= 12) anheben — bewusst gesetzte kleinere Werte bleiben respektiert.
+  // Expiry-Migration (Plan §6.2: 720 Tage = 24 Monate). Nur beim
+  // Alt-Default (12) oder fehlendem Wert (0) anheben — jeder andere, bewusst
+  // gesetzte Wert bleibt respektiert.
   $config = \Drupal::configFactory()->getEditable('aeo_challenges.settings');
   $months = (int) $config->get('credit_expiry_months');
-  if ($months <= 12) {
+  if (in_array($months, [0, 12], TRUE)) {
     $config->set('credit_expiry_months', 24)->save();
   }
 
@@ -802,7 +803,7 @@ function aeo_challenges_update_8019(array &$sandbox): string {
     $config->set('mix_bonus_factor', 1.3);
   }
   $months = (int) $config->get('credit_expiry_months');
-  if ($months <= 12) {
+  if (in_array($months, [0, 12], TRUE)) {
     $config->set('credit_expiry_months', 24);
   }
   $config->save();
@@ -841,7 +842,7 @@ function aeo_challenges_update_8020(array &$sandbox): string {
   // Guard: halb gescheiterter Vorlauf darf nicht doppelt installieren
   // (Muster aeo_multihub_update_8026: Schema-Existenz-Check vorab).
   if (!\Drupal::database()->schema()->fieldExists('team_reward', 'description')) {
-    \Drupal::entityDefinitionUpdateManager()->installFieldStorageDefinition('description', 'team_reward', 'team_reward', $fields['description']);
+    \Drupal::entityDefinitionUpdateManager()->installFieldStorageDefinition('description', 'team_reward', 'aeo_challenges', $fields['description']);
   }
 
   // Post-Condition (AGENTS.md): die physische Spalte muss existieren.
