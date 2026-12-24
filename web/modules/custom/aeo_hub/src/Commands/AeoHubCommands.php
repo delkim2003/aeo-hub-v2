@@ -174,17 +174,30 @@ final class AeoHubCommands extends DrushCommands {
 
     $rows = [];
     $saved = 0;
+    $skippedOffline = 0;
     foreach ($nodes as $node) {
       /** @var \Drupal\node\NodeInterface $node */
       $result = $calculator->calculateNodeScore($node);
       if ($save && $node->hasField('field_aeo_score')) {
-        // Re-Audit 24.12.2026: Re-Score ohne changed-Faelschung — sonst
-        // tun sich alle Artikel als 'heute geaendert' aus (Freshness-Signal).
-        $originalChanged = $node->getChangedTime();
-        $node->set('field_aeo_score', $result['score']);
-        $node->setChangedTime($originalChanged);
-        $node->save();
-        $saved++;
+        $scoreField = $node->get('field_aeo_score');
+        $isUnchanged = !$scoreField->isEmpty() && (int) $scoreField->value === (int) $result['score'];
+        // Offline trotz moderation_state=published: save() wuerde den Node
+        // ueber content_moderation wieder veroeffentlichen, daher skip.
+        $isOffline = !$node->isPublished()
+          && $node->hasField('moderation_state')
+          && $node->get('moderation_state')->value === 'published';
+        if ($isOffline) {
+          $skippedOffline++;
+        }
+        elseif (!$isUnchanged) {
+          // Re-Audit 24.12.2026: setSyncing() verhindert, dass ChangedItem
+          // den changed-Wert auf 'jetzt' setzt (Freshness-Signal) und dass
+          // content_moderation eine neue Revision erzwingt.
+          $node->set('field_aeo_score', $result['score']);
+          $node->setSyncing(TRUE);
+          $node->save();
+          $saved++;
+        }
       }
       $rows[] = [
         $node->id(),
@@ -203,7 +216,7 @@ final class AeoHubCommands extends DrushCommands {
 
     $this->output()->writeln(sprintf('Total: %d nodes scored.', count($rows)));
     if ($save) {
-      $this->output()->writeln(sprintf('Persisted: %d scores saved (changed time preserved).', $saved));
+      $this->output()->writeln(sprintf('Persisted: %d scores saved (changed time preserved), %d offline nodes skipped.', $saved, $skippedOffline));
     }
     else {
       $this->output()->writeln('Dry run — pass --save to persist scores.');
