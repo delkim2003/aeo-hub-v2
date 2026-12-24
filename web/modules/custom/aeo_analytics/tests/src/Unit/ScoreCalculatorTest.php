@@ -1408,6 +1408,27 @@ class ScoreCalculatorTest extends TestCase {
   }
 
   /**
+   * Der beste Absatz im Abschnitt zaehlt, nicht der erste passende.
+   */
+  public function testAnswerSectionsBestParagraphWins(): void {
+    $p = fn(int $length): string => '<p>' . $this->textOfLength($length) . '</p>';
+    $list = '<ul><li>' . $this->textOfLength(100) . '</li></ul>';
+    $cases = [
+      '500 + 100' => [$p(500) . $p(100), 10],
+      '100 + 500' => [$p(100) . $p(500), 10],
+      '900 + 600' => [$p(900) . $p(600), 6],
+      '1200 + 100' => [$p(1200) . $p(100), 10],
+      '1201 + 100' => [$p(1201) . $p(100), 10],
+      '1300 + 100' => [$p(1300) . $p(100), 10],
+      '900 + Liste' => [$p(900) . $list, 6],
+      '100 + Liste' => [$p(100) . $list, 10],
+    ];
+    foreach ($cases as $name => [$section, $score]) {
+      $this->assertSame($score, $this->scoreFactor(str_repeat('<h2>Frage?</h2>' . $section, 2), 'answer_sections')['score'], $name);
+    }
+  }
+
+  /**
    * Builds one section per answer length; 0 means no answer.
    */
   private function sections(string $tag, array $lengths): string {
