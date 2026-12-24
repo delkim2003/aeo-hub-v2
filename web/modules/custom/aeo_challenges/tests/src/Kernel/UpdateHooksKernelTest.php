@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Drupal\Tests\aeo_challenges\Kernel;
 
 use Drupal\aeo_challenges\Entity\TeamChallenge;
+use Drupal\aeo_challenges\Entity\TeamCredit;
 use Drupal\aeo_challenges\Entity\TeamReward;
 use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\KernelTests\KernelTestBase;
 
 /**
- * Update-Hooks 8009/8021: kein Verlust vorhandener Werte (Audit R4).
+ * Update-Hooks: alte DB-Staende und kein Verlust vorhandener Werte (Audit R4).
  *
  * @group aeo_challenges
  */
@@ -111,6 +112,67 @@ final class UpdateHooksKernelTest extends KernelTestBase {
     $this->assertSame('EK 10 € | Barwert 10 € | Rabatt 0 %', $rows['alt']->description);
     $this->assertSame('Eigener Text', $rows['gepflegt']->description);
     $this->assertSame('perk', $rows['perk']->reward_type);
+  }
+
+  /**
+   * Hook 8002: fehlende Alt-Spalten werden uebersprungen, vorhandene migriert.
+   */
+  public function testUpdate8002HandlesMissingLegacyColumns(): void {
+    $this->installSchema('dblog', ['watchdog']);
+    $database = $this->container->get('database');
+    $schema = $database->schema();
+    TeamChallenge::create(['title' => 'C', 'target' => 3, 'credits_per_unit' => 1, 'bonus_credits' => 7])->save();
+    $this->assertFalse($schema->fieldExists('team_challenge', 'unit'));
+
+    $sandbox = [];
+    $message = (string) aeo_challenges_update_8002($sandbox);
+    $this->assertStringContainsString('credits, unit', $message);
+    $this->assertSame(1, $sandbox['#finished']);
+    $row = $database->query('SELECT target_units, bonus_credits FROM {team_challenge}')->fetchObject();
+    $this->assertSame('3', (string) $row->target_units);
+    $this->assertSame('7', (string) $row->bonus_credits);
+
+    $schema->addField('team_challenge', 'unit', ['type' => 'varchar', 'length' => 32]);
+    $schema->addField('team_challenge', 'credits', ['type' => 'int']);
+    $database->update('team_challenge')->fields(['credits' => 40])->execute();
+    $sandbox = [];
+    aeo_challenges_update_8002($sandbox);
+    $row = $database->query('SELECT unit, bonus_credits FROM {team_challenge}')->fetchObject();
+    $this->assertSame('beitrag', $row->unit);
+    $this->assertSame('40', (string) $row->bonus_credits);
+  }
+
+  /**
+   * Hook 8012: der Marker bleibt, wenn das Konto eine echte Gutschrift kennt.
+   */
+  public function testUpdate8012KeepsPaidCompletionMarkers(): void {
+    $this->installEntitySchema('team_credit');
+    $sandbox = [];
+    aeo_challenges_update_8001($sandbox);
+    $database = $this->container->get('database');
+    $database->schema()->addField('team_challenge', 'metric', ['type' => 'varchar', 'length' => 255]);
+
+    // User 1: nur die 0-Buchung. User 2: zusaetzlich bezahlt. User 3: bezahlt,
+    // aber fuer eine andere Challenge.
+    foreach ([[1, 5, 0], [2, 5, 0], [2, 5, 50], [3, 5, 0], [3, 6, 50]] as [$uid, $challenge_id, $amount]) {
+      TeamCredit::create([
+        'user_id' => $uid,
+        'challenge_id' => $challenge_id,
+        'amount' => $amount,
+        'source' => 'Challenge completed: C',
+      ])->save();
+    }
+    foreach ([1, 2, 3] as $uid) {
+      $database->insert('aeo_challenge_completions')
+        ->fields(['user_id' => $uid, 'challenge_id' => 5, 'completed_at' => 1])
+        ->execute();
+    }
+
+    $sandbox = [];
+    aeo_challenges_update_8012($sandbox);
+    $this->assertSame(['2'], array_map('strval', $database->query('SELECT user_id FROM {aeo_challenge_completions}')->fetchCol()));
+    $this->assertSame(['50', '50'], array_map('strval', $database->query('SELECT amount FROM {team_credit}')->fetchCol()));
+    $this->assertSame(1, $sandbox['#finished']);
   }
 
 }

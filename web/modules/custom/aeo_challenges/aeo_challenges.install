@@ -161,9 +161,25 @@ function aeo_challenges_update_8002(&$sandbox) {
 
   $db = \Drupal::database();
 
-  $db->query("UPDATE {team_challenge} SET bonus_credits = COALESCE(credits, 0)");
+  // Guard: 'unit' und 'credits' sind seit P2 (8017) nicht mehr in den Code-
+  // Definitionen. Der Installer oben legt sie deshalb auf alten DB-Staenden
+  // nicht mehr an — ohne Spalte entfaellt der jeweilige Schritt.
+  $has_credits = $schema->fieldExists('team_challenge', 'credits');
+  $has_unit = $schema->fieldExists('team_challenge', 'unit');
+  $skipped = array_keys(array_filter(['credits' => !$has_credits, 'unit' => !$has_unit]));
+  if ($skipped !== []) {
+    \Drupal::logger('aeo_challenges')->notice('update_8002: Spalte(n) @columns fehlen auf team_challenge, Schritt uebersprungen.', [
+      '@columns' => implode(', ', $skipped),
+    ]);
+  }
+
+  if ($has_credits) {
+    $db->query("UPDATE {team_challenge} SET bonus_credits = COALESCE(credits, 0)");
+  }
   $db->query("UPDATE {team_challenge} SET target_units = COALESCE(target, 0)");
-  $db->query("UPDATE {team_challenge} SET unit = 'beitrag'");
+  if ($has_unit) {
+    $db->query("UPDATE {team_challenge} SET unit = 'beitrag'");
+  }
   if ($schema->fieldExists('team_challenge', 'content_type')) {
     $db->query("UPDATE {team_challenge} SET content_types = COALESCE(NULLIF(content_type, ''), '') WHERE content_types IS NULL OR content_types = ''");
   }
@@ -221,11 +237,12 @@ function aeo_challenges_update_8002(&$sandbox) {
   }
 
   // Post-Condition: jede Zeile muss vollstaendig migriert sein.
+  $credits_check = $has_credits ? 'OR COALESCE(bonus_credits, -1) <> COALESCE(credits, 0)' : '';
+  $unit_check = $has_unit ? "OR COALESCE(unit, '') <> 'beitrag'" : '';
   $bad = (int) $db->query(
     "SELECT COUNT(*) FROM {team_challenge} WHERE content_types IS NULL OR content_types = ''
       OR COALESCE(bonus_mode, '') <> 'equal' OR COALESCE(status, '') NOT IN (:valid[])
-      OR COALESCE(bonus_credits, -1) <> COALESCE(credits, 0)
-      OR COALESCE(target_units, -1) <> COALESCE(target, 0)",
+      OR COALESCE(target_units, -1) <> COALESCE(target, 0) $credits_check $unit_check",
     [':valid[]' => array_values(array_unique($status_map))]
   )->fetchField();
   if ($bad > 0) {
@@ -233,6 +250,9 @@ function aeo_challenges_update_8002(&$sandbox) {
   }
   $sandbox['#finished'] = 1;
 
+  if ($skipped !== []) {
+    return t('team_challenge migriert; übersprungen, weil die Spalte fehlt: @columns.', ['@columns' => implode(', ', $skipped)]);
+  }
   return t('team_challenge migriert: 9 neue Felder installiert, Alt-Credits nach bonus_credits übernommen.');
 }
 
@@ -634,12 +654,22 @@ function aeo_challenges_update_8012(&$sandbox) {
   }
 
   // b) 0-Credit-Artefakte aus automatischen Challenge-Abschluessen entfernen:
-  // team_credit-Buchungen ohne Betrag plus passende Completion-Marker.
+  // team_credit-Buchungen ohne Betrag plus passende Completion-Marker. Der
+  // Marker faellt nur, wenn das Konto fuer User + Challenge keine echte
+  // Gutschrift (amount > 0) kennt: neben der 0-Buchung kann eine bezahlte
+  // stehen, und ohne Marker gilt die Challenge wieder als offen.
+  $count_paid_markers = static fn (): int => (int) $db->query('SELECT COUNT(*) FROM {aeo_challenge_completions} m
+    WHERE EXISTS (SELECT 1 FROM {team_credit} c WHERE c.user_id = m.user_id AND c.challenge_id = m.challenge_id AND c.amount > 0)')->fetchField();
+  $paid_markers = $count_paid_markers();
   $artifacts = $db->query("SELECT id, user_id, challenge_id FROM {team_credit} WHERE amount = 0 AND source LIKE :source", [
     ':source' => 'Challenge completed:%',
   ])->fetchAll();
   foreach ($artifacts as $row) {
-    if ($row->user_id && $row->challenge_id) {
+    $has_real_credit = (bool) $db->query('SELECT COUNT(*) FROM {team_credit} WHERE user_id = :uid AND challenge_id = :cid AND amount > 0', [
+      ':uid' => (int) $row->user_id,
+      ':cid' => (int) $row->challenge_id,
+    ])->fetchField();
+    if ($row->user_id && $row->challenge_id && !$has_real_credit) {
       $sandbox['completion_markers'] += (int) $db->delete('aeo_challenge_completions')
         ->condition('user_id', $row->user_id)
         ->condition('challenge_id', $row->challenge_id)
@@ -659,6 +689,11 @@ function aeo_challenges_update_8012(&$sandbox) {
   ])->fetchField();
   if ($bad_metrics > 0 || $left > 0) {
     throw new \RuntimeException('update_8012: ' . $bad_metrics . ' ungueltige Metriken, ' . $left . ' 0-Credit-Buchungen uebrig.');
+  }
+  // Post-Condition: kein Marker mit echter Gutschrift ging verloren.
+  $paid_markers_left = $count_paid_markers();
+  if ($paid_markers_left !== $paid_markers) {
+    throw new \RuntimeException('update_8012: ' . $paid_markers . ' Marker mit echter Gutschrift vorher, ' . $paid_markers_left . ' nachher.');
   }
   $sandbox['#finished'] = 1;
 
