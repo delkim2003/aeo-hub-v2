@@ -201,7 +201,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       'weight' => 20,
       'detail' => ['len' => $len],
       'tips' => [
-        'Schreibe eine kompakte AEO-Antwort (50 bis 300 Zeichen) an den Anfang des Inhalts.',
+        'Schreibe eine kompakte AEO-Antwort (50 bis 300 Zeichen) im AEO-Answer-Feld.',
       ],
     ];
   }
@@ -375,6 +375,7 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     $h2Count = 0;
     $direct = 0;
     $near = 0;
+    $partial = 0;
     $credits = 0.0;
     foreach ($headings as $match) {
       [$headingText, $offset] = $match;
@@ -384,31 +385,53 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
       }
       $answered = FALSE;
       $after = substr($bodyHtml, $offset + strlen($headingText));
-      // Erster Absatz nach der Ueberschrift: Wrapper (div/br/figure/Kommentare)
-      // ueberspringen, aber nicht ueber die NAECHSTE Ueberschrift hinweg suchen
-      // (Bug 24.12.2026: Antwort in <div>-Wrapper wurde nicht erkannt).
-      if (preg_match('/<p[^>]*>(.*?)<\/p>/is', $after, $pm, PREG_OFFSET_CAPTURE)) {
-        $beforeP = substr($after, 0, $pm[0][1]);
-        if (!preg_match('/<h[2-4][^>]*>/i', $beforeP)) {
-          // Entities dekodieren wie in parseBody(): &nbsp;-Blindtext zaehlt sonst
-          // als Antwort (Re-Audit 24.12.2026).
-          $pText = trim(str_replace("\xC2\xA0", ' ', html_entity_decode(strip_tags($pm[1][0]), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
-          // Nur echter Text ab 20 Zeichen zaehlt als direkte Antwort.
-          // Ein leeres <p> mit nur einem Bild ist KEINE Antwort.
-          // 20-400 Zeichen: volle Anerkennung; 401-800: halbe (die Antwort
-          // ist da, aber nicht mehr knapp — vorher 0 fuer 1 Zeichen zu lang).
+      // Antwort-Abschnitt = alles bis zur NAECHSTEN Ueberschrift (2a:
+      // nicht nur der erste <p>, Re-Audit 24.12.2026).
+      $section = $after;
+      if (preg_match('/<h[2-4][^>]*>/i', $after, $nextH, PREG_OFFSET_CAPTURE)) {
+        $section = substr($after, 0, $nextH[0][1]);
+      }
+      // Alle <p>-Absaetze durchsuchen: der erste mit >= 20 Zeichen ist die
+      // Antwort (2a: frueher zaehlte nur der allererste Absatz).
+      $pLen = 0;
+      if (preg_match_all('/<p[^>]*>(.*?)<\/p>/is', $section, $pms, PREG_SET_ORDER)) {
+        foreach ($pms as $pm) {
+          // Entities dekodieren wie in parseBody(): &nbsp;-Blindtext zaehlt
+          // sonst als Antwort (Re-Audit 24.12.2026).
+          $pText = trim(str_replace("\xC2\xA0", ' ', html_entity_decode(strip_tags($pm[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
           $pLen = mb_strlen($pText);
-          if ($pLen >= 20 && $pLen <= 400) {
-            $direct++;
-            $credits += 1.0;
-            $answered = TRUE;
+          if ($pLen >= 20) {
+            break;
           }
-          elseif ($pLen >= 20 && $pLen <= 800) {
-            $near++;
-            $credits += 0.5;
-            $answered = TRUE;
-          }
+          $pLen = 0;
         }
+      }
+      // Fallback (2b): Listen/Tabellen-Antworten, wenn kein gueltiger <p>.
+      if ($pLen < 20 && preg_match('/<(ul|ol|table)[^>]*>(.*?)<\/\1>/is', $section, $lm)) {
+        $lText = trim(str_replace("\xC2\xA0", ' ', html_entity_decode(strip_tags($lm[2]), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        if (mb_strlen($lText) >= 20) {
+          $near++;
+          $credits += 0.5;
+          $answered = TRUE;
+        }
+      }
+      if ($pLen >= 20 && $pLen <= 1200) {
+        // 20-400: volle Anerkennung; 401-800: halbe; 801-1200: viertel
+        // (2c: vorher harter Cut auf 0 bei 801+). Ueber 1200 Zeichen ist es
+        // kein Antwort-Absatz mehr, sondern Flies-Text (kein Credit).
+        if ($pLen <= 400) {
+          $direct++;
+          $credits += 1.0;
+        }
+        elseif ($pLen <= 800) {
+          $near++;
+          $credits += 0.5;
+        }
+        else {
+          $partial++;
+          $credits += 0.25;
+        }
+        $answered = TRUE;
       }
       // Quote: H2 zaehlt IMMER (Hauptueberschrift muss beantwortet sein),
       // H3/H4 nur wenn sie tatsaechlich eine Antwort tragen — reine
@@ -455,10 +478,11 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
         'headings' => $headingCount,
         'direct' => $direct,
         'near' => $near,
+        'partial' => $partial,
         'credits' => round($credits, 2),
       ],
       'tips' => [
-        'Platziere unter jeder Überschrift (H2-H4) einen kurzen Antwort-Absatz mit höchstens 400 Zeichen (401 bis 800 Zeichen zählen halb).',
+        'Platziere unter jeder H2 einen kurzen Antwort-Absatz (mindestens 20, höchstens 400 Zeichen). Auch unter H3/H4 lohnt sich eine Antwort, und Absätze mit 401 bis 1200 Zeichen zählen abgestuft.',
       ],
     ];
   }

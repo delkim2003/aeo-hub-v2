@@ -214,7 +214,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
         $thresholdYellow = (int) ($config->get('score_threshold_yellow') ?: 40);
 
         $query = $db->select('node__field_aeo_score', 's');
-        $query->join('node_field_data', 'n', 'n.nid = s.entity_id');
+        $query->join('node_field_data', 'n', 'n.nid = s.entity_id AND s.revision_id = n.vid AND s.deleted = 0');
         $query->condition('n.type', $scoredBundles, 'IN');
         $query->condition('n.status', 1);
         $query->addField('s', 'field_aeo_score_value', 'score');
@@ -360,7 +360,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       $db = $this->database;
 
       $query = $db->select('node__field_hub_reference', 'hr');
-      $query->join('node_field_data', 'n', 'n.nid = hr.entity_id');
+      $query->join('node_field_data', 'n', 'n.nid = hr.entity_id AND hr.revision_id = n.vid AND hr.deleted = 0');
       $query->fields('hr', ['field_hub_reference_target_id']);
       $query->addExpression('COUNT(*)', 'nodeCount');
       $query->addExpression('SUM(n.status)', 'publishedCount');
@@ -386,7 +386,7 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       }
 
       $nidQuery = $db->select('node__field_hub_reference', 'hr');
-      $nidQuery->join('node_field_data', 'n', 'n.nid = hr.entity_id');
+      $nidQuery->join('node_field_data', 'n', 'n.nid = hr.entity_id AND hr.revision_id = n.vid AND hr.deleted = 0');
       $nidQuery->condition('n.status', 1);
       $nidQuery->condition('hr.field_hub_reference_target_id', $hubIds, 'IN');
       $nidQuery->fields('hr', ['field_hub_reference_target_id']);
