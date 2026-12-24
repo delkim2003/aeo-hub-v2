@@ -365,39 +365,51 @@ final class ScoreCalculator implements ScoreCalculatorInterface {
     // (Bug 24.12.2026: H3-Antworten zaehlten 0 Punkte).
     preg_match_all('/<h[2-4][^>]*>.*?<\/h[2-4]>/is', $bodyHtml, $hm, PREG_OFFSET_CAPTURE);
     $headings = $hm[0];
-    $headingCount = count($headings);
+    // Nenner der Quote: H2 IMMER + H3/H4 nur wenn beantwortet (nicht
+    // count($headings) + Inkremente — das zaehlt doppelt).
+    $headingCount = 0;
     $h2Count = 0;
     $direct = 0;
     $near = 0;
     $credits = 0.0;
     foreach ($headings as $match) {
       [$headingText, $offset] = $match;
-      if (preg_match('/^<h2/i', $headingText)) {
+      $isH2 = (bool) preg_match('/^<h2/i', $headingText);
+      if ($isH2) {
         $h2Count++;
       }
+      $answered = FALSE;
       $after = substr($bodyHtml, $offset + strlen($headingText));
       // Erster Absatz nach der Ueberschrift: Wrapper (div/br/figure/Kommentare)
       // ueberspringen, aber nicht ueber die NAECHSTE Ueberschrift hinweg suchen
       // (Bug 24.12.2026: Antwort in <div>-Wrapper wurde nicht erkannt).
       if (preg_match('/<p[^>]*>(.*?)<\/p>/is', $after, $pm, PREG_OFFSET_CAPTURE)) {
         $beforeP = substr($after, 0, $pm[0][1]);
-        if (preg_match('/<h[2-4][^>]*>/i', $beforeP)) {
-          continue;
+        if (!preg_match('/<h[2-4][^>]*>/i', $beforeP)) {
+          $pText = trim(strip_tags($pm[1][0]));
+          // Nur echter Text ab 20 Zeichen zaehlt als direkte Antwort.
+          // Ein leeres <p> mit nur einem Bild ist KEINE Antwort.
+          // 20-400 Zeichen: volle Anerkennung; 401-800: halbe (die Antwort
+          // ist da, aber nicht mehr knapp — vorher 0 fuer 1 Zeichen zu lang).
+          $pLen = mb_strlen($pText);
+          if ($pLen >= 20 && $pLen <= 400) {
+            $direct++;
+            $credits += 1.0;
+            $answered = TRUE;
+          }
+          elseif ($pLen >= 20 && $pLen <= 800) {
+            $near++;
+            $credits += 0.5;
+            $answered = TRUE;
+          }
         }
-        $pText = trim(strip_tags($pm[1][0]));
-        // Nur echter Text ab 20 Zeichen zaehlt als direkte Antwort.
-        // Ein leeres <p> mit nur einem Bild ist KEINE Antwort.
-        // 20-400 Zeichen: volle Anerkennung; 401-800: halbe (die Antwort
-        // ist da, aber nicht mehr knapp — vorher 0 fuer 1 Zeichen zu lang).
-        $pLen = mb_strlen($pText);
-        if ($pLen >= 20 && $pLen <= 400) {
-          $direct++;
-          $credits += 1.0;
-        }
-        elseif ($pLen >= 20 && $pLen <= 800) {
-          $near++;
-          $credits += 0.5;
-        }
+      }
+      // Quote: H2 zaehlt IMMER (Hauptueberschrift muss beantwortet sein),
+      // H3/H4 nur wenn sie tatsaechlich eine Antwort tragen — reine
+      // Struktur-Zwischenueberschriften senken die Quote sonst (Regression
+      // ScoreCalculatorTest::testPerfectNodeReachesExactly100: 96 statt 100).
+      if ($isH2 || $answered) {
+        $headingCount++;
       }
     }
     $ratio = $headingCount > 0 ? $credits / $headingCount : 0.0;
