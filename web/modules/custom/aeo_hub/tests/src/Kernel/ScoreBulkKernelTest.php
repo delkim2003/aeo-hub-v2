@@ -56,7 +56,15 @@ final class ScoreBulkKernelTest extends KernelTestBase {
     }
     // Wie workflows.workflow.editorial: nur blog ist moderiert.
     $workflow = Workflow::create(['id' => 'editorial', 'label' => 'Editorial', 'type' => 'content_moderation']);
-    $workflow->getTypePlugin()->addEntityTypeAndBundle('node', 'blog');
+    $type = $workflow->getTypePlugin();
+    $type->addEntityTypeAndBundle('node', 'blog');
+    $type->addState('needs_review', 'Needs Review');
+    // Zweiter veroeffentlichter Zustand: den gibt es live nicht (Vorsorge).
+    $type->addState('live2', 'Live 2');
+    $configuration = $type->getConfiguration();
+    $configuration['states']['live2'] = ['published' => TRUE, 'default_revision' => TRUE] + $configuration['states']['live2'];
+    $configuration['states']['needs_review'] = ['published' => FALSE, 'default_revision' => TRUE] + $configuration['states']['needs_review'];
+    $type->setConfiguration($configuration);
     $workflow->save();
   }
 
@@ -89,6 +97,57 @@ final class ScoreBulkKernelTest extends KernelTestBase {
     }
     $this->assertStringContainsString('3 scores saved', $output);
     $this->assertStringContainsString('2 nodes skipped', $output);
+  }
+
+  /**
+   * Der Zustand needs_review gilt als nicht veroeffentlicht.
+   */
+  public function testNeedsReviewCombinations(): void {
+    $offline = $this->createNode('blog', 'needs_review', FALSE);
+    $online = $this->createNode('blog', 'needs_review', TRUE);
+
+    $output = $this->runScoreBulk();
+
+    $this->assertNodeState($offline, FALSE, 'needs_review', 42);
+    $this->assertNodeState($online, TRUE, 'needs_review', 1);
+    $this->assertStringContainsString('1 scores saved', $output);
+    $this->assertStringContainsString('1 nodes skipped', $output);
+  }
+
+  /**
+   * Ob ein Zustand veroeffentlicht ist, entscheidet der Workflow.
+   */
+  public function testSecondPublishedStateUsesWorkflow(): void {
+    $online = $this->createNode('blog', 'live2', TRUE);
+    $offline = $this->createNode('blog', 'live2', FALSE);
+
+    $output = $this->runScoreBulk();
+
+    $this->assertNodeState($online, TRUE, 'live2', 42);
+    $this->assertNodeState($offline, FALSE, 'live2', 1);
+    $this->assertStringContainsString('1 scores saved', $output);
+    $this->assertStringContainsString('1 nodes skipped', $output);
+  }
+
+  /**
+   * Ein zweiter Lauf mit gleichem Score speichert nichts.
+   */
+  public function testSecondRunSavesNothing(): void {
+    $this->createNode('blog', 'published', TRUE);
+    $this->createNode('page', NULL, TRUE);
+
+    $this->assertStringContainsString('2 scores saved', $this->runScoreBulk());
+    $this->assertStringContainsString('0 scores saved', $this->runScoreBulk());
+  }
+
+  /**
+   * Prueft status, moderation_state und Score eines Nodes.
+   */
+  private function assertNodeState(int $nid, bool $published, string $state, int $score): void {
+    $node = $this->reloadNode($nid);
+    $this->assertSame($published, $node->isPublished());
+    $this->assertSame($state, $node->get('moderation_state')->value);
+    $this->assertSame($score, (int) $node->get('field_aeo_score')->value);
   }
 
   /**
@@ -126,6 +185,7 @@ final class ScoreBulkKernelTest extends KernelTestBase {
       $this->container->get('entity_type.manager'),
       $this->container->get('queue'),
       $calculator,
+      $this->container->get('content_moderation.moderation_information'),
     );
     $output = new BufferedOutput();
     $command->setOutput($output);

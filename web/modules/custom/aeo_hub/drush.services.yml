@@ -1,6 +1,6 @@
 services:
   aeo_hub.commands:
     class: Drupal\aeo_hub\Commands\AeoHubCommands
-    arguments: ['@state', '@entity_type.manager', '@queue', '@aeo_analytics.score_calculator']
+    arguments: ['@state', '@entity_type.manager', '@queue', '@aeo_analytics.score_calculator', '@?content_moderation.moderation_information']
     tags:
       - { name: drush.command }

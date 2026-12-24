@@ -8,6 +8,9 @@ use Drupal\aeo_analytics\Service\ScoreCalculatorInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Queue\QueueFactory;
 use Drupal\Core\State\StateInterface;
+use Drupal\content_moderation\ContentModerationState;
+use Drupal\content_moderation\ModerationInformationInterface;
+use Drupal\node\NodeInterface;
 use Drush\Attributes as CLI;
 use Drush\Commands\DrushCommands;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -46,6 +49,13 @@ final class AeoHubCommands extends DrushCommands {
   private readonly ScoreCalculatorInterface $scoreCalculator;
 
   /**
+   * The moderation information service, NULL without content_moderation.
+   *
+   * @var \Drupal\content_moderation\ModerationInformationInterface|null
+   */
+  private readonly ?ModerationInformationInterface $moderationInformation;
+
+  /**
    * Constructs an AeoHubCommands.
    */
   public function __construct(
@@ -53,12 +63,14 @@ final class AeoHubCommands extends DrushCommands {
     EntityTypeManagerInterface $entityTypeManager,
     QueueFactory $queueFactory,
     ScoreCalculatorInterface $scoreCalculator,
+    ?ModerationInformationInterface $moderationInformation,
   ) {
     parent::__construct();
     $this->state = $state;
     $this->entityTypeManager = $entityTypeManager;
     $this->queueFactory = $queueFactory;
     $this->scoreCalculator = $scoreCalculator;
+    $this->moderationInformation = $moderationInformation;
   }
 
   /**
@@ -76,6 +88,7 @@ final class AeoHubCommands extends DrushCommands {
       $container->get('entity_type.manager'),
       $container->get('queue'),
       $container->get('aeo_analytics.score_calculator'),
+      $container->get('content_moderation.moderation_information', ContainerInterface::NULL_ON_INVALID_REFERENCE),
     );
   }
 
@@ -184,9 +197,7 @@ final class AeoHubCommands extends DrushCommands {
         // Weicht status von moderation_state ab, gleicht content_moderation
         // den status beim save() an (auch bei setSyncing): status=0+published
         // ginge online, status=1+draft offline. Daher beide Faelle skippen.
-        // Unmoderierte Bundles haben keinen moderation_state (NULL).
-        $state = $node->hasField('moderation_state') ? $node->get('moderation_state')->value : NULL;
-        if ($state !== NULL && ($state === 'published') !== $node->isPublished()) {
+        if ($this->hasStatusMismatch($node)) {
           $skippedMismatch++;
         }
         elseif (!$isUnchanged) {
@@ -221,6 +232,29 @@ final class AeoHubCommands extends DrushCommands {
     else {
       $this->output()->writeln('Dry run — pass --save to persist scores.');
     }
+  }
+
+  /**
+   * Prueft, ob der status eines Nodes seinem moderation_state widerspricht.
+   *
+   * Ob ein Zustand veroeffentlicht ist, sagt der Workflow, nicht der Name.
+   *
+   * @param \Drupal\node\NodeInterface $node
+   *   Der zu pruefende Node.
+   *
+   * @return bool
+   *   TRUE bei Abweichung oder unbekanntem Zustand. FALSE bei unmoderierten
+   *   Bundles.
+   */
+  private function hasStatusMismatch(NodeInterface $node): bool {
+    $workflow = $this->moderationInformation?->getWorkflowForEntity($node);
+    $stateId = $workflow === NULL ? NULL : $node->get('moderation_state')->value;
+    if ($workflow === NULL || $stateId === NULL) {
+      return FALSE;
+    }
+    $type = $workflow->getTypePlugin();
+    $state = $type->hasState($stateId) ? $type->getState($stateId) : NULL;
+    return !$state instanceof ContentModerationState || $state->isPublishedState() !== $node->isPublished();
   }
 
 }
