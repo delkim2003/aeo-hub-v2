@@ -362,6 +362,139 @@ final class JsonLdKernelTest extends KernelTestBase {
   }
 
   /**
+   * Breadcrumb eines Blogs: Startseite > Blog > Titel, ohne Query-String.
+   */
+  public function testBreadcrumbUsesTitleAndParent(): void {
+    $node = Node::create(['type' => 'blog', 'title' => 'Karpfenangeln im Jänner']);
+    $node->save();
+    $this->pushRequest('/de/blog/karpfenangeln-im-jaenner?page=2', ['node' => $node]);
+
+    $items = \Drupal::service('aeo_hub.jsonld_generator')->generateBreadcrumbList()['itemListElement'];
+    $this->assertSame(['Startseite', 'Blog', 'Karpfenangeln im Jänner'], array_column($items, 'name'));
+    $this->assertSame([1, 2, 3], array_column($items, 'position'));
+    $this->assertSame('https://www.watercraft-fishing.com/de/blog/karpfenangeln-im-jaenner', $items[2]['item']);
+  }
+
+  /**
+   * Routen ohne Titel liefern keinen aus der URL geratenen Namen.
+   */
+  public function testBreadcrumbWithoutTitleHasOnlyHome(): void {
+    $this->pushRequest('/de/jsonld');
+    $items = \Drupal::service('aeo_hub.jsonld_generator')->generateBreadcrumbList()['itemListElement'];
+    $this->assertSame(['Startseite'], array_column($items, 'name'));
+  }
+
+  /**
+   * Fehlerseiten haben keinen Breadcrumb.
+   */
+  public function testBreadcrumbSkipsErrorPages(): void {
+    $this->pushRequest('/de/gibt-es-nicht', ['exception' => new \RuntimeException('404')]);
+    $this->assertSame([], \Drupal::service('aeo_hub.jsonld_generator')->generateBreadcrumbList());
+  }
+
+  /**
+   * Versanddaten: ISO-Laendercodes, kein freeShippingThreshold.
+   */
+  #[DataProvider('shippingProvider')]
+  public function testProductShippingDetails(string $price, array $expectedRates): void {
+    $node = Node::create(['type' => 'product', 'title' => 'Versandtest', 'field_shopify_price' => $price]);
+    $node->save();
+
+    $zones = \Drupal::service('aeo_hub.jsonld_generator')->generateProductJsonLd($node)['offers']['shippingDetails'];
+    $this->assertEquals($expectedRates, array_column(array_column($zones, 'shippingRate'), 'value'));
+    $countries = [];
+    foreach ($zones as $zone) {
+      $this->assertArrayNotHasKey('freeShippingThreshold', $zone);
+      $countries = array_merge($countries, array_column($zone['shippingDestination'], 'addressCountry'));
+    }
+    $this->assertCount(27, array_unique($countries));
+    $this->assertCount(27, $countries);
+    $this->assertNotContains('EU', $countries);
+  }
+
+  /**
+   * Preis und erwartete Versandkosten fuer AT, DE und uebrige EU.
+   *
+   * @return array<string, array{string, array<int, float|int>}>
+   *   Testfaelle.
+   */
+  public static function shippingProvider(): array {
+    return [
+      'unter allen Freigrenzen' => ['8.49', [6.90, 9.90, 14.90]],
+      'AT ab 99 frei' => ['99.00', [0, 9.90, 14.90]],
+      'ueberall frei' => ['199.00', [0, 0, 0]],
+    ];
+  }
+
+  /**
+   * ItemList: ListItem mit url, Verfuegbarkeit aus dem Shopify-Status.
+   */
+  public function testProductListUsesListItems(): void {
+    foreach ([['Aktiv', '8.49', 'active', 200], ['Entwurf', '', 'draft', 100]] as [$title, $price, $status, $created]) {
+      Node::create([
+        'type' => 'product',
+        'title' => $title,
+        'created' => $created,
+        'field_shopify_price' => $price,
+        'field_shopify_status' => $status,
+      ])->save();
+    }
+    Node::create([
+      'type' => 'product',
+      'title' => 'Archiviert',
+      'created' => 50,
+      'field_shopify_price' => '5.00',
+      'field_shopify_status' => 'archived',
+    ])->save();
+
+    $items = \Drupal::service('aeo_hub.jsonld_generator')->generateProductListJsonLd()['itemListElement'];
+    $this->assertSame(['ListItem', 'ListItem', 'ListItem'], array_column($items, '@type'));
+    $this->assertSame([1, 2, 3], array_column($items, 'position'));
+    $this->assertSame($items[0]['item']['url'], $items[0]['url']);
+    $this->assertArrayNotHasKey('position', $items[0]['item']);
+    $this->assertSame('https://schema.org/InStock', $items[0]['item']['offers']['availability']);
+    // Ohne Preis kein Offer mit '0'.
+    $this->assertArrayNotHasKey('offers', $items[1]['item']);
+    $this->assertSame('https://schema.org/OutOfStock', $items[2]['item']['offers']['availability']);
+  }
+
+  /**
+   * Ohne gepflegten Autor: Blog nennt die Marke, WebPage nennt niemanden.
+   */
+  public function testAuthorFallback(): void {
+    NodeType::create(['type' => 'page', 'name' => 'Seite'])->save();
+    $generator = \Drupal::service('aeo_hub.jsonld_generator');
+
+    $blog = Node::create(['type' => 'blog', 'title' => 'Ohne Autor']);
+    $blog->save();
+    $author = $generator->generateArticleJsonLd($blog)['author'];
+    $this->assertSame([
+      '@type' => 'Organization',
+      '@id' => 'https://www.watercraft-fishing.com/#org',
+      'name' => 'Watercraft',
+    ], $author);
+
+    $page = Node::create(['type' => 'page', 'title' => 'Impressum']);
+    $page->save();
+    $this->assertArrayNotHasKey('author', $generator->generateArticleJsonLd($page));
+  }
+
+  /**
+   * Simuliert einen Request auf www.
+   *
+   * @param string $path
+   *   Pfad samt Query-String.
+   * @param array<string, mixed> $attributes
+   *   Request-Attribute (Routen-Parameter).
+   */
+  private function pushRequest(string $path, array $attributes = []): void {
+    $request = Request::create('https://www.watercraft-fishing.com' . $path);
+    $request->attributes->add($attributes);
+    $request->setSession(new Session(new MockArraySessionStorage()));
+    \Drupal::requestStack()->push($request);
+  }
+
+  /**
    * Legt einen Boilies-Hub und ein Produkt darin an.
    */
   private function createProductInHub(string $shopDomain, string $handle): Node {

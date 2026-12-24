@@ -13,6 +13,8 @@ use Drupal\Core\Url;
  */
 final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
 
+  use HubNodeFilterTrait;
+
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly HubResolverInterface $hubResolver,
@@ -23,18 +25,14 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
    */
   public function generate(): string {
     $hubId = $this->hubResolver->getHubId();
-    $hubName = $this->hubResolver->getHubName() ?: 'Default Hub';
-
-    // Prefer footer_company_name for the title (matches visible site branding).
-    $storage = $this->entityTypeManager->getStorage('aeo_hub');
-    $hubs = $storage->loadByProperties(['hub_id' => $hubId]);
-    $hub = !empty($hubs) ? reset($hubs) : NULL;
-    /** @var \Drupal\aeo_multihub\Entity\Hub|null $hub */
-    if ($hub && $hub->hasField('footer_company_name') && !$hub->get('footer_company_name')->isEmpty()) {
-      $hubName = $hub->get('footer_company_name')->value;
-    }
-    elseif ($hub && $hub->hasField('hub_name') && !$hub->get('hub_name')->isEmpty()) {
-      $hubName = $hub->get('hub_name')->value;
+    // Subdomains tragen ihren Hub-Namen; footer_company_name ist auf allen
+    // Hubs 'Watercraft' und gilt nur auf www.
+    $hubName = $this->hubResolver->getBrandName();
+    if ($hubId === 'default') {
+      /** @var \Drupal\aeo_multihub\Entity\Hub|null $hub */
+      $hub = $this->entityTypeManager->getStorage('aeo_hub')->load($hubId);
+      $companyName = $hub?->hasField('footer_company_name') ? (string) $hub->get('footer_company_name')->value : '';
+      $hubName = $companyName !== '' ? $companyName : $hubName;
     }
 
     $lines = [];
@@ -146,6 +144,9 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
         // current user's permissions (AI crawlers must see all content).
         ->accessCheck(FALSE);
 
+      // Vor range(): sonst verdraengen Inhalte anderer Hubs die eigenen.
+      $this->applyHubFilter($query, $this->hubResolver->getHubId());
+
       $nids = $query->execute();
 
       if (empty($nids)) {
@@ -208,6 +209,9 @@ final class LlmsTxtGenerator implements LlmsTxtGeneratorInterface {
         ->sort('created', 'DESC')
         ->range(0, 10)
         ->accessCheck(FALSE);
+
+      // Vor range(): sonst verdraengen Inhalte anderer Hubs die eigenen.
+      $this->applyHubFilter($query, $this->hubResolver->getHubId());
 
       $nids = $query->execute();
 

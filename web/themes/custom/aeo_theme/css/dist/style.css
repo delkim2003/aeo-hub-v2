@@ -701,3 +701,8 @@ a.hub-cta-link { display: inline-flex; align-items: center; min-height: 44px; }
   .community-cta-band__container { padding: 0 var(--aeo-margin-desktop, 48px); }
   .community-cta-band__subline { font-size: 18px; line-height: 28px; }
 }
+
+/* H1 der Node-Vollansicht (node.html.twig): Abstand unter der fixierten Navbar
+   wie .faq-overview / .thema-page__breadcrumb. */
+.node-page__title { margin: 0 0 24px; padding-top: 64px; }
+@media (min-width: 851px) { .node-page__title { padding-top: 80px; } }

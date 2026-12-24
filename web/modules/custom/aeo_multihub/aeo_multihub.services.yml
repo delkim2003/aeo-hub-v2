@@ -3,6 +3,8 @@ services:
     class: Drupal\aeo_multihub\Service\HubResolver
     arguments: ['@entity_type.manager', '@request_stack']
 
+  Drupal\aeo_multihub\Service\HubResolverInterface: '@aeo_multihub.hub_resolver'
+
   aeo_multihub.hub_resolver_subscriber:
     class: Drupal\aeo_multihub\EventSubscriber\HubResolverSubscriber
     arguments: ['@aeo_multihub.hub_resolver']

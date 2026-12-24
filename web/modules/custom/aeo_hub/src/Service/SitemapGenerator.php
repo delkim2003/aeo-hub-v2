@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Drupal\aeo_hub\Service;
 
 use Drupal\aeo_multihub\Service\HubResolverInterface;
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Drupal\Core\Entity\Query\QueryInterface;
 use Drupal\Core\Url;
 
 /**
@@ -14,9 +14,12 @@ use Drupal\Core\Url;
  */
 final class SitemapGenerator implements SitemapGeneratorInterface {
 
+  use HubNodeFilterTrait;
+
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly HubResolverInterface $hubResolver,
+    private readonly ConfigFactoryInterface $configFactory,
   ) {}
 
   /**
@@ -57,10 +60,12 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
     }
 
     $nodes = $this->entityTypeManager->getStorage('node')->loadMultiple($nids);
+    // Der Startseiten-Node ist oben als <front> gelistet (sein Canonical).
+    $frontPath = (string) $this->configFactory->get('system.site')->get('page.front');
 
     foreach ($nodes as $node) {
       /** @var \Drupal\node\NodeInterface $node */
-      if (!$node->isPublished()) {
+      if (!$node->isPublished() || $frontPath === '/node/' . $node->id()) {
         continue;
       }
 
@@ -136,29 +141,6 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
       . "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
       . implode("\n", $urls) . "\n"
       . "</urlset>\n";
-  }
-
-  /**
-   * Filters a node query to the active hub's home assignment.
-   *
-   * Mirrors the canonical-heimat logic (WAITING 302):
-   * - field_hub_reference.target_id == aktive Hub-ID, ODER
-   * - Feld leer/NULL UND aktive Hub-ID == 'default'.
-   *
-   * @param \Drupal\Core\Entity\Query\QueryInterface $query
-   *   The node query to filter.
-   * @param string $hubId
-   *   The active hub ID.
-   */
-  private function applyHubFilter(QueryInterface $query, string $hubId): void {
-    if ($hubId === 'default') {
-      $or = $query->orConditionGroup()
-        ->condition('field_hub_reference', 'default')
-        ->condition('field_hub_reference', NULL, 'IS NULL');
-      $query->condition($or);
-      return;
-    }
-    $query->condition('field_hub_reference', $hubId);
   }
 
   /**

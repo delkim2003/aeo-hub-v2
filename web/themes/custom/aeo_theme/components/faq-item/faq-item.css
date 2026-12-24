@@ -34,6 +34,10 @@
 
 .faq-item__question-text {
   flex: 1 1 auto;
+  /* Als h1 (Detailseite) wie als span aussehen. */
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
 }
 
 /* Plus/Minus-Icon: reine CSS-Form, kein Emoji, kein SVG. */

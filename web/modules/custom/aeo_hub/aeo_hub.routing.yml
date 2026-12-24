@@ -24,6 +24,8 @@ aeo_hub.llms_txt:
   path: '/llms.txt'
   defaults:
     _controller: 'Drupal\aeo_hub\Controller\HubApiController::llmsTxt'
+    # Crawler-Dateien ohne Umweg ueber /de ausliefern (redirect-Normalizer).
+    _disable_route_normalizer: 'TRUE'
   requirements:
     _permission: 'access content'
   options:
@@ -33,6 +35,8 @@ aeo_hub.sitemap:
   path: '/sitemap.xml'
   defaults:
     _controller: 'Drupal\aeo_hub\Controller\HubApiController::sitemapXml'
+    # Crawler-Dateien ohne Umweg ueber /de ausliefern (redirect-Normalizer).
+    _disable_route_normalizer: 'TRUE'
   requirements:
     _permission: 'access content'
   options:
@@ -42,6 +46,8 @@ aeo_hub.robots_txt:
   path: '/robots.txt'
   defaults:
     _controller: 'Drupal\aeo_hub\Controller\HubApiController::robotsTxt'
+    # Crawler-Dateien ohne Umweg ueber /de ausliefern (redirect-Normalizer).
+    _disable_route_normalizer: 'TRUE'
   requirements:
     _permission: 'access content'
   options:

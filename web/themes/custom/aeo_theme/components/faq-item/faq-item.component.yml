@@ -14,3 +14,11 @@ props:
       type: string
       title: Antwort
       description: FAQ-Antwort (field_aeo_answer, string_long), unter der Summary.
+    heading_tag:
+      type: string
+      title: Element der Frage
+      description: 'h1 auf der FAQ-Detailseite, sonst span.'
+      enum:
+        - span
+        - h1
+      default: span
