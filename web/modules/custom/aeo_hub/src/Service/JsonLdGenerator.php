@@ -637,6 +637,11 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
       ];
     }
 
+    // M6: Bei 0 Fragen kein leeres FAQPage-Schema ausgeben.
+    if ($questions === []) {
+      return [];
+    }
+
     return [
       '@context' => 'https://schema.org',
       '@type' => 'FAQPage',
