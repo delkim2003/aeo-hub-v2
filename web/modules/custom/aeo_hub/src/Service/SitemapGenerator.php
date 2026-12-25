@@ -52,6 +52,11 @@ final class SitemapGenerator implements SitemapGeneratorInterface {
       // current user's permissions (crawlers/anonymous users must see them).
       ->accessCheck(FALSE);
     $this->applyHubFilter($query, $hubId);
+    // Nach der Shop-Oeffnung: Canonical der Produkte ist der Shop, dann
+    // gehoeren sie nicht mehr in die Hub-Sitemap. Fehlt der Wert, bleibt alles.
+    if ((bool) $this->configFactory->get('aeo_hub.settings')->get('sitemap_exclude_products')) {
+      $query->condition('type', 'product', '<>');
+    }
 
     $nids = $query->execute();
 

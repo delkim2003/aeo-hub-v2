@@ -52,3 +52,6 @@ aeo_hub.settings:
     proofreading_endpoint:
       type: string
       label: 'LanguageTool API Base URL'
+    sitemap_exclude_products:
+      type: boolean
+      label: 'Produkte aus der Sitemap ausschliessen'
