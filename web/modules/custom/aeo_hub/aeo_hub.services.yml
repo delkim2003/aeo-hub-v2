@@ -44,6 +44,10 @@ services:
     class: Drupal\aeo_hub\Service\SitemapGenerator
     arguments: ['@entity_type.manager', '@aeo_multihub.hub_resolver', '@config.factory']
 
+  aeo_hub.term_blog_provider:
+    class: Drupal\aeo_hub\Service\TermBlogProvider
+    arguments: ['@entity_type.manager', '@aeo_multihub.hub_resolver']
+
   aeo_hub.sitemap_route_subscriber:
     class: Drupal\aeo_hub\Routing\SitemapRouteSubscriber
     tags:

@@ -73,25 +73,8 @@ function aeo_hub_page_attachments(array &$attachments): void {
   $tid = $term->id();
   $blog_items = [];
   try {
-    $nids = \Drupal::entityTypeManager()->getStorage('node')->getQuery()
-      ->condition('type', 'blog')
-      ->condition('status', 1)
-      ->condition('field_tags', $tid)
-      ->sort('created', 'DESC')
-      ->accessCheck(FALSE)
-      ->execute();
-
-    if (!empty($nids)) {
-      $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple($nids);
-      /** @var \Drupal\node\NodeInterface $node */
-      foreach ($nodes as $node) {
-        $blog_items[] = [
-          'title' => $node->getTitle(),
-          'url' => $node->toUrl('canonical', ['absolute' => TRUE])->toString(),
-          'datePublished' => date('c', (int) $node->getCreatedTime()),
-        ];
-      }
-    }
+    // Nur Blogs des aktiven Hubs: fremde liefern hier 403.
+    $blog_items = \Drupal::service('aeo_hub.term_blog_provider')->getItems((int) $tid);
   }
   catch (\Throwable $e) {
     // Silent fail — JSON-LD is optional.

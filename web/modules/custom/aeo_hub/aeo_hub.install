@@ -303,3 +303,157 @@ function aeo_hub_update_8005(mixed &$sandbox): string {
 
   return $wasInstalled ? 'simple_sitemap deinstalliert.' : 'simple_sitemap war nicht installiert.';
 }
+
+/**
+ * Depubliziert Nodes und prueft das Ergebnis direkt in der Datenbank.
+ *
+ * @param int[] $nids
+ *   Die Node-IDs.
+ * @param string $bundle
+ *   Das erwartete Bundle, schuetzt vor falsch zugeordneten IDs.
+ * @param string $update
+ *   Name des aufrufenden Updates fuer Meldungen.
+ *
+ * @return int[]
+ *   Die in diesem Lauf depublizierten Node-IDs.
+ *
+ * @throws \RuntimeException
+ *   Wenn das Bundle nicht passt oder ein Node veroeffentlicht bleibt.
+ */
+function _aeo_hub_unpublish_nodes(array $nids, string $bundle, string $update): array {
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $changed = [];
+  foreach ($storage->loadMultiple($nids) as $node) {
+    if (!$node instanceof NodeInterface) {
+      continue;
+    }
+    if ($node->bundle() !== $bundle) {
+      throw new \RuntimeException("$update: Node {$node->id()} ist '{$node->bundle()}' statt '$bundle'.");
+    }
+    $published = FALSE;
+    foreach (array_keys($node->getTranslationLanguages()) as $langcode) {
+      $translation = $node->getTranslation($langcode);
+      if ($translation->isPublished()) {
+        $translation->setUnpublished();
+        $published = TRUE;
+      }
+    }
+    if ($published) {
+      $node->save();
+      $changed[] = (int) $node->id();
+    }
+  }
+
+  // Post-Condition: am Entity-Cache vorbei gegenlesen.
+  $remaining = \Drupal::database()->select('node_field_data', 'n')
+    ->fields('n', ['nid'])
+    ->condition('nid', $nids, 'IN')
+    ->condition('status', 1)
+    ->execute()
+    ->fetchCol();
+  if ($remaining !== []) {
+    throw new \RuntimeException("$update: weiterhin veroeffentlicht: " . implode(', ', $remaining) . '.');
+  }
+
+  return $changed;
+}
+
+/**
+ * Zaehlt 'AEO Hub' in den gespeicherten Seitentexten.
+ *
+ * @param int[] $nids
+ *   Die Node-IDs.
+ *
+ * @return int
+ *   Anzahl der Vorkommen (Gross-/Kleinschreibung exakt).
+ */
+function _aeo_hub_count_brand_mentions(array $nids): int {
+  $bodies = \Drupal::database()->select('node__body', 'b')
+    ->fields('b', ['body_value'])
+    ->condition('entity_id', $nids, 'IN')
+    ->execute()
+    ->fetchCol();
+  return substr_count(implode("\n", $bodies), 'AEO Hub');
+}
+
+/**
+ * Alte Kontaktseite depublizieren, AGB und Impressum auf Watercraft umstellen.
+ *
+ * NEU-3: Node 34 ist durch /contact ersetzt. In Node 48 (Impressum) und 55
+ * (AGB) werden nur die drei Nennungen von 'AEO Hub' ersetzt.
+ *
+ * @param mixed $sandbox
+ *   Der Update-Sandbox-Zustand.
+ *
+ * @return string
+ *   Ergebnis-Meldung.
+ */
+function aeo_hub_update_8006(mixed &$sandbox): string {
+  $legalNids = [48, 55];
+  // Der Editor speichert Umlaute teils als HTML-Entities.
+  $replacements = [
+    'watercraft-fishing.com (AEO Hub)' => 'watercraft-fishing.com (Watercraft)',
+    'Der AEO Hub ist' => 'Watercraft ist',
+    'f&uuml;r den AEO Hub unter' => 'f&uuml;r Watercraft unter',
+    'für den AEO Hub unter' => 'für Watercraft unter',
+  ];
+
+  $unpublished = _aeo_hub_unpublish_nodes([34], 'page', 'update_8006');
+
+  $before = _aeo_hub_count_brand_mentions($legalNids);
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  foreach ($storage->loadMultiple($legalNids) as $node) {
+    if (!$node instanceof NodeInterface) {
+      continue;
+    }
+    $changed = FALSE;
+    foreach (array_keys($node->getTranslationLanguages()) as $langcode) {
+      $translation = $node->getTranslation($langcode);
+      $items = $translation->get('body')->getValue();
+      $newItems = $items;
+      foreach ($newItems as &$item) {
+        $item['value'] = strtr((string) $item['value'], $replacements);
+      }
+      unset($item);
+      if ($newItems !== $items) {
+        $translation->set('body', $newItems);
+        $changed = TRUE;
+      }
+    }
+    if ($changed) {
+      // Rechtstext: die alte Fassung bleibt als Revision nachvollziehbar.
+      $node->setNewRevision(TRUE);
+      $node->setRevisionCreationTime(\Drupal::time()->getRequestTime());
+      $node->setRevisionLogMessage('update_8006: "AEO Hub" durch "Watercraft" ersetzt.');
+      $node->save();
+    }
+  }
+
+  // Post-Condition: eine unbekannte Formulierung bricht das Update ab.
+  $after = _aeo_hub_count_brand_mentions($legalNids);
+  if ($after !== 0) {
+    throw new \RuntimeException("update_8006: 'AEO Hub' steht noch $after-mal in Node 48/55 (vorher $before).");
+  }
+  $sandbox['#finished'] = 1;
+
+  return 'Depubliziert: ' . ($unpublished === [] ? 'keine' : implode(', ', $unpublished))
+    . ". 'AEO Hub' in Node 48/55: vorher $before, nachher $after.";
+}
+
+/**
+ * Abgelaufene Aktionen depublizieren (NEU-4).
+ *
+ * Node 83 endete am 30.09.2026, Node 84 am 31.10.2026.
+ *
+ * @param mixed $sandbox
+ *   Der Update-Sandbox-Zustand.
+ *
+ * @return string
+ *   Ergebnis-Meldung.
+ */
+function aeo_hub_update_8007(mixed &$sandbox): string {
+  $unpublished = _aeo_hub_unpublish_nodes([83, 84], 'promotion', 'update_8007');
+  $sandbox['#finished'] = 1;
+
+  return 'Depubliziert: ' . ($unpublished === [] ? 'keine' : implode(', ', $unpublished)) . '.';
+}
