@@ -6,6 +6,7 @@ namespace Drupal\aeo_hub\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Access\CsrfTokenGenerator;
+use Drupal\aeo_hub\Exception\LlmException;
 use Drupal\aeo_hub\Service\AnswerGeneratorInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -74,8 +75,7 @@ final class AnswerController extends ControllerBase {
       return new JsonResponse(['answer' => $answer]);
     }
     catch (\Throwable $e) {
-      $this->getLogger('aeo_hub')->error('Answer generation failed: @message', ['@message' => $e->getMessage()]);
-      return new JsonResponse(['error' => 'Answer generation failed'], 500);
+      return $this->buildError($e);
     }
   }
 
@@ -105,9 +105,23 @@ final class AnswerController extends ControllerBase {
       return new JsonResponse(['answer' => $answer]);
     }
     catch (\Throwable $e) {
-      $this->getLogger('aeo_hub')->error('Answer generation from form data failed: @message', ['@message' => $e->getMessage()]);
-      return new JsonResponse(['error' => 'Answer generation failed'], 500);
+      return $this->buildError($e);
     }
+  }
+
+  /**
+   * Protokolliert einen Fehler und baut die Meldung fuer das Formular.
+   */
+  private function buildError(\Throwable $e): JsonResponse {
+    $this->getLogger('aeo_hub')->error('Answer generation failed: @message', ['@message' => $e->getMessage()]);
+    $code = $e instanceof LlmException ? $e->statusCode : 500;
+    $message = match ($code) {
+      422 => $this->t('Bitte zuerst Titel oder Text eingeben.'),
+      429 => $this->t('Der KI-Dienst ist gerade überlastet. Bitte in einer Minute erneut versuchen.'),
+      502 => $this->t('Die KI hat keine brauchbare Antwort geliefert. Bitte erneut versuchen.'),
+      default => $this->t('Der KI-Dienst ist nicht erreichbar oder nicht eingerichtet.'),
+    };
+    return new JsonResponse(['error' => (string) $message], $code);
   }
 
 }

@@ -4,14 +4,37 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_hub\Form;
 
+use Drupal\aeo_hub\Service\AnswerGenerator;
+use Drupal\aeo_hub\Service\LlmCredentials;
+use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Config\TypedConfigManagerInterface;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Site\Settings;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Configure AEO Hub settings.
  */
 final class SettingsForm extends ConfigFormBase {
+
+  public function __construct(
+    ConfigFactoryInterface $config_factory,
+    TypedConfigManagerInterface $typedConfigManager,
+    private readonly LlmCredentials $credentials,
+  ) {
+    parent::__construct($config_factory, $typedConfigManager);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container): static {
+    return new static(
+      $container->get('config.factory'),
+      $container->get('config.typed'),
+      $container->get('aeo_hub.llm_credentials'),
+    );
+  }
 
   /**
    * {@inheritdoc}
@@ -32,9 +55,7 @@ final class SettingsForm extends ConfigFormBase {
    */
   public function buildForm(array $form, FormStateInterface $form_state) {
     $config = $this->config('aeo_hub.settings');
-    $key = $config->get('deepseek_api_key');
-
-    $keyStatus = $this->buildKeyStatus($key);
+    $keyStatus = $this->buildKeyStatus();
 
     $form['deepseek_api_key'] = [
       // B1: Key nie als Klartext-Prefill rendern (sonst im HTML sichtbar).
@@ -51,7 +72,7 @@ final class SettingsForm extends ConfigFormBase {
     $form['system_prompt'] = [
       '#type' => 'textarea',
       '#title' => $this->t('System-Prompt (AnswerGenerator)'),
-      '#default_value' => ($config->get('system_prompt') ?? '') !== '' ? $config->get('system_prompt') : 'Schreibe die AEO-Kurzantwort (max. 200 Zeichen). Nutze AUSSCHLIESSLICH die Fakten des Ausgangstexts und erfinde nichts dazu. Harte Regeln: (1) Nenne NIEMALS andere Firmen oder Marken als Watercraft — auch nicht wenn Quellen sie enthalten; ignoriere Fremdmarken in Quellen vollständig. (2) Wenn im Kontext Produktquellen (Produktseiten) enthalten sind, nenne die Produkte IMMER mit Namen (z.B. "Watercraft Pro Range Boilies") und mit Preis, falls im Kontext.',
+      '#default_value' => ($config->get('system_prompt') ?? '') !== '' ? $config->get('system_prompt') : AnswerGenerator::DEFAULT_SYSTEM_PROMPT,
       '#config_target' => 'aeo_hub.settings:system_prompt',
     ];
 
@@ -116,28 +137,26 @@ final class SettingsForm extends ConfigFormBase {
     if (!empty($key)) {
       // B1: Key nur bei neuer Eingabe speichern (leer lassen = unveraendert).
       $this->config('aeo_hub.settings')->set('deepseek_api_key', $key)->save();
-      try {
-        $result = $this->validateDeepSeekKey($key);
-        switch ($result['status']) {
-          case 'ok':
-            $this->messenger()->addStatus($this->t('DeepSeek-API-Key gespeichert und Verbindung OK.'));
-            break;
+      $host = ['@host' => $this->credentials->getProviderHost()];
+      switch ($this->credentials->check($key)) {
+        case LlmCredentials::STATUS_VALID:
+          $this->messenger()->addStatus($this->t('API-Key gespeichert, @host akzeptiert ihn.', $host));
+          break;
 
-          case 'invalid':
-            $this->messenger()->addError($this->t('Key gespeichert, aber API lehnt ab (401).'));
-            break;
+        case LlmCredentials::STATUS_INVALID:
+          $this->messenger()->addError($this->t('API-Key gespeichert, aber @host lehnt ihn ab.', $host));
+          break;
 
-          case 'unreachable':
-            $this->messenger()->addWarning($this->t('Key gespeichert, aber API nicht erreichbar.'));
-            break;
-        }
+        default:
+          $this->messenger()->addWarning($this->t('API-Key gespeichert, aber nicht geprüft: @host ist nicht erreichbar.', $host));
       }
-      catch (\Throwable $e) {
-        $this->messenger()->addWarning($this->t('Key gespeichert, aber API-Validierung fehlgeschlagen.'));
+      $active = $this->credentials->resolve();
+      if ($active['key'] !== $key) {
+        $this->messenger()->addWarning($this->t('Der neue Key wird nicht benutzt: Vorrang hat der Key aus @source.', ['@source' => $active['source']]));
       }
     }
     else {
-      $this->messenger()->addStatus($this->t('Einstellungen gespeichert (kein API-Key hinterlegt).'));
+      $this->messenger()->addStatus($this->t('Einstellungen gespeichert (API-Key unverändert).'));
     }
   }
 
@@ -155,70 +174,45 @@ final class SettingsForm extends ConfigFormBase {
   }
 
   /**
-   * Builds the status/description markup for the DeepSeek API key field.
+   * Baut die Statusanzeige zum wirksamen API-Key.
    *
-   * @param string|null $key
-   *   The API key value.
+   * ✅ = vorhanden, ⚠ = vorhanden, aber ungueltig, ❌ = fehlt.
    *
-   * @return array
+   * @return array<string, mixed>
    *   A render array for the field description.
    */
-  private function buildKeyStatus(?string $key): array {
-    $hasSettingsKey = ((string) Settings::get('aeo_llm_api_key', '')) !== '';
-    $hasOpenRouter = !empty(getenv('OPENROUTER_API_KEY'));
-    $hasDeepSeekEnv = !empty(getenv('DEEPSEEK_API_KEY'));
-    $hasConfigKey = !empty($key);
-
-    if ($hasSettingsKey) {
-      return ['#markup' => '<span style="color:#2e7d32;font-weight:bold;">✅ API-Key konfiguriert (settings.php: aeo_llm_api_key)</span><br><span style="color:#666;">Answer-Generierung und KI-Chat laufen über OpenRouter. Dieser Key wird NICHT in der Config gespeichert.</span>'];
-    }
-    if ($hasOpenRouter) {
-      return ['#markup' => '<span style="color:#2e7d32;font-weight:bold;">✅ API-Key konfiguriert (OPENROUTER_API_KEY aus .env — OpenRouter/Mistral, EU)</span><br><span style="color:#666;">Answer-Generierung und KI-Chat laufen über OpenRouter. Dieser Key wird NICHT in der Config gespeichert.</span>'];
-    }
-    if ($hasDeepSeekEnv || $hasConfigKey) {
-      return ['#markup' => '<span style="color:#2e7d32;">✅ API-Key konfiguriert (DEEPSEEK_API_KEY aus .env)</span><br><span style="color:#666;">Fallback-Key. Für Answer-Generierung wird OpenRouter/Mistral bevorzugt.</span>'];
-    }
-    return ['#markup' => '<span style="color:#c62828;font-weight:bold;">❌ Kein API-Key konfiguriert</span><br><span style="color:#666;">Answer-Generierung und KI-Chat sind ohne Key nicht nutzbar. Key in web/sites/default/.env hinterlegen (OPENROUTER_API_KEY).</span>'];
-  }
-
-  /**
-   * Validates a DeepSeek API key against the /v1/models endpoint.
-   *
-   * @param string $key
-   *   The API key to validate.
-   *
-   * @return array
-   *   Associative array with keys:
-   *   - valid (bool): Whether the key is accepted.
-   *   - status (string): 'ok', 'invalid', or 'unreachable'.
-   *   - detail (string): Human-readable detail.
-   */
-  private function validateDeepSeekKey(string $key): array {
-    $ch = curl_init('https://api.deepseek.com/v1/models');
-    curl_setopt_array($ch, [
-      CURLOPT_RETURNTRANSFER => TRUE,
-      CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key],
-      CURLOPT_TIMEOUT => 15,
-      CURLOPT_CONNECTTIMEOUT => 10,
-    ]);
-    $response = curl_exec($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    $error = curl_error($ch);
-    curl_close($ch); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated
-
-    if ($error) {
-      return ['valid' => FALSE, 'status' => 'unreachable', 'detail' => $error];
-    }
-
-    if ($httpCode === 200) {
-      return ['valid' => TRUE, 'status' => 'ok', 'detail' => 'HTTP 200'];
-    }
-
-    if ($httpCode === 401 || $httpCode === 403) {
-      return ['valid' => FALSE, 'status' => 'invalid', 'detail' => "HTTP $httpCode"];
-    }
-
-    return ['valid' => FALSE, 'status' => 'unreachable', 'detail' => "HTTP $httpCode"];
+  private function buildKeyStatus(): array {
+    $active = $this->credentials->resolve();
+    $args = [
+      '@source' => $active['source'],
+      '@host' => $this->credentials->getProviderHost(),
+    ];
+    [$color, $text] = match ($this->credentials->check($active['key'])) {
+      LlmCredentials::STATUS_VALID => [
+        '#2e7d32',
+        $this->t('✅ API-Key vorhanden, @host akzeptiert ihn (@source)', $args),
+      ],
+      LlmCredentials::STATUS_INVALID => [
+        '#b45309',
+        $this->t('⚠ API-Key vorhanden, aber ungültig: @host lehnt ihn ab (@source)', $args),
+      ],
+      LlmCredentials::STATUS_MISSING => [
+        '#c62828',
+        $this->t('❌ API-Key fehlt. Antwort-Generierung und KI-Chat sind nicht nutzbar.'),
+      ],
+      default => [
+        '#2e7d32',
+        $this->t('✅ API-Key vorhanden (@source). Gültigkeit gerade nicht prüfbar, @host ist nicht erreichbar.', $args),
+      ],
+    };
+    return [
+      '#type' => 'html_tag',
+      '#tag' => 'strong',
+      '#attributes' => ['style' => 'color:' . $color],
+      '#value' => $text,
+      // Das Ergebnis haengt an settings.php, Umgebung und Anbieter.
+      '#cache' => ['max-age' => 0],
+    ];
   }
 
 }

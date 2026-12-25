@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Produktbild wird erst nach Einwilligung geladen">
+  <rect width="600" height="600" fill="#ebf0e1"/>
+  <g fill="none" stroke="#316b00" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".55">
+    <rect x="215" y="190" width="170" height="130" rx="10"/>
+    <circle cx="262" cy="232" r="14"/>
+    <path d="M220 305l55-48 38 34 28-24 40 38"/>
+  </g>
+  <g fill="#414939" font-family="Inter, Arial, sans-serif" font-size="26" text-anchor="middle">
+    <text x="300" y="380">Produktbild lädt erst</text>
+    <text x="300" y="414">nach deiner Einwilligung</text>
+  </g>
+</svg>

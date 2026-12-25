@@ -324,10 +324,12 @@
 @media (min-width: 640px) {
   #klaro .cookie-modal .cm-footer-buttons {
     flex-direction: row;
+    flex-wrap: wrap;
   }
 
+  /* Drei Knoepfe passen nicht in 416px: umbrechen statt abschneiden. */
   #klaro .cookie-modal .cm-footer-buttons .cm-btn {
-    flex: 1 1 0%;
+    flex: 1 1 160px;
     width: auto;
   }
 }
@@ -433,9 +435,10 @@
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid rgba(24, 29, 20, 0.1);
+  /* Ein Dienst pro Zeile: nebeneinander wurde der dritte Schalter abgeschnitten. */
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  gap: 14px;
   color: #414939;
   font-size: 14px;
 }

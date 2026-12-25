@@ -6,7 +6,7 @@
 <article class="card" {{ attributes }}>
   <div class="card__media">
     {% if image_url %}
-      <img class="card__image" src="{{ image_url }}" alt="{{ image_alt|default('') }}" loading="lazy">
+      <img class="card__image" {{ consent_image_src(image_url) }} alt="{{ image_alt|default('') }}" loading="lazy">
     {% endif %}
     {% if badge %}
       <span class="card__badge card__badge--{{ badge_variant|default('new') }}">{{ badge }}</span>

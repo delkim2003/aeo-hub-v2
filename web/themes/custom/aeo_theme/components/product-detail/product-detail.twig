@@ -16,7 +16,9 @@
     <div class="product-detail__gallery">
       {% if image_url|default('') %}
         <div class="product-detail__hero">
-          <img class="product-detail__hero-img" src="{{ image_url }}" alt="{{ image_alt|default('') }}">
+          <img class="product-detail__hero-img" {{ consent_image_src(image_url) }} alt="{{ image_alt|default('') }}">
+          {# Nur sichtbar, solange das Bild auf die Einwilligung wartet (CSS). #}
+          <button class="product-detail__consent" type="button" data-klaro-consent-trigger>{{ 'Produktbild laden'|t }}</button>
         </div>
       {% endif %}
 
@@ -24,7 +26,7 @@
         <div class="product-detail__thumbs">
           {% for thumb in thumbnails %}
             <button class="product-detail__thumb{% if loop.first %} product-detail__thumb--active{% endif %}" type="button" aria-label="{{ thumb.alt|default('') }}">
-              <img class="product-detail__thumb-img" src="{{ thumb.src|default('') }}" alt="{{ thumb.alt|default('') }}" loading="lazy">
+              <img class="product-detail__thumb-img" {{ consent_image_src(thumb.src|default('')) }} alt="{{ thumb.alt|default('') }}" loading="lazy">
             </button>
           {% endfor %}
         </div>
@@ -56,13 +58,13 @@
         <div class="product-detail__cta">
           {% if cta_url|default('') %}
             <a class="product-detail__cta-link" href="{{ cta_url }}" rel="noopener noreferrer" target="_blank">
-              <span class="product-detail__cta-icon" aria-hidden="true">shopping_bag</span>
+              <svg class="product-detail__cta-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2zm6 16H6V8h2v2c0 .55.45 1 1 1s1-.45 1-1V8h4v2c0 .55.45 1 1 1s1-.45 1-1V8h2v12z"/></svg>
               <span class="product-detail__cta-label">{{ cta_label }}</span>
             </a>
           {% endif %}
           {% if trust|default('') %}
             <p class="product-detail__trust">
-              <span class="product-detail__trust-icon" aria-hidden="true">local_shipping</span>
+              <svg class="product-detail__trust-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
               {{ trust }}
             </p>
           {% endif %}

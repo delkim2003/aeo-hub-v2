@@ -22,6 +22,7 @@ use Drupal\user\UserInterface;
 use Drupal\taxonomy\Entity\Term;
 use Drupal\block_content\Entity\BlockContent;
 use Drupal\aeo_multihub\Entity\Hub;
+use Drupal\aeo_multihub\Service\ConsentImageGate;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\media\Entity\Media;
 use Drupal\views\ViewExecutable;
@@ -103,7 +104,7 @@ function aeo_theme_preprocess_node__blog(array &$variables): void {
   $variables['body'] = Markup::create('');
   if ($node->hasField('body') && !$node->get('body')->isEmpty()) {
     $variables['body'] = Markup::create(
-      (string) $node->get('body')->value
+      ConsentImageGate::filterHtml((string) $node->get('body')->value)
     );
   }
 
@@ -1100,7 +1101,7 @@ function aeo_theme_preprocess_node__product(array &$variables): void {
   $variables['body'] = Markup::create('');
   if ($node->hasField('field_shopify_body_html') && !$node->get('field_shopify_body_html')->isEmpty()) {
     $variables['body'] = Markup::create(
-      (string) $node->get('field_shopify_body_html')->value
+      ConsentImageGate::filterHtml((string) $node->get('field_shopify_body_html')->value)
     );
   }
 

@@ -2899,15 +2899,9 @@ parameters:
 			path: web/modules/custom/aeo_hub/src/Form/ChatSettingsForm.php
 
 		-
-			message: '#^Call to deprecated function curl_close\(\)\.$#'
-			identifier: function.deprecated
-			count: 1
-			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
-
-		-
 			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
 			identifier: empty.notAllowed
-			count: 4
+			count: 1
 			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
 
 		-
@@ -2918,12 +2912,6 @@ parameters:
 
 		-
 			message: '#^Method Drupal\\aeo_hub\\Form\\SettingsForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
-
-		-
-			message: '#^Method Drupal\\aeo_hub\\Form\\SettingsForm\:\:buildKeyStatus\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
@@ -2949,18 +2937,6 @@ parameters:
 		-
 			message: '#^Method Drupal\\aeo_hub\\Form\\SettingsForm\:\:submitFormRunCron\(\) has parameter \$form with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
-
-		-
-			message: '#^Method Drupal\\aeo_hub\\Form\\SettingsForm\:\:validateDeepSeekKey\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
-
-		-
-			message: '#^Only booleans are allowed in an if condition, string given\.$#'
-			identifier: if.condNotBoolean
 			count: 1
 			path: web/modules/custom/aeo_hub/src/Form/SettingsForm.php
 
@@ -3249,7 +3225,7 @@ parameters:
 		-
 			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
 			identifier: empty.notAllowed
-			count: 5
+			count: 3
 			path: web/modules/custom/aeo_hub/src/Service/LlmClient.php
 
 		-
@@ -3267,7 +3243,7 @@ parameters:
 		-
 			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
 			identifier: ternary.shortNotAllowed
-			count: 2
+			count: 1
 			path: web/modules/custom/aeo_hub/src/Service/LlmClient.php
 
 		-
@@ -3301,19 +3277,7 @@ parameters:
 			path: web/modules/custom/aeo_hub/src/Service/LlmTracker.php
 
 		-
-			message: '#^Method Drupal\\aeo_hub\\Service\\LlmTracker\:\:trackRequest\(\) has parameter \$crawlerInfo with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: web/modules/custom/aeo_hub/src/Service/LlmTracker.php
-
-		-
 			message: '#^Method Drupal\\aeo_hub\\Service\\LlmTrackerInterface\:\:getCrawlerStats\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: web/modules/custom/aeo_hub/src/Service/LlmTrackerInterface.php
-
-		-
-			message: '#^Method Drupal\\aeo_hub\\Service\\LlmTrackerInterface\:\:trackRequest\(\) has parameter \$crawlerInfo with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_hub/src/Service/LlmTrackerInterface.php

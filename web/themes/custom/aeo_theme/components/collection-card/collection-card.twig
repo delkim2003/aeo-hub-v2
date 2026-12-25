@@ -6,7 +6,7 @@
   <a class="collection-card__link" href="#kollektion-{{ machine_name }}">
     {% if image_url %}
       <div class="collection-card__media">
-        <img class="collection-card__image" src="{{ image_url }}" alt="{{ title }}" loading="lazy">
+        <img class="collection-card__image" {{ consent_image_src(image_url) }} alt="{{ title }}" loading="lazy">
       </div>
     {% endif %}
     <div class="collection-card__body">

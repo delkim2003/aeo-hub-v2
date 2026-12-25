@@ -18,7 +18,8 @@
           <button class="video-detail__media-trigger" data-klaro-consent-trigger>{{ 'Video laden'|t }}</button>
         </div>
       </div>
-      <div class="video-detail__media-embed">{{ media_embed }}</div>
+      {# <template> ist inaktiv: der YouTube-Rahmen laedt erst nach Einwilligung. #}
+      <div class="video-detail__media-embed"><template data-klaro-embed>{{ media_embed }}</template></div>
     </div>
   {% elseif image_url %}
     <div class="video-detail__media">

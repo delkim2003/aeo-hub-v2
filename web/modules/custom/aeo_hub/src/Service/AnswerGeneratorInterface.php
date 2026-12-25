@@ -12,17 +12,28 @@ use Drupal\node\NodeInterface;
 interface AnswerGeneratorInterface {
 
   /**
-   * Generates an answer for a node.
+   * Generates and saves an answer for a node.
+   *
+   * Bei einem Fehler bleibt der Node unveraendert.
+   *
+   * @throws \Drupal\aeo_hub\Exception\LlmException
+   *   Bei Fehlern des Anbieters und bei leerer oder abgeschnittener Antwort.
    */
   public function generate(NodeInterface $node): string;
 
   /**
    * Generates an answer without saving.
+   *
+   * @throws \Drupal\aeo_hub\Exception\LlmException
+   *   Bei Fehlern des Anbieters und bei leerer oder abgeschnittener Antwort.
    */
   public function generateWithoutSave(NodeInterface $node): string;
 
   /**
    * Generates an answer from raw data.
+   *
+   * @throws \Drupal\aeo_hub\Exception\LlmException
+   *   Bei Fehlern des Anbieters und bei leerer oder abgeschnittener Antwort.
    */
   public function generateFromData(string $title, string $body): string;
 

@@ -23,7 +23,7 @@ window.klaroConfig = {
       service: { purposes: 'Zwecke', purpose: 'Zweck' },
       purposes: {
         functional: { title: 'Funktional', description: 'Diese Dienste sind für die Kernfunktion der Website nötig.' },
-        external: { title: 'Externe Medien', description: 'Dienste wie eingebettete Videos von externen Plattformen.' },
+        external: { title: 'Externe Medien', description: 'Inhalte von externen Plattformen: Videos, Karten und Produktbilder.' },
         statistik: { title: 'Statistik', description: 'Anonyme Besucherstatistik (Matomo, on-Premise — keine Daten an Dritte).' }
       }
     }
@@ -42,6 +42,15 @@ window.klaroConfig = {
       name: 'osm',
       title: 'OpenStreetMap-Karte',
       description: 'Eingebettete Karte von OpenStreetMap (OpenStreetMap Foundation).',
+      purposes: ['external'],
+      default: false,
+      required: false
+    },
+    {
+      // Muss zu ConsentImageGate::SERVICE und zur CSP-Regel in web/.htaccess passen.
+      name: 'shopify-cdn',
+      title: 'Produktbilder (Shopify)',
+      description: 'Produktbilder vom Bilderserver des Shops (Shopify). Beim Laden wird deine IP-Adresse an Shopify übertragen.',
       purposes: ['external'],
       default: false,
       required: false
@@ -219,6 +228,10 @@ window.klaroConfig = {
   function showYoutubeEmbeds() {
     var containers = document.querySelectorAll('[data-klaro-consent="youtube"]');
     containers.forEach(function (container) {
+      // Der Embed liegt bis zur Einwilligung inaktiv im <template>.
+      container.querySelectorAll('template[data-klaro-embed]').forEach(function (tpl) {
+        tpl.parentNode.replaceChild(tpl.content.cloneNode(true), tpl);
+      });
       container.classList.add('is-consented');
     });
   }
@@ -233,6 +246,56 @@ window.klaroConfig = {
       container.classList.add('is-consented');
     });
   }
+
+  // Gespeicherte Entscheidung, nicht der Schalter-Zustand: manager.consents
+  // aendert sich schon beim Umlegen im Modal, also vor dem Speichern.
+  function hasSavedConsent(name) {
+    var mgr = window.klaro ? window.klaro.getManager() : null;
+    return !!(mgr && mgr.confirmed && mgr.savedConsents && mgr.savedConsents[name] === true);
+  }
+
+  // Shopify-Bilder (PHP: ConsentImageGate): Platzhalter gegen data-src tauschen,
+  // nach einem Widerruf zurueck auf den Platzhalter.
+  function syncShopifyImages(root) {
+    var allowed = hasSavedConsent('shopify-cdn');
+    (root || document).querySelectorAll('[data-klaro-service="shopify-cdn"]').forEach(function (el) {
+      if (el.classList.contains('is-consented') === allowed) {
+        return;
+      }
+      ['src', 'srcset'].forEach(function (attr) {
+        if (!el.hasAttribute('data-' + attr)) {
+          return;
+        }
+        if (allowed) {
+          if (el.hasAttribute(attr)) {
+            el.setAttribute('data-placeholder-' + attr, el.getAttribute(attr));
+          }
+          el.setAttribute(attr, el.getAttribute('data-' + attr));
+        } else if (el.hasAttribute('data-placeholder-' + attr)) {
+          el.setAttribute(attr, el.getAttribute('data-placeholder-' + attr));
+        } else {
+          el.removeAttribute(attr);
+        }
+      });
+      el.classList.toggle('is-consented', allowed);
+    });
+  }
+
+  // Die CSP gibt Shopify erst frei, wenn das Consent-Cookie beim Seitenaufruf
+  // schon da war (web/.htaccess). Ist sie scharf geschaltet, braucht die erste
+  // Zustimmung deshalb einen Reload. Im Report-Only-Betrieb passiert nichts.
+  document.addEventListener('securitypolicyviolation', function (e) {
+    if (e.disposition !== 'enforce' || !hasSavedConsent('shopify-cdn')
+      || !/^https:\/\/(cdn\.shopify\.com|shop\.watercraft-fishing\.com)/.test(e.blockedURI)) {
+      return;
+    }
+    try {
+      if (sessionStorage.getItem('wcCspReload') !== '1') {
+        sessionStorage.setItem('wcCspReload', '1');
+        window.location.reload();
+      }
+    } catch (err) {}
+  });
 
   function insertModalPrivacyLink() {
     var inserted = false;
@@ -505,6 +568,8 @@ window.klaroConfig = {
     Drupal.behaviors.aeoKlaro = {
       attach: function (context) {
         if (context !== document || attached) {
+          // Nachgeladene Inhalte (Ajax) bekommen denselben Zustand.
+          syncShopifyImages(context.querySelectorAll ? context : document);
           return;
         }
         attached = true;
@@ -515,6 +580,7 @@ window.klaroConfig = {
         if (manager && manager.consents && manager.consents.osm) {
           showOsmEmbeds();
         }
+        syncShopifyImages(document);
         if (manager && manager.consents && manager.consents.matomo && window._paq) {
           window._paq.push(['setConsentGiven']);
         }
@@ -559,11 +625,10 @@ window.klaroConfig = {
                 window.location.reload();
               }
             }
-            var mgr = window.klaro ? window.klaro.getManager() : null;
-            if (mgr && mgr.consents) {
-              if (mgr.consents.youtube) { showYoutubeEmbeds(); }
-              if (mgr.consents.osm) { showOsmEmbeds(); }
-            }
+            // Erst nach dem Speichern laden, nicht schon beim Umlegen des Schalters.
+            if (hasSavedConsent('youtube')) { showYoutubeEmbeds(); }
+            if (hasSavedConsent('osm')) { showOsmEmbeds(); }
+            syncShopifyImages(document);
           } catch (e) {
             // Consent-Sync darf die Seite nie brechen — Fehler aber sichtbar machen.
             try { console.warn('Klaro syncConsentUi fehlgeschlagen:', e); } catch (e2) {}

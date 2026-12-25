@@ -301,9 +301,15 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       $result = $this->llmClient->chat($messages, [
         'model' => $model,
         'temperature' => 0.1,
-        'max_tokens' => 2048,
+        // Reasoning zaehlt mit: 2048 endete mit leerem oder halbem JSON,
+        // vollstaendige Berichte brauchten 5200-6500 Tokens und bis 40 s.
+        'max_tokens' => 8000,
+        'timeout' => 90,
         'json_mode' => TRUE,
       ]);
+      if (($result['finish_reason'] ?? '') === 'length') {
+        throw new \RuntimeException('Antwort am Token-Limit abgeschnitten');
+      }
       $decoded = json_decode($result['content'], TRUE, 512, JSON_THROW_ON_ERROR);
       if (!is_array($decoded)) {
         throw new \RuntimeException('LLM returned non-array JSON');
