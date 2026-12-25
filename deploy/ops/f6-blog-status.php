@@ -24,17 +24,17 @@ declare(strict_types=1);
 use Drupal\node\NodeInterface;
 
 $entscheidungen = [
-  315 => 'offen',
-  316 => 'offen',
-  317 => 'offen',
-  318 => 'offen',
-  319 => 'offen',
-  321 => 'offen',
-  322 => 'offen',
-  323 => 'offen',
-  324 => 'offen',
-  325 => 'offen',
-  327 => 'offen',
+  315 => 'entwurf',
+  316 => 'entwurf',
+  317 => 'entwurf',
+  318 => 'entwurf',
+  319 => 'entwurf',
+  321 => 'entwurf',
+  322 => 'entwurf',
+  323 => 'entwurf',
+  324 => 'entwurf',
+  325 => 'entwurf',
+  327 => 'entwurf',
 ];
 
 $ausfuehren = in_array('--ausfuehren', $extra ?? [], TRUE);
