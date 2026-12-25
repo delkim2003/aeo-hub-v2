@@ -23,7 +23,7 @@
   <a href="{{ product.url }}" class="card">
     {% if product.image_url %}
     <div class="card__img">
-      <img src="{{ product.image_url }}" alt="{{ product.title }}" loading="lazy">
+      <img {{ consent_image_src(product.image_url) }} alt="{{ product.title }}" loading="lazy">
     </div>
     {% endif %}
     <div class="card__body">

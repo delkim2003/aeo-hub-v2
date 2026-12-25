@@ -25,6 +25,19 @@
     return field ? field.value : '';
   }
 
+  function showError(button, message) {
+    var box = button.parentNode.querySelector('.aeo-answer-error');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'aeo-answer-error';
+      box.setAttribute('role', 'alert');
+      box.style.cssText = 'margin-top:8px;color:#c62828;font-weight:bold;';
+      button.insertAdjacentElement('afterend', box);
+    }
+    box.textContent = message;
+    box.hidden = message === '';
+  }
+
   Drupal.behaviors.aeoHubAnswerGenerator = {
     attach: function (context, settings) {
       var url = drupalSettings.aeo_hub?.generateAnswerUrl;
@@ -61,28 +74,30 @@
             });
           }
 
+          showError(button, '');
+
           fetch(url, fetchOptions)
             .then(function (response) {
-              if (!response.ok) {
-                throw new Error('HTTP ' + response.status);
-              }
-              return response.json();
-            })
-            .then(function (data) {
-              if (data.answer !== undefined) {
-                textarea.value = data.answer;
-                var realField = context.querySelector('[data-drupal-selector="edit-field-aeo-answer-0-value"]');
-                if (realField && realField.tagName === 'TEXTAREA') {
-                  realField.value = data.answer;
-                } else if (realField && realField.tagName === 'INPUT') {
-                  realField.value = data.answer;
+              return response.json().catch(function () {
+                return {};
+              }).then(function (data) {
+                var answer = typeof data.answer === 'string' ? data.answer.trim() : '';
+                if (!response.ok || answer === '') {
+                  throw new Error(data.error || Drupal.t('Die KI hat keine Antwort geliefert (HTTP @code).', { '@code': response.status }));
                 }
-              } else if (data.error) {
-                textarea.value = 'Error: ' + data.error;
+                return answer;
+              });
+            })
+            .then(function (answer) {
+              textarea.value = answer;
+              var realField = context.querySelector('[data-drupal-selector="edit-field-aeo-answer-0-value"]');
+              if (realField && (realField.tagName === 'TEXTAREA' || realField.tagName === 'INPUT')) {
+                realField.value = answer;
               }
             })
             .catch(function (err) {
-              textarea.value = 'Network error: ' + err.message;
+              // Vorhandener Text bleibt in beiden Feldern stehen.
+              showError(button, Drupal.t('Keine neue Antwort, dein Text bleibt unverändert.') + ' ' + err.message);
             })
             .finally(function () {
               button.disabled = false;

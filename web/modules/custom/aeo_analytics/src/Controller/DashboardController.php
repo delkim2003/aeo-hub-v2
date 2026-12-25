@@ -751,6 +751,7 @@ final class DashboardController extends ControllerBase {
     $jsonld = (int) ($crawlerStats['total_jsonld'] ?? 0);
     $llmstxt = (int) ($crawlerStats['total_llmstxt'] ?? 0);
     $sitemap = (int) ($crawlerStats['total_sitemap'] ?? 0);
+    $content = (int) ($crawlerStats['total_content'] ?? 0);
     $days = (int) ($crawlerStats['tracked_days'] ?? 0);
     $avg = (float) ($crawlerStats['daily_average'] ?? 0);
     $breakdown = $crawlerStats['crawler_breakdown'] ?? [];
@@ -759,7 +760,7 @@ final class DashboardController extends ControllerBase {
       return [
         '#markup' => Markup::create('<div class="aeo-empty"><span class="aeo-empty-title">'
           . (string) $this->t('Noch keine KI-Crawler-Zugriffe erfasst')
-          . '</span>' . (string) $this->t('Das Tracking ist aktiv für JSON-LD, llms.txt und Sitemap. Sobald ein KI-Crawler (z. B. GPTBot, ClaudeBot) eine dieser Dateien abruft, erscheinen hier die Zahlen.')
+          . '</span>' . (string) $this->t('Das Tracking ist aktiv für Inhaltsseiten (Blog, Produkte), JSON-LD, llms.txt und Sitemap. Sobald ein KI-Crawler (z. B. GPTBot, ClaudeBot) etwas davon abruft, erscheinen hier die Zahlen.')
           . ' ' . (string) $this->t('Hinweis: Das Beta-Gate blockt unbekannte Crawler — deshalb sind null Zugriffe korrekt und kein Fehler.') . '</div>'),
       ];
     }
@@ -783,6 +784,8 @@ final class DashboardController extends ControllerBase {
       . (string) $this->t('llms.txt: @n', ['@n' => $llmstxt]) . '</span>'
       . '<span class="aeo-pill aeo-pill--neutral">'
       . (string) $this->t('Sitemap: @n', ['@n' => $sitemap]) . '</span>'
+      . '<span class="aeo-pill aeo-pill--neutral">'
+      . (string) $this->t('Inhaltsseiten: @n', ['@n' => $content]) . '</span>'
       . '</div>';
 
     $list = '';
@@ -1021,7 +1024,7 @@ final class DashboardController extends ControllerBase {
       ];
       $actionRender = [$actions];
       if ($canPublish) {
-        $actionRender[] = ' ';
+        $actionRender[] = ['#markup' => ' '];
         $actionRender[] = [
           '#type' => 'link',
           '#title' => $this->t('Veröffentlichen'),

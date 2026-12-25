@@ -15,9 +15,9 @@ interface LlmClientInterface {
    * @param array $messages
    *   OpenAI-Format [['role' => 'system'|'user'|'assistant', 'content' => string], ...].
    * @param array $options
-   *   Model, temperature, max_tokens, json_mode.
+   *   Model, temperature, max_tokens, json_mode, timeout (Sekunden).
    *
-   * @return array{content: string, tokens_used: int, model: string}
+   * @return array{content: string, tokens_used: int, model: string, finish_reason?: string}
    *   The LLM response.
    *
    * @throws \Drupal\aeo_hub\Exception\LlmException

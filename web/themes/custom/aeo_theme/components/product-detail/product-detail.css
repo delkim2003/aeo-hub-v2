@@ -1,6 +1,4 @@
 /* Product Detail — 2-Spalten E-Commerce-Layout (Stitch Design). Mobile-first, BEM, Hairlines. */
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
 
 .product-detail {
   box-sizing: border-box;
@@ -325,27 +323,41 @@
   text-align: center;
 }
 
-/* Material-Symbols-Icons (nur CTA + Trust) */
+/* Icons als Inline-SVG (kein Icon-Font, kein externer Abruf). */
 .product-detail__cta-icon,
 .product-detail__trust-icon {
-  font-family: 'Material Symbols Outlined';
-  font-weight: normal;
-  font-style: normal;
   display: inline-block;
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  white-space: normal;
-  word-wrap: normal;
-  direction: ltr;
-  -webkit-font-smoothing: antialiased;
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  flex: none;
+  fill: currentColor;
 }
 .product-detail__cta-icon {
-  font-size: 24px;
+  width: 24px;
+  height: 24px;
 }
 .product-detail__trust-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Einwilligung direkt am Produktbild, nur solange der Platzhalter steht. */
+.product-detail__consent {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  border: 0;
+  border-radius: var(--aeo-radius, 8px);
+  background: var(--aeo-primary, #316b00);
+  color: #fff;
+  font-family: var(--hub-body-font);
   font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.product-detail__hero-img[data-klaro-service]:not(.is-consented) + .product-detail__consent {
+  display: block;
 }
 
 /* Kollektions-Badge (Link oberhalb des Preises) */

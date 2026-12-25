@@ -45,6 +45,7 @@ final class CrawlerReportController extends ControllerBase {
       '#cache' => ['max-age' => 0],
       'kpi_cards' => $this->buildKpiCards($crawlerStats),
       'crawler_breakdown' => $this->buildCrawlerBreakdown($crawlerStats),
+      'hubs' => $this->buildHubTable($this->llmTracker->getHubCrawlerStats()),
       'last_7_days' => $this->buildLast7Days($crawlerStats),
       'records' => $this->buildRecordsTable($records),
     ];
@@ -63,6 +64,7 @@ final class CrawlerReportController extends ControllerBase {
       ['label' => 'JSON-LD', 'value' => number_format($stats['total_jsonld']), 'color' => '#06D6A0'],
       ['label' => 'llms.txt', 'value' => number_format($stats['total_llmstxt']), 'color' => '#FFD93D'],
       ['label' => 'Sitemap', 'value' => number_format($stats['total_sitemap']), 'color' => '#FF6B6B'],
+      ['label' => 'Inhaltsseiten', 'value' => number_format($stats['total_content']), 'color' => '#316b00'],
       ['label' => 'Erfasste Tage', 'value' => number_format($stats['tracked_days']), 'color' => '#6c757d'],
       ['label' => 'Tages-Durchschnitt', 'value' => number_format($stats['daily_average'], 1), 'color' => '#6c757d'],
     ];
@@ -86,6 +88,35 @@ final class CrawlerReportController extends ControllerBase {
       '#open' => TRUE,
       'wrapper' => [
         '#markup' => '<div style="display:flex;flex-wrap:wrap;padding:0.75rem 0 0 0.75rem;">' . $items . '</div>',
+      ],
+    ];
+  }
+
+  /**
+   * Builds the crawler counts per hub.
+   *
+   * @param array<string, array<string, int>> $hubStats
+   *   Hub-ID => Crawler => Anzahl.
+   *
+   * @return array<string, mixed>
+   *   A render array.
+   */
+  private function buildHubTable(array $hubStats): array {
+    $rows = [];
+    foreach ($hubStats as $hubId => $crawlers) {
+      arsort($crawlers);
+      $parts = array_map(static fn (string $name, int $count): string => $name . ': ' . $count, array_keys($crawlers), $crawlers);
+      $rows[] = [$hubId, array_sum($crawlers), implode(', ', $parts)];
+    }
+    return [
+      '#type' => 'details',
+      '#title' => $this->t('Crawler nach Hub'),
+      '#open' => TRUE,
+      'table' => [
+        '#type' => 'table',
+        '#header' => [$this->t('Hub'), $this->t('Anfragen'), $this->t('Crawler')],
+        '#rows' => $rows,
+        '#empty' => $this->t('Noch keine KI-Crawler erfasst.'),
       ],
     ];
   }

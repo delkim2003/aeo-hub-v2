@@ -8,7 +8,7 @@
       <span class="product-merch__badge aeo-label-caps">{{ badge }}</span>
     {% endif %}
     {% if image_url %}
-      <img class="product-merch__image" src="{{ image_url }}" alt="{{ image_alt|default('') }}" loading="lazy">
+      <img class="product-merch__image" {{ consent_image_src(image_url) }} alt="{{ image_alt|default('') }}" loading="lazy">
     {% endif %}
   </div>
   <div class="product-merch__body">

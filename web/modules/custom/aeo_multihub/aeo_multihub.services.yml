@@ -41,6 +41,11 @@ services:
     tags:
       - { name: cache.context }
 
+  aeo_multihub.consent_image_extension:
+    class: Drupal\aeo_multihub\Twig\ConsentImageExtension
+    tags:
+      - { name: twig.extension }
+
   aeo_multihub.social_links:
     class: Drupal\aeo_multihub\Service\AeoSocialLinksService
     arguments: []

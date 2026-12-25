@@ -6,7 +6,6 @@ namespace Drupal\aeo_hub\Service;
 
 use Drupal\aeo_hub\Exception\LlmException;
 use Drupal\Core\Config\ConfigFactoryInterface;
-use Drupal\Core\Site\Settings;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\RequestException;
@@ -22,6 +21,7 @@ final class LlmClient implements LlmClientInterface {
     private readonly ConfigFactoryInterface $configFactory,
     private readonly LlmTrackerInterface $tracker,
     private readonly LoggerInterface $logger,
+    private readonly LlmCredentials $credentials,
   ) {}
 
   /**
@@ -29,25 +29,8 @@ final class LlmClient implements LlmClientInterface {
    */
   public function chat(array $messages, array $options = []): array {
     $config = $this->configFactory->get('aeo_hub.settings');
-    $baseUrl = $config->get('chat_base_url') ?: 'https://openrouter.ai/api/v1';
-
-    if (!empty($options['api_key'])) {
-      $apiKey = $options['api_key'];
-    }
-    else {
-      // M3: Key-Prioritaet settings.php (ohne Config-Exposure) -> ENV -> Config
-      // (veraltet, nur Fallback bis Migration abgeschlossen).
-      $apiKey = (string) Settings::get('aeo_llm_api_key', '');
-      if ($apiKey === '') {
-        $apiKey = getenv('OPENROUTER_API_KEY');
-      }
-      if (empty($apiKey)) {
-        $apiKey = getenv('DEEPSEEK_API_KEY');
-      }
-      if (empty($apiKey)) {
-        $apiKey = $config->get('deepseek_api_key');
-      }
-    }
+    $baseUrl = $this->credentials->getBaseUrl();
+    $apiKey = !empty($options['api_key']) ? $options['api_key'] : $this->credentials->resolve()['key'];
     if (empty($apiKey)) {
       throw new LlmException('No API key configured for LLM service.', 503);
     }
@@ -75,7 +58,7 @@ final class LlmClient implements LlmClientInterface {
           'X-Title' => 'AEO Hub',
         ],
         'json' => $body,
-        'timeout' => 45,
+        'timeout' => $options['timeout'] ?? 45,
       ]);
       $duration = microtime(TRUE) - $start;
 
@@ -99,6 +82,7 @@ final class LlmClient implements LlmClientInterface {
         'content' => $content,
         'tokens_used' => $tokensUsed,
         'model' => $usedModel,
+        'finish_reason' => (string) ($data['choices'][0]['finish_reason'] ?? ''),
       ];
     }
     catch (RequestException $e) {

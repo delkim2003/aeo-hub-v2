@@ -7,7 +7,9 @@
 
 declare(strict_types=1);
 
+use Drupal\Core\Language\LanguageInterface;
 use Drupal\node\NodeInterface;
+use Drupal\redirect\Entity\Redirect;
 
 /**
  * @file
@@ -456,4 +458,58 @@ function aeo_hub_update_8007(mixed &$sandbox): string {
   $sandbox['#finished'] = 1;
 
   return 'Depubliziert: ' . ($unpublished === [] ? 'keine' : implode(', ', $unpublished)) . '.';
+}
+
+/**
+ * Alte Kontaktseite /page/kontakt per 301 auf /contact weiterleiten.
+ *
+ * Node 34 ist seit update_8006 depubliziert, der alte Pfad liefert sonst 403.
+ * Der Eintrag gilt fuer alle Hubs und Sprachen: Redirects kennen keinen Host.
+ * Er steht auf dem Alias UND auf /node/34, weil Drupal den Alias vor der
+ * Redirect-Suche in den Systempfad aufloest, solange der Alias existiert.
+ * Bearbeiten unter /node/34/edit bleibt moeglich.
+ *
+ * @param mixed $sandbox
+ *   Der Update-Sandbox-Zustand.
+ *
+ * @return string
+ *   Ergebnis-Meldung.
+ */
+function aeo_hub_update_8008(mixed &$sandbox): string {
+  $target = 'internal:/contact';
+  $storage = \Drupal::entityTypeManager()->getStorage('redirect');
+  $changed = [];
+  foreach (['page/kontakt', 'node/34'] as $path) {
+    $redirects = $storage->loadByProperties(['redirect_source__path' => $path]);
+    if ($redirects === []) {
+      $redirects = [$storage->create(['language' => LanguageInterface::LANGCODE_NOT_SPECIFIED])];
+    }
+    foreach ($redirects as $redirect) {
+      if (!$redirect instanceof Redirect) {
+        continue;
+      }
+      if (!$redirect->isNew() && $redirect->getRedirect()['uri'] === $target
+        && (int) $redirect->getStatusCode() === 301 && $redirect->isPublished()) {
+        continue;
+      }
+      $redirect->setSource($path);
+      $redirect->setRedirect('/contact');
+      $redirect->setStatusCode(301);
+      $redirect->setPublished();
+      $redirect->save();
+      $changed[] = $path;
+    }
+  }
+
+  // Post-Condition: ueber dieselbe Suche, die auch der Seitenaufruf nutzt.
+  $repository = \Drupal::service('redirect.repository');
+  foreach (['page/kontakt', 'node/34'] as $path) {
+    $match = $repository->findMatchingRedirect($path, [], 'de');
+    if (!$match instanceof Redirect || $match->getRedirect()['uri'] !== $target || (int) $match->getStatusCode() !== 301) {
+      throw new \RuntimeException("update_8008: /$path leitet nicht per 301 auf /contact weiter.");
+    }
+  }
+  $sandbox['#finished'] = 1;
+
+  return 'Weiterleitung auf /contact gesetzt fuer: ' . ($changed === [] ? 'nichts zu tun' : implode(', ', $changed)) . '.';
 }

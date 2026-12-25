@@ -1,7 +1,12 @@
 $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
 name: Promotion Slider
 status: stable
-library: aeo_theme/promotion-slider
+# CSS und JS der Komponente bindet Drupal selbst ein. Splide muss davor laden;
+# core/drupal ergaenzt Drupal bei libraryOverrides automatisch.
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - aeo_theme/splide
 props:
   type: object
   required:

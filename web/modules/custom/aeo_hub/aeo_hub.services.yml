@@ -17,13 +17,17 @@ services:
 
   aeo_hub.llm_client:
     class: Drupal\aeo_hub\Service\LlmClient
-    arguments: ['@http_client', '@config.factory', '@aeo_hub.llm_tracker', '@logger.channel.aeo_hub']
+    arguments: ['@http_client', '@config.factory', '@aeo_hub.llm_tracker', '@logger.channel.aeo_hub', '@aeo_hub.llm_credentials']
+
+  aeo_hub.llm_credentials:
+    class: Drupal\aeo_hub\Service\LlmCredentials
+    arguments: ['@http_client', '@config.factory', '@cache.default', '@datetime.time']
 
   Drupal\aeo_hub\Service\LlmClientInterface: '@aeo_hub.llm_client'
 
   aeo_hub.answer_generator:
     class: Drupal\aeo_hub\Service\AnswerGenerator
-    arguments: ['@aeo_hub.llm_client']
+    arguments: ['@aeo_hub.llm_client', '@config.factory']
 
   aeo_hub.aeo_chat:
     class: Drupal\aeo_hub\Service\AeoChatService
@@ -55,7 +59,21 @@ services:
 
   aeo_hub.llm_tracker:
     class: Drupal\aeo_hub\Service\LlmTracker
-    arguments: ['@database', '@state', '@request_stack', '@flood', '@datetime.time']
+    arguments: ['@database', '@state', '@request_stack', '@flood', '@datetime.time', '@aeo_multihub.hub_resolver']
+
+  aeo_hub.content_page_marker:
+    class: Drupal\aeo_hub\EventSubscriber\ContentPageMarkerSubscriber
+    arguments: ['@current_route_match', '@aeo_multihub.hub_resolver']
+    tags:
+      - { name: event_subscriber }
+
+  # Vor dem Page-Cache (200), sonst bleiben Treffer aus dem Cache ungezaehlt.
+  # Hinter reverse_proxy (300), damit die Client-IP stimmt.
+  aeo_hub.crawler_middleware:
+    class: Drupal\aeo_hub\StackMiddleware\CrawlerTrackingMiddleware
+    arguments: [!service_closure '@aeo_hub.llm_tracker', !service_closure '@logger.channel.aeo_hub']
+    tags:
+      - { name: http_middleware, priority: 250 }
 
   aeo_hub.proofreading:
     class: Drupal\aeo_hub\Service\LlmProofreadingService

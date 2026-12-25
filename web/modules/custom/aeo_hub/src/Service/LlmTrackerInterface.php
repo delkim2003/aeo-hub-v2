@@ -40,13 +40,25 @@ interface LlmTrackerInterface {
 
   /**
    * Tracks a crawler request.
+   *
+   * @param string $endpoint
+   *   Der abgerufene Pfad. Je Crawler, IP und Pfad zaehlt ein Abruf pro Stunde.
+   * @param array{name: string, detected: bool, original_ua: string}|null $crawlerInfo
+   *   Ergebnis von detectCrawler(), NULL = aus dem aktuellen Request.
+   * @param string|null $bundle
+   *   Inhaltstyp bei Inhaltsseiten (blog, product, ...).
+   * @param string|null $hubId
+   *   Hub des Abrufs, NULL = aus dem aktuellen Request.
+   * @param string|null $clientIp
+   *   IP des Abrufs, NULL = aus dem aktuellen Request. Bei Treffern aus dem
+   *   Page-Cache gibt es keinen aktuellen Request.
    */
-  public function trackRequest(string $endpoint, ?array $crawlerInfo = NULL): void;
+  public function trackRequest(string $endpoint, ?array $crawlerInfo = NULL, ?string $bundle = NULL, ?string $hubId = NULL, ?string $clientIp = NULL): void;
 
   /**
    * Returns crawler statistics.
    *
-   * @return array{total_requests: int, total_jsonld: int, total_llmstxt: int, total_sitemap: int, tracked_days: int, daily_average: float, crawler_breakdown: array, last_7_days: array}
+   * @return array{total_requests: int, total_jsonld: int, total_llmstxt: int, total_sitemap: int, total_content: int, content_breakdown: array<string, int>, tracked_days: int, daily_average: float, crawler_breakdown: array, last_7_days: array}
    *   Crawler statistics.
    */
   public function getCrawlerStats(): array;
@@ -60,7 +72,7 @@ interface LlmTrackerInterface {
   public function getLatestCrawls(int $limit = 10): array;
 
   /**
-   * Returns per-hub crawler statistics.
+   * Returns per-hub crawler statistics (30 Tage, wie die uebrigen Zahlen).
    *
    * @return array<string, array<string, int>>
    *   Hub crawler statistics.
