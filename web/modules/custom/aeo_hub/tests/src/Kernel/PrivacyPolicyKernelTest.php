@@ -94,7 +94,7 @@ final class PrivacyPolicyKernelTest extends KernelTestBase {
     $this->assertStringStartsWith(self::BEFORE . "\n<p>Auf Seiten des Portals", $body);
     $this->assertStringEndsWith(
       'im Footer).</p>' . str_replace(' sowie ', ', ', self::BETWEEN) . self::OPENROUTER
-      . ' sowie Shopify Inc. (Auslieferung der Produktbilder &uuml;ber cdn.shopify.com, USA/CDN)' . self::END,
+      . ' sowie Shopify International Limited, Dublin/Irland (Auslieferung der Produktbilder &uuml;ber cdn.shopify.com)' . self::END,
       $body,
     );
     $this->assertStringNotContainsString('mtm_consent_removed', $body);
@@ -111,10 +111,10 @@ final class PrivacyPolicyKernelTest extends KernelTestBase {
    * Nennt nur Ziffer 12 Shopify schon, wird Ziffer 18 trotzdem ergaenzt.
    */
   public function testCompletesProcessorList(): void {
-    $this->createPolicy(self::BEFORE . '<p>Anbieter ist Shopify Inc.</p>' . self::AFTER);
+    $this->createPolicy(self::BEFORE . '<p>Anbieter ist die Shopify International Limited, Dublin (Irland)</p>' . self::AFTER);
     $sandbox = [];
     $this->assertStringEndsWith('ergaenzt in Ziffer 18.', aeo_hub_update_8009($sandbox));
-    $this->assertSame(2, substr_count((string) $this->loadPolicy()->get('body')->value, 'Shopify Inc.'));
+    $this->assertSame(2, substr_count((string) $this->loadPolicy()->get('body')->value, 'Shopify International Limited'));
   }
 
   /**
