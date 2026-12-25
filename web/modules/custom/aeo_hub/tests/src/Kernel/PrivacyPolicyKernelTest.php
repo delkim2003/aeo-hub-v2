@@ -11,7 +11,7 @@ use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 
 /**
- * Update 8009: Shopify-Absatz in der Datenschutzerklaerung.
+ * Update 8009: Shopify und mtm_consent_removed in der Datenschutzerklaerung.
  *
  * @group aeo_hub
  */
@@ -20,7 +20,18 @@ final class PrivacyPolicyKernelTest extends KernelTestBase {
   private const string BEFORE = '<h3>11. Social Media</h3><p>Links.</p>'
     . "\n\n<h3>12. Eingebettete Inhalte und Schriften</h3>\n<p>Die Schriften werden lokal ausgeliefert.</p>";
 
-  private const string AFTER = "\n\n<h3>13. Speicherdauer</h3><p>14 Tage</p>";
+  private const string BETWEEN = "\n\n<h3>13. Speicherdauer</h3><p>14 Tage</p>\n\n<h3>18. Auftragsverarbeiter</h3>\n"
+    . '<p>Wir setzen folgende Auftragsverarbeiter ein: World4You (Hosting) sowie ';
+
+  private const string OPENROUTER = 'OpenRouter, Inc. (KI-Chat, USA &ndash; Standardvertragsklauseln)';
+
+  private const string END = '. Mit allen bestehen Vertr&auml;ge.</p>' . "\n\n<h3>19. Stand</h3><p>Dezember, sowie Rest.</p>";
+
+  private const string AFTER = self::BETWEEN . self::OPENROUTER . self::END;
+
+  private const string COOKIE = '<h3>4. Cookies</h3><ul><li><strong>mtm_consent_removed</strong> &ndash; technischer Marker, '
+    . 'der speichert, dass keine Einwilligung f&uuml;r die Reichweitenmessung vorliegt; '
+    . 'wird bei Erteilung der Einwilligung entfernt. Technisch notwendig.</li></ul>';
 
   /**
    * {@inheritdoc}
@@ -69,7 +80,7 @@ final class PrivacyPolicyKernelTest extends KernelTestBase {
   }
 
   /**
-   * Der Absatz steht am Ende von Ziffer 12, der Rest bleibt gleich.
+   * Ziffer 12 und 18 werden je einmal ergaenzt, der Rest bleibt gleich.
    */
   public function testInsertsPassageOnce(): void {
     $this->createPolicy(self::BEFORE . self::AFTER);
@@ -81,7 +92,12 @@ final class PrivacyPolicyKernelTest extends KernelTestBase {
     $node = $this->loadPolicy();
     $body = (string) $node->get('body')->value;
     $this->assertStringStartsWith(self::BEFORE . "\n<p>Auf Seiten des Portals", $body);
-    $this->assertStringEndsWith('im Footer).</p>' . self::AFTER, $body);
+    $this->assertStringEndsWith(
+      'im Footer).</p>' . str_replace(' sowie ', ', ', self::BETWEEN) . self::OPENROUTER
+      . ' sowie Shopify Inc. (Auslieferung der Produktbilder &uuml;ber cdn.shopify.com, USA/CDN)' . self::END,
+      $body,
+    );
+    $this->assertStringNotContainsString('mtm_consent_removed', $body);
     $this->assertSame('full_html', $node->get('body')->format);
     $this->assertNotSame($oldRevision, $node->getRevisionId());
 
@@ -89,6 +105,60 @@ final class PrivacyPolicyKernelTest extends KernelTestBase {
     $this->assertStringContainsString('schon vorhanden', aeo_hub_update_8009($sandbox));
     $this->assertSame($node->getRevisionId(), $this->loadPolicy()->getRevisionId());
     $this->assertSame($body, (string) $this->loadPolicy()->get('body')->value);
+  }
+
+  /**
+   * Nennt nur Ziffer 12 Shopify schon, wird Ziffer 18 trotzdem ergaenzt.
+   */
+  public function testCompletesProcessorList(): void {
+    $this->createPolicy(self::BEFORE . '<p>Anbieter ist Shopify Inc.</p>' . self::AFTER);
+    $sandbox = [];
+    $this->assertStringEndsWith('ergaenzt in Ziffer 18.', aeo_hub_update_8009($sandbox));
+    $this->assertSame(2, substr_count((string) $this->loadPolicy()->get('body')->value, 'Shopify Inc.'));
+  }
+
+  /**
+   * Der Eintrag mtm_consent_removed nennt nur noch den Widerruf.
+   */
+  public function testNarrowsCookieEntry(): void {
+    $this->createPolicy(self::COOKIE . self::BEFORE . self::AFTER);
+    $sandbox = [];
+    $this->assertStringContainsString('Ziffer 4', aeo_hub_update_8009($sandbox));
+    $body = (string) $this->loadPolicy()->get('body')->value;
+    $this->assertStringContainsString('widerrufen wurde; wird nur bei einem Widerruf auf einer ge&ouml;ffneten Seite gesetzt', $body);
+    $this->assertStringContainsString('entfernt. Technisch notwendig.</li>', $body);
+    $this->assertStringNotContainsString('keine Einwilligung', $body);
+
+    $sandbox = [];
+    $this->assertStringContainsString('schon vorhanden', aeo_hub_update_8009($sandbox));
+    $this->assertSame($body, (string) $this->loadPolicy()->get('body')->value);
+  }
+
+  /**
+   * Ein unbekannter Wortlaut des Cookie-Eintrags faellt auf.
+   */
+  public function testFailsOnUnknownCookieEntry(): void {
+    $this->createPolicy('<p>mtm_consent_removed: anders</p>' . self::BEFORE . self::AFTER);
+    $sandbox = [];
+    $this->expectExceptionMessage('unbekannten Wortlaut');
+    aeo_hub_update_8009($sandbox);
+  }
+
+  /**
+   * Ohne die Liste in Ziffer 18 bricht das Update ab und aendert nichts.
+   */
+  public function testFailsWithoutProcessorList(): void {
+    $text = self::BEFORE . "\n\n<h3>13. Speicherdauer</h3><p>14 Tage</p>";
+    $this->createPolicy($text);
+    $sandbox = [];
+    try {
+      aeo_hub_update_8009($sandbox);
+      $this->fail('Erwartet: RuntimeException.');
+    }
+    catch (\RuntimeException $e) {
+      $this->assertStringContainsString('Ziffer 18', $e->getMessage());
+    }
+    $this->assertSame($text, (string) $this->loadPolicy()->get('body')->value);
   }
 
   /**
