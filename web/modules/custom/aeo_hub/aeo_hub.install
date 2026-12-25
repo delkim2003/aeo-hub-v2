@@ -515,11 +515,15 @@ function aeo_hub_update_8008(mixed &$sandbox): string {
 }
 
 /**
- * Datenschutzerklaerung: Shopify-Produktbilder als zustimmungspflichtig nennen.
+ * Datenschutzerklaerung (Node 49): Shopify und mtm_consent_removed.
  *
- * Der Absatz kommt ans Ende von Ziffer 12 (Eingebettete Inhalte und Schriften)
- * in Node 49. Der uebrige Text bleibt unveraendert. Steht 'Shopify Inc.' schon
- * im Text, wird nichts eingefuegt.
+ * - Ziffer 12: Absatz zu den zustimmungspflichtigen Shopify-Produktbildern.
+ * - Ziffer 18: Shopify Inc. in der Liste der Auftragsverarbeiter.
+ * - Ziffer 4: mtm_consent_removed entsteht nur noch bei einem Widerruf. Den
+ *   Eintrag gibt es nur auf PROD; fehlt er, bleibt Ziffer 4 unveraendert.
+ *
+ * Der uebrige Text bleibt gleich. Was schon im Text steht, wird nicht erneut
+ * eingefuegt.
  *
  * @param mixed $sandbox
  *   Der Update-Sandbox-Zustand.
@@ -540,39 +544,69 @@ function aeo_hub_update_8009(mixed &$sandbox): string {
     . 'Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). '
     . 'Sie k&ouml;nnen diese jederzeit mit Wirkung f&uuml;r die Zukunft in der Einwilligungsverwaltung widerrufen '
     . '(Link &bdquo;Cookie-Einstellungen&ldquo; im Footer).</p>';
+  $processor = 'Shopify Inc. (Auslieferung der Produktbilder &uuml;ber cdn.shopify.com, USA/CDN)';
+  $cookie = 'mtm_consent_removed';
+  $cookieOld = 'technischer Marker, der speichert, dass keine Einwilligung f&uuml;r die Reichweitenmessung vorliegt; '
+    . 'wird bei Erteilung der Einwilligung entfernt.';
+  $cookieNew = 'technischer Marker, der speichert, dass die Einwilligung f&uuml;r die Reichweitenmessung widerrufen wurde; '
+    . 'wird nur bei einem Widerruf auf einer ge&ouml;ffneten Seite gesetzt und bei erneuter Erteilung der Einwilligung entfernt.';
+  // Text einer Ziffer von ihrer Ueberschrift bis zur naechsten.
+  $section = static fn(string $body, int $number): string => preg_match(
+    '~<h3>' . $number . '\. .*?(?=<h3>|\z)~s', $body, $match
+  ) === 1 ? $match[0] : '';
 
   $storage = \Drupal::entityTypeManager()->getStorage('node');
   $node = $storage->load($nid);
   if (!$node instanceof NodeInterface || $node->bundle() !== 'page') {
     throw new \RuntimeException("update_8009: Node $nid (Datenschutzerklaerung) fehlt oder ist keine Seite.");
   }
-  $changed = FALSE;
+  $changes = [];
   foreach (array_keys($node->getTranslationLanguages()) as $langcode) {
     $translation = $node->getTranslation($langcode);
     $items = $translation->get('body')->getValue();
     $body = (string) ($items[0]['value'] ?? '');
-    if (str_contains($body, $marker)) {
-      continue;
+    $oldBody = $body;
+    if (!str_contains($section($body, 12), $marker)) {
+      $body = (string) preg_replace_callback(
+        '~(<h3>12\. Eingebettete Inhalte.*?</p>)(\s*<h3>13\.)~s',
+        static fn(array $match): string => $match[1] . "\n" . $passage . $match[2],
+        $body,
+        1,
+        $count,
+      );
+      if ($count !== 1) {
+        throw new \RuntimeException("update_8009: Ziffer 12 in Node $nid ($langcode) nicht gefunden, Text unveraendert.");
+      }
+      $changes['Ziffer 12'] = 'Ziffer 12';
     }
-    $newBody = preg_replace_callback(
-      '~(<h3>12\. Eingebettete Inhalte.*?</p>)(\s*<h3>13\.)~s',
-      static fn(array $match): string => $match[1] . "\n" . $passage . $match[2],
-      $body,
-      1,
-      $count,
-    );
-    if ($newBody === NULL || $count !== 1) {
-      throw new \RuntimeException("update_8009: Ziffer 12 in Node $nid ($langcode) nicht gefunden, Text unveraendert.");
+    if (!str_contains($section($body, 18), $marker)) {
+      // OpenRouter ist der letzte Eintrag, davor steht 'sowie'.
+      $body = (string) preg_replace_callback(
+        '~(<h3>18\. Auftragsverarbeiter</h3>(?:(?!<h3>).)*?) sowie (OpenRouter, Inc\. \([^)]*\))(?=\.)~s',
+        static fn(array $match): string => $match[1] . ', ' . $match[2] . ' sowie ' . $processor,
+        $body,
+        1,
+        $count,
+      );
+      if ($count !== 1) {
+        throw new \RuntimeException("update_8009: Liste in Ziffer 18 in Node $nid ($langcode) nicht gefunden, Text unveraendert.");
+      }
+      $changes['Ziffer 18'] = 'Ziffer 18';
     }
-    $items[0]['value'] = $newBody;
-    $translation->set('body', $items);
-    $changed = TRUE;
+    if (str_contains($body, $cookieOld)) {
+      $body = str_replace($cookieOld, $cookieNew, $body);
+      $changes['Ziffer 4'] = 'Ziffer 4';
+    }
+    if ($body !== $oldBody) {
+      $items[0]['value'] = $body;
+      $translation->set('body', $items);
+    }
   }
-  if ($changed) {
+  if ($changes !== []) {
     // Rechtstext: die alte Fassung bleibt als Revision nachvollziehbar.
     $node->setNewRevision(TRUE);
     $node->setRevisionCreationTime(\Drupal::time()->getRequestTime());
-    $node->setRevisionLogMessage('update_8009: Absatz zu Shopify-Produktbildern in Ziffer 12 ergaenzt.');
+    $node->setRevisionLogMessage('update_8009: Shopify und mtm_consent_removed, geaendert: ' . implode(', ', $changes) . '.');
     $node->save();
   }
 
@@ -584,8 +618,13 @@ function aeo_hub_update_8009(mixed &$sandbox): string {
   }
   foreach (array_keys($saved->getTranslationLanguages()) as $langcode) {
     $body = (string) $saved->getTranslation($langcode)->get('body')->value;
-    if (!str_contains($body, $marker)) {
-      throw new \RuntimeException("update_8009: Shopify-Absatz fehlt in Node $nid ($langcode).");
+    foreach ([12, 18] as $number) {
+      if (substr_count($section($body, $number), $marker) !== 1) {
+        throw new \RuntimeException("update_8009: Shopify Inc. steht in Node $nid ($langcode) nicht genau einmal in Ziffer $number.");
+      }
+    }
+    if (str_contains($body, $cookie) && !str_contains($body, $cookieNew)) {
+      throw new \RuntimeException("update_8009: Eintrag $cookie in Node $nid ($langcode) hat einen unbekannten Wortlaut.");
     }
     if (preg_match('~google[\s-]*fonts|fonts\.(googleapis|gstatic)~i', $body) === 1) {
       throw new \RuntimeException("update_8009: Node $nid ($langcode) nennt noch Google Fonts.");
@@ -593,5 +632,5 @@ function aeo_hub_update_8009(mixed &$sandbox): string {
   }
   $sandbox['#finished'] = 1;
 
-  return 'Datenschutzerklaerung (Node 49): Shopify-Absatz ' . ($changed ? 'ergaenzt.' : 'war schon vorhanden.');
+  return 'Datenschutzerklaerung (Node 49): ' . ($changes !== [] ? 'ergaenzt in ' . implode(', ', $changes) . '.' : 'alles schon vorhanden.');
 }
