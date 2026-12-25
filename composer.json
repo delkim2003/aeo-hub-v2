@@ -56,7 +56,6 @@
         "drupal/redirect": "^1.13",
         "drupal/redis": "^1.11",
         "drupal/security_review": "^3.1",
-        "drupal/simple_sitemap": "^4.2",
         "drupal/smtp": "^1.4",
         "phpmailer/phpmailer": "^7.4",
         "drupal/twig_tweak": "^3.4",
@@ -66,6 +65,7 @@
     },
     "require-dev": {
         "drupal/coder": "^9.0",
+        "drupal/simple_sitemap": "^4.2",
         "mglaman/phpstan-drupal": "^2.2",
         "mikey179/vfsstream": "^1.6",
         "mortenson/psalm-plugin-drupal": "dev-master",
