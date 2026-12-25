@@ -518,7 +518,7 @@ function aeo_hub_update_8008(mixed &$sandbox): string {
  * Datenschutzerklaerung (Node 49): Shopify und mtm_consent_removed.
  *
  * - Ziffer 12: Absatz zu den zustimmungspflichtigen Shopify-Produktbildern.
- * - Ziffer 18: Shopify Inc. in der Liste der Auftragsverarbeiter.
+ * - Ziffer 18: Shopify International Limited in der Liste der Auftragsverarbeiter.
  * - Ziffer 4: mtm_consent_removed entsteht nur noch bei einem Widerruf. Den
  *   Eintrag gibt es nur auf PROD; fehlt er, bleibt Ziffer 4 unveraendert.
  *
@@ -533,18 +533,20 @@ function aeo_hub_update_8008(mixed &$sandbox): string {
  */
 function aeo_hub_update_8009(mixed &$sandbox): string {
   $nid = 49;
-  $marker = 'Shopify Inc.';
+  $marker = 'Shopify International Limited';
   $passage = '<p>Auf Seiten des Portals werden <strong>Produktbilder von Shopify</strong> eingebunden. '
-    . 'Anbieter ist Shopify Inc.; die Bilder werden &uuml;ber dessen Content Delivery Network (CDN, cdn.shopify.com) ausgeliefert. '
+    . 'Anbieter ist die Shopify International Limited, Dublin (Irland); die Bilder werden &uuml;ber deren Content Delivery Network (CDN, cdn.shopify.com) ausgeliefert. '
     . 'Zweck ist die Auslieferung der Produktbilder. '
     . 'Auch diese Bilder werden <strong>erst nach Ihrer Einwilligung</strong> geladen (Ziffer 4); '
     . 'ohne Einwilligung werden nur lokale Platzhalterbilder von unserem Server angezeigt. '
     . 'Erst nach der Einwilligung wird eine Verbindung zu den Servern von Shopify hergestellt, '
     . 'wobei insbesondere Ihre IP-Adresse &uuml;bermittelt wird; dabei kann eine &Uuml;bermittlung in die USA erfolgen. '
+    . 'Weiter&uuml;bermittlungen an Shopify-Gesellschaften au&szlig;erhalb des EWR st&uuml;tzen sich auf EU-Standardvertragsklauseln (2021) und Binding Corporate Rules; '
+    . 'ein Auftragsverarbeitungsvertrag ist Bestandteil der Shopify-Gesch&auml;ftsbedingungen. '
     . 'Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). '
     . 'Sie k&ouml;nnen diese jederzeit mit Wirkung f&uuml;r die Zukunft in der Einwilligungsverwaltung widerrufen '
     . '(Link &bdquo;Cookie-Einstellungen&ldquo; im Footer).</p>';
-  $processor = 'Shopify Inc. (Auslieferung der Produktbilder &uuml;ber cdn.shopify.com, USA/CDN)';
+  $processor = 'Shopify International Limited, Dublin/Irland (Auslieferung der Produktbilder &uuml;ber cdn.shopify.com)';
   $cookie = 'mtm_consent_removed';
   $cookieOld = 'technischer Marker, der speichert, dass keine Einwilligung f&uuml;r die Reichweitenmessung vorliegt; '
     . 'wird bei Erteilung der Einwilligung entfernt.';
@@ -620,7 +622,7 @@ function aeo_hub_update_8009(mixed &$sandbox): string {
     $body = (string) $saved->getTranslation($langcode)->get('body')->value;
     foreach ([12, 18] as $number) {
       if (substr_count($section($body, $number), $marker) !== 1) {
-        throw new \RuntimeException("update_8009: Shopify Inc. steht in Node $nid ($langcode) nicht genau einmal in Ziffer $number.");
+        throw new \RuntimeException("update_8009: Shopify International Limited steht in Node $nid ($langcode) nicht genau einmal in Ziffer $number.");
       }
     }
     if (str_contains($body, $cookie) && !str_contains($body, $cookieNew)) {
