@@ -61,7 +61,13 @@ window.klaroConfig = {
       description: 'Anonyme Besucherstatistik auf eigenem Server.',
       purposes: ['statistik'],
       default: false,
-      required: false
+      required: false,
+      // Klaro startet das Skript (PHP: MatomoConsentGate). Ohne onlyOnce liefe es
+      // bei jedem Speichern erneut und zaehlte Aufrufe doppelt.
+      onlyOnce: true,
+      // Nach einem Widerruf laedt matomo.js nicht mehr und kann seine Cookies
+      // nicht selbst loeschen. Muster mit ^ wertet Klaro als regulaeren Ausdruck.
+      cookies: ['^_pk_']
     },
     {
       name: 'notwendig',
@@ -91,6 +97,7 @@ window.klaroConfig = {
 (function (Drupal) {
   var klaro = null;
   var attached = false;
+  var matomoRevoked = false;
 
   // NodeList.forEach-Polyfill (aeltere Browser, z.B. IE11) — sonst bricht der
   // gesamte Consent-Mechanismus an querySelectorAll(...).forEach still.
@@ -208,21 +215,15 @@ window.klaroConfig = {
     try { console.warn('Klaro Schatten-Angleichung fehlgeschlagen:', e); } catch (e2) {}
   }
 
+  // Widerruf auf einer offenen Seite. Er gilt bis zum naechsten Seitenaufruf:
+  // Matomo wuerde bei erneuter Zustimmung sonst nachsenden, was in der
+  // Zwischenzeit passiert ist. Den Start uebernimmt Klaro (MatomoConsentGate).
   function syncMatomoConsent() {
-    if (!window._paq || !window.klaro) {
+    if (!window.aeoMatomoStarted || matomoRevoked || hasSavedConsent('matomo')) {
       return;
     }
-    var manager = window.klaro.getManager();
-    var matomoConsent = !!(manager && manager.consents && manager.consents.matomo);
-    if (matomoConsent === window.__matomoConsentSynced) {
-      return;
-    }
-    window.__matomoConsentSynced = matomoConsent;
-    if (matomoConsent) {
-      window._paq.push(['setConsentGiven']);
-    } else {
-      window._paq.push(['forgetConsentGiven']);
-    }
+    matomoRevoked = true;
+    window._paq.push(['forgetConsentGiven']);
   }
 
   function showYoutubeEmbeds() {
@@ -581,14 +582,7 @@ window.klaroConfig = {
           showOsmEmbeds();
         }
         syncShopifyImages(document);
-        if (manager && manager.consents && manager.consents.matomo && window._paq) {
-          window._paq.push(['setConsentGiven']);
-        }
-        else if (window._paq) {
-          // Kein Matomo-Consent: Tracking-Fenster SOFORT schliessen (der Poller
-          // wuerde erst nach 500ms greifen — DSGVO-Fund Runde 2).
-          window._paq.push(['forgetConsentGiven']);
-        }
+        syncMatomoConsent();
         if (manager && typeof manager.watch === 'function') {
           manager.watch({
             update: function (consents, changed) {
@@ -598,13 +592,7 @@ window.klaroConfig = {
               if (consents.osm) {
                 showOsmEmbeds();
               }
-              if (window._paq) {
-                if (consents.matomo) {
-                  window._paq.push(['setConsentGiven']);
-                } else {
-                  window._paq.push(['forgetConsentGiven']);
-                }
-              }
+              syncMatomoConsent();
             }
           });
         }
