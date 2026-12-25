@@ -17,6 +17,7 @@ declare(strict_types=1);
 use Drupal\Core\Cache\Cache;
 use Drupal\paragraphs\ParagraphInterface;
 use Drupal\aeo_multihub\Entity\Hub;
+use Drupal\aeo_multihub\Service\MatomoConsentGate;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Entity\EntityInterface;
@@ -731,8 +732,13 @@ function _aeo_multihub_preview_cache_form(array &$form, FormStateInterface $form
  * Entfernt das Drupal-Generator-Meta-Tag (Info-Disclosure).
  * page_attachments_alter laeuft NACH allen page_attachments-Hooks,
  * also auch nach system_page_attachments.
+ *
+ * Ausserdem laedt Matomo erst nach der Klaro-Einwilligung.
  */
 function aeo_multihub_page_attachments_alter(array &$attachments): void {
+  if (isset($attachments['#attached']['html_head'])) {
+    MatomoConsentGate::gate($attachments['#attached']['html_head']);
+  }
   if (PHP_SAPI === 'cli') {
     return;
   }
