@@ -276,3 +276,30 @@ function aeo_hub_update_8004(mixed &$sandbox): string {
 
   return 'Tippfehler korrigiert in Nodes: ' . ($fixed === [] ? 'keine' : implode(', ', $fixed)) . '.';
 }
+
+/**
+ * Modul simple_sitemap deinstallieren (SEO-Audit N7).
+ *
+ * Einzige Quelle fuer /sitemap.xml ist danach der eigene SitemapGenerator.
+ *
+ * @param mixed $sandbox
+ *   Der Update-Sandbox-Zustand.
+ *
+ * @return string
+ *   Ergebnis-Meldung.
+ */
+function aeo_hub_update_8005(mixed &$sandbox): string {
+  $wasInstalled = \Drupal::moduleHandler()->moduleExists('simple_sitemap');
+  if ($wasInstalled) {
+    \Drupal::service('module_installer')->uninstall(['simple_sitemap']);
+  }
+
+  // Post-Condition: am Config-Cache vorbei aus dem aktiven Storage lesen.
+  $extensions = \Drupal::service('config.storage')->read('core.extension');
+  if (!is_array($extensions) || !isset($extensions['module']) || isset($extensions['module']['simple_sitemap'])) {
+    throw new \RuntimeException('update_8005: simple_sitemap ist weiterhin in core.extension aktiv.');
+  }
+  $sandbox['#finished'] = 1;
+
+  return $wasInstalled ? 'simple_sitemap deinstalliert.' : 'simple_sitemap war nicht installiert.';
+}

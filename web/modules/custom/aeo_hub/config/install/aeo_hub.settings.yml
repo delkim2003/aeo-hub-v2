@@ -4,3 +4,4 @@ livescore_prompt: 'Analysiere Content SEO/GEO: Antwort in JSON {score:int, level
 score_threshold_green: 70
 score_threshold_yellow: 40
 proofreading_endpoint: 'https://api.languagetool.org/v2'
+sitemap_exclude_products: false
