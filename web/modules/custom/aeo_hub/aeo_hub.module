@@ -766,6 +766,9 @@ function aeo_hub_user_insert($account) {
   $node = $storage->create([
     'type' => 'autor',
     'title' => $account->getAccountName(),
+    // Eigentuemer ist das neue Konto, nicht der einladende Admin: Teamer
+    // duerfen nur ihr eigenes Profil bearbeiten.
+    'uid' => $account->id(),
     'status' => 1,
     'langcode' => 'de',
   ]);

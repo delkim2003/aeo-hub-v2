@@ -10,6 +10,8 @@ declare(strict_types=1);
 use Drupal\Core\Language\LanguageInterface;
 use Drupal\node\NodeInterface;
 use Drupal\redirect\Entity\Redirect;
+use Drupal\user\Entity\Role;
+use Drupal\user\UserInterface;
 
 /**
  * @file
@@ -635,4 +637,104 @@ function aeo_hub_update_8009(mixed &$sandbox): string {
   $sandbox['#finished'] = 1;
 
   return 'Datenschutzerklaerung (Node 49): ' . ($changes !== [] ? 'ergaenzt in ' . implode(', ', $changes) . '.' : 'alles schon vorhanden.');
+}
+
+/**
+ * Teamer-Rechte: keine fremden Profile und Videos, kein ungefiltertes HTML.
+ *
+ * Audit vom 25.12.2026, T9 und T36. Steht zusaetzlich in config/sync. Der Hook
+ * stellt sicher, dass die Rechte auch dann weg sind, wenn ein frueherer
+ * Config-Export sie wieder ins Repo gebracht hat.
+ *
+ * @param mixed $sandbox
+ *   Der Update-Sandbox-Zustand.
+ *
+ * @return string
+ *   Ergebnis-Meldung.
+ */
+function aeo_hub_update_8010(mixed &$sandbox): string {
+  $sandbox['#finished'] = 1;
+  $role = Role::load('content_editor');
+  if ($role === NULL) {
+    return 'Rolle content_editor nicht vorhanden, nichts zu tun.';
+  }
+  $revoke = [
+    'delete any autor content',
+    'delete any video content',
+    'edit any autor content',
+    'edit any video content',
+    'use text format full_html',
+  ];
+  $removed = array_intersect($revoke, $role->getPermissions());
+  foreach ($removed as $permission) {
+    $role->revokePermission($permission);
+  }
+  if ($removed !== []) {
+    $role->save();
+  }
+
+  // Post-Condition: am Entity-Cache vorbei gegenlesen.
+  $saved = \Drupal::entityTypeManager()->getStorage('user_role')->loadUnchanged('content_editor');
+  $left = $saved instanceof Role ? array_intersect($revoke, $saved->getPermissions()) : $revoke;
+  if ($left !== []) {
+    throw new \RuntimeException('update_8010: content_editor hat noch: ' . implode(', ', $left));
+  }
+
+  return 'content_editor: ' . ($removed !== [] ? 'entzogen: ' . implode(', ', $removed) . '.' : 'Rechte waren schon entzogen.');
+}
+
+/**
+ * Autorenprofile dem gleichnamigen Teamer-Konto zuordnen.
+ *
+ * Bisher gehoerten automatisch angelegte Profile niemandem oder dem Admin, der
+ * das Konto angelegt hat. Ohne das Recht 'edit any autor content' koennten
+ * Teamer ihr Profil sonst nicht mehr bearbeiten (T9). Zugeordnet wird nur bei
+ * exakt gleichem Namen und nur, wenn das Konto noch kein eigenes Profil hat.
+ *
+ * @param mixed $sandbox
+ *   Der Update-Sandbox-Zustand.
+ *
+ * @return string
+ *   Ergebnis-Meldung.
+ */
+function aeo_hub_update_8011(mixed &$sandbox): string {
+  $sandbox['#finished'] = 1;
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $users = \Drupal::entityTypeManager()->getStorage('user');
+  $assigned = [];
+  foreach ($users->loadByProperties(['roles' => 'content_editor']) as $account) {
+    if (!$account instanceof UserInterface) {
+      continue;
+    }
+    $uid = (int) $account->id();
+    if ($storage->loadByProperties(['type' => 'autor', 'uid' => $uid]) !== []) {
+      continue;
+    }
+    $profiles = $storage->loadByProperties(['type' => 'autor', 'title' => $account->getAccountName()]);
+    $profile = reset($profiles);
+    if (count($profiles) !== 1 || !$profile instanceof NodeInterface) {
+      continue;
+    }
+    $owner = $users->load((int) $profile->getOwnerId());
+    $orphaned = !$owner instanceof UserInterface || $owner->isAnonymous() || $owner->hasRole('administrator');
+    if (!$orphaned) {
+      continue;
+    }
+    foreach (array_keys($profile->getTranslationLanguages()) as $langcode) {
+      $profile->getTranslation($langcode)->setOwnerId($uid);
+    }
+    $profile->setNewRevision(FALSE);
+    $profile->save();
+    $assigned[(int) $profile->id()] = $uid;
+  }
+
+  // Post-Condition: am Entity-Cache vorbei gegenlesen.
+  foreach ($assigned as $nid => $uid) {
+    $saved = $storage->loadUnchanged($nid);
+    if (!$saved instanceof NodeInterface || (int) $saved->getOwnerId() !== $uid) {
+      throw new \RuntimeException("update_8011: Profil $nid gehoert nicht Konto $uid.");
+    }
+  }
+
+  return count($assigned) . ' Autorenprofile zugeordnet.';
 }

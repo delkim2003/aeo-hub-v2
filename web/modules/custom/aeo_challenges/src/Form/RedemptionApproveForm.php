@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_challenges\Form;
 
 use Drupal\aeo_challenges\Service\CreditServiceInterface;
+use Drupal\Core\Form\BaseFormIdInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Psr\Log\LoggerInterface;
@@ -13,7 +14,12 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 /**
  * Approval form for redemptions.
  */
-final class RedemptionApproveForm extends FormBase {
+final class RedemptionApproveForm extends FormBase implements BaseFormIdInterface {
+
+  /**
+   * Die Einloesung, zu der dieses Formular gehoert.
+   */
+  protected int $redemptionId = 0;
 
   public function __construct(
     private CreditServiceInterface $creditService,
@@ -32,9 +38,27 @@ final class RedemptionApproveForm extends FormBase {
   }
 
   /**
+   * Bindet das Formular an eine Einloesung.
+   *
+   * Die Liste zeigt pro Zeile ein eigenes Formular. Ohne eigene Form-ID
+   * ordnet Drupal jeden Klick dem ersten Formular der Seite zu.
+   */
+  public function forRedemption(int $redemption_id): self {
+    $this->redemptionId = $redemption_id;
+    return $this;
+  }
+
+  /**
    * {@inheritdoc}
    */
   public function getFormId(): string {
+    return $this->getBaseFormId() . '_' . $this->redemptionId;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getBaseFormId(): string {
     return 'redemption_approve_form';
   }
 
@@ -50,10 +74,10 @@ final class RedemptionApproveForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state, ?int $redemption_id = NULL): array {
+  public function buildForm(array $form, FormStateInterface $form_state): array {
     $form['redemption_id'] = [
       '#type' => 'value',
-      '#value' => $redemption_id,
+      '#value' => $this->redemptionId,
     ];
 
     $form['actions'] = [

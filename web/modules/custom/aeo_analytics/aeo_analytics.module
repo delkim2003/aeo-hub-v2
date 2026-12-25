@@ -73,9 +73,13 @@ function aeo_analytics_teamer_blog_submit($form, FormStateInterface $form_state)
 /**
  * Implements hook_user_login().
  *
- * Teamer werden nach Login auf ihr Dashboard geleitet.
+ * Teamer werden nach Login auf ihr Dashboard geleitet. Ausnahme: Einmal-Links
+ * aus Einladungs- und Passwort-Mails fuehren zum Passwort-Formular.
  */
 function aeo_analytics_user_login($account) {
+  if (\Drupal::routeMatch()->getRouteName() === 'user.reset.login') {
+    return;
+  }
   try {
     $urlGenerator = \Drupal::urlGenerator();
     $hubId = \Drupal::service('aeo_multihub.hub_resolver')->getHubId();

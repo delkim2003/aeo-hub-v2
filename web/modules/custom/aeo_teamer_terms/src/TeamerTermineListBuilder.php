@@ -46,8 +46,6 @@ final class TeamerTermineListBuilder extends EntityListBuilder {
       return parent::buildRow($entity);
     }
 
-    $datum = $entity->get('datum')->value;
-    $ende = $entity->get('ende')->value;
     $ort = $entity->get('ort')->value;
     $typ_value = $entity->get('typ')->value;
     $typ_label = $typ_value ? Html::escape((string) $typ_value) : '';
@@ -57,8 +55,8 @@ final class TeamerTermineListBuilder extends EntityListBuilder {
 
     return [
       'title' => Html::escape((string) $entity->label()),
-      'datum' => $datum ? date('d.m.Y H:i', strtotime((string) $datum)) : '-',
-      'ende' => $ende ? date('d.m.Y H:i', strtotime((string) $ende)) : '-',
+      'datum' => $entity->formatLocal('datum', 'd.m.Y H:i', '-'),
+      'ende' => $entity->formatLocal('ende', 'd.m.Y H:i', '-'),
       'ort' => $ort ? Html::escape((string) $ort) : '-',
       'typ' => ['data' => ['#markup' => '<span class="teamer-termin-typ-chip typ-' . $typ_label . '">' . $typ_label . '</span>']],
       'uid' => Html::escape((string) $owner_label),

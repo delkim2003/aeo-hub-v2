@@ -108,23 +108,20 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       ->execute();
 
     $entities = $storage->loadMultiple($ids);
-    $filtered = [];
+    // Laufende zuerst. Beendete bleiben sichtbar, bis der Admin sie
+    // abschliesst. Kuenftige erscheinen erst am Starttag.
+    $running = [];
+    $ended = [];
     foreach ($entities as $entity) {
       /** @var \Drupal\aeo_challenges\Entity\TeamChallenge $entity */
-      $start = $entity->get('start_date')->value;
-      $end = $entity->get('end_date')->value;
-      if (!$start && !$end) {
-        $filtered[] = $entity;
-        continue;
+      if ($entity->hasEnded($now)) {
+        $ended[] = $entity;
       }
-      if ($start && $now < (int) $start) {
-        continue;
+      elseif ($entity->hasStarted($now)) {
+        $running[] = $entity;
       }
-      if ($end && $now > (int) $end) {
-        continue;
-      }
-      $filtered[] = $entity;
     }
+    $filtered = array_merge($running, $ended);
 
     if (empty($filtered)) {
       return [
@@ -139,20 +136,20 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     }
 
     foreach ($filtered as $challenge) {
-      $start = $challenge->get('start_date')->value;
-      $end = $challenge->get('end_date')->value;
+      $start = $this->formatDay((string) $challenge->get('start_date')->value);
+      $end = $this->formatDay((string) $challenge->get('end_date')->value);
       $lauf = '';
-      if ($start && $end) {
-        $lauf = $this->t('Läuft @start – @end', [
-          '@start' => date('d.m.Y', (int) $start),
-          '@end' => date('d.m.Y', (int) $end),
-        ]);
+      if ($challenge->hasEnded($now)) {
+        $lauf = $this->t('Beendet am @end – keine Teilnahme mehr möglich', ['@end' => $end]);
       }
-      elseif ($start) {
-        $lauf = $this->t('Läuft @start – unbefristet', ['@start' => date('d.m.Y', (int) $start)]);
+      elseif ($start !== '' && $end !== '') {
+        $lauf = $this->t('Läuft @start – @end', ['@start' => $start, '@end' => $end]);
       }
-      elseif ($end) {
-        $lauf = $this->t('Läuft bis @end', ['@end' => date('d.m.Y', (int) $end)]);
+      elseif ($start !== '') {
+        $lauf = $this->t('Läuft @start – unbefristet', ['@start' => $start]);
+      }
+      elseif ($end !== '') {
+        $lauf = $this->t('Läuft bis @end', ['@end' => $end]);
       }
 
       // Fortschritt (P2): globale EINHEITEN – die Anzeige zeigt exakt die
@@ -499,6 +496,17 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     }
 
     return $redirect;
+  }
+
+  /**
+   * Formatiert den Wert eines Datumsfelds (JJJJ-MM-TT) als Tag.
+   */
+  private function formatDay(string $value): string {
+    if ($value === '') {
+      return '';
+    }
+    // Altbestand: Zeitstempel statt Datum.
+    return is_numeric($value) ? date('d.m.Y', (int) $value) : (new \DateTimeImmutable($value))->format('d.m.Y');
   }
 
   /**

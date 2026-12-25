@@ -13,6 +13,7 @@ use Drupal\Core\Entity\Query\QueryInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\aeo_challenges\Entity\TeamChallenge;
 use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
 use Drupal\node\NodeInterface;
 
@@ -78,6 +79,58 @@ function aeo_challenges_entity_base_field_info($entity_type) {
 }
 
 /**
+ * Implements hook_options_list_alter().
+ *
+ * Das Challenge-Feld bietet nur Challenges an, die fuer diesen Inhaltstyp
+ * gerade Credits bringen. Die Auswahl wird beim Absenden gegen dieselbe Liste
+ * geprueft. Eine schon gespeicherte Challenge bleibt mit Hinweis stehen, sonst
+ * ginge die Zuordnung beim naechsten Speichern verloren.
+ *
+ * @param array<int|string, mixed> $options
+ *   Die Auswahl, nach Entity-ID.
+ * @param array<string, mixed> $context
+ *   Der Kontext mit 'fieldDefinition' und 'entity'.
+ */
+function aeo_challenges_options_list_alter(array &$options, array $context): void {
+  $entity = $context['entity'] ?? NULL;
+  if ($context['fieldDefinition']->getName() !== 'team_challenge_id' || !$entity instanceof NodeInterface) {
+    return;
+  }
+  $stored = $entity->isNew() ? 0 : (int) $entity->get('team_challenge_id')->target_id;
+  $now = \Drupal::time()->getRequestTime();
+  $ids = array_filter(array_keys($options), 'is_int');
+  foreach (\Drupal::entityTypeManager()->getStorage('team_challenge')->loadMultiple($ids) as $id => $challenge) {
+    if (!$challenge instanceof TeamChallenge
+      || ($challenge->isRunning($now) && $challenge->acceptsContentType($entity->bundle()))) {
+      continue;
+    }
+    if ((int) $id !== $stored) {
+      unset($options[$id]);
+    }
+    elseif ($challenge->get('status')->value !== 'frozen') {
+      // Eingefrorene Challenges buchen vorher eingereichte Beitraege noch.
+      $options[$id] = t('@title (läuft nicht – keine Credits)', ['@title' => $challenge->label()]);
+    }
+  }
+}
+
+/**
+ * Meldet, wenn ein Beitrag wegen des Zeitfensters keine Credits bekommt.
+ *
+ * @param array<string, mixed> $result
+ *   Das Ergebnis von grantForPublishedNode().
+ * @param \Drupal\node\NodeInterface $node
+ *   Der veroeffentlichte Beitrag.
+ */
+function _aeo_challenges_warn_outside_window(array $result, NodeInterface $node): void {
+  if ($result['status'] === 'skipped_window') {
+    \Drupal::messenger()->addWarning(t('Für „@title“ wurden keine Credits gebucht: Die gewählte Challenge läuft nicht. Bitte die Credits bei Bedarf von Hand gutschreiben.', [
+      '@title' => $node->label(),
+    ]));
+  }
+}
+
+/**
  * Implements hook_ENTITY_TYPE_insert() for nodes.
  */
 function aeo_challenges_node_insert(EntityInterface $entity) {
@@ -86,7 +139,8 @@ function aeo_challenges_node_insert(EntityInterface $entity) {
   }
 
   try {
-    \Drupal::service('aeo_challenges.contribution')->grantForPublishedNode($entity);
+    $result = \Drupal::service('aeo_challenges.contribution')->grantForPublishedNode($entity);
+    _aeo_challenges_warn_outside_window($result, $entity);
   }
   catch (\Throwable $e) {
     \Drupal::logger('aeo_challenges')->error('Gutschrift-Prüfung bei insert für Beitrag @nid fehlgeschlagen: @message', [
@@ -113,7 +167,8 @@ function aeo_challenges_node_update(EntityInterface $entity) {
   }
 
   try {
-    \Drupal::service('aeo_challenges.contribution')->grantForPublishedNode($entity);
+    $result = \Drupal::service('aeo_challenges.contribution')->grantForPublishedNode($entity);
+    _aeo_challenges_warn_outside_window($result, $entity);
   }
   catch (\Throwable $e) {
     \Drupal::logger('aeo_challenges')->error('Gutschrift-Prüfung bei update für Beitrag @nid fehlgeschlagen: @message', [

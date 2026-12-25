@@ -45,6 +45,8 @@ final class ChallengesEntityKernelTest extends KernelTestBase {
     $this->installEntitySchema('team_contribution');
     $this->installSchema('dblog', ['watchdog']);
     $this->installSchema('user', ['users_data']);
+    // Core loescht mit dem Konto auch dessen Autorenprofil.
+    $this->installSchema('node', ['node_access']);
     $this->installConfig(['system', 'user']);
   }
 

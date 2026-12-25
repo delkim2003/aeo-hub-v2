@@ -6,6 +6,7 @@ namespace Drupal\aeo_analytics\Controller;
 
 use Drupal\user\Entity\User;
 use Drupal\aeo_analytics\Service\ScoreCalculatorInterface;
+use Drupal\aeo_challenges\Entity\TeamChallenge;
 use Drupal\aeo_challenges\Service\CreditServiceInterface;
 use Drupal\aeo_challenges\Service\LeaderboardService;
 use Drupal\Core\Controller\ControllerBase;
@@ -104,8 +105,12 @@ final class TeamerDashboardController extends ControllerBase {
     $activeChallengeCount = 0;
     try {
       $balance = $this->creditService->getBalance((int) $user->id());
-      $activeChallengeCount = (int) $this->entityTypeManager->getStorage('team_challenge')
-        ->getQuery()->accessCheck(FALSE)->condition('status', 'active')->count()->execute();
+      // Nur laufende zaehlen, passend zur Liste unter /teamer/challenges.
+      $now = \Drupal::time()->getRequestTime();
+      $activeChallengeCount = count(array_filter(
+        $this->entityTypeManager->getStorage('team_challenge')->loadByProperties(['status' => 'active']),
+        static fn ($challenge): bool => $challenge instanceof TeamChallenge && $challenge->isRunning($now),
+      ));
     }
     catch (\Throwable $e) {
       // Tables may not exist.

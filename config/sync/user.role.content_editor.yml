@@ -3,7 +3,6 @@ langcode: de
 status: true
 dependencies:
   config:
-    - filter.format.full_html
     - node.type.article
     - node.type.autor
     - node.type.blog
@@ -20,7 +19,6 @@ dependencies:
     - content_moderation
     - contextual
     - file
-    - filter
     - node
     - path
     - system
@@ -48,8 +46,6 @@ permissions:
   - 'create terms in tags'
   - 'create url aliases'
   - 'create video content'
-  - 'delete any autor content'
-  - 'delete any video content'
   - 'delete own article content'
   - 'delete own autor content'
   - 'delete own blog content'
@@ -57,8 +53,6 @@ permissions:
   - 'delete own files'
   - 'delete own teamer terms'
   - 'delete own video content'
-  - 'edit any autor content'
-  - 'edit any video content'
   - 'edit own article content'
   - 'edit own autor content'
   - 'edit own blog content'
@@ -74,7 +68,6 @@ permissions:
   - 'use aeo proofreading'
   - 'use editorial transition draft_needs_review'
   - 'use editorial transition needs_review_draft'
-  - 'use text format full_html'
   - 'view all revisions'
   - 'view any unpublished content'
   - 'view latest version'

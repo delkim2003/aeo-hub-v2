@@ -18,6 +18,21 @@ interface TeamerTerminInterface extends ContentEntityInterface, EntityOwnerInter
   public function getTyp(): ?string;
 
   /**
+   * Formatiert ein Datumsfeld in der Zeitzone des Nutzers.
+   *
+   * Drupal speichert Datumsfelder in UTC. Diese Methode rechnet um, genau wie
+   * das Eingabeformular und die Detailseite.
+   *
+   * @param string $field
+   *   Das Feld: 'datum' oder 'ende'.
+   * @param string $format
+   *   Das PHP-Datumsformat.
+   * @param string $empty
+   *   Der Text fuer ein leeres Feld.
+   */
+  public function formatLocal(string $field, string $format, string $empty = ''): string;
+
+  /**
    * Whether the given user ID is among the teilnehmer references.
    */
   public function hasTeilnehmer(int $uid): bool;

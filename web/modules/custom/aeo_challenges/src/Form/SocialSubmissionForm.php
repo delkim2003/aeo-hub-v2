@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Form;
 
+use Drupal\aeo_challenges\Entity\TeamChallenge;
 use Drupal\aeo_challenges\VideoDuration;
 use Drupal\aeo_challenges\Service\NotificationServiceInterface;
 use Drupal\Component\Datetime\TimeInterface;
@@ -95,12 +96,6 @@ final class SocialSubmissionForm extends FormBase {
     $options = [0 => $this->t('Keine passende Challenge')];
     foreach ($challenge_storage->loadMultiple($ids) as $challenge) {
       /** @var \Drupal\aeo_challenges\Entity\TeamChallenge $challenge */
-      $start = $challenge->get('start_date')->value;
-      $end = $challenge->get('end_date')->value;
-      // Fensterlogik: Challenge gehoert ins Dropdown, wenn jetzt in [start, end]
-      // (offene Enden inklusive) — deckt alle 4 Faelle ab, auch "nur end_date".
-      $in_window = (!$start || $now >= (is_numeric((string) $start) ? (int) $start : strtotime((string) $start)))
-        && (!$end || $now <= (is_numeric((string) $end) ? (int) $end : strtotime((string) $end)));
       // PATCH-2026-10-15-027 / PATCH-V1: content_types = zentrale Filter-Dimension.
       // Dropdown zeigt ALLE Challenges mit 'social' ODER 'video'
       // (content_types leer = alle Typen, ungefiltert zeigen).
@@ -109,7 +104,7 @@ final class SocialSubmissionForm extends FormBase {
         $cts = array_map('trim', explode(',', mb_strtolower((string) $challenge->get('content_types')->value)));
         $type_ok = in_array('social', $cts, TRUE) || in_array('video', $cts, TRUE);
       }
-      if ($in_window && $type_ok) {
+      if ($challenge->isRunning($now) && $type_ok) {
         $options[(int) $challenge->id()] = $challenge->label();
       }
     }
@@ -253,8 +248,12 @@ final class SocialSubmissionForm extends FormBase {
     $challenge_id = (int) $form_state->getValue('challenge_id');
     if ($challenge_id > 0) {
       $challenge = $this->entityTypeManager->getStorage('team_challenge')->load($challenge_id);
-      /** @var \Drupal\aeo_challenges\Entity\TeamChallenge|null $challenge */
-      if ($challenge && !$challenge->get('content_types')->isEmpty()) {
+      // Nach einem Upload kommt das Formular aus dem Cache: Die Challenge kann
+      // inzwischen beendet sein.
+      if (!$challenge instanceof TeamChallenge || !$challenge->isRunning($this->time->getRequestTime())) {
+        $form_state->setErrorByName('challenge_id', $this->t('Diese Challenge ist beendet oder läuft noch nicht. Bitte wähle eine laufende Challenge oder „Keine passende Challenge“.'));
+      }
+      elseif (!$challenge->get('content_types')->isEmpty()) {
         $allowed_cts = array_map('trim', explode(',', mb_strtolower((string) $challenge->get('content_types')->value)));
         $has_video = !empty($video_files);
         if ($has_video && !in_array('video', $allowed_cts, TRUE)) {
@@ -382,7 +381,7 @@ final class SocialSubmissionForm extends FormBase {
     $image_fids = array_filter((array) $form_state->getValue('images'));
     $video_fids = array_filter((array) $form_state->getValue('video'));
     /** @var \Drupal\file\FileInterface[] $all_files */
-    $all_files = $this->entityTypeManager->getStorage('file')->loadMultiple($image_fids + $video_fids);
+    $all_files = $this->entityTypeManager->getStorage('file')->loadMultiple(array_merge($image_fids, $video_fids));
 
     $storage = $this->entityTypeManager->getStorage('team_social_submission');
     /** @var \Drupal\aeo_challenges\Entity\TeamSocialSubmission $submission */
