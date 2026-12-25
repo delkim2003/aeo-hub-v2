@@ -2011,7 +2011,7 @@ function aeo_theme_build_product_section_items(array &$variables): void {
  * Data-Mapping:
  *  - thema_name:    Term-Label
  *  - thema_intro:   field_tag_intro (.value)
- *  - thema_count:   Anzahl publizierter Blog-Nodes mit field_tags = tid
+ *  - thema_count:   Anzahl publizierter Blogs des Hubs mit field_tags = tid
  *  - breadcrumb:    'Startseite / Themen / <Name>' (String)
  *  - rows_data:     pro Row ein Blog-Card-Props-Array (inkl. category, tags)
  *  - weitere_themen: alle Terms des Vokabulars 'tags' außer dem aktuellen
@@ -2040,15 +2040,8 @@ function aeo_theme_preprocess_views_view__taxonomy_term__page_1(array &$variable
     $variables['thema_intro'] = (string) $term->get('field_tag_intro')->value;
   }
 
-  // Anzahl publizierter Blog-Nodes mit field_tags = tid.
-  $count_result = \Drupal::entityQuery('node')
-    ->condition('type', 'blog')
-    ->condition('status', 1)
-    ->condition('field_tags', $tid)
-    ->accessCheck(TRUE)
-    ->count()
-    ->execute();
-  $variables['thema_count'] = (int) $count_result;
+  // Anzahl publizierter Blog-Nodes des aktiven Hubs mit field_tags = tid.
+  $variables['thema_count'] = count(\Drupal::service('aeo_hub.term_blog_provider')->getIds($tid));
 
   // Breadcrumb.
   $variables['breadcrumb'] = 'Startseite / Themen / ' . $term->label();

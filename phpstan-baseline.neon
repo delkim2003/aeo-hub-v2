@@ -2529,7 +2529,7 @@ parameters:
 		-
 			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
 			identifier: empty.notAllowed
-			count: 2
+			count: 1
 			path: web/modules/custom/aeo_hub/aeo_hub.module
 
 		-

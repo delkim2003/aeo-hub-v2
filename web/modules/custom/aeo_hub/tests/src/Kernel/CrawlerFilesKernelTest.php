@@ -9,13 +9,15 @@ use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
+use Drupal\taxonomy\Entity\Term;
+use Drupal\taxonomy\Entity\Vocabulary;
 use Drupal\user\Entity\Role;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 /**
- * Llms.txt, Sitemap, Meta-Descriptions und Textkorrektur (SEO-Audit).
+ * Llms.txt, Sitemap, Themenseiten, Descriptions, Text-Updates (SEO-Audit).
  *
  * @group aeo_hub
  */
@@ -47,6 +49,11 @@ final class CrawlerFilesKernelTest extends KernelTestBase {
       'body' => ['type' => 'string_long'],
       'field_promo_text' => ['type' => 'string_long'],
       'field_hub_reference' => ['type' => 'entity_reference', 'settings' => ['target_type' => 'aeo_hub']],
+      'field_tags' => [
+        'type' => 'entity_reference',
+        'settings' => ['target_type' => 'taxonomy_term'],
+        'cardinality' => -1,
+      ],
     ] as $name => $storage) {
       FieldStorageConfig::create(['field_name' => $name, 'entity_type' => 'node'] + $storage)->save();
     }
@@ -54,7 +61,7 @@ final class CrawlerFilesKernelTest extends KernelTestBase {
       if (NodeType::load($bundle) === NULL) {
         NodeType::create(['type' => $bundle, 'name' => $bundle])->save();
       }
-      foreach (['body', 'field_promo_text', 'field_hub_reference'] as $name) {
+      foreach (['body', 'field_promo_text', 'field_hub_reference', 'field_tags'] as $name) {
         FieldConfig::create(['field_name' => $name, 'entity_type' => 'node', 'bundle' => $bundle])->save();
       }
     }
@@ -155,17 +162,145 @@ final class CrawlerFilesKernelTest extends KernelTestBase {
   }
 
   /**
+   * Themenseite nennt je Hub nur eigene Blogs, auch im JSON-LD.
+   *
+   * @dataProvider themaHubProvider
+   */
+  public function testThemaPageListsOwnHubBlogsOnly(string $host, array $expected): void {
+    Vocabulary::create(['vid' => 'tags', 'name' => 'Tags'])->save();
+    $term = Term::create(['vid' => 'tags', 'name' => 'Boilies']);
+    $term->save();
+    $other = Term::create(['vid' => 'tags', 'name' => 'Tackle']);
+    $other->save();
+    foreach ([
+      ['WWW-Blog', 'default', 100, $term, 1],
+      ['Ohne Hub', NULL, 200, $term, 1],
+      ['Boilie-Blog alt', 'boilies', 300, $term, 1],
+      ['Boilie-Blog neu', 'boilies', 400, $term, 1],
+      ['Boilie-Entwurf', 'boilies', 500, $term, 0],
+      ['Anderes Thema', 'boilies', 600, $other, 1],
+    ] as [$title, $hub, $created, $tag, $status]) {
+      $this->createNode('blog', $title, $hub, $created)
+        ->set('field_tags', $tag)
+        ->set('status', $status)
+        ->save();
+    }
+
+    $this->pushHost($host);
+    $provider = \Drupal::service('aeo_hub.term_blog_provider');
+    $this->assertCount(count($expected), $provider->getIds((int) $term->id()));
+
+    $items = $provider->getItems((int) $term->id());
+    $this->assertSame($expected, array_column($items, 'title'));
+
+    $jsonLd = \Drupal::service('aeo_hub.jsonld_generator')->generateTermJsonLd($term, $items);
+    $this->assertSame('CollectionPage', $jsonLd['@graph'][0]['@type']);
+    $this->assertSame($expected, array_column($jsonLd['@graph'][0]['hasPart'], 'headline'));
+  }
+
+  /**
+   * Host und dort erwartete Blogs, neueste zuerst.
+   *
+   * @return array<string, array{string, string[]}>
+   *   Die Testfaelle.
+   */
+  public static function themaHubProvider(): array {
+    return [
+      'www' => ['www.watercraft-fishing.com', ['Ohne Hub', 'WWW-Blog']],
+      'boilies' => ['boilies.watercraft-fishing.com', ['Boilie-Blog neu', 'Boilie-Blog alt']],
+    ];
+  }
+
+  /**
+   * Update 8006: Kontaktseite aus, 'AEO Hub' ersetzt, Rest byte-gleich.
+   */
+  public function testUpdate8006ReplacesBrandAndUnpublishesContact(): void {
+    \Drupal::moduleHandler()->loadInclude('aeo_hub', 'install');
+    $this->createNode('page', 'Kontakt', NULL, 100, 34);
+    $other = $this->createNode('page', 'Andere Seite', NULL, 100, 35);
+    $other->set('body', 'Der AEO Hub ist hier nicht gemeint.')->save();
+    $this->createNode('page', 'Impressum', NULL, 100, 48)
+      ->set('body', '<p>Betrieb des Portals watercraft-fishing.com (AEO Hub).</p><p>Der AEO Hub ist ein Portal.</p>')
+      ->save();
+    $this->createNode('page', 'AGB', NULL, 100, 55)
+      ->set('body', '<p>gelten f&uuml;r den AEO Hub unter watercraft-fishing.com.</p><p>Der Hub ist &ouml;ffentlich lesbar.</p>')
+      ->save();
+
+    $sandbox = [];
+    $this->assertSame("Depubliziert: 34. 'AEO Hub' in Node 48/55: vorher 3, nachher 0.", aeo_hub_update_8006($sandbox));
+    $this->assertSame(1, $sandbox['#finished']);
+    $this->assertFalse(Node::load(34)->isPublished());
+    $this->assertTrue(Node::load(35)->isPublished());
+    $this->assertSame('Der AEO Hub ist hier nicht gemeint.', Node::load(35)->get('body')->value);
+    $this->assertSame('<p>Betrieb des Portals watercraft-fishing.com (Watercraft).</p><p>Watercraft ist ein Portal.</p>', Node::load(48)->get('body')->value);
+    $this->assertSame('<p>gelten f&uuml;r Watercraft unter watercraft-fishing.com.</p><p>Der Hub ist &ouml;ffentlich lesbar.</p>', Node::load(55)->get('body')->value);
+
+    // Zweiter Lauf ist ein No-op und legt keine weitere Revision an.
+    $revision = Node::load(48)->getRevisionId();
+    $sandbox = [];
+    $this->assertSame("Depubliziert: keine. 'AEO Hub' in Node 48/55: vorher 0, nachher 0.", aeo_hub_update_8006($sandbox));
+    $this->assertSame(1, $sandbox['#finished']);
+    $this->assertSame($revision, Node::load(48)->getRevisionId());
+  }
+
+  /**
+   * Update 8006 bricht bei einer unbekannten Formulierung ab.
+   */
+  public function testUpdate8006AbortsOnUnknownWording(): void {
+    \Drupal::moduleHandler()->loadInclude('aeo_hub', 'install');
+    $this->createNode('page', 'AGB', NULL, 100, 55)->set('body', 'Das Team vom AEO Hub.')->save();
+    $sandbox = [];
+    $this->expectException(\RuntimeException::class);
+    $this->expectExceptionMessage("update_8006: 'AEO Hub' steht noch 1-mal in Node 48/55 (vorher 1).");
+    aeo_hub_update_8006($sandbox);
+  }
+
+  /**
+   * Update 8007 depubliziert nur die abgelaufenen Aktionen.
+   */
+  public function testUpdate8007UnpublishesExpiredPromotions(): void {
+    \Drupal::moduleHandler()->loadInclude('aeo_hub', 'install');
+    foreach ([83, 84, 85] as $nid) {
+      $this->createNode('promotion', 'Aktion ' . $nid, NULL, 100, $nid);
+    }
+
+    $sandbox = [];
+    $this->assertSame('Depubliziert: 83, 84.', aeo_hub_update_8007($sandbox));
+    $this->assertSame(1, $sandbox['#finished']);
+    $this->assertFalse(Node::load(83)->isPublished());
+    $this->assertFalse(Node::load(84)->isPublished());
+    $this->assertTrue(Node::load(85)->isPublished());
+
+    $sandbox = [];
+    $this->assertSame('Depubliziert: keine.', aeo_hub_update_8007($sandbox));
+    $this->assertSame(1, $sandbox['#finished']);
+  }
+
+  /**
+   * Update 8007 fasst Nodes eines anderen Typs nicht an.
+   */
+  public function testUpdate8007AbortsOnWrongBundle(): void {
+    \Drupal::moduleHandler()->loadInclude('aeo_hub', 'install');
+    $this->createNode('page', 'Keine Aktion', NULL, 100, 83);
+    $sandbox = [];
+    $this->expectException(\RuntimeException::class);
+    $this->expectExceptionMessage("update_8007: Node 83 ist 'page' statt 'promotion'.");
+    aeo_hub_update_8007($sandbox);
+  }
+
+  /**
    * Legt einen publizierten Node an.
    */
-  private function createNode(string $type, string $title, ?string $hub, int $created): Node {
+  private function createNode(string $type, string $title, ?string $hub, int $created, ?int $nid = NULL): Node {
     $node = Node::create([
+      'nid' => $nid,
       'type' => $type,
       'title' => $title,
       'status' => 1,
       'created' => $created,
       'field_hub_reference' => $hub,
     ]);
-    $node->save();
+    $node->enforceIsNew()->save();
     return $node;
   }
 
