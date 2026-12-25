@@ -69,10 +69,10 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
     $year = (int) $year_str;
     $month = (int) $month_str;
 
-    // Monatsanfang / Monatsende (ISO 8601, Drupal datetime storage format).
+    // Monatsanfang / Monatsende in Ortszeit, als UTC-Speicherwert.
     $days_in_month = (int) date('t', mktime(0, 0, 0, $month, 1, $year));
-    $month_start = sprintf('%04d-%02d-01T00:00:00', $year, $month);
-    $month_end = sprintf('%04d-%02d-%02dT23:59:59', $year, $month, $days_in_month);
+    $month_start = gmdate('Y-m-d\TH:i:s', (int) mktime(0, 0, 0, $month, 1, $year));
+    $month_end = gmdate('Y-m-d\TH:i:s', (int) mktime(23, 59, 59, $month, $days_in_month, $year));
 
     // Termine EINMAL holen (accessCheck(FALSE) — View-Permission regelt der
     // Route-Requirement, nicht die Entity-Query).
@@ -87,12 +87,10 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
     // Tages-Buckets (key = Tag im Monat, value = array von TeamerTermin).
     $buckets = [];
     foreach ($termine as $termin) {
-      $datum = (string) ($termin->get('datum')->value ?? '');
-      if ($datum === '') {
-        continue;
+      $day = $termin instanceof TeamerTermin ? $termin->formatLocal('datum', 'j') : '';
+      if ($day !== '') {
+        $buckets[(int) $day][] = $termin;
       }
-      $day = (int) date('j', strtotime($datum));
-      $buckets[$day][] = $termin;
     }
 
     // Monatsraster (Grid 7 Spalten Mo-So, Heute hervorgehoben).
@@ -207,17 +205,11 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
    * Baut eine Tabellen-Zeile fuer einen Termin (mit Anmelde-Button + Edit).
    */
   private function buildTerminRow(TeamerTermin $termin, int $uid, string $monat): array {
-    $datum = (string) ($termin->get('datum')->value ?? '');
-    $ende = (string) ($termin->get('ende')->value ?? '');
     $ort = (string) ($termin->get('ort')->value ?? '');
     $beschreibung = (string) ($termin->get('beschreibung')->value ?? '');
     $typ = $termin->getTyp() ?? 'meeting';
 
-    $datum_display = $datum !== '' ? date('d.m.Y', strtotime($datum)) : '-';
-    $uhrzeit = $datum !== '' ? date('H:i', strtotime($datum)) : '-';
-    if ($ende !== '') {
-      $uhrzeit .= ' - ' . date('H:i', strtotime($ende));
-    }
+    [$datum_display, $uhrzeit] = $this->formatZeitraum($termin);
     $beschreibung_kurz = mb_strlen($beschreibung) > 80
       ? mb_substr(strip_tags($beschreibung), 0, 80) . '…'
       : strip_tags($beschreibung);
@@ -258,6 +250,21 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
     return [
       'data' => $cells,
       'data-modal-id' => $termin->id(),
+    ];
+  }
+
+  /**
+   * Liefert Tag und Uhrzeit (mit Ende, falls gesetzt) in Ortszeit.
+   *
+   * @return array{string, string}
+   *   Datum und Uhrzeit fuer die Anzeige.
+   */
+  private function formatZeitraum(TeamerTermin $termin): array {
+    $uhrzeit = $termin->formatLocal('datum', 'H:i', '-');
+    $ende = $termin->formatLocal('ende', 'H:i');
+    return [
+      $termin->formatLocal('datum', 'd.m.Y', '-'),
+      $ende !== '' ? $uhrzeit . ' - ' . $ende : $uhrzeit,
     ];
   }
 
@@ -349,17 +356,11 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
    * Loeschen — letztere NUR bei update-/delete-Access).
    */
   private function buildTerminModal(TeamerTermin $termin, int $uid, string $monat): array {
-    $datum = (string) ($termin->get('datum')->value ?? '');
-    $ende = (string) ($termin->get('ende')->value ?? '');
     $ort = (string) ($termin->get('ort')->value ?? '');
     $beschreibung = (string) ($termin->get('beschreibung')->value ?? '');
     $typ = $termin->getTyp() ?? 'meeting';
 
-    $datum_display = $datum !== '' ? date('d.m.Y', strtotime($datum)) : '-';
-    $uhrzeit = $datum !== '' ? date('H:i', strtotime($datum)) : '-';
-    if ($ende !== '') {
-      $uhrzeit .= ' - ' . date('H:i', strtotime($ende));
-    }
+    [$datum_display, $uhrzeit] = $this->formatZeitraum($termin);
 
     $typ_labels = ['meeting' => 'Meeting', 'event' => 'Event', 'deadline' => 'Deadline'];
     $typ_label = $typ_labels[$typ] ?? ucfirst($typ);

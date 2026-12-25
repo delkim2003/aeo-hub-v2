@@ -8,6 +8,8 @@
       <exclude>web/modules/custom/aeo_hub/tests/src/Kernel</exclude>
       <exclude>web/modules/custom/aeo_multihub/tests/src/Kernel</exclude>
       <exclude>web/modules/custom/aeo_challenges/tests/src/Kernel</exclude>
+      <exclude>web/modules/custom/aeo_analytics/tests/src/Kernel</exclude>
+      <exclude>web/modules/custom/aeo_teamer_terms/tests/src/Kernel</exclude>
     </testsuite>
     <testsuite name="kernel">
       <!-- Kernel-Tests: Service-Smokes (P0.4). ACHTUNG: suffix Test.php matched

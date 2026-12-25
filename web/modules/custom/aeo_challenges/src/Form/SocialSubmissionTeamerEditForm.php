@@ -29,13 +29,6 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
   private LoggerInterface $logger;
 
   /**
-   * The social submission to revise.
-   *
-   * @var \Drupal\aeo_challenges\Entity\TeamSocialSubmission|null
-   */
-  private ?TeamSocialSubmission $submission = NULL;
-
-  /**
    * Constructs a SocialSubmissionTeamerEditForm.
    */
   public function __construct(
@@ -89,43 +82,33 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
    * fremde Einreichungen — kein Existenz-Orakel.
    */
   public function buildForm(array $form, FormStateInterface $form_state, $team_social_submission = NULL): array {
-    $this->submission = NULL;
     // Formular zeigt Nutzerdaten: Render-Cache pro User trennen (Cache-Leak-Schutz).
     $form['#cache'] = ['contexts' => ['user']];
-    if ($team_social_submission !== NULL && $team_social_submission !== '') {
-      $storage = $this->entityTypeManager->getStorage('team_social_submission');
-      $loaded = $storage->load((int) $team_social_submission);
-      $this->submission = $loaded instanceof TeamSocialSubmission ? $loaded : NULL;
-    }
-
-    if (!$this->submission) {
-      $this->messenger()->addError($this->t('Einreichung nicht gefunden.'));
-      return $this->buildUnavailableForm($form);
-    }
-
-    $userId = (int) $this->currentUser()->id();
-    if ((int) $this->submission->get('user_id')->value !== $userId) {
-      // Identische Meldung wie bei nicht existierender ID: kein
+    $submission = $this->loadOwnSubmission((int) $team_social_submission);
+    if ($submission === NULL) {
+      // Identische Meldung fuer fremde und nicht existierende IDs: kein
       // Existenz-Orakel ueber ID-Proben.
       $this->messenger()->addError($this->t('Einreichung nicht gefunden.'));
-      $this->submission = NULL;
       return $this->buildUnavailableForm($form);
     }
 
-    if ((string) $this->submission->get('status')->value !== 'rejected') {
+    if ((string) $submission->get('status')->value !== 'rejected') {
       $this->messenger()->addError($this->t('Diese Einreichung kann nicht nachgebessert werden (Status: @status).', [
-        '@status' => $this->submission->get('status')->value,
+        '@status' => $submission->get('status')->value,
       ]));
-      $this->submission = NULL;
       return $this->buildUnavailableForm($form);
     }
+
+    // Nur die ID merken: Nach einem Upload kommt das Formular aus dem Cache,
+    // private Eigenschaften des Formular-Objekts sind dann leer.
+    $form_state->set('submission_id', (int) $submission->id());
 
     $form['text'] = [
       '#type' => 'textarea',
       '#title' => $this->t('Text'),
       '#maxlength' => 500,
       '#rows' => 4,
-      '#default_value' => (string) $this->submission->get('text')->value,
+      '#default_value' => (string) $submission->get('text')->value,
     ];
 
     $form['images'] = [
@@ -139,7 +122,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
         'FileSizeLimit' => ['fileLimit' => 10 * 1024 * 1024],
         'FileIsImage' => [],
       ],
-      '#default_value' => array_values(array_map(static fn ($item): int => (int) $item->get('target_id')->getValue(), iterator_to_array($this->submission->get('images')))),
+      '#default_value' => array_values(array_map(static fn ($item): int => (int) $item->get('target_id')->getValue(), iterator_to_array($submission->get('images')))),
     ];
 
     $form['video'] = [
@@ -151,7 +134,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
         'FileExtension' => ['extensions' => 'mp4 mov'],
         'FileSizeLimit' => ['fileLimit' => 100 * 1024 * 1024],
       ],
-      '#default_value' => array_values(array_map(static fn ($item): int => (int) $item->get('target_id')->getValue(), iterator_to_array($this->submission->get('video')))),
+      '#default_value' => array_values(array_map(static fn ($item): int => (int) $item->get('target_id')->getValue(), iterator_to_array($submission->get('video')))),
     ];
 
     // PATCH-2026-10-15-026: "Auswahl entfernen" ohne Core-Ajax senden
@@ -187,12 +170,14 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
-    if ($this->submission === NULL) {
+    $submission = $this->loadOwnSubmission((int) $form_state->get('submission_id'));
+    if ($submission === NULL) {
+      $this->messenger()->addError($this->t('Deine Änderungen wurden nicht gespeichert: Einreichung nicht gefunden. Bitte öffne „Nachbessern“ erneut.'));
       $form_state->setRedirect('aeo_challenges.teamer_submissions');
       return;
     }
 
-    $id = (int) $this->submission->id();
+    $id = (int) $submission->id();
     $now = \Drupal::time()->getRequestTime();
 
     // Atomarer Gate-Update: Nur wenn die Einreichung aktuell noch 'rejected'
@@ -264,6 +249,17 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
 
     $this->messenger()->addStatus($this->t('Einreichung wurde nachgebessert.'));
     $form_state->setRedirect('aeo_challenges.teamer_submissions');
+  }
+
+  /**
+   * Laedt eine Einreichung, wenn sie dem aktuellen Teamer gehoert.
+   */
+  private function loadOwnSubmission(int $id): ?TeamSocialSubmission {
+    $submission = $id > 0 ? $this->entityTypeManager->getStorage('team_social_submission')->load($id) : NULL;
+    if (!$submission instanceof TeamSocialSubmission) {
+      return NULL;
+    }
+    return (int) $submission->get('user_id')->value === (int) $this->currentUser()->id() ? $submission : NULL;
   }
 
   /**

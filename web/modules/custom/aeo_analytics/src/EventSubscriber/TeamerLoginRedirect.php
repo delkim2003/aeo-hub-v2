@@ -40,6 +40,13 @@ final class TeamerLoginRedirect implements EventSubscriberInterface {
       return;
     }
 
+    // Passwort-Formular nach einem Einmal-Link nie abfangen: Der Link gilt nur
+    // einmal, danach kaeme der Teamer nicht mehr an das Formular.
+    if ($event->getRequest()->query->has('pass-reset-token')) {
+      $session->remove($sessionKey);
+      return;
+    }
+
     $path = $event->getRequest()->getPathInfo();
     if ($path === '/admin/teamer' || $path === '/admin/aeo/dashboard') {
       $session->remove($sessionKey);

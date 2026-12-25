@@ -11,7 +11,6 @@ use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Block\BlockBase;
-use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Url;
@@ -39,7 +38,6 @@ final class NextTermineBlock extends BlockBase implements ContainerFactoryPlugin
     $plugin_id,
     $plugin_definition,
     private readonly CsrfTokenGenerator $csrfToken,
-    private readonly DateFormatterInterface $dateFormatter,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }
@@ -53,7 +51,6 @@ final class NextTermineBlock extends BlockBase implements ContainerFactoryPlugin
       $plugin_id,
       $plugin_definition,
       $container->get('csrf_token'),
-      $container->get('date.formatter'),
     );
   }
 
@@ -68,7 +65,8 @@ final class NextTermineBlock extends BlockBase implements ContainerFactoryPlugin
    * {@inheritdoc}
    */
   public function build(): array {
-    $now = date('Y-m-d\TH:i:s', \Drupal::time()->getRequestTime());
+    // Die Termine sind in UTC gespeichert.
+    $now = gmdate('Y-m-d\TH:i:s', \Drupal::time()->getRequestTime());
     $storage = \Drupal::entityTypeManager()->getStorage('teamer_termin');
     $ids = $storage->getQuery()
       ->accessCheck(TRUE)
@@ -92,13 +90,12 @@ final class NextTermineBlock extends BlockBase implements ContainerFactoryPlugin
       if (!$termin instanceof TeamerTermin) {
         continue;
       }
-      $datum = (string) ($termin->get('datum')->value ?? '');
       $ort = (string) ($termin->get('ort')->value ?? '');
       $typ = $termin->getTyp() ?? 'meeting';
       $typ_label = $typ_labels[$typ] ?? ucfirst($typ);
 
-      $datum_display = $datum !== '' ? $this->dateFormatter->format(strtotime($datum), 'custom', 'd.m.Y') : '-';
-      $uhrzeit = $datum !== '' ? $this->dateFormatter->format(strtotime($datum), 'custom', 'H:i') : '-';
+      $datum_display = $termin->formatLocal('datum', 'd.m.Y', '-');
+      $uhrzeit = $termin->formatLocal('datum', 'H:i', '-');
 
       $anmelde_html = $this->buildAnmeldeButton($termin, $uid);
       $count = $termin->teilnehmerCount();

@@ -288,6 +288,74 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
   }
 
   /**
+   * Prueft, ob die Challenge gerade laeuft und Beitraege annimmt.
+   *
+   * @param int $now
+   *   Der Zeitpunkt der Pruefung.
+   */
+  public function isRunning(int $now): bool {
+    return $this->get('status')->value === 'active' && $this->hasStarted($now) && !$this->hasEnded($now);
+  }
+
+  /**
+   * Prueft, ob der Starttag erreicht ist (ohne Startdatum immer).
+   *
+   * @param int $now
+   *   Der Zeitpunkt der Pruefung.
+   */
+  public function hasStarted(int $now): bool {
+    $start = $this->dayBoundary('start_date', '00:00:00');
+    return $start === NULL || $now >= $start;
+  }
+
+  /**
+   * Prueft, ob der letzte Tag vorbei ist (ohne Enddatum nie).
+   *
+   * Der Endtag zaehlt bis 23:59:59 Uhr mit.
+   *
+   * @param int $now
+   *   Der Zeitpunkt der Pruefung.
+   */
+  public function hasEnded(int $now): bool {
+    $end = $this->dayBoundary('end_date', '23:59:59');
+    return $end !== NULL && $now > $end;
+  }
+
+  /**
+   * Prueft, ob ein Content-Typ zaehlt (ohne Angabe zaehlen alle).
+   *
+   * @param string $type
+   *   Der Content-Typ, zum Beispiel 'blog'.
+   */
+  public function acceptsContentType(string $type): bool {
+    $types = mb_strtolower(trim((string) $this->get('content_types')->value));
+    return $types === '' || in_array(mb_strtolower($type), array_map('trim', explode(',', $types)), TRUE);
+  }
+
+  /**
+   * Rechnet ein Datumsfeld in einen Zeitstempel um.
+   *
+   * Die Felder enthalten reine Tage (JJJJ-MM-TT). Sie gelten in der Zeitzone
+   * der Website, damit fuer alle Teamer und den Cron derselbe Tag gilt.
+   */
+  private function dayBoundary(string $field, string $time): ?int {
+    $value = (string) $this->get($field)->value;
+    if ($value === '') {
+      return NULL;
+    }
+    // Altbestand: Zeitstempel statt Datum.
+    if (is_numeric($value)) {
+      return (int) $value;
+    }
+    $timezone = (string) \Drupal::config('system.date')->get('timezone.default');
+    $date = new \DateTimeImmutable(
+      substr($value, 0, 10) . ' ' . $time,
+      new \DateTimeZone($timezone !== '' ? $timezone : date_default_timezone_get()),
+    );
+    return $date->getTimestamp();
+  }
+
+  /**
    * {@inheritdoc}
    */
   public function getOwnerId(): ?int {

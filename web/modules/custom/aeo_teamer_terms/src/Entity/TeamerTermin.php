@@ -8,6 +8,7 @@ use Drupal\Core\Entity\ContentEntityBase;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
+use Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface;
 use Drupal\Core\Entity\EntityChangedTrait;
 use Drupal\user\EntityOwnerInterface;
 use Drupal\user\EntityOwnerTrait;
@@ -308,6 +309,19 @@ final class TeamerTermin extends ContentEntityBase implements TeamerTerminInterf
       $delta++;
     }
     return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function formatLocal(string $field, string $format, string $empty = ''): string {
+    $value = (string) $this->get($field)->value;
+    if ($value === '') {
+      return $empty;
+    }
+    return (new \DateTimeImmutable($value, new \DateTimeZone(DateTimeItemInterface::STORAGE_TIMEZONE)))
+      ->setTimezone(new \DateTimeZone(date_default_timezone_get()))
+      ->format($format);
   }
 
   /**

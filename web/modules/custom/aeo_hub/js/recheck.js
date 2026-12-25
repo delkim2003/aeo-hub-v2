@@ -288,8 +288,9 @@
    * Sammelt alle Textknoten, findet die betroffenen und ersetzt deren Text.
    */
   function replacePlainTextInHtml(html, offset, length, replacement) {
-    var div = document.createElement('div');
-    div.innerHTML = html;
+    // DOMParser statt innerHTML: im inerten Dokument laufen keine Event-Handler
+    // (z. B. onerror) aus fremden Texten.
+    var div = new DOMParser().parseFromString(html, 'text/html').body;
 
     var textNodes = [];
     collectTextNodes(div, textNodes);
