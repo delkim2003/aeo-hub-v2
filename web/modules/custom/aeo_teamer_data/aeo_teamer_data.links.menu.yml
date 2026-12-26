@@ -1,0 +1,5 @@
+aeo_teamer_data.overview:
+  title: 'Teamer-Daten'
+  route_name: aeo_teamer_data.overview
+  parent: system.admin
+  weight: -3
