@@ -9,6 +9,7 @@ module:
   aeo_hub: 0
   aeo_multihub: 0
   aeo_sov: 0
+  aeo_teamer_data: 0
   aeo_teamer_terms: 0
   ai: 0
   ai_ckeditor: 0
