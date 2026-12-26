@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Empfaenger fuer das statische Teamer-Bewerbungsformular.
+ * Empfaenger fuer das statische Teamer-Datenformular.
  */
 
 declare(strict_types=1);
@@ -42,9 +42,9 @@ function teamer_error(string $message): void
         . '<body>' . "\n"
         . '<header><div class="inner"><h1>Watercraft Teamer-Programm</h1></div></header>' . "\n"
         . '<main><div class="card">' . "\n"
-        . '<h2>Deine Bewerbung konnte nicht gesendet werden</h2>' . "\n"
+        . '<h2>Deine Daten konnten nicht gesendet werden</h2>' . "\n"
         . '<p>' . $safeMessage . '</p>' . "\n"
-        . '<a class="btn" href="index.html">Zurück zur Bewerbung</a>' . "\n"
+        . '<a class="btn" href="index.html">Zurück zum Formular</a>' . "\n"
         . '</div></main>' . "\n"
         . '<footer><div class="inner">'
         . '<a href="https://www.watercraft-fishing.com/impressum" target="_blank" rel="noopener">Impressum</a>'
@@ -67,7 +67,7 @@ if (stripos($contentType, 'application/x-www-form-urlencoded') !== 0) {
 }
 
 if (($_COOKIE['teamer_form'] ?? '') !== '1') {
-    teamer_error('Deine Sitzung konnte nicht bestätigt werden. Bitte stelle sicher, dass JavaScript aktiviert ist, lade die Bewerbungsseite neu und sende das Formular erneut.');
+    teamer_error('Deine Sitzung konnte nicht bestätigt werden. Bitte stelle sicher, dass JavaScript aktiviert ist, lade die Seite neu und sende das Formular erneut.');
 }
 
 $name = isset($_POST['name']) && is_string($_POST['name']) ? trim($_POST['name']) : '';
@@ -113,12 +113,12 @@ if ($json === false) {
 
 $dataDir = dirname(TEAMER_DATA_FILE);
 if (!is_dir($dataDir) && !mkdir($dataDir, 0750, true) && !is_dir($dataDir)) {
-    teamer_error('Interner Fehler beim Speichern der Bewerbung. Bitte versuche es später erneut.');
+    teamer_error('Interner Fehler beim Speichern deiner Daten. Bitte versuche es später erneut.');
 }
 
 $written = @file_put_contents(TEAMER_DATA_FILE, $json . "\n", FILE_APPEND | LOCK_EX);
 if ($written === false) {
-    teamer_error('Interner Fehler beim Speichern der Bewerbung. Bitte versuche es später erneut.');
+    teamer_error('Interner Fehler beim Speichern deiner Daten. Bitte versuche es später erneut.');
 }
 
 header('Location: danke.html', true, 303);
