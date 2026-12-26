@@ -1,0 +1,3 @@
+services:
+  aeo_teamer_data.store:
+    class: Drupal\aeo_teamer_data\TeamerDataStore

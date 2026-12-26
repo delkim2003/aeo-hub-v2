@@ -1,0 +1,19 @@
+aeo_teamer_data.overview:
+  path: '/admin/teamer-daten'
+  defaults:
+    _controller: '\Drupal\aeo_teamer_data\Controller\TeamerDataController::dashboard'
+    _title: 'Teamer-Daten'
+  requirements:
+    _permission: 'access teamer dashboard'
+  options:
+    _admin_route: TRUE
+
+aeo_teamer_data.export:
+  path: '/admin/teamer-daten/export'
+  defaults:
+    _controller: '\Drupal\aeo_teamer_data\Controller\TeamerDataController::export'
+    _title: 'Teamer-Daten CSV-Export'
+  requirements:
+    _permission: 'access teamer dashboard'
+  options:
+    _admin_route: TRUE
