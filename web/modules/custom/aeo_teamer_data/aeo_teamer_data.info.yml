@@ -1,0 +1,5 @@
+name: 'AEO Teamer Data'
+type: module
+description: 'Admin-Seite zum Einsehen und Verwalten gesammelter Teamer-Daten.'
+core_version_requirement: ^11
+package: AEO

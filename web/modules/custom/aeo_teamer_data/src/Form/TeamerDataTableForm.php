@@ -1,0 +1,158 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\aeo_teamer_data\Form;
+
+use Drupal\aeo_teamer_data\TeamerDataStore;
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Form\FormBase;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Markup;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+
+/**
+ * Tabelle der Teamer-Eintraege mit Status-Umschalt-Buttons.
+ */
+final class TeamerDataTableForm extends FormBase {
+
+  /**
+   * Constructs a TeamerDataTableForm.
+   *
+   * @param \Drupal\aeo_teamer_data\TeamerDataStore $store
+   *   Der Teamer-Daten-Store.
+   */
+  public function __construct(
+    private readonly TeamerDataStore $store,
+  ) {}
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container): self {
+    return new self(
+      $container->get('aeo_teamer_data.store'),
+    );
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getFormId(): string {
+    return 'aeo_teamer_data_table_form';
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * @param array<mixed> $form
+   *   Das Formular-Render-Array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   Der Formularzustand.
+   *
+   * @return array<string, mixed>
+   *   Das erweiterte Formular-Render-Array.
+   */
+  public function buildForm(array $form, FormStateInterface $form_state): array {
+    $entries = $this->store->getEntries();
+    if ($entries === []) {
+      $form['empty'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t('Noch keine Daten eingegangen.'),
+      ];
+      return $form;
+    }
+
+    $rows = [];
+    foreach ($entries as $index => $entry) {
+      $done = $entry['status'] === 'abgearbeitet';
+      $label = $done ? 'Abgearbeitet' : 'Offen';
+      $class = $done ? 'aeo-status--done' : 'aeo-status--open';
+      $status_markup = Markup::create(
+        '<span class="aeo-status ' . $class . '">'
+        . Html::escape($label) . '</span>'
+      );
+
+      $rows[] = [
+        Html::escape($this->formatZeit($entry['zeit'])),
+        Html::escape($entry['name']),
+        Html::escape($entry['email']),
+        $status_markup,
+        [
+          'data' => [
+            '#type' => 'submit',
+            '#name' => 'toggle_' . $index,
+            '#value' => $done ? 'Als offen markieren' : 'Als abgearbeitet markieren',
+            '#email' => $entry['email'],
+            '#button_type' => 'secondary',
+          ],
+        ],
+      ];
+    }
+
+    $form['table'] = [
+      '#type' => 'table',
+      '#header' => [
+        $this->t('Eingegangen'),
+        $this->t('Name'),
+        $this->t('E-Mail'),
+        $this->t('Status'),
+        $this->t('Aktion'),
+      ],
+      '#rows' => $rows,
+      '#empty' => $this->t('Noch keine Daten eingegangen.'),
+    ];
+
+    return $form;
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * @param array<mixed> $form
+   *   Das Formular-Render-Array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   Der Formularzustand.
+   */
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
+    $trigger = $form_state->getTriggeringElement();
+    $email = is_array($trigger) ? (string) ($trigger['#email'] ?? '') : '';
+    if ($email === '' || !$this->store->hasEntryEmail($email)) {
+      $this->messenger()->addError($this->t('Eintrag nicht gefunden.'));
+      $form_state->setRedirect('aeo_teamer_data.overview');
+      return;
+    }
+
+    $new_done = $this->store->toggleStatus($email);
+    $this->messenger()->addStatus($this->t('Status für @email auf „@status“ gesetzt.', [
+      '@email' => $email,
+      '@status' => $new_done ? 'Abgearbeitet' : 'Offen',
+    ]));
+    $form_state->setRedirect('aeo_teamer_data.overview');
+  }
+
+  /**
+   * Formatiert einen ISO-Zeitstempel in Wiener Ortszeit.
+   *
+   * @param string $value
+   *   ISO-8601-Zeitstempel.
+   *
+   * @return string
+   *   Formatierter Zeitpunkt oder der Rohwert bei ungueltiger Eingabe.
+   */
+  private function formatZeit(string $value): string {
+    if ($value === '') {
+      return '';
+    }
+    try {
+      $dt = new \DateTimeImmutable($value);
+      return $dt->setTimezone(new \DateTimeZone('Europe/Vienna'))
+        ->format('d.m.Y H:i');
+    }
+    catch (\Exception) {
+      return $value;
+    }
+  }
+
+}
