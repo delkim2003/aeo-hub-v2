@@ -128,6 +128,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
         '#cache' => ['contexts' => ['user']],
         '#prefix' => '<div class="teamer-challenges">',
         '#suffix' => '</div>',
+        'blog_link' => $this->blogCreateLink(),
         'rules_link' => $this->rulesLink(),
         'credits_link' => $this->creditsLink(),
         'social_submissions' => $this->socialSubmissionLinks(),
@@ -202,6 +203,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       '#cache' => ['contexts' => ['user']],
       '#prefix' => '<div class="teamer-challenges">',
       '#suffix' => '</div>',
+      'blog_link' => $this->blogCreateLink(),
       'rules_link' => $this->rulesLink(),
       'credits_link' => $this->creditsLink(),
       'social_submissions' => $this->socialSubmissionLinks(),
@@ -535,6 +537,22 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       '#tag' => 'p',
       '#attributes' => ['class' => ['teamer-challenges__credits-link']],
       '#value' => '<a href="' . $url->toString() . '">' . $this->t('Meine Credits') . '</a>',
+    ];
+  }
+
+  /**
+   * Builds the "Blog-Beitrag schreiben" CTA for the challenge link row.
+   *
+   * @return array<string, mixed>
+   *   A render array.
+   */
+  private function blogCreateLink(): array {
+    $url = Url::fromRoute('node.add', ['node_type' => 'blog']);
+    return [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#attributes' => ['class' => ['teamer-challenges__blog-link']],
+      '#value' => '<a href="' . $url->toString() . '"><strong>' . $this->t('Blog-Beitrag schreiben') . '</strong></a>',
     ];
   }
 
