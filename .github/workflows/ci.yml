@@ -70,7 +70,12 @@ jobs:
 
       # Composer Audit + Validate
       - name: composer validate
-        run: composer validate --strict
+        # Ohne --strict: der Security-Fix masterminds/html5 "2.14.0 as 2.12.99"
+        # ist ein Inline-Alias (Pflicht-Exaktversion, core-recommended pinnt
+        # ~2.12.0) und erzeugt zwingend eine Stil-Warnung. Schema- und
+        # Lock-Fehler schlagen auch ohne --strict fehl; Security laeuft ueber
+        # das harte composer-audit-Gate direkt danach.
+        run: composer validate
       # Audit mit 3 Versuchen: Repo-Rate-Limits/Timeouts sollen keinen False-RED
       # erzeugen (Netzwerk-Fehler != Code-Fehler), ein echtes Advisory schlaegt
       # trotzdem nach 3 Versuchen durch.
