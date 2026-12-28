@@ -1,0 +1,4 @@
+administer teamer data:
+  title: 'Teamer-Anmeldungen verwalten'
+  description: 'Anmeldedaten einsehen, Status setzen und als CSV exportieren.'
+  restrict access: true
