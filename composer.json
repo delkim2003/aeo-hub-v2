@@ -61,7 +61,7 @@
         "phpmailer/phpmailer": "^7.4",
         "masterminds/html5": "2.14.0 as 2.12.99",
         "drupal/twig_tweak": "^3.4",
-        "drush/drush": "^13.7",
+        "drush/drush": "^15.0",
         "predis/predis": "^3.5",
         "twig/twig": "^3.32.1"
     },
