@@ -17,3 +17,12 @@ aeo_teamer_data.export:
     _permission: 'access teamer dashboard'
   options:
     _admin_route: TRUE
+
+teamer_anmeldung.submit:
+  path: '/teamer-anmeldung/submit'
+  defaults:
+    _controller: '\Drupal\aeo_teamer_data\Controller\TeamerSubmitController::submit'
+  requirements:
+    _access: 'TRUE'
+  methods:
+    - POST

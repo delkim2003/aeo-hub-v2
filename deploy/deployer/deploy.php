@@ -38,6 +38,9 @@ set('default_stage', 'production');
 
 set('shared_dirs', [
     'watercrafthub/pub',
+    // Teamer-Bewerbungen: persistent ueber Deploys hinweg (data/ ist gitignored,
+    // ein frisches Release wuerde Eintraege sonst verlieren).
+    'watercrafthub/teamer-anmeldung/data',
 ]);
 
 set('shared_files', [
@@ -117,7 +120,7 @@ task('deploy:update_code', function () {
     // Config-Trio + pub/ NICHT hochladen: deploy:shared verlinkt sie aus shared/.
     runLocally(
         "rsync -rlptD --no-links -e 'ssh -p {$port}' "
-        . "--exclude 'pub/' --exclude 'sites/default/settings.php' "
+        . "--exclude 'pub/' --exclude 'teamer-anmeldung/data/' --exclude 'sites/default/settings.php' "
         . "--exclude 'sites/default/services.yml' --exclude 'sites/default/.env' "
         . escapeshellarg("{$buildPath}/web/")
         . " "
@@ -762,7 +765,7 @@ task('deploy:failed', function () {
         run("rm -rf {$releasePath}");
     writeln("deploy:failed — partielles Release entfernt: {$releasePath}");
     }
-    // Lock auf jeden Fall entfernen
+    // Lock auf jeden Fall entfernen.
     run("rm -f {$deployPath}/.dep/deploy.lock");
     audit_line(is_file(sys_get_temp_dir() . '/aeo_rolled_back') ? 'rolled_back' : 'failed');
 })->desc('Cleanup nach Fehlschlag: partielles Release löschen (nie das aktive!)');

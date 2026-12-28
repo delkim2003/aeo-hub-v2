@@ -201,6 +201,35 @@ final class TeamerDataStore {
   }
 
   /**
+   * Haengt einen neuen Eintrag an bewerbungen.jsonl an.
+   *
+   * @param array<string, mixed> $entry
+   *   Zu speichernder Eintrag (zeit, name, email).
+   *
+   * @throws \RuntimeException
+   *   Wenn der Eintrag nicht serialisiert oder geschrieben werden kann.
+   */
+  public function appendEntry(array $entry): void {
+    $json = json_encode(
+      $entry,
+      JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+    );
+    if ($json === FALSE) {
+      throw new \RuntimeException('Eintrag konnte nicht serialisiert werden.');
+    }
+
+    $this->ensureDataDir();
+    $written = @file_put_contents(
+      $this->getBewerbungenPath(),
+      $json . "\n",
+      FILE_APPEND | LOCK_EX
+    );
+    if ($written === FALSE) {
+      throw new \RuntimeException('Eintrag konnte nicht geschrieben werden.');
+    }
+  }
+
+  /**
    * Liest die JSONL-Bewerbungsdatei ein.
    *
    * @return array<int, array<string, mixed>>
@@ -268,6 +297,11 @@ final class TeamerDataStore {
     if (!is_dir($this->dataDir) && !@mkdir($this->dataDir, 0775, TRUE)
       && !is_dir($this->dataDir)) {
       throw new \RuntimeException('Datenverzeichnis konnte nicht angelegt werden.');
+    }
+
+    $htaccess = $this->dataDir . '/.htaccess';
+    if (!is_file($htaccess)) {
+      @file_put_contents($htaccess, "Require all denied\n");
     }
   }
 
