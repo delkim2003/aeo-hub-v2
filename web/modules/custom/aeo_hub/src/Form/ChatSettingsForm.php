@@ -17,11 +17,27 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 final class ChatSettingsForm extends ConfigFormBase {
 
+  /**
+   * The chat budget service.
+   *
+   * @var \Drupal\aeo_hub\Service\ChatBudgetServiceInterface
+   */
+  protected ChatBudgetServiceInterface $chatBudget;
+
+  /**
+   * The LLM client.
+   *
+   * @var \Drupal\aeo_hub\Service\LlmClientInterface
+   */
+  protected LlmClientInterface $llmClient;
+
   public function __construct(
-    private readonly ChatBudgetServiceInterface $chatBudget,
-    private readonly LlmClientInterface $llmClient,
+    ChatBudgetServiceInterface $chatBudget,
+    LlmClientInterface $llmClient,
     LoggerChannelFactoryInterface $logger_factory,
   ) {
+    $this->chatBudget = $chatBudget;
+    $this->llmClient = $llmClient;
     $this->loggerFactory = $logger_factory;
   }
 

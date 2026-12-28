@@ -17,14 +17,26 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 final class TeamerDataTableForm extends FormBase {
 
   /**
+   * Der Teamer-Daten-Store.
+   *
+   * Bewusst KEIN readonly: FormBase serialisiert ueber die
+   * DependencySerializationTrait, die nur protected Properties sieht. Ein
+   * readonly Property waere nach dem Unserialisieren nicht wieder
+   * beschreibbar und bliebe uninitialisiert.
+   *
+   * @var \Drupal\aeo_teamer_data\TeamerDataStore
+   */
+  protected TeamerDataStore $store;
+
+  /**
    * Constructs a TeamerDataTableForm.
    *
    * @param \Drupal\aeo_teamer_data\TeamerDataStore $store
    *   Der Teamer-Daten-Store.
    */
-  public function __construct(
-    private readonly TeamerDataStore $store,
-  ) {}
+  public function __construct(TeamerDataStore $store) {
+    $this->store = $store;
+  }
 
   /**
    * {@inheritdoc}
@@ -55,41 +67,6 @@ final class TeamerDataTableForm extends FormBase {
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $entries = $this->store->getEntries();
-    if ($entries === []) {
-      $form['empty'] = [
-        '#type' => 'html_tag',
-        '#tag' => 'p',
-        '#value' => $this->t('Noch keine Daten eingegangen.'),
-      ];
-      return $form;
-    }
-
-    $rows = [];
-    foreach ($entries as $index => $entry) {
-      $done = $entry['status'] === 'abgearbeitet';
-      $label = $done ? 'Abgearbeitet' : 'Offen';
-      $class = $done ? 'aeo-status--done' : 'aeo-status--open';
-      $status_markup = Markup::create(
-        '<span class="aeo-status ' . $class . '">'
-        . Html::escape($label) . '</span>'
-      );
-
-      $rows[] = [
-        Html::escape($this->formatZeit($entry['zeit'])),
-        Html::escape($entry['name']),
-        Html::escape($entry['email']),
-        $status_markup,
-        [
-          'data' => [
-            '#type' => 'submit',
-            '#name' => 'toggle_' . $index,
-            '#value' => $done ? 'Als offen markieren' : 'Als abgearbeitet markieren',
-            '#email' => $entry['email'],
-            '#button_type' => 'secondary',
-          ],
-        ],
-      ];
-    }
 
     $form['table'] = [
       '#type' => 'table',
@@ -100,9 +77,38 @@ final class TeamerDataTableForm extends FormBase {
         $this->t('Status'),
         $this->t('Aktion'),
       ],
-      '#rows' => $rows,
       '#empty' => $this->t('Noch keine Daten eingegangen.'),
     ];
+
+    foreach ($entries as $index => $entry) {
+      $done = $entry['status'] === 'abgearbeitet';
+      $label = $done ? 'Abgearbeitet' : 'Offen';
+      $class = $done ? 'aeo-status--done' : 'aeo-status--open';
+      $status_markup = Markup::create(
+        '<span class="aeo-status ' . $class . '">'
+        . Html::escape($label) . '</span>'
+      );
+
+      $form['table'][$index]['zeit'] = [
+        '#markup' => Html::escape($this->formatZeit($entry['zeit'])),
+      ];
+      $form['table'][$index]['name'] = [
+        '#markup' => Html::escape($entry['name']),
+      ];
+      $form['table'][$index]['email'] = [
+        '#markup' => Html::escape($entry['email']),
+      ];
+      $form['table'][$index]['status'] = [
+        '#markup' => $status_markup,
+      ];
+      $form['table'][$index]['action'] = [
+        '#type' => 'submit',
+        '#name' => 'toggle_' . $index,
+        '#value' => $done ? 'Als offen markieren' : 'Als abgearbeitet markieren',
+        '#email' => $entry['email'],
+        '#button_type' => 'secondary',
+      ];
+    }
 
     return $form;
   }

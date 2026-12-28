@@ -17,12 +17,20 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 final class SettingsForm extends ConfigFormBase {
 
+  /**
+   * The LLM credentials resolver.
+   *
+   * @var \Drupal\aeo_hub\Service\LlmCredentials
+   */
+  protected LlmCredentials $credentials;
+
   public function __construct(
     ConfigFactoryInterface $config_factory,
     TypedConfigManagerInterface $typedConfigManager,
-    private readonly LlmCredentials $credentials,
+    LlmCredentials $credentials,
   ) {
     parent::__construct($config_factory, $typedConfigManager);
+    $this->credentials = $credentials;
   }
 
   /**

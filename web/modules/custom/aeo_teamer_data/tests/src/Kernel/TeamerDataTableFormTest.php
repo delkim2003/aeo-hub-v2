@@ -1,0 +1,164 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\aeo_teamer_data\Kernel;
+
+use Drupal\aeo_teamer_data\Form\TeamerDataTableForm;
+use Drupal\aeo_teamer_data\TeamerDataStore;
+use Drupal\Core\Form\FormState;
+use Drupal\KernelTests\KernelTestBase;
+use Symfony\Component\HttpFoundation\Request;
+
+/**
+ * Kernel-Tests fuer das TeamerDataTableForm.
+ *
+ * Prueft die beiden Regressionen am Umschalt-Formular:
+ * 1. Das Form-Objekt uebersteht die Form-Cache-Serialisierung.
+ * 2. Die Toggle-Buttons sind echte FAPI-Elemente und loesen submitForm aus.
+ *
+ * @group aeo_teamer_data
+ */
+final class TeamerDataTableFormTest extends KernelTestBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = ['system', 'user', 'aeo_teamer_data'];
+
+  /**
+   * Temporaires Datenverzeichnis.
+   */
+  private string $dataDir;
+
+  /**
+   * Zu testender Store.
+   */
+  private TeamerDataStore $store;
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    $this->dataDir = sys_get_temp_dir()
+      . '/aeo_teamer_table_test_' . bin2hex(random_bytes(8));
+    mkdir($this->dataDir, 0777, TRUE);
+    $this->store = new TeamerDataStore($this->dataDir);
+    $this->container->set('aeo_teamer_data.store', $this->store);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function tearDown(): void {
+    if (is_dir($this->dataDir)) {
+      $this->removeTree($this->dataDir);
+    }
+    parent::tearDown();
+  }
+
+  /**
+   * Das Form-Objekt uebersteht eine Form-Cache-Serialisierung.
+   *
+   * Vor dem Fix fiel das private readonly Store-Property bei der
+   * Serialisierung weg und war nach dem Unserialisieren uninitialisiert.
+   */
+  public function testFormSurvivesFormCacheSerialization(): void {
+    $this->store->appendEntry([
+      'zeit' => '2026-05-01T10:00:00+02:00',
+      'name' => 'Serie Eintrag',
+      'email' => 'serie@example.com',
+    ]);
+
+    $form_builder = $this->container->get('form_builder');
+    $form_state = new FormState();
+    $form_builder->buildForm(TeamerDataTableForm::class, $form_state);
+
+    $cacheable = $form_state->getCacheableArray();
+    $restored = unserialize(serialize($cacheable), ['allowed_classes' => [TeamerDataTableForm::class]]);
+    $this->assertIsArray($restored);
+
+    $object = $restored['build_info']['callback_object'];
+    $this->assertInstanceOf(TeamerDataTableForm::class, $object);
+
+    $rebuilt = $object->buildForm([], new FormState());
+    $this->assertArrayHasKey('table', $rebuilt);
+    $this->assertArrayHasKey(0, $rebuilt['table']);
+    $this->assertSame('submit', $rebuilt['table'][0]['action']['#type']);
+  }
+
+  /**
+   * Der Toggle-Button ist ein echtes FAPI-Element und loest submitForm aus.
+   */
+  public function testToggleButtonTriggersSubmit(): void {
+    $this->store->appendEntry([
+      'zeit' => '2026-05-01T10:00:00+02:00',
+      'name' => 'Offen Eintrag',
+      'email' => 'offen@example.com',
+    ]);
+    $this->assertSame('offen', $this->store->getEntries()[0]['status']);
+
+    $this->submitToggle('toggle_0', 'Als abgearbeitet markieren');
+
+    $this->assertSame('abgearbeitet', $this->store->getEntries()[0]['status']);
+  }
+
+  /**
+   * Sendet ein programmiertes Formular-Submit fuer einen Toggle-Button ab.
+   *
+   * @param string $name
+   *   Name des Submit-Buttons (toggle_<index>).
+   * @param string $value
+   *   Beschriftung des Submit-Buttons.
+   */
+  private function submitToggle(string $name, string $value): void {
+    $request_stack = $this->container->get('request_stack');
+    $request = Request::create('/admin/teamer-daten', 'POST', [
+      'form_id' => 'aeo_teamer_data_table_form',
+      $name => $value,
+    ]);
+    $request->setSession($request_stack->getSession());
+
+    $form_state = new FormState();
+    $form_state->setRequestMethod('POST');
+    $form_state->setProgrammed(TRUE);
+    $form_state->setUserInput([
+      'form_id' => 'aeo_teamer_data_table_form',
+      $name => $value,
+    ]);
+
+    $request_stack->push($request);
+    try {
+      $this->container->get('form_builder')
+        ->buildForm(TeamerDataTableForm::class, $form_state);
+    }
+    finally {
+      $request_stack->pop();
+    }
+  }
+
+  /**
+   * Entfernt ein Verzeichnis rekursiv.
+   *
+   * @param string $dir
+   *   Zu entfernendes Verzeichnis.
+   */
+  private function removeTree(string $dir): void {
+    $items = glob($dir . '/{,.}*', GLOB_BRACE) ?: [];
+    foreach ($items as $item) {
+      $base = basename($item);
+      if ($base === '.' || $base === '..') {
+        continue;
+      }
+      if (is_dir($item)) {
+        $this->removeTree($item);
+      }
+      else {
+        unlink($item);
+      }
+    }
+    rmdir($dir);
+  }
+
+}
