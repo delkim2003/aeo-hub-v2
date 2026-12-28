@@ -180,7 +180,7 @@ final class RulesController extends ControllerBase implements ContainerInjection
       [
         '#type' => 'html_tag',
         '#tag' => 'p',
-        '#value' => $this->t('Gutschriften verfallen 12 Monate nach der Gutschrift. Es verfallen nur positive Quellen (Debits verfallen nie). Das Ablaufdatum ist im Guthaben sichtbar. Eine E-Mail erinnert dich 14 Tage vorher.'),
+        '#value' => $this->t('Gutschriften verfallen 24 Monate nach der Gutschrift. Es verfallen nur positive Quellen (Debits verfallen nie). Das Ablaufdatum ist im Guthaben sichtbar. Eine E-Mail erinnert dich 14 Tage vorher.'),
       ],
       [
         '#type' => 'html_tag',
