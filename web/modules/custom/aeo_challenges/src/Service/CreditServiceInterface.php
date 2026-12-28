@@ -118,4 +118,12 @@ interface CreditServiceInterface {
    */
   public function rejectRedemption(int $redemptionId, string $reason = ''): void;
 
+  /**
+   * Returns the configured credit lifetime in seconds.
+   *
+   * Config aeo_challenges.settings:credit_expiry_months (default 24), one
+   * month counting as 30 days (Plan 6.2).
+   */
+  public function getCreditExpirySeconds(): int;
+
 }

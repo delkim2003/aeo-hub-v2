@@ -96,7 +96,8 @@ final class RewardRedeemForm extends FormBase {
 
       $button = [
         '#type' => 'submit',
-        '#name' => 'reward_id',
+        // Eindeutiger Name je Praemie, sonst trifft ein Klick die falsche.
+        '#name' => 'redeem_' . $reward->id(),
         // Sichtbares Label = Reward-Name (WAITING 260: vorher Reward-ID "2"/"3").
         '#value' => $this->t('@name einlösen', ['@name' => $reward->label()]),
         // ID decoupled als Custom-Property (wird via Triggering-Element gelesen).
@@ -118,6 +119,25 @@ final class RewardRedeemForm extends FormBase {
     $form['#attributes']['class'][] = 'reward-redeem-form';
 
     return $form;
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * @param array<mixed> $form
+   *   Das Formular-Render-Array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   Der Formularzustand.
+   */
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
+    // Passt kein Button-Name, nimmt Drupal den ersten Button. Ein Klick aus
+    // einem veralteten Tab darf deshalb nichts ausloesen.
+    $trigger = $form_state->getTriggeringElement();
+    $input = $form_state->getUserInput();
+    $name = (string) ($trigger['#name'] ?? '');
+    if ($name === '' || !isset($input[$name]) || $input[$name] !== (string) $trigger['#value']) {
+      $form_state->setErrorByName('', $this->t('Seite veraltet, bitte neu laden.'));
+    }
   }
 
   /**

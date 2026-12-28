@@ -48,6 +48,11 @@ final class TeamSocialSubmission extends ContentEntityBase {
   use EntityChangedTrait;
 
   /**
+   * Marke der Aufbewahrungs-Loeschung: die Credit-Buchung wird nicht storniert.
+   */
+  public bool $retentionPurge = FALSE;
+
+  /**
    * {@inheritdoc}
    */
   public static function baseFieldDefinitions(EntityTypeInterface $entity_type): array {

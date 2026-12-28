@@ -123,6 +123,25 @@ final class TeamerDataTableForm extends FormBase {
    * @param \Drupal\Core\Form\FormStateInterface $form_state
    *   Der Formularzustand.
    */
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
+    // Passt kein Button-Name, nimmt Drupal den ersten Button. Ein Klick aus
+    // einem veralteten Tab darf deshalb nichts ausloesen.
+    $trigger = $form_state->getTriggeringElement();
+    $input = $form_state->getUserInput();
+    $name = (string) ($trigger['#name'] ?? '');
+    if ($name === '' || !isset($input[$name]) || $input[$name] !== (string) $trigger['#value']) {
+      $form_state->setErrorByName('', $this->t('Seite veraltet, bitte neu laden.'));
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * @param array<mixed> $form
+   *   Das Formular-Render-Array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   Der Formularzustand.
+   */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $trigger = $form_state->getTriggeringElement();
     $key = is_array($trigger) ? (string) ($trigger['#entry_key'] ?? '') : '';

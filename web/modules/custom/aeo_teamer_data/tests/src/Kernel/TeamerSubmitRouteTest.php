@@ -172,6 +172,32 @@ final class TeamerSubmitRouteTest extends KernelTestBase {
   }
 
   /**
+   * Ab dem Grenzwert wird weder gespeichert noch eine Mail verschickt.
+   */
+  public function testFloodLimitStopsStorageAndMail(): void {
+    $this->config('system.site')->set('mail', 'admin@example.com')->save();
+    $submit = function (): Response {
+      $request = $this->buildPostRequest([
+        'name' => 'Max Mustermann',
+        'email' => 'max@example.com',
+        'consent' => '1',
+      ]);
+      $request->cookies->set('teamer_form', '1');
+      return $this->callController($request);
+    };
+
+    for ($i = 0; $i < 5; $i++) {
+      $this->assertSame(303, $submit()->getStatusCode());
+    }
+    $response = $submit();
+
+    $this->assertSame(429, $response->getStatusCode());
+    $this->assertStringContainsString('Zu viele Versuche', (string) $response->getContent());
+    $this->assertCount(5, $this->store->getEntries());
+    $this->assertCount(5, $this->container->get('state')->get('system.test_mail_collector', []));
+  }
+
+  /**
    * Baut eine Formular-POST-Anfrage.
    *
    * @param array<string, string> $params
@@ -204,7 +230,8 @@ final class TeamerSubmitRouteTest extends KernelTestBase {
    */
   private function callController(Request $request): Response {
     $controller = new TeamerSubmitController(
-      $this->store
+      $this->store,
+      $this->container->get('flood')
     );
     return $controller->submit($request);
   }

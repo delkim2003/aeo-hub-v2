@@ -998,6 +998,36 @@ function aeo_challenges_update_8021(array &$sandbox): string {
 }
 
 /**
+ * Installiert das Base-Field node.submitted_at (Einreichzeit fuer Blog).
+ *
+ * @param array<string, mixed> $sandbox
+ *   The update sandbox.
+ *
+ * @return string
+ *   The update result message.
+ */
+function aeo_challenges_update_8022(array &$sandbox): string {
+  $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('node');
+  if (!isset($fields['submitted_at'])) {
+    throw new \RuntimeException('update_8022: Feld submitted_at fehlt in den Code-Definitionen.');
+  }
+  $schema = \Drupal::database()->schema();
+  if (!$schema->fieldExists('node_field_data', 'submitted_at')) {
+    \Drupal::entityDefinitionUpdateManager()->installFieldStorageDefinition('submitted_at', 'node', 'aeo_challenges', $fields['submitted_at']);
+  }
+
+  // Post-Condition (AGENTS.md): die Spalten muessen existieren.
+  foreach (['node_field_data', 'node_field_revision'] as $table) {
+    if (!$schema->fieldExists($table, 'submitted_at')) {
+      throw new \RuntimeException('update_8022: DB-Spalte ' . $table . '.submitted_at fehlt nach der Installation.');
+    }
+  }
+  $sandbox['#finished'] = 1;
+
+  return (string) t('node.submitted_at installiert.');
+}
+
+/**
  * Wendet ausstehende Entity-Definition-Änderungen an (D11, Batch-Kontext).
  */
 function aeo_challenges_apply_entity_definition_updates(&$sandbox) {

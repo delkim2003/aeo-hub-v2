@@ -6,6 +6,7 @@ namespace Drupal\aeo_teamer_data\Controller;
 
 use Drupal\aeo_teamer_data\TeamerDataStore;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Flood\FloodInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,9 +24,12 @@ final class TeamerSubmitController extends ControllerBase {
    *
    * @param \Drupal\aeo_teamer_data\TeamerDataStore $store
    *   Der Teamer-Daten-Store.
+   * @param \Drupal\Core\Flood\FloodInterface $flood
+   *   Der Flood-Dienst fuer das Rate-Limit.
    */
   public function __construct(
     private readonly TeamerDataStore $store,
+    private readonly FloodInterface $flood,
   ) {}
 
   /**
@@ -34,6 +38,7 @@ final class TeamerSubmitController extends ControllerBase {
   public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('aeo_teamer_data.store'),
+      $container->get('flood'),
     );
   }
 
@@ -91,6 +96,14 @@ final class TeamerSubmitController extends ControllerBase {
       );
     }
 
+    // Rate-Limit wie FeedbackForm: 5 Anmeldungen pro Stunde und Client.
+    if (!$this->flood->isAllowed('aeo_teamer_submit', 5, 3600)) {
+      return $this->errorResponse(
+        'Zu viele Versuche. Bitte versuche es spaeter noch einmal.',
+        429
+      );
+    }
+
     $now = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Vienna'));
 
     $entry = [
@@ -112,6 +125,7 @@ final class TeamerSubmitController extends ControllerBase {
       );
     }
 
+    $this->flood->register('aeo_teamer_submit', 3600);
     $this->sendAdminNotification($name, $email);
 
     return new RedirectResponse('/teamer-anmeldung/danke.html', 303);
@@ -154,11 +168,13 @@ final class TeamerSubmitController extends ControllerBase {
    *
    * @param string $message
    *   Fehlermeldung fuer den Nutzer.
+   * @param int $status
+   *   HTTP-Statuscode.
    *
    * @return \Symfony\Component\HttpFoundation\Response
-   *   Antwort mit Statuscode 400.
+   *   Fehlerseite mit dem Statuscode.
    */
-  private function errorResponse(string $message): Response {
+  private function errorResponse(string $message, int $status = 400): Response {
     $safeMessage = htmlspecialchars(
       $message,
       ENT_QUOTES | ENT_SUBSTITUTE,
@@ -200,7 +216,7 @@ final class TeamerSubmitController extends ControllerBase {
       . '</body>' . "\n"
       . '</html>' . "\n";
 
-    return new Response($html, 400, [
+    return new Response($html, $status, [
       'Content-Type' => 'text/html; charset=utf-8',
     ]);
   }

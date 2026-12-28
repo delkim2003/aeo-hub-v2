@@ -75,7 +75,9 @@ final class ContributionService implements ContributionServiceInterface {
     // Alle anderen Status (draft/completed/archived) buchen nie.
     $challenge_status = (string) $challenge->get('status')->value;
     $frozen_at = (int) ($challenge->get('frozen_at')->value ?? 0);
-    $submitted_ts = (int) $node->getCreatedTime();
+    // Einreichzeit: submitted_at, sonst (Alt-Beitraege) created.
+    $submitted_ts = $node->hasField('submitted_at') ? (int) $node->get('submitted_at')->value : 0;
+    $submitted_ts = $submitted_ts > 0 ? $submitted_ts : (int) $node->getCreatedTime();
     $late_after_freeze = FALSE;
     if ($challenge_status === 'frozen') {
       // Strict: gebucht wird nur, wenn VOR dem Freeze eingereicht wurde
@@ -136,9 +138,8 @@ final class ContributionService implements ContributionServiceInterface {
       }
     }
 
-    // Fenster-Check: Gutschrift nur vom Starttag bis zum Ende des Endtags.
-    $now = $this->time->getRequestTime();
-    if (!$challenge->hasStarted($now) || $challenge->hasEnded($now)) {
+    // Fenster-Check: Einreichung im Zeitraum, Freigabe innerhalb der Nachfrist.
+    if (!$challenge->isCreditEligible($submitted_ts, $this->time->getRequestTime())) {
       $this->logger->warning('Challenge @cid: Beitrag @nid liegt ausserhalb des Zeitfensters – keine Gutschrift.', [
         '@cid' => $challenge_id,
         '@nid' => $node->id(),

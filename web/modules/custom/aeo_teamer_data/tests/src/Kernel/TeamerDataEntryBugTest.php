@@ -157,7 +157,7 @@ final class TeamerDataEntryBugTest extends KernelTestBase {
     ]);
     $request->cookies->set('teamer_form', '1');
 
-    $controller = new TeamerSubmitController($badStore);
+    $controller = new TeamerSubmitController($badStore, $this->container->get('flood'));
     $response = $controller->submit($request);
 
     $this->assertSame(400, $response->getStatusCode());

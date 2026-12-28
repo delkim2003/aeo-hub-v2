@@ -6,6 +6,7 @@ namespace Drupal\Tests\aeo_teamer_data\Kernel;
 
 use Drupal\aeo_teamer_data\Form\TeamerDataTableForm;
 use Drupal\aeo_teamer_data\TeamerDataStore;
+use Drupal\Core\Form\EnforcedResponseException;
 use Drupal\Core\Form\FormState;
 use Drupal\KernelTests\KernelTestBase;
 use Symfony\Component\HttpFoundation\Request;
@@ -103,6 +104,61 @@ final class TeamerDataTableFormTest extends KernelTestBase {
     $this->submitToggle('toggle_' . $entries[0]['key'], 'Als abgearbeitet markieren');
 
     $this->assertSame('abgearbeitet', $this->store->getEntries()[0]['status']);
+  }
+
+  /**
+   * Ein Klick aus einem veralteten Tab aendert nichts.
+   */
+  public function testStaleClickChangesNothing(): void {
+    foreach (['a', 'b'] as $name) {
+      $this->store->appendEntry([
+        'zeit' => '2026-05-01T10:00:00+02:00',
+        'name' => $name,
+        'email' => $name . '@example.com',
+      ]);
+    }
+    $key = $this->store->getEntries()[1]['key'];
+    $done = 'Als abgearbeitet markieren';
+
+    // Unbekannter Eintrag, sowie ein Button, der inzwischen anders heisst.
+    $this->assertSame(['Seite veraltet, bitte neu laden.'], $this->post('toggle_weg', $done));
+    $this->assertSame(['Seite veraltet, bitte neu laden.'], $this->post('toggle_' . $key, 'Als offen markieren'));
+    $this->assertSame(['offen', 'offen'], array_column($this->store->getEntries(), 'status'));
+
+    // Der korrekte Klick trifft genau diesen Eintrag.
+    $this->assertNull($this->post('toggle_' . $key, $done));
+    $this->assertSame(['offen', 'abgearbeitet'], array_column($this->store->getEntries(), 'status'));
+    // Derselbe Klick noch einmal schaltet nicht zurueck.
+    $this->assertSame(['Seite veraltet, bitte neu laden.'], $this->post('toggle_' . $key, $done));
+    $this->assertSame(['offen', 'abgearbeitet'], array_column($this->store->getEntries(), 'status'));
+  }
+
+  /**
+   * Sendet einen echten POST ohne setProgrammed().
+   *
+   * @return string[]|null
+   *   Die Fehler, oder NULL wenn abgesendet und umgeleitet wurde.
+   */
+  private function post(string $name, string $value): ?array {
+    $stack = $this->container->get('request_stack');
+    $request = Request::create('/admin/teamer-daten', 'POST', [
+      'form_id' => 'aeo_teamer_data_table_form',
+      $name => $value,
+    ]);
+    $request->setSession($stack->getSession());
+    $stack->push($request);
+    $form_state = new FormState();
+    try {
+      $this->container->get('form_builder')->buildForm(TeamerDataTableForm::class, $form_state);
+      return array_values(array_map('strval', $form_state->getErrors()));
+    }
+    catch (EnforcedResponseException) {
+      return NULL;
+    }
+    finally {
+      $stack->pop();
+      $form_state->clearErrors();
+    }
   }
 
   /**

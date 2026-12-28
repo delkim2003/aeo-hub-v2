@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Form;
 
+use Drupal\aeo_challenges\Service\CreditServiceInterface;
 use Drupal\Core\Entity\ContentEntityForm;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 
 /**
@@ -42,8 +44,44 @@ final class CreditForm extends ContentEntityForm {
       '#weight' => -10,
     ];
     $this->moveFieldInto($form, 'expires_at', 'group_settings');
+    $form['group_settings']['expires_hint'] = [
+      '#type' => 'item',
+      '#markup' => $this->t('Ablaufdatum leer lassen: Die Buchung verfaellt dann @months Monate nach der Anlage.', [
+        '@months' => (int) round($this->creditService()->getCreditExpirySeconds() / (30 * 86400)),
+      ]),
+      '#weight' => 100,
+    ];
 
     return $form;
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * Core setzt ein leeres Zeitstempel-Feld auf "jetzt"; die Buchung waere
+   * damit beim naechsten Cron verfallen. Leer heisst: Standard-Laufzeit.
+   *
+   * @param array<mixed> $form
+   *   Das Formular-Render-Array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   Der Formularzustand.
+   */
+  public function buildEntity(array $form, FormStateInterface $form_state): EntityInterface {
+    /** @var \Drupal\aeo_challenges\Entity\TeamCredit $entity */
+    $entity = parent::buildEntity($form, $form_state);
+    $input = $form_state->getUserInput()['expires_at'][0]['value'] ?? NULL;
+    if (is_array($input) && trim((string) ($input['date'] ?? '')) === '' && trim((string) ($input['time'] ?? '')) === '') {
+      $created = (int) $entity->get('created')->value;
+      $entity->set('expires_at', $created + $this->creditService()->getCreditExpirySeconds());
+    }
+    return $entity;
+  }
+
+  /**
+   * Returns the credit service.
+   */
+  private function creditService(): CreditServiceInterface {
+    return \Drupal::service('aeo_challenges.credit_service');
   }
 
   /**

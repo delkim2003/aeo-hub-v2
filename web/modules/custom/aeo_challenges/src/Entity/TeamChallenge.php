@@ -48,6 +48,11 @@ use Drupal\user\EntityOwnerTrait;
  */
 final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterface {
 
+  /**
+   * Nachfrist in Tagen nach Challenge-Ende fuer die spaete Freigabe.
+   */
+  public const APPROVAL_GRACE_DAYS = 14;
+
   use EntityChangedTrait;
   use EntityOwnerTrait;
 
@@ -288,6 +293,32 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
   }
 
   /**
+   * Prueft, ob ein Beitrag nach den Fristen eine Gutschrift bekommt.
+   *
+   * Es zaehlt die Einreichung (Start bis Ende 23:59:59). Freigabe bzw.
+   * Veroeffentlichung darf bis APPROVAL_GRACE_DAYS Tage nach Ende erfolgen.
+   *
+   * @param int $submitted
+   *   Zeitpunkt der Einreichung.
+   * @param int $approved
+   *   Zeitpunkt der Freigabe oder Veroeffentlichung.
+   */
+  public function isCreditEligible(int $submitted, int $approved): bool {
+    if (!$this->hasStarted($submitted) || $this->hasEnded($submitted)) {
+      return FALSE;
+    }
+    $end = $this->dayBoundary('end_date', '23:59:59');
+    if ($end === NULL) {
+      return TRUE;
+    }
+    // Kalendertage in der Site-Zeitzone (Sommerzeit-fest).
+    $deadline = (new \DateTimeImmutable('@' . $end))
+      ->setTimezone($this->siteTimezone())
+      ->modify('+' . self::APPROVAL_GRACE_DAYS . ' days');
+    return $approved <= $deadline->getTimestamp();
+  }
+
+  /**
    * Prueft, ob die Challenge gerade laeuft und Beitraege annimmt.
    *
    * @param int $now
@@ -347,12 +378,16 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
     if (is_numeric($value)) {
       return (int) $value;
     }
-    $timezone = (string) \Drupal::config('system.date')->get('timezone.default');
-    $date = new \DateTimeImmutable(
-      substr($value, 0, 10) . ' ' . $time,
-      new \DateTimeZone($timezone !== '' ? $timezone : date_default_timezone_get()),
-    );
+    $date = new \DateTimeImmutable(substr($value, 0, 10) . ' ' . $time, $this->siteTimezone());
     return $date->getTimestamp();
+  }
+
+  /**
+   * Liefert die Zeitzone der Website.
+   */
+  private function siteTimezone(): \DateTimeZone {
+    $timezone = (string) \Drupal::config('system.date')->get('timezone.default');
+    return new \DateTimeZone($timezone !== '' ? $timezone : date_default_timezone_get());
   }
 
   /**

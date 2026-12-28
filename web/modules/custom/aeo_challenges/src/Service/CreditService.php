@@ -530,7 +530,7 @@ final class CreditService implements CreditServiceInterface {
    * @return int
    *   The expiry period in seconds.
    */
-  private function getCreditExpirySeconds(): int {
+  public function getCreditExpirySeconds(): int {
     $months = (int) \Drupal::config('aeo_challenges.settings')->get('credit_expiry_months');
     if ($months <= 0) {
       // Plan §6.2: 720 Tage = 24 Monate (frueherer Default 12 Monate war zu kurz).

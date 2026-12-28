@@ -75,7 +75,44 @@ function aeo_challenges_entity_base_field_info($entity_type) {
     ->setDisplayConfigurable('form', TRUE)
     ->setDisplayConfigurable('view', TRUE);
 
+  $fields['submitted_at'] = BaseFieldDefinition::create('timestamp')
+    ->setLabel(t('Eingereicht am'))
+    ->setDescription(t('Erste Einreichung durch den Autor (zaehlt fuer die Challenge-Fristen).'))
+    ->setRevisionable(TRUE);
+
   return $fields;
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_presave() for nodes.
+ *
+ * Haelt fest, wann der Autor einen Blog-Beitrag erstmals eingereicht hat
+ * (Speichern als needs_review oder veroeffentlicht).
+ */
+function aeo_challenges_node_presave(NodeInterface $node): void {
+  if ($node->bundle() !== 'blog' || !$node->hasField('submitted_at') || !$node->get('submitted_at')->isEmpty()) {
+    return;
+  }
+  $author = (int) $node->getOwnerId();
+  if ($author <= 0 || $author !== (int) \Drupal::currentUser()->id()) {
+    return;
+  }
+  $is_submitted = static function (NodeInterface $revision): bool {
+    if ($revision->hasField('moderation_state')) {
+      return in_array($revision->get('moderation_state')->value, ['needs_review', 'published'], TRUE);
+    }
+    return $revision->isPublished();
+  };
+  // Ohne Moderation zaehlt jedes Speichern durch den Autor.
+  if ($node->hasField('moderation_state') && !$is_submitted($node)) {
+    return;
+  }
+  // Schon vor diesem Speichern eingereicht (Alt-Bestand): created zaehlt.
+  $original = $node->isNew() ? NULL : $node->getOriginal();
+  if ($original instanceof NodeInterface && $is_submitted($original)) {
+    return;
+  }
+  $node->set('submitted_at', \Drupal::time()->getRequestTime());
 }
 
 /**
@@ -107,7 +144,9 @@ function aeo_challenges_options_list_alter(array &$options, array $context): voi
     if ((int) $id !== $stored) {
       unset($options[$id]);
     }
-    elseif ($challenge->get('status')->value !== 'frozen') {
+    elseif ($challenge->get('status')->value !== 'frozen' && !($challenge->get('status')->value === 'active'
+      && $entity->hasField('submitted_at') && !$entity->get('submitted_at')->isEmpty()
+      && $challenge->isCreditEligible((int) $entity->get('submitted_at')->value, $now))) {
       // Eingefrorene Challenges buchen vorher eingereichte Beitraege noch.
       $options[$id] = t('@title (läuft nicht – keine Credits)', ['@title' => $challenge->label()]);
     }
@@ -124,7 +163,7 @@ function aeo_challenges_options_list_alter(array &$options, array $context): voi
  */
 function _aeo_challenges_warn_outside_window(array $result, NodeInterface $node): void {
   if ($result['status'] === 'skipped_window') {
-    \Drupal::messenger()->addWarning(t('Für „@title“ wurden keine Credits gebucht: Die gewählte Challenge läuft nicht. Bitte die Credits bei Bedarf von Hand gutschreiben.', [
+    \Drupal::messenger()->addWarning(t('Für „@title“ wurden keine Credits gebucht: Einreichung oder Freigabe liegt ausserhalb der Challenge-Fristen. Bitte die Credits bei Bedarf von Hand gutschreiben.', [
       '@title' => $node->label(),
     ]));
   }
@@ -187,7 +226,8 @@ function aeo_challenges_node_update(EntityInterface $entity) {
  * 'social' #19 + 50 Credits ohne Einreichung im Ledger).
  */
 function aeo_challenges_entity_delete(EntityInterface $entity): void {
-  if ($entity->getEntityTypeId() !== 'team_social_submission') {
+  // Aufbewahrungs-Loeschung: Daten weg, Buchung bleibt bis expires_at.
+  if (!$entity instanceof TeamSocialSubmission || $entity->retentionPurge) {
     return;
   }
   $submission_id = (int) $entity->id();
@@ -649,6 +689,9 @@ function aeo_challenges_purge_expired_social_submissions(): void {
             ->condition('submission_id', $submission->id())
             ->execute();
 
+          if ($submission instanceof TeamSocialSubmission) {
+            $submission->retentionPurge = TRUE;
+          }
           $submission->delete();
           $submission_count++;
         }

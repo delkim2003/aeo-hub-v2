@@ -184,7 +184,14 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
         return;
       }
 
-      if ($challenge_open && $challenge instanceof TeamChallenge) {
+      // Gleiche Fristen wie beim Blog (TeamChallenge::isCreditEligible).
+      if ($challenge_open && $challenge instanceof TeamChallenge && !$challenge->isCreditEligible($submitted_ts, $now)) {
+        $this->logger->warning('Challenge @cid: Social-Einreichung @sid liegt ausserhalb des Zeitfensters – keine Gutschrift.', [
+          '@cid' => $challenge_id,
+          '@sid' => $submission_id,
+        ]);
+      }
+      elseif ($challenge_open && $challenge instanceof TeamChallenge) {
         // PATCH-V1: content_types beachten – 'social' für reine Bild-Einreichungen,
         // 'video' für Einreichungen mit Video. Leeres content_types = alle Typen.
         $type_allowed = TRUE;
