@@ -4,7 +4,7 @@ aeo_teamer_data.overview:
     _controller: '\Drupal\aeo_teamer_data\Controller\TeamerDataController::dashboard'
     _title: 'Teamer-Daten'
   requirements:
-    _permission: 'access teamer dashboard'
+    _permission: 'administer teamer data'
   options:
     _admin_route: TRUE
 
@@ -14,7 +14,7 @@ aeo_teamer_data.export:
     _controller: '\Drupal\aeo_teamer_data\Controller\TeamerDataController::export'
     _title: 'Teamer-Daten CSV-Export'
   requirements:
-    _permission: 'access teamer dashboard'
+    _permission: 'administer teamer data'
   options:
     _admin_route: TRUE
 
