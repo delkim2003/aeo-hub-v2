@@ -1,0 +1,30 @@
+<?php
+
+/**
+ * @file
+ * Hook-Implementierungen fuer das Modul aeo_teamer_data.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_mail().
+ *
+ * @param string $key
+ *   Der Mail-Schluessel.
+ * @param array<string, mixed> $message
+ *   Die zu befuellende Mail-Nachricht.
+ * @param array<string, mixed> $params
+ *   Zusaetzliche Parameter fuer die Nachricht.
+ */
+function aeo_teamer_data_mail(string $key, array &$message, array $params): void {
+  if ($key !== 'new_registration') {
+    return;
+  }
+
+  $message['subject'] = 'Neue Teamer-Anmeldung';
+  $message['body'] = [
+    'Name: ' . (string) ($params['name'] ?? ''),
+    'E-Mail: ' . (string) ($params['email'] ?? ''),
+  ];
+}

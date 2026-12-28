@@ -103,8 +103,10 @@ final class TeamerDataTableForm extends FormBase {
       ];
       $form['table'][$index]['action'] = [
         '#type' => 'submit',
-        '#name' => 'toggle_' . $index,
+        '#name' => 'toggle_' . $entry['key'],
         '#value' => $done ? 'Als offen markieren' : 'Als abgearbeitet markieren',
+        '#entry_key' => $entry['key'],
+        '#zeit' => $entry['zeit'],
         '#email' => $entry['email'],
         '#button_type' => 'secondary',
       ];
@@ -123,14 +125,16 @@ final class TeamerDataTableForm extends FormBase {
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $trigger = $form_state->getTriggeringElement();
+    $key = is_array($trigger) ? (string) ($trigger['#entry_key'] ?? '') : '';
+    $zeit = is_array($trigger) ? (string) ($trigger['#zeit'] ?? '') : '';
     $email = is_array($trigger) ? (string) ($trigger['#email'] ?? '') : '';
-    if ($email === '' || !$this->store->hasEntryEmail($email)) {
+    if ($key === '' || !$this->store->hasEntry($key)) {
       $this->messenger()->addError($this->t('Eintrag nicht gefunden.'));
       $form_state->setRedirect('aeo_teamer_data.overview');
       return;
     }
 
-    $new_done = $this->store->toggleStatus($email);
+    $new_done = $this->store->toggleEntry($zeit, $email);
     $this->messenger()->addStatus($this->t('Status für @email auf „@status“ gesetzt.', [
       '@email' => $email,
       '@status' => $new_done ? 'Abgearbeitet' : 'Offen',
