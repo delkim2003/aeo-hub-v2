@@ -39,6 +39,7 @@
         "drupal/ai_ckeditor": "^1.4",
         "drupal/ai_provider_openai": "^1.2",
         "drupal/autosave_form": "^1.12",
+        "drupal/contact": "^1.0",
         "drupal/contact_storage": "^1.5",
         "drupal/core-composer-scaffold": "^11.4",
         "drupal/core-project-message": "^11.4",
@@ -58,6 +59,7 @@
         "drupal/security_review": "^3.1",
         "drupal/smtp": "^1.4",
         "phpmailer/phpmailer": "^7.4",
+        "masterminds/html5": "2.14.0 as 2.12.99",
         "drupal/twig_tweak": "^3.4",
         "drush/drush": "^13.7",
         "predis/predis": "^3.5",
@@ -101,16 +103,6 @@
         "platform-check": false,
         "audit": {
             "block-insecure": true
-        },
-        "policy": {
-            "advisories": {
-                "ignore-id": [
-                    "PKSA-544v-v37x-16cr",
-                    "PKSA-j9pz-585s-n1x9",
-                    "PKSA-c9ft-2xk7-hwc7",
-                    "PKSA-6wck-thwd-6py1"
-                ]
-            }
         }
     },
     "extra": {
