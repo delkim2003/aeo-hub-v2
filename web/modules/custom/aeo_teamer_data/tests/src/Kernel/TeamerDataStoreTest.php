@@ -45,12 +45,7 @@ final class TeamerDataStoreTest extends KernelTestBase {
    */
   protected function tearDown(): void {
     if (is_dir($this->dataDir)) {
-      foreach (glob($this->dataDir . '/*') ?: [] as $file) {
-        if (is_file($file)) {
-          unlink($file);
-        }
-      }
-      rmdir($this->dataDir);
+      $this->removeTree($this->dataDir);
     }
     parent::tearDown();
   }
@@ -234,6 +229,113 @@ final class TeamerDataStoreTest extends KernelTestBase {
   public function testSetStatusRejectsEmptyEmail(): void {
     $this->expectException(\InvalidArgumentException::class);
     $this->store->setStatus('   ', TRUE);
+  }
+
+  /**
+   * Haengt eine JSONL-Zeile mit UTF-8-Zeichen an.
+   */
+  public function testAppendEntryWritesJsonlLine(): void {
+    $this->store->appendEntry([
+      'zeit' => '2026-04-10T10:00:00+02:00',
+      'name' => 'Schütze',
+      'email' => 'neu@example.com',
+    ]);
+
+    $content = (string) file_get_contents($this->store->getBewerbungenPath());
+    $line = $this->getLastNonEmptyLine($content);
+
+    $this->assertSame($line, rtrim($content, "\n"));
+    $this->assertStringContainsString(
+      'Schütze',
+      $line,
+      'UTF-8-Zeichen bleiben unescaped erhalten.'
+    );
+    $this->assertStringNotContainsString('\u', $line);
+
+    $entries = $this->store->getEntries();
+    $this->assertCount(1, $entries);
+    $this->assertSame('neu@example.com', $entries[0]['email']);
+    $this->assertSame('Schütze', $entries[0]['name']);
+  }
+
+  /**
+   * Legt das Datenverzeichnis samt .htaccess an.
+   */
+  public function testAppendEntryCreatesDataDirAndHtaccess(): void {
+    $nested = $this->dataDir . '/nested/sub';
+    $store = new TeamerDataStore($nested);
+    $store->appendEntry([
+      'zeit' => '2026-04-10T10:00:00+02:00',
+      'name' => 'Neu',
+      'email' => 'neu@example.com',
+    ]);
+
+    $this->assertDirectoryExists($nested);
+    $this->assertFileExists($nested . '/.htaccess');
+    $this->assertStringContainsString(
+      'Require all denied',
+      (string) file_get_contents($nested . '/.htaccess')
+    );
+    $this->assertFileExists($store->getBewerbungenPath());
+
+    if (is_dir($nested)) {
+      $this->removeTree($nested);
+    }
+  }
+
+  /**
+   * Wirft eine RuntimeException, wenn der Ort nicht beschreibbar ist.
+   */
+  public function testAppendEntryFailureThrows(): void {
+    $badStore = new TeamerDataStore('/proc/forbidden-aeo-teamer');
+    $this->expectException(\RuntimeException::class);
+    $badStore->appendEntry([
+      'zeit' => '2026-04-10T10:00:00+02:00',
+      'name' => 'Neu',
+      'email' => 'neu@example.com',
+    ]);
+  }
+
+  /**
+   * Gibt die letzte nicht-leere Zeile eines Inhalts zurueck.
+   *
+   * @param string $content
+   *   Datei-Inhalt.
+   *
+   * @return string
+   *   Letzte nicht-leere Zeile.
+   */
+  private function getLastNonEmptyLine(string $content): string {
+    $lines = explode("\n", $content);
+    for ($i = count($lines) - 1; $i >= 0; $i--) {
+      if ($lines[$i] !== '') {
+        return $lines[$i];
+      }
+    }
+    return '';
+  }
+
+  /**
+   * Entfernt ein Verzeichnis rekursiv.
+   *
+   * @param string $dir
+   *   Zu entfernendes Verzeichnis.
+   */
+  private function removeTree(string $dir): void {
+    $items = glob($dir . '/{,.}*', GLOB_BRACE) ?: [];
+    foreach ($items as $item) {
+      $base = basename($item);
+      if ($base === '.' || $base === '..') {
+        continue;
+      }
+      if (is_dir($item)) {
+        $this->removeTree($item);
+      }
+      else {
+        unlink($item);
+      }
+    }
+    rmdir($dir);
   }
 
 }
