@@ -45,10 +45,32 @@ final class SovRunForm extends FormBase {
    */
   private static MessengerInterface $batchMessenger;
 
-  public function __construct(
-    private readonly SovRunner $runner,
-    private readonly SovScorer $scorer,
-  ) {}
+  /**
+   * Der Mess-Lauf-Runner.
+   *
+   * @var \Drupal\aeo_sov\Service\SovRunner
+   */
+  protected SovRunner $runner;
+
+  /**
+   * Der Scoring-Service.
+   *
+   * @var \Drupal\aeo_sov\Service\SovScorer
+   */
+  protected SovScorer $scorer;
+
+  /**
+   * Constructs a SovRunForm.
+   *
+   * @param \Drupal\aeo_sov\Service\SovRunner $runner
+   *   Der Mess-Lauf-Runner.
+   * @param \Drupal\aeo_sov\Service\SovScorer $scorer
+   *   Der Scoring-Service.
+   */
+  public function __construct(SovRunner $runner, SovScorer $scorer) {
+    $this->runner = $runner;
+    $this->scorer = $scorer;
+  }
 
   /**
    * Creates the form instance with injected services.

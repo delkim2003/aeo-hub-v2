@@ -40,13 +40,45 @@ final class ChallengeCompleteForm extends ConfirmFormBase {
   private array $preview = [];
 
   /**
+   * The challenge completion service.
+   *
+   * @var \Drupal\aeo_challenges\Service\ChallengeCompletionServiceInterface
+   */
+  protected ChallengeCompletionServiceInterface $completionService;
+
+  /**
+   * The entity type manager.
+   *
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
+   */
+  protected EntityTypeManagerInterface $entityTypeManager;
+
+  /**
+   * The challenge logger channel.
+   *
+   * @var \Psr\Log\LoggerInterface
+   */
+  protected LoggerInterface $logger;
+
+  /**
    * Constructs a ChallengeCompleteForm.
+   *
+   * @param \Drupal\aeo_challenges\Service\ChallengeCompletionServiceInterface $completionService
+   *   The challenge completion service.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager.
+   * @param \Psr\Log\LoggerInterface $logger
+   *   The challenge logger channel.
    */
   public function __construct(
-    private readonly ChallengeCompletionServiceInterface $completionService,
-    private readonly EntityTypeManagerInterface $entityTypeManager,
-    private readonly LoggerInterface $logger,
-  ) {}
+    ChallengeCompletionServiceInterface $completionService,
+    EntityTypeManagerInterface $entityTypeManager,
+    LoggerInterface $logger,
+  ) {
+    $this->completionService = $completionService;
+    $this->entityTypeManager = $entityTypeManager;
+    $this->logger = $logger;
+  }
 
   /**
    * {@inheritdoc}
