@@ -172,6 +172,12 @@ final class TeamerDashboardController extends ControllerBase {
       '#url' => Url::fromRoute('aeo_challenges.teamer_credits'),
       '#attributes' => ['class' => ['button']],
     ];
+    $build['challenges']['catalog_link'] = [
+      '#type' => 'link',
+      '#title' => '🎁 Reward-Katalog →',
+      '#url' => Url::fromRoute('aeo_challenges.teamer_catalog'),
+      '#attributes' => ['class' => ['button']],
+    ];
     // „Credits folgen"-Marker (Plan R3 E3-F2/P5): veröffentlichte Beiträge
     // ohne Contribution-Buchung = Gutschrift offen oder fehlgeschlagen.
     $pending_nids = [];
