@@ -97,9 +97,10 @@ final class TeamerDataTableFormTest extends KernelTestBase {
       'name' => 'Offen Eintrag',
       'email' => 'offen@example.com',
     ]);
-    $this->assertSame('offen', $this->store->getEntries()[0]['status']);
+    $entries = $this->store->getEntries();
+    $this->assertSame('offen', $entries[0]['status']);
 
-    $this->submitToggle('toggle_0', 'Als abgearbeitet markieren');
+    $this->submitToggle('toggle_' . $entries[0]['key'], 'Als abgearbeitet markieren');
 
     $this->assertSame('abgearbeitet', $this->store->getEntries()[0]['status']);
   }

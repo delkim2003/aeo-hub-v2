@@ -103,12 +103,50 @@ final class TeamerSubmitController extends ControllerBase {
       $this->store->appendEntry($entry);
     }
     catch (\RuntimeException $e) {
+      \Drupal::logger('aeo_teamer_data')->error(
+        'Teamer-Anmeldung konnte nicht gespeichert werden: @message',
+        ['@message' => $e->getMessage()]
+      );
       return $this->errorResponse(
         'Interner Fehler beim Speichern deiner Daten. Bitte versuche es später erneut.'
       );
     }
 
+    $this->sendAdminNotification($name, $email);
+
     return new RedirectResponse('/teamer-anmeldung/danke.html', 303);
+  }
+
+  /**
+   * Versendet eine Admin-Benachrichtigung ueber eine neue Anmeldung.
+   *
+   * @param string $name
+   *   Name des Anmelders.
+   * @param string $email
+   *   E-Mail-Adresse des Anmelders.
+   */
+  private function sendAdminNotification(string $name, string $email): void {
+    $to = (string) \Drupal::config('system.site')->get('mail');
+    if ($to === '') {
+      return;
+    }
+
+    $langcode = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    try {
+      \Drupal::service('plugin.manager.mail')->mail(
+        'aeo_teamer_data',
+        'new_registration',
+        $to,
+        $langcode,
+        ['name' => $name, 'email' => $email]
+      );
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('aeo_teamer_data')->error(
+        'Admin-Mail fuer neue Teamer-Anmeldung konnte nicht gesendet werden: @message',
+        ['@message' => $e->getMessage()]
+      );
+    }
   }
 
   /**

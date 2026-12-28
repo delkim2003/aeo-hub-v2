@@ -133,7 +133,11 @@ final class TeamerDataStoreTest extends KernelTestBase {
       $this->store->getCounts()
     );
 
-    $this->assertTrue($this->store->toggleStatus('eins@example.com'));
+    $key = hash('sha256', '2026-01-10T09:00:00+01:00|eins@example.com');
+
+    $this->assertTrue(
+      $this->store->toggleEntry('2026-01-10T09:00:00+01:00', 'eins@example.com')
+    );
     $this->assertFileExists($this->store->getStatusPath());
 
     $decoded = json_decode(
@@ -141,8 +145,8 @@ final class TeamerDataStoreTest extends KernelTestBase {
       TRUE
     );
     $this->assertIsArray($decoded);
-    $this->assertSame('abgearbeitet', $decoded['eins@example.com']['status']);
-    $geaendert = (string) $decoded['eins@example.com']['geaendert'];
+    $this->assertSame('abgearbeitet', $decoded[$key]['status']);
+    $geaendert = (string) $decoded[$key]['geaendert'];
     $expected_offset = (new \DateTimeImmutable(
       'now',
       new \DateTimeZone('Europe/Vienna')
@@ -161,7 +165,9 @@ final class TeamerDataStoreTest extends KernelTestBase {
       $this->store->getCounts()
     );
 
-    $this->assertFalse($this->store->toggleStatus('eins@example.com'));
+    $this->assertFalse(
+      $this->store->toggleEntry('2026-01-10T09:00:00+01:00', 'eins@example.com')
+    );
     $this->assertSame(
       ['gesamt' => 2, 'offen' => 2, 'abgearbeitet' => 0],
       $this->store->getCounts()
@@ -170,7 +176,7 @@ final class TeamerDataStoreTest extends KernelTestBase {
       (string) file_get_contents($this->store->getStatusPath()),
       TRUE
     );
-    $this->assertSame('offen', $decoded['eins@example.com']['status']);
+    $this->assertSame('offen', $decoded[$key]['status']);
 
     $remaining = glob($this->dataDir . '/*.tmp.*') ?: [];
     $this->assertSame([], $remaining);
@@ -224,9 +230,9 @@ final class TeamerDataStoreTest extends KernelTestBase {
   }
 
   /**
-   * Leere E-Mail-Adresse wird beim Setzen des Status abgelehnt.
+   * Leerer Schluessel wird beim Setzen des Status abgelehnt.
    */
-  public function testSetStatusRejectsEmptyEmail(): void {
+  public function testSetStatusRejectsEmptyKey(): void {
     $this->expectException(\InvalidArgumentException::class);
     $this->store->setStatus('   ', TRUE);
   }

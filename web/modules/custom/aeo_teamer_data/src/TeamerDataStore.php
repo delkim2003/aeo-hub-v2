@@ -66,7 +66,12 @@ final class TeamerDataStore {
   /**
    * Gibt alle Eintraege inklusive Status zurueck, neueste zuerst.
    *
-   * @return array<int, array{zeit: string, name: string, email: string, status: string, geaendert: string}>
+   * Der Schluessel 'key' identifiziert einen Eintrag eindeutig ueber einen
+   * Hash aus Zeitstempel und E-Mail. Er bleibt auch dann stabil, wenn
+   * zwischen dem Laden der Tabelle und dem Klick auf einen Button eine
+   * neue Anmeldung eingeht.
+   *
+   * @return array<int, array{key: string, zeit: string, name: string, email: string, status: string, geaendert: string}>
    *   Sortierte Eintraege mit Status 'offen' oder 'abgearbeitet'.
    */
   public function getEntries(): array {
@@ -76,18 +81,34 @@ final class TeamerDataStore {
         <=> $this->parseTimestamp((string) ($a['zeit'] ?? ''));
     });
 
+    /** @var array<string, int> $emailCounts */
+    $emailCounts = [];
+    foreach ($rows as $row) {
+      $legacy = $this->legacyKey((string) ($row['email'] ?? ''));
+      if ($legacy !== '') {
+        $emailCounts[$legacy] = ($emailCounts[$legacy] ?? 0) + 1;
+      }
+    }
+
     $status = $this->readStatus();
     $entries = [];
     foreach ($rows as $row) {
+      $zeit = (string) ($row['zeit'] ?? '');
       $email = trim((string) ($row['email'] ?? ''));
-      $info = $status[$this->statusKey($email)] ?? NULL;
-      $done = is_array($info) && ($info['status'] ?? '') === 'abgearbeitet';
+      $info = $this->resolveStatusInfo(
+        $status,
+        $zeit,
+        $email,
+        (int) ($emailCounts[$this->legacyKey($email)] ?? 0)
+      );
+      $done = $info !== NULL && $info['status'] === 'abgearbeitet';
       $entries[] = [
-        'zeit' => (string) ($row['zeit'] ?? ''),
+        'key' => $this->entryKey($zeit, $email),
+        'zeit' => $zeit,
         'name' => (string) ($row['name'] ?? ''),
         'email' => $email,
         'status' => $done ? 'abgearbeitet' : 'offen',
-        'geaendert' => $done ? (string) ($info['geaendert'] ?? '') : '',
+        'geaendert' => $done ? $info['geaendert'] : '',
       ];
     }
     return $entries;
@@ -103,12 +124,26 @@ final class TeamerDataStore {
    *   TRUE, wenn mindestens ein Eintrag die E-Mail enthaelt.
    */
   public function hasEntryEmail(string $email): bool {
-    $key = $this->statusKey($email);
+    return $this->emailCount($email) > 0;
+  }
+
+  /**
+   * Prueft, ob ein Eintrag mit dem gegebenen Schluessel existiert.
+   *
+   * @param string $key
+   *   Der eindeutige Eintrag-Schluessel aus getEntries().
+   *
+   * @return bool
+   *   TRUE, wenn ein Eintrag mit diesem Schluessel existiert.
+   */
+  public function hasEntry(string $key): bool {
     if ($key === '') {
       return FALSE;
     }
     foreach ($this->readBewerbungen() as $row) {
-      if ($this->statusKey((string) ($row['email'] ?? '')) === $key) {
+      $zeit = (string) ($row['zeit'] ?? '');
+      $email = trim((string) ($row['email'] ?? ''));
+      if ($this->entryKey($zeit, $email) === $key) {
         return TRUE;
       }
     }
@@ -140,64 +175,79 @@ final class TeamerDataStore {
   }
 
   /**
-   * Setzt den Status einer E-Mail und schreibt status.json atomar.
+   * Schaltet den Status eines Eintrags um.
    *
-   * @param string $email
-   *   E-Mail-Adresse des Eintrags.
-   * @param bool $done
-   *   TRUE fuer 'abgearbeitet', FALSE fuer 'offen'.
-   */
-  public function setStatus(string $email, bool $done): void {
-    $key = $this->statusKey($email);
-    if ($key === '') {
-      throw new \InvalidArgumentException('E-Mail-Adresse darf nicht leer sein.');
-    }
-
-    $status = $this->readStatus();
-    $now = new \DateTimeImmutable('now', new \DateTimeZone(self::TIMEZONE));
-    $status[$key] = [
-      'status' => $done ? 'abgearbeitet' : 'offen',
-      'geaendert' => $now->format(\DateTimeInterface::ATOM),
-    ];
-
-    $this->ensureDataDir();
-    $json = json_encode(
-      $status,
-      JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
-    );
-    if ($json === FALSE) {
-      throw new \RuntimeException('Status konnte nicht serialisiert werden.');
-    }
-
-    $path = $this->getStatusPath();
-    $tmp = $path . '.tmp.' . bin2hex(random_bytes(6));
-    if (@file_put_contents($tmp, $json . "\n", LOCK_EX) === FALSE) {
-      @unlink($tmp);
-      throw new \RuntimeException('Statusdatei konnte nicht geschrieben werden.');
-    }
-    if (!@rename($tmp, $path)) {
-      @unlink($tmp);
-      throw new \RuntimeException('Statusdatei konnte nicht ersetzt werden.');
-    }
-  }
-
-  /**
-   * Schaltet den Status einer E-Mail um.
+   * Der Eintrag wird ueber den Hash aus Zeitstempel und E-Mail eindeutig
+   * identifiziert. Damit wird verhindert, dass ein Toggle-Klick bei einer
+   * zwischenzeitlich eingegangenen neuen Anmeldung den falschen Eintrag
+   * trifft.
    *
+   * @param string $zeit
+   *   ISO-Zeitstempel des Eintrags.
    * @param string $email
    *   E-Mail-Adresse des Eintrags.
    *
    * @return bool
    *   TRUE, wenn der neue Status 'abgearbeitet' ist, sonst FALSE.
+   *
+   * @throws \InvalidArgumentException
+   *   Wenn die E-Mail-Adresse leer ist.
+   * @throws \RuntimeException
+   *   Wenn die Statusdatei beschaedigt oder nicht schreibbar ist.
    */
-  public function toggleStatus(string $email): bool {
-    $key = $this->statusKey($email);
-    $status = $this->readStatus();
-    $current = is_array($status[$key] ?? NULL)
-      && ($status[$key]['status'] ?? '') === 'abgearbeitet';
-    $new = !$current;
-    $this->setStatus($email, $new);
-    return $new;
+  public function toggleEntry(string $zeit, string $email): bool {
+    $email = trim($email);
+    if ($email === '') {
+      throw new \InvalidArgumentException('E-Mail-Adresse darf nicht leer sein.');
+    }
+
+    $key = $this->entryKey($zeit, $email);
+    $lock = $this->acquireStatusLock();
+    try {
+      $status = $this->readStatus(TRUE);
+      $info = $this->resolveStatusInfo($status, $zeit, $email, $this->emailCount($email));
+      $new = !($info !== NULL && $info['status'] === 'abgearbeitet');
+      $status[$key] = $this->buildStatusValue($new);
+      $this->writeStatus($status);
+      return $new;
+    }
+    finally {
+      $this->releaseStatusLock($lock);
+    }
+  }
+
+  /**
+   * Setzt den Status eines Schluessels und schreibt status.json atomar.
+   *
+   * Bei einer beschaedigten Statusdatei wird nicht ueberschrieben, sondern
+   * eine RuntimeException geworfen. Lies- und Schreibvorgaenge sind gegen
+   * gleichzeitige Zugriffe ueber eine Datei-Sperre abgesichert.
+   *
+   * @param string $key
+   *   Der Status-Schluessel (Eintrag-Schluessel aus getEntries()).
+   * @param bool $done
+   *   TRUE fuer 'abgearbeitet', FALSE fuer 'offen'.
+   *
+   * @throws \InvalidArgumentException
+   *   Wenn der Schluessel leer ist.
+   * @throws \RuntimeException
+   *   Wenn die Statusdatei beschaedigt oder nicht schreibbar ist.
+   */
+  public function setStatus(string $key, bool $done): void {
+    $key = trim($key);
+    if ($key === '') {
+      throw new \InvalidArgumentException('Status-Schluessel darf nicht leer sein.');
+    }
+
+    $lock = $this->acquireStatusLock();
+    try {
+      $status = $this->readStatus(TRUE);
+      $status[$key] = $this->buildStatusValue($done);
+      $this->writeStatus($status);
+    }
+    finally {
+      $this->releaseStatusLock($lock);
+    }
   }
 
   /**
@@ -255,34 +305,48 @@ final class TeamerDataStore {
   }
 
   /**
-   * Liest status.json ein und normalisiert die Schluessel.
+   * Liest status.json ein und normalisiert die Werte.
+   *
+   * Im toleranten Modus (Standard) wird eine beschaedigte Datei wie eine
+   * leere Statusmenge behandelt. Im strikten Modus wird stattdessen eine
+   * RuntimeException geworfen, damit der Schreibpfad eine kaputte Datei nicht
+   * stillschweigend ueberschreibt.
+   *
+   * @param bool $strict
+   *   TRUE fuer den Schreibpfad. Bei beschaedigtem Inhalt wird dann geworfen.
    *
    * @return array<string, array{status: string, geaendert: string}>
-   *   Statusdaten, Schluessel = kleingeschriebene E-Mail.
+   *   Statusdaten, Schluessel = Eintrag-Schluessel oder Legacy-E-Mail.
+   *
+   * @throws \RuntimeException
+   *   Nur im strikten Modus, wenn der Inhalt nicht als Objekt lesbar ist.
    */
-  private function readStatus(): array {
+  private function readStatus(bool $strict = FALSE): array {
     $path = $this->getStatusPath();
     if (!is_file($path) || !is_readable($path)) {
       return [];
     }
     $raw = @file_get_contents($path);
-    if ($raw === FALSE || $raw === '') {
+    if ($raw === FALSE || trim($raw) === '') {
       return [];
     }
     $decoded = json_decode($raw, TRUE);
     if (!is_array($decoded)) {
+      if ($strict) {
+        throw new \RuntimeException('Statusdatei ist beschaedigt.');
+      }
       return [];
     }
     $status = [];
-    foreach ($decoded as $email => $info) {
-      if (!is_string($email) || !is_array($info)) {
+    foreach ($decoded as $key => $info) {
+      if (!is_string($key) || !is_array($info)) {
         continue;
       }
-      $key = $this->statusKey($email);
-      if ($key === '') {
+      $normalized = strtolower(trim($key));
+      if ($normalized === '') {
         continue;
       }
-      $status[$key] = [
+      $status[$normalized] = [
         'status' => (string) ($info['status'] ?? 'offen'),
         'geaendert' => (string) ($info['geaendert'] ?? ''),
       ];
@@ -306,7 +370,22 @@ final class TeamerDataStore {
   }
 
   /**
-   * Normalisiert eine E-Mail zum Status-Schluessel.
+   * Bildet den eindeutigen Schluessel eines Eintrags.
+   *
+   * @param string $zeit
+   *   ISO-Zeitstempel des Eintrags.
+   * @param string $email
+   *   E-Mail-Adresse des Eintrags.
+   *
+   * @return string
+   *   SHA-256-Hash aus Zeitstempel und E-Mail.
+   */
+  private function entryKey(string $zeit, string $email): string {
+    return hash('sha256', $zeit . '|' . strtolower(trim($email)));
+  }
+
+  /**
+   * Normalisiert eine E-Mail zum Legacy-Schluessel.
    *
    * @param string $email
    *   E-Mail-Adresse.
@@ -314,8 +393,143 @@ final class TeamerDataStore {
    * @return string
    *   Getrimmter, kleingeschriebener Schluessel.
    */
-  private function statusKey(string $email): string {
+  private function legacyKey(string $email): string {
     return strtolower(trim($email));
+  }
+
+  /**
+   * Zaehlt die Eintraege zu einer E-Mail-Adresse.
+   *
+   * @param string $email
+   *   E-Mail-Adresse.
+   *
+   * @return int
+   *   Anzahl der Eintraege mit dieser E-Mail (0 bei leerer Angabe).
+   */
+  private function emailCount(string $email): int {
+    $legacy = $this->legacyKey($email);
+    if ($legacy === '') {
+      return 0;
+    }
+    $count = 0;
+    foreach ($this->readBewerbungen() as $row) {
+      if ($this->legacyKey((string) ($row['email'] ?? '')) === $legacy) {
+        $count++;
+      }
+    }
+    return $count;
+  }
+
+  /**
+   * Loest die Statusinformationen eines Eintrags auf.
+   *
+   * Zuerst wird der Eintrag-Schluessel abgefragt. Nur wenn die E-Mail
+   * genau einmal vorkommt, wird zusaetzlich der Legacy-Schluessel (E-Mail)
+   * beruecksichtigt. So kann eine zweite Anmeldung derselben E-Mail nicht
+   * faelschlich den Status der ersten uebernehmen.
+   *
+   * @param array<string, array{status: string, geaendert: string}> $status
+   *   Geladene Statusdaten.
+   * @param string $zeit
+   *   ISO-Zeitstempel des Eintrags.
+   * @param string $email
+   *   E-Mail-Adresse des Eintrags.
+   * @param int $emailCount
+   *   Anzahl der Eintraege mit dieser E-Mail.
+   *
+   * @return array{status: string, geaendert: string}|null
+   *   Statusdaten oder NULL, wenn kein Status hinterlegt ist.
+   */
+  private function resolveStatusInfo(array $status, string $zeit, string $email, int $emailCount): ?array {
+    $key = $this->entryKey($zeit, $email);
+    $info = $status[$key] ?? NULL;
+    if (!is_array($info) && $emailCount === 1) {
+      $legacy = $this->legacyKey($email);
+      if ($legacy !== '') {
+        $info = $status[$legacy] ?? NULL;
+      }
+    }
+    return is_array($info) ? $info : NULL;
+  }
+
+  /**
+   * Erzeugt einen aktuellen Statuswert mit Wiener Zeitstempel.
+   *
+   * @param bool $done
+   *   TRUE fuer 'abgearbeitet', FALSE fuer 'offen'.
+   *
+   * @return array{status: string, geaendert: string}
+   *   Der neue Statuswert.
+   */
+  private function buildStatusValue(bool $done): array {
+    $now = new \DateTimeImmutable('now', new \DateTimeZone(self::TIMEZONE));
+    return [
+      'status' => $done ? 'abgearbeitet' : 'offen',
+      'geaendert' => $now->format(\DateTimeInterface::ATOM),
+    ];
+  }
+
+  /**
+   * Schreibt status.json atomar.
+   *
+   * @param array<string, array{status: string, geaendert: string}> $status
+   *   Die zu schreibenden Statusdaten.
+   *
+   * @throws \RuntimeException
+   *   Wenn die Datei nicht serialisiert oder ersetzt werden kann.
+   */
+  private function writeStatus(array $status): void {
+    $json = json_encode(
+      $status,
+      JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+    );
+    if ($json === FALSE) {
+      throw new \RuntimeException('Status konnte nicht serialisiert werden.');
+    }
+
+    $path = $this->getStatusPath();
+    $tmp = $path . '.tmp.' . bin2hex(random_bytes(6));
+    if (@file_put_contents($tmp, $json . "\n", LOCK_EX) === FALSE) {
+      @unlink($tmp);
+      throw new \RuntimeException('Statusdatei konnte nicht geschrieben werden.');
+    }
+    if (!@rename($tmp, $path)) {
+      @unlink($tmp);
+      throw new \RuntimeException('Statusdatei konnte nicht ersetzt werden.');
+    }
+  }
+
+  /**
+   * Erwirbt eine exklusive Sperre fuer Lese- und Schreibvorgaenge.
+   *
+   * @return resource
+   *   Das geoeffnete Lock-Datei-Handle.
+   *
+   * @throws \RuntimeException
+   *   Wenn die Sperre nicht geoeffnet oder erworben werden kann.
+   */
+  private function acquireStatusLock() {
+    $this->ensureDataDir();
+    $lock = @fopen($this->getStatusPath() . '.lock', 'c');
+    if ($lock === FALSE) {
+      throw new \RuntimeException('Status-Sperre konnte nicht geoeffnet werden.');
+    }
+    if (!@flock($lock, LOCK_EX)) {
+      fclose($lock);
+      throw new \RuntimeException('Status-Sperre konnte nicht erworben werden.');
+    }
+    return $lock;
+  }
+
+  /**
+   * Gibt eine zuvor erworbene Status-Sperre frei.
+   *
+   * @param resource $lock
+   *   Das Lock-Datei-Handle aus acquireStatusLock().
+   */
+  private function releaseStatusLock($lock): void {
+    @flock($lock, LOCK_UN);
+    fclose($lock);
   }
 
   /**
