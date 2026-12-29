@@ -13,6 +13,7 @@ use Drupal\aeo_challenges\Form\SocialSubmissionApproveForm;
 use Drupal\Component\Utility\Crypt;
 use Drupal\Core\Form\EnforcedResponseException;
 use Drupal\Core\Form\FormState;
+use Drupal\Core\Session\AnonymousUserSession;
 use Drupal\file\Entity\File;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\node\Entity\Node;
@@ -263,6 +264,88 @@ final class FixPackage3KernelTest extends KernelTestBase {
   }
 
   /**
+   * Fristen fuer Einreichungen ohne abgeschlossene Challenge (N4).
+   *
+   * @param string|null $case
+   *   'none' (ID 0), 'null' (ohne Wert), 'deleted' oder 'open'.
+   * @param int|null $end_offset
+   *   Enddatum relativ zu heute, NULL ohne Enddatum.
+   * @param int $age
+   *   Alter der Einreichung in Tagen.
+   * @param bool $purged
+   *   Ob die Einreichung geloescht wird.
+   *
+   * @dataProvider openRetentionCases
+   */
+  public function testRetentionWithoutCompletedChallenge(?string $case, ?int $end_offset, int $age, bool $purged): void {
+    $challenge = TeamChallenge::create([
+      'title' => 'Offen',
+      'status' => 'active',
+      'target' => 100,
+      'credits_per_unit' => 70,
+    ]);
+    $challenge->save();
+    $without = $case === 'none' || $case === 'null';
+    $submitted = time() - $age * 86400;
+    $uri = 'public://offen.jpg';
+    file_put_contents($uri, 'x');
+    $file = File::create(['uri' => $uri, 'status' => 1]);
+    $file->save();
+    $submission = TeamSocialSubmission::create([
+      'challenge_id' => $without ? 0 : $challenge->id(),
+      'user_id' => $this->teamer->id(),
+      'text' => 'Social',
+      'status' => 'pending',
+      'created' => $submitted,
+      'images' => [(int) $file->id()],
+    ]);
+    $submission->save();
+    $this->approve($submission);
+    $balance = $this->balance();
+    $this->assertGreaterThan(0, $balance);
+    // Erst nach der Freigabe, sonst bucht sie nach Fristende nichts.
+    if ($end_offset !== NULL) {
+      $challenge = TeamChallenge::load($challenge->id());
+      $challenge->set('end_date', $this->day($end_offset . ' days'))->save();
+    }
+    $storage = $this->container->get('entity_type.manager')->getStorage('team_social_submission');
+    if ($case === 'null') {
+      $storage->loadUnchanged($submission->id())->set('challenge_id', NULL)->save();
+    }
+    if ($case === 'deleted') {
+      $challenge->delete();
+    }
+
+    // Wie im Cron: ohne Konto, die User-Isolation darf nicht greifen.
+    $this->container->get('current_user')->setAccount(new AnonymousUserSession());
+    aeo_challenges_purge_expired_social_submissions();
+
+    $this->assertSame($purged, $storage->loadUnchanged($submission->id()) === NULL);
+    $files = $this->container->get('entity_type.manager')->getStorage('file');
+    $this->assertSame($purged, $files->loadUnchanged($file->id()) === NULL);
+    $this->assertSame($balance, $this->balance());
+  }
+
+  /**
+   * Faelle: Art, Enddatum relativ zu heute, Alter in Tagen, geloescht.
+   */
+  public static function openRetentionCases(): array {
+    return [
+      'ohne Challenge, 366 Tage' => ['none', NULL, 366, TRUE],
+      'ohne Challenge, 100 Tage' => ['none', NULL, 100, FALSE],
+      'ohne Challenge, 364 Tage' => ['none', NULL, 364, FALSE],
+      'ohne Wert, 366 Tage' => ['null', NULL, 366, TRUE],
+      'geloeschte Challenge, 366 Tage' => ['deleted', NULL, 366, TRUE],
+      'geloeschte Challenge, 100 Tage' => ['deleted', NULL, 100, FALSE],
+      'ohne Enddatum, 366 Tage' => ['open', NULL, 366, TRUE],
+      'ohne Enddatum, 100 Tage' => ['open', NULL, 100, FALSE],
+      'Ende vor 181 Tagen' => ['open', -181, 200, TRUE],
+      'Ende vor 179 Tagen, alte Einreichung' => ['open', -179, 400, FALSE],
+      'Ende in der Zukunft, alte Einreichung' => ['open', 10, 400, FALSE],
+    ];
+  }
+
+  /**
    * Die manuelle Loeschung storniert weiterhin.
    */
   public function testManualDeleteStillRevokes(): void {
@@ -348,12 +431,19 @@ final class FixPackage3KernelTest extends KernelTestBase {
       'images' => $images,
     ]);
     $submission->save();
+    $this->approve($submission);
+    return $submission;
+  }
+
+  /**
+   * Gibt eine vorhandene Einreichung als Admin frei.
+   */
+  private function approve(TeamSocialSubmission $submission): void {
     $this->container->get('current_user')->setAccount($this->admin);
     $form_object = SocialSubmissionApproveForm::create($this->container);
     $form_state = new FormState();
     $form = $form_object->buildForm([], $form_state, $submission);
     $form_object->submitForm($form, $form_state);
-    return $submission;
   }
 
   /**

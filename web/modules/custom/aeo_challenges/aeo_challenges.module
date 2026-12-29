@@ -639,27 +639,33 @@ function aeo_challenges_send_credit_expiry_warnings(): void {
 }
 
 /**
- * Purges social submissions from challenges completed over 6 months ago.
+ * Purges social submissions after the retention period.
  *
- * Aufbewahrungsfrist.
+ * Aufbewahrungsfristen (Audit-Fund N4), Credit-Buchungen bleiben immer:
+ * - abgeschlossene Challenge: 180 Tage nach completed_at.
+ * - nie abgeschlossene Challenge mit Enddatum: 180 Tage nach dem Endtag.
+ * - ohne Enddatum, ohne Challenge (0) oder Challenge geloescht: 365 Tage
+ *   nach Einreichung.
  */
 function aeo_challenges_purge_expired_social_submissions(): void {
   try {
     $now = \Drupal::time()->getRequestTime();
     $retention = 180 * 86400;
+    $max_age = 365 * 86400;
 
     $challenge_storage = \Drupal::entityTypeManager()->getStorage('team_challenge');
-    $challenge_ids = $challenge_storage->getQuery()
+    $submission_storage = \Drupal::entityTypeManager()->getStorage('team_social_submission');
+
+    $groups = $submission_storage->getAggregateQuery()
+      ->addTag('aeo_challenges_purge')
       ->accessCheck(FALSE)
-      ->condition('completed_at', 0, '>')
-      ->condition('completed_at', $now - $retention, '<')
+      ->groupBy('challenge_id')
       ->execute();
 
-    if (empty($challenge_ids)) {
+    if (empty($groups)) {
       return;
     }
 
-    $submission_storage = \Drupal::entityTypeManager()->getStorage('team_social_submission');
     $submission_files = \Drupal::service('aeo_challenges.submission_files');
     $database = \Drupal::database();
     $logger = \Drupal::logger('aeo_challenges');
@@ -668,15 +674,41 @@ function aeo_challenges_purge_expired_social_submissions(): void {
     $file_count = 0;
     $hash_count = 0;
 
+    // NULL und 0 bedeuten beide "ohne Challenge".
+    $challenge_ids = array_unique(array_map('intval', array_column($groups, 'challenge_id')));
+
     foreach ($challenge_ids as $challenge_id) {
       try {
-        $submission_ids = $submission_storage->getQuery()
-          ->addTag('aeo_challenges_purge')
-          ->accessCheck(FALSE)
-          ->condition('challenge_id', (int) $challenge_id)
-          ->execute();
+        $challenge = $challenge_id > 0 ? $challenge_storage->load($challenge_id) : NULL;
+        $completed_at = $challenge instanceof TeamChallenge ? (int) $challenge->get('completed_at')->value : 0;
 
-        foreach ($submission_storage->loadMultiple($submission_ids) as $submission) {
+        $query = $submission_storage->getQuery()
+          ->addTag('aeo_challenges_purge')
+          ->accessCheck(FALSE);
+        if ($challenge_id > 0) {
+          $query->condition('challenge_id', $challenge_id);
+        }
+        else {
+          $query->condition($query->orConditionGroup()
+            ->condition('challenge_id', 0)
+            ->notExists('challenge_id'));
+        }
+
+        if ($completed_at > 0) {
+          if ($completed_at >= $now - $retention) {
+            continue;
+          }
+        }
+        elseif ($challenge instanceof TeamChallenge && (string) $challenge->get('end_date')->value !== '') {
+          if (!$challenge->hasEnded($now - $retention)) {
+            continue;
+          }
+        }
+        else {
+          $query->condition('created', $now - $max_age, '<');
+        }
+
+        foreach ($submission_storage->loadMultiple($query->execute()) as $submission) {
           $file_count += $submission_files->deleteAllFiles($submission);
 
           $hash_count += (int) $database->delete('team_submission_file_hash')
@@ -698,11 +730,13 @@ function aeo_challenges_purge_expired_social_submissions(): void {
       }
     }
 
-    $logger->info('Aufbewahrungs-Löschung: @submissions Einreichungen, @files Dateien und @hashes Hash-Zeilen gelöscht.', [
-      '@submissions' => $submission_count,
-      '@files' => $file_count,
-      '@hashes' => $hash_count,
-    ]);
+    if ($submission_count > 0) {
+      $logger->info('Aufbewahrungs-Löschung: @submissions Einreichungen, @files Dateien und @hashes Hash-Zeilen gelöscht.', [
+        '@submissions' => $submission_count,
+        '@files' => $file_count,
+        '@hashes' => $hash_count,
+      ]);
+    }
   }
   catch (\Throwable $e) {
     \Drupal::logger('aeo_challenges')->error('Aufbewahrungs-Löschung-Cron fehlgeschlagen: @message', ['@message' => $e->getMessage()]);
