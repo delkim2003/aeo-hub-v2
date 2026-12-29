@@ -167,6 +167,24 @@ final class CreditService implements CreditServiceInterface {
   }
 
   /**
+   * {@inheritdoc}
+   *
+   * @return array<int, int>
+   *   Map of team_credit ID => remaining rest after debits.
+   */
+  public function getRemainingByCredit(int $userId): array {
+    $rows = $this->database->select('team_credit', 'c')
+      ->fields('c', ['id', 'amount', 'source', 'reverses_id'])
+      ->condition('user_id', $userId)
+      ->orderBy('created', 'ASC')
+      ->orderBy('id', 'ASC')
+      ->execute()
+      ->fetchAll();
+
+    return $this->computeFifoRemaining($rows);
+  }
+
+  /**
    * Computes the FIFO remaining rest for each positive booking row.
    *
    * @param array $user_rows
@@ -297,6 +315,43 @@ final class CreditService implements CreditServiceInterface {
   }
 
   /**
+   * {@inheritdoc}
+   */
+  public function isRewardAvailable(EntityInterface $reward): bool {
+    return $this->rewardUnavailableReason($reward) === NULL;
+  }
+
+  /**
+   * Returns why a reward cannot be redeemed right now.
+   *
+   * @param \Drupal\Core\Entity\EntityInterface $reward
+   *   The team_reward entity.
+   *
+   * @return string|null
+   *   The reason, or NULL if the reward is redeemable.
+   */
+  private function rewardUnavailableReason(EntityInterface $reward): ?string {
+    /** @var \Drupal\aeo_challenges\Entity\TeamReward $reward */
+    $isActive = $reward->get('is_active')->value;
+    if ($isActive !== NULL && !$isActive) {
+      return 'Reward nicht verfuegbar';
+    }
+
+    // Gueltigkeitsfenster (Plan §15): Reward nur zwischen valid_from und
+    // valid_until einloesbar, leere Felder = sofort/unbefristet.
+    $now = $this->time->getRequestTime();
+    $valid_from = (string) ($reward->get('valid_from')->value ?? '');
+    $valid_until = (string) ($reward->get('valid_until')->value ?? '');
+    if ($valid_from !== '' && strtotime($valid_from) > $now) {
+      return 'Reward noch nicht gültig (ab ' . $valid_from . ')';
+    }
+    if ($valid_until !== '' && strtotime($valid_until . ' 23:59:59') < $now) {
+      return 'Reward nicht mehr gültig (bis ' . $valid_until . ')';
+    }
+    return NULL;
+  }
+
+  /**
    * Redeem credits for a reward.
    *
    * The credit cost is never taken from the caller; it is loaded from the
@@ -323,21 +378,9 @@ final class CreditService implements CreditServiceInterface {
     }
     /** @var \Drupal\aeo_challenges\Entity\TeamReward $reward */
 
-    $isActive = $reward->get('is_active')->value;
-    if ($isActive !== NULL && !$isActive) {
-      throw new CreditRedeemException('Reward nicht verfuegbar');
-    }
-
-    // Gueltigkeitsfenster (Plan §15): Reward nur zwischen valid_from/valid_until
-    // einloesbar — leere Felder = sofort/unbefristet.
-    $now = $this->time->getRequestTime();
-    $valid_from = (string) ($reward->get('valid_from')->value ?? '');
-    $valid_until = (string) ($reward->get('valid_until')->value ?? '');
-    if ($valid_from !== '' && strtotime($valid_from) > $now) {
-      throw new CreditRedeemException('Reward noch nicht gültig (ab ' . $valid_from . ')');
-    }
-    if ($valid_until !== '' && strtotime($valid_until . ' 23:59:59') < $now) {
-      throw new CreditRedeemException('Reward nicht mehr gültig (bis ' . $valid_until . ')');
+    $reason = $this->rewardUnavailableReason($reward);
+    if ($reason !== NULL) {
+      throw new CreditRedeemException($reason);
     }
 
     $rewardCost = (int) $reward->get('credits_cost')->value;
@@ -609,7 +652,7 @@ final class CreditService implements CreditServiceInterface {
   }
 
   /**
-   * Returns the credit expiry period in seconds (Plan §6.2: 720 Tage).
+   * Returns the credit expiry period in seconds (24 Monate = 730 Tage).
    *
    * @return int
    *   The expiry period in seconds.
@@ -617,11 +660,12 @@ final class CreditService implements CreditServiceInterface {
   public function getCreditExpirySeconds(): int {
     $months = (int) \Drupal::config('aeo_challenges.settings')->get('credit_expiry_months');
     if ($months <= 0) {
-      // Plan §6.2: 720 Tage = 24 Monate (frueherer Default 12 Monate war zu kurz).
+      // Plan §6.2: 24 Monate (frueherer Default 12 Monate war zu kurz).
       $months = 24;
     }
 
-    return $months * 30 * 86400;
+    // Monate zu 30 Tagen ergaeben nur 720 Tage fuer 24 Monate.
+    return (int) round($months * 365 / 12) * 86400;
   }
 
 }

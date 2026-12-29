@@ -452,7 +452,7 @@ final class JsonLdGenerator implements JsonLdGeneratorInterface {
       if ($node->hasField('field_autor_reference') && !$node->get('field_autor_reference')->isEmpty()) {
         $autorNodes = $node->get('field_autor_reference')->referencedEntities();
         $autorNode = reset($autorNodes);
-        if ($autorNode instanceof NodeInterface) {
+        if ($autorNode instanceof NodeInterface && $autorNode->isPublished()) {
           $authorData = [
             '@type' => 'Person',
             'name' => $autorNode->getTitle(),

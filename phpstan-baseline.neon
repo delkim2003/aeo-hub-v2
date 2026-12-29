@@ -1465,12 +1465,6 @@ parameters:
 			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
 
 		-
-			message: '#^Only booleans are allowed in an if condition, mixed given\.$#'
-			identifier: if.condNotBoolean
-			count: 1
-			path: web/modules/custom/aeo_challenges/src/Controller/ChallengeTeamerController.php
-
-		-
 			message: '#^Variable \$rows might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1

@@ -388,13 +388,57 @@ final class ContributionService implements ContributionServiceInterface {
    * {@inheritdoc}
    */
   public function revokeForDeletedSubmission(int $submission_id, int $user_id): array {
+    return $this->revoke(
+      'social',
+      $submission_id,
+      $user_id,
+      'Storno Social-Einreichung #' . $submission_id . ' (gelöscht)',
+    );
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * @return array<string, mixed>
+   *   Array with 'status' and 'credits'.
+   */
+  public function revokeForDeletedNode(int $node_id, int $user_id): array {
+    return $this->revoke(
+      'node',
+      $node_id,
+      $user_id,
+      'Storno Beitrag #' . $node_id . ' (gelöscht)',
+      // Die beiden Quelltexte aus grantForPublishedNode().
+      ['Beitrag #' . $node_id, 'Standardvergütung (ohne Challenge) — Beitrag #' . $node_id],
+    );
+  }
+
+  /**
+   * Deletes a contribution and adds the negative mirror booking.
+   *
+   * @param string $ref_type
+   *   The contribution reference type.
+   * @param int $ref_id
+   *   The referenced ID.
+   * @param int $user_id
+   *   Fallback user ID if the contribution has none.
+   * @param string $description
+   *   The ledger text of the mirror booking.
+   * @param string[] $sources
+   *   Ledger texts of the original booking. Already expired parts of it are
+   *   not debited a second time.
+   *
+   * @return array<string, mixed>
+   *   Array with 'status' and 'credits'.
+   */
+  private function revoke(string $ref_type, int $ref_id, int $user_id, string $description, array $sources = []): array {
     $result = ['status' => 'nothing_to_reverse', 'credits' => 0];
 
     $contribution_storage = $this->entityTypeManager->getStorage('team_contribution');
     $ids = $contribution_storage->getQuery()
       ->accessCheck(FALSE)
-      ->condition('ref_type', 'social')
-      ->condition('ref_id', $submission_id)
+      ->condition('ref_type', $ref_type)
+      ->condition('ref_id', $ref_id)
       ->range(0, 1)
       ->execute();
     if ($ids === []) {
@@ -413,6 +457,9 @@ final class ContributionService implements ContributionServiceInterface {
     $transaction = $this->database->startTransaction('aeo_challenges_revoke');
     try {
       $contribution->delete();
+      if ($sources !== [] && $credits > 0) {
+        $credits = max(0, $credits - $this->expiredAmount($booked_user, $sources));
+      }
       if ($credits > 0) {
         // Spiegelbuchung (negativ). expireCredits ueberspringt Betraege <= 0
         // (CreditService.php:223) – ein Storno verfaellt nie ein zweites Mal.
@@ -420,29 +467,47 @@ final class ContributionService implements ContributionServiceInterface {
           $booked_user,
           $challenge_id,
           -$credits,
-          'Storno Social-Einreichung #' . $submission_id . ' (gelöscht)'
+          $description
         );
       }
     }
     catch (\Throwable $e) {
       $transaction->rollBack();
       $contribution_storage->resetCache();
-      $this->logger->error('Storno für gelöschte Social-Einreichung @sid fehlgeschlagen: @message', [
-        '@sid' => $submission_id,
+      $this->logger->error('@booking fehlgeschlagen: @message', [
+        '@booking' => $description,
         '@message' => $e->getMessage(),
       ]);
       $result['status'] = 'reversal_failed';
       return $result;
     }
 
-    $this->logger->notice('Social-Einreichung @sid gelöscht: Buchung über @credits Credits storniert (User @uid).', [
-      '@sid' => $submission_id,
+    $this->logger->notice('@booking: @credits Credits storniert (User @uid).', [
+      '@booking' => $description,
       '@credits' => $credits,
       '@uid' => $booked_user,
     ]);
     $result['status'] = 'reversed';
     $result['credits'] = $credits;
     return $result;
+  }
+
+  /**
+   * Sums up what has already expired of the given bookings.
+   *
+   * @param int $user_id
+   *   The user ID.
+   * @param string[] $sources
+   *   Ledger texts of the bookings.
+   */
+  private function expiredAmount(int $user_id, array $sources): int {
+    $query = $this->database->select('team_credit', 'c');
+    $query->join('team_credit', 'd', "d.reverses_id = c.id AND d.source = 'expiry_debit'");
+    $query->condition('c.user_id', $user_id);
+    $query->condition('c.source', $sources, 'IN');
+    $query->addExpression('COALESCE(SUM(d.amount), 0)', 'expired');
+
+    return -(int) $query->execute()->fetchField();
   }
 
 }

@@ -769,7 +769,8 @@ function aeo_hub_user_insert($account) {
     // Eigentuemer ist das neue Konto, nicht der einladende Admin: Teamer
     // duerfen nur ihr eigenes Profil bearbeiten.
     'uid' => $account->id(),
-    'status' => 1,
+    // Entwurf: der Titel ist der Kontoname, veroeffentlicht wird von Hand.
+    'status' => 0,
     'langcode' => 'de',
   ]);
   $node->save();

@@ -593,7 +593,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       $challenge = $challengeStorage->load((int) $submission->get('challenge_id')->value);
       $challengeTitle = $challenge ? $challenge->label() : '#' . $submission->id();
 
-      if ($submission->get('video')->value) {
+      if ((int) $submission->get('video')->target_id > 0) {
         $type = 'Video';
       }
       elseif (!$submission->get('images')->isEmpty()) {

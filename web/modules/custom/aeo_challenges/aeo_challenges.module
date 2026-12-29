@@ -223,9 +223,23 @@ function aeo_challenges_node_update(EntityInterface $entity) {
  * Orphan-Protection (P2, Fund 3): Wird eine Social-Einreichung geloescht,
  * muessen ihre Contribution und die Credit-Buchung atomar storniert werden –
  * sonst ueberleben Buchungen ihre Einreichung (bewiesen 20.12.2026: ref
- * 'social' #19 + 50 Credits ohne Einreichung im Ledger).
+ * 'social' #19 + 50 Credits ohne Einreichung im Ledger). Gleiches gilt fuer
+ * geloeschte Beitraege (Audit-Fund R21).
  */
 function aeo_challenges_entity_delete(EntityInterface $entity): void {
+  // Geloeschte Beitraege (alle Typen mit Gutschrift): Gegenbuchung.
+  if ($entity instanceof NodeInterface) {
+    try {
+      \Drupal::service('aeo_challenges.contribution')->revokeForDeletedNode((int) $entity->id(), (int) $entity->getOwnerId());
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('aeo_challenges')->error('Storno für gelöschten Beitrag @nid fehlgeschlagen: @message', [
+        '@nid' => $entity->id(),
+        '@message' => $e->getMessage(),
+      ]);
+    }
+    return;
+  }
   // Aufbewahrungs-Loeschung: Daten weg, Buchung bleibt bis expires_at.
   if (!$entity instanceof TeamSocialSubmission || $entity->retentionPurge) {
     return;
@@ -608,6 +622,7 @@ function aeo_challenges_send_credit_expiry_warnings(): void {
 
     $storage = \Drupal::entityTypeManager()->getStorage('team_credit');
     $notification_service = \Drupal::service('aeo_challenges.notification_service');
+    $credit_service = \Drupal::service('aeo_challenges.credit_service');
     $logger = \Drupal::logger('aeo_challenges');
 
     foreach ($storage->loadMultiple($ids) as $credit) {
@@ -624,8 +639,15 @@ function aeo_challenges_send_credit_expiry_warnings(): void {
           continue;
         }
 
+        // Genannt wird der Rest nach Einloesungen. Ohne Rest keine Mail und
+        // kein Merker: eine Rueckbuchung kann den Rest wiederherstellen.
+        $rest = (int) ($credit_service->getRemainingByCredit($user_id)[(int) $credit->id()] ?? 0);
+        if ($rest <= 0) {
+          continue;
+        }
+
         $notification_service->notifyUser($user_id, 'credit_expiry_warning', [
-          'amount' => (int) $credit->get('amount')->value,
+          'amount' => $rest,
           'expires' => (int) $credit->get('expires_at')->value,
         ]);
 

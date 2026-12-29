@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_challenges\Service;
 
 use Drupal\Core\Database\Connection;
+use Drupal\Core\Database\Query\SelectInterface;
 
 /**
  * Service for building the team leaderboard.
@@ -37,6 +38,7 @@ final class LeaderboardService {
     $query->orderBy('total_credits', 'DESC');
     $query->range(0, $limit);
     $query->condition('u.status', 1);
+    $this->onlyEarnings($query);
 
     $results = $query->execute()->fetchAll();
 
@@ -91,7 +93,7 @@ final class LeaderboardService {
     $credit_query->fields('u', ['uid', 'name']);
     $credit_query->addExpression('COALESCE(SUM(c.amount), 0)', 'total_credits');
     $credit_query->condition('u.status', 1);
-    $credit_query->isNull('c.redemption_id');
+    $this->onlyEarnings($credit_query);
     $credit_query->condition('c.created', $start, '>=');
     $credit_query->condition('c.created', $end, '<=');
     $credit_query->groupBy('u.uid');
@@ -169,7 +171,7 @@ final class LeaderboardService {
       $query = $this->database->select('team_credit', 'c');
       $query->addExpression('COALESCE(SUM(c.amount), 0)', 'total');
       $query->condition('c.user_id', $userId);
-      $query->isNull('c.redemption_id');
+      $this->onlyEarnings($query);
       $query->condition('c.created', $start, '>=');
       $query->condition('c.created', $end, '<=');
       $sums[$offset] = (int) $query->execute()->fetchField();
@@ -198,6 +200,19 @@ final class LeaderboardService {
       }
     }
     return NULL;
+  }
+
+  /**
+   * Restricts a team_credit query (alias c) to earned credits.
+   *
+   * Redemptions, their refunds and expiry debits are no change in earnings.
+   * Reversals of deleted content do count.
+   */
+  private function onlyEarnings(SelectInterface $query): void {
+    $query->isNull('c.redemption_id');
+    $query->condition($query->orConditionGroup()
+      ->isNull('c.source')
+      ->condition('c.source', 'expiry_debit', '<>'));
   }
 
   /**

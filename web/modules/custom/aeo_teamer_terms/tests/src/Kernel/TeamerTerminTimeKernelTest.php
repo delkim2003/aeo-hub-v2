@@ -7,6 +7,7 @@ namespace Drupal\Tests\aeo_teamer_terms\Kernel;
 use Drupal\aeo_teamer_terms\Controller\TeamerTerminController;
 use Drupal\aeo_teamer_terms\Entity\TeamerTermin;
 use Drupal\Core\Datetime\DrupalDateTime;
+use Drupal\Core\Form\FormState;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\user\Entity\User;
 use Symfony\Component\HttpFoundation\Request;
@@ -102,6 +103,43 @@ final class TeamerTerminTimeKernelTest extends KernelTestBase {
     $markup = (string) $build['#items'][0]['#markup'];
     $this->assertStringContainsString('Gleich', $markup);
     $this->assertStringContainsString($start->setTimezone(new \DateTimeZone('Europe/Vienna'))->format('H:i') . ' Uhr', $markup);
+  }
+
+  /**
+   * R22: Das Ende muss nach dem Beginn liegen.
+   */
+  public function testEndMustFollowStart(): void {
+    $cases = [
+      'vorher' => ['17:00', TRUE],
+      'gleich' => ['18:00', TRUE],
+      'danach' => ['19:00', FALSE],
+      'ohne Ende' => ['', FALSE],
+    ];
+    foreach ($cases as $case => [$end, $rejected]) {
+      $form_object = $this->container->get('entity_type.manager')->getFormObject('teamer_termin', 'add');
+      $form_object->setEntity(TeamerTermin::create([]));
+      $form_state = (new FormState())->setValues([
+        'title' => [['value' => $case]],
+        'datum' => [['value' => ['date' => '2027-07-14', 'time' => '18:00:00']]],
+        'ende' => [['value' => ['date' => $end ? '2027-07-14' : '', 'time' => $end ? $end . ':00' : '']]],
+        'typ' => 'meeting',
+        'op' => 'Save',
+      ]);
+      $this->container->get('form_builder')->submitForm($form_object, $form_state);
+      $this->assertSame($rejected, isset($form_state->getErrors()['ende']), $case);
+      $form_state->clearErrors();
+    }
+  }
+
+  /**
+   * R22: Ungueltige Monate fallen auf den laufenden Monat zurueck.
+   */
+  public function testInvalidMonthFallsBack(): void {
+    $current = $this->monthView('')['#month_label'];
+    foreach (['2026-99', '2026-00', '0000-01'] as $month) {
+      $this->assertSame($current, $this->monthView($month)['#month_label'], $month);
+    }
+    $this->assertSame('März 2027', $this->monthView('2027-03')['#month_label']);
   }
 
   /**

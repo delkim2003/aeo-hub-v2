@@ -62,7 +62,7 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
   public function monatsansicht(): array {
     $request = \Drupal::request();
     $monat = (string) ($request->query->get('monat') ?? '');
-    if (!preg_match('/^\d{4}-\d{2}$/', $monat)) {
+    if (!preg_match('/^[1-9]\d{3}-(0[1-9]|1[0-2])$/', $monat)) {
       $monat = date('Y-m', $this->time->getRequestTime());
     }
     [$year_str, $month_str] = explode('-', $monat);
@@ -342,7 +342,7 @@ final class TeamerTerminController extends ControllerBase implements ContainerIn
     // Redirect zurueck auf Monatsansicht (?monat= uebernehmen).
     $monat = (string) ($request->query->get('monat') ?? '');
     $url = Url::fromRoute('aeo_teamer_terms.monatsansicht');
-    if (preg_match('/^\d{4}-\d{2}$/', $monat)) {
+    if (preg_match('/^[1-9]\d{3}-(0[1-9]|1[0-2])$/', $monat)) {
       $url->setOption('query', ['monat' => $monat]);
     }
     return new RedirectResponse($url->toString());

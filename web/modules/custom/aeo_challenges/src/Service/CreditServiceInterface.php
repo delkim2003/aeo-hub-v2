@@ -126,4 +126,26 @@ interface CreditServiceInterface {
    */
   public function getCreditExpirySeconds(): int;
 
+  /**
+   * Checks whether a reward is active and inside its validity window.
+   *
+   * @param \Drupal\Core\Entity\EntityInterface $reward
+   *   The team_reward entity.
+   *
+   * @return bool
+   *   TRUE if the reward can be redeemed now.
+   */
+  public function isRewardAvailable(EntityInterface $reward): bool;
+
+  /**
+   * Returns the FIFO remaining rest of a user's credit bookings.
+   *
+   * @param int $userId
+   *   The user ID.
+   *
+   * @return array<int, int>
+   *   Map of team_credit ID => remaining rest after debits.
+   */
+  public function getRemainingByCredit(int $userId): array;
+
 }

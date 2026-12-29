@@ -81,6 +81,20 @@ final class TeamerRightsKernelTest extends KernelTestBase {
   }
 
   /**
+   * R20: Das automatische Profil ist ein Entwurf, nur der Teamer sieht es.
+   */
+  public function testNewProfileIsDraft(): void {
+    $this->createTeamerRole();
+    $teamer = $this->createTeamer('teamer_a');
+    $profile = $this->loadProfile('teamer_a');
+
+    $this->assertFalse($profile->isPublished());
+    $this->assertTrue($profile->access('view', $teamer));
+    $this->assertTrue($profile->access('update', $teamer));
+    $this->assertFalse($profile->access('view', User::getAnonymousUser()));
+  }
+
+  /**
    * T9: Die Update-Hooks entziehen Alt-Rechte und ordnen Alt-Profile zu.
    */
   public function testUpdateHooksFixExistingSite(): void {

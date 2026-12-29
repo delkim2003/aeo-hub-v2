@@ -58,7 +58,11 @@ final class RewardRedeemForm extends FormBase {
     $balance = $this->creditService->getBalance($userId);
 
     $rewardStorage = $this->entityTypeManager->getStorage('team_reward');
-    $rewards = $rewardStorage->loadMultiple();
+    // Nur einloesbare Praemien zeigen, gleiche Regel wie beim Buchen.
+    $rewards = array_filter(
+      $rewardStorage->loadMultiple(),
+      $this->creditService->isRewardAvailable(...),
+    );
 
     $rows = [];
     foreach ($rewards as $reward) {

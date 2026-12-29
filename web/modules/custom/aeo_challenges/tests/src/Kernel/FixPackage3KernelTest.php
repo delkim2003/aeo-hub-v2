@@ -107,7 +107,7 @@ final class FixPackage3KernelTest extends KernelTestBase {
     $this->assertCount(1, $credits);
     $saved = reset($credits);
     $this->assertSame(
-      (int) $saved->get('created')->value + 24 * 30 * 86400,
+      (int) $saved->get('created')->value + 730 * 86400,
       (int) $saved->get('expires_at')->value,
     );
 

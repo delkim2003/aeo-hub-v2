@@ -51,4 +51,19 @@ interface ContributionServiceInterface {
    */
   public function revokeForDeletedSubmission(int $submission_id, int $user_id): array;
 
+  /**
+   * Reverses the booking of a deleted content node.
+   *
+   * The original ledger rows stay, a negative mirror booking is added.
+   *
+   * @param int $node_id
+   *   The deleted node ID.
+   * @param int $user_id
+   *   Fallback user ID if the contribution has none.
+   *
+   * @return array<string, mixed>
+   *   Array with 'status' and 'credits'.
+   */
+  public function revokeForDeletedNode(int $node_id, int $user_id): array;
+
 }

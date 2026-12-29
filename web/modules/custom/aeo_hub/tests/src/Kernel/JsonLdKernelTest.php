@@ -480,6 +480,31 @@ final class JsonLdKernelTest extends KernelTestBase {
   }
 
   /**
+   * R20: Ein unveroeffentlichtes Autorenprofil wird nicht genannt.
+   */
+  public function testDraftAuthorIsNotExposed(): void {
+    NodeType::create(['type' => 'autor', 'name' => 'Autor'])->save();
+    FieldStorageConfig::create([
+      'field_name' => 'field_autor_reference',
+      'entity_type' => 'node',
+      'type' => 'entity_reference',
+      'settings' => ['target_type' => 'node'],
+    ])->save();
+    FieldConfig::create([
+      'field_name' => 'field_autor_reference',
+      'entity_type' => 'node',
+      'bundle' => 'blog',
+    ])->save();
+    $autor = Node::create(['type' => 'autor', 'title' => 'kontoname', 'status' => 0]);
+    $autor->save();
+    $blog = Node::create(['type' => 'blog', 'title' => 'Text', 'field_autor_reference' => $autor->id()]);
+    $blog->save();
+
+    $author = \Drupal::service('aeo_hub.jsonld_generator')->generateArticleJsonLd($blog)['author'];
+    $this->assertSame('Organization', $author['@type']);
+  }
+
+  /**
    * Simuliert einen Request auf www.
    *
    * @param string $path

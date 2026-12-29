@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_teamer_terms\Form;
 
 use Drupal\Core\Entity\ContentEntityForm;
+use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
 
@@ -28,6 +29,25 @@ final class TeamerTerminForm extends ContentEntityForm {
     }
 
     return $form;
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * @param array<mixed> $form
+   *   Das Formular-Render-Array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   Der Formularzustand.
+   */
+  public function validateForm(array &$form, FormStateInterface $form_state): ContentEntityInterface {
+    $entity = parent::validateForm($form, $form_state);
+    // Speicherwerte sind UTC im Format Y-m-d\TH:i:s, also direkt vergleichbar.
+    $start = (string) $entity->get('datum')->value;
+    $end = (string) $entity->get('ende')->value;
+    if ($start !== '' && $end !== '' && $end <= $start) {
+      $form_state->setErrorByName('ende', $this->t('Das Ende muss nach dem Beginn liegen.'));
+    }
+    return $entity;
   }
 
   /**
