@@ -4,13 +4,30 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_analytics\Form;
 
+use Drupal\aeo_analytics\Controller\ChatReportPdfController;
+use Drupal\Core\DependencyInjection\ClassResolverInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Datumsbereich-Auswahl fuer den PDF-Business-Report.
  */
 final class ChatReportPdfForm extends FormBase {
+
+  /**
+   * Konstruktor.
+   */
+  public function __construct(
+    protected ClassResolverInterface $classResolver,
+  ) {}
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container): static {
+    return new static($container->get('class_resolver'));
+  }
 
   /**
    * {@inheritdoc}
@@ -67,12 +84,12 @@ final class ChatReportPdfForm extends FormBase {
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
-    $form_state->setRedirect('aeo_analytics.chat_report_pdf', [], [
-      'query' => [
-        'from' => (string) $form_state->getValue('from'),
-        'to' => (string) $form_state->getValue('to'),
-      ],
-    ]);
+    // PDF direkt als Antwort auf den POST, das Form-Token schuetzt vor CSRF.
+    $controller = $this->classResolver->getInstanceFromDefinition(ChatReportPdfController::class);
+    $form_state->setResponse($controller->generate(
+      (string) $form_state->getValue('from'),
+      (string) $form_state->getValue('to'),
+    ));
   }
 
 }

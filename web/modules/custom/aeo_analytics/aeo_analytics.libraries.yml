@@ -11,7 +11,7 @@ live_score:
     - core/once
 
 chat_business_report:
-  version: 2026122900
+  version: 2026122901
   js:
     js/chat-business-report.js: {}
   dependencies:

@@ -156,6 +156,8 @@ final class DashboardController extends ControllerBase {
       'html' => $html,
       'timestamp' => (int) $report['generated'],
       'is_stale' => $report['is_stale'],
+      // Auch der erste Ersatzbericht (nicht stale) wird noch ersetzt.
+      'is_pending' => !$this->chatAnalytics->getReportStatus()['fresh'],
       'age_hours' => $report['age_hours'],
     ]);
   }

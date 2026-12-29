@@ -9,6 +9,7 @@ use Drupal\aeo_hub\Service\LlmClientInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Database\Statement\FetchAs;
+use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Queue\QueueFactory;
 use Drupal\Core\State\StateInterface;
@@ -28,6 +29,11 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
    */
   private const MAX_DAILY_FAILURES = 3;
 
+  /**
+   * Lock-Name fuer das Einreihen in die Report-Queue.
+   */
+  private const ENQUEUE_LOCK = 'aeo_chat_report_enqueue';
+
   public function __construct(
     private readonly Connection $database,
     private readonly LlmClientInterface $llmClient,
@@ -35,6 +41,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     private readonly ConfigFactoryInterface $configFactory,
     private readonly LoggerChannelFactoryInterface $loggerFactory,
     private readonly QueueFactory $queueFactory,
+    private readonly LockBackendInterface $lock,
   ) {}
 
   /**
@@ -219,7 +226,8 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
    */
   public function generateBusinessReport(int $days = 30, bool $force = FALSE): array {
     $stats = $this->getStats($days);
-    return $this->generateReport($stats, $this->dailyKey($days), $force, TRUE);
+    $now = \time();
+    return $this->generateReport($stats, $this->dailyKey($days), $force, TRUE, $now - ($days * 86400), $now);
   }
 
   /**
@@ -266,21 +274,42 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
    * {@inheritdoc}
    */
   public function enqueueReport(bool $force = FALSE): bool {
+    // Guenstige Vorpruefung, damit der Normalfall ohne Lock auskommt.
+    if (!$this->needsEnqueue($force)) {
+      return FALSE;
+    }
+    // Pruefen und Setzen des Pending-Flags nur unter Lock (N17).
+    if (!$this->lock->acquire(self::ENQUEUE_LOCK)) {
+      return FALSE;
+    }
+    try {
+      // Ein paralleler Request kann inzwischen geschrieben haben.
+      $this->state->resetCache();
+      if (!$this->needsEnqueue($force)) {
+        return FALSE;
+      }
+      $date = date('Ymd');
+      if ($this->queueFactory->get('aeo_analytics_chat_report')->createItem(['date' => $date]) === FALSE) {
+        return FALSE;
+      }
+      $this->state->set('aeo_chat_report_pending_' . $date, TRUE);
+      return TRUE;
+    }
+    finally {
+      $this->lock->release(self::ENQUEUE_LOCK);
+    }
+  }
+
+  /**
+   * Prueft, ob fuer heute ein Queue-Eintrag angelegt werden soll.
+   */
+  private function needsEnqueue(bool $force): bool {
     // Der Worker haette nichts zu tun: LLM-Bericht da oder Versuche verbraucht.
     $key = $this->dailyKey(30);
     if (($this->state->get($key)['report_type'] ?? NULL) === 'llm' || $this->failureCount($key) >= self::MAX_DAILY_FAILURES) {
       return FALSE;
     }
-    $date = date('Ymd');
-    $flag = 'aeo_chat_report_pending_' . $date;
-    if (!$force && $this->state->get($flag) !== NULL) {
-      return FALSE;
-    }
-    if ($this->queueFactory->get('aeo_analytics_chat_report')->createItem(['date' => $date]) === FALSE) {
-      return FALSE;
-    }
-    $this->state->set($flag, TRUE);
-    return TRUE;
+    return $force || $this->state->get('aeo_chat_report_pending_' . date('Ymd')) === NULL;
   }
 
   /**
@@ -320,7 +349,9 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   public function generateBusinessReportForRange(string $from, string $to, bool $force = FALSE): array {
     $cacheKey = 'aeo_chat_report_' . $from . '_' . $to;
     $stats = $this->getStatsForRange($from, $to);
-    return $this->generateReport($stats, $cacheKey, $force, FALSE);
+    $start = (int) strtotime($from . ' 00:00:00');
+    $end = (int) strtotime($to . ' 23:59:59');
+    return $this->generateReport($stats, $cacheKey, $force, FALSE, $start, $end);
   }
 
   /**
@@ -329,10 +360,13 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
    * Ein vorhandener LLM-Bericht wird nie ueberschrieben, auch nicht mit $force.
    * Bei Tagesberichten ($isDaily) landet ein Ersatzbericht unter eigenem
    * Schluessel, und nach MAX_DAILY_FAILURES Fehlschlaegen ruht das LLM.
+   * Ein Ersatzbericht fuer einen Zeitraum wird gar nicht gespeichert.
+   * $start und $end begrenzen die Beispielantworten im Prompt.
    */
-  private function generateReport(array $stats, string $cacheKey, bool $force, bool $isDaily): array {
+  private function generateReport(array $stats, string $cacheKey, bool $force, bool $isDaily, int $start, int $end): array {
     $cached = $this->state->get($cacheKey);
-    if ($cached !== NULL && (!$force || ($cached['report_type'] ?? NULL) === 'llm')) {
+    // Zeitraum-Export: ein frueher gecachter Ersatzbericht zaehlt nicht.
+    if ($cached !== NULL && (($cached['report_type'] ?? NULL) === 'llm' || ($isDaily && !$force))) {
       return $cached;
     }
     if ($isDaily && $this->failureCount($cacheKey) >= self::MAX_DAILY_FAILURES) {
@@ -364,11 +398,11 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       'top_sources' => array_slice($stats['top_sources'] ?? [], 0, 10),
     ];
 
-    // FIX-R6-02: Letzte 15 beantwortete Chat-Antworten als Beispiele ins Prompt.
+    // FIX-R6-02: Letzte 15 beantwortete Antworten des Zeitraums ins Prompt.
     $answerSamples = [];
     foreach ($this->database->query(
-      'SELECT question_stem, answer FROM {aeo_chat_log} WHERE answered_ok = 1 ORDER BY timestamp DESC LIMIT 15',
-      []
+      'SELECT question_stem, answer FROM {aeo_chat_log} WHERE answered_ok = 1 AND timestamp >= :start AND timestamp <= :end ORDER BY timestamp DESC LIMIT 15',
+      [':start' => $start, ':end' => $end]
     )->fetchAll(FetchAs::Associative) as $row) {
       $stem = $this->maskIds((string) ($row['question_stem'] ?? ''));
       $answer = $this->maskIds((string) ($row['answer'] ?? ''));
@@ -424,6 +458,10 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       $this->logWarning('LLM business report failed: @msg', ['@msg' => $e->getMessage()]);
 
       $report = $this->buildStatisticalReport($stats);
+    }
+
+    if (!$isDaily && $report['report_type'] !== 'llm') {
+      return $report;
     }
 
     $storeKey = $cacheKey;
@@ -752,6 +790,8 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
 
   /**
    * Cleans up report cache keys older than 7 days.
+   *
+   * Zeitraum-Berichte altern ab ihrer Erzeugung, nicht ab dem Bis-Datum.
    */
   private function cleanupOldReportKeys(): void {
     $cutoff = date('Ymd', \time() - (7 * 86400));
@@ -777,9 +817,9 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
         continue;
       }
       // Range-Key: aeo_chat_report_YYYY-MM-DD_YYYY-MM-DD (PDF-Export)
-      if (preg_match('/^(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})$/', $datePart, $m)) {
-        $toDate = str_replace('-', '', $m[2]);
-        if ($toDate < $cutoff) {
+      if (preg_match('/^\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}$/', $datePart)) {
+        $generated = (int) ($this->state->get($key)['generated'] ?? 0);
+        if ($generated < \time() - (7 * 86400)) {
           $this->state->delete($key);
         }
         else {

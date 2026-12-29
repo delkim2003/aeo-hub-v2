@@ -249,9 +249,8 @@ final class AiRateLimitKernelTest extends KernelTestBase {
   /**
    * Legt eine POST-Anfrage mit Session auf den Stapel.
    */
-  private function pushRequest(string $body, string $ip = '203.0.113.10', array $query = []): Request {
+  private function pushRequest(string $body, string $ip = '203.0.113.10'): Request {
     $request = Request::create('/', 'POST', [], [], [], ['REMOTE_ADDR' => $ip], $body);
-    $request->query->replace($query);
     $request->setSession(new Session(new MockArraySessionStorage()));
     $this->container->get('request_stack')->push($request);
     return $request;
@@ -276,10 +275,7 @@ final class AiRateLimitKernelTest extends KernelTestBase {
       'type' => 'blog',
       'analysis' => TRUE,
     ];
-    $request = $this->pushRequest(
-      (string) json_encode($data),
-      query: ['from' => '2026-12-01', 'to' => '2026-12-28'],
-    );
+    $request = $this->pushRequest((string) json_encode($data));
     $token = $this->container->get('csrf_token');
     $request->headers->set('X-CSRF-Token', $token->get($endpoint === 'recheck' ? 'aeo_recheck' : ''));
 
@@ -289,7 +285,7 @@ final class AiRateLimitKernelTest extends KernelTestBase {
       'answer' => $resolver->getInstanceFromDefinition(AnswerController::class)->generateFromForm($request),
       'liveScore' => $resolver->getInstanceFromDefinition(LiveScoreController::class)->analyze($request),
       'businessReport' => $resolver->getInstanceFromDefinition(DashboardController::class)->businessReport($request),
-      'pdf' => $resolver->getInstanceFromDefinition(ChatReportPdfController::class)->generate($request),
+      'pdf' => $resolver->getInstanceFromDefinition(ChatReportPdfController::class)->generate('2026-12-01', '2026-12-28'),
     };
   }
 

@@ -10,7 +10,6 @@ use Drupal\aeo_hub\Service\AiRateLimit;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -39,11 +38,11 @@ final class ChatReportPdfController extends ControllerBase {
 
   /**
    * Generates the chat report PDF for the given date range.
+   *
+   * Bewusst ohne eigene Route: Aufruf nur aus dem POST von ChatReportPdfForm,
+   * weil der Export einen LLM-Aufruf ausloesen kann (N14).
    */
-  public function generate(Request $request): Response {
-    $from = (string) $request->query->get('from', '');
-    $to = (string) $request->query->get('to', '');
-
+  public function generate(string $from, string $to): Response {
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $from)
       || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) {
       return new Response('Ungültiges Datumsformat. Erwartet: from=YYYY-MM-DD&to=YYYY-MM-DD', 400);
@@ -148,13 +147,13 @@ final class ChatReportPdfController extends ControllerBase {
     // ── Produktinteresse (LLM) ──
     $productHtml = '';
     if (isset($data['product_interest']) && $data['product_interest'] !== '') {
-      $productHtml = '<h2>Produktinteresse</h2><div class="box">' . $this->llmValueToString($data['product_interest']) . '</div>';
+      $productHtml = '<h2>Produktinteresse</h2><div class="box">' . htmlspecialchars($this->llmValueToString($data['product_interest'])) . '</div>';
     }
 
     // ── Sentiment (LLM) ──
     $sentimentHtml = '';
     if (isset($data['sentiment']) && $data['sentiment'] !== '') {
-      $sentimentHtml = '<h2>Stimmung</h2><div class="box">' . $this->llmValueToString($data['sentiment']) . '</div>';
+      $sentimentHtml = '<h2>Stimmung</h2><div class="box">' . htmlspecialchars($this->llmValueToString($data['sentiment'])) . '</div>';
     }
 
     // ── Tägliche Anfragen: Balken-Chart (letzte 14 Tage) ──
@@ -276,25 +275,27 @@ final class ChatReportPdfController extends ControllerBase {
   /**
    * LLM value as readable string (string directly, array as list text).
    *
+   * Liefert unescapten Text: Aufrufer escapen Schluessel und Werte zusammen.
+   *
    * @param mixed $value
    *   The value to convert.
    */
   private function llmValueToString(mixed $value): string {
     if (is_string($value)) {
-      return htmlspecialchars($value);
+      return $value;
     }
     if (is_array($value)) {
       $items = [];
       foreach ($value as $item) {
         if (is_string($item)) {
-          $items[] = htmlspecialchars($item);
+          $items[] = $item;
         }
         elseif (is_array($item)) {
           $parts = [];
           foreach ($item as $k => $v) {
             if (is_string($v)) {
               // Numerische Array-Keys (0,1,2) nicht mit ausgeben.
-              $parts[] = is_int($k) ? htmlspecialchars($v) : $k . ': ' . htmlspecialchars($v);
+              $parts[] = is_int($k) ? $v : $k . ': ' . $v;
             }
           }
           $items[] = implode('; ', $parts);
