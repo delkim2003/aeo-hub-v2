@@ -23,6 +23,11 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
    */
   private const LAST_GOOD_KEY = 'aeo_chat_report_last_good';
 
+  /**
+   * Maximale Fehlversuche des LLM-Tagesberichts pro Tag.
+   */
+  private const MAX_DAILY_FAILURES = 3;
+
   public function __construct(
     private readonly Connection $database,
     private readonly LlmClientInterface $llmClient,
@@ -214,7 +219,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
    */
   public function generateBusinessReport(int $days = 30, bool $force = FALSE): array {
     $stats = $this->getStats($days);
-    return $this->generateReport($stats, $this->dailyKey($days), $force);
+    return $this->generateReport($stats, $this->dailyKey($days), $force, TRUE);
   }
 
   /**
@@ -222,11 +227,12 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
    */
   public function getReportStatus(): array {
     $today = $this->state->get($this->dailyKey(30));
-    $report = $today ?? $this->state->get(self::LAST_GOOD_KEY);
+    $lastGood = $this->state->get(self::LAST_GOOD_KEY);
+    $report = $today ?? $lastGood ?? $this->state->get($this->variantKey($this->dailyKey(30), 'fallback'));
     $generated = isset($report['generated']) ? (int) $report['generated'] : NULL;
     return [
       'fresh' => $today !== NULL,
-      'stale' => $today === NULL && $report !== NULL,
+      'stale' => $today === NULL && $lastGood !== NULL,
       'age_hours' => $generated === NULL ? NULL : $this->ageHours($generated),
       'generated' => $generated,
       'report_type' => $report['report_type'] ?? NULL,
@@ -246,8 +252,9 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       $this->enqueueReport();
       $report = $this->state->get(self::LAST_GOOD_KEY);
       $isStale = $report !== NULL;
-      // Bewusst nicht cachen: sonst gaelte der heutige Bericht als vorhanden.
-      $report ??= $this->buildStatisticalReport($this->getStats(30));
+      // Ohne guten Stand: gespeicherter Ersatz, sonst ad hoc (nicht cachen).
+      $report ??= $this->state->get($this->variantKey($this->dailyKey(30), 'fallback'))
+        ?? $this->buildStatisticalReport($this->getStats(30));
     }
     return $report + [
       'is_stale' => $isStale,
@@ -259,6 +266,11 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
    * {@inheritdoc}
    */
   public function enqueueReport(bool $force = FALSE): bool {
+    // Der Worker haette nichts zu tun: LLM-Bericht da oder Versuche verbraucht.
+    $key = $this->dailyKey(30);
+    if (($this->state->get($key)['report_type'] ?? NULL) === 'llm' || $this->failureCount($key) >= self::MAX_DAILY_FAILURES) {
+      return FALSE;
+    }
     $date = date('Ymd');
     $flag = 'aeo_chat_report_pending_' . $date;
     if (!$force && $this->state->get($flag) !== NULL) {
@@ -279,6 +291,23 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   }
 
   /**
+   * Nebenschluessel eines Tagesberichts ('fallback' oder 'retries').
+   *
+   * Aus dem Tagesschluessel abgeleitet, damit das Datum auch dann passt, wenn
+   * der LLM-Aufruf ueber Mitternacht laeuft.
+   */
+  private function variantKey(string $dailyKey, string $variant): string {
+    return str_replace('aeo_chat_report_', 'aeo_chat_report_' . $variant . '_', $dailyKey);
+  }
+
+  /**
+   * Anzahl der fehlgeschlagenen LLM-Versuche zu einem Tagesschluessel.
+   */
+  private function failureCount(string $dailyKey): int {
+    return (int) $this->state->get($this->variantKey($dailyKey, 'retries'), 0);
+  }
+
+  /**
    * Alter in vollen Stunden.
    */
   private function ageHours(int $generated): int {
@@ -291,18 +320,23 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
   public function generateBusinessReportForRange(string $from, string $to, bool $force = FALSE): array {
     $cacheKey = 'aeo_chat_report_' . $from . '_' . $to;
     $stats = $this->getStatsForRange($from, $to);
-    return $this->generateReport($stats, $cacheKey, $force);
+    return $this->generateReport($stats, $cacheKey, $force, FALSE);
   }
 
   /**
    * Generates a report from stats, with caching.
+   *
+   * Ein vorhandener LLM-Bericht wird nie ueberschrieben, auch nicht mit $force.
+   * Bei Tagesberichten ($isDaily) landet ein Ersatzbericht unter eigenem
+   * Schluessel, und nach MAX_DAILY_FAILURES Fehlschlaegen ruht das LLM.
    */
-  private function generateReport(array $stats, string $cacheKey, bool $force): array {
-    if (!$force) {
-      $cached = $this->state->get($cacheKey);
-      if ($cached !== NULL) {
-        return $cached;
-      }
+  private function generateReport(array $stats, string $cacheKey, bool $force, bool $isDaily): array {
+    $cached = $this->state->get($cacheKey);
+    if ($cached !== NULL && (!$force || ($cached['report_type'] ?? NULL) === 'llm')) {
+      return $cached;
+    }
+    if ($isDaily && $this->failureCount($cacheKey) >= self::MAX_DAILY_FAILURES) {
+      return $this->state->get($this->variantKey($cacheKey, 'fallback')) ?? $this->buildStatisticalReport($stats);
     }
 
     $topQuestionsLl = $this->maskStems(array_slice($stats['top_questions'] ?? [], 0, 30));
@@ -392,12 +426,19 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       $report = $this->buildStatisticalReport($stats);
     }
 
-    $this->state->set($cacheKey, $report);
+    $storeKey = $cacheKey;
+    if ($isDaily && $report['report_type'] !== 'llm') {
+      $storeKey = $this->variantKey($cacheKey, 'fallback');
+      $retriesKey = $this->variantKey($cacheKey, 'retries');
+      $this->state->set($retriesKey, $this->failureCount($cacheKey) + 1);
+      $this->registerReportKey($retriesKey);
+    }
+    $this->state->set($storeKey, $report);
     // Nur Tagesberichte (30d), nicht den Zeitraum-Export.
     if ($report['report_type'] === 'llm' && str_ends_with($cacheKey, '_30d')) {
       $this->state->set(self::LAST_GOOD_KEY, $report);
     }
-    $this->registerReportKey($cacheKey);
+    $this->registerReportKey($storeKey);
     $this->cleanupOldReportKeys();
 
     return $report;
@@ -725,10 +766,9 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
         continue;
       }
       $datePart = substr($key, strlen('aeo_chat_report_'));
-      // Tages-Key: aeo_chat_report_YYYYMMDD_<days>d.
-      if (preg_match('/^\d{8}_\d{1,3}d$/', $datePart)) {
-        $dateOnly = substr($datePart, 0, 8);
-        if ($dateOnly < $cutoff) {
+      // Tages-Key: aeo_chat_report_[fallback_|retries_]YYYYMMDD_<days>d.
+      if (preg_match('/^(?:(?:fallback|retries)_)?(\d{8})_\d{1,3}d$/', $datePart, $m)) {
+        if ($m[1] < $cutoff) {
           $this->state->delete($key);
         }
         else {

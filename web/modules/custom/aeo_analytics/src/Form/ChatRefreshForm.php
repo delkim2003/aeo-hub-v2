@@ -77,8 +77,11 @@ final class ChatRefreshForm extends FormBase {
     if ($lastRefresh > 0 && ($now - $lastRefresh) < 6 * 3600) {
       $this->messenger()->addStatus($this->t('Bericht wurde vor weniger als 6 Stunden aktualisiert.'));
     }
+    elseif (!$this->chatAnalytics->enqueueReport(TRUE)) {
+      // Keine 6h-Sperre, wenn nichts eingereiht wurde.
+      $this->messenger()->addStatus($this->t('Heute ist keine Aktualisierung möglich: Der Tagesbericht liegt bereits vor oder die Versuche sind aufgebraucht.'));
+    }
     else {
-      $this->chatAnalytics->enqueueReport(TRUE);
       $this->state->set('aeos_chat_refresh_last', $now);
       $this->messenger()->addStatus($this->t('Bericht wird aktualisiert. Er erscheint nach dem nächsten Hintergrundlauf.'));
     }

@@ -40,7 +40,8 @@ interface ChatAnalyticsServiceInterface {
   /**
    * Liefert sofort einen Bericht, niemals per LLM-Aufruf.
    *
-   * Reihenfolge: heutiger Cache, letzter guter Stand, statistischer Fallback.
+   * Reihenfolge: heutiger Cache, letzter guter Stand, statistischer Fallback
+   * (gespeicherter Ersatzbericht des Tages, sonst ad hoc).
    * Fehlt der heutige Bericht, wird die Erzeugung eingereiht.
    *
    * @return array<string, mixed>
@@ -55,7 +56,8 @@ interface ChatAnalyticsServiceInterface {
    *   TRUE ignoriert das Pending-Flag (manueller Refresh).
    *
    * @return bool
-   *   TRUE, wenn ein Queue-Item angelegt wurde.
+   *   TRUE, wenn ein Queue-Item angelegt wurde. FALSE auch, wenn heute schon
+   *   ein LLM-Bericht vorliegt oder die Versuche verbraucht sind.
    */
   public function enqueueReport(bool $force = FALSE): bool;
 

@@ -240,6 +240,140 @@ final class ChatReportPreWarmKernelTest extends KernelTestBase {
   }
 
   /**
+   * Ersatzbericht liegt nie unter dem Tagesschluessel, Retry folgt.
+   */
+  public function testFailedReportIsStoredSeparatelyAndRetried(): void {
+    $this->llmFails = TRUE;
+    $this->runCronAndWorker();
+
+    $this->assertNull($this->state()->get($this->todayKey()));
+    $this->assertSame('statistical_fallback', $this->state()->get($this->variantKey('fallback'))['report_type']);
+    $this->assertSame(1, $this->state()->get($this->variantKey('retries')));
+    $this->assertFalse($this->service()->getReportStatus()['fresh']);
+
+    $this->runCronAndWorker();
+    $this->assertSame(2, $this->llmCalls);
+    $this->assertSame(2, $this->state()->get($this->variantKey('retries')));
+
+    // Erholt sich das LLM, gewinnt der echte Bericht.
+    $this->llmFails = FALSE;
+    $this->runCronAndWorker();
+    $this->assertSame('llm', $this->service()->getStaleOrQuick()['report_type']);
+  }
+
+  /**
+   * Nach drei Fehlversuchen ruht das LLM bis zum naechsten Tag.
+   */
+  public function testNoFurtherAttemptAfterThreeFailures(): void {
+    $this->llmFails = TRUE;
+    for ($i = 0; $i < 5; $i++) {
+      $this->runCronAndWorker();
+    }
+    $this->assertSame(3, $this->llmCalls);
+    $this->assertFalse($this->service()->enqueueReport(TRUE));
+    $this->assertSame(0, $this->queue()->numberOfItems());
+
+    // Auch ein bereits eingereihtes Item ruft das LLM nicht mehr auf.
+    $report = $this->service()->generateBusinessReport(30, TRUE);
+    $this->assertSame('statistical_fallback', $report['report_type']);
+    $this->assertSame(3, $this->llmCalls);
+    $this->assertSame(3, $this->state()->get($this->variantKey('retries')));
+  }
+
+  /**
+   * Force ueberschreibt keinen LLM-Bericht.
+   */
+  public function testForceKeepsLlmReport(): void {
+    $old = $this->oldReport(1);
+    $this->state()->set($this->todayKey(), $old);
+    $this->llmFails = TRUE;
+
+    $this->assertSame($old, $this->service()->generateBusinessReport(30, TRUE));
+    $this->assertSame($old, $this->state()->get($this->todayKey()));
+    $this->assertFalse($this->service()->enqueueReport(TRUE));
+    $this->assertSame(0, $this->llmCalls);
+  }
+
+  /**
+   * Force ersetzt einen Ersatzbericht unter dem Tagesschluessel (Altbestand).
+   */
+  public function testForceReplacesStatisticalFallback(): void {
+    $this->state()->set($this->todayKey(), ['report_type' => 'statistical_fallback'] + $this->oldReport(1));
+
+    $this->service()->generateBusinessReport(30, TRUE);
+
+    $this->assertSame('llm', $this->state()->get($this->todayKey())['report_type']);
+  }
+
+  /**
+   * Ohne guten Stand wird der gespeicherte Ersatzbericht angezeigt.
+   */
+  public function testStoredFallbackIsShown(): void {
+    $fallback = ['report_type' => 'statistical_fallback'] + $this->oldReport(2);
+    $this->state()->set($this->variantKey('fallback'), $fallback);
+
+    $status = $this->service()->getReportStatus();
+    $this->assertFalse($status['fresh']);
+    $this->assertFalse($status['stale']);
+    $this->assertSame('statistical_fallback', $status['report_type']);
+    $report = $this->service()->getStaleOrQuick();
+    $this->assertSame('statistical_fallback', $report['report_type']);
+    $this->assertSame($fallback['generated'], $report['generated']);
+    $this->assertFalse($report['is_stale']);
+    $this->assertSame(1, $this->queue()->numberOfItems());
+  }
+
+  /**
+   * Nach einem Fehlschlag bleibt der letzte gute Stand sichtbar.
+   */
+  public function testLastGoodWinsOverStoredFallback(): void {
+    $this->state()->set('aeo_chat_report_last_good', $this->oldReport(30));
+    $this->llmFails = TRUE;
+    $this->service()->generateBusinessReport(30, TRUE);
+
+    $report = $this->service()->getStaleOrQuick();
+    $this->assertSame('llm', $report['report_type']);
+    $this->assertTrue($report['is_stale']);
+  }
+
+  /**
+   * Alte Ersatz- und Zaehler-Schluessel werden aufgeraeumt.
+   */
+  public function testCleanupRemovesOldVariantKeys(): void {
+    $old = ['aeo_chat_report_fallback_20200101_30d', 'aeo_chat_report_retries_20200101_30d'];
+    foreach ($old as $key) {
+      $this->state()->set($key, 1);
+    }
+    $this->state()->set('aeo_chat_report_keys', $old);
+
+    $this->service()->generateBusinessReport(30, TRUE);
+
+    foreach ($old as $key) {
+      $this->assertNull($this->state()->get($key));
+    }
+  }
+
+  /**
+   * Cron-Lauf samt Abarbeitung der Queue.
+   */
+  private function runCronAndWorker(): void {
+    aeo_analytics_cron();
+    $worker = $this->container->get('plugin.manager.queue_worker')
+      ->createInstance('aeo_analytics_chat_report');
+    while ($item = $this->queue()->claimItem()) {
+      $worker->processItem($item->data);
+      $this->queue()->deleteItem($item);
+    }
+  }
+
+  /**
+   * State-Key eines Nebenschluessels von heute.
+   */
+  private function variantKey(string $variant): string {
+    return 'aeo_chat_report_' . $variant . '_' . date('Ymd') . '_30d';
+  }
+
+  /**
    * Umlaut auf Byte 300/301: der Prompt enthaelt weiterhin die Daten.
    *
    * @dataProvider providerUmlautAtCutPosition
