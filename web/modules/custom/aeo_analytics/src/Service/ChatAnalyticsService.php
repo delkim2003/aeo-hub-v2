@@ -365,7 +365,9 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
         'temperature' => 0.1,
         // Reasoning zaehlt mit: 2048 endete mit leerem oder halbem JSON,
         // vollstaendige Berichte brauchten 5200-6500 Tokens und bis 40 s.
-        'max_tokens' => 6500,
+        // 6500 wurde live am 29.12.2026 ABGESCHNITTEN (finish_reason length,
+        // "Antwort am Token-Limit abgeschnitten") -> 8000 als bewaehrter Wert.
+        'max_tokens' => 8000,
         'timeout' => 90,
         'json_mode' => TRUE,
       ]);
