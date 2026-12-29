@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_challenges\Form;
 
 use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
+use Drupal\aeo_challenges\Service\SubmissionFiles;
 use Drupal\Core\Database\Connection;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -36,6 +37,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
     private Connection $database,
     private FileUsageInterface $fileUsage,
     private TimeInterface $time,
+    private SubmissionFiles $submissionFiles,
     LoggerInterface $logger,
   ) {
     $this->logger = $logger;
@@ -50,6 +52,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
       $container->get('database'),
       $container->get('file.usage'),
       $container->get('datetime.time'),
+      $container->get('aeo_challenges.submission_files'),
       $container->get('logger.channel.aeo_challenges'),
     );
   }
@@ -70,6 +73,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
     $this->database = $c->get('database');
     $this->fileUsage = $c->get('file.usage');
     $this->time = $c->get('datetime.time');
+    $this->submissionFiles = $c->get('aeo_challenges.submission_files');
     $this->logger = $c->get('logger.channel.aeo_challenges');
   }
 
@@ -115,7 +119,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
       '#type' => 'managed_file',
       '#title' => $this->t('Bilder'),
       '#multiple' => TRUE,
-      '#upload_location' => 'private://social-submissions/',
+      '#upload_location' => SubmissionFiles::UPLOAD_LOCATION,
       '#description' => $this->t('JPG, PNG oder WebP, max. 10 MB pro Datei.'),
       '#upload_validators' => [
         'FileExtension' => ['extensions' => 'jpg jpeg png webp'],
@@ -128,7 +132,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
     $form['video'] = [
       '#type' => 'managed_file',
       '#title' => $this->t('Video (optional)'),
-      '#upload_location' => 'private://social-submissions/',
+      '#upload_location' => SubmissionFiles::UPLOAD_LOCATION,
       '#description' => $this->t('MP4 oder MOV, max. 100 MB.'),
       '#upload_validators' => [
         'FileExtension' => ['extensions' => 'mp4 mov'],
@@ -163,6 +167,14 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
     $video_fids = array_filter((array) $form_state->getValue('video'));
     if ($text === '' && empty($image_fids) && empty($video_fids)) {
       $form_state->setErrorByName('text', $this->t('Mindestens ein Inhalt (Bild, Text oder Video) ist erforderlich.'));
+    }
+
+    // Bereits gespeicherte Dateien bleiben erlaubt, neue nur aus eigenem
+    // Upload.
+    $submission = $this->loadOwnSubmission((int) $form_state->get('submission_id'));
+    $attached_fids = $submission !== NULL ? $this->attachedFids($submission) : [];
+    foreach (['images', 'video'] as $field_name) {
+      $this->submissionFiles->rejectForeignFiles($form_state, $field_name, $attached_fids);
     }
   }
 
@@ -210,15 +222,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
       return;
     }
 
-    $original_fids = [];
-    foreach (['images', 'video'] as $field_name) {
-      foreach ($sub->get($field_name) as $item) {
-        $tid = $item->get('target_id')->getValue();
-        if ($tid !== NULL) {
-          $original_fids[] = (int) $tid;
-        }
-      }
-    }
+    $original_fids = $this->attachedFids($sub);
 
     $image_fids = array_values(array_filter((array) $form_state->getValue('images')));
     $video_fids = array_values(array_filter((array) $form_state->getValue('video')));
@@ -249,6 +253,25 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
 
     $this->messenger()->addStatus($this->t('Einreichung wurde nachgebessert.'));
     $form_state->setRedirect('aeo_challenges.teamer_submissions');
+  }
+
+  /**
+   * Liefert die an der Einreichung gespeicherten Datei-IDs.
+   *
+   * @return int[]
+   *   The file IDs of images and video.
+   */
+  private function attachedFids(TeamSocialSubmission $submission): array {
+    $fids = [];
+    foreach (['images', 'video'] as $field_name) {
+      foreach ($submission->get($field_name) as $item) {
+        $tid = $item->get('target_id')->getValue();
+        if ($tid !== NULL) {
+          $fids[] = (int) $tid;
+        }
+      }
+    }
+    return $fids;
   }
 
   /**

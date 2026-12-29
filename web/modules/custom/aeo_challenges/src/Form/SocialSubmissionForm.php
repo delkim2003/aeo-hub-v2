@@ -7,6 +7,7 @@ namespace Drupal\aeo_challenges\Form;
 use Drupal\aeo_challenges\Entity\TeamChallenge;
 use Drupal\aeo_challenges\VideoDuration;
 use Drupal\aeo_challenges\Service\NotificationServiceInterface;
+use Drupal\aeo_challenges\Service\SubmissionFiles;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -40,6 +41,7 @@ final class SocialSubmissionForm extends FormBase {
     private FileValidatorInterface $fileValidator,
     private FileUsageInterface $fileUsage,
     private NotificationServiceInterface $notificationService,
+    private SubmissionFiles $submissionFiles,
     LoggerInterface $logger,
   ) {
     $this->logger = $logger;
@@ -56,6 +58,7 @@ final class SocialSubmissionForm extends FormBase {
       $container->get('file.validator'),
       $container->get('file.usage'),
       $container->get('aeo_challenges.notification_service'),
+      $container->get('aeo_challenges.submission_files'),
       $container->get('logger.channel.aeo_challenges'),
     );
   }
@@ -78,6 +81,7 @@ final class SocialSubmissionForm extends FormBase {
     $this->fileValidator = $c->get('file.validator');
     $this->fileUsage = $c->get('file.usage');
     $this->notificationService = $c->get('aeo_challenges.notification_service');
+    $this->submissionFiles = $c->get('aeo_challenges.submission_files');
     $this->logger = $c->get('logger.channel.aeo_challenges');
   }
 
@@ -120,7 +124,7 @@ final class SocialSubmissionForm extends FormBase {
       '#type' => 'managed_file',
       '#title' => $this->t('Bilder'),
       '#multiple' => TRUE,
-      '#upload_location' => 'private://social-submissions/',
+      '#upload_location' => SubmissionFiles::UPLOAD_LOCATION,
       '#description' => $this->t('JPG, PNG oder WebP, max. 10 MB pro Datei.'),
       '#upload_validators' => [
         'FileExtension' => ['extensions' => 'jpg jpeg png webp'],
@@ -132,7 +136,7 @@ final class SocialSubmissionForm extends FormBase {
     $form['video'] = [
       '#type' => 'managed_file',
       '#title' => $this->t('Video (optional)'),
-      '#upload_location' => 'private://social-submissions/',
+      '#upload_location' => SubmissionFiles::UPLOAD_LOCATION,
       '#description' => $this->t('MP4 oder MOV, max. 100 MB.'),
       '#upload_validators' => [
         'FileExtension' => ['extensions' => 'mp4 mov'],
@@ -338,7 +342,9 @@ final class SocialSubmissionForm extends FormBase {
    *   The loaded file entities, keyed by file ID.
    */
   private function loadFieldFiles(FormStateInterface $form_state, string $field_name, array $validators): array {
-    $fids = array_filter((array) $form_state->getValue($field_name));
+    // Abgewiesene Dateien werden weder geprueft noch gehasht.
+    $rejected = $this->submissionFiles->rejectForeignFiles($form_state, $field_name);
+    $fids = array_diff(array_filter((array) $form_state->getValue($field_name)), $rejected);
     if (empty($fids)) {
       return [];
     }

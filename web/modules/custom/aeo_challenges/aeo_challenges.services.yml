@@ -14,6 +14,9 @@ services:
   aeo_challenges.notification_service:
     class: Drupal\aeo_challenges\Service\NotificationService
     arguments: ['@plugin.manager.mail', '@entity_type.manager', '@logger.channel.aeo_challenges']
+  aeo_challenges.submission_files:
+    class: Drupal\aeo_challenges\Service\SubmissionFiles
+    arguments: ['@entity_type.manager', '@file.usage', '@current_user']
   aeo_challenges.leaderboard_service:
     class: Drupal\aeo_challenges\Service\LeaderboardService
     arguments: ['@database']
