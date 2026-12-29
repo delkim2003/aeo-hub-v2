@@ -101,12 +101,40 @@ final class SubmissionFiles {
     foreach ($this->loadCopies($submission) as $copy) {
       $deleted += (int) $this->deleteSubmissionFile($copy, $submission_id, TRUE);
     }
+    // Originale aus den Feldern und aus file_usage (frueher ersetzte Dateien).
+    $originals = $this->loadUsedOriginals($submission_id);
     foreach (['images', 'video'] as $field_name) {
       foreach ($submission->get($field_name)->referencedEntities() as $file) {
-        $deleted += (int) $this->deleteSubmissionFile($file, $submission_id);
+        $originals[(int) $file->id()] = $file;
       }
     }
+    foreach ($originals as $file) {
+      $deleted += (int) $this->deleteSubmissionFile($file, $submission_id);
+    }
     return $deleted;
+  }
+
+  /**
+   * Laedt die Originale mit Nutzungseintrag der Einreichung.
+   *
+   * Findet auch Dateien, die in keinem Feld mehr stehen. Mediathek-Kopien sind
+   * nicht enthalten.
+   *
+   * @param int $submission_id
+   *   The submission ID.
+   *
+   * @return \Drupal\file\FileInterface[]
+   *   The originals, keyed by file ID.
+   */
+  public function loadUsedOriginals(int $submission_id): array {
+    $originals = [];
+    $files = $this->entityTypeManager->getStorage('file')->loadMultiple($this->usedFids($submission_id));
+    foreach ($files as $fid => $file) {
+      if ($file instanceof FileInterface && !str_starts_with((string) $file->getFileUri(), self::COPY_LOCATION)) {
+        $originals[(int) $fid] = $file;
+      }
+    }
+    return $originals;
   }
 
   /**
@@ -165,13 +193,7 @@ final class SubmissionFiles {
    */
   private function loadCopies(TeamSocialSubmission $submission): array {
     $storage = $this->entityTypeManager->getStorage('file');
-    $fids = $this->database->select('file_usage', 'u')
-      ->fields('u', ['fid'])
-      ->condition('module', 'aeo_challenges')
-      ->condition('type', 'team_social_submission')
-      ->condition('id', (string) $submission->id())
-      ->execute()
-      ->fetchCol();
+    $fids = $this->usedFids((int) $submission->id());
 
     $paths = array_filter(
       array_map('trim', explode("\n", (string) $submission->get('media_public_path')->value)),
@@ -191,6 +213,23 @@ final class SubmissionFiles {
       }
     }
     return $copies;
+  }
+
+  /**
+   * Liefert die Datei-IDs mit Nutzungseintrag der Einreichung.
+   *
+   * @return int[]
+   *   The file IDs.
+   */
+  private function usedFids(int $submission_id): array {
+    $fids = $this->database->select('file_usage', 'u')
+      ->fields('u', ['fid'])
+      ->condition('module', 'aeo_challenges')
+      ->condition('type', 'team_social_submission')
+      ->condition('id', (string) $submission_id)
+      ->execute()
+      ->fetchCol();
+    return array_map('intval', $fids);
   }
 
 }

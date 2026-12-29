@@ -212,6 +212,126 @@ final class SubmissionRevisionKernelTest extends KernelTestBase {
   }
 
   /**
+   * N8: Die alte Datei verliert ihre Nutzung, die neue bekommt genau eine.
+   */
+  public function testReplaceMovesUsage(): void {
+    $old = $this->createFile('alt.jpg', $this->png(3), TRUE);
+    $new = $this->createFile('neu.jpg', $this->png(5));
+    $submission = $this->createSubmission([(int) $old->id()]);
+    $id = (int) $submission->id();
+    $this->addUsage($old, $id);
+    $this->insertHash($id, $old);
+
+    $this->submitRevision($submission, [$new]);
+
+    $this->assertSame([], $this->usageRows($old));
+    $this->assertSame(['aeo_challenges:team_social_submission:' . $id . ':1'], $this->usageRows($new));
+    $this->assertSame([hash_file('sha256', $new->getFileUri())], $this->hashes($id));
+  }
+
+  /**
+   * N8: Entfernen ohne Ersatz raeumt Nutzung, Datei und Hash weg.
+   */
+  public function testRemoveLeavesNothingBehind(): void {
+    $image = $this->createFile('weg.jpg', $this->png(3), TRUE);
+    $video = $this->createFile('weg.mp4', $this->mp4(45), TRUE);
+    $submission = $this->createSubmission([(int) $image->id()]);
+    $submission->set('video', [(int) $video->id()])->save();
+    $id = (int) $submission->id();
+    foreach ([$image, $video] as $file) {
+      $this->addUsage($file, $id);
+      $this->insertHash($id, $file);
+    }
+
+    $this->submitRevision($submission, []);
+
+    foreach ([$image, $video] as $file) {
+      $this->assertSame([], $this->usageRows($file));
+      $this->assertNull(File::load($file->id()));
+      $this->assertFileDoesNotExist($file->getFileUri());
+    }
+    $this->assertSame([], $this->hashes($id));
+  }
+
+  /**
+   * N8: Eine anderswo genutzte Datei bleibt, die eigene Nutzung geht.
+   */
+  public function testSharedOldFileKeepsForeignUsage(): void {
+    $old = $this->createFile('geteilt.jpg', $this->png(3), TRUE);
+    $submission = $this->createSubmission([(int) $old->id()]);
+    $this->addUsage($old, (int) $submission->id());
+    $this->addUsage($old, 999);
+
+    $this->submitRevision($submission, []);
+
+    $this->assertNotNull(File::load($old->id()));
+    $this->assertSame(['aeo_challenges:team_social_submission:999:1'], $this->usageRows($old));
+  }
+
+  /**
+   * N8-Altbestand: Speichern gibt Dateien frei, die nur file_usage kennt.
+   */
+  public function testSubmitReleasesLegacyOrphan(): void {
+    $orphan = $this->createFile('verwaist.jpg', $this->png(3), TRUE);
+    $keep = $this->createFile('bleibt.jpg', $this->png(4), TRUE);
+    $copy = $this->createFile('kopie.jpg', $this->png(6), TRUE, 'public://social/');
+    $submission = $this->createSubmission([(int) $keep->id()]);
+    $id = (int) $submission->id();
+    foreach ([$orphan, $keep, $copy] as $file) {
+      $this->addUsage($file, $id);
+    }
+
+    $this->submitRevision($submission, [$keep]);
+
+    $this->assertSame([], $this->usageRows($orphan));
+    $this->assertNull(File::load($orphan->id()));
+    $this->assertFileDoesNotExist('private://social-submissions/verwaist.jpg');
+    $this->assertCount(1, $this->usageRows($keep));
+    // Mediathek-Kopien fasst das Nachbessern nicht an.
+    $this->assertNotNull(File::load($copy->id()));
+    $this->assertCount(1, $this->usageRows($copy));
+  }
+
+  /**
+   * N8-Altbestand: Auch das Loeschen findet verwaiste Originale.
+   */
+  public function testDeleteAllFilesRemovesLegacyOrphan(): void {
+    $orphan = $this->createFile('verwaist.jpg', $this->png(3), TRUE);
+    $keep = $this->createFile('bleibt.jpg', $this->png(4), TRUE);
+    $submission = $this->createSubmission([(int) $keep->id()]);
+    foreach ([$orphan, $keep] as $file) {
+      $this->addUsage($file, (int) $submission->id());
+    }
+
+    $deleted = $this->container->get('aeo_challenges.submission_files')->deleteAllFiles($submission);
+
+    $this->assertSame(2, $deleted);
+    foreach ([$orphan, $keep] as $file) {
+      $this->assertSame([], $this->usageRows($file));
+      $this->assertNull(File::load($file->id()));
+    }
+  }
+
+  /**
+   * Traegt die Nutzung durch eine Einreichung ein.
+   */
+  private function addUsage(FileInterface $file, int $submission_id): void {
+    $this->container->get('file.usage')->add($file, 'aeo_challenges', 'team_social_submission', (string) $submission_id);
+  }
+
+  /**
+   * Liefert die file_usage-Zeilen einer Datei.
+   */
+  private function usageRows(FileInterface $file): array {
+    $rows = $this->container->get('database')->select('file_usage', 'u')
+      ->fields('u', ['module', 'type', 'id', 'count'])
+      ->condition('fid', (int) $file->id())
+      ->execute()
+      ->fetchAll(\PDO::FETCH_NUM);
+    return array_map(static fn (array $row): string => implode(':', $row), $rows);
+  }
+
+  /**
    * Ruft die Pruefung des Nachbessern-Formulars auf.
    */
   private function validateRevision(TeamSocialSubmission $submission, array $images, array $videos): array {
@@ -263,8 +383,9 @@ final class SubmissionRevisionKernelTest extends KernelTestBase {
   /**
    * Legt eine eigene Datei samt Inhalt an.
    */
-  private function createFile(string $name, string $content, bool $permanent = FALSE): FileInterface {
-    $uri = 'private://social-submissions/' . $name;
+  private function createFile(string $name, string $content, bool $permanent = FALSE, string $directory = 'private://social-submissions/'): FileInterface {
+    $this->container->get('file_system')->prepareDirectory($directory, 1);
+    $uri = $directory . $name;
     file_put_contents($uri, $content);
     $file = File::create([
       'uri' => $uri,

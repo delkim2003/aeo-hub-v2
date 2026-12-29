@@ -305,7 +305,9 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
     // Commit, erst danach Dateien loeschen (nicht rueckrollbar) und mailen.
     unset($transaction);
 
-    $this->releaseFiles(array_diff($original_fids, $fids), $id);
+    // Auch frueher ersetzte Dateien freigeben, die nur noch file_usage kennt.
+    $used_fids = array_keys($this->submissionFiles->loadUsedOriginals($id));
+    $this->releaseFiles(array_diff(array_unique(array_merge($original_fids, $used_fids)), $fids), $id);
 
     try {
       $this->notificationService->notifyAdmin('social_submission_revised', ['submission_id' => $id]);
