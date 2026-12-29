@@ -310,7 +310,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
     $this->releaseFiles(array_diff(array_unique(array_merge($original_fids, $used_fids)), $fids), $id);
 
     try {
-      $this->notificationService->notifyAdmin('social_submission_revised', ['submission_id' => $id]);
+      $this->notificationService->notifySite('social_submission_revised', ['submission_id' => $id]);
     }
     catch (\Throwable $e) {
       $this->logger->error('Nachbessern: Admin-Mail fehlgeschlagen (Einreichung @sid): @message', [

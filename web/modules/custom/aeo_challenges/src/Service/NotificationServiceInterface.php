@@ -65,6 +65,21 @@ interface NotificationServiceInterface {
   public function notifyAdmin(string $key, array $params = []): bool;
 
   /**
+   * Sends a notification mail to the site address (system.site mail).
+   *
+   * The params must not contain personal data.
+   *
+   * @param string $key
+   *   The mail key (see hook_mail() in aeo_challenges.module).
+   * @param mixed[] $params
+   *   Additional parameters for the mail.
+   *
+   * @return bool
+   *   FALSE, wenn die Mail nicht versendet werden konnte.
+   */
+  public function notifySite(string $key, array $params = []): bool;
+
+  /**
    * Sends a notification mail to a user.
    *
    * @param int $userId

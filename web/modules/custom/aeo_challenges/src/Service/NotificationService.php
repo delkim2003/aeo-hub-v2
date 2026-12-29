@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Service;
 
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Mail\MailManagerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -27,6 +29,8 @@ final class NotificationService implements NotificationServiceInterface {
     private readonly MailManagerInterface $mailManager,
     private readonly EntityTypeManagerInterface $entityTypeManager,
     LoggerInterface $logger,
+    private readonly ConfigFactoryInterface $configFactory,
+    private readonly LanguageManagerInterface $languageManager,
   ) {
     $this->logger = $logger;
   }
@@ -118,6 +122,18 @@ final class NotificationService implements NotificationServiceInterface {
   /**
    * {@inheritdoc}
    */
+  public function notifySite(string $key, array $params = []): bool {
+    $to = (string) $this->configFactory->get('system.site')->get('mail');
+    if ($to === '') {
+      $this->logger->error('Mail @key nicht gesendet: system.site mail ist leer.', ['@key' => $key]);
+      return FALSE;
+    }
+    return $this->deliver($to, $this->languageManager->getDefaultLanguage()->getId(), $key, $params);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function notifyUser(int $userId, string $key, array $params = []): void {
     $this->sendMail($userId, $key, $params);
   }
@@ -146,12 +162,28 @@ final class NotificationService implements NotificationServiceInterface {
 
     /** @var \Drupal\user\UserInterface $account */
     $langcode = $account->getPreferredLangcode();
-    $result = $this->mailManager->mail('aeo_challenges', $key, $account->getEmail(), $langcode, $params);
+    return $this->deliver((string) $account->getEmail(), $langcode, $key, $params);
+  }
+
+  /**
+   * Hands a mail to the mail manager and logs a failed delivery.
+   *
+   * @param string $to
+   *   The recipient address.
+   * @param string $langcode
+   *   The mail language.
+   * @param string $key
+   *   The mail key.
+   * @param mixed[] $params
+   *   Additional parameters for the mail.
+   *
+   * @return bool
+   *   FALSE, wenn die Mail nicht versendet werden konnte.
+   */
+  private function deliver(string $to, string $langcode, string $key, array $params): bool {
+    $result = $this->mailManager->mail('aeo_challenges', $key, $to, $langcode, $params);
     if (($result['result'] ?? NULL) === FALSE) {
-      $this->logger->error('Mail @key an User @uid fehlgeschlagen.', [
-        '@key' => $key,
-        '@uid' => $userId,
-      ]);
+      $this->logger->error('Mail @key fehlgeschlagen.', ['@key' => $key]);
       return FALSE;
     }
     return TRUE;

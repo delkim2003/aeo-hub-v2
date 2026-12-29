@@ -65,7 +65,7 @@ final class SubmissionRevisionKernelTest extends KernelTestBase {
     $this->config('system.mail')->set('interface.default', 'test_mail_collector')->save();
 
     User::create(['name' => 'root', 'status' => 1, 'mail' => 'root@example.com'])->save();
-    $this->teamer = User::create(['name' => 'teamer_a', 'status' => 1]);
+    $this->teamer = User::create(['name' => 'teamer_a', 'status' => 1, 'mail' => 'teamer@example.com']);
     $this->teamer->save();
     $this->container->get('current_user')->setAccount($this->teamer);
     $directory = 'private://social-submissions';
@@ -184,6 +184,12 @@ final class SubmissionRevisionKernelTest extends KernelTestBase {
     $mails = $this->container->get('state')->get('system.test_mail_collector', []);
     $this->assertSame(['aeo_challenges_social_submission_revised'], array_column($mails, 'id'));
     $this->assertStringContainsString('#' . $id, $mails[0]['body']);
+    // An die Site-Adresse, nicht an User 1, und ohne Personendaten.
+    $this->assertSame('site@example.com', $mails[0]['to']);
+    $this->assertSame(['submission_id' => $id], $mails[0]['params']);
+    $text = $mails[0]['subject'] . $mails[0]['body'];
+    $this->assertStringNotContainsString('teamer_a', $text);
+    $this->assertStringNotContainsString('teamer@example.com', $text);
   }
 
   /**

@@ -317,7 +317,7 @@ aeo_challenges.teamer_redemption_reversal_request:
     _controller: '\Drupal\aeo_challenges\Controller\ChallengeTeamerController::reversalRequest'
   requirements:
     _permission: 'redeem credits'
-    _method: POST
+    _csrf_token: 'TRUE'
   options:
     parameters:
       team_redemption:

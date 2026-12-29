@@ -18,8 +18,6 @@ use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\HttpFoundation\Request;
-use Drupal\Core\Access\CsrfTokenGenerator;
 
 /**
  * Controller for teamer-facing challenge views.
@@ -48,13 +46,6 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
   private readonly NotificationServiceInterface $notificationService;
 
   /**
-   * The CSRF token generator.
-   *
-   * @var \Drupal\Core\Access\CsrfTokenGenerator
-   */
-  private readonly CsrfTokenGenerator $csrfToken;
-
-  /**
    * The time service.
    *
    * @var \Drupal\Component\Datetime\TimeInterface
@@ -66,13 +57,11 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
    */
   public function __construct(
     CreditServiceInterface $creditService,
-    CsrfTokenGenerator $csrfToken,
     ChallengeProgressServiceInterface $progressService,
     NotificationServiceInterface $notificationService,
     TimeInterface $time,
   ) {
     $this->creditService = $creditService;
-    $this->csrfToken = $csrfToken;
     $this->progressService = $progressService;
     $this->notificationService = $notificationService;
     $this->time = $time;
@@ -84,7 +73,6 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
   public static function create(ContainerInterface $container): self {
     return new self(
       $container->get('aeo_challenges.credit_service'),
-      $container->get('csrf_token'),
       $container->get('aeo_challenges.progress_service'),
       $container->get('aeo_challenges.notification_service'),
       $container->get('datetime.time'),
@@ -336,19 +324,25 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
         $reward = $rid ? $this->entityTypeManager()->getStorage('team_reward')->load($rid) : NULL;
         $rewardName = $reward ? $reward->label() : 'Reward #' . $rid;
 
-        $actions = t('Offene Einlösung seit @days Tagen', ['@days' => $ageDays]);
+        $actions = [
+          'age' => ['#markup' => $this->t('Offene Einlösung seit @days Tagen', ['@days' => $ageDays]) . ' '],
+        ];
         if ($ageSeconds >= 172800) {
-          $csrfReversal = $this->csrfToken->get('aeo_reversal_' . $r->id());
-          $actions .= ' <form method="post" action="/teamer/redemption/' . $r->id() . '/reversal-request" style="display:inline">';
-          $actions .= '<input type="hidden" name="form_token" value="' . $csrfReversal . '">';
-          $actions .= '<button type="submit" class="btn btn-sm btn-warning">Rückbuchung verlangen</button></form>';
+          // Echter Link statt HTML-Formular: der XSS-Filter von #markup
+          // entfernt form/input/button. Das Token haengt die Route an.
+          $actions['reversal'] = [
+            '#type' => 'link',
+            '#title' => $this->t('Rückbuchung verlangen'),
+            '#url' => Url::fromRoute('aeo_challenges.teamer_redemption_reversal_request', ['team_redemption' => $r->id()]),
+            '#attributes' => ['class' => ['button', 'btn', 'btn-sm', 'btn-warning'], 'rel' => 'nofollow'],
+          ];
         }
 
         $pendingRows[] = [
           ['data' => $rewardName],
           ['data' => $r->get('credits_cost')->value ?? 0],
           ['data' => $ageDays],
-          ['data' => ['#markup' => $actions]],
+          ['data' => $actions],
         ];
       }
       if ($oldestCreated !== NULL) {
@@ -450,25 +444,17 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
    *
    * @param \Drupal\aeo_challenges\Entity\TeamRedemption $team_redemption
    *   The redemption entity.
-   * @param \Symfony\Component\HttpFoundation\Request $request
-   *   The current request.
    *
    * @return \Symfony\Component\HttpFoundation\RedirectResponse
    *   Redirect back to the redeem page.
    */
-  public function reversalRequest($team_redemption, Request $request): RedirectResponse {
+  public function reversalRequest($team_redemption): RedirectResponse {
     /** @var \Drupal\aeo_challenges\Entity\TeamRedemption $team_redemption */
     $redirect = new RedirectResponse('/admin/team-challenges/redeem');
 
     // Defense: must be a TeamRedemption entity.
     if (!$team_redemption instanceof TeamRedemption) {
       $this->messenger()->addError(t('Einlösung nicht gefunden.'));
-      return $redirect;
-    }
-
-    $token = $request->request->get('form_token', '');
-    if (!$this->csrfToken->validate($token, 'aeo_reversal_' . $team_redemption->id())) {
-      $this->messenger()->addError(t('Ungültiges Sicherheitstoken.'));
       return $redirect;
     }
 
