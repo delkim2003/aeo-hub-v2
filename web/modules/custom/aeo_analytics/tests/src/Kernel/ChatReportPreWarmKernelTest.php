@@ -41,6 +41,11 @@ final class ChatReportPreWarmKernelTest extends KernelTestBase {
   private bool $llmFails = FALSE;
 
   /**
+   * Zuletzt an das LLM uebergebener User-Prompt.
+   */
+  private string $lastPrompt = '';
+
+  /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
@@ -73,6 +78,7 @@ final class ChatReportPreWarmKernelTest extends KernelTestBase {
     $llm = $this->createMock(LlmClientInterface::class);
     $llm->method('chat')->willReturnCallback(function (array $messages, array $options = []): array {
       $this->llmCalls++;
+      $this->lastPrompt = $messages[1]['content'];
       if ($this->llmFails) {
         throw new LlmException('nicht erreichbar');
       }
@@ -231,6 +237,59 @@ final class ChatReportPreWarmKernelTest extends KernelTestBase {
     $this->assertStringContainsString('alt', $json['html']);
     $this->assertStringContainsString('älter als 48 Stunden', $json['html']);
     $this->assertSame(0, $this->llmCalls);
+  }
+
+  /**
+   * Umlaut auf Byte 300/301: der Prompt enthaelt weiterhin die Daten.
+   *
+   * @dataProvider providerUmlautAtCutPosition
+   */
+  public function testUmlautAtCutPositionKeepsPromptData(string $answer, string $excerpt): void {
+    $this->setAnswer($answer);
+
+    $report = $this->service()->generateBusinessReport(30, TRUE);
+
+    $this->assertSame('llm', $report['report_type']);
+    $this->assertSame(1, $this->llmCalls);
+    // Vor der Anweisung steht das JSON mit den Daten.
+    $data = json_decode(explode("\n\n", $this->lastPrompt)[0], TRUE, 512, JSON_THROW_ON_ERROR);
+    $this->assertSame(1, $data['total_questions']);
+    $this->assertSame($excerpt, $data['answer_samples'][0]['answer_excerpt']);
+  }
+
+  /**
+   * Antworten an der Kuerzungsgrenze.
+   */
+  public static function providerUmlautAtCutPosition(): array {
+    $head = str_repeat('a', 299) . "\u{00E4}";
+    return [
+      '300 Zeichen bleiben ganz' => [$head, $head],
+      '301 Zeichen werden gekuerzt' => [$head . 'b', $head . '...'],
+    ];
+  }
+
+  /**
+   * Kaputtes UTF-8 endet im statistischen Fallback, ohne LLM-Aufruf.
+   */
+  public function testBrokenUtf8FallsBackToStatistics(): void {
+    $old = $this->oldReport(30);
+    $this->state()->set('aeo_chat_report_last_good', $old);
+    $this->setAnswer("Kaputt \xC3 hier");
+
+    $report = $this->service()->generateBusinessReport(30, TRUE);
+
+    $this->assertSame('statistical_fallback', $report['report_type']);
+    $this->assertSame(0, $this->llmCalls);
+    $this->assertSame($old, $this->state()->get('aeo_chat_report_last_good'));
+  }
+
+  /**
+   * Ersetzt die Antwort der Log-Zeile aus setUp().
+   */
+  private function setAnswer(string $answer): void {
+    $this->container->get('database')->update('aeo_chat_log')
+      ->fields(['answer' => $answer])
+      ->execute();
   }
 
   /**

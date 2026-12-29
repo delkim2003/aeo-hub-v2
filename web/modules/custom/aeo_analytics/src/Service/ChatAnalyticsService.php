@@ -338,8 +338,9 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     )->fetchAll(FetchAs::Associative) as $row) {
       $stem = $this->maskIds((string) ($row['question_stem'] ?? ''));
       $answer = $this->maskIds((string) ($row['answer'] ?? ''));
-      if (strlen($answer) > 300) {
-        $answer = substr($answer, 0, 300) . '…';
+      // Zeichenweise kuerzen: Byte-Schnitte zerlegen Umlaute und Emojis.
+      if (mb_strlen($answer, 'UTF-8') > 300) {
+        $answer = mb_substr($answer, 0, 300, 'UTF-8') . '...';
       }
       $answerSamples[] = ['question_stem' => $stem, 'answer_excerpt' => $answer];
     }
@@ -348,18 +349,19 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     $config = $this->configFactory->get('aeo_hub.settings');
     $model = $config->get('chat_model') ?: 'mistralai/mistral-small-3.2-24b-instruct';
 
-    $messages = [
-      [
-        'role' => 'system',
-        'content' => 'Du bist ein Business-Analyst fuer einen Angel-Shop (Watercraft Baits, Karpfenangeln). Analysiere die Kunden-Chat-Daten und erstelle einen Business-Bericht.',
-      ],
-      [
-        'role' => 'user',
-        'content' => json_encode($input, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n\nAnalysiere die Daten. Beruecksichtige auch den Trend (current vs previous), die taegliche Verteilung der letzten 7 Tage und die durchschnittliche Antwortlaenge bei deinen Empfehlungen. answer_samples = echte Antworten des Chat-Bots — bewerte deren Antwort-Güte in knowledge_gaps/recommendations. Antworte NUR als JSON-Objekt mit:\n- intent_categories: EXAKT 5 Kategorien mit anteil % — verwende NUR diese feste Liste: Produkt, Zubereitung, Strategie, Preis, Sonstiges (jede mit share_pct, Summe ~100)\n- top_themes: Top-5 Kundenthemen mit begruendung\n- knowledge_gaps: Top-5 Wissensluecken mit content_empfehlung\n- product_interest: Welche Produkte werden gesucht, verkaufschance\n- sentiment: ueberwiegende Stimmung aus Fragen\n- recommendations: 3-5 konkrete Handlungsempfehlungen",
-      ],
-    ];
-
     try {
+      // Im try: kaputtes UTF-8 fuehrt zum Fallback statt zu leerem Prompt.
+      $messages = [
+        [
+          'role' => 'system',
+          'content' => 'Du bist ein Business-Analyst fuer einen Angel-Shop (Watercraft Baits, Karpfenangeln). Analysiere die Kunden-Chat-Daten und erstelle einen Business-Bericht.',
+        ],
+        [
+          'role' => 'user',
+          'content' => json_encode($input, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n\nAnalysiere die Daten. Beruecksichtige auch den Trend (current vs previous), die taegliche Verteilung der letzten 7 Tage und die durchschnittliche Antwortlaenge bei deinen Empfehlungen. answer_samples = echte Antworten des Chat-Bots — bewerte deren Antwort-Güte in knowledge_gaps/recommendations. Antworte NUR als JSON-Objekt mit:\n- intent_categories: EXAKT 5 Kategorien mit anteil % — verwende NUR diese feste Liste: Produkt, Zubereitung, Strategie, Preis, Sonstiges (jede mit share_pct, Summe ~100)\n- top_themes: Top-5 Kundenthemen mit begruendung\n- knowledge_gaps: Top-5 Wissensluecken mit content_empfehlung\n- product_interest: Welche Produkte werden gesucht, verkaufschance\n- sentiment: ueberwiegende Stimmung aus Fragen\n- recommendations: 3-5 konkrete Handlungsempfehlungen",
+        ],
+      ];
+
       $result = $this->llmClient->chat($messages, [
         'model' => $model,
         'temperature' => 0.1,
