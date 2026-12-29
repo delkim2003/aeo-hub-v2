@@ -7,31 +7,21 @@ namespace Drupal\aeo_challenges\Controller;
 use Drupal\aeo_challenges\Form\RedemptionRejectForm;
 use Drupal\aeo_challenges\Form\RedemptionApproveForm;
 use Drupal\aeo_challenges\Entity\TeamRedemption;
-use Drupal\aeo_challenges\Service\CreditServiceInterface;
 use Drupal\aeo_challenges\Service\LeaderboardService;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Utility\Html;
-use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Admin controller for TeamChallenge overview.
  */
 final class ChallengeAdminController extends ControllerBase implements ContainerInjectionInterface {
-
-  /**
-   * The credit service.
-   *
-   * @var \Drupal\aeo_challenges\Service\CreditServiceInterface
-   */
-  private readonly CreditServiceInterface $creditService;
 
   /**
    * The leaderboard service.
@@ -41,25 +31,14 @@ final class ChallengeAdminController extends ControllerBase implements Container
   private readonly LeaderboardService $leaderboardService;
 
   /**
-   * The CSRF token generator.
-   *
-   * @var \Drupal\Core\Access\CsrfTokenGenerator
-   */
-  private readonly CsrfTokenGenerator $csrfToken;
-
-  /**
    * Constructs a ChallengeAdminController.
    */
   public function __construct(
-    CreditServiceInterface $creditService,
     LeaderboardService $leaderboardService,
-    CsrfTokenGenerator $csrfToken,
     private readonly Connection $database,
     private readonly TimeInterface $time,
   ) {
-    $this->creditService = $creditService;
     $this->leaderboardService = $leaderboardService;
-    $this->csrfToken = $csrfToken;
   }
 
   /**
@@ -67,9 +46,7 @@ final class ChallengeAdminController extends ControllerBase implements Container
    */
   public static function create(ContainerInterface $container): self {
     return new self(
-      $container->get('aeo_challenges.credit_service'),
       $container->get('aeo_challenges.leaderboard_service'),
-      $container->get('csrf_token'),
       $container->get('database'),
       $container->get('datetime.time'),
     );
@@ -226,87 +203,6 @@ final class ChallengeAdminController extends ControllerBase implements Container
         'library' => ['aeo_challenges/admin_mobile'],
       ],
     ];
-  }
-
-  /**
-   * Approves a redemption.
-   *
-   * @param \Drupal\aeo_challenges\Entity\TeamRedemption $team_redemption
-   *   The redemption entity.
-   * @param \Symfony\Component\HttpFoundation\Request $request
-   *   The current request.
-   *
-   * @return \Symfony\Component\HttpFoundation\RedirectResponse
-   *   Redirect back to redemptions page.
-   */
-  public function redemptionApprove($team_redemption, Request $request): RedirectResponse {
-    // Defense: must be a TeamRedemption entity and still pending.
-    if (!$team_redemption instanceof TeamRedemption) {
-      $this->messenger()->addError(t('Einlösung nicht gefunden.'));
-      return new RedirectResponse('/admin/team-challenges/manage-redemptions');
-    }
-    if ($team_redemption->get('status')->value !== 'pending') {
-      $this->messenger()->addError(t('Diese Einlösung wurde bereits bearbeitet.'));
-      return new RedirectResponse('/admin/team-challenges/manage-redemptions');
-    }
-    // CSRF validation.
-    $token = $request->request->get('form_token', '');
-    if (!$this->csrfToken->validate($token, 'aeo_redemption_' . $team_redemption->id())) {
-      $this->messenger()->addError(t('Ungültiges Sicherheitstoken.'));
-      return new RedirectResponse('/admin/team-challenges/manage-redemptions');
-    }
-    try {
-      $this->creditService
-        ->approveRedemption((int) $team_redemption->id());
-      $this->messenger()->addStatus(t('Redemption #%id wurde bestätigt (SLA 2 Werktage).', ['%id' => $team_redemption->id()]));
-    }
-    catch (\Throwable $e) {
-      $this->getLogger('aeo_challenges')->error('Redemption approve fehlgeschlagen: @msg', ['@msg' => $e->getMessage()]);
-      $this->messenger()->addError(t('Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen oder den Administrator kontaktieren.'));
-    }
-
-    return new RedirectResponse('/admin/team-challenges/manage-redemptions');
-  }
-
-  /**
-   * Rejects a redemption.
-   *
-   * @param \Drupal\aeo_challenges\Entity\TeamRedemption $team_redemption
-   *   The redemption entity.
-   * @param \Symfony\Component\HttpFoundation\Request $request
-   *   The current request.
-   *
-   * @return \Symfony\Component\HttpFoundation\RedirectResponse
-   *   Redirect back to redemptions page.
-   */
-  public function redemptionReject($team_redemption, Request $request): RedirectResponse {
-    // Defense: must be a TeamRedemption entity and still pending.
-    if (!$team_redemption instanceof TeamRedemption) {
-      $this->messenger()->addError(t('Einlösung nicht gefunden.'));
-      return new RedirectResponse('/admin/team-challenges/manage-redemptions');
-    }
-    if ($team_redemption->get('status')->value !== 'pending') {
-      $this->messenger()->addError(t('Diese Einlösung wurde bereits bearbeitet.'));
-      return new RedirectResponse('/admin/team-challenges/manage-redemptions');
-    }
-    // CSRF validation.
-    $token = $request->request->get('form_token', '');
-    if (!$this->csrfToken->validate($token, 'aeo_redemption_' . $team_redemption->id())) {
-      $this->messenger()->addError(t('Ungültiges Sicherheitstoken.'));
-      return new RedirectResponse('/admin/team-challenges/manage-redemptions');
-    }
-    try {
-      $reason = $request->request->get('reason', '');
-      $this->creditService
-        ->rejectRedemption((int) $team_redemption->id(), $reason);
-      $this->messenger()->addStatus(t('Redemption #%id wurde abgelehnt und Credits zurückgebucht.', ['%id' => $team_redemption->id()]));
-    }
-    catch (\Throwable $e) {
-      $this->getLogger('aeo_challenges')->error('Redemption reject fehlgeschlagen: @msg', ['@msg' => $e->getMessage()]);
-      $this->messenger()->addError(t('Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen oder den Administrator kontaktieren.'));
-    }
-
-    return new RedirectResponse('/admin/team-challenges/manage-redemptions');
   }
 
   /**

@@ -30,16 +30,6 @@ interface NotificationServiceInterface {
   public function notifyRedemptionRejected(int $userId, int $redemptionId): void;
 
   /**
-   * Sends a notification that a challenge was completed.
-   *
-   * @param int $userId
-   *   The user ID who completed the challenge.
-   * @param int $challengeId
-   *   The challenge entity ID.
-   */
-  public function notifyChallengeCompleted(int $userId, int $challengeId): void;
-
-  /**
    * Sends a failure notification to the admin (Philipp, user 1).
    *
    * @param int $nodeId

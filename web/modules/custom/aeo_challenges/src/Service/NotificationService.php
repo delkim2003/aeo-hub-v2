@@ -76,25 +76,6 @@ final class NotificationService implements NotificationServiceInterface {
   /**
    * {@inheritdoc}
    */
-  public function notifyChallengeCompleted(int $userId, int $challengeId): void {
-    try {
-      $params = [
-        'challenge_id' => $challengeId,
-        'user_id' => $userId,
-      ];
-      $this->sendMail($userId, 'challenge_completed', $params);
-    }
-    catch (\Throwable $e) {
-      $this->logger->error('Failed to send challenge_completed notification for user @uid: @message', [
-        '@uid' => $userId,
-        '@message' => $e->getMessage(),
-      ]);
-    }
-  }
-
-  /**
-   * {@inheritdoc}
-   */
   public function notifyCreditGrantFailed(int $nodeId, int $challengeId, string $errorMessage): void {
     try {
       $params = [

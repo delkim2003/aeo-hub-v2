@@ -184,25 +184,6 @@ final class LeaderboardService {
   }
 
   /**
-   * Gets the rank for a specific user.
-   *
-   * @param int $userId
-   *   The user ID.
-   *
-   * @return int|null
-   *   The rank (1-based) or NULL if not ranked.
-   */
-  public function getUserRank(int $userId): ?int {
-    $leaderboard = $this->getLeaderboard(100);
-    foreach ($leaderboard as $entry) {
-      if ($entry['uid'] === $userId) {
-        return $entry['rank'];
-      }
-    }
-    return NULL;
-  }
-
-  /**
    * Restricts a team_credit query (alias c) to earned credits.
    *
    * Redemptions, their refunds and expiry debits are no change in earnings.

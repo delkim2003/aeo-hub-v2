@@ -14,6 +14,7 @@ use Drupal\Core\Form\FormState;
 use Drupal\Core\Lock\DatabaseLockBackend;
 use Drupal\Core\Session\UserSession;
 use Drupal\KernelTests\KernelTestBase;
+use Pdo\Sqlite;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -68,7 +69,7 @@ final class ChatReportPdfKernelTest extends KernelTestBase {
       // PHP 8.4+: PDO::sqliteCreateFunction() ist deprecated,
       // createFunction() ist eine Instanzmethode von Pdo\Sqlite.
       $client = $database->getClientConnection();
-      if ($client instanceof \Pdo\Sqlite) {
+      if ($client instanceof Sqlite) {
         $client->createFunction(
           'FROM_UNIXTIME',
           static fn ($ts, string $format): string => date(strtr($format, ['%' => '']), (int) $ts),

@@ -3,21 +3,16 @@
   colors="true"
   cacheDirectory=".phpunit.cache">
   <testsuites>
+    <!-- Zuordnung nach Ordner, nicht nach Dateiname: alles unter tests/src/Kernel
+         ist 'kernel', jede andere *Test.php ist 'unit'. So faellt kein Test
+         aus beiden Suiten und neue Module brauchen keinen Eintrag. -->
     <testsuite name="unit">
       <directory suffix="Test.php">web/modules/custom</directory>
-      <exclude>web/modules/custom/aeo_hub/tests/src/Kernel</exclude>
-      <exclude>web/modules/custom/aeo_multihub/tests/src/Kernel</exclude>
-      <exclude>web/modules/custom/aeo_challenges/tests/src/Kernel</exclude>
-      <exclude>web/modules/custom/aeo_analytics/tests/src/Kernel</exclude>
-      <exclude>web/modules/custom/aeo_teamer_terms/tests/src/Kernel</exclude>
-      <exclude>web/modules/custom/aeo_feedback/tests/src/Kernel</exclude>
-      <exclude>web/modules/custom/aeo_gdpr_center/tests/src/Kernel</exclude>
-      <exclude>web/modules/custom/aeo_sov/tests/src/Kernel</exclude>
+      <exclude>web/modules/custom/*/tests/src/Kernel</exclude>
     </testsuite>
     <testsuite name="kernel">
-      <!-- Kernel-Tests: Service-Smokes (P0.4). ACHTUNG: suffix Test.php matched
-           auch *KernelTest.php — neue Kernel-Ordner auch in 'unit' <exclude>! -->
-      <directory suffix="KernelTest.php">web/modules/custom</directory>
+      <!-- Kernel-Tests: Service-Smokes (P0.4). -->
+      <directory suffix="Test.php">web/modules/custom/*/tests/src/Kernel</directory>
     </testsuite>
   </testsuites>
   <php>
