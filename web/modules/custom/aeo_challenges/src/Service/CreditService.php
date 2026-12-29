@@ -9,6 +9,7 @@ use Drupal\Core\Entity\EntityInterface;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
@@ -44,6 +45,7 @@ final class CreditService implements CreditServiceInterface {
     private readonly NotificationServiceInterface $notificationService,
     private readonly MessengerInterface $messenger,
     private readonly RequestStack $requestStack,
+    private readonly LockBackendInterface $lock,
   ) {
     $this->logger = $loggerFactory->get('aeo_challenges');
   }
@@ -340,20 +342,65 @@ final class CreditService implements CreditServiceInterface {
 
     $rewardCost = (int) $reward->get('credits_cost')->value;
 
-    // Doppel-Guard per direktem SQL, NICHT Entity-Query (E2E-Fund P3): die
-    // User-Isolation (aeo_challenges_entity_query_alter) injiziert fuer
-    // Nicht-Admins 'user_id = aktueller User' — system-interne Checks (CLI,
-    // Cron, uid 0) sehen die eigenen pending-Einloesungen sonst nicht und die
-    // Doppel-Einloesung geht durch. Muster wie complete(): rohes SQL fuer
-    // interne Guards.
-    $existing = (int) $this->database->query(
-      'SELECT COUNT(*) FROM team_redemption WHERE user_id = :u AND reward_id = :r AND status = :s',
-      [':u' => $userId, ':r' => $rewardId, ':s' => 'pending']
-    )->fetchField();
-    if ($existing > 0) {
-      throw new CreditRedeemException('Einloesung bereits offen');
+    // Ein Lock je User: Pruefungen und Buchung laufen nie parallel. Es wird
+    // vor der Transaktion geholt und erst nach dem Commit freigegeben.
+    $lockName = 'aeo_challenges_redeem:' . $userId;
+    if (!$this->lock->acquire($lockName)) {
+      $this->lock->wait($lockName, 10);
+      if (!$this->lock->acquire($lockName)) {
+        throw new CreditRedeemException((string) $this->t('Eine Einlösung läuft bereits. Bitte kurz warten und erneut versuchen.'));
+      }
+    }
+    try {
+      $redemption = $this->bookRedemption($userId, $rewardId, $rewardCost);
+    }
+    finally {
+      $this->lock->release($lockName);
     }
 
+    $redemptionId = (int) $redemption->id();
+    $this->logger->info('Redeem credits for user @uid: reward @rid, redemption @redid', [
+      '@uid' => $userId,
+      '@rid' => $rewardId,
+      '@redid' => $redemptionId,
+    ]);
+
+    // Die Einloesung ist gebucht: ein Mailfehler darf sie nicht abbrechen.
+    try {
+      $this->notificationService->notifyAdmin('redemption_created', [
+        'user_id' => $userId,
+        'redemption_id' => $redemptionId,
+      ]);
+    }
+    catch (\Throwable $e) {
+      $this->logger->error('Admin-Mail zur Einloesung @id fehlgeschlagen: @message', [
+        '@id' => $redemptionId,
+        '@message' => $e->getMessage(),
+      ]);
+    }
+
+    return $redemption;
+  }
+
+  /**
+   * Prueft und bucht eine Einloesung in einer Transaktion.
+   *
+   * Nur unter dem Lock des Users aufrufen.
+   *
+   * @param int $userId
+   *   The user ID.
+   * @param int $rewardId
+   *   The reward entity ID.
+   * @param int $rewardCost
+   *   The credit cost of the reward.
+   *
+   * @return \Drupal\Core\Entity\EntityInterface
+   *   The committed team_redemption entity.
+   *
+   * @throws \Drupal\aeo_challenges\Exception\CreditRedeemException
+   *   If a redemption is already pending or the balance is too low.
+   */
+  private function bookRedemption(int $userId, int $rewardId, int $rewardCost): EntityInterface {
     $redemptionStorage = $this->entityTypeManager->getStorage('team_redemption');
 
     $transaction = $this->database->startTransaction('aeo_challenges_redeem');
@@ -363,6 +410,20 @@ final class CreditService implements CreditServiceInterface {
       if ($this->database->driver() === 'mysql') {
         $this->database->query('SELECT name FROM users_field_data WHERE uid = :uid FOR UPDATE', [':uid' => $userId])->fetchField();
       }
+
+      // Doppel-Guard per direktem SQL, NICHT Entity-Query (E2E-Fund P3): die
+      // User-Isolation (aeo_challenges_entity_query_alter) injiziert fuer
+      // Nicht-Admins 'user_id = aktueller User' — system-interne Checks (CLI,
+      // Cron, uid 0) sehen die eigenen pending-Einloesungen sonst nicht und
+      // die Doppel-Einloesung geht durch.
+      $existing = (int) $this->database->query(
+        'SELECT COUNT(*) FROM team_redemption WHERE user_id = :u AND reward_id = :r AND status = :s',
+        [':u' => $userId, ':r' => $rewardId, ':s' => 'pending']
+      )->fetchField();
+      if ($existing > 0) {
+        throw new CreditRedeemException('Einloesung bereits offen');
+      }
+
       $balance = $this->getBalance($userId);
       if ($balance < $rewardCost) {
         throw new CreditRedeemException('Zu wenig Guthaben (' . $balance . ' von ' . $rewardCost . ')');
@@ -402,29 +463,8 @@ final class CreditService implements CreditServiceInterface {
       $this->reportBookingFailure('Einloesung fuer User ' . $userId . ', Reward ' . $rewardId, $e);
       throw $e;
     }
-    // Commit vor dem Mailversand.
+    // Commit, solange der Aufrufer den Lock noch haelt.
     unset($transaction);
-
-    $redemptionId = (int) $redemption->id();
-    $this->logger->info('Redeem credits for user @uid: reward @rid, redemption @redid', [
-      '@uid' => $userId,
-      '@rid' => $rewardId,
-      '@redid' => $redemptionId,
-    ]);
-
-    // Die Einloesung ist gebucht: ein Mailfehler darf sie nicht abbrechen.
-    try {
-      $this->notificationService->notifyAdmin('redemption_created', [
-        'user_id' => $userId,
-        'redemption_id' => $redemptionId,
-      ]);
-    }
-    catch (\Throwable $e) {
-      $this->logger->error('Admin-Mail zur Einloesung @id fehlgeschlagen: @message', [
-        '@id' => $redemptionId,
-        '@message' => $e->getMessage(),
-      ]);
-    }
 
     return $redemption;
   }

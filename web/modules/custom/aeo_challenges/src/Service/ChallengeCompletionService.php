@@ -40,50 +40,39 @@ final class ChallengeCompletionService implements ChallengeCompletionServiceInte
    * {@inheritdoc}
    */
   public function complete(int $challengeId, bool $early = FALSE): array {
-    $now = $this->time->getRequestTime();
-
-    // SCHRITT 1: Atomarer Statuswechsel per db_query (NICHT Entity-API).
-    // Nur bei affected_rows == 1 weiter — verhindert Doppel-Bonus atomar.
-    $statement = $this->database->prepareStatement(
-      "UPDATE team_challenge SET status = :status, completed_at = :completed_at WHERE id = :id AND status IN ('frozen', 'active')",
-      [],
-      TRUE
-    );
-    $statement->execute([
-      ':status' => 'completed',
-      ':completed_at' => $now,
-      ':id' => $challengeId,
-    ]);
-    $affected = (int) $statement->rowCount();
-
-    if ($affected !== 1) {
-      $this->logger->info('Challenge @cid bereits abgeschlossen oder nicht abschliessbar — kein Doppel-Bonus.', [
-        '@cid' => $challengeId,
-      ]);
-      return ['status' => 'already_completed', 'bonus' => 0, 'payouts' => []];
-    }
-
+    // Statuswechsel und Auszahlung in EINER Transaktion: scheitert ein
+    // Schritt, bleibt die Challenge offen und der Bonus kann nachgeholt werden.
     $storage = $this->entityTypeManager->getStorage('team_challenge');
-    $storage->resetCache([$challengeId]);
-
-    // SCHRITT 2: Bonus-Topf an alle Mitwirkenden, alles in einer Transaction.
-    $contributors = $this->loadContributors($challengeId);
-    if ($contributors === []) {
-      $this->logger->info('Challenge @cid abgeschlossen: keine Mitwirkenden — kein Bonus.', [
-        '@cid' => $challengeId,
-      ]);
-      $result = ['status' => 'completed_no_contributors', 'bonus' => 0, 'payouts' => []];
-      $this->sendCompletionMails($challengeId, $result, $early);
-      return $result;
-    }
-
-    $challenge = $storage->load($challengeId);
-    $pot = $challenge instanceof TeamChallenge ? (int) $challenge->get('bonus_credits')->value : 0;
-    $mode = $challenge instanceof TeamChallenge ? (string) $challenge->get('bonus_mode')->value : 'equal';
-    $payouts = $this->calculatePayouts($contributors, $pot, $mode);
-
     $transaction = $this->database->startTransaction('aeo_challenges_bonus');
     try {
+      // SCHRITT 1: Atomarer Statuswechsel per db_query (NICHT Entity-API).
+      // Nur bei affected_rows == 1 weiter — verhindert Doppel-Bonus atomar.
+      $statement = $this->database->prepareStatement(
+        "UPDATE team_challenge SET status = :status, completed_at = :completed_at WHERE id = :id AND status IN ('frozen', 'active')",
+        [],
+        TRUE
+      );
+      $statement->execute([
+        ':status' => 'completed',
+        ':completed_at' => $this->time->getRequestTime(),
+        ':id' => $challengeId,
+      ]);
+
+      if ((int) $statement->rowCount() !== 1) {
+        $this->logger->info('Challenge @cid bereits abgeschlossen oder nicht abschliessbar — kein Doppel-Bonus.', [
+          '@cid' => $challengeId,
+        ]);
+        return ['status' => 'already_completed', 'bonus' => 0, 'payouts' => []];
+      }
+      $storage->resetCache([$challengeId]);
+
+      // SCHRITT 2: Bonus-Topf an alle Mitwirkenden.
+      $contributors = $this->loadContributors($challengeId);
+      $challenge = $storage->load($challengeId);
+      $pot = $challenge instanceof TeamChallenge ? (int) $challenge->get('bonus_credits')->value : 0;
+      $mode = $challenge instanceof TeamChallenge ? (string) $challenge->get('bonus_mode')->value : 'equal';
+      $payouts = $this->calculatePayouts($contributors, $pot, $mode);
+
       foreach ($payouts as $uid => $amount) {
         if ($amount > 0) {
           $this->creditService->addCredits((int) $uid, $challengeId, (int) $amount, 'challenge_bonus');
@@ -92,11 +81,25 @@ final class ChallengeCompletionService implements ChallengeCompletionServiceInte
     }
     catch (\Throwable $e) {
       $transaction->rollBack();
-      $this->logger->error('Bonus-Auszahlung für Challenge @cid fehlgeschlagen (zurückgerollt): @message', [
+      // Der Cache kann den zurueckgerollten Stand enthalten.
+      $storage->resetCache([$challengeId]);
+      $this->logger->error('Abschluss der Challenge @cid fehlgeschlagen (zurückgerollt): @message', [
         '@cid' => $challengeId,
         '@message' => $e->getMessage(),
       ]);
       throw $e;
+    }
+    // Commit vor dem Mailversand.
+    unset($transaction);
+    $storage->resetCache([$challengeId]);
+
+    if ($contributors === []) {
+      $this->logger->info('Challenge @cid abgeschlossen: keine Mitwirkenden — kein Bonus.', [
+        '@cid' => $challengeId,
+      ]);
+      $result = ['status' => 'completed_no_contributors', 'bonus' => 0, 'payouts' => []];
+      $this->sendCompletionMails($challengeId, $result, $early);
+      return $result;
     }
 
     // SCHRITT 3: Watchdog + Rückgabe. Mails NACH Commit.

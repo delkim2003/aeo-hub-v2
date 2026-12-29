@@ -155,6 +155,7 @@ final class RedemptionNotificationKernelTest extends KernelTestBase {
       $this->container->get('aeo_challenges.notification_service'),
       $this->container->get('messenger'),
       new RequestStack(),
+      $this->container->get('lock'),
     );
 
     try {
