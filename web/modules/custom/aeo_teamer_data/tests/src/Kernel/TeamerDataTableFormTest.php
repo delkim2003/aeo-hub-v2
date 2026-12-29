@@ -28,6 +28,11 @@ final class TeamerDataTableFormTest extends KernelTestBase {
   protected static $modules = ['system', 'user', 'aeo_teamer_data'];
 
   /**
+   * Meldung bei fehlgeschlagenem Speichern.
+   */
+  private const SAVE_FAILED = 'Der Status für fehler@example.com konnte nicht geändert werden. Der bisherige Stand bleibt unverändert.';
+
+  /**
    * Temporaires Datenverzeichnis.
    */
   private string $dataDir;
@@ -131,6 +136,66 @@ final class TeamerDataTableFormTest extends KernelTestBase {
     // Derselbe Klick noch einmal schaltet nicht zurueck.
     $this->assertSame(['Seite veraltet, bitte neu laden.'], $this->post('toggle_' . $key, $done));
     $this->assertSame(['offen', 'abgearbeitet'], array_column($this->store->getEntries(), 'status'));
+  }
+
+  /**
+   * Ein Defekt erscheint als Meldung, nicht als Exception.
+   */
+  public function testDefectiveStatusFileShowsMessage(): void {
+    $key = $this->addEntry();
+    file_put_contents($this->store->getStatusPath(), '{kaputt');
+
+    $this->assertNull($this->post('toggle_' . $key, 'Als abgearbeitet markieren'));
+
+    $errors = $this->errorMessages();
+    $this->assertContains('Die Statusdatei ist defekt, die Stati sind derzeit unbekannt. Bitte den Administrator verständigen.', $errors);
+    $this->assertContains(self::SAVE_FAILED, $errors);
+    $this->assertSame('{kaputt', file_get_contents($this->store->getStatusPath()));
+  }
+
+  /**
+   * Schlaegt das Speichern fehl, bleibt der alte Zustand bestehen.
+   */
+  public function testWriteFailureShowsMessageAndKeepsState(): void {
+    $key = $this->addEntry();
+    $this->store->setStatus('anderer', TRUE);
+    $before = file_get_contents($this->store->getStatusPath());
+    // Ein Verzeichnis an Stelle der Sperrdatei laesst das Schreiben scheitern.
+    unlink($this->store->getStatusPath() . '.lock');
+    mkdir($this->store->getStatusPath() . '.lock');
+
+    $this->assertNull($this->post('toggle_' . $key, 'Als abgearbeitet markieren'));
+
+    $this->assertSame([self::SAVE_FAILED], $this->errorMessages());
+    $this->assertSame($before, file_get_contents($this->store->getStatusPath()));
+  }
+
+  /**
+   * Legt einen Eintrag an.
+   *
+   * @return string
+   *   Schluessel des Eintrags.
+   */
+  private function addEntry(): string {
+    $this->store->appendEntry([
+      'zeit' => '2026-05-01T10:00:00+02:00',
+      'name' => 'Eintrag',
+      'email' => 'fehler@example.com',
+    ]);
+    return $this->store->getEntries()[0]['key'];
+  }
+
+  /**
+   * Gibt die Fehlermeldungen des Messengers als Strings zurueck.
+   *
+   * @return string[]
+   *   Die Meldungen.
+   */
+  private function errorMessages(): array {
+    return array_values(array_map(
+      'strval',
+      $this->container->get('messenger')->messagesByType('error')
+    ));
   }
 
   /**

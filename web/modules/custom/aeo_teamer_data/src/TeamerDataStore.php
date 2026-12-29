@@ -72,7 +72,8 @@ final class TeamerDataStore {
    * neue Anmeldung eingeht.
    *
    * @return array<int, array{key: string, zeit: string, name: string, email: string, status: string, geaendert: string}>
-   *   Sortierte Eintraege mit Status 'offen' oder 'abgearbeitet'.
+   *   Sortierte Eintraege mit Status 'offen' oder 'abgearbeitet'. Bei defekter
+   *   Statusdatei ist der Status 'unbekannt' (Grund: getStatusError()).
    */
   public function getEntries(): array {
     $rows = $this->readBewerbungen();
@@ -90,12 +91,17 @@ final class TeamerDataStore {
       }
     }
 
-    $status = $this->readStatus();
+    try {
+      $status = $this->readStatus();
+    }
+    catch (\RuntimeException) {
+      $status = NULL;
+    }
     $entries = [];
     foreach ($rows as $row) {
       $zeit = (string) ($row['zeit'] ?? '');
       $email = trim((string) ($row['email'] ?? ''));
-      $info = $this->resolveStatusInfo(
+      $info = $status === NULL ? NULL : $this->resolveStatusInfo(
         $status,
         $zeit,
         $email,
@@ -107,7 +113,7 @@ final class TeamerDataStore {
         'zeit' => $zeit,
         'name' => (string) ($row['name'] ?? ''),
         'email' => $email,
-        'status' => $done ? 'abgearbeitet' : 'offen',
+        'status' => $status === NULL ? 'unbekannt' : ($done ? 'abgearbeitet' : 'offen'),
         'geaendert' => $done ? $info['geaendert'] : '',
       ];
     }
@@ -154,7 +160,8 @@ final class TeamerDataStore {
    * Gibt Zaehler fuer Gesamt, offen und abgearbeitet zurueck.
    *
    * @return array{gesamt: int, offen: int, abgearbeitet: int}
-   *   Zaehler ueber alle Eintraege.
+   *   Zaehler ueber alle Eintraege. Eintraege mit unbekanntem Status zaehlen
+   *   nur bei 'gesamt'.
    */
   public function getCounts(): array {
     $counts = [
@@ -167,7 +174,7 @@ final class TeamerDataStore {
       if ($entry['status'] === 'abgearbeitet') {
         $counts['abgearbeitet']++;
       }
-      else {
+      elseif ($entry['status'] === 'offen') {
         $counts['offen']++;
       }
     }
@@ -204,7 +211,7 @@ final class TeamerDataStore {
     $key = $this->entryKey($zeit, $email);
     $lock = $this->acquireStatusLock();
     try {
-      $status = $this->readStatus(TRUE);
+      $status = $this->readStatus();
       $info = $this->resolveStatusInfo($status, $zeit, $email, $this->emailCount($email));
       $new = !($info !== NULL && $info['status'] === 'abgearbeitet');
       $status[$key] = $this->buildStatusValue($new);
@@ -241,7 +248,7 @@ final class TeamerDataStore {
 
     $lock = $this->acquireStatusLock();
     try {
-      $status = $this->readStatus(TRUE);
+      $status = $this->readStatus();
       $status[$key] = $this->buildStatusValue($done);
       $this->writeStatus($status);
     }
@@ -307,51 +314,68 @@ final class TeamerDataStore {
   /**
    * Liest status.json ein und normalisiert die Werte.
    *
-   * Im toleranten Modus (Standard) wird eine beschaedigte Datei wie eine
-   * leere Statusmenge behandelt. Im strikten Modus wird stattdessen eine
-   * RuntimeException geworfen, damit der Schreibpfad eine kaputte Datei nicht
-   * stillschweigend ueberschreibt.
-   *
-   * @param bool $strict
-   *   TRUE fuer den Schreibpfad. Bei beschaedigtem Inhalt wird dann geworfen.
+   * Nur eine fehlende Datei (Erstanlage) liefert eine leere Statusmenge. Jeder
+   * Defekt wirft, damit der Schreibpfad nie vorhandene Stati ueberschreibt.
+   * Zusaetzliche Felder eines Eintrags bleiben erhalten.
    *
    * @return array<string, array{status: string, geaendert: string}>
    *   Statusdaten, Schluessel = Eintrag-Schluessel oder Legacy-E-Mail.
    *
    * @throws \RuntimeException
-   *   Nur im strikten Modus, wenn der Inhalt nicht als Objekt lesbar ist.
+   *   Wenn die Datei nicht lesbar, leer, kein JSON oder falsch aufgebaut ist.
    */
-  private function readStatus(bool $strict = FALSE): array {
+  private function readStatus(): array {
     $path = $this->getStatusPath();
-    if (!is_file($path) || !is_readable($path)) {
+    // Ein toter Symlink ist keine Erstanlage.
+    if (!file_exists($path) && !is_link($path)) {
       return [];
     }
-    $raw = @file_get_contents($path);
-    if ($raw === FALSE || trim($raw) === '') {
-      return [];
+    $raw = is_file($path) && is_readable($path) ? @file_get_contents($path) : FALSE;
+    if ($raw === FALSE) {
+      throw new \RuntimeException('Statusdatei ist nicht lesbar.');
+    }
+    if (trim($raw) === '') {
+      throw new \RuntimeException('Statusdatei ist leer.');
     }
     $decoded = json_decode($raw, TRUE);
+    if (json_last_error() !== JSON_ERROR_NONE) {
+      throw new \RuntimeException('Statusdatei ist kein gueltiges JSON.');
+    }
+    $invalid = 'Statusdatei hat eine ungueltige Struktur.';
     if (!is_array($decoded)) {
-      if ($strict) {
-        throw new \RuntimeException('Statusdatei ist beschaedigt.');
-      }
-      return [];
+      throw new \RuntimeException($invalid);
     }
     $status = [];
     foreach ($decoded as $key => $info) {
-      if (!is_string($key) || !is_array($info)) {
-        continue;
+      // Listen und numerische Schluessel ergeben hier Integer-Keys.
+      $normalized = is_string($key) ? strtolower(trim($key)) : '';
+      if ($normalized === '' || isset($status[$normalized]) || !is_array($info)) {
+        throw new \RuntimeException($invalid);
       }
-      $normalized = strtolower(trim($key));
-      if ($normalized === '') {
-        continue;
+      $value = $info['status'] ?? 'offen';
+      $changed = $info['geaendert'] ?? '';
+      if (!is_string($value) || !is_string($changed)) {
+        throw new \RuntimeException($invalid);
       }
-      $status[$normalized] = [
-        'status' => (string) ($info['status'] ?? 'offen'),
-        'geaendert' => (string) ($info['geaendert'] ?? ''),
-      ];
+      $status[$normalized] = ['status' => $value, 'geaendert' => $changed] + $info;
     }
     return $status;
+  }
+
+  /**
+   * Prueft die Statusdatei.
+   *
+   * @return string|null
+   *   Beschreibung des Defekts oder NULL, wenn die Datei in Ordnung ist.
+   */
+  public function getStatusError(): ?string {
+    try {
+      $this->readStatus();
+    }
+    catch (\RuntimeException $e) {
+      return $e->getMessage();
+    }
+    return NULL;
   }
 
   /**

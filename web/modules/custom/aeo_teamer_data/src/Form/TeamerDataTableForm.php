@@ -67,6 +67,11 @@ final class TeamerDataTableForm extends FormBase {
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $entries = $this->store->getEntries();
+    $error = $this->store->getStatusError();
+    if ($error !== NULL) {
+      $this->logger('aeo_teamer_data')->error('Statusdatei defekt: @message', ['@message' => $error]);
+      $this->messenger()->addError($this->t('Die Statusdatei ist defekt, die Stati sind derzeit unbekannt. Bitte den Administrator verständigen.'));
+    }
 
     $form['table'] = [
       '#type' => 'table',
@@ -84,6 +89,10 @@ final class TeamerDataTableForm extends FormBase {
       $done = $entry['status'] === 'abgearbeitet';
       $label = $done ? 'Abgearbeitet' : 'Offen';
       $class = $done ? 'aeo-status--done' : 'aeo-status--open';
+      if ($entry['status'] === 'unbekannt') {
+        $label = 'Unbekannt';
+        $class = 'aeo-status--unknown';
+      }
       $status_markup = Markup::create(
         '<span class="aeo-status ' . $class . '">'
         . Html::escape($label) . '</span>'
@@ -153,7 +162,17 @@ final class TeamerDataTableForm extends FormBase {
       return;
     }
 
-    $new_done = $this->store->toggleEntry($zeit, $email);
+    try {
+      $new_done = $this->store->toggleEntry($zeit, $email);
+    }
+    catch (\InvalidArgumentException | \RuntimeException $e) {
+      $this->logger('aeo_teamer_data')->error('Status nicht gespeichert: @message', ['@message' => $e->getMessage()]);
+      $this->messenger()->addError($this->t('Der Status für @email konnte nicht geändert werden. Der bisherige Stand bleibt unverändert.', [
+        '@email' => $email,
+      ]));
+      $form_state->setRedirect('aeo_teamer_data.overview');
+      return;
+    }
     $this->messenger()->addStatus($this->t('Status für @email auf „@status“ gesetzt.', [
       '@email' => $email,
       '@status' => $new_done ? 'Abgearbeitet' : 'Offen',

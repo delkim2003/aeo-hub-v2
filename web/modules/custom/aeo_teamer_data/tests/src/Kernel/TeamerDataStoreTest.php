@@ -215,18 +215,113 @@ final class TeamerDataStoreTest extends KernelTestBase {
   }
 
   /**
-   * Kaputte status.json wird wie ein leerer Status behandelt.
+   * Jede Defekt-Art wird gemeldet und die Datei nie ueberschrieben.
+   *
+   * @param string|null $content
+   *   Inhalt der status.json, NULL fuer ein Verzeichnis (nicht lesbar).
+   * @param string $error
+   *   Erwartete Fehlerbeschreibung.
+   *
+   * @dataProvider defectProvider
    */
-  public function testCorruptStatusFileIsIgnored(): void {
-    file_put_contents($this->store->getBewerbungenPath(), json_encode([
+  public function testDefectiveStatusFile(?string $content, string $error): void {
+    $this->store->appendEntry([
       'zeit' => '2026-04-01T10:00:00+02:00',
       'name' => 'Kaputt',
       'email' => 'kaputt@example.com',
-    ]) . "\n");
-    file_put_contents($this->store->getStatusPath(), '{kaputt');
+    ]);
+    $path = $this->store->getStatusPath();
+    $content === NULL ? mkdir($path) : file_put_contents($path, $content);
 
-    $entries = $this->store->getEntries();
-    $this->assertSame('offen', $entries[0]['status']);
+    $this->assertSame($error, $this->store->getStatusError());
+    $this->assertSame('unbekannt', $this->store->getEntries()[0]['status']);
+    $this->assertSame(
+      ['gesamt' => 1, 'offen' => 0, 'abgearbeitet' => 0],
+      $this->store->getCounts()
+    );
+
+    $writers = [
+      fn() => $this->store->toggleEntry('2026-04-01T10:00:00+02:00', 'kaputt@example.com'),
+      fn() => $this->store->setStatus('abc', TRUE),
+    ];
+    foreach ($writers as $write) {
+      try {
+        $write();
+        $this->fail('Schreiben auf defekte Statusdatei muss werfen.');
+      }
+      catch (\RuntimeException $e) {
+        $this->assertSame($error, $e->getMessage());
+      }
+    }
+
+    if ($content === NULL) {
+      $this->assertDirectoryExists($path);
+    }
+    else {
+      $this->assertSame($content, file_get_contents($path));
+    }
+  }
+
+  /**
+   * Die Defekt-Arten der Statusdatei.
+   *
+   * @return array<string, array{string|null, string}>
+   *   Inhalt und erwartete Fehlerbeschreibung.
+   */
+  public static function defectProvider(): array {
+    $unreadable = 'Statusdatei ist nicht lesbar.';
+    $empty = 'Statusdatei ist leer.';
+    $json = 'Statusdatei ist kein gueltiges JSON.';
+    $structure = 'Statusdatei hat eine ungueltige Struktur.';
+    return [
+      'nicht lesbar' => [NULL, $unreadable],
+      'null Bytes' => ['', $empty],
+      'nur Leerraum' => [" \n", $empty],
+      'kaputtes JSON' => ['{kaputt', $json],
+      'Skalar' => ['42', $structure],
+      'null' => ['null', $structure],
+      'Liste' => ['[{"status":"abgearbeitet"}]', $structure],
+      'numerischer Schluessel' => ['{"7":{"status":"abgearbeitet"}}', $structure],
+      'leerer Schluessel' => ['{" ":{"status":"abgearbeitet"}}', $structure],
+      'Wert kein Objekt' => ['{"a@example.com":"abgearbeitet"}', $structure],
+      'Status kein String' => ['{"a@example.com":{"status":[]}}', $structure],
+      'doppelter Schluessel' => ['{"a@x.at":{},"A@x.at":{}}', $structure],
+    ];
+  }
+
+  /**
+   * Erstanlage ohne status.json ist kein Defekt.
+   */
+  public function testMissingStatusFileAllowsFirstWrite(): void {
+    $this->assertNull($this->store->getStatusError());
+    $this->store->setStatus('abc', TRUE);
+    $this->assertNull($this->store->getStatusError());
+    $this->assertFileExists($this->store->getStatusPath());
+  }
+
+  /**
+   * Das Ersetzen der Datei uebernimmt alle vorhandenen Stati und Felder.
+   */
+  public function testWriteKeepsExistingStatuses(): void {
+    $old = [
+      'alt@example.com' => [
+        'status' => 'abgearbeitet',
+        'geaendert' => '2026-04-02T10:00:00+02:00',
+        'notiz' => 'Rückruf',
+      ],
+      'fremd' => [
+        'status' => 'offen',
+        'geaendert' => '2026-04-03T10:00:00+02:00',
+      ],
+    ];
+    file_put_contents($this->store->getStatusPath(), json_encode($old));
+
+    $this->store->setStatus('neu', TRUE);
+
+    $written = json_decode((string) file_get_contents($this->store->getStatusPath()), TRUE);
+    $this->assertEquals($old, array_intersect_key($written, $old));
+    $this->assertSame('abgearbeitet', $written['neu']['status']);
+    $this->assertCount(3, $written);
   }
 
   /**
