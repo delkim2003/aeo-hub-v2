@@ -12,6 +12,7 @@
       <exclude>web/modules/custom/aeo_teamer_terms/tests/src/Kernel</exclude>
       <exclude>web/modules/custom/aeo_feedback/tests/src/Kernel</exclude>
       <exclude>web/modules/custom/aeo_gdpr_center/tests/src/Kernel</exclude>
+      <exclude>web/modules/custom/aeo_sov/tests/src/Kernel</exclude>
     </testsuite>
     <testsuite name="kernel">
       <!-- Kernel-Tests: Service-Smokes (P0.4). ACHTUNG: suffix Test.php matched

@@ -6,7 +6,6 @@ namespace Drupal\aeo_sov\Service;
 
 use GuzzleHttp\Exception\ServerException;
 use GuzzleHttp\Exception\ClientException;
-use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use GuzzleHttp\Exception\GuzzleException;
@@ -19,7 +18,6 @@ final class GeminiFreeClient {
   public function __construct(
     private readonly ConfigFactoryInterface $configFactory,
     private readonly object $httpClientFactory,
-    private readonly CacheBackendInterface $cache,
     private readonly LoggerChannelFactoryInterface $loggerFactory,
   ) {}
 
@@ -30,11 +28,6 @@ final class GeminiFreeClient {
     $promptText = $prompt;
     $model = $options['model'] ?? '';
     $jsonMode = $options['json_mode'] ?? FALSE;
-
-    $cid = 'aeo_sov:llm:' . md5(serialize([$model, $promptText, $jsonMode]));
-    if ($cached = $this->cache->get($cid)) {
-      return ['content' => $cached->data];
-    }
 
     $apiKey = $this->getApiKey();
     $model = preg_replace('/^gemini:/', '', $model) ?: 'gemini-2.5-flash';
@@ -65,11 +58,8 @@ final class GeminiFreeClient {
       $model,
     );
 
-    $result = $this->doRequest($url, $body, $apiKey);
-
-    $this->cache->set($cid, $result['content'], time() + 604800);
-
-    return $result;
+    // Bewusst ohne Cache: jede Wiederholung muss eine eigene Messung sein.
+    return $this->doRequest($url, $body, $apiKey);
   }
 
   /**

@@ -4152,48 +4152,6 @@ parameters:
 			path: web/modules/custom/aeo_sov/src/Controller/SovReportController.php
 
 		-
-			message: '#^Method Drupal\\aeo_sov\\Form\\SovRunForm\:\:batchFinish\(\) has parameter \$context with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: web/modules/custom/aeo_sov/src/Form/SovRunForm.php
-
-		-
-			message: '#^Method Drupal\\aeo_sov\\Form\\SovRunForm\:\:batchFinished\(\) has parameter \$operations with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: web/modules/custom/aeo_sov/src/Form/SovRunForm.php
-
-		-
-			message: '#^Method Drupal\\aeo_sov\\Form\\SovRunForm\:\:batchFinished\(\) has parameter \$results with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: web/modules/custom/aeo_sov/src/Form/SovRunForm.php
-
-		-
-			message: '#^Method Drupal\\aeo_sov\\Form\\SovRunForm\:\:batchScore\(\) has parameter \$context with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: web/modules/custom/aeo_sov/src/Form/SovRunForm.php
-
-		-
-			message: '#^Method Drupal\\aeo_sov\\Form\\SovRunForm\:\:batchScore\(\) has parameter \$row with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: web/modules/custom/aeo_sov/src/Form/SovRunForm.php
-
-		-
-			message: '#^Method Drupal\\aeo_sov\\Form\\SovRunForm\:\:batchStep\(\) has parameter \$context with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: web/modules/custom/aeo_sov/src/Form/SovRunForm.php
-
-		-
-			message: '#^Method Drupal\\aeo_sov\\Form\\SovRunForm\:\:batchStep\(\) has parameter \$step with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: web/modules/custom/aeo_sov/src/Form/SovRunForm.php
-
-		-
 			message: '#^Method Drupal\\aeo_sov\\Form\\SovRunForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1

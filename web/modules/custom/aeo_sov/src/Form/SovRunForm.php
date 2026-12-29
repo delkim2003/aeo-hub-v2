@@ -6,11 +6,8 @@ namespace Drupal\aeo_sov\Form;
 
 use Drupal\aeo_hub\Service\AiRateLimit;
 use Drupal\aeo_sov\Service\SovRunner;
-use Drupal\aeo_sov\Service\SovScorer;
-use Drupal\aeo_sov\Service\SovRunState;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Messenger\MessengerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -19,46 +16,11 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 final class SovRunForm extends FormBase {
 
   /**
-   * Static batch runner for measurement steps.
-   *
-   * @var \Drupal\aeo_sov\Service\SovRunner
-   */
-  private static SovRunner $batchRunner;
-
-  /**
-   * Static batch scorer for scoring rows.
-   *
-   * @var \Drupal\aeo_sov\Service\SovScorer
-   */
-  private static SovScorer $batchScorer;
-
-  /**
-   * Static batch run state tracker.
-   *
-   * @var \Drupal\aeo_sov\Service\SovRunState
-   */
-  private static SovRunState $batchRunState;
-
-  /**
-   * Static messenger for batch feedback.
-   *
-   * @var \Drupal\Core\Messenger\MessengerInterface
-   */
-  private static MessengerInterface $batchMessenger;
-
-  /**
    * Der Mess-Lauf-Runner.
    *
    * @var \Drupal\aeo_sov\Service\SovRunner
    */
   protected SovRunner $runner;
-
-  /**
-   * Der Scoring-Service.
-   *
-   * @var \Drupal\aeo_sov\Service\SovScorer
-   */
-  protected SovScorer $scorer;
 
   /**
    * Das Limit fuer KI-Aufrufe.
@@ -72,29 +34,22 @@ final class SovRunForm extends FormBase {
    *
    * @param \Drupal\aeo_sov\Service\SovRunner $runner
    *   Der Mess-Lauf-Runner.
-   * @param \Drupal\aeo_sov\Service\SovScorer $scorer
-   *   Der Scoring-Service.
    * @param \Drupal\aeo_hub\Service\AiRateLimit $rate_limit
    *   Das Limit fuer KI-Aufrufe.
    */
-  public function __construct(SovRunner $runner, SovScorer $scorer, AiRateLimit $rate_limit) {
+  public function __construct(SovRunner $runner, AiRateLimit $rate_limit) {
     $this->rateLimit = $rate_limit;
     $this->runner = $runner;
-    $this->scorer = $scorer;
   }
 
   /**
    * Creates the form instance with injected services.
    */
   public static function create(ContainerInterface $container): static {
-    $runner = $container->get('aeo_sov.sov_runner');
-    $scorer = $container->get('aeo_sov.sov_scorer');
-    $state = $container->get('aeo_sov.sov_run_state');
-    static::$batchRunner = $runner;
-    static::$batchScorer = $scorer;
-    static::$batchRunState = $state;
-    static::$batchMessenger = $container->get('messenger');
-    return new static($runner, $scorer, $container->get('aeo_hub.ai_rate_limit'));
+    return new static(
+      $container->get('aeo_sov.sov_runner'),
+      $container->get('aeo_hub.ai_rate_limit'),
+    );
   }
 
   /**
@@ -165,14 +120,12 @@ final class SovRunForm extends FormBase {
       ];
     }
 
-    $scorer = $this->scorer;
-    $pending = $scorer->pending($runId);
-    foreach ($pending as $row) {
-      $operations[] = [
-        static::class . '::batchScore',
-        [$runId, (array) $row],
-      ];
-    }
+    // Die offenen Zeilen entstehen erst durch die Messung; batchScore holt
+    // sie deshalb selbst, nachdem alle Messschritte gelaufen sind.
+    $operations[] = [
+      static::class . '::batchScore',
+      [$runId],
+    ];
 
     $operations[] = [
       static::class . '::batchFinish',
@@ -189,51 +142,113 @@ final class SovRunForm extends FormBase {
 
   /**
    * Batch callback: execute a single measurement step.
+   *
+   * Die Callbacks laufen im Web in neuen Requests ohne create(). Dienste
+   * kommen deshalb hier immer aus \Drupal::service().
+   *
+   * @param int $runId
+   *   Die Lauf-ID.
+   * @param array<string, string> $step
+   *   Schritt mit engine_id, prompt_id, prompt_text.
+   * @param array<mixed> $context
+   *   Der Batch-Kontext.
    */
   public static function batchStep(int $runId, array $step, array &$context): void {
-    $runner = static::$batchRunner;
-    $ok = $runner->executeStep($runId, $step);
+    $ok = \Drupal::service('aeo_sov.sov_runner')->executeStep($runId, $step);
     $context['message'] = $step['engine_id'] . '/' . $step['prompt_id'] . ($ok ? ' ok' : ' FEHLER');
-    $context['results'][] = $ok ? 1 : 0;
+    $context['results']['failed'] = ($context['results']['failed'] ?? 0) + ($ok ? 0 : 1);
   }
 
   /**
-   * Batch callback: score a single pending row.
+   * Batch callback: score the measured rows, one row per pass.
+   *
+   * @param int $runId
+   *   Die Lauf-ID.
+   * @param array<mixed> $context
+   *   Der Batch-Kontext.
    */
-  public static function batchScore(int $runId, array $row, array &$context): void {
-    $scorer = static::$batchScorer;
-    $ok = $scorer->scoreRow((object) $row);
-    $context['message'] = 'Score ' . $row['prompt_id'];
-    $context['results'][] = $ok ? 1 : 0;
+  public static function batchScore(int $runId, array &$context): void {
+    $scorer = \Drupal::service('aeo_sov.sov_scorer');
+
+    if (!isset($context['sandbox']['ids'])) {
+      $context['sandbox']['ids'] = array_column($scorer->pending($runId), 'id');
+      $context['sandbox']['total'] = count($context['sandbox']['ids']);
+    }
+
+    $id = array_shift($context['sandbox']['ids']);
+    if ($id !== NULL) {
+      $row = \Drupal::database()->select('aeo_sov_answer', 'a')
+        ->fields('a')
+        ->condition('a.id', $id)
+        ->execute()
+        ->fetchObject();
+      if ($row) {
+        $ok = $scorer->scoreRow($row);
+        $context['message'] = 'Score ' . $row->prompt_id . ($ok ? ' ok' : ' FEHLER');
+      }
+    }
+
+    $left = count($context['sandbox']['ids']);
+    $context['finished'] = $left === 0 ? 1 : 1 - $left / $context['sandbox']['total'];
   }
 
   /**
    * Batch callback: finalize the run.
+   *
+   * @param int $runId
+   *   Die Lauf-ID.
+   * @param array<mixed> $context
+   *   Der Batch-Kontext.
    */
   public static function batchFinish(int $runId, array &$context): void {
-    $runner = static::$batchRunner;
-    $runner->completeRun($runId);
+    $failed = (int) ($context['results']['failed'] ?? 0);
+    // Vor completeRun() lesen: dort wird die Notiz "planned" ersetzt.
+    $s = \Drupal::service('aeo_sov.sov_run_state')->status($runId);
+    $status = \Drupal::service('aeo_sov.sov_runner')->completeRun($runId, $failed);
+    $unscored = $s['saved'] - $s['scored'];
 
-    $scorer = static::$batchScorer;
-    $scorer->markRunScored([$runId]);
+    if ($s['saved'] > 0 && $unscored === 0) {
+      \Drupal::service('aeo_sov.sov_scorer')->markRunScored([$runId]);
+    }
 
-    $state = static::$batchRunState;
-    $s = $state->status($runId);
+    $messenger = \Drupal::messenger();
+    $args = [
+      '@saved' => $s['saved'],
+      '@planned' => $s['planned'],
+      '@scored' => $s['scored'],
+      '@failed' => $failed,
+    ];
+    if ($status === 'completed') {
+      $messenger->addStatus(t('Messlauf fertig: @saved/@planned gespeichert, @scored bewertet — Bericht: /admin/reports/share-of-voice', $args));
+    }
+    elseif ($status === 'partial') {
+      $messenger->addWarning(t('Messlauf unvollständig: @saved/@planned gespeichert, @failed Fehler. Details stehen im Protokoll.', $args));
+    }
+    else {
+      $messenger->addError(t('Messlauf fehlgeschlagen: keine Antwort gespeichert, @failed Fehler. Details stehen im Protokoll.', $args));
+    }
 
-    $messenger = static::$batchMessenger;
-    $messenger->addStatus(
-      'Messlauf fertig: ' . $s['saved'] . '/' . $s['planned'] . ' gespeichert, '
-      . $s['scored'] . ' gescored — Report: /admin/reports/share-of-voice'
-    );
+    if ($unscored > 0) {
+      $messenger->addWarning(t('@count Antworten wurden nicht bewertet. Nachholen mit: drush aeo:sov-score --run=@run', [
+        '@count' => $unscored,
+        '@run' => $runId,
+      ]));
+    }
   }
 
   /**
    * Batch finished callback.
+   *
+   * @param bool $success
+   *   TRUE, wenn alle Operationen gelaufen sind.
+   * @param array<mixed> $results
+   *   Die Batch-Ergebnisse.
+   * @param array<mixed> $operations
+   *   Die nicht verarbeiteten Operationen.
    */
   public static function batchFinished(bool $success, array $results, array $operations): void {
     if (!$success) {
-      $messenger = static::$batchMessenger;
-      $messenger->addError('Abgebrochen — Teilresultate bleiben, neuer Lauf ergänzt Scoring.');
+      \Drupal::messenger()->addError(t('Messlauf abgebrochen — Teilergebnisse bleiben erhalten.'));
     }
   }
 

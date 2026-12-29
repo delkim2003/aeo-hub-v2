@@ -346,19 +346,39 @@ final class SovRunner implements SovRunnerInterface {
   }
 
   /**
-   * Marks a run as completed.
+   * Closes a run and derives its status from the failures, like run().
    *
    * @param int $runId
    *   The run_id to complete.
+   * @param int $failed
+   *   Number of failed measurement steps.
+   *
+   * @return string
+   *   The stored status: completed, partial or failed.
    */
-  public function completeRun(int $runId): void {
+  public function completeRun(int $runId, int $failed): string {
+    $saved = (int) $this->database->select('aeo_sov_answer', 'a')
+      ->condition('a.run_id', $runId)
+      ->countQuery()
+      ->execute()
+      ->fetchField();
+
+    // Ohne eine einzige Antwort ist ein Lauf nie erfolgreich.
+    $status = 'completed';
+    if ($failed > 0 || $saved === 0) {
+      $status = $saved > 0 ? 'partial' : 'failed';
+    }
+
     $this->database->update('aeo_sov_run')
       ->fields([
-        'status' => 'completed',
+        'status' => $status,
         'completed' => time(),
+        'notes' => 'saved:' . $saved . ' failed:' . $failed,
       ])
       ->condition('run_id', $runId)
       ->execute();
+
+    return $status;
   }
 
 }

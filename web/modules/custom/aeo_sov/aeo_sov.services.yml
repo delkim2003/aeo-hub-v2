@@ -16,4 +16,4 @@ services:
     arguments: ['@database']
   aeo_sov.gemini_client:
     class: Drupal\aeo_sov\Service\GeminiFreeClient
-    arguments: ['@config.factory', '@http_client_factory', '@cache.default', '@logger.factory']
+    arguments: ['@config.factory', '@http_client_factory', '@logger.factory']
