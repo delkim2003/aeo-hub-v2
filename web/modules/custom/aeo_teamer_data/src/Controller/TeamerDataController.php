@@ -82,14 +82,16 @@ final class TeamerDataController extends ControllerBase {
     if ($handle === FALSE) {
       throw new \RuntimeException('CSV-Zwischenspeicher nicht verfuegbar.');
     }
+    // BOM, damit Excel die Umlaute als UTF-8 liest.
+    fwrite($handle, "\xEF\xBB\xBF");
     fputcsv($handle, ['zeit', 'name', 'email', 'status'], ';', '"', '');
     foreach ($this->store->getEntries() as $entry) {
-      fputcsv($handle, [
+      fputcsv($handle, array_map($this->escapeCsvCell(...), [
         $entry['zeit'],
         $entry['name'],
         $entry['email'],
         $entry['status'],
-      ], ';', '"', '');
+      ]), ';', '"', '');
     }
     rewind($handle);
     $csv = (string) stream_get_contents($handle);
@@ -99,6 +101,25 @@ final class TeamerDataController extends ControllerBase {
       'Content-Type' => 'text/csv; charset=UTF-8',
       'Content-Disposition' => 'attachment; filename="teamer-daten.csv"',
     ]);
+  }
+
+  /**
+   * Entschaerft eine CSV-Zelle gegen Formel-Ausfuehrung (OWASP).
+   *
+   * Werte mit fuehrendem =, +, -, @, TAB oder CR bekommen ein Hochkomma
+   * vorangestellt. Der Inhalt bleibt vollstaendig erhalten.
+   *
+   * @param string $cell
+   *   Der rohe Zellwert.
+   *
+   * @return string
+   *   Der Wert, den Excel und LibreOffice als Text behandeln.
+   */
+  private function escapeCsvCell(string $cell): string {
+    if ($cell !== '' && str_contains("=+-@\t\r", $cell[0])) {
+      return "'" . $cell;
+    }
+    return $cell;
   }
 
 }

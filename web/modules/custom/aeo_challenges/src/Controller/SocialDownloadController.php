@@ -306,7 +306,9 @@ final class SocialDownloadController extends ControllerBase implements Container
     foreach ($rows as $row) {
       $cells = [];
       foreach ($row as $cell) {
-        $cell = str_replace(["\r\n", "\r", "\n"], ' ', (string) $cell);
+        // Zuerst entschaerfen: ein fuehrendes CR wird sonst zum Leerzeichen.
+        $cell = $this->escapeCsvCell((string) $cell);
+        $cell = str_replace(["\r\n", "\r", "\n"], ' ', $cell);
         if (strpbrk($cell, ';"') !== FALSE) {
           $cell = '"' . str_replace('"', '""', $cell) . '"';
         }
@@ -315,6 +317,25 @@ final class SocialDownloadController extends ControllerBase implements Container
       $csv .= implode(';', $cells) . "\r\n";
     }
     return $csv;
+  }
+
+  /**
+   * Entschaerft eine CSV-Zelle gegen Formel-Ausfuehrung (OWASP).
+   *
+   * Werte mit fuehrendem =, +, -, @, TAB oder CR bekommen ein Hochkomma
+   * vorangestellt. Der Inhalt bleibt vollstaendig erhalten.
+   *
+   * @param string $cell
+   *   Der rohe Zellwert.
+   *
+   * @return string
+   *   Der Wert, den Excel und LibreOffice als Text behandeln.
+   */
+  private function escapeCsvCell(string $cell): string {
+    if ($cell !== '' && str_contains("=+-@\t\r", $cell[0])) {
+      return "'" . $cell;
+    }
+    return $cell;
   }
 
   /**
