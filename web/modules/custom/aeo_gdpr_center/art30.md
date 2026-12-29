@@ -31,6 +31,7 @@
 | **VT-08** | **YouTube/OSM-Embeds** | eingebettete Medien/Karten | (nur nach Einwilligung) Verbindungsdaten zu YouTube/OSM | Besucher | YouTube / OpenStreetMap | YouTube: ggf. USA — Einwilligung + 2-Klick + `youtube-nocookie` | – | Art. 6 Abs. 1 lit. **a** (2-Klick) |
 | **VT-09** | **Klaro** (Einwilligungs-Verwaltung) | Consent-Management + Art.-7-Nachweis | Consent-Status (Cookie `klaro`) | Besucher | selbst | nein | 180 Tage (`cookieExpiresAfterDays`) | Art. 6 Abs. 1 lit. **f/c** |
 | **VT-10** | **Schriften (lokal)** | Darstellung | keine extern (self-hosted) | Besucher | selbst | nein | – | – (keine Verarbeitung durch Dritte) |
+| **VT-11** | **Teamer-Anmeldung** (Formular `/teamer-anmeldung/`) | Einrichtung des Teamer-Kontos | Name, E-Mail, Zeitpunkt, Bearbeitungsstatus; IP-Adresse (nur Rate-Limit, 1 Stunde) | Anmelde-Interessenten (Teamer) | selbst (Admins im Hub), World4You (Hoster, AT); Benachrichtigungs-Mail ohne Personendaten | nein (AT/EU) | **30 Tage nach „Abgearbeitet“** (Cron, `TeamerDataStore::purgeExpired`); offene Anmeldungen bis zur Bearbeitung; bei Widerruf manuelle Löschung durch den Administrator | Art. 6 Abs. 1 lit. **a** (Einwilligung, Pflicht-Checkbox) |
 
 ---
 
@@ -52,7 +53,7 @@
 - **Einwilligung:** Consent-Gates (Klaro) für Matomo/YouTube/OSM/Social/KI-Chat — keine Verarbeitung
   ohne Opt-in (`setConsentGiven`, `data-klaro-consent`, `/aeo-api/chat-consent` 403 ohne Consent).
 - **Datenminimierung:** PII-Anonymisierung in Chat-Logs; gekürzte IP in Matomo; Honeypot im Kontaktformular.
-- **Löschung:** automatisierte Retention-Jobs (Chat 30 T, Social 180 T, Klaro 180 T, Matomo 24 M,
+- **Löschung:** automatisierte Retention-Jobs (Chat 30 T, Social 180 T, Teamer-Anmeldung 30 T nach Abschluss, Klaro 180 T, Matomo 24 M,
   Server-Logs 14 T) — beweisbar im Code/der Matomo-Config.
 - **Betroffenenrechte:** Auskunft/Löschung via `gdpr_tasks`-Engine + UI (Art. 15/17) — funktionsfähig
   (G4, Ende-zu-Ende verifiziert); 30-Tage-Frist (Art. 12 Abs. 3) im Cockpit.

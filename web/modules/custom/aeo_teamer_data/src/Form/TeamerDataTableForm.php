@@ -73,6 +73,14 @@ final class TeamerDataTableForm extends FormBase {
       $this->messenger()->addError($this->t('Die Statusdatei ist defekt, die Stati sind derzeit unbekannt. Bitte den Administrator verständigen.'));
     }
 
+    $form['retention'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => $this->t('Als abgearbeitet markierte Anmeldungen werden nach @days Tagen endgültig gelöscht.', [
+        '@days' => TeamerDataStore::RETENTION_DAYS,
+      ]),
+    ];
+
     $form['table'] = [
       '#type' => 'table',
       '#header' => [

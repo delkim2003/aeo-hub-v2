@@ -126,7 +126,7 @@ final class TeamerSubmitController extends ControllerBase {
     }
 
     $this->flood->register('aeo_teamer_submit', 3600);
-    $this->sendAdminNotification($name, $email);
+    $this->sendAdminNotification();
 
     return new RedirectResponse('/teamer-anmeldung/danke.html', 303);
   }
@@ -134,12 +134,9 @@ final class TeamerSubmitController extends ControllerBase {
   /**
    * Versendet eine Admin-Benachrichtigung ueber eine neue Anmeldung.
    *
-   * @param string $name
-   *   Name des Anmelders.
-   * @param string $email
-   *   E-Mail-Adresse des Anmelders.
+   * Die Mail bekommt absichtlich keine Angaben des Anmelders.
    */
-  private function sendAdminNotification(string $name, string $email): void {
+  private function sendAdminNotification(): void {
     $to = (string) \Drupal::config('system.site')->get('mail');
     if ($to === '') {
       return;
@@ -151,8 +148,7 @@ final class TeamerSubmitController extends ControllerBase {
         'aeo_teamer_data',
         'new_registration',
         $to,
-        $langcode,
-        ['name' => $name, 'email' => $email]
+        $langcode
       );
     }
     catch (\Throwable $e) {

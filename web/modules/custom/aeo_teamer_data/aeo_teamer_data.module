@@ -8,6 +8,23 @@
 declare(strict_types=1);
 
 /**
+ * Implements hook_cron().
+ *
+ * Loescht abgearbeitete Teamer-Anmeldungen nach Ablauf der Frist.
+ */
+function aeo_teamer_data_cron(): void {
+  try {
+    $count = \Drupal::service('aeo_teamer_data.store')->purgeExpired();
+    if ($count > 0) {
+      \Drupal::logger('aeo_teamer_data')->notice('@count Teamer-Anmeldungen nach Fristablauf geloescht.', ['@count' => $count]);
+    }
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_teamer_data')->error('Loeschlauf fuer Teamer-Anmeldungen fehlgeschlagen: @message', ['@message' => $e->getMessage()]);
+  }
+}
+
+/**
  * Implements hook_mail().
  *
  * @param string $key
@@ -22,9 +39,12 @@ function aeo_teamer_data_mail(string $key, array &$message, array $params): void
     return;
   }
 
-  $message['subject'] = 'Neue Teamer-Anmeldung';
+  // Bewusst ohne Personendaten: die Angaben bleiben nur im Datenspeicher, wo
+  // die Loeschfrist greift.
+  $options = ['langcode' => $message['langcode']];
+  $message['subject'] = (string) t('Neue Teamer-Anmeldung', [], $options);
   $message['body'] = [
-    'Name: ' . (string) ($params['name'] ?? ''),
-    'E-Mail: ' . (string) ($params['email'] ?? ''),
+    (string) t('Eine neue Anmeldung ist vorhanden.', [], $options),
+    (string) t('Ansehen in der Verwaltung unter „Teamer-Daten“ (/admin/teamer-daten).', [], $options),
   ];
 }

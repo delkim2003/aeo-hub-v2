@@ -15,6 +15,11 @@ final class TeamerDataStore {
   private const TIMEZONE = 'Europe/Vienna';
 
   /**
+   * Aufbewahrung in Tagen ab dem Status 'abgearbeitet' (Art. 5 Abs. 1 lit. e).
+   */
+  public const RETENTION_DAYS = 30;
+
+  /**
    * Verzeichnis mit den Datendateien.
    */
   private string $dataDir;
@@ -258,6 +263,89 @@ final class TeamerDataStore {
   }
 
   /**
+   * Loescht abgearbeitete Anmeldungen nach Ablauf der Aufbewahrungsfrist.
+   *
+   * Die Frist laeuft ab dem Zeitstempel 'geaendert' des Status
+   * 'abgearbeitet'. Offene Anmeldungen bleiben immer erhalten. Fehlt der
+   * Zeitstempel, wird er auf jetzt gesetzt, damit die Frist zu laufen beginnt.
+   * Entfernt werden die Zeile in bewerbungen.jsonl und die Status-Eintraege.
+   *
+   * @param \DateTimeImmutable|null $now
+   *   Bezugszeitpunkt (fuer Tests); Default ist jetzt.
+   *
+   * @return int
+   *   Anzahl der geloeschten Anmeldungen.
+   *
+   * @throws \RuntimeException
+   *   Wenn eine Datei defekt, nicht lesbar oder nicht schreibbar ist. Bei
+   *   defekter Statusdatei wird nichts geloescht.
+   */
+  public function purgeExpired(?\DateTimeImmutable $now = NULL): int {
+    $path = $this->getBewerbungenPath();
+    if (!is_file($path)) {
+      return 0;
+    }
+    $now ??= new \DateTimeImmutable('now', new \DateTimeZone(self::TIMEZONE));
+    $limit = $now->modify('-' . self::RETENTION_DAYS . ' days')->getTimestamp();
+
+    $lock = $this->acquireStatusLock();
+    try {
+      $status = $this->readStatus();
+      $lines = is_readable($path) ? @file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) : FALSE;
+      if ($lines === FALSE) {
+        throw new \RuntimeException('Bewerbungsdatei ist nicht lesbar.');
+      }
+
+      $keep = [];
+      $removed = [];
+      $stamped = FALSE;
+      foreach ($lines as $line) {
+        $row = json_decode($line, TRUE);
+        if (!is_array($row)) {
+          $keep[] = $line;
+          continue;
+        }
+        $zeit = (string) ($row['zeit'] ?? '');
+        $email = trim((string) ($row['email'] ?? ''));
+        $info = $this->resolveStatusInfo($status, $zeit, $email, $this->emailCount($email));
+        if ($info === NULL || $info['status'] !== 'abgearbeitet') {
+          $keep[] = $line;
+          continue;
+        }
+        $done_at = $this->parseTimestamp($info['geaendert']);
+        if ($done_at === 0) {
+          $status[$this->entryKey($zeit, $email)] = $this->buildStatusValue(TRUE);
+          $stamped = TRUE;
+          $keep[] = $line;
+        }
+        elseif ($done_at < $limit) {
+          $removed[] = [$this->entryKey($zeit, $email), $this->legacyKey($email)];
+        }
+        else {
+          $keep[] = $line;
+        }
+      }
+
+      // Zuerst die Personendaten entfernen, dann die Status-Eintraege.
+      if ($removed !== []) {
+        $this->replaceFile($path, $keep === [] ? '' : implode("\n", $keep) . "\n");
+        foreach ($removed as [$key, $legacy]) {
+          // Der Legacy-Schluessel enthaelt die E-Mail im Klartext. Er darf auch
+          // nicht auf eine zweite Anmeldung derselben Adresse uebergehen.
+          unset($status[$key], $status[$legacy]);
+        }
+      }
+      if ($removed !== [] || $stamped) {
+        $this->writeStatus($status);
+      }
+      return count($removed);
+    }
+    finally {
+      $this->releaseStatusLock($lock);
+    }
+  }
+
+  /**
    * Haengt einen neuen Eintrag an bewerbungen.jsonl an.
    *
    * @param array<string, mixed> $entry
@@ -275,14 +363,21 @@ final class TeamerDataStore {
       throw new \RuntimeException('Eintrag konnte nicht serialisiert werden.');
     }
 
-    $this->ensureDataDir();
-    $written = @file_put_contents(
-      $this->getBewerbungenPath(),
-      $json . "\n",
-      FILE_APPEND | LOCK_EX
-    );
-    if ($written === FALSE) {
-      throw new \RuntimeException('Eintrag konnte nicht geschrieben werden.');
+    // Gleiche Sperre wie purgeExpired(), sonst ginge eine Anmeldung verloren,
+    // die waehrend des Ersetzens der Datei eintrifft.
+    $lock = $this->acquireStatusLock();
+    try {
+      $written = @file_put_contents(
+        $this->getBewerbungenPath(),
+        $json . "\n",
+        FILE_APPEND | LOCK_EX
+      );
+      if ($written === FALSE) {
+        throw new \RuntimeException('Eintrag konnte nicht geschrieben werden.');
+      }
+    }
+    finally {
+      $this->releaseStatusLock($lock);
     }
   }
 
@@ -511,15 +606,29 @@ final class TeamerDataStore {
       throw new \RuntimeException('Status konnte nicht serialisiert werden.');
     }
 
-    $path = $this->getStatusPath();
+    $this->replaceFile($this->getStatusPath(), $json . "\n");
+  }
+
+  /**
+   * Ersetzt den Inhalt einer Datei atomar.
+   *
+   * @param string $path
+   *   Zieldatei.
+   * @param string $content
+   *   Neuer Inhalt.
+   *
+   * @throws \RuntimeException
+   *   Wenn die Datei nicht geschrieben oder ersetzt werden kann.
+   */
+  private function replaceFile(string $path, string $content): void {
     $tmp = $path . '.tmp.' . bin2hex(random_bytes(6));
-    if (@file_put_contents($tmp, $json . "\n", LOCK_EX) === FALSE) {
+    if (@file_put_contents($tmp, $content, LOCK_EX) === FALSE) {
       @unlink($tmp);
-      throw new \RuntimeException('Statusdatei konnte nicht geschrieben werden.');
+      throw new \RuntimeException(basename($path) . ' konnte nicht geschrieben werden.');
     }
     if (!@rename($tmp, $path)) {
       @unlink($tmp);
-      throw new \RuntimeException('Statusdatei konnte nicht ersetzt werden.');
+      throw new \RuntimeException(basename($path) . ' konnte nicht ersetzt werden.');
     }
   }
 
