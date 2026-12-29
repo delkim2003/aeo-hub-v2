@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\aeo_challenges\Kernel;
 
+use Drupal\aeo_challenges\Controller\ChallengeAdminController;
 use Drupal\aeo_challenges\Controller\ChallengeTeamerController;
 use Drupal\aeo_challenges\Entity\TeamChallenge;
+use Drupal\aeo_challenges\Entity\TeamRedemption;
 use Drupal\aeo_challenges\Entity\TeamReward;
 use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
 use Drupal\aeo_challenges\Form\RewardRedeemForm;
@@ -125,6 +127,7 @@ final class FixPackage19KernelTest extends KernelTestBase {
     $standard = $this->balance() - 70;
     $this->assertGreaterThan(0, $standard);
 
+    // Ohne Ausgaben greift die Grenze bei 0 nicht: voller Storno.
     $video->delete();
     $this->assertSame($standard, $this->balance());
     $blog->delete();
@@ -146,6 +149,58 @@ final class FixPackage19KernelTest extends KernelTestBase {
 
     $blog->delete();
     $this->assertSame(40, $this->balance());
+  }
+
+  /**
+   * R21: Bereits ausgegebene Credits druecken den Saldo nie unter 0.
+   */
+  public function testReversalNeverDropsBelowZero(): void {
+    $first = $this->publish('blog');
+    $earned = $this->balance();
+    $second = $this->publish('blog');
+    $spent = $earned + 10;
+    $this->book(-$spent, ['source' => 'redeem_debit', 'redemption_id' => 1]);
+    $rest = $this->balance();
+    $this->assertGreaterThan(0, $rest);
+    $this->assertLessThan($earned, $rest);
+
+    // Nur der Rest wird storniert.
+    $first->delete();
+    $this->assertSame(0, $this->balance());
+
+    // Ohne Guthaben entsteht keine Gegenbuchung.
+    $second->delete();
+    $this->assertSame(0, $this->balance());
+
+    $entity_type_manager = $this->container->get('entity_type.manager');
+    $amounts = [];
+    foreach ($entity_type_manager->getStorage('team_credit')->loadMultiple() as $row) {
+      $amounts[] = (int) $row->get('amount')->value;
+    }
+    $this->assertSame([$earned, $earned, -$spent, -$rest], $amounts);
+    $this->assertCount(0, $entity_type_manager->getStorage('team_contribution')->loadMultiple());
+  }
+
+  /**
+   * SLA-Warnung nur bei offenen Einloesungen, die aelter als 2 Tage sind.
+   */
+  public function testRedemptionOverviewShowsSlaWarning(): void {
+    $redemption = TeamRedemption::create([
+      'user_id' => $this->teamer->id(),
+      'reward_id' => 1,
+      'credits_cost' => 10,
+      'status' => 'pending',
+      'created' => time() - 3600,
+    ]);
+    $redemption->save();
+    $this->assertStringNotContainsString('SLA-Überzug', $this->renderRedemptions());
+
+    $redemption->set('created', time() - 3 * 86400)->save();
+    $this->assertStringContainsString('SLA-Überzug', $this->renderRedemptions());
+
+    // Erledigte Einloesungen werden nicht angemahnt.
+    $redemption->set('status', 'approved')->save();
+    $this->assertStringNotContainsString('SLA-Überzug', $this->renderRedemptions());
   }
 
   /**
@@ -195,6 +250,14 @@ final class FixPackage19KernelTest extends KernelTestBase {
     $this->assertSame(730 * 86400, $credits->getCreditExpirySeconds());
     $this->config('aeo_challenges.settings')->set('credit_expiry_months', 12)->save();
     $this->assertSame(365 * 86400, $credits->getCreditExpirySeconds());
+  }
+
+  /**
+   * Rendert die Einloesungs-Uebersicht.
+   */
+  private function renderRedemptions(): string {
+    $build = ChallengeAdminController::create($this->container)->redemptions();
+    return (string) $this->container->get('renderer')->renderRoot($build);
   }
 
   /**

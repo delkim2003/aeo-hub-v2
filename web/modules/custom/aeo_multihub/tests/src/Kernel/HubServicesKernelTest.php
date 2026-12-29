@@ -11,13 +11,22 @@ use Drupal\KernelTests\KernelTestBase;
  */
 final class HubServicesKernelTest extends KernelTestBase {
 
+  /**
+   * {@inheritdoc}
+   */
   protected static $modules = ['system', 'dblog', 'aeo_multihub'];
 
+  /**
+   * Der Cache-Context liefert den Standardwert.
+   */
   public function testHubCacheContextService(): void {
     $ctx = $this->container->get('cache_context.hub');
     $this->assertSame('default', $ctx->getContext());
   }
 
+  /**
+   * Die Kern-Services sind registriert.
+   */
   public function testCoreServicesPresent(): void {
     $this->assertTrue($this->container->has('aeo_multihub.hub_resolver'));
     $this->assertTrue($this->container->has('aeo_multihub.product_hub_mapper'));

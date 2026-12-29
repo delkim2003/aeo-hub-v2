@@ -54,7 +54,9 @@ interface ContributionServiceInterface {
   /**
    * Reverses the booking of a deleted content node.
    *
-   * The original ledger rows stay, a negative mirror booking is added.
+   * The original ledger rows stay, a negative mirror booking is added. The
+   * booking is capped at the current balance, which therefore never drops
+   * below 0. The remainder (credits already spent) is waived and logged.
    *
    * @param int $node_id
    *   The deleted node ID.

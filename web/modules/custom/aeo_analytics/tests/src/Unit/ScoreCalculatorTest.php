@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 class ScoreCalculatorTest extends TestCase {
 
   /**
-   *
+   * Der Service laesst sich instanziieren.
    */
   public function testServiceInstantiable(): void {
     $configFactory = $this->createMock(ConfigFactoryInterface::class);
@@ -29,7 +29,7 @@ class ScoreCalculatorTest extends TestCase {
   }
 
   /**
-   *
+   * Das Ergebnis hat die erwartete Struktur.
    */
   public function testCalculateNodeScoreReturnsStructure(): void {
 
@@ -60,7 +60,7 @@ class ScoreCalculatorTest extends TestCase {
   }
 
   /**
-   *
+   * Bewertet den answer-Faktor mit und ohne Feld.
    */
   public function testAnswerFirstScoring(): void {
 
@@ -74,10 +74,14 @@ class ScoreCalculatorTest extends TestCase {
     $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
 
     $answerField = new class {
+
+      /**
+       * Wert des Test-Feldes.
+       */
       public mixed $value;
 
       /**
-       *
+       * Meldet, ob das Feld leer ist.
        */
       public function isEmpty(): bool {
         return FALSE;
@@ -110,15 +114,19 @@ class ScoreCalculatorTest extends TestCase {
   }
 
   /**
-   *
+   * Prueft die Level zu den Schwellenwerten.
    */
   public function testThresholdLevels(): void {
 
     $answerField = new class {
+
+      /**
+       * Wert des Test-Feldes.
+       */
       public mixed $value;
 
       /**
-       *
+       * Meldet, ob das Feld leer ist.
        */
       public function isEmpty(): bool {
         return FALSE;
@@ -164,7 +172,7 @@ class ScoreCalculatorTest extends TestCase {
   }
 
   /**
-   *
+   * Sucht einen Faktor im Ergebnis.
    */
   private function findFactor(array $result, string $name): ?array {
     foreach ($result['factors'] as $factor) {
@@ -176,7 +184,7 @@ class ScoreCalculatorTest extends TestCase {
   }
 
   /**
-   *
+   * Der Tags-Faktor erreicht die volle Punktzahl.
    */
   public function testTagsFactorFullScore(): void {
 
@@ -190,17 +198,21 @@ class ScoreCalculatorTest extends TestCase {
     $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
 
     $tagsField = new class {
+
+      /**
+       * Wert des Test-Feldes.
+       */
       public array $items = [];
 
       /**
-       *
+       * Meldet, ob das Feld leer ist.
        */
       public function isEmpty(): bool {
         return $this->items === [];
       }
 
       /**
-       *
+       * Liefert die Anzahl der Werte.
        */
       public function count(): int {
         return count($this->items);
@@ -227,7 +239,7 @@ class ScoreCalculatorTest extends TestCase {
   }
 
   /**
-   *
+   * Bewertet den Tags-Faktor bei leerem Feld.
    */
   public function testTagsFactorEmptyField(): void {
 
@@ -241,17 +253,21 @@ class ScoreCalculatorTest extends TestCase {
     $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
 
     $tagsField = new class {
+
+      /**
+       * Wert des Test-Feldes.
+       */
       public array $items = [];
 
       /**
-       *
+       * Meldet, ob das Feld leer ist.
        */
       public function isEmpty(): bool {
         return $this->items === [];
       }
 
       /**
-       *
+       * Liefert die Anzahl der Werte.
        */
       public function count(): int {
         return count($this->items);
@@ -277,7 +293,7 @@ class ScoreCalculatorTest extends TestCase {
   }
 
   /**
-   *
+   * Bewertet den Tags-Faktor ohne Feld.
    */
   public function testTagsFactorMissingField(): void {
 
@@ -307,7 +323,7 @@ class ScoreCalculatorTest extends TestCase {
   }
 
   /**
-   *
+   * Die bisherige Bewertung der Tags bleibt erhalten.
    */
   public function testTagsFactorKeepsExistingScoring(): void {
 
@@ -321,10 +337,14 @@ class ScoreCalculatorTest extends TestCase {
     $configFactory->method('get')->with('aeo_hub.settings')->willReturn($config);
 
     $answerField = new class {
+
+      /**
+       * Wert des Test-Feldes.
+       */
       public mixed $value;
 
       /**
-       *
+       * Meldet, ob das Feld leer ist.
        */
       public function isEmpty(): bool {
         return FALSE;
@@ -334,17 +354,21 @@ class ScoreCalculatorTest extends TestCase {
     $answerField->value = str_repeat('a', 100);
 
     $tagsField = new class {
+
+      /**
+       * Wert des Test-Feldes.
+       */
       public array $items = [];
 
       /**
-       *
+       * Meldet, ob das Feld leer ist.
        */
       public function isEmpty(): bool {
         return $this->items === [];
       }
 
       /**
-       *
+       * Liefert die Anzahl der Werte.
        */
       public function count(): int {
         return count($this->items);
@@ -409,134 +433,172 @@ class ScoreCalculatorTest extends TestCase {
 
     $faqList = [];
     foreach ([
-      ['Welche Boilies fangen im kühlen Wasser?', 'Proteinreiche 14–18-mm-Fischmischungen, weicher gerollt, fangen bei 8–12 °C zuverlässig.'],
-      ['Wann sollte ich kühles Wasser bevorraten?', 'Ab September lohnt sich die Vorratshaltung für die kalte Jahreszeit am Karpfengewässer.'],
+      [
+        'Welche Boilies fangen im kühlen Wasser?',
+        'Proteinreiche 14–18-mm-Fischmischungen, weicher gerollt, fangen bei 8–12 °C zuverlässig.',
+      ],
+      [
+        'Wann sollte ich kühles Wasser bevorraten?',
+        'Ab September lohnt sich die Vorratshaltung für die kalte Jahreszeit am Karpfengewässer.',
+      ],
     ] as [$q, $a]) {
       $faq = new class($q, $a) {
+
         /**
-         *
+         * Uebernimmt die Testwerte.
          */
         public function __construct(private string $q, private string $a) {}
+
         /**
-         *
+         * Meldet, ob das Feld vorhanden ist.
          */
         public function hasField(string $f): bool {
           return in_array($f, ['field_question', 'field_answer'], TRUE);
         }
+
         /**
-         *
+         * Liefert das Feld.
          */
         public function get(string $f): object {
           $o = new class {
+
+            /**
+             * Wert des Test-Feldes.
+             */
             public string $value = '';
           };
           $o->value = $f === 'field_question' ? $this->q : $this->a;
           return $o;
         }
+
       };
       $faqList[] = $faq;
     }
 
     $faqItems = new class($faqList) {
+
       /**
-       *
+       * Uebernimmt die Testwerte.
        */
       public function __construct(private array $items) {}
+
       /**
-       *
+       * Liefert die referenzierten Entities.
        */
       public function referencedEntities(): array {
         return $this->items;
       }
+
     };
 
     $imageField = new class {
+
       /**
-       *
+       * Liefert die Anzahl der Werte.
        */
       public function count(): int {
         return 1;
       }
+
       /**
-       *
+       * Liefert den ersten Eintrag.
        */
       public function first(): object {
         return new class {
+
           /**
-           *
+           * Liefert die Feldwerte.
            */
           public function getValue(): array {
             return ['alt' => 'Titelbild Boilies'];
           }
+
         };
       }
+
     };
 
     $tagsField = new class {
+
       /**
-       *
+       * Liefert die Anzahl der Werte.
        */
       public function count(): int {
         return 3;
       }
+
     };
 
     $productsField = new class {
+
       /**
-       *
+       * Meldet, ob das Feld leer ist.
        */
       public function isEmpty(): bool {
         return FALSE;
       }
+
       /**
-       *
+       * Liefert die Anzahl der Werte.
        */
       public function count(): int {
         return 2;
       }
+
     };
     $embed = new class($productsField) {
+
       /**
-       *
+       * Uebernimmt die Testwerte.
        */
       public function __construct(private object $pf) {}
+
       /**
-       *
+       * Meldet, ob das Feld vorhanden ist.
        */
       public function hasField(string $f): bool {
         return $f === 'field_products';
       }
+
       /**
-       *
+       * Liefert das Feld.
        */
       public function get(string $f): object {
         return $this->pf;
       }
+
     };
     $embeds = new class($embed) {
+
       /**
-       *
+       * Uebernimmt die Testwerte.
        */
       public function __construct(private object $e) {}
+
       /**
-       *
+       * Liefert die referenzierten Entities.
        */
       public function referencedEntities(): array {
         return [$this->e];
       }
+
     };
 
     $bodyField = new class($body) {
+
       /**
-       *
+       * Uebernimmt die Testwerte.
        */
       public function __construct(public string $value) {}
+
     };
     $answerField = new class($answer) {
+
       /**
-       *
+       * Uebernimmt die Testwerte.
        */
       public function __construct(public string $value) {}
+
     };
 
     $node = $this->createMock(NodeInterface::class);
@@ -592,10 +654,12 @@ class ScoreCalculatorTest extends TestCase {
       . '<p>Dritter Absatz.</p><p>Vierter Absatz.</p>'
       . '<ul><li>A</li></ul><table><tr><td>B</td></tr></table>';
     $bodyField = new class($body) {
+
       /**
-       *
+       * Uebernimmt die Testwerte.
        */
       public function __construct(public string $value) {}
+
     };
     $node = $this->createMock(NodeInterface::class);
     $node->method('label')->willReturn('Test');
@@ -611,8 +675,9 @@ class ScoreCalculatorTest extends TestCase {
   }
 
   /**
-   * Regression: kurze Titelwoerter duerfen den keyword-Faktor nicht
-   * unschlagbar machen (Fallback-Extraktion).
+   * Regression: kurze Titelwoerter im keyword-Faktor.
+   *
+   * Sie duerfen den Faktor nicht unschlagbar machen (Fallback-Extraktion).
    */
   public function testKeywordFallbackForShortTitleWords(): void {
     $config = $this->createMock(ImmutableConfig::class);
@@ -625,10 +690,12 @@ class ScoreCalculatorTest extends TestCase {
 
     $body = '<p>Der Lenz ist da und bringt die ersten warmen Tage am Wasser.</p>';
     $bodyField = new class($body) {
+
       /**
-       *
+       * Uebernimmt die Testwerte.
        */
       public function __construct(public string $value) {}
+
     };
     $node = $this->createMock(NodeInterface::class);
     $node->method('label')->willReturn('Der Lenz ist da!');
@@ -645,8 +712,9 @@ class ScoreCalculatorTest extends TestCase {
   }
 
   /**
-   * Regression: Links auf andere Hubs (*.watercraft-fishing.com) zaehlen
-   * als intern — auch ohne Request-Host (CLI/Tests).
+   * Regression: Links auf andere Hubs zaehlen als intern.
+   *
+   * Gilt fuer *.watercraft-fishing.com, auch ohne Request-Host (CLI/Tests).
    */
   public function testCrossHubLinksCountAsInternal(): void {
     $config = $this->createMock(ImmutableConfig::class);
@@ -660,10 +728,12 @@ class ScoreCalculatorTest extends TestCase {
     $body = '<p>Text</p><p><a href="https://boilies.watercraft-fishing.com/a">A</a></p>'
       . '<p><a href="https://schnuere.watercraft-fishing.com/b">B</a></p>';
     $bodyField = new class($body) {
+
       /**
-       *
+       * Uebernimmt die Testwerte.
        */
       public function __construct(public string $value) {}
+
     };
     $node = $this->createMock(NodeInterface::class);
     $node->method('label')->willReturn('Test');
@@ -679,8 +749,9 @@ class ScoreCalculatorTest extends TestCase {
   }
 
   /**
-   * Regression R2: answer_sections gibt halbe Anerkennung fuer 401-800
-   * Zeichen (vorher 0 fuer 1 Zeichen zu lang).
+   * Regression R2: abgestufte Anerkennung bei answer_sections.
+   *
+   * Halbe Anerkennung fuer 401-800 Zeichen (vorher 0 fuer 1 Zeichen zu lang).
    */
   public function testAnswerSectionsGraduatedCredit(): void {
     $config = $this->createMock(ImmutableConfig::class);
@@ -697,10 +768,12 @@ class ScoreCalculatorTest extends TestCase {
       . '<h2>Zweite Frage zum Thema?</h2>' . "\n"
       . '<p>' . $answer500 . '</p>';
     $bodyField = new class($body) {
+
       /**
-       *
+       * Uebernimmt die Testwerte.
        */
       public function __construct(public string $value) {}
+
     };
     $node = $this->createMock(NodeInterface::class);
     $node->method('label')->willReturn('Test');
@@ -741,8 +814,9 @@ class ScoreCalculatorTest extends TestCase {
   }
 
   /**
-   * Regression R2: images toleriert bis zu 20% fehlende Alt-Texte
-   * (1 von 5 ohne Alt war vorher 0/1); kleine Mengen bleiben streng.
+   * Regression R2: images toleriert bis zu 20% fehlende Alt-Texte.
+   *
+   * 1 von 5 ohne Alt war vorher 0/1; kleine Mengen bleiben streng.
    */
   public function testImagesAltTolerance(): void {
     $config = $this->createMock(ImmutableConfig::class);
@@ -760,10 +834,12 @@ class ScoreCalculatorTest extends TestCase {
       $imgs .= $i < 4 ? '<img src="a.webp" alt="Gut">' : '<img src="b.webp">';
     }
     $bodyField = new class($imgs) {
+
       /**
-       *
+       * Uebernimmt die Testwerte.
        */
       public function __construct(public string $value) {}
+
     };
     $node = $this->createMock(NodeInterface::class);
     $node->method('label')->willReturn('Test');
@@ -776,7 +852,7 @@ class ScoreCalculatorTest extends TestCase {
 
     $single = new class {
       /**
-       *
+       * Wert des Test-Feldes.
        */
       public string $value = '<img src="a.webp">';
     };
@@ -791,8 +867,9 @@ class ScoreCalculatorTest extends TestCase {
   }
 
   /**
-   * Regression R2: Ultra-Kurztitel (alle Woerter <= 2 Zeichen) bleibt
-   * schlagbar (4. Fallback-Stufe).
+   * Regression R2: Ultra-Kurztitel bleibt schlagbar.
+   *
+   * Alle Woerter <= 2 Zeichen greifen in die 4. Fallback-Stufe.
    */
   public function testKeywordUltraShortTitle(): void {
     $config = $this->createMock(ImmutableConfig::class);
@@ -805,10 +882,12 @@ class ScoreCalculatorTest extends TestCase {
 
     $body = '<p>GO ist das Thema am Wasser.</p>';
     $bodyField = new class($body) {
+
       /**
-       *
+       * Uebernimmt die Testwerte.
        */
       public function __construct(public string $value) {}
+
     };
     $node = $this->createMock(NodeInterface::class);
     $node->method('label')->willReturn('GO HI');
@@ -837,40 +916,51 @@ class ScoreCalculatorTest extends TestCase {
 
     $mkFaq = function (string $q, string $a): object {
       return new class($q, $a) {
+
         /**
-         *
+         * Uebernimmt die Testwerte.
          */
         public function __construct(private string $q, private string $a) {}
+
         /**
-         *
+         * Meldet, ob das Feld vorhanden ist.
          */
         public function hasField(string $f): bool {
           return in_array($f, ['field_question', 'field_answer'], TRUE);
         }
+
         /**
-         *
+         * Liefert das Feld.
          */
         public function get(string $f): object {
           $o = new class {
+
+            /**
+             * Wert des Test-Feldes.
+             */
             public string $value = '';
           };
           $o->value = $f === 'field_question' ? $this->q : $this->a;
           return $o;
         }
+
       };
     };
     $mkList = function (array $items): object {
       return new class($items) {
+
         /**
-         *
+         * Uebernimmt die Testwerte.
          */
         public function __construct(private array $items) {}
+
         /**
-         *
+         * Liefert die referenzierten Entities.
          */
         public function referencedEntities(): array {
           return $this->items;
         }
+
       };
     };
 
@@ -914,10 +1004,12 @@ class ScoreCalculatorTest extends TestCase {
     $body = '<h2>Welche Boilies im Winter?</h2><p>x</p><h2>Zweite Ueberschrift</h2>'
       . '<p>y</p><h3>Unterpunkt</h3><p>z</p>';
     $bodyField = new class($body) {
+
       /**
-       *
+       * Uebernimmt die Testwerte.
        */
       public function __construct(public string $value) {}
+
     };
     $node = $this->createMock(NodeInterface::class);
     $node->method('label')->willReturn('Test');
@@ -946,26 +1038,30 @@ class ScoreCalculatorTest extends TestCase {
 
     // Mit Alt-Text: 2 Punkte.
     $imgAlt = new class {
+
       /**
-       *
+       * Liefert die Anzahl der Werte.
        */
       public function count(): int {
         return 1;
       }
 
       /**
-       *
+       * Liefert den ersten Eintrag.
        */
       public function first(): object {
         return new class {
+
           /**
-           *
+           * Liefert die Feldwerte.
            */
           public function getValue(): array {
             return ['alt' => 'Boilies im Winter'];
           }
+
         };
       }
+
     };
     $node = $this->createMock(NodeInterface::class);
     $node->method('label')->willReturn('Test');
@@ -979,26 +1075,30 @@ class ScoreCalculatorTest extends TestCase {
 
     // Ohne Alt-Text: 1 Punkt.
     $imgNoAlt = new class {
+
       /**
-       *
+       * Liefert die Anzahl der Werte.
        */
       public function count(): int {
         return 1;
       }
 
       /**
-       *
+       * Liefert den ersten Eintrag.
        */
       public function first(): object {
         return new class {
+
           /**
-           *
+           * Liefert die Feldwerte.
            */
           public function getValue(): array {
             return ['alt' => ''];
           }
+
         };
       }
+
     };
     $node2 = $this->createMock(NodeInterface::class);
     $node2->method('label')->willReturn('Test');
@@ -1035,52 +1135,58 @@ class ScoreCalculatorTest extends TestCase {
 
     // Paragraph mit field_products: 3 Punkte.
     $productsField = new class {
+
       /**
-       *
+       * Meldet, ob das Feld leer ist.
        */
       public function isEmpty(): bool {
         return FALSE;
       }
 
       /**
-       *
+       * Liefert die Anzahl der Werte.
        */
       public function count(): int {
         return 1;
       }
+
     };
     $embed = new class($productsField) {
+
       /**
-       *
+       * Uebernimmt die Testwerte.
        */
       public function __construct(private object $pf) {}
 
       /**
-       *
+       * Meldet, ob das Feld vorhanden ist.
        */
       public function hasField(string $f): bool {
         return $f === 'field_products';
       }
 
       /**
-       *
+       * Liefert das Feld.
        */
       public function get(string $f): object {
         return $this->pf;
       }
+
     };
     $embeds = new class($embed) {
+
       /**
-       *
+       * Uebernimmt die Testwerte.
        */
       public function __construct(private object $e) {}
 
       /**
-       *
+       * Liefert die referenzierten Entities.
        */
       public function referencedEntities(): array {
         return [$this->e];
       }
+
     };
     $node = $this->createMock(NodeInterface::class);
     $node->method('label')->willReturn('Test');
@@ -1122,10 +1228,12 @@ class ScoreCalculatorTest extends TestCase {
     $body = '<h3>Frage eins?</h3><div>' . $p1 . '</div>'
       . '<h3>Frage zwei?</h3>' . $p2;
     $bodyField = new class($body) {
+
       /**
-       *
+       * Uebernimmt die Testwerte.
        */
       public function __construct(public string $value) {}
+
     };
     $node = $this->createMock(NodeInterface::class);
     $node->method('label')->willReturn('Test');
@@ -1749,7 +1857,7 @@ class ScoreCalculatorTest extends TestCase {
   private function emptyBody(): object {
     return new class {
       /**
-       *
+       * Wert des Test-Feldes.
        */
       public string $value = '';
     };

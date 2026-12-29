@@ -11,8 +11,16 @@ use Drupal\KernelTests\KernelTestBase;
  */
 final class AeoHubServicesKernelTest extends KernelTestBase {
 
-  protected static $modules = ['system', 'file', 'image', 'link', 'block_content', 'dblog', 'media', 'ai', 'aeo_multihub', 'aeo_sov', 'aeo_hub'];
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = [
+    'system', 'file', 'image', 'link', 'block_content', 'dblog', 'media', 'ai', 'aeo_multihub', 'aeo_sov', 'aeo_hub',
+  ];
 
+  /**
+   * Die Generator-Services sind registriert.
+   */
   public function testGeneratorServicesDeclared(): void {
     $this->assertTrue($this->container->has('aeo_hub.jsonld_generator'));
     $this->assertTrue($this->container->has('aeo_hub.sitemap_generator'));

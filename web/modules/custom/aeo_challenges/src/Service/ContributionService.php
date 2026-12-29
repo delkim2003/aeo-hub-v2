@@ -454,11 +454,24 @@ final class ContributionService implements ContributionServiceInterface {
     $booked = (int) $contribution->get('user_id')->value;
     $booked_user = $booked > 0 ? $booked : $user_id;
 
+    $waived = 0;
     $transaction = $this->database->startTransaction('aeo_challenges_revoke');
     try {
       $contribution->delete();
       if ($sources !== [] && $credits > 0) {
         $credits = max(0, $credits - $this->expiredAmount($booked_user, $sources));
+      }
+      // Nur bis 0 (Folge-Entscheidung R21): Beim Loeschen von Content wird
+      // hoechstens das aktuelle Guthaben storniert. Der Rest (bereits
+      // ausgegeben) verfaellt bzw. wird nicht nachgefordert.
+      if ($ref_type === 'node' && $credits > 0) {
+        // Gleicher Row-Lock wie bei der Einloesung (nur MySQL).
+        if ($this->database->driver() === 'mysql') {
+          $this->database->query('SELECT name FROM users_field_data WHERE uid = :uid FOR UPDATE', [':uid' => $booked_user])->fetchField();
+        }
+        $due = $credits;
+        $credits = min($due, max(0, $this->creditService->getBalance($booked_user)));
+        $waived = $due - $credits;
       }
       if ($credits > 0) {
         // Spiegelbuchung (negativ). expireCredits ueberspringt Betraege <= 0
@@ -487,6 +500,13 @@ final class ContributionService implements ContributionServiceInterface {
       '@credits' => $credits,
       '@uid' => $booked_user,
     ]);
+    if ($waived > 0) {
+      $this->logger->notice('@booking: @waived Credits nicht storniert, Saldo endet bei 0 (User @uid).', [
+        '@booking' => $description,
+        '@waived' => $waived,
+        '@uid' => $booked_user,
+      ]);
+    }
     $result['status'] = 'reversed';
     $result['credits'] = $credits;
     return $result;

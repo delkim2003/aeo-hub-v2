@@ -155,9 +155,13 @@ final class ChallengeAdminController extends ControllerBase implements Container
       $cost = $redemption->get('credits_cost')->value ?? 0;
       $created = $redemption->get('created')->value;
       $ageSeconds = $created ? max(0, $this->time->getRequestTime() - (int) $created) : 0;
-      $slaNotice = '';
+      $statusCell = $status;
       if ($status === 'pending' && $ageSeconds > 172800) {
-        $slaNotice = ' <span style="color:#c00;font-weight:bold;">(' . $this->t('SLA-Überzug') . ')</span>';
+        $statusCell = [
+          '#type' => 'inline_template',
+          '#template' => '{{ status }} <span style="color:#c00;font-weight:bold;">({{ notice }})</span>',
+          '#context' => ['status' => $status, 'notice' => $this->t('SLA-Überzug')],
+        ];
       }
       $date = $created ? date('d.m.Y H:i', (int) $created) : '-';
 
@@ -175,7 +179,7 @@ final class ChallengeAdminController extends ControllerBase implements Container
         ['data' => $userName, 'data-label' => $this->t('Teamer')],
         ['data' => $rewardId, 'data-label' => $this->t('Reward')],
         ['data' => $cost, 'data-label' => $this->t('Credits')],
-        ['data' => $status, 'data-label' => $this->t('Status')],
+        ['data' => $statusCell, 'data-label' => $this->t('Status')],
         ['data' => $date, 'data-label' => $this->t('Datum')],
         ['data' => $actions, 'data-label' => $this->t('Aktion (SLA 2 Werktage)')],
       ];

@@ -191,7 +191,14 @@ final class ProductHubMapperTest extends TestCase {
    */
   private function createFieldItemList(?string $value, bool $isEmpty): object {
     return new class($value, $isEmpty) {
+
+      /**
+       * Wert des Test-Feldes.
+       */
       public ?string $value;
+      /**
+       * Wert des Test-Feldes.
+       */
       private readonly bool $empty;
 
       public function __construct(?string $value, bool $empty) {
@@ -200,7 +207,7 @@ final class ProductHubMapperTest extends TestCase {
       }
 
       /**
-       *
+       * Meldet, ob das Feld leer ist.
        */
       public function isEmpty(): bool {
         return $this->empty;
@@ -210,7 +217,7 @@ final class ProductHubMapperTest extends TestCase {
   }
 
   /**
-   *
+   * Baut einen Mapper mit den angegebenen Hub-Zuordnungen.
    */
   private function createMapper(array $hubMappings): ProductHubMapper {
     $logger = $this->createMock(LoggerChannelInterface::class);
@@ -237,7 +244,7 @@ final class ProductHubMapperTest extends TestCase {
   }
 
   /**
-   *
+   * Baut einen Produkt-Node als Mock.
    */
   private function createProductNode(string $productType, string $tags): NodeInterface {
     $product = $this->createMock(NodeInterface::class);
