@@ -5,17 +5,15 @@ declare(strict_types=1);
 namespace Drupal\aeo_challenges\Form;
 
 use Drupal\aeo_challenges\Entity\TeamChallenge;
-use Drupal\aeo_challenges\VideoDuration;
 use Drupal\aeo_challenges\Service\NotificationServiceInterface;
 use Drupal\aeo_challenges\Service\SubmissionFiles;
+use Drupal\aeo_challenges\Service\SubmissionValidator;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\file\FileInterface;
 use Drupal\file\FileUsage\FileUsageInterface;
-use Drupal\file\Validation\FileValidatorInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -38,10 +36,9 @@ final class SocialSubmissionForm extends FormBase {
     private EntityTypeManagerInterface $entityTypeManager,
     private Connection $database,
     private TimeInterface $time,
-    private FileValidatorInterface $fileValidator,
     private FileUsageInterface $fileUsage,
     private NotificationServiceInterface $notificationService,
-    private SubmissionFiles $submissionFiles,
+    private SubmissionValidator $submissionValidator,
     LoggerInterface $logger,
   ) {
     $this->logger = $logger;
@@ -55,10 +52,9 @@ final class SocialSubmissionForm extends FormBase {
       $container->get('entity_type.manager'),
       $container->get('database'),
       $container->get('datetime.time'),
-      $container->get('file.validator'),
       $container->get('file.usage'),
       $container->get('aeo_challenges.notification_service'),
-      $container->get('aeo_challenges.submission_files'),
+      $container->get('aeo_challenges.submission_validator'),
       $container->get('logger.channel.aeo_challenges'),
     );
   }
@@ -78,10 +74,9 @@ final class SocialSubmissionForm extends FormBase {
     $this->entityTypeManager = $c->get('entity_type.manager');
     $this->database = $c->get('database');
     $this->time = $c->get('datetime.time');
-    $this->fileValidator = $c->get('file.validator');
     $this->fileUsage = $c->get('file.usage');
     $this->notificationService = $c->get('aeo_challenges.notification_service');
-    $this->submissionFiles = $c->get('aeo_challenges.submission_files');
+    $this->submissionValidator = $c->get('aeo_challenges.submission_validator');
     $this->logger = $c->get('logger.channel.aeo_challenges');
   }
 
@@ -218,37 +213,7 @@ final class SocialSubmissionForm extends FormBase {
       return;
     }
 
-    $image_validators = [
-      'FileExtension' => ['extensions' => 'jpg jpeg png webp'],
-      'FileSizeLimit' => ['fileLimit' => 10 * 1024 * 1024],
-      'FileIsImage' => [],
-    ];
-    $video_validators = [
-      'FileExtension' => ['extensions' => 'mp4 mov'],
-      'FileSizeLimit' => ['fileLimit' => 100 * 1024 * 1024],
-    ];
-
-    /** @var \Drupal\file\FileInterface[] $files */
-    $files = [];
-    $files += $this->loadFieldFiles($form_state, 'images', $image_validators);
-    $video_files = $this->loadFieldFiles($form_state, 'video', $video_validators);
-    $files += $video_files;
-
-    // Video-MIME-Check (Polyglot-Schutz): echter INHALT muss passen (finfo, nicht Extension).
-    foreach ($video_files as $video_file) {
-      $real = (string) \Drupal::service('file_system')->realpath($video_file->getFileUri());
-      $mime = function_exists('finfo_open') ? (string) (new \finfo(FILEINFO_MIME_TYPE))->file($real) : (string) mime_content_type($real);
-      if (!in_array($mime, ['video/mp4', 'video/quicktime'], TRUE)) {
-        $form_state->setErrorByName('video', $this->t('Datei @name: Videotyp nicht erlaubt.', [
-          '@name' => $video_file->getFilename(),
-        ]));
-      }
-    }
-
-    // PATCH-V1: Cross-Validation Video ↔ Challenge content_types.
-    // Video-Einreichung → Challenge muss 'video' in content_types haben.
-    // Nur-Bilder → Challenge muss 'social' in content_types haben.
-    // Leeres content_types = alle Typen erlaubt (kein Block).
+    $challenge = NULL;
     $challenge_id = (int) $form_state->getValue('challenge_id');
     if ($challenge_id > 0) {
       $challenge = $this->entityTypeManager->getStorage('team_challenge')->load($challenge_id);
@@ -256,123 +221,11 @@ final class SocialSubmissionForm extends FormBase {
       // inzwischen beendet sein.
       if (!$challenge instanceof TeamChallenge || !$challenge->isRunning($this->time->getRequestTime())) {
         $form_state->setErrorByName('challenge_id', $this->t('Diese Challenge ist beendet oder läuft noch nicht. Bitte wähle eine laufende Challenge oder „Keine passende Challenge“.'));
-      }
-      elseif (!$challenge->get('content_types')->isEmpty()) {
-        $allowed_cts = array_map('trim', explode(',', mb_strtolower((string) $challenge->get('content_types')->value)));
-        $has_video = !empty($video_files);
-        if ($has_video && !in_array('video', $allowed_cts, TRUE)) {
-          $form_state->setErrorByName('video', $this->t('Diese Challenge (@title) akzeptiert keine Video-Einreichungen. Bitte wähle eine Challenge mit Video-Unterstützung.', [
-            '@title' => $challenge->label(),
-          ]));
-        }
-        elseif (!$has_video && !in_array('social', $allowed_cts, TRUE)) {
-          $form_state->setErrorByName('video', $this->t('Diese Challenge (@title) akzeptiert nur Video-Einreichungen. Bitte lade ein Video hoch oder wähle eine andere Challenge.', [
-            '@title' => $challenge->label(),
-          ]));
-        }
+        $challenge = NULL;
       }
     }
 
-    // PATCH-V2: Video-Dauer-Warnung (30-60s). Warnung via Messenger,
-    // Upload geht IMMER durch — KEIN form_error.
-    foreach ($video_files as $video_file) {
-      $real = (string) \Drupal::service('file_system')->realpath($video_file->getFileUri());
-      $duration = VideoDuration::getDuration($real);
-      if ($duration !== NULL) {
-        if ($duration < 30.0 || $duration > 60.0) {
-          $this->messenger()->addWarning($this->t(
-            'Video "@name" ist @duration Sekunden lang — Reels brauchen 30–60 Sekunden.',
-            [
-              '@name' => $video_file->getFilename(),
-              '@duration' => number_format($duration, 1),
-            ]
-          ));
-        }
-      }
-      else {
-        \Drupal::logger('aeo_challenges')->notice(
-          'Video-Dauer für "@name" (Submission) nicht lesbar — kein MP4/MOV?',
-          ['@name' => $video_file->getFilename()]
-        );
-      }
-    }
-
-    $seen_hashes = [];
-    foreach ($files as $file) {
-      $hash = hash_file('sha256', $file->getFileUri());
-      if (!$hash) {
-        $form_state->setErrorByName('images', $this->t('Hash für Datei @name konnte nicht berechnet werden.', [
-          '@name' => $file->getFilename(),
-        ]));
-        continue;
-      }
-      if (isset($seen_hashes[$hash])) {
-        $form_state->setErrorByName('images', $this->t('Datei bereits eingereicht (@name).', [
-          '@name' => $file->getFilename(),
-        ]));
-        continue;
-      }
-      $seen_hashes[$hash] = TRUE;
-
-      $existing = $this->database->select('team_submission_file_hash', 'h')
-        ->fields('h', ['submission_id'])
-        ->condition('file_hash', $hash)
-        ->range(0, 1)
-        ->execute()
-        ->fetchField();
-      if ($existing) {
-        $form_state->setErrorByName('images', $this->t('Datei bereits eingereicht (@name).', [
-          '@name' => $file->getFilename(),
-        ]));
-      }
-    }
-  }
-
-  /**
-   * Loads the uploaded files of a managed_file element and validates them.
-   *
-   * @param \Drupal\Core\Form\FormStateInterface $form_state
-   *   The form state.
-   * @param string $field_name
-   *   The managed_file element key.
-   * @param array $validators
-   *   The upload validators to apply.
-   *
-   * @return \Drupal\file\FileInterface[]
-   *   The loaded file entities, keyed by file ID.
-   */
-  private function loadFieldFiles(FormStateInterface $form_state, string $field_name, array $validators): array {
-    // Abgewiesene Dateien werden weder geprueft noch gehasht.
-    $rejected = $this->submissionFiles->rejectForeignFiles($form_state, $field_name);
-    $fids = array_diff(array_filter((array) $form_state->getValue($field_name)), $rejected);
-    if (empty($fids)) {
-      return [];
-    }
-
-    /** @var \Drupal\file\FileInterface[] $files */
-    $files = [];
-    $loaded = $this->entityTypeManager->getStorage('file')->loadMultiple($fids);
-    foreach ($fids as $fid) {
-      $file = $loaded[$fid] ?? NULL;
-      if (!$file instanceof FileInterface) {
-        $form_state->setErrorByName($field_name, $this->t('Die hochgeladene Datei konnte nicht geladen werden.'));
-        continue;
-      }
-      if ($validators) {
-        $violations = $this->fileValidator->validate($file, $validators);
-        if (count($violations) > 0) {
-          foreach ($violations as $violation) {
-            $form_state->setErrorByName($field_name, $this->t('Datei @name: @message', [
-              '@name' => $file->getFilename(),
-              '@message' => $violation->getMessage(),
-            ]));
-          }
-          continue;
-        }
-      }
-      $files[(int) $fid] = $file;
-    }
-    return $files;
+    $this->submissionValidator->validate($form_state, $challenge);
   }
 
   /**

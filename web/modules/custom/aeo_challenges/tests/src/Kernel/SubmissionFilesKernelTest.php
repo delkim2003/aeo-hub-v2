@@ -123,6 +123,11 @@ final class SubmissionFilesKernelTest extends KernelTestBase {
     $own = $this->createFile('private://social-submissions/eigen.jpg', $this->teamer);
     $attached = $this->createFile('public://alt.jpg', $this->other);
     $submission = $this->createRejectedSubmission([(int) $attached->id()]);
+    // Nachbessern prueft den Inhalt, beide muessen echte Bilder sein.
+    foreach ([$own, $attached] as $index => $file) {
+      $image = imagecreatetruecolor(2 + $index, 2);
+      imagepng($image, $file->getFileUri());
+    }
 
     $form = [];
     $form_state = (new FormState())->setValues([

@@ -381,6 +381,13 @@ function aeo_challenges_mail($key, &$message, array $params) {
       ]);
       break;
 
+    case 'social_submission_revised':
+      $message['subject'] = t('Social-Einreichung nachgebessert');
+      $message['body'][] = t('Ein Teamer hat eine abgelehnte Einreichung nachgebessert (Einreichung #@sid). Bitte erneut prüfen: /admin/team-challenges/social-reviews', [
+        '@sid' => $params['submission_id'] ?? '',
+      ]);
+      break;
+
     case 'social_submission_approved':
       $message['subject'] = t('Social-Einreichung freigegeben');
       $message['body'][] = t('Deine Social-Einreichung #@sid wurde freigegeben. Die Credits wurden gutgeschrieben.', [

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Form;
 
+use Drupal\aeo_challenges\Entity\TeamChallenge;
 use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
+use Drupal\aeo_challenges\Service\NotificationServiceInterface;
 use Drupal\aeo_challenges\Service\SubmissionFiles;
+use Drupal\aeo_challenges\Service\SubmissionValidator;
 use Drupal\Core\Database\Connection;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -38,6 +41,8 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
     private FileUsageInterface $fileUsage,
     private TimeInterface $time,
     private SubmissionFiles $submissionFiles,
+    private SubmissionValidator $submissionValidator,
+    private NotificationServiceInterface $notificationService,
     LoggerInterface $logger,
   ) {
     $this->logger = $logger;
@@ -53,6 +58,8 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
       $container->get('file.usage'),
       $container->get('datetime.time'),
       $container->get('aeo_challenges.submission_files'),
+      $container->get('aeo_challenges.submission_validator'),
+      $container->get('aeo_challenges.notification_service'),
       $container->get('logger.channel.aeo_challenges'),
     );
   }
@@ -74,6 +81,8 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
     $this->fileUsage = $c->get('file.usage');
     $this->time = $c->get('datetime.time');
     $this->submissionFiles = $c->get('aeo_challenges.submission_files');
+    $this->submissionValidator = $c->get('aeo_challenges.submission_validator');
+    $this->notificationService = $c->get('aeo_challenges.notification_service');
     $this->logger = $c->get('logger.channel.aeo_challenges');
   }
 
@@ -161,6 +170,12 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
    * {@inheritdoc}
    */
   public function validateForm(array &$form, FormStateInterface $form_state): void {
+    // "Auswahl entfernen" soll nur entfernen, ohne Pruefungen.
+    $trigger = $form_state->getTriggeringElement();
+    if (isset($trigger['#name']) && str_ends_with($trigger['#name'], '_remove_button')) {
+      return;
+    }
+
     // Mindestens ein Inhalt (Bild, Text oder Video) erforderlich.
     $text = trim((string) $form_state->getValue('text'));
     $image_fids = array_filter((array) $form_state->getValue('images'));
@@ -169,13 +184,19 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
       $form_state->setErrorByName('text', $this->t('Mindestens ein Inhalt (Bild, Text oder Video) ist erforderlich.'));
     }
 
-    // Bereits gespeicherte Dateien bleiben erlaubt, neue nur aus eigenem
-    // Upload.
+    // Dieselben Pruefungen wie beim Einreichen. Bereits gespeicherte Dateien
+    // duerfen bleiben, neue nur aus eigenem Upload.
     $submission = $this->loadOwnSubmission((int) $form_state->get('submission_id'));
-    $attached_fids = $submission !== NULL ? $this->attachedFids($submission) : [];
-    foreach (['images', 'video'] as $field_name) {
-      $this->submissionFiles->rejectForeignFiles($form_state, $field_name, $attached_fids);
+    $challenge = NULL;
+    if ($submission !== NULL && (int) $submission->get('challenge_id')->value > 0) {
+      $challenge = $this->entityTypeManager->getStorage('team_challenge')->load((int) $submission->get('challenge_id')->value);
     }
+    $this->submissionValidator->validate(
+      $form_state,
+      $challenge instanceof TeamChallenge ? $challenge : NULL,
+      $submission !== NULL ? $this->attachedFids($submission) : [],
+      $submission !== NULL ? (int) $submission->id() : 0,
+    );
   }
 
   /**
@@ -190,69 +211,140 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
     }
 
     $id = (int) $submission->id();
-    $now = \Drupal::time()->getRequestTime();
+    $now = $this->time->getRequestTime();
+    $image_fids = array_values(array_filter((array) $form_state->getValue('images')));
+    $video_fids = array_values(array_filter((array) $form_state->getValue('video')));
+    $original_fids = $this->attachedFids($submission);
+    $fids = array_unique(array_map('intval', array_merge($image_fids, $video_fids)));
 
-    // Atomarer Gate-Update: Nur wenn die Einreichung aktuell noch 'rejected'
-    // ist, wird sie zurueck auf 'pending' gesetzt. 0 Zeilen = inzwischen
-    // bereits bearbeitet (doppeltes Submit / Admin-Aktion).
-    $updated = $this->database->update('team_social_submission')
-      ->fields([
-        'status' => 'pending',
-        'reviewed_at' => NULL,
-        'reviewed_by' => NULL,
-        'changed' => $now,
-      ])
-      ->condition('id', $id)
-      ->condition('status', 'rejected')
-      ->execute();
-
-    if ($updated === 0) {
-      $this->messenger()->addError($this->t('Diese Einreichung wurde bereits bearbeitet.'));
-      return;
-    }
-
-    // Static Cache verwerfen, sonst schreibt der alte Stand die Gate-Aenderung
-    // beim naechsten Save zurueck. Alle Felder explizit setzen.
+    // Status, Inhalt, Nutzung und Hashes gehoeren zusammen: Bei einem Fehler
+    // bleibt die abgelehnte Einreichung unveraendert.
     $storage = $this->entityTypeManager->getStorage('team_social_submission');
-    $storage->resetCache([$id]);
-    $sub = $storage->load($id);
-    if (!$sub instanceof TeamSocialSubmission) {
-      $this->logger->error('Nachbessern: Einreichung @sid nach Gate-Update nicht ladbar.', ['@sid' => $id]);
+    $file_storage = $this->entityTypeManager->getStorage('file');
+    $transaction = $this->database->startTransaction();
+    try {
+      // Atomarer Gate-Update: Nur wenn die Einreichung aktuell noch
+      // 'rejected' ist, wird sie zurueck auf 'pending' gesetzt. 0 Zeilen =
+      // inzwischen bereits bearbeitet (doppeltes Submit / Admin-Aktion).
+      $updated = $this->database->update('team_social_submission')
+        ->fields([
+          'status' => 'pending',
+          'reviewed_at' => NULL,
+          'reviewed_by' => NULL,
+          'changed' => $now,
+        ])
+        ->condition('id', $id)
+        ->condition('status', 'rejected')
+        ->execute();
+
+      if ($updated === 0) {
+        $this->messenger()->addError($this->t('Diese Einreichung wurde bereits bearbeitet.'));
+        return;
+      }
+
+      // Static Cache verwerfen, sonst schreibt der alte Stand die
+      // Gate-Aenderung beim naechsten Save zurueck. Alle Felder explizit
+      // setzen.
+      $storage->resetCache([$id]);
+      $sub = $storage->load($id);
+      if (!$sub instanceof TeamSocialSubmission) {
+        throw new \RuntimeException('Einreichung nach Gate-Update nicht ladbar.');
+      }
+
+      $sub->set('text', (string) $form_state->getValue('text'));
+      $sub->set('images', $image_fids);
+      $sub->set('video', $video_fids);
+      $sub->set('status', 'pending');
+      $sub->set('reviewed_at', NULL);
+      $sub->set('reviewed_by', NULL);
+      // Spec: changed=now explizit setzen (Lektion 412: vor save() setzen).
+      $sub->set('changed', $now);
+      $sub->save();
+
+      // Hashes der Einreichung komplett ersetzen, entfernte Dateien fallen so
+      // aus der Duplikat-Sperre.
+      $this->database->delete('team_submission_file_hash')
+        ->condition('submission_id', $id)
+        ->execute();
+      $files = $file_storage->loadMultiple($fids);
+      foreach ($fids as $fid) {
+        $file = $files[$fid] ?? NULL;
+        $hash = $file instanceof FileInterface && is_readable($file->getFileUri())
+          ? hash_file('sha256', $file->getFileUri())
+          : FALSE;
+        if (!$file instanceof FileInterface || !$hash) {
+          throw new \RuntimeException('Datei ' . $fid . ' nicht lesbar.');
+        }
+        // File-Usage nur fuer neue Fids.
+        if (!in_array($fid, $original_fids, TRUE)) {
+          $file->setPermanent();
+          $file->save();
+          $this->fileUsage->add($file, 'aeo_challenges', 'team_social_submission', (string) $id, 1);
+        }
+        $this->database->insert('team_submission_file_hash')
+          ->fields([
+            'submission_id' => $id,
+            'user_id' => (int) $this->currentUser()->id(),
+            'file_hash' => $hash,
+            'created' => $now,
+          ])
+          ->execute();
+      }
+    }
+    catch (\Throwable $e) {
+      $transaction->rollBack();
+      $storage->resetCache([$id]);
+      $file_storage->resetCache($fids);
+      $this->logger->error('Nachbessern von Einreichung @sid fehlgeschlagen: @message', [
+        '@sid' => $id,
+        '@message' => $e->getMessage(),
+      ]);
       $this->messenger()->addError($this->t('Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen oder den Administrator kontaktieren.'));
       return;
     }
+    // Commit, erst danach Dateien loeschen (nicht rueckrollbar) und mailen.
+    unset($transaction);
 
-    $original_fids = $this->attachedFids($sub);
+    $this->releaseFiles(array_diff($original_fids, $fids), $id);
 
-    $image_fids = array_values(array_filter((array) $form_state->getValue('images')));
-    $video_fids = array_values(array_filter((array) $form_state->getValue('video')));
-
-    $sub->set('text', (string) $form_state->getValue('text'));
-    $sub->set('images', $image_fids);
-    $sub->set('video', $video_fids);
-    $sub->set('status', 'pending');
-    $sub->set('reviewed_at', NULL);
-    $sub->set('reviewed_by', NULL);
-    // Spec: changed=now explizit setzen (Lektion 412 — Felder vor save() setzen).
-    $sub->set('changed', $this->time->getRequestTime());
-    $sub->save();
-
-    // File-Usage nur fuer neue Fids (wie SocialSubmissionForm::submitForm).
-    $new_fids = array_diff(array_merge($image_fids, $video_fids), $original_fids);
-    if ($new_fids) {
-      $files = $this->entityTypeManager->getStorage('file')->loadMultiple($new_fids);
-      foreach ($new_fids as $fid) {
-        $file = $files[$fid] ?? NULL;
-        if ($file instanceof FileInterface) {
-          $file->setPermanent();
-          $file->save();
-          $this->fileUsage->add($file, 'aeo_challenges', 'team_social_submission', $id, 1);
-        }
-      }
+    try {
+      $this->notificationService->notifyAdmin('social_submission_revised', ['submission_id' => $id]);
+    }
+    catch (\Throwable $e) {
+      $this->logger->error('Nachbessern: Admin-Mail fehlgeschlagen (Einreichung @sid): @message', [
+        '@sid' => $id,
+        '@message' => $e->getMessage(),
+      ]);
     }
 
     $this->messenger()->addStatus($this->t('Einreichung wurde nachgebessert.'));
     $form_state->setRedirect('aeo_challenges.teamer_submissions');
+  }
+
+  /**
+   * Gibt ersetzte Dateien frei und loescht sie, wenn sonst niemand sie nutzt.
+   *
+   * @param int[] $fids
+   *   The file IDs removed from the submission.
+   * @param int $submission_id
+   *   The submission ID.
+   */
+  private function releaseFiles(array $fids, int $submission_id): void {
+    foreach ($this->entityTypeManager->getStorage('file')->loadMultiple($fids) as $file) {
+      if (!$file instanceof FileInterface) {
+        continue;
+      }
+      try {
+        $this->submissionFiles->deleteSubmissionFile($file, $submission_id);
+      }
+      catch (\Throwable $e) {
+        $this->logger->error('Nachbessern: Datei @fid (Einreichung @sid) nicht gelöscht: @message', [
+          '@fid' => $file->id(),
+          '@sid' => $submission_id,
+          '@message' => $e->getMessage(),
+        ]);
+      }
+    }
   }
 
   /**

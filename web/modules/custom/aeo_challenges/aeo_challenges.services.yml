@@ -27,3 +27,6 @@ services:
     class: Drupal\aeo_challenges\EventSubscriber\AdminThemeRouteSubscriber
     tags:
       - { name: event_subscriber }
+  aeo_challenges.submission_validator:
+    class: Drupal\aeo_challenges\Service\SubmissionValidator
+    arguments: ['@entity_type.manager', '@database', '@file.validator', '@file_system', '@messenger', '@aeo_challenges.submission_files', '@logger.channel.aeo_challenges']
