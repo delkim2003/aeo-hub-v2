@@ -9,6 +9,17 @@ aeo_analytics.live_score:
   options:
     no_cache: TRUE
 
+aeo_analytics.business_report:
+  path: '/aeo-api/business-report'
+  defaults:
+    _controller: '\Drupal\aeo_analytics\Controller\DashboardController::businessReport'
+    _title: 'Business-Bericht'
+  requirements:
+    _permission: 'view aeo dashboard'
+  methods: [POST]
+  options:
+    no_cache: TRUE
+
 aeo_analytics.dashboard:
   path: '/admin/aeo/dashboard'
   defaults:

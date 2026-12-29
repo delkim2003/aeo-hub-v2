@@ -96,7 +96,6 @@ final class DashboardDataService implements DashboardDataServiceInterface {
       'llmStats' => $this->getLlmStats(),
       'llmRecords' => $this->getLlmRecords(),
       'chatAnalytics' => $this->getChatAnalytics(),
-      'chatBusinessReport' => $this->getChatBusinessReport(),
     ]);
   }
 
@@ -558,21 +557,6 @@ final class DashboardDataService implements DashboardDataServiceInterface {
     return $this->cached(__METHOD__, function () {
       try {
         return $this->chatAnalytics->getStats(30);
-      }
-      catch (\Throwable $e) {
-        $this->loggerFactory->get('aeo_analytics')->warning('Chat analytics stats failed: @msg', ['@msg' => $e->getMessage()]);
-        return [];
-      }
-    });
-  }
-
-  /**
-   * Gets the chat business report for the last 30 days.
-   */
-  private function getChatBusinessReport(): array {
-    return $this->cached(__METHOD__, function () {
-      try {
-        return $this->chatAnalytics->generateBusinessReport(30);
       }
       catch (\Throwable $e) {
         $this->loggerFactory->get('aeo_analytics')->warning('Chat analytics stats failed: @msg', ['@msg' => $e->getMessage()]);

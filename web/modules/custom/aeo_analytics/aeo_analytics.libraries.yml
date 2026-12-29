@@ -10,8 +10,17 @@ live_score:
     - core/drupalSettings
     - core/once
 
+chat_business_report:
+  version: 2026122900
+  js:
+    js/chat-business-report.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once
+
 aeo_dashboard:
-  version: 2026122308
+  version: 2026122900
   css:
     theme:
       css/aeo-dashboard.css: {}

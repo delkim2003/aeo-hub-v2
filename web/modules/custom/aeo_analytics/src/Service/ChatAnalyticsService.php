@@ -10,6 +10,7 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Database\Statement\FetchAs;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use Drupal\Core\Queue\QueueFactory;
 use Drupal\Core\State\StateInterface;
 
 /**
@@ -17,12 +18,18 @@ use Drupal\Core\State\StateInterface;
  */
 final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
 
+  /**
+   * State-Key des letzten erfolgreichen LLM-Tagesberichts.
+   */
+  private const LAST_GOOD_KEY = 'aeo_chat_report_last_good';
+
   public function __construct(
     private readonly Connection $database,
     private readonly LlmClientInterface $llmClient,
     private readonly StateInterface $state,
     private readonly ConfigFactoryInterface $configFactory,
     private readonly LoggerChannelFactoryInterface $loggerFactory,
+    private readonly QueueFactory $queueFactory,
   ) {}
 
   /**
@@ -206,9 +213,76 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
    * {@inheritdoc}
    */
   public function generateBusinessReport(int $days = 30, bool $force = FALSE): array {
-    $cacheKey = 'aeo_chat_report_' . date('Ymd') . '_' . $days . 'd';
     $stats = $this->getStats($days);
-    return $this->generateReport($stats, $cacheKey, $force);
+    return $this->generateReport($stats, $this->dailyKey($days), $force);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getReportStatus(): array {
+    $today = $this->state->get($this->dailyKey(30));
+    $report = $today ?? $this->state->get(self::LAST_GOOD_KEY);
+    $generated = isset($report['generated']) ? (int) $report['generated'] : NULL;
+    return [
+      'fresh' => $today !== NULL,
+      'stale' => $today === NULL && $report !== NULL,
+      'age_hours' => $generated === NULL ? NULL : $this->ageHours($generated),
+      'generated' => $generated,
+      'report_type' => $report['report_type'] ?? NULL,
+    ];
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * @return array<string, mixed>
+   *   Bericht mit is_stale und age_hours.
+   */
+  public function getStaleOrQuick(): array {
+    $report = $this->state->get($this->dailyKey(30));
+    $isStale = FALSE;
+    if ($report === NULL) {
+      $this->enqueueReport();
+      $report = $this->state->get(self::LAST_GOOD_KEY);
+      $isStale = $report !== NULL;
+      // Bewusst nicht cachen: sonst gaelte der heutige Bericht als vorhanden.
+      $report ??= $this->buildStatisticalReport($this->getStats(30));
+    }
+    return $report + [
+      'is_stale' => $isStale,
+      'age_hours' => $this->ageHours((int) $report['generated']),
+    ];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function enqueueReport(bool $force = FALSE): bool {
+    $date = date('Ymd');
+    $flag = 'aeo_chat_report_pending_' . $date;
+    if (!$force && $this->state->get($flag) !== NULL) {
+      return FALSE;
+    }
+    if ($this->queueFactory->get('aeo_analytics_chat_report')->createItem(['date' => $date]) === FALSE) {
+      return FALSE;
+    }
+    $this->state->set($flag, TRUE);
+    return TRUE;
+  }
+
+  /**
+   * State-Key des heutigen Berichts.
+   */
+  private function dailyKey(int $days): string {
+    return 'aeo_chat_report_' . date('Ymd') . '_' . $days . 'd';
+  }
+
+  /**
+   * Alter in vollen Stunden.
+   */
+  private function ageHours(int $generated): int {
+    return (int) floor(max(0, \time() - $generated) / 3600);
   }
 
   /**
@@ -231,20 +305,8 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       }
     }
 
-    $topQuestionsLl = array_slice($stats['top_questions'] ?? [], 0, 30);
-    $knowledgeGapsLl = array_slice($stats['knowledge_gaps'] ?? [], 0, 20);
-
-    // Stems vor dem LLM-Prompt maskieren: lange Zahlenfolgen (IDs,
-    // Bestellnummern) duerfen nicht an den US-Dienstleister (Audit S-P0.4).
-    $maskIds = static fn (string $s): string => (string) preg_replace('/\b\d{4,}\b/', '[id]', $s);
-    $topQuestionsLl = array_map(static function (array $q) use ($maskIds): array {
-      $q['stem'] = $maskIds((string) ($q['stem'] ?? ''));
-      return $q;
-    }, $topQuestionsLl);
-    $knowledgeGapsLl = array_map(static function (array $g) use ($maskIds): array {
-      $g['stem'] = $maskIds((string) ($g['stem'] ?? ''));
-      return $g;
-    }, $knowledgeGapsLl);
+    $topQuestionsLl = $this->maskStems(array_slice($stats['top_questions'] ?? [], 0, 30));
+    $knowledgeGapsLl = $this->maskStems(array_slice($stats['knowledge_gaps'] ?? [], 0, 20));
 
     $daily = $stats['daily'] ?? [];
     $periodStart = !empty($daily) ? $daily[0]['date'] : date('Y-m-d');
@@ -274,8 +336,8 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
       'SELECT question_stem, answer FROM {aeo_chat_log} WHERE answered_ok = 1 ORDER BY timestamp DESC LIMIT 15',
       []
     )->fetchAll(FetchAs::Associative) as $row) {
-      $stem = $maskIds((string) ($row['question_stem'] ?? ''));
-      $answer = $maskIds((string) ($row['answer'] ?? ''));
+      $stem = $this->maskIds((string) ($row['question_stem'] ?? ''));
+      $answer = $this->maskIds((string) ($row['answer'] ?? ''));
       if (strlen($answer) > 300) {
         $answer = substr($answer, 0, 300) . '…';
       }
@@ -303,7 +365,7 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
         'temperature' => 0.1,
         // Reasoning zaehlt mit: 2048 endete mit leerem oder halbem JSON,
         // vollstaendige Berichte brauchten 5200-6500 Tokens und bis 40 s.
-        'max_tokens' => 8000,
+        'max_tokens' => 6500,
         'timeout' => 90,
         'json_mode' => TRUE,
       ]);
@@ -323,28 +385,73 @@ final class ChatAnalyticsService implements ChatAnalyticsServiceInterface {
     catch (LlmException | \JsonException | \RuntimeException $e) {
       $this->logWarning('LLM business report failed: @msg', ['@msg' => $e->getMessage()]);
 
-      // Vollwertiger statistischer Fallback: ALLE Sektionen deterministisch
-      // aus den Stats — kein "leerer" Bericht (Philipp-Feedback 05.08.).
-      $intentCategories = $this->keywordIntentCategories($topQuestionsLl);
-      $report = [
-        'report_type' => 'statistical_fallback',
-        'generated' => $now,
-        'data' => [
-          'intent_categories' => $intentCategories,
-          'top_themes' => $this->fallbackTopThemes($topQuestionsLl),
-          'product_interest' => $this->fallbackProductInterest($topQuestionsLl),
-          'sentiment' => $this->fallbackSentiment($topQuestionsLl, $stats),
-          'knowledge_gaps' => $this->fallbackKnowledgeGaps($knowledgeGapsLl),
-          'recommendations' => $this->fallbackRecommendations($topQuestionsLl, $knowledgeGapsLl, $stats),
-        ],
-      ];
+      $report = $this->buildStatisticalReport($stats);
     }
 
     $this->state->set($cacheKey, $report);
+    // Nur Tagesberichte (30d), nicht den Zeitraum-Export.
+    if ($report['report_type'] === 'llm' && str_ends_with($cacheKey, '_30d')) {
+      $this->state->set(self::LAST_GOOD_KEY, $report);
+    }
     $this->registerReportKey($cacheKey);
     $this->cleanupOldReportKeys();
 
     return $report;
+  }
+
+  /**
+   * Maskiert lange Zahlenfolgen (IDs, Bestellnummern).
+   */
+  private function maskIds(string $text): string {
+    return (string) preg_replace('/\b\d{4,}\b/', '[id]', $text);
+  }
+
+  /**
+   * Maskiert die Stems einer Fragenliste.
+   *
+   * Vor dem LLM-Prompt noetig: IDs duerfen nicht an den US-Dienstleister
+   * (Audit S-P0.4).
+   *
+   * @param list<array<string, mixed>> $rows
+   *   Zeilen mit Schluessel 'stem'.
+   *
+   * @return list<array<string, mixed>>
+   *   Zeilen mit maskiertem Stem.
+   */
+  private function maskStems(array $rows): array {
+    return array_map(function (array $row): array {
+      $row['stem'] = $this->maskIds((string) ($row['stem'] ?? ''));
+      return $row;
+    }, $rows);
+  }
+
+  /**
+   * Vollwertiger statistischer Fallback ohne LLM.
+   *
+   * ALLE Sektionen deterministisch aus den Stats - kein "leerer" Bericht
+   * (Philipp-Feedback 05.08.).
+   *
+   * @param array<string, mixed> $stats
+   *   Ergebnis von getStats().
+   *
+   * @return array<string, mixed>
+   *   Bericht mit report_type, generated und data.
+   */
+  private function buildStatisticalReport(array $stats): array {
+    $topQuestions = $this->maskStems(array_slice($stats['top_questions'] ?? [], 0, 30));
+    $gaps = $this->maskStems(array_slice($stats['knowledge_gaps'] ?? [], 0, 20));
+    return [
+      'report_type' => 'statistical_fallback',
+      'generated' => \time(),
+      'data' => [
+        'intent_categories' => $this->keywordIntentCategories($topQuestions),
+        'top_themes' => $this->fallbackTopThemes($topQuestions),
+        'product_interest' => $this->fallbackProductInterest($topQuestions),
+        'sentiment' => $this->fallbackSentiment($topQuestions, $stats),
+        'knowledge_gaps' => $this->fallbackKnowledgeGaps($gaps),
+        'recommendations' => $this->fallbackRecommendations($topQuestions, $gaps, $stats),
+      ],
+    ];
   }
 
   /**

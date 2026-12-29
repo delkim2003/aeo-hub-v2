@@ -269,6 +269,7 @@ function aeo_analytics_user_login_redirect_submit(array &$form, FormStateInterfa
  *
  * ChatLogger-Cleanup: Löscht Chat-Log-Einträge, die älter als 30 Tage sind.
  * Wurde aus log() ausgelagert, um DSGVO-Speicherbegrenzung durchzusetzen.
+ * Zusaetzlich Pre-Warm des Chat-Business-Berichts ueber die Queue.
  */
 function aeo_analytics_cron(): void {
   try {
@@ -276,5 +277,15 @@ function aeo_analytics_cron(): void {
   }
   catch (\Throwable $e) {
     \Drupal::logger('aeo_analytics')->error('ChatLogger-Cleanup via Cron fehlgeschlagen: @message', ['@message' => $e->getMessage()]);
+  }
+
+  try {
+    $chatAnalytics = \Drupal::service('aeo_analytics.chat_analytics');
+    if (!$chatAnalytics->getReportStatus()['fresh']) {
+      $chatAnalytics->enqueueReport();
+    }
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_analytics')->error('Pre-Warm des Chat-Berichts fehlgeschlagen: @message', ['@message' => $e->getMessage()]);
   }
 }

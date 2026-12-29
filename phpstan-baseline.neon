@@ -159,7 +159,7 @@ parameters:
 		-
 			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
 			identifier: empty.notAllowed
-			count: 9
+			count: 8
 			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
 
 		-
@@ -176,12 +176,6 @@ parameters:
 
 		-
 			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildChallengesSection\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
-
-		-
-			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:buildChatAnalyticsSection\(\) has parameter \$businessReport with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
@@ -322,12 +316,6 @@ parameters:
 			message: '#^Method Drupal\\aeo_analytics\\Controller\\DashboardController\:\:dashboard\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
-
-		-
-			message: '#^Only booleans are allowed in a ternary operator condition, Drupal\\Core\\StringTranslation\\TranslatableMarkup\|string given\.$#'
-			identifier: ternary.condNotBoolean
-			count: 2
 			path: web/modules/custom/aeo_analytics/src/Controller/DashboardController.php
 
 		-
@@ -794,12 +782,6 @@ parameters:
 
 		-
 			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataService\:\:getChatAnalytics\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php
-
-		-
-			message: '#^Method Drupal\\aeo_analytics\\Service\\DashboardDataService\:\:getChatBusinessReport\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: web/modules/custom/aeo_analytics/src/Service/DashboardDataService.php

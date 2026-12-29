@@ -78,9 +78,9 @@ final class ChatRefreshForm extends FormBase {
       $this->messenger()->addStatus($this->t('Bericht wurde vor weniger als 6 Stunden aktualisiert.'));
     }
     else {
-      $this->chatAnalytics->generateBusinessReport(30, TRUE);
+      $this->chatAnalytics->enqueueReport(TRUE);
       $this->state->set('aeos_chat_refresh_last', $now);
-      $this->messenger()->addStatus($this->t('Bericht aktualisiert.'));
+      $this->messenger()->addStatus($this->t('Bericht wird aktualisiert. Er erscheint nach dem nächsten Hintergrundlauf.'));
     }
 
     $form_state->setRedirect('aeo_analytics.dashboard');

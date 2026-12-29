@@ -1,0 +1,290 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\aeo_analytics\Kernel;
+
+use Drupal\aeo_analytics\Controller\DashboardController;
+use Drupal\aeo_analytics\Service\ChatAnalyticsServiceInterface;
+use Drupal\aeo_hub\Exception\LlmException;
+use Drupal\aeo_hub\Service\LlmClientInterface;
+use Drupal\aeo_hub\Service\SitemapGeneratorInterface;
+use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\KernelTests\KernelTestBase;
+use Symfony\Component\HttpFoundation\Request;
+
+/**
+ * Fix-Paket D: Der Chat-Bericht blockiert keinen Seitenaufruf mehr.
+ *
+ * @group aeo_analytics
+ */
+final class ChatReportPreWarmKernelTest extends KernelTestBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = [
+    'system', 'user', 'node', 'field', 'text', 'file', 'image', 'link',
+    'block_content', 'dblog', 'media', 'ai', 'options', 'datetime', 'filter',
+    'entity_reference_revisions', 'workflows', 'content_moderation',
+    'paragraphs', 'aeo_multihub', 'aeo_sov', 'aeo_hub', 'aeo_analytics',
+  ];
+
+  /**
+   * Anzahl der LLM-Aufrufe im aktuellen Test.
+   */
+  private int $llmCalls = 0;
+
+  /**
+   * Ob der LLM-Mock einen Fehler wirft.
+   */
+  private bool $llmFails = FALSE;
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    $this->installSchema('aeo_analytics', ['aeo_chat_log']);
+    $this->installSchema('dblog', ['watchdog']);
+    foreach (['user', 'node', 'content_moderation_state', 'aeo_hub'] as $entity_type) {
+      $this->installEntitySchema($entity_type);
+    }
+    $this->installConfig(['system']);
+
+    // SQLite kennt FROM_UNIXTIME() nicht, getStats() liefe sonst leer.
+    $database = $this->container->get('database');
+    if ($database->databaseType() === 'sqlite') {
+      $database->getClientConnection()->sqliteCreateFunction(
+        'FROM_UNIXTIME',
+        static fn ($ts, string $format): string => date(strtr($format, ['%' => '']), (int) $ts),
+        2,
+      );
+    }
+    $database->insert('aeo_chat_log')->fields([
+      'timestamp' => time() - 60,
+      'question' => 'Welche Boilies im Winter?',
+      'question_stem' => 'boilie winter',
+      'answer' => 'Kleine.',
+      'sources' => '[]',
+      'answered_ok' => 1,
+    ])->execute();
+
+    $llm = $this->createMock(LlmClientInterface::class);
+    $llm->method('chat')->willReturnCallback(function (array $messages, array $options = []): array {
+      $this->llmCalls++;
+      if ($this->llmFails) {
+        throw new LlmException('nicht erreichbar');
+      }
+      $this->assertSame(6500, $options['max_tokens']);
+      return ['content' => '{"sentiment":"gut"}', 'finish_reason' => 'stop'];
+    });
+    $this->container->set('aeo_hub.llm_client', $llm);
+  }
+
+  /**
+   * Der Worker erzeugt den heutigen Bericht und loescht das Pending-Flag.
+   */
+  public function testWorkerGeneratesTodaysReportAndClearsFlag(): void {
+    $this->assertTrue($this->service()->enqueueReport());
+    $queue = $this->queue();
+    $item = $queue->claimItem();
+    $this->assertNotFalse($item);
+
+    $this->container->get('plugin.manager.queue_worker')
+      ->createInstance('aeo_analytics_chat_report')
+      ->processItem($item->data);
+
+    $report = $this->state()->get($this->todayKey());
+    $this->assertSame('llm', $report['report_type']);
+    $this->assertSame($report, $this->state()->get('aeo_chat_report_last_good'));
+    $this->assertNull($this->state()->get($this->flagKey()));
+    $this->assertSame(1, $this->llmCalls);
+    $this->assertTrue($this->service()->getReportStatus()['fresh']);
+  }
+
+  /**
+   * Ohne heutigen Bericht kommt der letzte gute Stand, ohne LLM-Aufruf.
+   */
+  public function testStaleReportIsServedWithoutLlm(): void {
+    $this->state()->set('aeo_chat_report_last_good', $this->oldReport(50));
+
+    $status = $this->service()->getReportStatus();
+    $this->assertSame([FALSE, TRUE, 50], [$status['fresh'], $status['stale'], $status['age_hours']]);
+    $this->assertSame(0, $this->queue()->numberOfItems(), 'Status liest nur.');
+
+    $report = $this->service()->getStaleOrQuick();
+    $this->assertTrue($report['is_stale']);
+    $this->assertSame(50, $report['age_hours']);
+    $this->assertSame('alt', $report['data']['sentiment']);
+    $this->assertSame(1, $this->queue()->numberOfItems());
+    $this->assertSame(0, $this->llmCalls);
+  }
+
+  /**
+   * Ohne jeden Stand kommt der statistische Fallback, ohne LLM-Aufruf.
+   */
+  public function testQuickFallbackWithoutAnyReport(): void {
+    $report = $this->service()->getStaleOrQuick();
+
+    $this->assertSame('statistical_fallback', $report['report_type']);
+    $this->assertFalse($report['is_stale']);
+    $this->assertNotEmpty($report['data']['top_themes']);
+    $this->assertNull($this->state()->get($this->todayKey()), 'Fallback darf den Pre-Warm nicht verdraengen.');
+    $this->assertSame(1, $this->queue()->numberOfItems());
+    $this->assertSame(0, $this->llmCalls);
+  }
+
+  /**
+   * Das Pending-Flag verhindert doppelte Queue-Items.
+   */
+  public function testPendingFlagPreventsStampede(): void {
+    $this->service()->getStaleOrQuick();
+    $this->service()->getStaleOrQuick();
+    aeo_analytics_cron();
+    $this->assertSame(1, $this->queue()->numberOfItems());
+
+    // Der manuelle Refresh (force) geht am Flag vorbei.
+    $this->assertTrue($this->service()->enqueueReport(TRUE));
+    $this->assertSame(2, $this->queue()->numberOfItems());
+  }
+
+  /**
+   * Cron waermt nur vor, wenn der heutige Bericht fehlt.
+   */
+  public function testCronEnqueuesOnlyWhenReportIsMissing(): void {
+    $this->state()->set($this->todayKey(), $this->oldReport(0));
+    aeo_analytics_cron();
+    $this->assertSame(0, $this->queue()->numberOfItems());
+
+    $this->state()->delete($this->todayKey());
+    aeo_analytics_cron();
+    $this->assertSame(1, $this->queue()->numberOfItems());
+    $this->assertSame(0, $this->llmCalls);
+  }
+
+  /**
+   * Fehlschlag und Zeitraum-Export ueberschreiben last_good nicht.
+   */
+  public function testLastGoodOnlyFromSuccessfulDailyReport(): void {
+    $old = $this->oldReport(30);
+    $this->state()->set('aeo_chat_report_last_good', $old);
+
+    $this->service()->generateBusinessReportForRange(date('Y-m-d'), date('Y-m-d'));
+    $this->assertSame($old, $this->state()->get('aeo_chat_report_last_good'));
+
+    $this->llmFails = TRUE;
+    $this->service()->generateBusinessReport(30, TRUE);
+    $this->assertSame($old, $this->state()->get('aeo_chat_report_last_good'));
+  }
+
+  /**
+   * Weder Datensammlung noch Seitenaufbau rufen das LLM auf.
+   */
+  public function testDashboardNeverCallsLlm(): void {
+    // Die Hub-Statistik fragt die Tabelle dieses Feldes direkt ab.
+    FieldStorageConfig::create([
+      'entity_type' => 'node',
+      'field_name' => 'field_hub_reference',
+      'type' => 'entity_reference',
+      'settings' => ['target_type' => 'aeo_hub'],
+    ])->save();
+    // Der Sitemap-Generator braucht Felder, die hier nicht installiert sind.
+    $this->container->set('aeo_hub.sitemap_generator', $this->createStub(SitemapGeneratorInterface::class));
+    $data = $this->container->get('aeo_analytics.dashboard_data')->buildDashboardData();
+    $this->assertArrayNotHasKey('chatBusinessReport', $data);
+
+    $this->state()->set('aeo_chat_report_last_good', $this->oldReport(50));
+    $controller = $this->controller();
+    $method = new \ReflectionMethod($controller, 'buildChatAnalyticsSection');
+    $section = $method->invoke($controller, ['total_questions' => 1]);
+
+    $details = $section['business_report'];
+    $this->assertFalse($details['#open']);
+    $this->assertSame(
+      '/aeo-api/business-report',
+      $details['content']['#attributes']['data-endpoint'],
+    );
+    $this->assertSame(['aeo_analytics/chat_business_report'], $details['#attached']['library']);
+    $title = (string) $details['#title'];
+    $this->assertStringContainsString('<span class="aeo-chat-report-badge aeo-chat-report-badge--llm">', $title);
+    $this->assertStringContainsString('älter als 48 Stunden', $title);
+    $this->assertSame(0, $this->llmCalls);
+    $this->assertSame(0, $this->queue()->numberOfItems());
+  }
+
+  /**
+   * Der Endpoint prueft das CSRF-Token und liefert den Stand ohne LLM.
+   */
+  public function testEndpointReturnsStaleReport(): void {
+    $this->state()->set('aeo_chat_report_last_good', $this->oldReport(50));
+    $controller = $this->controller();
+    $request = Request::create('/aeo-api/business-report', 'POST');
+    $this->assertSame(403, $controller->businessReport($request)->getStatusCode());
+
+    $request->headers->set('X-CSRF-Token', $this->container->get('csrf_token')->get());
+    $response = $controller->businessReport($request);
+    $this->assertSame(200, $response->getStatusCode());
+    $json = json_decode((string) $response->getContent(), TRUE);
+    $this->assertTrue($json['is_stale']);
+    $this->assertSame(50, $json['age_hours']);
+    $this->assertStringContainsString('alt', $json['html']);
+    $this->assertStringContainsString('älter als 48 Stunden', $json['html']);
+    $this->assertSame(0, $this->llmCalls);
+  }
+
+  /**
+   * Liefert einen LLM-Bericht mit dem angegebenen Alter.
+   */
+  private function oldReport(int $hours): array {
+    return [
+      'report_type' => 'llm',
+      'generated' => time() - $hours * 3600,
+      'data' => ['sentiment' => 'alt'],
+    ];
+  }
+
+  /**
+   * Liefert den Controller mit Container-Abhaengigkeiten.
+   */
+  private function controller(): DashboardController {
+    return $this->container->get('class_resolver')
+      ->getInstanceFromDefinition(DashboardController::class);
+  }
+
+  /**
+   * Liefert den zu testenden Service.
+   */
+  private function service(): ChatAnalyticsServiceInterface {
+    return $this->container->get('aeo_analytics.chat_analytics');
+  }
+
+  /**
+   * Liefert die Report-Queue.
+   */
+  private function queue(): object {
+    return $this->container->get('queue')->get('aeo_analytics_chat_report');
+  }
+
+  /**
+   * Liefert den State-Service.
+   */
+  private function state(): object {
+    return $this->container->get('state');
+  }
+
+  /**
+   * State-Key des heutigen Berichts.
+   */
+  private function todayKey(): string {
+    return 'aeo_chat_report_' . date('Ymd') . '_30d';
+  }
+
+  /**
+   * State-Key des Pending-Flags.
+   */
+  private function flagKey(): string {
+    return 'aeo_chat_report_pending_' . date('Ymd');
+  }
+
+}

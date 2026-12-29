@@ -4,21 +4,26 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_analytics\Controller;
 
+use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Render\RendererInterface;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\aeo_analytics\Form\ChatRefreshForm;
 use Drupal\aeo_analytics\Form\ChatReportPdfForm;
+use Drupal\aeo_analytics\Service\ChatAnalyticsServiceInterface;
 use Drupal\aeo_sov\Service\SovAggregatorInterface;
 use Drupal\aeo_analytics\Service\DashboardDataServiceInterface;
 use Drupal\Core\Url;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Controller for the AEO dashboard.
@@ -33,6 +38,9 @@ final class DashboardController extends ControllerBase {
     private readonly LoggerInterface $logger,
     private readonly TimeInterface $time,
     EntityTypeManagerInterface $entity_type_manager,
+    private readonly ChatAnalyticsServiceInterface $chatAnalytics,
+    private readonly CsrfTokenGenerator $csrfTokenGenerator,
+    private readonly RendererInterface $renderer,
   ) {
     $this->entityTypeManager = $entity_type_manager;
   }
@@ -49,6 +57,9 @@ final class DashboardController extends ControllerBase {
       $container->get('logger.factory')->get('aeo_analytics'),
       $container->get('datetime.time'),
       $container->get('entity_type.manager'),
+      $container->get('aeo_analytics.chat_analytics'),
+      $container->get('csrf_token'),
+      $container->get('renderer'),
     );
   }
 
@@ -82,7 +93,7 @@ final class DashboardController extends ControllerBase {
         '#cache' => ['tags' => ['aeo_hub_crawler_stats']],
       ],
       'llm' => $this->buildLlmSection($data['llmStats'] ?? [], $data['llmRecords'] ?? []),
-      'chat_analytics' => $this->buildChatAnalyticsSection($data['chatAnalytics'] ?? [], $data['chatBusinessReport'] ?? []),
+      'chat_analytics' => $this->buildChatAnalyticsSection($data['chatAnalytics'] ?? []),
       'latest' => [
         '#type' => 'details',
         '#title' => $this->t('Neueste Inhalte'),
@@ -113,9 +124,136 @@ final class DashboardController extends ControllerBase {
   }
 
   /**
+   * Liefert den Business-Bericht fuer das Nachladen im Dashboard.
+   *
+   * Ruft nie das LLM auf (siehe ChatAnalyticsService::getStaleOrQuick()).
+   */
+  public function businessReport(Request $request): JsonResponse {
+    if (!$this->csrfTokenGenerator->validate((string) $request->headers->get('X-CSRF-Token', ''))) {
+      return new JsonResponse(['error' => 'Invalid CSRF token'], 403);
+    }
+
+    try {
+      $report = $this->chatAnalytics->getStaleOrQuick();
+      $build = [
+        'report' => $this->buildBusinessReportContent($report),
+        'meta' => $this->buildReportMeta($report),
+      ];
+      $html = (string) $this->renderer->renderInIsolation($build);
+    }
+    catch (\Throwable $e) {
+      $this->logger->error('Business-Bericht fehlgeschlagen: @msg', ['@msg' => $e->getMessage()]);
+      return new JsonResponse(['error' => 'Bericht konnte nicht geladen werden.'], 500);
+    }
+
+    return new JsonResponse([
+      'html' => $html,
+      'timestamp' => (int) $report['generated'],
+      'is_stale' => $report['is_stale'],
+      'age_hours' => $report['age_hours'],
+    ]);
+  }
+
+  /**
+   * Zeitstempel, Berichtstyp und Alters-Hinweise unter dem Bericht.
+   *
+   * @param array<string, mixed> $report
+   *   Ergebnis von ChatAnalyticsService::getStaleOrQuick().
+   *
+   * @return array<string, mixed>
+   *   Render-Array.
+   */
+  private function buildReportMeta(array $report): array {
+    $meta = [
+      'timestamp' => [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#attributes' => ['class' => ['aeo-chat-report-timestamp']],
+        '#value' => $this->t('Generiert: @date (@type)', [
+          '@date' => date('d.m.Y H:i', (int) $report['generated']),
+          '@type' => $this->reportTypeLabel((string) $report['report_type']),
+        ]),
+      ],
+    ];
+    $hints = [];
+    if ($report['age_hours'] > 48) {
+      $hints['old'] = $this->t('Achtung: Dieser Bericht ist älter als 48 Stunden (@hours Stunden).', ['@hours' => $report['age_hours']]);
+    }
+    if (!$this->chatAnalytics->getReportStatus()['fresh']) {
+      $hints['pending'] = $this->t('Ein neuer Bericht wird im Hintergrund erstellt.');
+    }
+    foreach ($hints as $key => $hint) {
+      $meta[$key] = [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#attributes' => ['class' => ['aeo-chat-hint']],
+        '#value' => $hint,
+      ];
+    }
+    return $meta;
+  }
+
+  /**
+   * Anzeigename des Berichtstyps.
+   */
+  private function reportTypeLabel(string $type): string {
+    return match ($type) {
+      'llm' => (string) $this->t('LLM-Bericht'),
+      'statistical_fallback' => (string) $this->t('Statistische Zusammenfassung'),
+      default => '',
+    };
+  }
+
+  /**
+   * Business-Bericht als zugeklappter Container, Inhalt kommt per JavaScript.
+   *
+   * Der Titel liest nur den State - keine Generierung im Seitenaufruf.
+   *
+   * @return array<string, mixed>
+   *   Render-Array.
+   */
+  private function buildBusinessReportDetails(): array {
+    $status = $this->chatAnalytics->getReportStatus();
+
+    $title = Html::escape((string) $this->t('Business-Bericht'));
+    $type = (string) $status['report_type'];
+    $typeLabel = $this->reportTypeLabel($type);
+    if ($typeLabel !== '') {
+      $title .= ' <span class="aeo-chat-report-badge aeo-chat-report-badge--' . Html::escape($type) . '">' . Html::escape($typeLabel) . '</span>';
+    }
+    if ((int) $status['age_hours'] > 48) {
+      $title .= ' <span class="aeo-chat-report-badge aeo-chat-report-badge--old">' . Html::escape((string) $this->t('älter als 48 Stunden')) . '</span>';
+    }
+
+    return [
+      '#type' => 'details',
+      // Markup::create: sonst escaped Twig die Badge-Spans (Werte sind escaped).
+      '#title' => Markup::create($title),
+      '#open' => FALSE,
+      'content' => [
+        '#type' => 'container',
+        '#attributes' => [
+          'class' => ['aeo-chat-report-async'],
+          'data-aeo-business-report' => TRUE,
+          'data-endpoint' => Url::fromRoute('aeo_analytics.business_report')->toString(),
+          'aria-live' => 'polite',
+        ],
+      ],
+      '#attached' => [
+        'library' => ['aeo_analytics/chat_business_report'],
+        'drupalSettings' => [
+          'aeoBusinessReport' => [
+            'csrfToken' => $this->csrfTokenGenerator->get(),
+          ],
+        ],
+      ],
+    ];
+  }
+
+  /**
    * Builds the chat analytics section with KPIs, charts, and report.
    */
-  private function buildChatAnalyticsSection(array $chatData, array $businessReport): array {
+  private function buildChatAnalyticsSection(array $chatData): array {
     $total = (int) ($chatData['total_questions'] ?? 0);
 
     if ($total === 0) {
@@ -186,18 +324,6 @@ final class DashboardController extends ControllerBase {
       ];
     }
 
-    $reportContent = $this->buildBusinessReportContent($businessReport);
-    $reportTimestamp = !empty($businessReport['generated'])
-      ? $this->t('Generiert: @date', ['@date' => date('d.m.Y H:i', (int) $businessReport['generated'])])
-      : '';
-    $reportType = $businessReport['report_type'] ?? '';
-    $reportTypeLabel = $reportType === 'llm'
-      ? $this->t('LLM-Bericht')
-      : ($reportType === 'statistical_fallback' ? $this->t('Statistische Zusammenfassung') : '');
-    $reportBadge = $reportTypeLabel
-      ? ' <span class="aeo-chat-report-badge aeo-chat-report-badge--' . htmlspecialchars($reportType) . '">' . $reportTypeLabel . '</span>'
-      : '';
-
     $section = [
       '#type' => 'details',
       '#title' => $this->t('KI-Chat-Analyse (30 Tage)'),
@@ -231,15 +357,7 @@ final class DashboardController extends ControllerBase {
           '#markup' => '<p class="aeo-chat-hint">' . $this->t('Diese Fragen kann der Chat noch nicht beantworten — Inhalte ergänzen!') . '</p>',
         ] : [],
       ],
-      'business_report' => [
-        '#type' => 'details',
-        '#title' => $this->t('Business-Bericht') . $reportBadge,
-        '#open' => FALSE,
-        'content' => $reportContent,
-        'timestamp' => $reportTimestamp ? [
-          '#markup' => '<p class="aeo-chat-report-timestamp">' . $reportTimestamp . '</p>',
-        ] : [],
-      ],
+      'business_report' => $this->buildBusinessReportDetails(),
       'refresh' => [
         '#type' => 'container',
         '#attributes' => ['class' => ['aeo-chat-refresh']],
