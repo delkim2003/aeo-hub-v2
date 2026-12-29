@@ -76,7 +76,7 @@ final class ChatReportPreWarmKernelTest extends KernelTestBase {
       if ($this->llmFails) {
         throw new LlmException('nicht erreichbar');
       }
-      $this->assertSame(6500, $options['max_tokens']);
+      $this->assertSame(8000, $options['max_tokens']);
       return ['content' => '{"sentiment":"gut"}', 'finish_reason' => 'stop'];
     });
     $this->container->set('aeo_hub.llm_client', $llm);
