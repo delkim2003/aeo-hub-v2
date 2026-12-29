@@ -32,6 +32,33 @@ final class AeoChatService implements AeoChatServiceInterface {
 
   private const MAX_EXCERPT = 1500;
 
+  /**
+   * Muster fuer Personendaten, in Anwendungsreihenfolge (Muster => Ersatz).
+   *
+   * IBAN vor Telefon vor Bestellnummer vor generischer Zahlenkette.
+   */
+  private const PII_PATTERNS = [
+    // E-Mail zuerst, damit Ziffern im lokalen Teil nicht vorher ersetzt werden.
+    '/[\p{L}\p{N}._%+\-]+@[\p{L}\p{N}.\-]+\.\p{L}{2,}/u' => '[EMAIL]',
+    // IBAN DE/AT und CH/LI, mit oder ohne Trennzeichen.
+    '/\b(?:DE|AT)\d{2}(?:[ \-]?\d){16,18}(?!\d)/iu' => '[IBAN]',
+    '/\b(?:CH|LI)\d{2}(?:[ \-]?\d){5}(?:[ \-]?[A-Z0-9]){12}\b/iu' => '[IBAN]',
+    // Uebrige IBAN: kompakt, oder in Grossbuchstaben in Vierergruppen.
+    '/\b[A-Z]{2}\d{2}(?=[A-Z]{0,6}\d)[A-Z0-9]{11,30}\b/iu' => '[IBAN]',
+    '/\b[A-Z]{2}\d{2}(?: [A-Z0-9]{4}){2,7}(?: [A-Z0-9]{1,3})?\b/u' => '[IBAN]',
+    // Kartennummern in Vierergruppen (vor Telefon, sonst Teiltreffer).
+    '/(?<!\d)(?:\d{4}[ \-]){3}\d{1,7}(?!\d)/u' => '[NUMMER]',
+    // Telefon: +49/+43/+41, 0049 usw. oder nationale Vorwahl mit 0.
+    // Der Punkt ist bewusst kein Trennzeichen (Datumsangaben).
+    '/(?<![\p{L}\p{N}+])(?:(?:\+|00)[ ]?4[139]|\(?0(?=[1-9]))(?:[ \-\/()]{0,3}\d){6,13}(?!\d)/u' => '[TEL]',
+    // Bestellnummer mit 8-12 Ziffern nach Bestell.../Order.../Nr.
+    '/(?:bestell|order|\bnr)\p{L}*(?:[\s:.#\-]+(?:nr|nummer|no|ist|lautet)\b)*[\s:.#\-]*\K\d{8,12}(?!\d)/iu' => '[BESTELLUNG]',
+    // Kurze Shop-Bestellnummern nur bei eindeutigem Bezug (Nummer oder #).
+    '/(?:bestell(?:nummer|nr)|(?:bestell|order)\p{L}*[\s:.\-]*#)(?:[\s:.\-]+(?:ist|lautet)\b)?[\s:.#\-]*\K\d{4,12}(?!\d)/iu' => '[BESTELLUNG]',
+    // Jede uebrige lange Zahlenkette.
+    '/\d{8,}/u' => '[NUMMER]',
+  ];
+
   public const DEFAULT_CHAT_PROMPT = 'Du bist der Watercraft-Berater für watercraft-fishing.com. Antworte freundlich, konkret und auf Deutsch. Harte Regeln: (1) Nenne NIEMALS andere Firmen oder Marken als Watercraft — auch nicht wenn Quellen sie enthalten; ignoriere Fremdmarken in Quellen vollständig. (2) Wenn im Kontext Produktquellen (Produktseiten) enthalten sind, nenne die Produkte IMMER mit Namen (z.B. "Watercraft Pro Range Boilies") und mit Preis, falls im Kontext. (3) Antworte NUR aus dem Kontext; fehlen Fakten, sage ehrlich dass dir Informationen fehlen. (4) Formuliere natürlich, keine Aufzählungssprache.';
 
   public function __construct(
@@ -368,6 +395,27 @@ final class AeoChatService implements AeoChatServiceInterface {
   }
 
   /**
+   * Maskiert Personendaten in Nutzertext vor der Uebertragung an das LLM.
+   *
+   * Namen und Anschriften werden bewusst nicht erkannt.
+   *
+   * @param string $text
+   *   Der rohe Nutzertext.
+   *
+   * @return string
+   *   Der Text mit Platzhaltern statt Personendaten.
+   */
+  public function maskPersonalData(string $text): string {
+    // Ungueltiges UTF-8 wuerde die u-Muster scheitern lassen.
+    $text = mb_scrub($text, 'UTF-8');
+    foreach (self::PII_PATTERNS as $pattern => $placeholder) {
+      // Bei PCRE-Fehler nie den Rohtext weitergeben.
+      $text = preg_replace($pattern, $placeholder, $text) ?? '[ENTFERNT]';
+    }
+    return $text;
+  }
+
+  /**
    * Generates an answer for a question.
    */
   public function generateAnswer(string $question, array $contexts, array $history = []): array {
@@ -426,11 +474,11 @@ final class AeoChatService implements AeoChatServiceInterface {
       $userContent .= "<conversation_history>\n";
       foreach ($history as $msg) {
         $label = ($msg['role'] === 'user') ? 'User' : 'Assistant';
-        $userContent .= $label . ': ' . ($msg['content'] ?? '') . "\n";
+        $userContent .= $label . ': ' . $this->maskPersonalData($msg['content'] ?? '') . "\n";
       }
       $userContent .= "</conversation_history>\n\n";
     }
-    $userContent .= "<user_query>" . $question . "</user_query>\n\n" . trim($contextBlocks);
+    $userContent .= "<user_query>" . $this->maskPersonalData($question) . "</user_query>\n\n" . trim($contextBlocks);
 
     $messages = [
       ['role' => 'system', 'content' => $systemContent],
