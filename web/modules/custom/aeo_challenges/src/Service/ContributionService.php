@@ -464,7 +464,8 @@ final class ContributionService implements ContributionServiceInterface {
       // Nur bis 0 (Folge-Entscheidung R21): Beim Loeschen von Content wird
       // hoechstens das aktuelle Guthaben storniert. Der Rest (bereits
       // ausgegeben) verfaellt bzw. wird nicht nachgefordert.
-      if ($ref_type === 'node' && $credits > 0) {
+      // Gilt fuer ALLE Quellen (Beitraege wie Social-Einreichungen).
+      if ($credits > 0) {
         // Gleicher Row-Lock wie bei der Einloesung (nur MySQL).
         if ($this->database->driver() === 'mysql') {
           $this->database->query('SELECT name FROM users_field_data WHERE uid = :uid FOR UPDATE', [':uid' => $booked_user])->fetchField();
