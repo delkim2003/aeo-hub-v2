@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_gdpr_center\Form;
 
+use Drupal\aeo_gdpr_center\Controller\GdprCenterController;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Entity\EntityStorageInterface;
@@ -153,12 +154,12 @@ final class GdprRequestConfirmForm extends ConfirmFormBase {
     $user = $this->getTargetUser();
     $type = $this->getTaskType();
 
-    // Offene Anfrage derselben Art verhindern (wie gdpr_tasks-Controller).
+    // Offene Anfrage derselben Art verhindern, gleiche Liste wie im Cockpit.
     $pending_ids = $this->taskStorage->getQuery()
       ->accessCheck(FALSE)
       ->condition('user_id', $user->id())
       ->condition('type', $type)
-      ->condition('status', ['requested', 'processed', 'reviewing'], 'IN')
+      ->condition('status', GdprCenterController::OPEN_STATUSES, 'IN')
       ->execute();
     if (is_array($pending_ids) && count($pending_ids) > 0) {
       $this->messenger()->addWarning($this->t('Für diesen Vorgang existiert bereits eine offene Anfrage.'));

@@ -111,19 +111,13 @@ final class SocialDownloadController extends ControllerBase implements Container
 
     $metaRows = [];
     foreach ($this->submissionFiles($team_social_submission) as [$type, $file]) {
-      $real = $this->fileSystem->realpath($file->getFileUri());
-      $entry = $prefix . $this->safeFilename($file->getFilename());
-      // ZipArchive kann keine Stream-Wrapper -> echte Pfade via realpath().
-      if (!$real || !$zip->addFile($real, $entry)) {
-        $zip->close();
-        unlink($zipPath);
-        throw new NotFoundHttpException();
-      }
+      $entry = $this->addToZip($zip, $file, $prefix . $this->safeFilename($file->getFilename()));
       $metaRows[] = $this->metaRow($team_social_submission, $type, $file, $entry);
     }
 
     // Libzip verwirft leere Archive (close() erzeugt KEINE Datei) -> kein 500.
-    if ($zip->numFiles === 0) {
+    // Fehlen alle Dateien, entsteht trotzdem ein ZIP mit der CSV.
+    if ($metaRows === []) {
       $zip->close();
       @unlink($zipPath);
       $this->messenger->addStatus($this->t('Diese Einreichung enthält keine Dateien.'));
@@ -174,19 +168,14 @@ final class SocialDownloadController extends ControllerBase implements Container
     foreach ($storage->loadMultiple($ids) as $submission) {
       $prefix = $this->filePrefix($submission);
       foreach ($this->submissionFiles($submission) as [$type, $file]) {
-        $real = $this->fileSystem->realpath($file->getFileUri());
-        $entry = $prefix . $this->safeFilename($file->getFilename());
-        if (!$real || !$zip->addFile($real, $entry)) {
-          $zip->close();
-          unlink($zipPath);
-          throw new NotFoundHttpException();
-        }
+        $entry = $this->addToZip($zip, $file, $prefix . $this->safeFilename($file->getFilename()));
         $metaRows[] = $this->metaRow($submission, $type, $file, $entry);
       }
     }
 
     // Libzip verwirft leere Archive (close() erzeugt KEINE Datei) -> kein 500.
-    if ($zip->numFiles === 0) {
+    // Fehlen alle Dateien, entsteht trotzdem ein ZIP mit der CSV.
+    if ($metaRows === []) {
       $zip->close();
       @unlink($zipPath);
       $this->messenger->addStatus($this->t('Keine herunterladbaren Dateien vorhanden.'));
@@ -230,6 +219,33 @@ final class SocialDownloadController extends ControllerBase implements Container
   }
 
   /**
+   * Adds one file to the archive, skipping files that cannot be read.
+   *
+   * @param \ZipArchive $zip
+   *   The open archive.
+   * @param \Drupal\file\FileInterface $file
+   *   The file entity.
+   * @param string $entry
+   *   The entry name inside the ZIP archive.
+   *
+   * @return string
+   *   The entry name, or an empty string when the file was skipped.
+   */
+  private function addToZip(\ZipArchive $zip, FileInterface $file, string $entry): string {
+    // ZipArchive kann keine Stream-Wrapper -> echte Pfade via realpath().
+    $real = $this->fileSystem->realpath($file->getFileUri());
+    // is_readable: ein unlesbarer Eintrag liesse sonst erst close() scheitern.
+    if ($real && is_file($real) && is_readable($real) && $zip->addFile($real, $entry)) {
+      return $entry;
+    }
+    $this->getLogger('aeo_challenges')->warning('ZIP-Export: Datei @fid fehlt oder ist nicht lesbar: @uri', [
+      '@fid' => $file->id(),
+      '@uri' => $file->getFileUri(),
+    ]);
+    return '';
+  }
+
+  /**
    * Returns all files of a submission as [type, file] pairs.
    *
    * @param \Drupal\aeo_challenges\Entity\TeamSocialSubmission $submission
@@ -259,7 +275,7 @@ final class SocialDownloadController extends ControllerBase implements Container
    * @param \Drupal\file\FileInterface $file
    *   The file entity.
    * @param string $entry
-   *   The entry name inside the ZIP archive.
+   *   The entry name inside the ZIP archive, empty for a skipped file.
    *
    * @return array<int, int|string>
    *   The CSV row values.
@@ -278,6 +294,7 @@ final class SocialDownloadController extends ControllerBase implements Container
       $entry,
       $file->getFilename(),
       $text,
+      $entry === '' ? (string) $this->t('Datei fehlt, nicht im ZIP') : '',
     ];
   }
 
@@ -302,6 +319,7 @@ final class SocialDownloadController extends ControllerBase implements Container
       'Dateiname_im_ZIP',
       'Originalname',
       'Textauszug',
+      'Hinweis',
     ]) . "\r\n";
     foreach ($rows as $row) {
       $cells = [];

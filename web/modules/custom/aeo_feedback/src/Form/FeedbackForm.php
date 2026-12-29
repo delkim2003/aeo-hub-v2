@@ -208,29 +208,37 @@ final class FeedbackForm extends FormBase {
       'admin_link' => $admin_link,
     ];
 
+    // Empfaenger ist die Website-Adresse (system.site), wie bei notifySite().
+    $to = (string) $this->config('system.site')->get('mail');
     $mail_sent = FALSE;
     try {
-      $result = \Drupal::service('plugin.manager.mail')->mail(
-        'aeo_feedback',
-        'team_feedback',
-        'info@einfach-online.dev',
-        'de',
-        $mail_params
-      );
-      $mail_sent = !empty($result['result']);
+      if ($to !== '') {
+        $result = \Drupal::service('plugin.manager.mail')->mail(
+          'aeo_feedback',
+          'team_feedback',
+          $to,
+          'de',
+          $mail_params
+        );
+        $mail_sent = !empty($result['result']);
+      }
     }
     catch (\Throwable $e) {
-      $this->logger->error('Feedback-Mail an info@einfach-online.dev fehlgeschlagen (Feedback #@fid): @message', [
+      $this->logger->error('Feedback-Mail (Feedback #@fid): @message', [
         '@fid' => $feedback->id(),
         '@message' => $e->getMessage(),
       ]);
+    }
+    if (!$mail_sent) {
+      // Es gibt keinen Nachversand, deshalb steht der Fehler im Log.
+      $this->logger->error('Feedback-Mail nicht versendet (Feedback #@fid).', ['@fid' => $feedback->id()]);
     }
 
     if ($mail_sent) {
       $this->messenger()->addStatus($this->t('Danke! Dein Feedback wurde gespeichert und das Team informiert.'));
     }
     else {
-      $this->messenger()->addStatus($this->t('Dein Feedback wurde gespeichert. Hinweis: Der E-Mail-Versand ist fehlgeschlagen (wird nachgeholt).'));
+      $this->messenger()->addStatus($this->t('Dein Feedback wurde gespeichert, aber die E-Mail an das Team konnte nicht versendet werden.'));
     }
 
     $form_state->setRedirect('aeo_feedback.feedback_form');

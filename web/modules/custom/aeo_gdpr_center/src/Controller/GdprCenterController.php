@@ -18,6 +18,11 @@ use League\CommonMark\MarkdownConverter;
 final class GdprCenterController extends ControllerBase {
 
   /**
+   * Status offener Anfragen; 'processed' und 'closed' sind erledigt.
+   */
+  public const OPEN_STATUSES = ['requested', 'building', 'reviewing'];
+
+  /**
    * Übersicht: Kennzahlen, offene Anfragen, Fristen, Quick-Links, Audit-Log.
    *
    * @return array<mixed>
@@ -27,7 +32,7 @@ final class GdprCenterController extends ControllerBase {
     $storage = $this->entityTypeManager()->getStorage('gdpr_task');
     $now = \Drupal::time()->getRequestTime();
     $ids = $storage->getQuery()->accessCheck(FALSE)
-      ->condition('status', ['requested', 'building', 'reviewing'], 'IN')
+      ->condition('status', self::OPEN_STATUSES, 'IN')
       ->sort('created', 'ASC')
       ->range(0, 50)
       ->execute();

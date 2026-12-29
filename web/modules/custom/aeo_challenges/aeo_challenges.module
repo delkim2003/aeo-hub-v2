@@ -404,9 +404,16 @@ function aeo_challenges_mail($key, &$message, array $params) {
 
     case 'social_submission_approved':
       $message['subject'] = t('Social-Einreichung freigegeben');
-      $message['body'][] = t('Deine Social-Einreichung #@sid wurde freigegeben. Die Credits wurden gutgeschrieben.', [
-        '@sid' => $params['submission_id'] ?? '',
-      ]);
+      // N19: Ohne Buchung (Zeitfenster, Content-Typ, Status) keine Zusage.
+      $credits = (int) ($params['credits'] ?? 0);
+      $message['body'][] = $credits > 0
+        ? t('Deine Social-Einreichung #@sid wurde freigegeben. @credits Credits wurden gutgeschrieben.', [
+          '@sid' => $params['submission_id'] ?? '',
+          '@credits' => $credits,
+        ])
+        : t('Deine Social-Einreichung #@sid wurde freigegeben. Für diese Freigabe gibt es keine Credits.', [
+          '@sid' => $params['submission_id'] ?? '',
+        ]);
       break;
 
     case 'social_submission_rejected':

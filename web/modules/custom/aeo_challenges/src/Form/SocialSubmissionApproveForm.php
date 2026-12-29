@@ -323,6 +323,7 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
     try {
       $this->notificationService->notifyUser($user_id, 'social_submission_approved', [
         'submission_id' => $submission_id,
+        'credits' => $granted,
       ]);
     }
     catch (\Throwable $e) {
