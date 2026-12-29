@@ -20,12 +20,14 @@ use Drupal\aeo_multihub\Entity\Hub;
 use Drupal\aeo_multihub\Service\MatomoConsentGate;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Entity\EntityFormInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\Query\QueryInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
+use Drupal\user\UserInterface;
 use Drupal\views\Plugin\views\query\QueryPluginBase;
 use Drupal\views\ViewExecutable;
 use Drupal\views\Views;
@@ -1525,26 +1527,66 @@ function aeo_multihub_mail($key, &$message, $params) {
 }
 
 /**
- * Vereinfachter Passwort-Wechsel im Profil: kein "aktuelles Passwort" noetig.
+ * Profilformular: Passwort und E-Mail nur mit Nachweis aendern (R11).
  *
- * Drupal schuetzt Passwort-/Mail-Aenderungen per ProtectedUserFieldConstraint
- * und verlangt dafuer current_pass. Der zugehoerige Skip-Mechanismus (Flag
- * 'user_pass_reset', siehe AccountForm::buildEntity()) ist fuer User gedacht,
- * die per Passwort-Reset-Link kamen und daher kein bekanntes Passwort haben —
- * wir setzen ihn im Profil-Formular generell (Team-Tool, kleiner Nutzerkreis).
+ * Zwei Wege: aktuelles Passwort eingeben, oder ueber den Einmal-Link an die
+ * bisherige E-Mail-Adresse kommen. Nur im zweiten Fall setzt der Core selbst
+ * das Flag 'user_pass_reset' (Token in URL und Session, siehe
+ * AccountForm::form()). Dieses Modul darf das Flag nie setzen.
  */
 function aeo_multihub_form_alter(&$form, FormStateInterface $form_state, $form_id) {
-  if (!in_array($form_id, ['user_profile_form', 'user-form', 'user_form'], TRUE)) {
+  if ($form_id !== 'user_form') {
     return;
-  }
-  $form_state->set('user_pass_reset', TRUE);
-  if (isset($form['account']['current_pass'])) {
-    $form['account']['current_pass']['#access'] = FALSE;
   }
   if (isset($form['account']['pass'])) {
     $form['account']['pass']['#title'] = t('Neues Passwort');
-    $form['account']['pass']['#description'] = t('So änderst du dein Passwort: Neues Passwort in beide Felder eingeben (müssen übereinstimmen) und unten auf „Speichern\" klicken. Dein bisheriges Passwort ist nicht nötig.');
+    $form['account']['pass']['#description'] = t('Neues Passwort in beide Felder eingeben (müssen übereinstimmen) und unten auf „Speichern" klicken.');
   }
+  // Das Feld gibt es nur beim Bearbeiten des eigenen Kontos.
+  if (isset($form['account']['current_pass'])) {
+    $form['account']['current_pass']['#title'] = t('Aktuelles Passwort');
+    $form['account']['current_pass']['#description'] = t('Pflicht, wenn du E-Mail-Adresse oder Passwort änderst. Passwort vergessen? <a href=":url">Einmal-Link an deine bisherige E-Mail-Adresse anfordern</a>.', [
+      ':url' => Url::fromRoute('user.pass')->toString(),
+    ]);
+    $form['#validate'][] = 'aeo_multihub_current_pass_validate';
+  }
+}
+
+/**
+ * Form validation handler: aktuelles Passwort bei Mail-/Passwort-Aenderung.
+ *
+ * @param array<string, mixed> $form
+ *   The profile form.
+ * @param \Drupal\Core\Form\FormStateInterface $form_state
+ *   The state of the form.
+ */
+function aeo_multihub_current_pass_validate(array &$form, FormStateInterface $form_state): void {
+  // Einmal-Link-Weg: vom Core anhand des Tokens geprueft.
+  if ($form_state->get('user_pass_reset') === TRUE) {
+    return;
+  }
+  $form_object = $form_state->getFormObject();
+  if (!$form_object instanceof EntityFormInterface) {
+    return;
+  }
+  $unchanged = \Drupal::entityTypeManager()->getStorage('user')
+    ->loadUnchanged($form_object->getEntity()->id());
+  if (!$unchanged instanceof UserInterface) {
+    return;
+  }
+
+  $mail = $form_state->getValue('mail');
+  $mail_changed = $mail !== NULL && $mail !== (string) $unchanged->getEmail();
+  $pass_changed = (string) $form_state->getValue('pass') !== '';
+  if (!$mail_changed && !$pass_changed) {
+    return;
+  }
+
+  $current = trim((string) $form_state->getValue('current_pass'));
+  if ($current !== '' && \Drupal::service('password')->check($current, (string) $unchanged->getPassword())) {
+    return;
+  }
+  $form_state->setErrorByName('current_pass', t('Bitte gib dein aktuelles Passwort korrekt ein, um E-Mail-Adresse oder Passwort zu ändern.'));
 }
 
 /**
