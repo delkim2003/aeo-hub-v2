@@ -7,6 +7,9 @@
 
 declare(strict_types=1);
 
+use Drupal\aeo_challenges\Service\SubmissionFiles;
+use Drupal\file\FileInterface;
+
 /**
  * Protect entity data tables from being dropped on module uninstall.
  *
@@ -1041,4 +1044,74 @@ function aeo_challenges_apply_entity_definition_updates(&$sandbox) {
       $sandbox
     );
   }
+}
+
+/**
+ * Loescht Mediathek-Kopien bereits geloeschter Social-Einreichungen (R10).
+ *
+ * Die Kopien erkennt man an file_usage-Eintraegen, deren Einreichung es nicht
+ * mehr gibt.
+ *
+ * @param array<string, mixed> $sandbox
+ *   The update sandbox.
+ *
+ * @return string
+ *   The update result message.
+ */
+function aeo_challenges_update_8023(array &$sandbox): string {
+  $storage = \Drupal::entityTypeManager()->getStorage('file');
+  if (!isset($sandbox['rows'])) {
+    $sandbox['rows'] = _aeo_challenges_orphan_copy_usage();
+    $sandbox['total'] = count($sandbox['rows']);
+    $sandbox['deleted'] = [];
+  }
+
+  $submission_files = \Drupal::service('aeo_challenges.submission_files');
+  foreach (array_splice($sandbox['rows'], 0, 20) as $row) {
+    $file = $storage->load($row['fid']);
+    if ($file instanceof FileInterface && $submission_files->deleteSubmissionFile($file, (int) $row['id'], TRUE)) {
+      $sandbox['deleted'][$row['fid']] = (string) $file->getFileUri();
+    }
+  }
+  if ($sandbox['rows'] !== []) {
+    $sandbox['#finished'] = ($sandbox['total'] - count($sandbox['rows'])) / $sandbox['total'];
+    return '';
+  }
+
+  // Post-Condition (AGENTS.md): keine verwaiste Nutzung, keine Datei mehr.
+  $orphans = count(_aeo_challenges_orphan_copy_usage());
+  $storage->resetCache();
+  $files = count($storage->loadMultiple(array_keys($sandbox['deleted'])))
+    + count(array_filter($sandbox['deleted'], 'file_exists'));
+  if ($orphans > 0 || $files > 0) {
+    throw new \RuntimeException('update_8023: ' . $orphans . ' verwaiste Nutzungen und ' . $files . ' nicht geloeschte Dateien.');
+  }
+  $sandbox['#finished'] = 1;
+
+  return (string) t('@count verwaiste Mediathek-Kopien gelöscht.', ['@count' => count($sandbox['deleted'])]);
+}
+
+/**
+ * Findet Nutzungen von Mediathek-Kopien ohne zugehoerige Einreichung.
+ *
+ * @return array<int, array{fid: string, id: string}>
+ *   One row per orphaned file_usage record.
+ */
+function _aeo_challenges_orphan_copy_usage(): array {
+  $database = \Drupal::database();
+  $query = $database->select('file_usage', 'u');
+  $query->join('file_managed', 'f', 'f.fid = u.fid');
+  $rows = $query->fields('u', ['fid', 'id'])
+    ->condition('u.module', 'aeo_challenges')
+    ->condition('u.type', 'team_social_submission')
+    ->condition('f.uri', $database->escapeLike(SubmissionFiles::COPY_LOCATION) . '%', 'LIKE')
+    ->execute()
+    ->fetchAll(\PDO::FETCH_ASSOC);
+  // Direkt per Datenbank: Entity-Queries filtern nach dem aktuellen Benutzer.
+  $existing = $database->select('team_social_submission', 's')
+    ->fields('s', ['id'])
+    ->execute()
+    ->fetchCol();
+  $existing = array_flip($existing);
+  return array_values(array_filter($rows, static fn (array $row): bool => !isset($existing[$row['id']])));
 }

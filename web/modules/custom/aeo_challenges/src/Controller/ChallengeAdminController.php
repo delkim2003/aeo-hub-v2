@@ -593,8 +593,8 @@ final class ChallengeAdminController extends ControllerBase implements Container
       if ($statusValue === 'pending') {
         $actions .= '<a href="' . $approveUrl . '" class="btn btn-sm btn-success">' . $this->t('Freigeben') . '</a> ';
         $actions .= '<a href="' . $rejectUrl . '" class="btn btn-sm btn-danger">' . $this->t('Ablehnen') . '</a> ';
-        $actions .= '<a href="' . $deleteUrl . '" class="btn btn-sm btn-danger">' . $this->t('Löschen') . '</a> ';
       }
+      $actions .= '<a href="' . $deleteUrl . '" class="btn btn-sm btn-danger">' . $this->t('Löschen') . '</a> ';
       $actions .= '<a href="' . $zipUrl . '" class="btn btn-sm btn-primary">' . $this->t('ZIP') . '</a>';
 
       $rows[] = [

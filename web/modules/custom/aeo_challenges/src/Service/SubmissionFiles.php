@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Service;
 
+use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
+use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\file\FileInterface;
 use Drupal\file\FileUsage\FileUsageInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Regeln fuer die Dateien der Social-Einreichungen (Annahme und Loeschen).
@@ -24,12 +27,19 @@ final class SubmissionFiles {
   public const UPLOAD_LOCATION = 'private://social-submissions/';
 
   /**
+   * Speicherort der oeffentlichen Mediathek-Kopien freigegebener Dateien.
+   */
+  public const COPY_LOCATION = 'public://social/';
+
+  /**
    * Constructs a SubmissionFiles service.
    */
   public function __construct(
     private EntityTypeManagerInterface $entityTypeManager,
     private FileUsageInterface $fileUsage,
     private AccountProxyInterface $currentUser,
+    private Connection $database,
+    private LoggerInterface $logger,
   ) {}
 
   /**
@@ -77,27 +87,110 @@ final class SubmissionFiles {
   }
 
   /**
+   * Loescht alle Dateien einer Einreichung: erst Kopien, dann Originale.
+   *
+   * @param \Drupal\aeo_challenges\Entity\TeamSocialSubmission $submission
+   *   The submission that is about to be deleted.
+   *
+   * @return int
+   *   The number of deleted files.
+   */
+  public function deleteAllFiles(TeamSocialSubmission $submission): int {
+    $submission_id = (int) $submission->id();
+    $deleted = 0;
+    foreach ($this->loadCopies($submission) as $copy) {
+      $deleted += (int) $this->deleteSubmissionFile($copy, $submission_id, TRUE);
+    }
+    foreach (['images', 'video'] as $field_name) {
+      foreach ($submission->get($field_name)->referencedEntities() as $file) {
+        $deleted += (int) $this->deleteSubmissionFile($file, $submission_id);
+      }
+    }
+    return $deleted;
+  }
+
+  /**
    * Gibt die Datei einer Einreichung frei und loescht sie, wenn moeglich.
    *
-   * Entfernt nur die Nutzung dieser Einreichung. Die Datei selbst wird nur
-   * geloescht, wenn danach keine andere Nutzung mehr eingetragen ist.
+   * Entfernt nur die Nutzung dieser Einreichung. Ein Original wird nur
+   * geloescht, wenn danach keine Nutzung mehr eingetragen ist. Eine
+   * Mediathek-Kopie zeigt Personen oeffentlich und wird auch dann geloescht,
+   * wenn ein anderes Modul sie nutzt (z. B. in einem Artikel); nur eine
+   * weitere Einreichung haelt sie.
    *
    * @param \Drupal\file\FileInterface $file
    *   The file to release.
    * @param int $submission_id
    *   The ID of the submission that gives up the file.
+   * @param bool $is_copy
+   *   TRUE for a public copy of an approved file.
    *
    * @return bool
    *   TRUE if the file was deleted, FALSE if it is still in use.
    */
-  public function deleteSubmissionFile(FileInterface $file, int $submission_id): bool {
+  public function deleteSubmissionFile(FileInterface $file, int $submission_id, bool $is_copy = FALSE): bool {
     // Count 0 entfernt den Eintrag ganz, auch bei mehrfacher Zaehlung.
     $this->fileUsage->delete($file, 'aeo_challenges', 'team_social_submission', (string) $submission_id, 0);
-    if ($this->fileUsage->listUsage($file) !== []) {
+    $usage = $this->fileUsage->listUsage($file);
+    if ($usage !== [] && (!$is_copy || isset($usage['aeo_challenges']))) {
       return FALSE;
+    }
+    if ($usage !== []) {
+      $contexts = [];
+      foreach ($usage as $module => $types) {
+        foreach ($types as $type => $ids) {
+          $contexts[] = $module . ': ' . $type . ' ' . implode(', ', array_keys($ids));
+        }
+      }
+      $this->logger->warning('Mediathek-Datei @name (Einreichung @sid) wurde gelöscht, war aber noch eingebunden (@usage). Bitte den Artikel prüfen.', [
+        '@name' => $file->getFilename(),
+        '@sid' => $submission_id,
+        '@usage' => implode('; ', $contexts),
+      ]);
     }
     $file->delete();
     return TRUE;
+  }
+
+  /**
+   * Laedt die Mediathek-Kopien einer Einreichung.
+   *
+   * Gesucht wird ueber file_usage und ueber die Pfade in media_public_path.
+   *
+   * @param \Drupal\aeo_challenges\Entity\TeamSocialSubmission $submission
+   *   The submission.
+   *
+   * @return \Drupal\file\FileInterface[]
+   *   The copies, keyed by file ID.
+   */
+  private function loadCopies(TeamSocialSubmission $submission): array {
+    $storage = $this->entityTypeManager->getStorage('file');
+    $fids = $this->database->select('file_usage', 'u')
+      ->fields('u', ['fid'])
+      ->condition('module', 'aeo_challenges')
+      ->condition('type', 'team_social_submission')
+      ->condition('id', (string) $submission->id())
+      ->execute()
+      ->fetchCol();
+
+    $paths = array_filter(
+      array_map('trim', explode("\n", (string) $submission->get('media_public_path')->value)),
+      static fn (string $path): bool => str_starts_with($path, self::COPY_LOCATION),
+    );
+    if ($paths !== []) {
+      $fids = array_merge($fids, array_values($storage->getQuery()
+        ->accessCheck(FALSE)
+        ->condition('uri', $paths, 'IN')
+        ->execute()));
+    }
+
+    $copies = [];
+    foreach ($storage->loadMultiple(array_unique($fids)) as $fid => $file) {
+      if ($file instanceof FileInterface && str_starts_with((string) $file->getFileUri(), self::COPY_LOCATION)) {
+        $copies[$fid] = $file;
+      }
+    }
+    return $copies;
   }
 
 }

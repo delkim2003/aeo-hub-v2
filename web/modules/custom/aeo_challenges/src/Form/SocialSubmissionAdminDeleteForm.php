@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Drupal\aeo_challenges\Form;
 
 use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
+use Drupal\aeo_challenges\Service\SubmissionFiles;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Form\ConfirmFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
-use Drupal\file\FileUsage\FileUsageInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -37,7 +37,7 @@ final class SocialSubmissionAdminDeleteForm extends ConfirmFormBase {
    */
   public function __construct(
     private Connection $database,
-    private FileUsageInterface $fileUsage,
+    private SubmissionFiles $submissionFiles,
     LoggerInterface $logger,
   ) {
     $this->logger = $logger;
@@ -49,7 +49,7 @@ final class SocialSubmissionAdminDeleteForm extends ConfirmFormBase {
   public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('database'),
-      $container->get('file.usage'),
+      $container->get('aeo_challenges.submission_files'),
       $container->get('logger.channel.aeo_challenges'),
     );
   }
@@ -67,7 +67,7 @@ final class SocialSubmissionAdminDeleteForm extends ConfirmFormBase {
   public function __wakeup(): void {
     $c = \Drupal::getContainer();
     $this->database = $c->get('database');
-    $this->fileUsage = $c->get('file.usage');
+    $this->submissionFiles = $c->get('aeo_challenges.submission_files');
     $this->logger = $c->get('logger.channel.aeo_challenges');
   }
 
@@ -132,12 +132,7 @@ final class SocialSubmissionAdminDeleteForm extends ConfirmFormBase {
         ->condition('submission_id', $submission_id)
         ->execute();
 
-      foreach (['images', 'video'] as $field_name) {
-        foreach ($this->submission->get($field_name)->referencedEntities() as $file) {
-          $this->fileUsage->delete($file, 'aeo_challenges', 'team_social_submission', $submission_id);
-          $file->delete();
-        }
-      }
+      $this->submissionFiles->deleteAllFiles($this->submission);
 
       $this->submission->delete();
       $this->messenger()->addStatus($this->t('Einreichung #@id wurde gelöscht.', ['@id' => $submission_id]));

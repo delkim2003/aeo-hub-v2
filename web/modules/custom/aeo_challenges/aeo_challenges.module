@@ -660,7 +660,7 @@ function aeo_challenges_purge_expired_social_submissions(): void {
     }
 
     $submission_storage = \Drupal::entityTypeManager()->getStorage('team_social_submission');
-    $file_usage = \Drupal::service('file.usage');
+    $submission_files = \Drupal::service('aeo_challenges.submission_files');
     $database = \Drupal::database();
     $logger = \Drupal::logger('aeo_challenges');
 
@@ -677,13 +677,7 @@ function aeo_challenges_purge_expired_social_submissions(): void {
           ->execute();
 
         foreach ($submission_storage->loadMultiple($submission_ids) as $submission) {
-          foreach (['images', 'video'] as $field_name) {
-            foreach ($submission->get($field_name)->referencedEntities() as $file) {
-              $file_usage->delete($file, 'aeo_challenges', 'team_social_submission', $submission->id());
-              $file->delete();
-              $file_count++;
-            }
-          }
+          $file_count += $submission_files->deleteAllFiles($submission);
 
           $hash_count += (int) $database->delete('team_submission_file_hash')
             ->condition('submission_id', $submission->id())
