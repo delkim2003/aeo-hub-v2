@@ -486,11 +486,17 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     }
 
     try {
-      $this->notificationService->notifyAdmin('redemption_reversal_requested', [
+      $sent = $this->notificationService->notifyAdmin('redemption_reversal_requested', [
         'user_id' => $userId,
         'redemption_id' => $team_redemption->id(),
       ]);
-      $this->messenger()->addStatus(t('Rückbuchung wurde angefordert. Der Admin wurde benachrichtigt.'));
+      if ($sent) {
+        $this->messenger()->addStatus(t('Rückbuchung wurde angefordert. Der Admin wurde benachrichtigt.'));
+      }
+      else {
+        $this->getLogger('aeo_challenges')->error('Reversal request for redemption @id: admin mail not sent.', ['@id' => $team_redemption->id()]);
+        $this->messenger()->addError(t('Die Rückbuchungs-Anfrage ist fehlgeschlagen. Bitte erneut versuchen.'));
+      }
     }
     catch (\Throwable $e) {
       $this->getLogger('aeo_challenges')->error('Reversal request failed: @msg', ['@msg' => $e->getMessage()]);

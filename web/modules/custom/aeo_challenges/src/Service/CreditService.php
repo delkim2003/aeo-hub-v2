@@ -10,7 +10,10 @@ use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use Drupal\Core\Messenger\MessengerInterface;
+use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * Service for managing team credits.
@@ -20,6 +23,8 @@ use Psr\Log\LoggerInterface;
  * new rows (redeem_debit, redeem_refund, expiry_debit).
  */
 final class CreditService implements CreditServiceInterface {
+
+  use StringTranslationTrait;
 
   /**
    * The logger channel for this module.
@@ -37,6 +42,8 @@ final class CreditService implements CreditServiceInterface {
     private readonly TimeInterface $time,
     LoggerChannelFactoryInterface $loggerFactory,
     private readonly NotificationServiceInterface $notificationService,
+    private readonly MessengerInterface $messenger,
+    private readonly RequestStack $requestStack,
   ) {
     $this->logger = $loggerFactory->get('aeo_challenges');
   }
@@ -45,15 +52,21 @@ final class CreditService implements CreditServiceInterface {
    * {@inheritdoc}
    */
   public function addCredits(int $userId, int $challengeId, int $amount, string $description = ''): void {
-    $storage = $this->entityTypeManager->getStorage('team_credit');
-    $entity = $storage->create([
-      'user_id' => $userId,
-      'challenge_id' => $challengeId,
-      'amount' => $amount,
-      'source' => $description ?: 'challenge:' . $challengeId,
-      'expires_at' => $this->time->getRequestTime() + $this->getCreditExpirySeconds(),
-    ]);
-    $entity->save();
+    try {
+      $storage = $this->entityTypeManager->getStorage('team_credit');
+      $entity = $storage->create([
+        'user_id' => $userId,
+        'challenge_id' => $challengeId,
+        'amount' => $amount,
+        'source' => $description ?: 'challenge:' . $challengeId,
+        'expires_at' => $this->time->getRequestTime() + $this->getCreditExpirySeconds(),
+      ]);
+      $entity->save();
+    }
+    catch (\Throwable $e) {
+      $this->reportBookingFailure('Gutschrift fuer User ' . $userId . ', Challenge ' . $challengeId, $e);
+      throw $e;
+    }
   }
 
   /**
@@ -272,11 +285,9 @@ final class CreditService implements CreditServiceInterface {
         }
       }
     }
-    catch (\Exception $e) {
+    catch (\Throwable $e) {
       $transaction->rollBack();
-      $this->logger->error('Failed to expire credits: @message', [
-        '@message' => $e->getMessage(),
-      ]);
+      $this->reportBookingFailure('Verfall von Credits', $e);
       throw $e;
     }
 
@@ -376,25 +387,41 @@ final class CreditService implements CreditServiceInterface {
       ]);
       $debit->save();
     }
-    catch (\Exception $e) {
+    catch (CreditRedeemException $e) {
+      // Fachliche Ablehnung (z. B. zu wenig Guthaben), kein Buchungsfehler.
+      // Den Hinweis zeigt der Aufrufer.
       $transaction->rollBack();
-      $this->logger->error('Failed to redeem credits for user @uid: @message', [
+      $this->logger->warning('Einloesung abgelehnt fuer User @uid: @message', [
         '@uid' => $userId,
         '@message' => $e->getMessage(),
       ]);
       throw $e;
     }
+    catch (\Throwable $e) {
+      $transaction->rollBack();
+      $this->reportBookingFailure('Einloesung fuer User ' . $userId . ', Reward ' . $rewardId, $e);
+      throw $e;
+    }
+    // Commit vor dem Mailversand.
+    unset($transaction);
 
     $redemptionId = (int) $redemption->id();
+    $this->logger->info('Redeem credits for user @uid: reward @rid, redemption @redid', [
+      '@uid' => $userId,
+      '@rid' => $rewardId,
+      '@redid' => $redemptionId,
+    ]);
+
+    // Die Einloesung ist gebucht: ein Mailfehler darf sie nicht abbrechen.
     try {
-      $this->logger->info('Redeem credits for user @uid: reward @rid, redemption @redid', [
-        '@uid' => $userId,
-        '@rid' => $rewardId,
-        '@redid' => $redemptionId,
+      $this->notificationService->notifyAdmin('redemption_created', [
+        'user_id' => $userId,
+        'redemption_id' => $redemptionId,
       ]);
     }
     catch (\Throwable $e) {
-      $this->logger->error('Failed to log redeem notification: @message', [
+      $this->logger->error('Admin-Mail zur Einloesung @id fehlgeschlagen: @message', [
+        '@id' => $redemptionId,
         '@message' => $e->getMessage(),
       ]);
     }
@@ -465,16 +492,16 @@ final class CreditService implements CreditServiceInterface {
     $userId = (int) ($user_item ? $user_item->target_id : 0);
     $cost = (int) $redemption->get('credits_cost')->value;
 
-    // Storno-Kette (Plan §6.3): der Refund verweist per reverses_id auf den
-    // zugehoerigen redeem_debit — FIFO rekonstruiert damit die konsumierten
-    // Quellen; der Refund selbst verfaellt nie.
-    $debit_id = (int) $this->database->query(
-      'SELECT id FROM team_credit WHERE redemption_id = :rid AND source = :src ORDER BY id DESC',
-      [':rid' => $redemptionId, ':src' => 'redeem_debit']
-    )->fetchField();
-
     $transaction = $this->database->startTransaction('aeo_challenges_reject');
     try {
+      // Storno-Kette (Plan §6.3): der Refund verweist per reverses_id auf den
+      // zugehoerigen redeem_debit — FIFO rekonstruiert damit die konsumierten
+      // Quellen; der Refund selbst verfaellt nie.
+      $debit_id = (int) $this->database->query(
+        'SELECT id FROM team_credit WHERE redemption_id = :rid AND source = :src ORDER BY id DESC',
+        [':rid' => $redemptionId, ':src' => 'redeem_debit']
+      )->fetchField();
+
       // Atomarer Statuswechsel zuerst (Plan §6.4): nur bei affected_rows == 1
       // wird erstattet — Doppel-Refund-Race tot.
       $update_fields = [
@@ -504,12 +531,10 @@ final class CreditService implements CreditServiceInterface {
       ]);
       $refund->save();
     }
-    catch (\Exception $e) {
+    catch (\Throwable $e) {
       $transaction->rollBack();
-      $this->logger->error('Failed to reject redemption #@id: @message', [
-        '@id' => $redemptionId,
-        '@message' => $e->getMessage(),
-      ]);
+      $storage->resetCache([$redemptionId]);
+      $this->reportBookingFailure('Rueckbuchung der Einloesung ' . $redemptionId, $e);
       throw $e;
     }
 
@@ -521,6 +546,25 @@ final class CreditService implements CreditServiceInterface {
         '@id' => $redemptionId,
         '@message' => $e->getMessage(),
       ]);
+    }
+  }
+
+  /**
+   * Meldet einen Buchungsfehler im Log und, wenn moeglich, sichtbar.
+   *
+   * @param string $context
+   *   Beschreibung der betroffenen Buchung.
+   * @param \Throwable $e
+   *   Die Ursache.
+   */
+  private function reportBookingFailure(string $context, \Throwable $e): void {
+    $this->logger->error('Buchung fehlgeschlagen: @context: @message', [
+      '@context' => $context,
+      '@message' => $e->getMessage(),
+    ]);
+    // Die Ursache steht nur im Log, der Hinweis ist auch fuer Teamer sichtbar.
+    if ($this->requestStack->getCurrentRequest() !== NULL) {
+      $this->messenger->addError($this->t('Buchung fehlgeschlagen. Die Credits wurden nicht verändert, Details stehen im Protokoll.'));
     }
   }
 

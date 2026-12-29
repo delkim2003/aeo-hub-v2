@@ -10,16 +10,6 @@ namespace Drupal\aeo_challenges\Service;
 interface NotificationServiceInterface {
 
   /**
-   * Sends a notification that a redemption was created.
-   *
-   * @param int $userId
-   *   The user ID who created the redemption.
-   * @param int $redemptionId
-   *   The redemption entity ID.
-   */
-  public function notifyRedemptionCreated(int $userId, int $redemptionId): void;
-
-  /**
    * Sends a notification that a redemption was approved.
    *
    * @param int $userId
@@ -68,8 +58,11 @@ interface NotificationServiceInterface {
    *   The mail key (see hook_mail() in aeo_challenges.module).
    * @param array $params
    *   Additional parameters for the mail.
+   *
+   * @return bool
+   *   FALSE, wenn die Mail nicht versendet werden konnte.
    */
-  public function notifyAdmin(string $key, array $params = []): void;
+  public function notifyAdmin(string $key, array $params = []): bool;
 
   /**
    * Sends a notification mail to a user.

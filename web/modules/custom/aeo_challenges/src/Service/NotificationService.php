@@ -34,25 +34,6 @@ final class NotificationService implements NotificationServiceInterface {
   /**
    * {@inheritdoc}
    */
-  public function notifyRedemptionCreated(int $userId, int $redemptionId): void {
-    try {
-      $params = [
-        'redemption_id' => $redemptionId,
-        'user_id' => $userId,
-      ];
-      $this->sendMail($userId, 'redemption_created', $params);
-    }
-    catch (\Throwable $e) {
-      $this->logger->error('Failed to send redemption_created notification for user @uid: @message', [
-        '@uid' => $userId,
-        '@message' => $e->getMessage(),
-      ]);
-    }
-  }
-
-  /**
-   * {@inheritdoc}
-   */
   public function notifyRedemptionApproved(int $userId, int $redemptionId): void {
     try {
       $params = [
@@ -130,8 +111,8 @@ final class NotificationService implements NotificationServiceInterface {
   /**
    * {@inheritdoc}
    */
-  public function notifyAdmin(string $key, array $params = []): void {
-    $this->sendMail(1, $key, $params);
+  public function notifyAdmin(string $key, array $params = []): bool {
+    return $this->sendMail(1, $key, $params);
   }
 
   /**
@@ -150,14 +131,17 @@ final class NotificationService implements NotificationServiceInterface {
    *   The mail key.
    * @param array $params
    *   Additional parameters for the mail.
+   *
+   * @return bool
+   *   FALSE, wenn die Mail nicht versendet werden konnte.
    */
-  private function sendMail(int $userId, string $key, array $params): void {
+  private function sendMail(int $userId, string $key, array $params): bool {
     $account = $this->entityTypeManager->getStorage('user')->load((int) $userId);
     if (!$account) {
       $this->logger->error('Cannot send notification: user @uid not found.', [
         '@uid' => $userId,
       ]);
-      return;
+      return FALSE;
     }
 
     /** @var \Drupal\user\UserInterface $account */
@@ -168,7 +152,9 @@ final class NotificationService implements NotificationServiceInterface {
         '@key' => $key,
         '@uid' => $userId,
       ]);
+      return FALSE;
     }
+    return TRUE;
   }
 
 }
