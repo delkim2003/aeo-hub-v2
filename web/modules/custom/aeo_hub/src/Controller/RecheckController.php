@@ -6,6 +6,7 @@ namespace Drupal\aeo_hub\Controller;
 
 use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\aeo_hub\Service\AiRateLimit;
 use Drupal\aeo_hub\Service\ProofreadingServiceInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -22,6 +23,7 @@ final class RecheckController extends ControllerBase {
   public function __construct(
     private readonly ProofreadingServiceInterface $proofreadingService,
     private readonly CsrfTokenGenerator $csrfToken,
+    private readonly AiRateLimit $rateLimit,
   ) {
   }
 
@@ -32,6 +34,7 @@ final class RecheckController extends ControllerBase {
     return new static(
       $container->get('aeo_hub.proofreading'),
       $container->get('csrf_token'),
+      $container->get('aeo_hub.ai_rate_limit'),
     );
   }
 
@@ -54,10 +57,22 @@ final class RecheckController extends ControllerBase {
       return new JsonResponse(['error' => 'Invalid CSRF token'], 403);
     }
 
+    if (!$this->rateLimit->acquire(AiRateLimit::EVENT_RECHECK)) {
+      return new JsonResponse(['error' => (string) AiRateLimit::message()], 429);
+    }
+
     $content = json_decode($request->getContent(), TRUE);
     $text = (string) ($content['text'] ?? '');
 
+    $truncated = mb_strlen($text) > AiRateLimit::MAX_PROOFREAD_LENGTH;
+    if ($truncated) {
+      $text = mb_substr($text, 0, AiRateLimit::MAX_PROOFREAD_LENGTH);
+    }
+
     $result = $this->proofreadingService->check($text);
+    if ($truncated) {
+      $result['truncated'] = TRUE;
+    }
     return new JsonResponse($result);
   }
 

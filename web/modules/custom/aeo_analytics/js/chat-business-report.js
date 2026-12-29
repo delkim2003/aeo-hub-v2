@@ -34,6 +34,11 @@
               headers: { 'X-CSRF-Token': config.csrfToken || '' },
               credentials: 'same-origin',
             });
+            if (response.status === 429) {
+              const limit = await response.json().catch(() => ({}));
+              showMessage('aeo-chat-hint', limit.error || Drupal.t('Zu viele Anfragen, bitte später erneut versuchen.'));
+              return;
+            }
             if (!response.ok) {
               throw new Error(`API returned HTTP ${response.status}`);
             }

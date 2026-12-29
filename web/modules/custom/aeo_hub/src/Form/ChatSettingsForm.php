@@ -7,6 +7,7 @@ namespace Drupal\aeo_hub\Form;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\aeo_hub\Service\AeoChatService;
+use Drupal\aeo_hub\Service\AiRateLimit;
 use Drupal\aeo_hub\Service\ChatBudgetServiceInterface;
 use Drupal\aeo_hub\Service\LlmClientInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
@@ -31,14 +32,23 @@ final class ChatSettingsForm extends ConfigFormBase {
    */
   protected LlmClientInterface $llmClient;
 
+  /**
+   * Das Limit fuer KI-Aufrufe.
+   *
+   * @var \Drupal\aeo_hub\Service\AiRateLimit
+   */
+  protected AiRateLimit $rateLimit;
+
   public function __construct(
     ChatBudgetServiceInterface $chatBudget,
     LlmClientInterface $llmClient,
     LoggerChannelFactoryInterface $logger_factory,
+    AiRateLimit $rateLimit,
   ) {
     $this->chatBudget = $chatBudget;
     $this->llmClient = $llmClient;
     $this->loggerFactory = $logger_factory;
+    $this->rateLimit = $rateLimit;
   }
 
   /**
@@ -49,6 +59,7 @@ final class ChatSettingsForm extends ConfigFormBase {
       $container->get('aeo_hub.chat_budget'),
       $container->get('aeo_hub.llm_client'),
       $container->get('logger.factory'),
+      $container->get('aeo_hub.ai_rate_limit'),
     );
   }
 
@@ -262,6 +273,10 @@ final class ChatSettingsForm extends ConfigFormBase {
    * Tests the chat API connection.
    */
   public function testConnection(array &$form, FormStateInterface $form_state): void {
+    if (!$this->rateLimit->acquire(AiRateLimit::EVENT_CHAT_TEST)) {
+      $this->messenger()->addError(AiRateLimit::message());
+      return;
+    }
     $overrideKey = trim((string) $form_state->getValue('chat_api_key'));
     $model = $form_state->getValue('chat_model') ?: 'mistralai/mistral-small-3.2-24b-instruct';
     try {

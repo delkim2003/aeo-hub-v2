@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_sov\Form;
 
+use Drupal\aeo_hub\Service\AiRateLimit;
 use Drupal\aeo_sov\Service\SovRunner;
 use Drupal\aeo_sov\Service\SovScorer;
 use Drupal\aeo_sov\Service\SovRunState;
@@ -60,14 +61,24 @@ final class SovRunForm extends FormBase {
   protected SovScorer $scorer;
 
   /**
+   * Das Limit fuer KI-Aufrufe.
+   *
+   * @var \Drupal\aeo_hub\Service\AiRateLimit
+   */
+  protected AiRateLimit $rateLimit;
+
+  /**
    * Constructs a SovRunForm.
    *
    * @param \Drupal\aeo_sov\Service\SovRunner $runner
    *   Der Mess-Lauf-Runner.
    * @param \Drupal\aeo_sov\Service\SovScorer $scorer
    *   Der Scoring-Service.
+   * @param \Drupal\aeo_hub\Service\AiRateLimit $rate_limit
+   *   Das Limit fuer KI-Aufrufe.
    */
-  public function __construct(SovRunner $runner, SovScorer $scorer) {
+  public function __construct(SovRunner $runner, SovScorer $scorer, AiRateLimit $rate_limit) {
+    $this->rateLimit = $rate_limit;
     $this->runner = $runner;
     $this->scorer = $scorer;
   }
@@ -83,7 +94,7 @@ final class SovRunForm extends FormBase {
     static::$batchScorer = $scorer;
     static::$batchRunState = $state;
     static::$batchMessenger = $container->get('messenger');
-    return new static($runner, $scorer);
+    return new static($runner, $scorer, $container->get('aeo_hub.ai_rate_limit'));
   }
 
   /**
@@ -119,6 +130,20 @@ final class SovRunForm extends FormBase {
     ];
 
     return $form;
+  }
+
+  /**
+   * Lehnt den Start ab, wenn das KI-Kontingent verbraucht ist.
+   *
+   * @param array<mixed> $form
+   *   Das Formular.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   Der Formularzustand.
+   */
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
+    if (!$this->rateLimit->acquire(AiRateLimit::EVENT_SOV_RUN)) {
+      $form_state->setErrorByName('n', AiRateLimit::message());
+    }
   }
 
   /**

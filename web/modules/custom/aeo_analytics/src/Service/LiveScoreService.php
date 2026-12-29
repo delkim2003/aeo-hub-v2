@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_analytics\Service;
 
+use Drupal\aeo_hub\Service\AiRateLimit;
 use Drupal\aeo_hub\Service\LlmClientInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
@@ -38,7 +39,8 @@ final class LiveScoreService implements LiveScoreServiceInterface {
         $model = 'z-ai/glm-5.3';
       }
 
-      $bodySummary = mb_substr(strip_tags($body), 0, 2000);
+      $title = mb_substr($title, 0, AiRateLimit::MAX_INPUT_LENGTH);
+      $bodySummary = mb_substr(strip_tags($body), 0, AiRateLimit::MAX_INPUT_LENGTH);
 
       $response = $this->llmClient->chat(
         [

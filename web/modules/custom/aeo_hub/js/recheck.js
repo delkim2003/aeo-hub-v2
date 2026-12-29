@@ -75,6 +75,9 @@
       body: JSON.stringify({ text: text }),
     })
       .then(function (response) {
+        if (response.status === 429) {
+          return response.json();
+        }
         if (!response.ok) {
           throw new Error('HTTP ' + response.status);
         }
@@ -99,14 +102,15 @@
     }
 
     var matches = data.matches || [];
+    var truncatedHint = data.truncated ? '<div style="color:#b26a00;padding:8px;">Der Text ist zu lang: Nur der Anfang wurde geprüft.</div>' : '';
     if (matches.length === 0) {
-      resultsContainer.innerHTML = '<div style="color:#2e7d32;padding:8px;">✓ Keine Rechtschreib- oder Grammatikfehler gefunden.</div>';
+      resultsContainer.innerHTML = truncatedHint + '<div style="color:#2e7d32;padding:8px;">✓ Keine Rechtschreib- oder Grammatikfehler gefunden.</div>';
       return;
     }
 
     var text = readEditorText();
 
-    var html = '<div style="margin-top:8px;font-weight:bold;">' + matches.length + ' Fundstellen:</div>';
+    var html = truncatedHint + '<div style="margin-top:8px;font-weight:bold;">' + matches.length + ' Fundstellen:</div>';
     html += '<button type="button" class="recheck-accept-all-btn" style="margin:4px 0 8px;padding:4px 12px;font-size:0.85em;cursor:pointer;border:1px solid #1976d2;border-radius:3px;background:#1976d2;color:#fff;">Alle übernehmen</button>';
     html += '<ul style="margin:4px 0 0;padding-left:16px;">';
 

@@ -6,6 +6,7 @@ namespace Drupal\aeo_analytics\Controller;
 
 use Dompdf\Dompdf;
 use Drupal\aeo_analytics\Service\ChatAnalyticsServiceInterface;
+use Drupal\aeo_hub\Service\AiRateLimit;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -20,6 +21,7 @@ final class ChatReportPdfController extends ControllerBase {
   public function __construct(
     private readonly ChatAnalyticsServiceInterface $chatAnalytics,
     LoggerChannelFactoryInterface $logger_factory,
+    private readonly AiRateLimit $rateLimit,
   ) {
     $this->loggerFactory = $logger_factory;
   }
@@ -31,6 +33,7 @@ final class ChatReportPdfController extends ControllerBase {
     return new static(
       $container->get('aeo_analytics.chat_analytics'),
       $container->get('logger.factory'),
+      $container->get('aeo_hub.ai_rate_limit'),
     );
   }
 
@@ -53,6 +56,10 @@ final class ChatReportPdfController extends ControllerBase {
     }
     if (($end - $start) > 90 * 86400) {
       return new Response('Zeitraum zu groß (max. 90 Tage).', 400);
+    }
+
+    if (!$this->rateLimit->acquire(AiRateLimit::EVENT_REPORT_PDF)) {
+      return new Response((string) AiRateLimit::message(), 429, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
     $stats = $this->chatAnalytics->getStatsForRange($from, $to);

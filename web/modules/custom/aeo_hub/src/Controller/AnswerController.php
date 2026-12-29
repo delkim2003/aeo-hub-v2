@@ -7,6 +7,7 @@ namespace Drupal\aeo_hub\Controller;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\aeo_hub\Exception\LlmException;
+use Drupal\aeo_hub\Service\AiRateLimit;
 use Drupal\aeo_hub\Service\AnswerGeneratorInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -20,6 +21,7 @@ final class AnswerController extends ControllerBase {
   public function __construct(
     private readonly CsrfTokenGenerator $csrfTokenGenerator,
     private readonly AnswerGeneratorInterface $answerGenerator,
+    private readonly AiRateLimit $rateLimit,
   ) {
   }
 
@@ -30,6 +32,7 @@ final class AnswerController extends ControllerBase {
     $instance = new static(
       $container->get('csrf_token'),
       $container->get('aeo_hub.answer_generator'),
+      $container->get('aeo_hub.ai_rate_limit'),
     );
     $instance->setLoggerFactory($container->get('logger.factory'));
     return $instance;
@@ -44,6 +47,16 @@ final class AnswerController extends ControllerBase {
       return new JsonResponse(['error' => 'Invalid CSRF token'], 403);
     }
     return NULL;
+  }
+
+  /**
+   * Liefert die 429-Antwort, wenn das KI-Kontingent verbraucht ist.
+   */
+  private function checkRateLimit(): ?JsonResponse {
+    if ($this->rateLimit->acquire(AiRateLimit::EVENT_ANSWER)) {
+      return NULL;
+    }
+    return new JsonResponse(['error' => (string) AiRateLimit::message()], 429);
   }
 
   /**
@@ -68,6 +81,10 @@ final class AnswerController extends ControllerBase {
     $nodeEntity = $this->entityTypeManager()->getStorage('node')->load($node);
     if (!$nodeEntity || !$nodeEntity->access('update')) {
       return new JsonResponse(['error' => 'Access denied'], 403);
+    }
+    $limited = $this->checkRateLimit();
+    if ($limited !== NULL) {
+      return $limited;
     }
     /** @var \Drupal\node\NodeInterface $nodeEntity */
     try {
@@ -99,6 +116,10 @@ final class AnswerController extends ControllerBase {
     $content = json_decode($request->getContent(), TRUE);
     $title = (string) ($content['title'] ?? '');
     $body = (string) ($content['body'] ?? '');
+    $limited = $this->checkRateLimit();
+    if ($limited !== NULL) {
+      return $limited;
+    }
 
     try {
       $answer = $this->answerGenerator->generateFromData($title, $body);

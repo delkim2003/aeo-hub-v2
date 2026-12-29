@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_analytics\Controller;
 
+use Drupal\aeo_hub\Service\AiRateLimit;
 use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Controller\ControllerBase;
@@ -41,6 +42,7 @@ final class DashboardController extends ControllerBase {
     private readonly ChatAnalyticsServiceInterface $chatAnalytics,
     private readonly CsrfTokenGenerator $csrfTokenGenerator,
     private readonly RendererInterface $renderer,
+    private readonly AiRateLimit $rateLimit,
   ) {
     $this->entityTypeManager = $entity_type_manager;
   }
@@ -60,6 +62,7 @@ final class DashboardController extends ControllerBase {
       $container->get('aeo_analytics.chat_analytics'),
       $container->get('csrf_token'),
       $container->get('renderer'),
+      $container->get('aeo_hub.ai_rate_limit'),
     );
   }
 
@@ -131,6 +134,9 @@ final class DashboardController extends ControllerBase {
   public function businessReport(Request $request): JsonResponse {
     if (!$this->csrfTokenGenerator->validate((string) $request->headers->get('X-CSRF-Token', ''))) {
       return new JsonResponse(['error' => 'Invalid CSRF token'], 403);
+    }
+    if (!$this->rateLimit->acquire(AiRateLimit::EVENT_BUSINESS_REPORT)) {
+      return new JsonResponse(['error' => (string) AiRateLimit::message()], 429);
     }
 
     try {

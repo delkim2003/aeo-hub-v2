@@ -70,8 +70,8 @@ RULES;
    * {@inheritdoc}
    */
   public function generateFromData(string $title, string $body): string {
-    $title = trim($title);
-    $text = trim(mb_substr(strip_tags($body), 0, 2000));
+    $title = trim(mb_substr(trim($title), 0, AiRateLimit::MAX_INPUT_LENGTH));
+    $text = trim(mb_substr(strip_tags($body), 0, AiRateLimit::MAX_INPUT_LENGTH));
     if ($title === '' && $text === '') {
       throw new LlmException('Titel und Text sind leer.', 422);
     }

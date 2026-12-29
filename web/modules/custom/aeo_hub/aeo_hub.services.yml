@@ -75,6 +75,10 @@ services:
     tags:
       - { name: http_middleware, priority: 250 }
 
+  aeo_hub.ai_rate_limit:
+    class: Drupal\aeo_hub\Service\AiRateLimit
+    arguments: ['@flood', '@current_user', '@request_stack']
+
   aeo_hub.proofreading:
     class: Drupal\aeo_hub\Service\LlmProofreadingService
     arguments: ['@ai.provider']

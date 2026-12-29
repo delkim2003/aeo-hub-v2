@@ -7,6 +7,7 @@ namespace Drupal\aeo_analytics\Controller;
 use Drupal\paragraphs\Entity\Paragraph;
 use Drupal\aeo_analytics\Service\LiveScoreServiceInterface;
 use Drupal\aeo_analytics\Service\ScoreCalculatorInterface;
+use Drupal\aeo_hub\Service\AiRateLimit;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Access\CsrfTokenGenerator;
@@ -26,6 +27,7 @@ final class LiveScoreController extends ControllerBase {
     private readonly CsrfTokenGenerator $csrfTokenGenerator,
     private readonly LiveScoreServiceInterface $liveScoreService,
     private readonly FloodInterface $flood,
+    private readonly AiRateLimit $rateLimit,
   ) {
     $this->entityTypeManager = $entityTypeManager;
   }
@@ -40,6 +42,7 @@ final class LiveScoreController extends ControllerBase {
       $container->get('csrf_token'),
       $container->get('aeo_analytics.live_score'),
       $container->get('flood'),
+      $container->get('aeo_hub.ai_rate_limit'),
     );
   }
 
@@ -89,6 +92,11 @@ final class LiveScoreController extends ControllerBase {
     $allowedTypes = array_keys($this->entityTypeManager->getStorage('node_type')->loadMultiple());
     if (!is_string($type) || !in_array($type, $allowedTypes, TRUE)) {
       return new JsonResponse(['error' => 'Ungültiger Inhaltstyp.'], 400);
+    }
+
+    // Nur die KI-Analyse kostet; der reine Score bleibt beim Minutenlimit.
+    if ((bool) ($data['analysis'] ?? FALSE) && !$this->rateLimit->acquire(AiRateLimit::EVENT_LIVE_SCORE)) {
+      return new JsonResponse(['error' => (string) AiRateLimit::message()], 429);
     }
 
     $node = $this->entityTypeManager->getStorage('node')->create([

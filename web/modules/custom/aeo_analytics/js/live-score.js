@@ -263,6 +263,11 @@
               signal: abortController.signal,
             });
 
+            if (response.status === 429) {
+              const limit = await response.json().catch(() => ({}));
+              renderError(widget, limit.error || 'Zu viele Anfragen, bitte später erneut versuchen.');
+              return;
+            }
             if (!response.ok) {
               throw new Error(`API returned HTTP ${response.status}`);
             }
