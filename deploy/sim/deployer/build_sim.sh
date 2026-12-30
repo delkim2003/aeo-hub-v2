@@ -116,6 +116,12 @@ if echo "$ARGS" | grep -q "updatedb:status"; then
     exit 0
 fi
 
+# config:status --format=json
+if echo "$ARGS" | grep -q "config:status"; then
+    echo "[]"
+    exit 0
+fi
+
 # config:import
 if echo "$ARGS" | grep -q "config:import"; then
     echo "[SIM] drush config:import -- success"
@@ -155,7 +161,7 @@ if echo "$ARGS" | grep -q "sql:dump"; then
                 RF="${arg#--result-file=}"
                 RF="${RF/#\~/$HOME}"
                 mkdir -p "$(dirname "$RF")"
-                echo "-- SIM dump stub" > "$RF"
+                printf -- '-- SIM dump stub\n-- Dump completed\n' > "$RF"
                 ;;
         esac
     done

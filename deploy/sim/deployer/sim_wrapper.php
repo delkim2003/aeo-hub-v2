@@ -16,4 +16,7 @@ require __DIR__ . '/../../deployer/deploy.php';
 localhost('sim')
     ->set('hostname', 'localhost')
     ->set('remote_user', '')
-    ->set('bin/php', '~/bin/php');
+    ->set('bin/php', '~/bin/php')
+    // Kein Netz in der SIM, Stub-Dumps sind winzig.
+    ->set('rollback_probe', false)
+    ->set('dump_min_bytes', 1);

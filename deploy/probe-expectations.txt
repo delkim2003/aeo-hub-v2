@@ -7,7 +7,7 @@
 tackle.*: 200 301 302 403
 *: 200 403
 #
-# Pfade: /de (doppelt: Content <main + JSON-LD) /produkte /produkte/alle /llms.txt /robots.txt /sitemap.xml (7 Pfad-Einträge × 4 Hubs = 28 Checks)
+# Pfade: /de (doppelt: Content <main + JSON-LD) /produkte /produkte/alle /llms.txt /robots.txt /sitemap.xml (9 Pfad-Einträge × 4 Hubs = 36 Checks)
 #
 # Content-Pfade und -Marker (ausgewertet von deployer/deploy.php)
 # Format: "path PFAD" / "marker INHALT" (alternierend, je Pfad ein Paar)
@@ -25,3 +25,10 @@ path /robots.txt
 marker User-agent
 path /sitemap.xml
 marker <urlset
+# Beta-freie Pfade: zwingend 200 + Marker (Mindestzahl echter 200er, P5)
+path /teamer-anmeldung/
+marker Watercraft Teamer-Programm
+public /teamer-anmeldung/
+path /user/login
+marker user-login-form
+public /user/login

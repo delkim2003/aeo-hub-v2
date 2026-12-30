@@ -88,7 +88,37 @@ Ein Rollback (Auto via `deploy:failed` oder manuell via `dep rollback`) tauscht 
 - **Destructive Updates** (Spalten entfernen, Typ-Wechsel) + sichtbare SQL-Fehler: dann pre-Deploy-Dump manuell einspielen. Der laufende `deploy:failed`/`rollback`-Output zeigt das passende Kommando mit dem neuesten Pipeline-Dump `~/backup_web_pre_<JJJJMMTT_HHMMSS>.sql`. Vorher den IST-Stand als `~/backup_web_ist_<ts>.sql` sichern (Ablauf: `deploy/deployer/runbook.md` §5).
 - **Auto-Restore ist bewusst kein Default:** im Wartungsfenster geschriebene Daten (Shopify-Webhooks, Cron) würden mit dem Dump überschrieben. Restore = bewusste Einzelentscheidung.
 
+### Config nach Rollback
+
+Ohne DB-Updates importiert der Rollback die alte Config selbst. Mit DB-Updates, bei unbekanntem
+Stand oder wenn der Import fehlschlaegt, blockiert `config:drift_check` den Fix-Deploy. Dann auf PROD:
+
+```
+cd ~/web/_deploy/current
+~/bin/php vendor/drush/drush/drush.php config:status
+~/bin/php vendor/drush/drush/drush.php config:import   # Liste vor dem Bestaetigen pruefen
+~/bin/php vendor/drush/drush/drush.php cr
+```
+
+Achtung: Der Import ueberschreibt UI-Aenderungen seit dem Deploy und entfernt neu angelegte Felder
+bzw. Module samt Daten. Vor einem manuellen `dep rollback` eines erfolgreichen Deploys zuerst
+`config:status` pruefen.
+
+### updatedb abgebrochen (Wartungsmodus bleibt an)
+
+Marker `~/web/_deploy/.dep/maintenance.hold`: DB halb migriert, der Watchdog laesst den Wartungsmodus an.
+Entweder den Fix deployen (ein erfolgreicher Deploy entfernt den Marker) oder den Dump des
+ABGEBROCHENEN Laufs einspielen (nicht den eines spaeteren Versuchs, `deploy/deployer/runbook.md` §5)
+und danach:
+
+```
+rm -f ~/web/_deploy/.dep/maintenance.hold
+cd ~/web/_deploy/current && ~/bin/php vendor/drush/drush/drush.php state:set system.maintenance_mode 0
+```
+
 ## Notfall: Wartungsmodus hängt (R4-Fund G2)
+
+Vorher prüfen: existiert `.dep/maintenance.hold`, gilt der Abschnitt „updatedb abgebrochen“ oben.
 
 Stirbt der Deploy-Prozess zwischen `maintenance:on` und `maintenance:off` (Runner-Abbruch, ssh-Timeout), bleibt PROD im Wartungsmodus (503). Erkennung: Run-Watcher meldet den fehlgeschlagenen Run (≤10 Min). Sofort-Maßnahme per SSH:
 

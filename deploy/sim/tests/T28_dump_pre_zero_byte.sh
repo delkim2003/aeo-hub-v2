@@ -41,7 +41,7 @@ case "$*" in
                 if [ "${SIM_DUMP_ZERO:-0}" = "1" ]; then
                     : > "$RF"
                 else
-                    echo "-- SIM dump stub" > "$RF"
+                    printf -- '-- SIM dump stub\n-- Dump completed\n' > "$RF"
                 fi
                 ;;
             esac
@@ -95,7 +95,7 @@ case "$*" in
                 if [ "${SIM_DUMP_ZERO:-0}" = "1" ]; then
                     : > "$RF"
                 else
-                    echo "-- SIM dump stub" > "$RF"
+                    printf -- '-- SIM dump stub\n-- Dump completed\n' > "$RF"
                 fi
                 ;;
             esac

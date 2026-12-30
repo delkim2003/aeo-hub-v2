@@ -21,6 +21,9 @@ case "$VAL" in
   *) exit 0 ;;   # aus oder unbekannt -> nichts zu tun
 esac
 
+# P9: updatedb abgebrochen (DB halb migriert) -> Wartungsmodus ist Absicht.
+[ -f "$HOME/web/_deploy/.dep/maintenance.hold" ] && exit 0
+
 # Lock-Alters-Check: frischer Deploy laeuft -> Finger weg.
 LOCK="$HOME/web/_deploy/.dep/deploy.lock"
 NOW=$(date +%s)

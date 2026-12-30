@@ -68,6 +68,10 @@ set('keep_releases', 3);
 // 5 statt 10 (Quota-Vorfall 2026-12-12): 5 x 42 MB Standing reichen als
 // Rollback-Punkte; die Dailies liegen zudem offsite (w4y-daily-pull).
 set('keep_dumps', 5);
+// Dump-Gate: kleinere Dumps gelten als abgeschnitten (PROD: ca. 42 MB).
+set('dump_min_bytes', 5 * 1024 * 1024);
+// Nach einem Rollback HTTP-Proben fahren (nur die SIM schaltet das ab).
+set('rollback_probe', true);
 
 // Release-Name = Timestamp (Deployer-Default waere der Zaehler "1", "2", ...)
 set('release_name', date('Ymd_His'));
@@ -110,8 +114,11 @@ task('deploy:update_code', function () {
     // wird als watercrafthub/ abgebildet (R2, siehe unten).
     runLocally(
         "rsync -rlptD --no-links -e 'ssh -p {$port}' "
-        . "--exclude 'web/' --exclude '.git/' --exclude '.github/' "
-        . "--exclude 'deploy/sim/' --exclude 'deploy/tests/' --exclude '*.log' "
+        . "--exclude 'web/' --exclude '.git/' --exclude '.github/' --exclude '*.log' "
+        // P27: Allowlist — nur Laufzeit-Bestandteile, alles andere bleibt draussen.
+        . "--include '/composer.json' --include '/composer.lock' --include '/vendor/***' "
+        . "--include '/config/***' --include '/drush/***' --include '/recipes/***' "
+        . "--include '/patches/***' --exclude '*' "
         . escapeshellarg("{$buildPath}/")
         . " "
         . escapeshellarg("{$user}@{$hostname}:{$releasePath}/")
@@ -208,8 +215,13 @@ task('dump:pre', function () {
     $file = "backup_web_pre_{$ts}.sql";
     run("export PATH=\"\$HOME/bin:\$PATH\" PHP_INI_SCAN_DIR=\"\$HOME/.cl.selector:/opt/alt/php85/link/conf\"; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php sql:dump --result-file=~/{$file}");
     $bytes = run("stat -c %s ~/{$file} 2>/dev/null || echo 0");
-    if ((int) trim($bytes) <= 0) {
-        throw new \RuntimeException("Dump-Gate: ~/{$file} ist leer oder fehlt — Abbruch VOR dem Switch.");
+    $minBytes = max(1, (int) get('dump_min_bytes'));
+    if ((int) trim($bytes) < $minBytes) {
+        throw new \RuntimeException("Dump-Gate: ~/{$file} ist leer oder fehlt bzw. zu klein ({$bytes} Bytes, Minimum {$minBytes}) — Abbruch VOR dem Switch.");
+    }
+    // mysqldump/mariadb-dump schreiben die Abschlusszeile nur bei vollstaendigem Lauf.
+    if (!preg_match('/^-- Dump completed/m', run("tail -n 5 ~/{$file}"))) {
+        throw new \RuntimeException("Dump-Gate: ~/{$file} ohne Abschlusszeile '-- Dump completed' (abgeschnitten) — Abbruch VOR dem Switch.");
     }
     writeln("Dump-Gate OK: ~/{$file} ({$bytes} Bytes)");
 })->desc('G7: DB-Dump vor Switch, Abbruch bei leerem Dump');
@@ -257,6 +269,18 @@ task('drush:deploy', function () {
     // Ausgaben IMMER ins Log schreiben (Vorfall 16.11.2026: geschluckte updb-Ausgabe
     // liess einen stillen No-Op-Update-Lauf unentdeckt). Drush loggt nach STDERR —
     // 2>&1 ist Pflicht, sonst liefert run() leeren STDOUT und die Assertion feuert falsch.
+    // P9: maintenance.hold = updatedb angefangen, aber nicht bewiesen fertig.
+    // P7: rollback_cim = Release ohne DB-Updates, alte Config darf zurueck.
+    // Beides als Server-Datei: ueberlebt Prozesswechsel und Runner-Abbruch.
+    $holdFile = '{{deploy_path}}/.dep/maintenance.hold';
+    $cimFile = '{{deploy_path}}/.dep/rollback_cim';
+    run("rm -f {$cimFile}");
+    $before = run("$php updatedb:status 2>&1");
+    $pending = stripos($before, 'No database updates required') === false && stripos($before, 'keine Datenbank-Aktualisierungen') === false;
+    $heldBefore = test("[ -f {$holdFile} ]");
+    if ($pending) {
+        run("touch {$holdFile}");
+    }
     writeln('updb: ' . run("$php updatedb --yes --no-cache-clear 2>&1"));
     $status = run("$php updatedb:status 2>&1");
     writeln('updb-status: ' . $status);
@@ -267,6 +291,9 @@ task('drush:deploy', function () {
     if (stripos($status, 'No database updates required') === false && stripos($status, 'keine Datenbank-Aktualisierungen') === false) {
         throw new \RuntimeException("updatedb:status meldet offene Updates nach dem Lauf: $status");
     }
+    if ($pending && !$heldBefore) {
+        run("rm -f {$holdFile}");
+    }
     // ── Config-Import (Weg B, Experten-Audit 22.12.2026): KEIN Auto-Sync mehr.
     // VOR jedem Deploy muss `drush cex` auf PROD gelaufen und ins Repo committed
     // sein (Pre-Deploy-Schritt im RUNBOOK) — dann ist config/sync = DB-Stand und
@@ -274,17 +301,20 @@ task('drush:deploy', function () {
     // Import faehrt mit dem REPO-Stand fort (UI-Aenderung geht verloren wenn der
     // cex fehlt — deshalb ist er Pflichtschritt, kein Automatismus). Den harten
     // Abbruch bei Drift macht config:drift_check VOR dem Switch (Audit-Fund R2).
-    $preStatus = run("$php config:status 2>&1");
-    if (preg_match('/different|noch nie|nur in der datenbank|only in db|missing/i', (string) $preStatus)) {
+    if (config_status_drift($php) !== []) {
         writeln('::warning::config: Drift vor config:import erkannt — UI-Aenderungen wuerden mit dem Repo-Stand ueberschrieben. drush cex auf PROD ausfuehren + committen (RUNBOOK Pre-Deploy)! Import faehrt mit REPO-Stand fort.');
     }
+    if (!$pending) {
+        run("basename \"$(readlink -f {{deploy_path}}/current)\" > {$cimFile}");
+    }
     writeln('config:import: ' . run("$php config:import --yes 2>&1"));
-    $postStatus = run("$php config:status 2>&1");
-    writeln('config:post-status: ' . $postStatus);
+    $postList = config_status_drift($php);
+    $postStatus = $postList === null ? 'config:status nicht auswertbar' : implode(', ', array_keys($postList));
+    writeln('config:post-status: ' . ($postStatus === '' ? 'synchron' : $postStatus));
     // Assertion: nach dem Import muss Config synchron sein. Notaus per
     // DEPLOY_IGNORE_CONFIG_DRIFT=1 (z.B. bekannte Phanto-Driften durch
     // schema-fremde Felder, siehe Commit 7fb3c96) — wird prominent geloggt.
-    $postDrift = (bool) preg_match('/different|noch nie|nur in der datenbank|only in db|missing/i', $postStatus);
+    $postDrift = $postList !== [];
     if ($postDrift && getenv('DEPLOY_IGNORE_CONFIG_DRIFT') !== '1') {
         throw new \RuntimeException("config:status meldet nach config:import noch Abweichungen: $postStatus");
     }
@@ -318,6 +348,8 @@ task('probe:post', function () {
     $paths = [];
     $markers = [];
     $rules = [];
+    $public = [];
+    $real200 = 0;
     $lines = file($expectationsFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     foreach ($lines as $line) {
         $line = trim($line);
@@ -336,6 +368,11 @@ task('probe:post', function () {
                 throw new \RuntimeException("{$expectationsFile}: marker-Zeile ohne vorherige path-Zeile");
             }
             $markers[ $paths[count($paths)-1] ][] = trim($m[1]);
+            continue;
+        }
+        // Format: public /user/login (Beta-frei: auf allen Hubs zwingend 200)
+        if (preg_match('/^public\s+(.+)$/', $line, $m)) {
+            $public[trim($m[1])] = true;
             continue;
         }
         // Regel-Format: <hub-pattern>: <erlaubte Codes>
@@ -411,10 +448,11 @@ task('probe:post', function () {
                 writeln("Probe: transienter Fehler (HTTP {$code}) auf {$url}, Versuch {$attempt}/3");
                 sleep(3);
             }
-            if (!in_array($code, $allowedCodes, true)) {
+            $expected = isset($public[$path]) ? ['200'] : $allowedCodes;
+            if (!in_array($code, $expected, true)) {
                 throw new \RuntimeException(
                     "PROBE FEHLGESCHLAGEN: {$url} → HTTP {$code}"
-                    . " (erwartet: " . implode(',', $allowedCodes) . ", 3 Versuche)"
+                    . " (erwartet: " . implode(',', $expected) . ", 3 Versuche)"
                 );
             }
             // Content-Marker NUR bei HTTP 200: 403 = Beta-Gate (by Design),
@@ -428,12 +466,18 @@ task('probe:post', function () {
                         throw new \RuntimeException("CONTENT-MARKER FEHLT: {$url} → erwartet '{$marker}' im Body (HTTP {$code})");
                     }
                 }
+                $real200++;
                 writeln("Probe OK: {$url} → HTTP {$code} (Marker '" . implode("', '", $markers[$path]) . "')");
             }
             else {
                 writeln("Probe OK: {$url} → HTTP {$code} (Beta-Gate, kein Marker-Check)");
             }
         }
+    }
+    // P5: nur 403 beweist nichts — Mindestzahl echter 200er mit Marker.
+    $min200 = count($domains) * max(1, count($public));
+    if ($real200 < $min200) {
+        throw new \RuntimeException("PROBE FEHLGESCHLAGEN: nur {$real200} echte 200er mit Marker-Check, Minimum {$min200}.");
     }
     writeln("probe:post — alle Proben bestanden (" . count($domains) * count($paths) . " Checks).");
 })->desc('HTTP-Proben vom Runner aus');
@@ -538,6 +582,62 @@ function maintenance_off_verified(string $deployPath): void {
     writeln('::warning::maintenance:off NICHT verifiziert — Wartungsmodus manuell pruefen (drush state:set system.maintenance_mode 0)!');
 }
 
+/**
+ * config:status als JSON (P26); NULL = Antwort nicht auswertbar.
+ */
+function config_status_drift(string $php): ?array {
+    $drift = json_decode(trim(run("$php config:status --format=json")), true);
+    return is_array($drift) ? $drift : null;
+}
+
+/**
+ * P7: ohne DB-Updates die Config des zurueckgerollten Release importieren.
+ */
+function rollback_config_restore(string $deployPath, string $badRelease): void {
+    $marker = trim((string) run("cat {$deployPath}/.dep/rollback_cim 2>/dev/null || true"));
+    if ($marker !== $badRelease) {
+        writeln('::warning::Rollback: alte Config NICHT automatisch importiert (DB-Updates gelaufen oder Stand unbekannt) — Handgriff: deploy/RUNBOOK.md, Config nach Rollback.');
+        return;
+    }
+    $php = 'export PATH="$HOME/bin:$PATH" PHP_INI_SCAN_DIR="$HOME/.cl.selector:/opt/alt/php85/link/conf"; cd ' . $deployPath . '/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php';
+    try {
+        writeln('Rollback config:import: ' . run("$php config:import --yes 2>&1"));
+        run("$php cr 2>&1");
+    }
+    catch (\Throwable $e) {
+        writeln('::error::Rollback: config:import der alten Config fehlgeschlagen — Handgriff in deploy/RUNBOOK.md: ' . $e->getMessage());
+    }
+}
+
+/**
+ * P9: nach abgebrochenem updatedb bleibt der Wartungsmodus an (Alarm).
+ */
+function rollback_keep_maintenance(string $deployPath): bool {
+    if (!test("[ -f {$deployPath}/.dep/maintenance.hold ]")) {
+        return false;
+    }
+    run('export PATH="$HOME/bin:$PATH" PHP_INI_SCAN_DIR="$HOME/.cl.selector:/opt/alt/php85/link/conf"; cd ' . $deployPath . '/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php state:set system.maintenance_mode 1 || true');
+    writeln('::error::ALARM: updatedb abgebrochen — DB halb migriert. Wartungsmodus BLEIBT AN. Handeln: deploy/RUNBOOK.md, updatedb abgebrochen.');
+    return true;
+}
+
+/**
+ * P9: Proben nach dem Rollback; FALSE = Alarm.
+ */
+function rollback_probe(): bool {
+    if (!get('rollback_probe')) {
+        return true;
+    }
+    try {
+        invoke('probe:post');
+        return true;
+    }
+    catch (\Throwable $e) {
+        writeln('::error::ALARM: Proben NACH dem Rollback fehlgeschlagen: ' . $e->getMessage());
+        return false;
+    }
+}
+
 function audit_line(string $status): void {
     $path = get('deploy_path');
     $startFile = sys_get_temp_dir() . '/aeo_deploy_start';
@@ -563,6 +663,7 @@ task('audit:markstart', function () {
 before('deploy', 'audit:markstart');
 
 task('audit:log', function () {
+    run('rm -f ' . get('deploy_path') . '/.dep/maintenance.hold');
     audit_line('success');
 })->desc('P1.2: revisions.log-Zeile nach Erfolg');
 after('deploy:success', 'audit:log');
@@ -695,14 +796,21 @@ task('rollback', function () {
         run("export PATH=\"\$HOME/bin:\$PATH\" PHP_INI_SCAN_DIR=\"\$HOME/.cl.selector:/opt/alt/php85/link/conf\"; cd {$deployPath}/current && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php cr");
         writeln("Rollback: Cache rebuild abgeschlossen");
 
-        // Wartungsmodus AUS (mit Read-Back — kein stiller state:set wie frueher)
-        maintenance_off_verified($deployPath);
-        writeln("Rollback: Wartungsmodus AUS (maintenance_off_verified)");
+        $held = rollback_keep_maintenance($deployPath);
+        if (!$held) {
+            rollback_config_restore($deployPath, $currentRelease);
+            // Wartungsmodus AUS (mit Read-Back — kein stiller state:set wie frueher)
+            maintenance_off_verified($deployPath);
+            writeln("Rollback: Wartungsmodus AUS (maintenance_off_verified)");
+        }
     } finally {
         // Lock auf jeden Fall entfernen — auch bei Fehlschlag der drush-Aufrufe
         run("rm -f {$deployPath}/.dep/deploy.lock");
     }
     db_restore_hint();
+    if ($held || !rollback_probe()) {
+        throw new \RuntimeException('Rollback geschaltet, aber ALARM: ' . ($held ? 'Wartungsmodus bleibt an (updatedb abgebrochen).' : 'Proben fehlgeschlagen.'));
+    }
     writeln("Rollback abgeschlossen.");
 })->desc('Rollback: atomarer Switch auf voriges Release + Wartungsmodus');
 
@@ -746,13 +854,22 @@ task('deploy:failed', function () {
         } else {
             writeln("deploy:failed — KEIN voriges Release! Manuelles Runbook noetig.");
         }
+        $held = rollback_keep_maintenance($deployPath);
+        if ($previous && !$held) {
+            rollback_config_restore($deployPath, basename($releasePath));
+        }
         db_restore_hint();
     // Wartungsmodus AUS + READ-BACK (Vorfall 20.12.2026: im DB-Sturm scheiterte
     // das drush-Kommando, `|| true` verschluckte es still — der Wartungsmodus
     // blieb an und alle Hubs lieferten 503, obwohl der Failed-Pfad „gelaufen"
     // war. Jetzt wird der Zustand zurueckgelesen und notfalls 2x wiederholt.
-    maintenance_off_verified($deployPath);
+    if (!$held) {
+        maintenance_off_verified($deployPath);
+    }
         run("rm -f {$deployPath}/.dep/deploy.lock");
+        if ($previous && !$held) {
+            rollback_probe();
+        }
         // Audit-Status aus dem TATSAECHLICHEN Verlauf, nicht aus einem nie
         // gesetzten Default (Audit-Fund R9): Inline-Rollback gelaufen = 'rolled_back'.
         audit_line($previous ? 'rolled_back' : 'failed');
@@ -760,7 +877,10 @@ task('deploy:failed', function () {
     }
     // Sicherheitsnetz: Wartungsmodus AUS auf dem aktiven (alten) Release —
     // idempotent, falls maintenance:on lief, der Lauf aber vor deploy:success scheiterte.
-    maintenance_off_verified($deployPath);
+    // Ausnahme P9: maintenance.hold — DB halb migriert, Wartungsmodus bleibt an.
+    if (!rollback_keep_maintenance($deployPath)) {
+        maintenance_off_verified($deployPath);
+    }
         if (test("[ -d {$releasePath} ]")) {
         run("rm -rf {$releasePath}");
     writeln("deploy:failed — partielles Release entfernt: {$releasePath}");
