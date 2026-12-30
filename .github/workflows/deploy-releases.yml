@@ -124,28 +124,6 @@ jobs:
         run: echo "=== ENDE Build $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
 
       # ═════════════════════════════════════════════════════════
-      # Heartbeat (Hintergrund-Loop, alle 5 Min Telegram-Ping)
-      # PID in /tmp/heartbeat.pid → Cleanup-Schritt am Ende
-      # ═════════════════════════════════════════════════════════
-      - name: "START Heartbeat"
-        run: |
-          echo "=== START Heartbeat $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
-          (
-            while true; do
-              curl -s -m 10 "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-                -d "chat_id=${TELEGRAM_CHAT_ID}" \
-                -d "text=Deploy-Lauf aktiv: Run ${{ github.run_id }} — $(date -u '+%H:%M:%S')" \
-                || true
-              sleep 300
-            done
-          ) &
-          echo $! > /tmp/heartbeat.pid
-          echo "Heartbeat gestartet (PID=$(cat /tmp/heartbeat.pid))"
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-
-      # ═════════════════════════════════════════════════════════
       # SSH Setup (Key aus Secrets, SHA-Pin wie deploy.yml)
       # ═════════════════════════════════════════════════════════
       - name: Setup SSH Agent
@@ -225,15 +203,6 @@ jobs:
       # nach maintenance:off und bricht hart ab (inkl. Marker-Check).
       # ═════════════════════════════════════════════════════════
 
-      # ═════════════════════════════════════════════════════════
-      # Heartbeat Cleanup (immer, auch bei Fehlerlauf)
-      # ═════════════════════════════════════════════════════════
-      - name: "Heartbeat Cleanup"
+      - name: "ENDE Deploy-Run"
         if: always()
-        run: |
-          if [ -f /tmp/heartbeat.pid ]; then
-            PID=$(cat /tmp/heartbeat.pid)
-            kill "${PID}" 2>/dev/null || true
-            echo "Heartbeat beendet (PID=${PID})"
-          fi
-          echo "=== ENDE Deploy-Run $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
+        run: echo "=== ENDE Deploy-Run $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
