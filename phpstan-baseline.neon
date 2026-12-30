@@ -1195,6 +1195,18 @@ parameters:
 			path: web/modules/custom/aeo_challenges/aeo_challenges.install
 
 		-
+			message: '#^Parameter \#1 \$mode of method Drupal\\Core\\Database\\StatementInterface\:\:fetchAll\(\) expects Drupal\\Core\\Database\\Statement\\FetchAs\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
+			message: '#^Parameter \#4 \$storage_definition of method Drupal\\Core\\Entity\\EntityDefinitionUpdateManagerInterface\:\:installFieldStorageDefinition\(\) expects Drupal\\Core\\Field\\FieldStorageDefinitionInterface, Drupal\\Core\\Field\\FieldDefinitionInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.install
+
+		-
 			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
 			identifier: empty.notAllowed
 			count: 2
@@ -1293,6 +1305,12 @@ parameters:
 		-
 			message: '#^PHPDoc tag @var for variable \$user_item contains generic class Drupal\\Core\\Field\\Plugin\\Field\\FieldType\\EntityReferenceItem but does not specify its types\: T$#'
 			identifier: missingType.generics
+			count: 1
+			path: web/modules/custom/aeo_challenges/aeo_challenges.module
+
+		-
+			message: '#^Parameter \#1 \$submission of method Drupal\\aeo_challenges\\Service\\SubmissionFiles\:\:deleteAllFiles\(\) expects Drupal\\aeo_challenges\\Entity\\TeamSocialSubmission, Drupal\\Core\\Entity\\EntityInterface given\.$#'
+			identifier: argument.type
 			count: 1
 			path: web/modules/custom/aeo_challenges/aeo_challenges.module
 
@@ -1849,6 +1867,12 @@ parameters:
 			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionApproveForm.php
 
 		-
+			message: '#^Parameter \#4 \$id of method Drupal\\file\\FileUsage\\DatabaseFileUsageBackend\:\:add\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: web/modules/custom/aeo_challenges/src/Form/SocialSubmissionApproveForm.php
+
+		-
 			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'
 			identifier: arrayFilter.strict
 			count: 4
@@ -2332,6 +2356,12 @@ parameters:
 			message: '#^Function aeo_feedback_mail\(\) has parameter \$params with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
+			path: web/modules/custom/aeo_feedback/aeo_feedback.module
+
+		-
+			message: '#^Parameter \#2 \$value of method Drupal\\Core\\Entity\\Query\\QueryInterface\:\:condition\(\) expects array\|bool\|int\|string\|null, float given\.$#'
+			identifier: argument.type
+			count: 2
 			path: web/modules/custom/aeo_feedback/aeo_feedback.module
 
 		-
@@ -3644,6 +3674,12 @@ parameters:
 		-
 			message: '#^Only booleans are allowed in an if condition, string given\.$#'
 			identifier: if.condNotBoolean
+			count: 2
+			path: web/modules/custom/aeo_multihub/aeo_multihub.module
+
+		-
+			message: '#^Parameter \#2 \$group of method Drupal\\views\\Plugin\\views\\query\\QueryPluginBase\:\:setWhereGroup\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
 			count: 2
 			path: web/modules/custom/aeo_multihub/aeo_multihub.module
 

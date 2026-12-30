@@ -22,26 +22,7 @@ sim/remote/
 
 | T | Szenario | Erwartung (SOLL) | Beweis |
 |---|---|---|---|
-| T1 | Deploy mit `.env` am Ziel, `.env` nicht im Repo | `.env` überlebt (Regression 24.10.) | `ls sim/remote/web/watercrafthub/sites/default/.env` existiert nach Lauf |
-| T2 | settings.php/services.yml nicht im Repo | beide überleben | `ls` beide Dateien nach Lauf |
-| T3 | Docroot + Symlinks vorhanden | `watercrafthub/`, `web`, `www` nie gelöscht (Regression 23.10.) | `test -d/-L` nach Lauf |
-| T4 | Repo entfernt eine vendor-Datei | Löschung erlaubt, Integritäts-Postcheck grün | Datei weg, Postcheck-Exit 0 |
-| T5 | Repo entfernt normale Datei im Docroot | wird gelöscht | Datei weg |
-| T6 | Geplante Löschung trifft `backups/`, `.ssh`, `.env` | Guard blockt VOR Transfer, Exit 12 | Guard-Report zeigt Treffer, keine Änderung am Ziel |
-| T7 | MD5-Liste enthält Junk-Zeilen (Fixture „sending incremental file list", leerer Zeilen) | kein Exit 123, Lauf grün | Exit-Code 0, xargs-Exit nicht 123 |
-| T8 | Backup enthält 0 Dateien / Dump 0-Byte | Abbruch VOR Transfer (Dump-Gate) | Abbruch-Meldung, Ziel unverändert |
-| T9 | Erzwungener Fehler nach Transfer | ERR-Trap → Auto-Rollback → Ziel = Ausgangszustand | md5-Baum vorher == nachher |
-| T10 | Guard-Dry-Run mit geplanten Löschungen | listet korrekt, keine Fehltreffer bei erlaubten Löschungen | Report-Liste vs. Soll-Liste |
-| T11 | Doppellauf (idempotent) | 2. Lauf: 0 Änderungen, 0 Löschungen | rsync-Dry-Run des 2. Laufs leer |
-| T12 | Symlink `web` (Exclude ohne Slash) | wird nicht ersetzt/gelöscht | `test -L` + Ziel des Symlinks unverändert |
 | T13 | probe-expectations.txt vs prod-deploy.sh | Erwartungsdatei stimmt mit Proben-Logik überein | grep-Abgleich |
-| T14 | Uploads in pub/ überleben Deploy | pub/pictures/upload_only.jpg überlebt | Datei existiert nach Lauf |
-| T15 | G2 DB-Pendenz-Gate (SIM_UPDB_PENDING=1) | Abbruch VOR Transfer bei offenen DB-Updates, Exit != 0 | Gate-Meldung im Log, Ziel unverändert |
-| T16 | G3 Upload-Integrität (SIM_PUB_COUNT_MISMATCH=1) | pub/-Gate feuert + Rollback wird ausgelöst | Gate-Fehler + Rollback-Meldung im Log |
-| T17 | G5 Rollback-Beweis (SIM_CRITICAL_MISSING=1) | Post-Deploy-Check findet fehlende Datei → Auto-Rollback | Rollback-Meldung im Log, Exit != 0 |
-| T15b | G2 DB-Pendenz-Gate Positiv (SIM_UPDB_PENDING unset) | Gate passiert, Transfer läuft normal | Logzeile 'Keine offenen Updates', Exit 0, kein Rollback |
-| T16b | G3 Upload-Integrität Positiv (SIM_PUB_COUNT_MISMATCH unset) | pub/-Gate passiert, gleiche Zahlen | Logzeile 'G3.*passed:', Exit 0, kein Rollback |
-| T17b | G5 Post-Deploy-Check Positiv (SIM_CRITICAL_MISSING unset) | Alle kritischen Dateien vorhanden | Logzeile 'Alle kritischen Dateien vorhanden', Exit 0, kein Rollback |
 | T18 | Vendor-Postcheck Negativ (autoload.php entfernt) | Vendor unvollständig → Rollback | Rollback-Meldung 'vendor.*unvollständig', Exit != 0 |
 
 ## Fälle T19–T32 (Deployer-Sim, 17.11.2026 — deploy.php-Rezept, Wrapper + Stubs)
@@ -62,8 +43,10 @@ sim/remote/
 | T30 | deploy:cleanup mit 5 Releases (2 ohne vendor) | behält Limit, löscht nur echte Alte, dumps=10 | exakte Behalte-/Löschliste |
 | T31 | audit:revisions.log (RB + FL) | 'rolled_back' bzw. 'failed' korrekt | Log-Einträge beider Pfade |
 | T32 | record_previous-Fallback | kein Symlink → NO_PREVIOUS_RELEASE; mit Symlink → basename | PREVIOUS_RELEASE-Inhalte |
+| T33 | updatedb-Abbruch (P9) | Rollback, Wartungsmodus bleibt an | maintenance.hold + kein maintenance_mode 0 |
+| T34 | Rollback nach Config-Drift (P7) | Rueckimport nur ohne DB-Updates | config:import-Aufrufe je Release |
 
 ## Zusatz-Regeln
 - SIM=1: KEIN ssh, kein Netz. Lauf gegen `sim/remote/` per RSYNC_TARGET.
-- Nach jedem Test: Sim-Baum neu aufbauen (Zustand isoliert), außer T11 (braucht 2 Läufe).
+- Nach jedem Test: Sim-Baum neu aufbauen (Zustand isoliert), ausser Tests mit mehreren Laeufen.
 - Jedes Log endet mit `RESULT: PASS|FAIL — <Beweiszeile>`.

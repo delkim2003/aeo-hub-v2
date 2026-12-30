@@ -7,7 +7,7 @@ Kompakte Übersicht der Deploy-Pipeline-Gates. Stand 16.11.2026 (Pipeline-Audit)
 + atomarer `current`-Symlink via `mv -T` + `shared/`).
 **Deaktiviert:** `deploy/prod-deploy.sh` / `deploy/prod-rollback.sh` (Alt-Pipeline,
 rsync-in-place) — brechen ohne `SIM=1` hart ab, existieren nur noch als
-Simulator-Basis für die Test-Suite T1–T32.
+Simulator-Basis für die Tests T13 und T18.
 
 ## Gate-Übersicht (AKTIVE Pipeline)
 
@@ -24,16 +24,17 @@ Simulator-Basis für die Test-Suite T1–T32.
 | G9 | DB-Update-Assertion | Nach `updatedb` dürfen KEINE offenen Updates mehr vorliegen — abgebrochene/halbe Updates stoppen den Deploy | `deploy.php` (`drush:deploy`, `updatedb:status`-Assertion) | 16.11.2026 (Vorfall No-Op-Update) |
 | – | Watchdog-Diff | Neue Watchdog-Einträge (severity ≤ 3 = Emergency..Error, inkl. php-Typ) seit Deploy → Warning-Annotation (bewusst KEIN Rollback) | `deploy.php` (`watchdog:pre/post`) | – |
 
-## Alt-Pipeline-Simulator (T1–T32)
+## Sim-Suite (T13, T18-T34)
 
-Die Suite `deploy/sim/run_all.sh` testet weiterhin die Gates der deaktivierten
-Alt-Pipeline (nur mit `SIM=1` ausführbar): G2 DB-Pendenz (T15), G3 Upload-Integrität
-(T16), G5 kritische Dateien (T17), G6 Deletion-Guard (T6/T10), G7 Dump-Gate (T8),
-G8 ERR-Trap-Rollback (T9) — plus Idempotenz/Überlebenstests (T1–T5, T11–T14, T18).
-Alle SIM-Hooks sind per Default aus (`SIM_*` unset = Produktionsverhalten unverändert).
+`deploy/sim/run_all.sh` laeuft in `ci.yml` (Job "Deploy: Sim-Suite") und testet
+die aktive Pipeline (`deploy.php`), darunter Config-Rueckimport beim Rollback
+(P7, T34) und updatedb-Abbruch mit `maintenance.hold` (P9, T33). T13 prueft die
+Konsistenz der Proben-Erwartungen; T18 ist der letzte Test gegen
+`prod-deploy.sh` (Vendor-Postcheck, mit `SIM=1`). Die uebrigen Alt-Pipeline-Tests
+(T1-T12, T14-T17) wurden mit P34 entfernt.
 
-**Test-Nachweis:** Gesamte Suite muss grün sein (aktuell 35/35 (T1–T32, inkl. Deployer-Sim T19–T32)). Jeder Test loggt
-nach `deploy/sim/logs/T<N>.log` mit `RESULT: PASS|FAIL — <Beweis>`.
+**Test-Nachweis:** Gesamte Suite muss gruen sein. Jeder Test loggt nach
+`deploy/sim/logs/T<N>_<name>.log` mit `RESULT: PASS|FAIL — <Beweis>`.
 
 ## Konventionen
 

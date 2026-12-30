@@ -18,6 +18,12 @@ on:
 permissions:
   contents: read
 
+# P29: Abbruch ueberholter Laeufe NUR fuer PRs. Push/Dispatch/Call bekommen je
+# Lauf eine eigene Gruppe (sonst verwirft GitHub wartende master-Laeufe).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # ── Secrets-Scan (Gitleaks OSS, lizenzfrei fuer Privat-Repos; Update = URL+SHA256) ──
   secrets-scan:
@@ -94,15 +100,16 @@ jobs:
       # und unter -eo pipefail IMMER gruen — Audit-Fund A1, 16.11.2026).
       - name: PHP Lint (custom modules/themes + Deployer-Rezept)
         run: |
-          find web/modules/custom web/themes/custom deploy/deployer -type f -name '*.php' -print0 | xargs -0 -n1 php -l > /tmp/php-lint.log 2>&1 || true
+          find web/modules/custom web/themes/custom deploy/deployer -type f \( -name '*.php' -o -name '*.module' -o -name '*.install' -o -name '*.inc' -o -name '*.theme' \) -print0 | xargs -0 -n1 php -l > /tmp/php-lint.log 2>&1 || true
           if grep -v 'No syntax errors' /tmp/php-lint.log > /tmp/php-lint-findings.txt; then
             echo '::error::PHP-Lint-Funde:'; cat /tmp/php-lint-findings.txt; exit 1
           fi
           echo 'PHP Lint OK'
 
-      # PHPCS — Full-Scan Drupal-Standard (Altbestand ist sauber: 0 Errors)
+      # PHPCS — Full-Scan inkl. Tests, Standard wie AGENTS.md Verify 6 (0 Errors;
+      # Warnungen blockieren nicht).
       - name: PHPCS (Drupal + DrupalPractice)
-        run: vendor/bin/phpcs --standard=phpcs.xml.dist
+        run: vendor/bin/phpcs --standard=Drupal,DrupalPractice --extensions=php,module,inc,install,theme --runtime-set ignore_warnings_on_exit 1 web/modules/custom web/themes/custom
 
       # PHPStan
       - name: PHPStan Level 6
@@ -119,41 +126,64 @@ jobs:
         working-directory: web
         run: ../vendor/bin/psalm --no-cache
 
-      # PHPUnit Unit + Kernel
-      - name: PHPUnit Unit + Kernel
-        run: vendor/bin/phpunit --testsuite unit,kernel
-
-      # Deployer-Sim-Suite (R4-Fund G3): 35 Simulator-Tests gegen deploy.php —
-      # bisher lief die Suite nie automatisch, Deploy-Rezept-Aenderungen
-      # umgingen jede Pruefung. Laufzeit ~80s.
-      - name: Deployer Sim-Suite (deploy/sim)
-        run: |
-          composer install --working-dir=tools --no-interaction --no-progress
-          bash deploy/sim/run_all.sh
-
       # SAST-Reports (P1.4c): SARIF-Artifact + GitHub-Annotations.
       # Hinweis: upload-sarif in die Security-Tab braucht fuer Privat-Repos
       # GitHub Code Security ($30/Committer/Monat) — 0-Euro-Substitution:
       # SARIF als Workflow-Artifact + Annotations (beide Tools liefern Sichtbarkeit).
-      # Alle drei Schritte sind REINE Reporting-Schritte (if: always()) und duerfen
-      # einen gruenen Analyse-Lauf nicht durch Infra-Fehler (OOM, fehlende Datei)
-      # nachtraeglich rot machen (Audit-Fund A7) — continue-on-error.
+      # Alle drei Schritte sind REINE Reporting-Schritte (if: failure(), P28) und
+      # duerfen den Lauf nicht durch eigene Infra-Fehler (OOM, fehlende Datei)
+      # zusaetzlich rot machen (Audit-Fund A7) — continue-on-error.
       - name: Psalm SARIF-Report
-        if: always()
+        if: failure()
         continue-on-error: true
         working-directory: web
         run: ../vendor/bin/psalm --output-format=sarif --no-cache > psalm.sarif
       - name: PHPStan Annotations (github)
-        if: always()
+        if: failure()
         continue-on-error: true
         run: php vendor/phpstan/phpstan/phpstan.phar analyse --no-progress --memory-limit=1G --error-format=github
       - name: SARIF-Artifact hochladen
-        if: always()
+        if: failure()
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sast-sarif
           path: web/psalm.sarif
+          retention-days: 14
+
+  # ── Deployer Sim-Suite (P16: eigener Job) ──
+  sim:
+    name: "Deploy: Sim-Suite"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (SEC-003: SHA-Pin)
+        with:
+          persist-credentials: false
+
+      - name: PHP 8.5 + Composer
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2.41.0 (SEC-004: SHA-Pin)
+        with:
+          php-version: "8.5"
+          tools: composer
+          coverage: none
+
+      - name: Composer Cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 (SEC-005: SHA-Pin)
+        with:
+          path: vendor
+          key: composer-lock-${{ hashFiles('composer.lock') }}
+
+      - name: composer install
+        run: composer install --no-interaction --no-progress
+
+      # R4-Fund G3: Simulator-Tests gegen deploy.php, damit Aenderungen am
+      # Deploy-Rezept nicht ungeprueft durchgehen.
+      - name: Deployer Sim-Suite (deploy/sim)
+        run: |
+          composer install --working-dir=tools --no-interaction --no-progress
+          bash deploy/sim/run_all.sh
 
   # ── PHP-Version Matrix (Tests) ──
   matrix:

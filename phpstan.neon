@@ -63,6 +63,4 @@ parameters:
             identifier: unset.offset
         -
             identifier: classConstant.unused
-        -
-            identifier: argument.type
     reportUnmatchedIgnoredErrors: true
