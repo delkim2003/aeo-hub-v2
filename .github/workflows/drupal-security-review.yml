@@ -1,7 +1,7 @@
 # Drupal Security Review (Nightly, P1.6): drush security-review auf PROD
 # (das Modul ist fuer den Produktivbetrieb gedacht — Checks wie Dateirechte,
 # Header, Private-Files, Textformate = die "PHPStan-blinde Flecken").
-# Bericht = Job-Summary; Findings gesichtet nach dem Lauf. Alarmierung = roter
+# Job-Summary = nur Befund-Anzahl; Details auf PROD sichten (--store). Alarmierung = roter
 # Run bei Crash (Dashboard-only-Entscheidung 02.11.). Read-only-Zugriff auf PROD
 # (ausser --store = Modul-eigene Ergebnis-Tabelle, designed so).
 name: Drupal Security Review (Nightly)
@@ -40,6 +40,7 @@ jobs:
           chmod 600 ~/.ssh/known_hosts
 
       - name: drush security-review (PROD)
+        id: review
         run: |
           set +e
           ssh -o BatchMode=yes -o ConnectTimeout=20 ftp9715480@www94.world4you.com 'bash -s' > security-review.txt 2>&1 <<'EOF'
@@ -49,8 +50,9 @@ jobs:
           EOF
           EXIT=$?
           set -e
+          # Repo-Log und Summary sind sichtbar: NIE Befundtexte, Pfade oder
+          # User-Namen ausgeben, nur die Anzahl.
           echo "drush_exit=$EXIT"
-          head -60 security-review.txt
           # Exit-Code-Semantik laut Modul-Quelle (SecurityReviewCommands.php Z.186-195):
           # exit 0 = alle Checks bestanden, exit 1 = mindestens ein failed Check
           # = ANALYSE-ERGEBNIS, kein Crash. Crash = alles andere (2+ = PHP-Fatal,
@@ -58,23 +60,35 @@ jobs:
           # (R3-Fund W2: die fruehere Erkennung hing am Format-Muster '-----' —
           #  ein Format-Wechsel des Modules haette jeden Lauf als Crash gefaelscht.)
           if [ "$EXIT" -ge 2 ] || [ "$EXIT" = "255" ]; then
-            echo "::error::Security-Review: Crash (exit $EXIT) — ssh/php-Fehler, Bericht oben"
+            echo "::error::Security-Review: Crash (exit $EXIT) — ssh/php-Fehler, Ausgabe verworfen"
             exit "$EXIT"
           fi
           if ! grep -qiE 'failed|passed|success|error|check' security-review.txt; then
             echo "::error::Security-Review: keine Ergebnis-Substanz in der Ausgabe (exit $EXIT) — Modul-Lauf unklar"
             exit 1
           fi
-          echo "::notice::Security-Review: $(grep -c ' failed' security-review.txt || true) x 'failed' (exit $EXIT) — Bericht in Step-Summary sichten"
+          COUNT="$(grep -c ' failed' security-review.txt || true)"
+          # exit 1 ohne zaehlbaren Befund = Drush-Fehler, nicht "0 Befunde".
+          if [ "$EXIT" = "1" ] && [ "$COUNT" = "0" ]; then
+            echo "::error::Security-Review: exit 1 ohne zaehlbaren Befund — Modul-Lauf unklar"
+            exit 1
+          fi
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+          echo "::notice::Befunde: $COUNT, Details verworfen (exit $EXIT)"
           exit 0
 
       - name: Bericht in Step-Summary
         if: always()
+        env:
+          COUNT: ${{ steps.review.outputs.count }}
         run: |
+          rm -f security-review.txt
           {
             echo "## Drupal Security Review — $(date -u '+%Y-%m-%d %H:%M UTC')"
             echo
-            echo '```'
-            cat security-review.txt
-            echo '```'
+            if [ -n "$COUNT" ]; then
+              echo "Befunde: $COUNT, Details verworfen"
+            else
+              echo "Lauf fehlgeschlagen, keine Befund-Anzahl verfuegbar"
+            fi
           } >> "$GITHUB_STEP_SUMMARY"

@@ -37,7 +37,7 @@ jobs:
           persist-credentials: false
 
       - name: PHP 8.5 + Composer
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2 (SEC-004: SHA-Pin)
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2.41.0 (SEC-004: SHA-Pin)
         with:
           php-version: "8.5"
           tools: composer
@@ -48,11 +48,20 @@ jobs:
           set -o pipefail
           composer audit --locked 2>&1 | tee composer-audit.txt
 
+      # Deployer-Tooling hat einen eigenen Lock (tools/composer.lock).
+      - name: composer audit tools/ (Advisory-DB)
+        if: always()
+        run: |
+          set -o pipefail
+          composer audit --locked --working-dir=tools 2>&1 | tee composer-audit-tools.txt
+
       # Report archivieren (auch und gerade bei rotem Lauf) — R3-Fund W1:
       # nur im Live-Log waren die Advisory-Daten nach der Retention weg.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: composer-audit-report
-          path: composer-audit.txt
+          path: |
+            composer-audit.txt
+            composer-audit-tools.txt
           retention-days: 14

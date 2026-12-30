@@ -25,20 +25,30 @@ COMMIT="${2:?Git-Commit fehlt}"
 NOTE="${3:?Kurzbeschreibung fehlt}"
 
 # SSH-Ziel + Drush-Env (identisch zu deploy.php / gen_uli.sh)
+# Host-Key: kein Known-Hosts-File im Repo. Gilt das lokale ~/.ssh/known_hosts;
+# fehlt der Eintrag, bricht ssh ab (Key pruefen und einmalig eintragen).
 SSH_KEY="$HOME/.ssh/hermes_deploy_rsa"
 SSH_HOST="ftp9715480@www94.world4you.com"
 REMOTE_ROOT="/home/.sites/660/site9715480/web/_deploy/current"
 
 # NOTE: in Anfuehrungszeichen fuer remote, Leerzeichen erlaubt.
-ssh -i "$SSH_KEY" -o ConnectTimeout=15 -o StrictHostKeyChecking=no "$SSH_HOST" \
+# Ausgabe erst sammeln: ein ssh-/drush-Fehler bricht via set -e sichtbar ab.
+if ! OUT="$(ssh -i "$SSH_KEY" -o ConnectTimeout=15 -o StrictHostKeyChecking=yes "$SSH_HOST" \
   "export PATH=\"\$HOME/bin:\$PATH\" PHP_INI_SCAN_DIR=\"\$HOME/.cl.selector:/opt/alt/php85/link/conf\"; \
    cd $REMOTE_ROOT && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php adl:record \
      --patch=$PATCH --status=deployed --commit=$COMMIT --by=watercraftagent \
-     --note=\"$NOTE\" 2>&1" | grep -iE 'gespeichert|error|fail' || true
+     --note=\"$NOTE\" 2>&1")"; then
+  printf '%s\n' "$OUT" >&2
+  echo "FEHLER: adl:record auf PROD fehlgeschlagen." >&2
+  exit 1
+fi
+# Nur Anzeige-Filter: kein Treffer ist kein Fehler.
+printf '%s\n' "$OUT" | grep -iE 'gespeichert|error|fail' || true
 
 echo "Fertig. Read-Back:"
-ssh -i "$SSH_KEY" -o ConnectTimeout=15 -o StrictHostKeyChecking=no "$SSH_HOST" \
+OUT="$(ssh -i "$SSH_KEY" -o ConnectTimeout=15 -o StrictHostKeyChecking=yes "$SSH_HOST" \
   "export PATH=\"\$HOME/bin:\$PATH\" PHP_INI_SCAN_DIR=\"\$HOME/.cl.selector:/opt/alt/php85/link/conf\"; \
    cd $REMOTE_ROOT && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php sqlq \
-     \"SELECT patch_number, git_commit FROM aeo_deploy_log ORDER BY id DESC LIMIT 1\" 2>/dev/null" \
-  | grep -vE 'quantum|decrypt|openssh|upgraded|WARNING' || true
+     \"SELECT patch_number, git_commit FROM aeo_deploy_log ORDER BY id DESC LIMIT 1\"")"
+# stderr bleibt sichtbar; der Filter entfernt nur SSH-Hinweise aus stdout.
+printf '%s\n' "$OUT" | grep -vE 'quantum|decrypt|openssh|upgraded|WARNING' || true

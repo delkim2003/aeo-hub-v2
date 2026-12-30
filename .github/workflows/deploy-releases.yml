@@ -17,9 +17,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  # contents: write — fuer kuenftige Repo-Operationen (22.12.2026: Config-Auto-Sync
-  # entfernt, Weg B — Pre-Deploy-Schritt drush cex + manueller Commit ersetzt ihn).
-  contents: write
+  contents: read
   # G0 liest CI-Run-Status ueber die Actions-API (gh api .../actions/workflows/...)
   # — dafuer braucht der GITHUB_TOKEN 'actions: read'. Ohne diesen Scope failte
   # G0 closed (HTTP 403, Deploy-Abbruch) — bewiesen beim ersten Live-Lauf des
@@ -72,11 +70,7 @@ jobs:
       # ─────────────────────────────────────────────────────────
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # persist-credentials: true — bleibt fuer kuenftige Workflow-Pushes
-          # (22.12.2026: Config-Auto-Sync entfernt, Weg B — deploy.php pusht
-          # nichts mehr zurueck; Pre-Deploy drush cex + manueller Commit).
-          # Token job-gebunden, Scope contents:write (siehe permissions).
-          persist-credentials: true
+          persist-credentials: false
           # Patch-Metadaten brauchen die Historie (git diff gegen den letzten
           # Deploy-Lauf) — ohne fetch-depth: 0 existiert HEAD~1 nicht und der
           # Diff scheitert still (leere Metadaten, bewiesen Deploy 47062234261).
@@ -86,7 +80,7 @@ jobs:
       # PHP 8.5 Setup (SHA-Pin wie ci.yml)
       # ─────────────────────────────────────────────────────────
       - name: Setup PHP 8.5
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2.41.0
         with:
           php-version: '8.5'
           tools: composer
@@ -205,16 +199,12 @@ jobs:
           # Deploy-Lauf; Fallback letzter Commit, wenn kein Vorgaenger gefunden.
           PREV_SHA="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/deploy-releases.yml/runs?status=success&per_page=20" --jq ".workflow_runs[] | select(.head_sha != \"${GITHUB_SHA}\") | .head_sha" | head -1)"
           if [ -z "${PREV_SHA}" ]; then PREV_SHA="${GITHUB_SHA}~1"; fi
-          git fetch --no-tags --depth=100 origin "${PREV_SHA}" 2>/dev/null || PREV_SHA="${GITHUB_SHA}~1"
+          # Kein git fetch (keine Credentials): fetch-depth 0 hat die Historie.
+          git cat-file -e "${PREV_SHA}^{commit}" 2>/dev/null || PREV_SHA="${GITHUB_SHA}~1"
           echo "PATCH_FILES=$(git diff --name-only "${PREV_SHA}" "${GITHUB_SHA}" 2>/dev/null | head -50 | tr '\n' ' ')" >> "$GITHUB_ENV"
           echo "PATCH_NOTE=$(git log --oneline "${PREV_SHA}..${GITHUB_SHA}" 2>/dev/null | head -5 | tr '\n' ';' | cut -c1-200)" >> "$GITHUB_ENV"
 
       - name: "Deployer ausfuehren (dep deploy production, Zwei-Host)"
-        env:
-          # GH_TOKEN: der Config-Auto-Sync (deploy.php) dispatcht nach seinem Push
-          # eine CI per gh workflow run (workflow_dispatch), damit G0 den
-          # Auto-Commit nicht strukturell blockiert.
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           tools/vendor/bin/dep deploy production \
             -f deploy/deployer/deploy.php \
