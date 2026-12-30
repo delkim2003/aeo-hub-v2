@@ -17,8 +17,8 @@ Multi-Hub-Plattform für watercraft-fishing.com auf Basis von **Drupal 11** — 
 | Komponente | Technologie |
 |---|---|
 | CMS | Drupal 11.4.7 |
-| PHP | >= 8.3 (CLI), Composer 2 (Layout `drupal/recommended-project`: Code in `web/`, Dependencies im Projekt-Root) |
-| Datenbank | MySQL (`utf8mb4_unicode_ci`) — DEV: MySQL 8, PROD: MySQL 5.7 |
+| PHP | >= 8.3 (CLI), PROD: 8.5, Composer 2 (Layout `drupal/recommended-project`: Code in `web/`, Dependencies im Projekt-Root) |
+| Datenbank | MySQL (`utf8mb4_unicode_ci`) — DEV: MySQL 8, PROD: MariaDB 10.11 |
 | Theme | `web/themes/custom/aeo_theme` (Drupal SDC-Komponenten, Tailwind-Build aus `src/css`) |
 | KI | `ai`-Modul + OpenRouter — Schlüssel ausschließlich über ENV `OPENROUTER_API_KEY` (Key-Config zeigt nur die ENV-Referenz) |
 | Analytik | Matomo (DSGVO-konfiguriert), Klaro Consent |
@@ -85,15 +85,8 @@ Reports liegen in `audit/reports/<timestamp>/` und sind **gitignored** (können 
 
 ## Deployment (PROD)
 
-Jede Änderung läuft als nummerierter Patch (`PATCH-YYYY-MM-DD-NNN`) über die feste Prozedur:
-
-1. **Backup** der betroffenen Dateien auf PROD (`~/backups/aeo-hub-<PATCH>/code_pre.tar.gz`)
-2. Dateien übertragen (scp/rsync)
-3. **MD5-Abgleich BEIDER Seiten** (nur Remote ≠ Abgleich)
-4. `drush cr`
-5. **Readback + Render-Proben** (Betriebszustand, Beta-Gate 403, ggf. Klick-Delta)
-
-Rollback: Backup-Archiv zurückspielen + `drush cr`.
+Nur über die Release-Pipeline (`deploy-releases.yml` / `deploy/deploy_chain_full.sh`).
+Ablauf, Rollback und Checklisten: [`deploy/RUNBOOK.md`](deploy/RUNBOOK.md).
 
 ## Repository-Struktur
 

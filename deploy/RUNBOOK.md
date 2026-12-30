@@ -1,7 +1,9 @@
 # RUNBOOK — AEO Hub V2 (Capistrano-Pipeline)
 
 Operateur-Handbuch für die Release-Pipeline (`deploy-releases.yml` + `deploy/deployer/deploy.php`).
-Stand 22.12.2026 (Update für 11.5-Minor-Update-Vorbereitung).
+Stand 30.12.2026. **Einzige Quelle** für Deploy und Betrieb; `README.md` und
+`deploy/deployer/DEPLOYER.md` verweisen hierher.
+PROD: PHP-CLI 8.5 (`~/bin/php`), MariaDB 10.11.
 
 ## Pre-Deploy-Checkliste (VOR jedem Deploy)
 
@@ -31,6 +33,19 @@ Stand 22.12.2026 (Update für 11.5-Minor-Update-Vorbereitung).
 3. Ablauf im Lauf verfolgen: G1 SHA-Log → G0 CI-Gate → Build → rsync → `drush:deploy`
    (updb + Assertion + cim + cr) → `probe:post` → Cleanup. Grün = alle Proben bestanden.
 
+## Deploy per Kette (`deploy/deploy_chain_full.sh`)
+
+Dieselbe Pipeline, vom DEV-Server aus in einem Lauf: `bash deploy/deploy_chain_full.sh`
+(Repo-Pfad und SSH-Key sind im Skript fest eingetragen). Vorher committen; das Skript pusht selbst.
+
+1. `config:status` auf PROD muss „No differences“ melden (3 Versuche), sonst Abbruch vor dem Push.
+2. `git push`, dann auf den CI-Lauf dieses SHA warten (muss grün sein).
+3. `deploy-releases.yml` mit `confirm=deploy` starten und auf das Ergebnis warten
+   (Ablauf im Lauf: `deploy/deployer/deploy.php`).
+4. Live-Smoke auf `www`: `/teamer-anmeldung/` und `/user/login` = 200, `/teamer/challenges`
+   und `/teamer/credits` = 403.
+5. Watchdog-Fehler (severity <= 3) der letzten 30 Minuten: nur Warnung, kein Abbruch.
+
 ## Rollback
 
 - **Automatisch** (bei jedem Fehlschlag): `rollback`-Task schaltet atomar auf den
@@ -56,6 +71,9 @@ Stand 22.12.2026 (Update für 11.5-Minor-Update-Vorbereitung).
 | „SHARED-FILE(s) fehlen oder sind leer" | `shared/settings.php` / `services.yml` / `.env` fehlen | Dateien manuell in `~/web/_deploy/shared/…` anlegen (Betriebsdaten, nie aus dem Repo) |
 
 ## Manuelle Hotfixes in der Patch-Historie erfassen
+
+Ausnahmefall, kein Deploy-Weg: Deploys laufen nur ueber die Pipeline. Das naechste Release
+wird aus dem Repo gebaut, ein Hotfix muss also auch committet werden.
 
 `patch:record` laeuft NUR bei Pipeline-Deploys (`gh workflow run deploy-releases.yml`).
 Manuelle Hotfixes (scp direkt auf PROD) hinterlassen sonst **keine Spur** in
@@ -131,17 +149,19 @@ W=$(readlink -f ~/web/_deploy/current)
 
 - Erwartungen (Pfade, Content-Marker, Hub-Codes): `deploy/probe-expectations.txt` — **Single Source**.
   Änderungen dort wirken direkt auf `probe:post`; Konsistenz sichert `deploy/sim/tests/T13`.
-- Umfang: **6 Pfade × 4 Hubs = 24 Checks** (`/de /produkte /produkte/alle /llms.txt /robots.txt /sitemap.xml`).
+- Umfang: **9 `path`-Einträge × 4 Hubs = 36 Checks** (`/de` steht zweimal drin, dazu `/produkte
+  /produkte/alle /llms.txt /robots.txt /sitemap.xml /teamer-anmeldung/ /user/login`).
+- `/teamer-anmeldung/` und `/user/login` sind `public`: zwingend 200 auf allen Hubs. Insgesamt
+  mindestens 8 echte 200er mit Marker-Check, sonst schlägt die Probe fehl.
 - **Mehrere Marker pro Pfad** möglich (seit 22.12.2026) — alle müssen im Body vorkommen
   (z. B. `/de` → `<main` + `application/ld+json` = Content + JSON-LD-Generierung).
 - Proben laufen VOM RUNNER (GitHub) gegen PROD; 403 = Beta-Gate (by Design, anonym).
   Marker-Check nur bei HTTP 200. Transiente 000/5xx: 3 Versuche (Vorfall 26.11.).
 
-## Config-Auto-Sync (Vorfall 20.12.2026)
+## Config: kein Auto-Sync
 
-`drush:deploy` exportiert UI-Config-Drift automatisch nach `config/sync` und pusht ins Repo
-(`config:pre-cim-export` + `config:status`). CI wird per workflow_dispatch nachgezogen.
-→ Nach dem Deploy prüfen ob neue Commits im Repo liegen (Auto-Sync-Commits).
+Der Deploy exportiert und pusht **keine** Config (Auto-Sync entfernt am 22.12.2026).
+UI-Änderungen vor dem Deploy selbst exportieren und committen (Pre-Deploy-Checkliste, Schritt 0).
 
 ## Post-Deploy-Checks (nach grünem Lauf)
 

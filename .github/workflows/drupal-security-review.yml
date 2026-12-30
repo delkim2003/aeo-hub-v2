@@ -2,7 +2,8 @@
 # (das Modul ist fuer den Produktivbetrieb gedacht — Checks wie Dateirechte,
 # Header, Private-Files, Textformate = die "PHPStan-blinde Flecken").
 # Job-Summary = nur Befund-Anzahl; Details auf PROD sichten (--store). Alarmierung = roter
-# Run bei Crash (Dashboard-only-Entscheidung 02.11.). Read-only-Zugriff auf PROD
+# Run bei Crash oder wenn die Anzahl den Sollwert BASELINE ueberschreitet (P18).
+# Read-only-Zugriff auf PROD
 # (ausser --store = Modul-eigene Ergebnis-Tabelle, designed so).
 name: Drupal Security Review (Nightly)
 
@@ -41,6 +42,9 @@ jobs:
 
       - name: drush security-review (PROD)
         id: review
+        env:
+          # Sollwert: bekannte Befunde (Audit 30.12.2026). Sinkt die Zahl, hier nachziehen.
+          BASELINE: 6
         run: |
           set +e
           ssh -o BatchMode=yes -o ConnectTimeout=20 ftp9715480@www94.world4you.com 'bash -s' > security-review.txt 2>&1 <<'EOF'
@@ -74,7 +78,11 @@ jobs:
             exit 1
           fi
           echo "count=$COUNT" >> "$GITHUB_OUTPUT"
-          echo "::notice::Befunde: $COUNT, Details verworfen (exit $EXIT)"
+          echo "::notice::Befunde: $COUNT, Sollwert $BASELINE, Details verworfen (exit $EXIT)"
+          if [ "$COUNT" -gt "$BASELINE" ]; then
+            echo "::error::Security-Review: $COUNT Befunde, Sollwert $BASELINE ueberschritten - Details auf PROD sichten"
+            exit 1
+          fi
           exit 0
 
       - name: Bericht in Step-Summary

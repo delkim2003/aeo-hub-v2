@@ -1,6 +1,6 @@
 # RUNBOOK — Ernstfall AEO Hub V2
 
-Stand: 22.12.2026 (synchron zu deploy/RUNBOOK.md — bei Änderungen beide pflegen).
+Stand: 30.12.2026. Anhang mit Handbefehlen; fuehrend ist `deploy/RUNBOOK.md` (bei Widerspruch gilt dieses).
 Kurzanleitung mit konkreten Befehlen (inkl. CWD). Jeder Befehl ist copy-paste-fähig.
 Vor jedem Eingriff: aktiven Stand feststellen (§1).
 
@@ -23,9 +23,10 @@ IMMER erster Schritt. Merken/notieren für möglichen Rollback.
 
 ```bash
 ls -t ~/web/_deploy/releases | sed -n 2p
-   **BAD_RELEASE beachten:** eine `BAD_RELEASE`-Datei im Release-Root markiert es als
-   defekt (Auto-Rollback gesetzt) → ueberspringen (sed -n 3p usw.).
 ```
+
+**BAD_RELEASE beachten:** eine `BAD_RELEASE`-Datei im Release-Root markiert es als
+defekt (Auto-Rollback gesetzt) → ueberspringen (sed -n 3p usw.).
 
 ---
 
@@ -222,5 +223,5 @@ Danach Lauf erneut starten. Kein weiterer Eingriff noetig.
   Wartungsmodus auf. Nur Proben nach dem Lauf-Ende machen.
 - **DB-Dump vor JEDEM Switch** (Gate G7) — automatisch.
 - **Retention:** 3 Releases + 5 DB-Dumps (seit Quota-Vorfall 12.12.2026), alte werden automatisch geloescht.
-- **Proben:** 24 Checks nach jedem Lauf (4 Hubs × 6 Pfade, siehe `deploy/probe-expectations.txt`);
+- **Proben:** nach jedem Lauf, Umfang siehe `deploy/RUNBOOK.md` (Proben & Spezifikation);
   erst danach ist er gruen.
