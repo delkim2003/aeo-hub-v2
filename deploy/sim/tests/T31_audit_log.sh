@@ -32,6 +32,7 @@ mkdir -p "$SIM_DIR/logs"
 # Stub fuer Auto-Rollback-Befehle (BAD_RELEASE, symlink switch, cr, state:set)
 echo USED > "$HOME/php_stub_used"
 case "$*" in
+    *state:get*) echo 0; exit 0 ;;
     *state:set*|*cr*|*cache:rebuild*) echo "[SIM] success"; exit 0 ;;
     *) echo "[SIM-STUB] php $*"; exit 0 ;;
 esac
@@ -62,6 +63,7 @@ STUB
 #!/bin/bash
 echo USED > "$HOME/php_stub_used"
 case "$*" in
+    *state:get*) echo 0; exit 0 ;;
     *state:set*|*cr*|*cache:rebuild*) echo "[SIM] success"; exit 0 ;;
     *) echo "[SIM-STUB] php $*"; exit 0 ;;
 esac

@@ -330,6 +330,12 @@ task('drush:deploy', function () {
 // Läuft NACH drush:deploy, VOR maintenance:off.
 
 task('probe:post', function () {
+    // Nur die SIM setzt probe_stub: keine Netz-Aufrufe (CI erreicht PROD nicht).
+    if (get('probe_stub', false)) {
+        writeln('[SIM] probe:post uebersprungen/gestubbt');
+        return;
+    }
+
     $expectationsFile = 'deploy/probe-expectations.txt';
 
     if (!file_exists($expectationsFile)) {

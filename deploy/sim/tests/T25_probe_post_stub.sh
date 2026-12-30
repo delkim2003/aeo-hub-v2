@@ -93,7 +93,7 @@ EXPEOF
     # schreiben zum Opfer — 3 statt 4). Ausgabe fliesst in den Block-Stream.
     if ! ( cd "$DEP_PATH" && HOME="$DEP_PATH" PATH="$DEP_PATH/curlbin:$PATH" \
         "$DEP_BIN" probe:post -f "$WRAPPER" sim \
-        -o deploy_path="$DEP_PATH/web/_deploy" ) 2>&1; then
+        -o deploy_path="$DEP_PATH/web/_deploy" -o probe_stub=0 ) 2>&1; then
         echo 1 > "$DEP_PATH/dep_exit"
     fi
     echo "dep Exit: $(cat "$DEP_PATH/dep_exit")"

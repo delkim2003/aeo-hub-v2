@@ -13,10 +13,16 @@ namespace Deployer;
 
 require __DIR__ . '/../../deployer/deploy.php';
 
+// Deployer-Worker melden sich per HTTP beim Master auf localhost; dieser
+// Verkehr darf nie ueber einen Proxy laufen (externe Ziele bleiben betroffen).
+putenv('no_proxy=localhost,127.0.0.1');
+
 localhost('sim')
     ->set('hostname', 'localhost')
     ->set('remote_user', '')
     ->set('bin/php', '~/bin/php')
     // Kein Netz in der SIM, Stub-Dumps sind winzig.
     ->set('rollback_probe', false)
+    // T25 schaltet per -o probe_stub=0 zurueck (eigener curl-Stub).
+    ->set('probe_stub', true)
     ->set('dump_min_bytes', 1);

@@ -35,6 +35,7 @@ mkdir -p "$SIM_DIR/logs"
     cat > "$DEP_PATH/bin/php" << 'STUB'
 #!/bin/bash
 case "$*" in
+    *state:get*) echo 0; exit 0 ;;
     *state:set*) echo "[SIM] drush state:set -- success"; exit 0 ;;
     *cr*)        echo "[SIM] drush cr -- FAILED (SIM_CRASH_CR=1)" >&2; exit 1 ;;
     *sql:query*) echo "0"; exit 0 ;;

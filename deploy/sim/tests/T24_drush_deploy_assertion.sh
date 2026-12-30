@@ -43,6 +43,7 @@ fi
 if echo "$ARGS" | grep -q "config:status"; then echo "[]"; exit 0; fi
 if echo "$ARGS" | grep -q "config:import"; then echo "[SIM] config:import -- success"; exit 0; fi
 if echo "$ARGS" | grep -q "cr"; then echo "[SIM] drush cr -- success"; exit 0; fi
+if echo "$ARGS" | grep -q "state:get"; then echo "0"; exit 0; fi
 if echo "$ARGS" | grep -q "state:set"; then echo "[SIM] state:set -- success"; exit 0; fi
 if echo "$ARGS" | grep -q "sql:query"; then echo "0"; exit 0; fi
 echo "[SIM-STUB] php $*"; exit 0

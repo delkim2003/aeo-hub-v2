@@ -42,6 +42,7 @@ case "\$*" in
         fi
         echo "[SIM] state:set -- success"
         exit 0 ;;
+    *state:get*) echo 0; exit 0 ;;
     *updatedb:status*) echo "[success] No database updates required." >&2; exit 0 ;;
     *sqlq*) echo "0"; exit 0 ;;
     *) echo "[SIM-STUB] ok" >&2; exit 0 ;;
