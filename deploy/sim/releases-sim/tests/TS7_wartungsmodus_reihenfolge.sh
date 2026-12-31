@@ -87,6 +87,7 @@ mkdir -p "$SIM_DIR/logs"
     cat -n "$TRACE_FILE" | sed 's/^/    /'
 
     # Erwartete Reihenfolge
+    # shellcheck disable=SC2034 # dokumentiert die Soll-Reihenfolge
     EXPECTED_ORDER=(
         "vendor:postcheck"
         "maintenance:on"
@@ -154,7 +155,7 @@ mkdir -p "$SIM_DIR/logs"
     echo "$(date +%s) STEP: switch" >> "$TRACE_BAD"
     echo "$(date +%s) STEP: maintenance:on" >> "$TRACE_BAD"   # ZU SPÄT!
 
-    BAD_MARKERS=($(grep "STEP:" "$TRACE_BAD"))
+    mapfile -t BAD_MARKERS < <(grep "STEP:" "$TRACE_BAD")
     SW_IDX_BAD=$(printf '%s\n' "${BAD_MARKERS[@]}" | grep -n "switch" | head -1 | cut -d: -f1)
     MO_IDX_BAD=$(printf '%s\n' "${BAD_MARKERS[@]}" | grep -n "maintenance:on" | head -1 | cut -d: -f1)
 

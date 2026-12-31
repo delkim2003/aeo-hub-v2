@@ -80,11 +80,12 @@ mkdir -p "$SIM_DIR/logs"
         local releases_dir="$DEPLOY/releases"
 
         # Liste aller Releases MIT vendor/, sortiert nach Name (≈ Zeitstempel)
-        local complete_releases=($(for d in "$releases_dir"/*/; do
+        local complete_releases
+        mapfile -t complete_releases < <(for d in "$releases_dir"/*/; do
             if [ -d "${d}vendor" ]; then
                 basename "$d"
             fi
-        done | sort -r))
+        done | sort -r)
 
         echo "  Complete releases (with vendor/): ${complete_releases[*]}"
         echo "  Keeping last $keep"
@@ -96,7 +97,7 @@ mkdir -p "$SIM_DIR/logs"
             idx=$((idx + 1))
             if [ "$idx" -gt "$keep" ]; then
                 echo "  CLEANUP: Removing $rel (exceeds keep_releases=$keep)"
-                rm -rf "$releases_dir/$rel"
+                rm -rf "${releases_dir:?}/${rel:?}"
                 deleted=$((deleted + 1))
             else
                 echo "  KEEP: $rel"

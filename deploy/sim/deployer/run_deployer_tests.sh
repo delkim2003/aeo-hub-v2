@@ -40,7 +40,7 @@ for test_script in "$TESTS_DIR"/T19_*.sh "$TESTS_DIR"/T20_*.sh "$TESTS_DIR"/T21_
     if [ -f "$LOGFILE" ]; then
         result_line=$(grep "^RESULT:" "$LOGFILE" 2>/dev/null || echo "RESULT: FAIL — no RESULT line found")
         echo "   $result_line"
-        if echo "$result_line" | grep -q "^RESULT: PASS"; then
+        if grep -q "^RESULT: PASS" <<<"$result_line"; then
             PASSED=$((PASSED + 1))
             RESULTS+=("$tname: PASS")
         else

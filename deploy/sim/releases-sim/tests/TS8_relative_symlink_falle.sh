@@ -52,7 +52,7 @@ mkdir -p "$SIM_DIR/logs"
             echo "  OK: pub resolves to: $RESOLVED_PUB"
 
             # Sollte auf shared/ zeigen
-            if echo "$RESOLVED_PUB" | grep -q "shared/watercrafthub/pub"; then
+            if grep -q "shared/watercrafthub/pub" <<<"$RESOLVED_PUB"; then
                 echo "  OK: pub resolves to shared/watercrafthub/pub"
             else
                 echo "  FAIL: pub does not resolve to shared/ (got: $RESOLVED_PUB)"
@@ -116,7 +116,7 @@ mkdir -p "$SIM_DIR/logs"
         if RESOLVED_NEW=$(readlink -f "$NEW_PUB_LINK" 2>/dev/null); then
             echo "  pub resolves to: $RESOLVED_NEW"
 
-            if echo "$RESOLVED_NEW" | grep -q "shared/watercrafthub/pub"; then
+            if grep -q "shared/watercrafthub/pub" <<<"$RESOLVED_NEW"; then
                 echo "  OK: pub still resolves to shared/ after switch"
             else
                 echo "  FAIL: pub resolves to wrong path after switch: $RESOLVED_NEW"

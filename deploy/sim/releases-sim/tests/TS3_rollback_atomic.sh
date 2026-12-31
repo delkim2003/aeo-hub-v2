@@ -46,7 +46,7 @@ mkdir -p "$SIM_DIR/logs"
     fi
 
     # 3. Bestimme voriges Release (zweitneuestes in releases/)
-    PREV_RELEASE="releases/$(ls -1t "$DEPLOY/releases" | grep -v BAD_RELEASE | sed -n 2p)"
+    PREV_RELEASE="releases/$(ls -1t --ignore='*BAD_RELEASE*' "$DEPLOY/releases" | sed -n 2p)"
     echo "  Previous release: $PREV_RELEASE"
 
     # 4. Atomarer Rollback (Plan §12-2):

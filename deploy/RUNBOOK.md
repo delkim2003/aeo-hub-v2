@@ -145,6 +145,22 @@ W=$(readlink -f ~/web/_deploy/current)
 ~/bin/php "$W/vendor/drush/drush/drush.php" state:set system.maintenance_mode 0
 ```
 
+## Nightly/Plan-Laeufe
+
+GitHub startet `schedule`-Workflows nur nach Verfuegbarkeit, nicht puenktlich. Gemessen
+25.-31.12.2026: Start rund **7-9 Stunden nach** der Cron-Zeit.
+
+| Workflow | Cron (UTC) | Manuell ausloesen |
+|----------|-----------|-------------------|
+| `drupal-security-review.yml` | taeglich 03:33 | `gh workflow run drupal-security-review.yml` |
+| `dependency-audit.yml` | taeglich 04:17 | `gh workflow run dependency-audit.yml` |
+| `scorecard.yml` | montags 05:30 | `gh workflow run scorecard.yml` |
+
+- Ein am Morgen noch fehlender Lauf ist kein Fehler. Die Cron-Zeiten bleiben unveraendert.
+- Run-Watcher/Heartbeat sichtet die Laeufe regelmaessig; Stand selbst pruefen mit
+  `gh run list --event schedule --limit 10`.
+- Wird ein Ergebnis zu einer festen Zeit gebraucht, den Workflow manuell ausloesen.
+
 ## Proben & Spezifikation
 
 - Erwartungen (Pfade, Content-Marker, Hub-Codes): `deploy/probe-expectations.txt` — **Single Source**.

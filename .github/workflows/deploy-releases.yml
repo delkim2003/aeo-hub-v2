@@ -85,16 +85,7 @@ jobs:
           php-version: '8.5'
           tools: composer
 
-      # ─────────────────────────────────────────────────────────
-      # Composer Cache (SHA-Pin wie ci.yml)
-      # ─────────────────────────────────────────────────────────
-      - name: Composer Cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: vendor
-          key: composer-deploy-${{ hashFiles('composer.lock') }}
-          restore-keys: |
-            composer-deploy-
+      # P24: bewusst KEIN Cache - jedes Release baut vendor/ frisch aus composer.lock.
 
       # ═════════════════════════════════════════════════════════
       # BUILD Phase (NUR Composer + Static Checks)

@@ -166,6 +166,7 @@ log_step()  {
 }
 
 # Trockenlauf-Prüfung (true bei DRY_RUN, GUARD_TEST_MODE oder ERR_SIMULATE)
+# shellcheck disable=SC2120 # Argumente sind optional (Log-Text)
 dry_run() {
     if [ "$DRY_RUN" = "1" ] || [ "${GUARD_TEST_MODE:-0}" = "1" ] || [ "${ERR_SIMULATE:-0}" = "1" ]; then
         echo -e "  ${YELLOW}[DRY-RUN]${NC} $*"
@@ -301,6 +302,7 @@ curl_probe_body() {
 # Hinweis: vendor/ ist composer-verwaltet und darf ersetzt werden (Integrität wird
 # nach R1 per Post-Check erzwungen). Wasserzeichen der Plattform (www-/www94-Symlinks)
 # und das echte Docroot sind UNANTASTBAR (Vorfall 23.10.2026).
+# shellcheck disable=SC2034 # per Name an run_deletion_guard uebergeben
 PROTECTED_PATHS_R1=(
     "watercrafthub"
     "web"
@@ -314,6 +316,7 @@ PROTECTED_PATHS_R1=(
     "stats"
 )
 
+# shellcheck disable=SC2034 # per Name an run_deletion_guard uebergeben
 PROTECTED_PATHS_R2=(
     "../vendor"
     "../composer.json"
@@ -452,7 +455,6 @@ generate_md5_list() {
     local cmd_name="$3"         # NAME der Kommando-Array-Variable (E1-F05, kein eval)
     local -n dry_run_cmd="$cmd_name"
     local output_file="$4"     # Wohin die Dateiliste schreiben
-    local relative_base="$5"   # Basis für relative Pfade (für remote Liste)
 
     log_info "[MD5 $label] Generiere Dateiliste aus Dry-Run..."
 
@@ -708,7 +710,7 @@ log_step "G2 DB-Pendenz-Gate: Prüfe offene DB-Updates"
 UPDB_OUTPUT=$(run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php updatedb:status 2>&1" || true)
 echo "$UPDB_OUTPUT"
 
-if ! echo "$UPDB_OUTPUT" | grep -qi 'No database updates required'; then
+if ! grep -qi 'No database updates required' <<<"$UPDB_OUTPUT"; then
     log_error "╔══════════════════════════════════════════════════════════════╗"
     log_error "║  G2 DB-PENDENZ-GATE: Offene DB-Updates!                     ║"
     log_error "║  Offene DB-Updates müssen VOR dem Deploy einzeln erledigt   ║"
@@ -760,6 +762,7 @@ else
             DB_DUMP_OK=1
         elif run_ssh "cd ~/web && ~/bin/php vendor/drush/drush/drush.php sql:dump --result-file=$BACKUP_BASE/$BACKUP_DIR/db_dump.sql 2>&1"; then
             log_info "DB-Dump erfolgreich: $BACKUP_BASE/$BACKUP_DIR/db_dump.sql"
+            # shellcheck disable=SC2034 # reiner Zustandsmarker, derzeit nicht ausgewertet
             DB_DUMP_OK=1
         else
             log_warn "drush sql:dump fehlgeschlagen"
@@ -832,6 +835,7 @@ log_step "Schritt 2: DELETION-GUARD (Dry-Run-Analyse VOR Transfers)"
 # --- R1 Guard ---
 # E1-F05 (Audit 25.10.): Arrays statt eval-faehiger Kommando-Strings — kein Shell-eval
 # mehr noetig; Pfade mit Sonderzeichen koennen das Kommando nicht mehr sprengen.
+# shellcheck disable=SC2034 # per Nameref (local -n) gelesen
 R1_DRY_CMD=(rsync -avn --delete
     --exclude=web
     --exclude=watercrafthub
@@ -843,6 +847,7 @@ R1_DRY_CMD=(rsync -avn --delete
 run_deletion_guard "R1" "$DEPLOY_PATH" R1_DRY_CMD "PROTECTED_PATHS_R1"
 
 # --- R2 Guard ---
+# shellcheck disable=SC2034 # per Nameref (local -n) gelesen
 R2_DRY_CMD=(rsync -avn --delete
     --exclude-from="$EXCLUDE_DOCROOT_FILE"
     --out-format=%n
@@ -862,6 +867,7 @@ MD5_R1_SKIP=0
 MD5_R2_SKIP=0
 
 # R1: Dry-Run für Dateiliste (Repo-Root → ~/web, selbe Excludes wie R1-Transfer)
+# shellcheck disable=SC2034 # per Nameref (local -n) gelesen
 R1_LIST_DRY_CMD=(rsync -avn
     --exclude=web
     --exclude=watercrafthub
@@ -879,6 +885,7 @@ R1_FILE_COUNT=$(wc -l < "$FILELIST_R1" 2>/dev/null | tr -d ' ' || echo "0")
 log_info "[MD5 R1] $R1_FILE_COUNT Dateien in R1-Liste"
 
 # R2: Dry-Run für Dateiliste (Repo web/ → ~/web/watercrafthub)
+# shellcheck disable=SC2034 # per Nameref (local -n) gelesen
 R2_LIST_DRY_CMD=(rsync -avn
     --exclude-from="$EXCLUDE_DOCROOT_FILE"
     --out-format=%n
@@ -1183,7 +1190,7 @@ else
         log_warn "POST-DEPLOY-BOOTSTRAP: SSH-Aufruf fehlgeschlagen (Verbindungsproblem?) — Auswertung unten bleibt fail-safe"
     fi
     echo "$BOOTSTRAP_POST"
-    if ! echo "$BOOTSTRAP_POST" | grep -qi 'Successful'; then
+    if ! grep -qi 'Successful' <<<"$BOOTSTRAP_POST"; then
         log_error "POST-DEPLOY-BOOTSTRAP: Drupal Bootstrap NICHT erfolgreich!"
         do_rollback "POST-DEPLOY-BOOTSTRAP: Bootstrap nicht erfolgreich"
     fi
@@ -1224,7 +1231,7 @@ else
         done
         echo "$BOOTSTRAP_OUT"
 
-        if ! echo "$BOOTSTRAP_OUT" | grep -qi 'Successful'; then
+        if ! grep -qi 'Successful' <<<"$BOOTSTRAP_OUT"; then
             log_error "Drupal Bootstrap fehlgeschlagen (erwartet: 'Successful')"
             do_rollback "Drupal Bootstrap nicht erfolgreich"
         fi
@@ -1279,7 +1286,7 @@ for hub in "${HUBS[@]}"; do
         CONTENT_CHECK="SKIPPED"
         if [ "$path" = "/de" ] && [ "$HTTP_CODE" = "200" ]; then
             BODY=$(curl_probe_body "$URL" "$JAR_PATH")
-            if echo "$BODY" | grep -qi "$CONTENT_MARKER"; then
+            if grep -qi "$CONTENT_MARKER" <<<"$BODY"; then
                 CONTENT_CHECK="OK"
             else
                 CONTENT_CHECK="FAIL (Marker '$CONTENT_MARKER' fehlt → White-Screen?)"

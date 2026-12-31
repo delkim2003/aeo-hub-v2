@@ -50,8 +50,9 @@ STUB
     set +e
     HOME="$DEP_PATH/rb" "$DEP_BIN" deploy:failed -f "$WRAPPER" sim \
         -o deploy_path="$DEP_PATH/rb/web/_deploy" 2>&1
-    echo "RB_EXIT=$?"
-    echo "$?" > "$DEP_PATH/t31_rb_exit"
+    rc=$?
+    echo "RB_EXIT=$rc"
+    echo "$rc" > "$DEP_PATH/t31_rb_exit"
     set -e
 
     # ─── SCENARIO 2: failed (current==release, KEIN PREVIOUS_RELEASE) ─────────
@@ -81,8 +82,9 @@ STUB
     set +e
     HOME="$DEP_PATH/fl" "$DEP_BIN" deploy:failed -f "$WRAPPER" sim \
         -o deploy_path="$DEP_PATH/fl/web/_deploy" 2>&1
-    echo "FL_EXIT=$?"
-    echo "$?" > "$DEP_PATH/t31_fl_exit"
+    rc=$?
+    echo "FL_EXIT=$rc"
+    echo "$rc" > "$DEP_PATH/t31_fl_exit"
     set -e
 
     echo "--- RB revisions.log ---"

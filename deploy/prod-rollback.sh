@@ -49,7 +49,6 @@ fi
 # ---------------------------------------------------------------------------
 # Konfiguration
 # ---------------------------------------------------------------------------
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 DEPLOY_HOST="${DEPLOY_HOST:-}"
 DEPLOY_USER="${DEPLOY_USER:-}"
@@ -85,6 +84,7 @@ log_warn()  { echo -e "${YELLOW}[WARN]${NC}  $*"; }
 log_error() { echo -e "${RED}[ERROR]${NC} $*"; }
 log_step()  { echo -e "\n${BLUE}=== $* ===${NC}"; }
 
+# shellcheck disable=SC2120 # Argumente sind optional (Log-Text)
 dry_run() {
     if [ "$DRY_RUN" = "1" ]; then
         echo -e "  ${YELLOW}[DRY-RUN]${NC} $*"
@@ -290,7 +290,7 @@ for hub in "${HUBS[@]}"; do
         CONTENT_CHECK="SKIPPED"
         if [ "$path" = "/de" ] && [ "$HTTP_CODE" = "200" ]; then
             BODY=$(curl_probe_body "$URL" "$JAR_PATH")
-            if echo "$BODY" | grep -qi "$CONTENT_MARKER"; then
+            if grep -qi "$CONTENT_MARKER" <<<"$BODY"; then
                 CONTENT_CHECK="OK"
             else
                 CONTENT_CHECK="FAIL"

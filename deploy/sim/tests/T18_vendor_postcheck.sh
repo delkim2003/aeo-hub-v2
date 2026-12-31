@@ -41,6 +41,7 @@ mkdir -p "$SIM_DIR/logs"
     echo "SABOTAGE: vendor/autoload.php aus Source + Target entfernt — Vendor-Postcheck muss scheitern"
 
     DEPLOY_EXIT=0
+    # shellcheck disable=SC2097,SC2098 # SIM_PATH ist bereits gesetzt, Wert identisch
     PATH="$SIM_PATH/bin:$PATH" \
         SIM=1 SIM_PATH="$SIM_PATH" BACKUP_MIN_FILES=1 \
         bash "$SRC_DIR/deploy/prod-deploy.sh" 2>&1 || DEPLOY_EXIT=$?

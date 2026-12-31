@@ -68,7 +68,7 @@ mkdir -p "$SIM_DIR/logs"
     if [ -L "$SIM_PATH/web/watercrafthub" ]; then
         RESOLVED=$(readlink -f "$SIM_PATH/web/watercrafthub")
         echo "  Docroot resolves to: $RESOLVED"
-        if echo "$RESOLVED" | grep -q "20261026_1000"; then
+        if grep -q "20261026_1000" <<<"$RESOLVED"; then
             echo "  OK: docroot resolves through to new release"
         else
             echo "  FAIL: docroot does not resolve to new release"
@@ -79,7 +79,7 @@ mkdir -p "$SIM_DIR/logs"
     # Prüfe: v2-Content ist sichtbar (index.php-Inhalt)
     INDEX_CONTENT=$(cat "$DEPLOY/current/watercrafthub/index.php")
     echo "  index.php content: $INDEX_CONTENT"
-    if echo "$INDEX_CONTENT" | grep -q "v2"; then
+    if grep -q "v2" <<<"$INDEX_CONTENT"; then
         echo "  OK: v2 content is visible via current symlink"
     else
         echo "  FAIL: expected v2 content, got: $INDEX_CONTENT"

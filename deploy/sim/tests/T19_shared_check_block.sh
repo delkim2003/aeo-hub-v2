@@ -33,7 +33,7 @@ mkdir -p "$SIM_DIR/logs"
     # F6: nicht nur Exit != 0 — die Meldung muss die LEERE Datei benennen,
     # sonst waere auch ein ganz anderer Fehler (Pfad/Rechte) durchgelaufen.
     NEG_REASON=0
-    echo "$NEG_OUT" | grep -q "\.env" && NEG_REASON=1
+    grep -q "\.env" <<<"$NEG_OUT" && NEG_REASON=1
     NEG_PASS=0
     if [ "$DEPLOY_EXIT" != "0" ] && [ "$NEG_REASON" = "1" ]; then
         # Blockiert wie erwartet

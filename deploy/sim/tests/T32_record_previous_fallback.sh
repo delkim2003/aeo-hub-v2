@@ -39,8 +39,9 @@ mkdir -p "$SIM_DIR/logs"
     set +e
     HOME="$NOLINK" "$DEP_BIN" deploy:record_previous -f "$WRAPPER" sim \
         -o deploy_path="$NOLINK/web/_deploy" 2>&1
-    echo "NL_EXIT=$?"
-    echo "$?" > "$DEP_PATH/t32_nl_exit"
+    rc=$?
+    echo "NL_EXIT=$rc"
+    echo "$rc" > "$DEP_PATH/t32_nl_exit"
     set -e
     PREV=$(cat "$NOLINK/web/_deploy/PREVIOUS_RELEASE" 2>/dev/null || echo "MISSING")
     echo "NL_PREV=$PREV"
@@ -61,8 +62,9 @@ mkdir -p "$SIM_DIR/logs"
     set +e
     HOME="$LINKOK" "$DEP_BIN" deploy:record_previous -f "$WRAPPER" sim \
         -o deploy_path="$LINKOK/web/_deploy" 2>&1
-    echo "LK_EXIT=$?"
-    echo "$?" > "$DEP_PATH/t32_lk_exit"
+    rc=$?
+    echo "LK_EXIT=$rc"
+    echo "$rc" > "$DEP_PATH/t32_lk_exit"
     set -e
     PREV2=$(cat "$LINKOK/web/_deploy/PREVIOUS_RELEASE" 2>/dev/null || echo "MISSING")
     echo "LK_PREV=$PREV2"

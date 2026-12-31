@@ -18,7 +18,6 @@ set -euo pipefail
 
 SIM_PATH="${SIM_PATH:-/tmp/aeo-releases-sim-$$}"
 FIXTURE_BASE="${FIXTURE_BASE:-/tmp/aeo-releases-fixture-$$}"
-SIM_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # ── Konfigurierbare Schwellwerte ──────────────────────────────────────────
 KEEP_RELEASES="${KEEP_RELEASES:-5}"

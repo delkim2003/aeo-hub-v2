@@ -48,7 +48,7 @@ mkdir -p "$SIM_DIR/logs"
     fi
 
     # Prüfe: Kein composer-Aufruf im Output
-    if echo "$VENDOR_OUT" | grep -qE "(composer install|composer update|composer\.phar)"; then
+    if grep -qE "(composer install|composer update|composer\.phar)" <<<"$VENDOR_OUT"; then
         echo "  FAIL: vendors_noop output contains composer invocation — should not invoke composer"
         FAILS=$((FAILS + 1))
     else
@@ -86,7 +86,7 @@ mkdir -p "$SIM_DIR/logs"
         echo "  WARN: composer IS available on this system (unusual for W4Y sim)"
         # Immer noch: vendors_noop sollte composer nicht aufrufen
         COMPOSER_TRACE=$(vendors_noop 2>&1)
-        if echo "$COMPOSER_TRACE" | grep -qE "(composer install|composer update|composer\.phar)"; then
+        if grep -qE "(composer install|composer update|composer\.phar)" <<<"$COMPOSER_TRACE"; then
             echo "  FAIL: vendors_noop called composer despite being no-op"
             FAILS=$((FAILS + 1))
         else
@@ -110,7 +110,7 @@ mkdir -p "$SIM_DIR/logs"
     # Simuliere, was passieren würde, wenn jemand versehentlich composer aufruft
     # (Überprüfung: kein composer install im vendors-Pfad)
     COMPOSER_FAKE_OUTPUT="composer install would modify vendor/"
-    if echo "$COMPOSER_FAKE_OUTPUT" | grep -q "composer install"; then
+    if grep -q "composer install" <<<"$COMPOSER_FAKE_OUTPUT"; then
         echo "  OK: detection: 'composer install' pattern is recognizable"
     fi
     echo "  OK: no actual composer invocation performed (sim-only)"

@@ -23,7 +23,7 @@ cp "$HOME/bin/maintenance-watchdog.sh" "$HOME/bin/maintenance-watchdog.sh.bak.$(
 chmod 700 "$HOME/bin/maintenance-watchdog.sh"
 
 # Idempotente Crontab-Zeile (kein Duplikat bei Re-Run)
-if crontab -l 2>/dev/null | grep -q 'maintenance-watchdog.sh'; then
+if grep -q 'maintenance-watchdog.sh' < <(crontab -l 2>/dev/null); then
   echo "crontab-Zeile existiert bereits"
 else
   ( crontab -l 2>/dev/null; echo '*/5 * * * * $HOME/bin/maintenance-watchdog.sh >> $HOME/logs/maintenance-watchdog.log 2>&1' ) | crontab -

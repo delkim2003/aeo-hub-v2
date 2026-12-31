@@ -47,7 +47,7 @@ for test_script in "$TESTS_DIR"/TS*.sh; do
     if [ -f "$LOGFILE" ]; then
         result_line=$(grep -E "^(TESTE: PASS|TESTE: FAIL)" "$LOGFILE" 2>/dev/null | tail -1 || echo "TESTE: FAIL — no RESULT line found")
         echo "   $result_line"
-        if echo "$result_line" | grep -q "^TESTE: PASS"; then
+        if grep -q "^TESTE: PASS" <<<"$result_line"; then
             PASSED=$((PASSED + 1))
             RESULTS+=("$tname: PASS")
         else
