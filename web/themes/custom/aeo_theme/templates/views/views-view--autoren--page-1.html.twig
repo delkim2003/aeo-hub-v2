@@ -4,9 +4,9 @@
   Layout-Baseline (.autoren-overview) kommt aus global-styling/dist/style.css.
 #}
 <div class="autoren-overview" {{ attributes }}>
-  {% include 'aeo_theme:blog-header' with {
+  {{ include('aeo_theme:blog-header', {
     title: 'AUTOREN'|t,
-  } only %}
+  }, false) }}{##}
   <main class="autoren-overview__main">
     <div class="autoren-overview__grid">
       {{ rows }}

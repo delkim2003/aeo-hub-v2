@@ -23,7 +23,7 @@
       {% if cell.empty %}
         <div class="teamer-termine-grid-cell empty"></div>
       {% else %}
-        <div class="teamer-termine-grid-cell{{ cell.is_today ? ' today' : ''}}">
+        <div class="teamer-termine-grid-cell{{ cell.is_today ? ' today' : '' }}">
           <span class="teamer-termine-grid-day">{{ cell.day }}</span>
           {% for dot in cell.dots %}
             <span class="teamer-termine-grid-dot typ-{{ dot.typ }}"></span>
@@ -63,4 +63,4 @@
       </div>
     </div>
   {% endfor %}
-</div>
+</div>{##}

@@ -31,6 +31,8 @@ berichte-content/
 /*.png
 /*.html
 /*.json
+!/package.json
+!/package-lock.json
 /*.yml
 /.build-*
 /.run-*

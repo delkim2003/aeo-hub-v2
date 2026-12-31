@@ -17,7 +17,7 @@
   <main class="produktbereiche-overview__main">
     <div class="produktbereiche-overview__list">
       {% for card in area_cards|default([]) %}
-        {% include 'aeo_theme:product-area-card' with {
+        {{ include('aeo_theme:product-area-card', {
           kicker: card.kicker|default(''),
           title: card.title,
           description: card.description|default(''),
@@ -28,7 +28,7 @@
           link_label: card.link_label|default('ZUM HUB →'),
           cta_style: card.cta_style|default('primary'),
           reversed: loop.index0 is odd,
-        } only %}
+        }, false) }}{##}
       {% endfor %}
     </div>
 
@@ -39,4 +39,4 @@
       <a class="produktbereiche-overview__closing-link" href="{{ closing_link_url|default('/produkte') }}">{{ closing_link_label|default('Alle Produktwelten im Überblick ansehen') }} <span aria-hidden="true">→</span></a>
     </section>
   </main>
-</div>
+</div>{##}

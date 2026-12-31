@@ -11,9 +11,9 @@
 {% set is_full = elements['#view_mode']|default('full') == 'full' %}
 
 <article {{ attributes.addClass('faq-node') }}>
-  {% include 'aeo_theme:faq-item' with {
+  {{ include('aeo_theme:faq-item', {
     question: faq_question,
     answer: faq_answer,
     heading_tag: is_full ? 'h1' : 'span',
-  } only %}
+  }, false) }}{##}
 </article>

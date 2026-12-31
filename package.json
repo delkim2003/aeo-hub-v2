@@ -1,0 +1,11 @@
+{
+  "name": "aeo-hub-v2-tooling",
+  "private": true,
+  "description": "Nur Dev-Tooling (JS-Lint). Keine Runtime-Abhaengigkeiten.",
+  "scripts": {
+    "lint:js": "eslint"
+  },
+  "devDependencies": {
+    "eslint": "10.17.0"
+  }
+}

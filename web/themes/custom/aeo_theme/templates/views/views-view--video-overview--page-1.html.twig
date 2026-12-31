@@ -4,9 +4,9 @@
   Layout-Baseline (.video-overview) kommt aus global-styling/dist/style.css.
 #}
 <div class="video-overview" {{ attributes }}>
-  {% include 'aeo_theme:blog-header' with {
+  {{ include('aeo_theme:blog-header', {
     title: 'VIDEOS'|t,
-  } only %}
+  }, false) }}{##}
   <main class="video-overview__main">
     <div class="video-overview__grid">
       {{ rows }}

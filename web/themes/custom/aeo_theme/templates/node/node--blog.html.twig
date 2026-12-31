@@ -3,7 +3,7 @@
   Nur die article-SDC einbinden — Props kommen aus
   aeo_theme_preprocess_node__blog (aeo_theme.theme).
 #}
-{% include 'aeo_theme:article' with {
+{{ include('aeo_theme:article', {
   breadcrumb: breadcrumb|default(''),
   category: category|default(''),
   date: date|default(''),
@@ -26,4 +26,4 @@
   cta_url: '/produkte',
   related_title: 'Weitere Beiträge',
   related_items: related_items|default([]),
-} only %}
+}, false) }}{##}

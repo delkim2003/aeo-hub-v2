@@ -11,9 +11,9 @@
   {% endif %}
 {% endfor %}
 
-{% include 'aeo_theme:instagram-section' with {
+{{ include('aeo_theme:instagram-section', {
   title: content.field_instagram_title|render|striptags|trim,
   subtitle: content.field_instagram_subtitle|render|striptags|trim,
   handle_url: content.field_instagram_handle_url[0]['#url']|default(''),
   items: items,
-} only %}
+}, false) }}{##}

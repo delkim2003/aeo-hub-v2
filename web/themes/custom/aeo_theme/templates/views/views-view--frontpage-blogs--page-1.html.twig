@@ -6,10 +6,10 @@
   Layout-Baseline (.blog-overview) kommt aus global-styling/dist/style.css.
 #}
 <div class="blog-overview" {{ attributes }}>
-  {% include 'aeo_theme:blog-header' with {
+  {{ include('aeo_theme:blog-header', {
     title: 'BLOG',
     chips: blog_filter_chips,
-  } only %}
+  }, false) }}{##}
   <main class="blog-overview__main">
     <div class="blog-overview__grid">
       {{ rows }}

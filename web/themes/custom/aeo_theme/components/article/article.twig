@@ -34,7 +34,7 @@
   </header>
 
   {% if tags|default([]) is not empty %}
-    {% include 'aeo_theme:topic-chips' with { items: tags } only %}
+    {{ include('aeo_theme:topic-chips', {items: tags}, false) }}{##}
   {% endif %}
 
   {% if image_url|default('') %}
@@ -122,7 +122,7 @@
   {% if cta_label|default('') %}
     <section class="article__cta">
       <h2 class="article__cta-title">{{ cta_title|default('') }}</h2>
-      {% include 'aeo_theme:button' with { label: cta_label, url: cta_url|default('#'), variant: 'primary' } only %}
+      {{ include('aeo_theme:button', {label: cta_label, url: cta_url|default('#'), variant: 'primary'}, false) }}{##}
     </section>
   {% endif %}
 
@@ -131,7 +131,7 @@
       <h2 class="article__related-title">{{ related_title }}</h2>
       <div class="article__related-grid">
         {% for item in related_items %}
-          {% include 'aeo_theme:blog-card' with {
+          {{ include('aeo_theme:blog-card', {
             image_url: item.image_url|default(''),
             image_alt: item.image_alt|default(''),
             image_portrait: item.image_portrait|default(false),
@@ -140,9 +140,9 @@
             excerpt: item.excerpt|default(''),
             link_url: item.link_url|default('#'),
             link_label: item.link_label|default('WEITERLESEN'),
-          } only %}
+          }, false) }}{##}
         {% endfor %}
       </div>
     </section>
   {% endif %}
-</article>
+</article>{##}

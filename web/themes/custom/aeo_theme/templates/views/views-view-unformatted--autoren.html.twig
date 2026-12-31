@@ -6,13 +6,13 @@
 #}
 <div class="autoren-grid">
   {% for item in items %}
-    {% include 'aeo_theme:autor-card' with {
+    {{ include('aeo_theme:autor-card', {
       image_url: item.image_url|default(''),
       image_alt: item.image_alt|default(''),
       name: item.name|default(''),
       detail_url: item.detail_url|default(''),
-      social_links: item.social_links|default([])
-    } only %}
+      social_links: item.social_links|default([]),
+    }, false) }}{##}
   {% endfor %}
 </div>
 

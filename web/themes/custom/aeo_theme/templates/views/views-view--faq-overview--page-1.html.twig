@@ -5,9 +5,9 @@
   Layout-Baseline (.faq-overview) kommt aus global-styling/dist/style.css.
 #}
 <div class="faq-overview" {{ attributes }}>
-  {% include 'aeo_theme:blog-header' with {
+  {{ include('aeo_theme:blog-header', {
     title: 'FAQ'|t,
-  } only %}
+  }, false) }}{##}
   <main class="faq-overview__main">
     <div class="faq-overview__list">
       {{ rows }}

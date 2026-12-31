@@ -17,12 +17,12 @@
       </header>
       <div class="collections-overview__grid">
         {% for c in collections %}
-          {% include 'aeo_theme:collection-card' with {
+          {{ include('aeo_theme:collection-card', {
             image_url: c.image_url|default(''),
             title: c.title|default(''),
             count: c.count|default(0),
             machine_name: c.machine_name|default(''),
-          } only %}
+          }, false) }}{##}
         {% endfor %}
       </div>
     </section>
@@ -33,10 +33,10 @@
           <div class="collection-products__grid">
             {% for item in c.items %}
               {% if loop.index <= 6 %}
-                {% include 'aeo_theme:product-merch' with item only %}
+                {{ include('aeo_theme:product-merch', item, false) }}{##}
               {% else %}
                 <div class="collection-products__grid-item" hidden>
-                  {% include 'aeo_theme:product-merch' with item only %}
+                  {{ include('aeo_theme:product-merch', item, false) }}{##}
                 </div>
               {% endif %}
             {% endfor %}
@@ -51,4 +51,4 @@
     {{ rows }}
     {{ pager }}
   {% endif %}
-</div>
+</div>{##}

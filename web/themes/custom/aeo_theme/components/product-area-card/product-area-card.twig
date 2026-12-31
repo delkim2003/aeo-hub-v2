@@ -28,11 +28,11 @@
       {% endif %}
     </div>
     <div class="product-area-card__cta">
-      {% include 'aeo_theme:button' with {
+      {{ include('aeo_theme:button', {
         label: link_label|default('ZUM HUB'),
         url: link_url|default('#'),
         variant: cta_style|default('primary'),
-      } only %}
+      }, false) }}{##}
     </div>
   </div>
-</article>
+</article>{##}

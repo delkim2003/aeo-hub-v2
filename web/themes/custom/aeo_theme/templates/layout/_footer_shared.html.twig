@@ -1,4 +1,4 @@
-{% include 'aeo_theme:footer' with {
+{{ include('aeo_theme:footer', {
   nav_title: 'Navigation'|t,
   nav_links: footer_nav_links|default([]),
   legal_title: 'Rechtliches'|t,
@@ -9,8 +9,8 @@
   contact_email: footer_email|default(''),
   contact_phone: footer_phone|default(''),
   social: social_links|default([
-    { label: 'Instagram', url: 'https://www.instagram.com/watercraftbaits' },
-    { label: 'Facebook', url: 'https://www.facebook.com/WorldOfWatercraft' },
-    { label: 'YouTube', url: 'https://www.youtube.com/channel/UCdMEua5DUjxPpcdc2r1ufiA' },
+    {label: 'Instagram', url: 'https://www.instagram.com/watercraftbaits'},
+    {label: 'Facebook', url: 'https://www.facebook.com/WorldOfWatercraft'},
+    {label: 'YouTube', url: 'https://www.youtube.com/channel/UCdMEua5DUjxPpcdc2r1ufiA'},
   ]),
-} only %}
+}, false) }}{##}

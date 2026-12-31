@@ -9,14 +9,14 @@
 {{ attach_library('aeo_theme/aeo-animations') }}
 
 <header class="page__header">
-  {% include 'aeo_theme:navbar' with {
+  {{ include('aeo_theme:navbar', {
     brand_name: brand_name|default('WATERCRAFT'),
     brand_logo_url: '/themes/custom/aeo_theme/ref/logo-transparent.webp',
     items: menu_items|default(items|default([])),
     cta_label: nav_cta_label|default('JETZT ENTDECKEN'),
     cta_url: nav_cta_url|default('/produkte'),
     hub_switcher: hub_switcher|default({}),
-  } only %}
+  }, false) }}{##}
 </header>
 
 <main role="main" class="page__main">
@@ -24,7 +24,7 @@
 <div class="{{ hero_wrapper_class }}">
 {% endif %}
 <div class="js-fade-in">
-{% include 'aeo_theme:hero' with {
+{{ include('aeo_theme:hero', {
   title: hero_title|default('WATERCRAFT'),
   subtitle: hero_subtitle|default(''),
   cta_label: cta_label|default('JETZT ENTDECKEN'),
@@ -32,7 +32,7 @@
   cta_secondary_label: cta_secondary_label|default(''),
   cta_secondary_url: cta_secondary_url|default(''),
   image_url: hero_image|default('/themes/custom/aeo_theme/ref/hero-sunset.webp'),
-} only %}
+}, false) }}{##}
 </div>
 {% if hero_wrapper_class %}
 </div>
@@ -44,12 +44,12 @@
 {% if section.type == 'products_cards' %}
 {% if section_items is not empty %}
 <div class="js-fade-in">
-{% include 'aeo_theme:product-section' with {
+{{ include('aeo_theme:product-section', {
   title: section.title|default('Unsere Produkte'),
   link_label: 'ALLES ANSEHEN',
   link_url: '/produkte',
   items: section_items,
-} only %}
+}, false) }}{##}
 </div>
 {% endif %}
 {% elseif section.type == 'products_merch' %}
@@ -62,7 +62,7 @@
   </div>
   <div class="hub-merch-grid">
     {% for item in section_items %}
-      {% include 'aeo_theme:product-merch' with {
+      {{ include('aeo_theme:product-merch', {
         image_url: item.image_url|default(''),
         image_alt: item.image_alt|default(''),
         badge: item.badge|default(''),
@@ -72,7 +72,7 @@
         price: item.price|default(''),
         price_note: section.note|default(''),
         link_url: item.link_url|default('#'),
-      } only %}
+      }, false) }}{##}
     {% endfor %}
   </div>
 </section>
@@ -87,7 +87,7 @@
   </div>
   <div class="hub-merch-grid">
     {% for item in section_items %}
-      {% include 'aeo_theme:product-merch' with {
+      {{ include('aeo_theme:product-merch', {
         image_url: item.image_url|default(''),
         image_alt: item.image_alt|default(''),
         badge: item.badge|default(''),
@@ -95,7 +95,7 @@
         price: item.price|default(''),
         link_url: item.link_url|default('#'),
         link_label: item.link_label|default('DETAILS'),
-      } only %}
+      }, false) }}{##}
     {% endfor %}
   </div>
 </section>
@@ -103,10 +103,10 @@
 {% elseif section.type == 'blog_list' %}
 {% if blog_section_items|default([]) is not empty %}
 <div class="js-fade-in">
-{% include 'aeo_theme:blog-section' with {
+{{ include('aeo_theme:blog-section', {
   title: section.title|default('Neueste Beiträge'),
   items: blog_section_items,
-} only %}
+}, false) }}{##}
 </div>
 {% endif %}
 {% elseif section.type == 'blog_grid' %}
@@ -119,7 +119,7 @@
 </div>
 <div class="hub-teaser-grid">
   {% for item in blog_section_items %}
-    {% include 'aeo_theme:blog-teaser' with item only %}
+    {{ include('aeo_theme:blog-teaser', item, false) }}{##}
   {% endfor %}
 </div>
 </div>
@@ -128,7 +128,7 @@
 {% if blog_section_items|default([]) is not empty %}
 {% set lead = blog_section_items[0] %}
 <div class="js-fade-in">
-{% include 'aeo_theme:blog-lead' with {
+{{ include('aeo_theme:blog-lead', {
   image_url: lead.image_url|default(''),
   image_alt: lead.image_alt|default(''),
   image_label: section.note|default(''),
@@ -139,7 +139,7 @@
   excerpt: lead.excerpt|default(''),
   link_url: lead.link_url|default('#'),
   link_label: lead.link_label|default('WEITERLESEN'),
-} only %}
+}, false) }}{##}
 </div>
 {% if blog_section_items|length > 1 %}
 <div class="js-fade-in">
@@ -152,7 +152,7 @@
 </div>
 <div class="hub-teaser-grid">
   {% for item in blog_section_items|slice(1, 4) %}
-    {% include 'aeo_theme:blog-teaser' with item only %}
+    {{ include('aeo_theme:blog-teaser', item, false) }}{##}
   {% endfor %}
 </div>
 </div>
@@ -178,22 +178,22 @@
   <div class="js-fade-in">
     {% set topic_items = [] %}
     {% for card in guide_topics %}
-      {% set topic_items = topic_items|merge([{ 'name': card.name ~ ' (' ~ card.count ~ ')', 'url': card.url }]) %}
+      {% set topic_items = topic_items|merge([{name: card.name ~ ' (' ~ card.count ~ ')', url: card.url}]) %}
     {% endfor %}
-    {% include 'aeo_theme:topic-chips' with { items: topic_items } only %}
+    {{ include('aeo_theme:topic-chips', {items: topic_items}, false) }}{##}
   </div>
   {% endif %}
 </section>
 {% elseif section.type == 'promotions' %}
 {% if promotions|default([]) is not empty %}
-{% include 'aeo_theme:promotion-slider' with {
+{{ include('aeo_theme:promotion-slider', {
   title: section.title|default('Aktionen'),
-  promotions: promotions
-} only %}
+  promotions: promotions,
+}, false) }}{##}
 {% endif %}
 {% elseif section.type == 'features' %}
 <div class="js-fade-in">
-{% include 'aeo_theme:why-watercraft' with {
+{{ include('aeo_theme:why-watercraft', {
   eyebrow: section.eyebrow|default('WARUM WATERCRAFT'),
   title: section.title|default('MEHR ALS EINE MARKE'),
   logo_url: '/themes/custom/aeo_theme/ref/logo-transparent.webp',
@@ -201,15 +201,15 @@
   intro: section.subtitle|default('Leidenschaft, Partnerschaft, Vertrauen und ein starkes Miteinander. Unser Antrieb ist es, Neues zu erschaffen, innovative Produkte zu entwickeln und der Angelbranche frische Impulse zu geben.'),
   quote: section.note|default('Gemeinsam mit euch, den Anglern und Fachhändlern, wollen wir neue Ziele erreichen. Denn ‚la famiglia‘ ist für uns nicht nur ein Wort – es bezeichnet alles.'),
   bands: [
-    { number: '01', title: 'KOMPROMISSLOSE QUALITÄT', text: 'Hochwertigste Rohstoffe für unsere Baits, kompromisslose Konstruktion unserer Schnüre und Endgamematerialien. Jedes einzelne Produkt wird unter härtesten Praxisbedingungen an den anspruchsvollsten Gewässern getestet, bevor es unseren Namen trägt.' },
-    { number: '02', title: 'INNOVATION AUS DER PRAXIS', text: 'Stillstand gibt es nicht. Wir beobachten genau, was unter Wasser wirklich passiert, und entwickeln Lösungen, die dem Angler den entscheidenden Vorteil verschaffen – von enzymatisch aktivierten Köder-Systemen bis hin zu hochspezialisiertem Endtackle.' },
-    { number: '03', title: 'FÄNGIGKEIT IM EINKLANG MIT DER NATUR', text: 'Ein guter Boilie muss nicht nur schnell fangen, sondern auch langfristig gut für den Fisch sein. Natürliche Inhaltsstoffe, kontrollierte Fermentationsprozesse und schonende Herstellung: optimal verdaulich, schonend zum Gewässer – die Fische bleiben gesund und kehren an den Futterplatz zurück.' },
-    { number: '04', title: 'VERTRAUEN & HANDSCHLAGQUALITÄT', text: 'Ein Wort ist ein Wort. Keine leeren Versprechen, sondern ehrliche Beratung, verlässliche Partnerschaften und direkter Kontakt auf Augenhöhe – für unsere Kunden am Wasser und unsere Handelspartner.' },
+    {number: '01', title: 'KOMPROMISSLOSE QUALITÄT', text: 'Hochwertigste Rohstoffe für unsere Baits, kompromisslose Konstruktion unserer Schnüre und Endgamematerialien. Jedes einzelne Produkt wird unter härtesten Praxisbedingungen an den anspruchsvollsten Gewässern getestet, bevor es unseren Namen trägt.'},
+    {number: '02', title: 'INNOVATION AUS DER PRAXIS', text: 'Stillstand gibt es nicht. Wir beobachten genau, was unter Wasser wirklich passiert, und entwickeln Lösungen, die dem Angler den entscheidenden Vorteil verschaffen – von enzymatisch aktivierten Köder-Systemen bis hin zu hochspezialisiertem Endtackle.'},
+    {number: '03', title: 'FÄNGIGKEIT IM EINKLANG MIT DER NATUR', text: 'Ein guter Boilie muss nicht nur schnell fangen, sondern auch langfristig gut für den Fisch sein. Natürliche Inhaltsstoffe, kontrollierte Fermentationsprozesse und schonende Herstellung: optimal verdaulich, schonend zum Gewässer – die Fische bleiben gesund und kehren an den Futterplatz zurück.'},
+    {number: '04', title: 'VERTRAUEN & HANDSCHLAGQUALITÄT', text: 'Ein Wort ist ein Wort. Keine leeren Versprechen, sondern ehrliche Beratung, verlässliche Partnerschaften und direkter Kontakt auf Augenhöhe – für unsere Kunden am Wasser und unsere Handelspartner.'},
   ],
   cta_title: 'DAS ALLES IST LA FAMIGLIA.',
   cta_url: '/produkte',
   cta_text: 'UNSERE PRODUKTE ENTDECKEN',
-} only %}
+}, false) }}{##}
 </div>
 {% elseif section.type == 'instagram' %}
 {# Instagram Block via twig_tweak drupal_block() — NICHT drupal_entity('block',...)
@@ -221,6 +221,7 @@
 {% endif %}
 {% endfor %}</main>
 
+{##}
 
 {# KI-Chat Widget — nur auf der www-Startseite (die alten boilies/tackle-Templates
    renderten den Block nicht; 1:1 beibehalten) #}
@@ -231,5 +232,5 @@
 {% endif %}
 
 <div class="js-fade-in">
-{% include '@aeo_theme/layout/_footer_shared.html.twig' %}
-</div>
+{{ include('@aeo_theme/layout/_footer_shared.html.twig') }}{##}
+</div>{##}

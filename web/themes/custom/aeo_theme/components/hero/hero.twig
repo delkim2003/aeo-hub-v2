@@ -16,10 +16,10 @@
       {% if cta_label or cta_secondary_label %}
         <div class="hero__actions">
           {% if cta_label %}
-            {% include 'aeo_theme:button' with { label: cta_label, url: cta_url|default('#'), variant: 'primary' } only %}
+            {{ include('aeo_theme:button', {label: cta_label, url: cta_url|default('#'), variant: 'primary'}, false) }}{##}
           {% endif %}
           {% if cta_secondary_label %}
-            {% include 'aeo_theme:button' with { label: cta_secondary_label, url: cta_secondary_url|default('#'), variant: 'ghost-on-dark' } only %}
+            {{ include('aeo_theme:button', {label: cta_secondary_label, url: cta_secondary_url|default('#'), variant: 'ghost-on-dark'}, false) }}{##}
           {% endif %}
         </div>
       {% endif %}

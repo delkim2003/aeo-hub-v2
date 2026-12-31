@@ -8,12 +8,12 @@
   Keine Inline-Styles, kein {% extends %}. {{ attributes }} aufs Root-Element.
 #}
 <article {{ attributes.addClass('video-node-card') }}>
-  {% include 'aeo_theme:video-card' with {
+  {{ include('aeo_theme:video-card', {
     image_url: image_url|default(''),
     image_alt: image_alt|default(''),
     title: title|default(label|default('')),
     link_url: link_url|default(url|default('#')),
     link_label: link_label|default('ANSEHEN'),
     tags: tags|default([]),
-  } only %}
+  }, false) }}{##}
 </article>

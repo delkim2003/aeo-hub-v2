@@ -7,14 +7,14 @@
 
 <div class="page">
   <header class="page__header">
-    {% include 'aeo_theme:navbar' with {
+    {{ include('aeo_theme:navbar', {
       brand_name: 'WATERCRAFT',
       brand_logo_url: '/themes/custom/aeo_theme/ref/logo-transparent.webp',
       items: items|default([]),
       cta_label: 'SHOP NOW',
       cta_url: '/produkte',
       hub_switcher: hub_switcher|default({}),
-    } only %}
+    }, false) }}{##}
   </header>
 
   <main role="main" class="contact-page">
@@ -25,13 +25,13 @@
     </section>
 
     <section class="contact-page__grid">
-      {% include 'aeo_theme:contact-form' with { form_content: form_content } only %}
-      {% include 'aeo_theme:contact-info' with {
+      {{ include('aeo_theme:contact-form', {form_content: form_content}, false) }}{##}
+      {{ include('aeo_theme:contact-info', {
         email: contact_email|default(''),
         phone: contact_phone|default(''),
         address_lines: contact_address|default([]),
         social_links: contact_social|default([]),
-      } only %}
+      }, false) }}{##}
     </section>
 
     {% if status_messages %}
@@ -52,12 +52,12 @@
     {% endif %}
 
     <section class="contact-page__map">
-      {% include 'aeo_theme:map-section' with {
+      {{ include('aeo_theme:map-section', {
         pin_label: 'RRS Fishing GmbH',
         pin_subtitle: 'Gadystraße 5, 8501 Lieboch',
-      } only %}
+      }, false) }}{##}
     </section>
   </main>
 
-  {% include '@aeo_theme/layout/_footer_shared.html.twig' %}
+  {{ include('@aeo_theme/layout/_footer_shared.html.twig') }}{##}
 </div>

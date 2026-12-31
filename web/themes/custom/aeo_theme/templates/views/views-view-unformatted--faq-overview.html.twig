@@ -5,8 +5,8 @@
   Views-Ergebnissen gebaut (analog frontpage_blogs).
 #}
 {% for item in items %}
-  {% include 'aeo_theme:faq-item' with {
+  {{ include('aeo_theme:faq-item', {
     question: item.question|default(''),
     answer: item.answer|default(''),
-  } only %}
+  }, false) }}{##}
 {% endfor %}

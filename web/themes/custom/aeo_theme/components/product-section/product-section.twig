@@ -15,7 +15,7 @@
   </div>
   <div class="product-section__grid">
     {% for item in items %}
-      {% include 'aeo_theme:card' with {
+      {{ include('aeo_theme:card', {
         image_url: item.image_url|default(''),
         image_alt: item.image_alt|default(''),
         badge: item.badge|default(''),
@@ -24,7 +24,7 @@
         price: item.price|default(''),
         link_url: item.link_url|default('#'),
         link_label: item.link_label|default('DETAILS'),
-      } only %}
+      }, false) }}{##}
     {% endfor %}
   </div>
 </section>

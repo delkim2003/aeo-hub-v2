@@ -47,7 +47,7 @@
       </button>
       {% if cta_label|default('') %}
         <div class="navbar__cta">
-          {% include 'aeo_theme:button' with { label: cta_label, url: cta_url|default('#'), variant: 'primary' } only %}
+          {{ include('aeo_theme:button', {label: cta_label, url: cta_url|default('#'), variant: 'primary'}, false) }}{##}
         </div>
       {% endif %}
       <button class="navbar__hamburger" type="button" aria-expanded="false" aria-controls="navbar-panel" aria-label="Menü öffnen">
@@ -85,8 +85,8 @@
     </div>
     {% if cta_label|default('') %}
       <div class="navbar__panel-cta">
-        {% include 'aeo_theme:button' with { label: cta_label, url: cta_url|default('#'), variant: 'primary' } only %}
+        {{ include('aeo_theme:button', {label: cta_label, url: cta_url|default('#'), variant: 'primary'}, false) }}{##}
       </div>
     {% endif %}
   </div>
-</nav>
+</nav>{##}

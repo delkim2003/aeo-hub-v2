@@ -35,7 +35,7 @@
     <section class="thema-page__grid-section">
       <div class="thema-page__grid">
         {% for item in rows_data %}
-          {% include 'aeo_theme:blog-card' with {
+          {{ include('aeo_theme:blog-card', {
             image_url: item.image_url|default(''),
             image_alt: item.image_alt|default(''),
             image_portrait: item.image_portrait|default(false),
@@ -46,7 +46,7 @@
             link_url: item.link_url|default('#'),
             link_label: item.link_label|default('WEITERLESEN'),
             tags: item.tags|default([]),
-          } only %}
+          }, false) }}{##}
         {% endfor %}
       </div>
     </section>
@@ -63,7 +63,7 @@
           <h3 class="thema-page__more-title">Weitere Themen</h3>
           <div class="thema-page__more-divider"></div>
         </div>
-        {% include 'aeo_theme:topic-chips' with { items: weitere_themen } only %}
+        {{ include('aeo_theme:topic-chips', {items: weitere_themen}, false) }}{##}
       </section>
     {% endif %}
 
@@ -75,4 +75,4 @@
       </a>
     </section>
   </main>
-</div>
+</div>{##}

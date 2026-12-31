@@ -5,12 +5,12 @@
   Views-Ergebnissen gebaut (analog dem blog-Pattern).
 #}
 {% for item in items %}
-  {% include 'aeo_theme:video-card' with {
+  {{ include('aeo_theme:video-card', {
     image_url: item.image_url|default(''),
     image_alt: item.image_alt|default(''),
     title: item.title|default(''),
     link_url: item.link_url|default('#'),
     link_label: item.link_label|default('ANSEHEN'),
     tags: item.tags|default([]),
-  } only %}
+  }, false) }}{##}
 {% endfor %}

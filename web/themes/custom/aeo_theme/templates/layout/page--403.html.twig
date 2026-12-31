@@ -4,14 +4,14 @@
 #}
 <div class="page">
   <header class="page__header">
-    {% include 'aeo_theme:navbar' with {
+    {{ include('aeo_theme:navbar', {
       brand_name: 'WATERCRAFT',
       brand_logo_url: '/themes/custom/aeo_theme/ref/logo-transparent.webp',
       items: items|default([]),
       cta_label: 'SHOP NOW',
       cta_url: '/produkte',
       hub_switcher: hub_switcher|default({}),
-    } only %}
+    }, false) }}{##}
   </header>
   <main role="main" class="beta-page">
     <a id="main-content" tabindex="-1"></a>
@@ -19,7 +19,7 @@
       <h1 class="beta-page__denied">Zugriff verweigert</h1>
       {{ page.content }}
     {% else %}
-      {% include 'aeo_theme:beta-gate' with {
+      {{ include('aeo_theme:beta-gate', {
         badge: 'CLOSED BETA',
         title: 'WIR SIND BALD FÜR ALLE DA',
         subtitle: 'Unser neuer Auftritt ist gerade in der Closed Beta. Nur eingeladene Beta-Tester haben aktuell Zugang zu Shop, Blog und Köder-Welt.',
@@ -29,8 +29,8 @@
         card1_text: 'Einladung erhalten? Anmelden und die neue Köder-Welt zuerst entdecken.',
         card2_title: 'BALD FÜR ALLE',
         card2_text: 'Wir schleifen die letzten Details bis zum offiziellen Start.',
-      } only %}
+      }, false) }}{##}
     {% endif %}
   </main>
-  {% include '@aeo_theme/layout/_footer_shared.html.twig' %}
+  {{ include('@aeo_theme/layout/_footer_shared.html.twig') }}{##}
 </div>

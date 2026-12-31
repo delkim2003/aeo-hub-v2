@@ -6,14 +6,14 @@
 #}
 <div class="page">
   <header class="page__header">
-    {% include 'aeo_theme:navbar' with {
+    {{ include('aeo_theme:navbar', {
       brand_name: 'WATERCRAFT',
       brand_logo_url: '/themes/custom/aeo_theme/ref/logo-transparent.webp',
       items: items|default([]),
       cta_label: 'SHOP NOW',
       cta_url: '/produkte',
       hub_switcher: hub_switcher|default({}),
-    } only %}
+    }, false) }}{##}
   </header>
 
   <main role="main" class="login-page">
@@ -30,5 +30,5 @@
     </div>
   </main>
 
-  {% include '@aeo_theme/layout/_footer_shared.html.twig' %}
+  {{ include('@aeo_theme/layout/_footer_shared.html.twig') }}{##}
 </div>

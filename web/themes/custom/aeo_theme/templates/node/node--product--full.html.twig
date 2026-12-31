@@ -10,7 +10,7 @@
   {% set cta_url = 'https://' ~ shopify_domain ~ '/products/' ~ handle %}
   {% set cta_label = 'JETZT KAUFEN'|t %}
 {% endif %}
-{% include 'aeo_theme:product-detail' with {
+{{ include('aeo_theme:product-detail', {
   breadcrumb: ('Startseite / Produkte'|t) ~ (product_type ? ' / ' ~ product_type : '') ~ ' / ' ~ title,
   category: product_type|default(''),
   collection: collection|default(null),
@@ -25,4 +25,4 @@
   cta_label: cta_label,
   specs: specs|default([]),
   trust: 'Schneller Versand. Sichere Zahlung.'|t,
-} only %}
+}, false) }}{##}

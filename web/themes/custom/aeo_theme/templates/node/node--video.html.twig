@@ -4,11 +4,11 @@
   Preprocess (aeo_theme_preprocess_node__video) liefert title, image_url,
   image_alt, media_embed (Render-Array), answer (SafeMarkup).
 #}
-{% include 'aeo_theme:video-detail' with {
+{{ include('aeo_theme:video-detail', {
   title: title|default(label|default('')),
   image_url: image_url|default(''),
   image_alt: image_alt|default(''),
   media_embed: media_embed|default(null),
   answer: answer|default(null),
   attributes: attributes,
-} only %}
+}, false) }}{##}

@@ -11,7 +11,7 @@
   <p class="beta-gate__subtitle">{{ subtitle|default('') }}</p>
 
   <div class="beta-gate__cta">
-    {% include 'aeo_theme:button' with { label: cta_label|default(''), url: cta_url|default('#'), variant: 'primary' } only %}
+    {{ include('aeo_theme:button', {label: cta_label|default(''), url: cta_url|default('#'), variant: 'primary'}, false) }}{##}
   </div>
 
   <div class="beta-gate__cards">

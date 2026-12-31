@@ -6,7 +6,7 @@
 #}
 {% for item in items %}
   {% if loop.first %}<div class="autor-articles__grid">{% endif %}
-  {% include 'aeo_theme:blog-card' with {
+  {{ include('aeo_theme:blog-card', {
     image_url: item.image_url|default(''),
     image_alt: item.image_alt|default(''),
     image_portrait: item.image_portrait|default(false),
@@ -15,6 +15,6 @@
     excerpt: item.excerpt|default(''),
     link_url: item.link_url|default('#'),
     link_label: item.link_label|default('WEITERLESEN'),
-  } only %}
+  }, false) }}{##}
   {% if loop.last %}</div>{% endif %}
 {% endfor %}

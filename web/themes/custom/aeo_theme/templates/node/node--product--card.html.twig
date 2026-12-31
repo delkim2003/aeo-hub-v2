@@ -3,7 +3,7 @@
   View-Mode: card (view: frontpage_products).
   Preprocess: aeo_theme_preprocess_node__product setzt title, image_alt, product_type, price_raw.
 #}
-{% include 'aeo_theme:card' with {
+{{ include('aeo_theme:card', {
   image_url: node.field_shopify_image_url.value|default(''),
   image_alt: image_alt|default(''),
   badge: product_type|default(''),
@@ -12,4 +12,4 @@
   price: price_raw ? price_raw ~ ' €' : '',
   link_url: url,
   link_label: 'DETAILS',
-} only %}
+}, false) }}{##}

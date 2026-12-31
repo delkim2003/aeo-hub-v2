@@ -44,11 +44,11 @@
                 {% endif %}
                 {% if promotion.cta_label and promotion.cta_url %}
                   <div class="promotion-slider__actions">
-                    {% include 'aeo_theme:button' with {
+                    {{ include('aeo_theme:button', {
                       label: promotion.cta_label|t,
                       url: promotion.cta_url,
                       variant: 'primary',
-                    } only %}
+                    }, false) }}{##}
                   </div>
                 {% endif %}
               </div>

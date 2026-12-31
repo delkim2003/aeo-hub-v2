@@ -77,6 +77,54 @@ jobs:
       - name: shellcheck (deploy/**/*.sh)
         run: git ls-files -z 'deploy/*.sh' | xargs -0 shellcheck --severity=warning
 
+  # ── P21: Twig-Stil der Custom-Templates ──
+  twig-lint:
+    name: "Lint: twig-cs-fixer"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (SEC-003: SHA-Pin)
+        with:
+          persist-credentials: false
+      - name: PHP 8.5 + Composer
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2.41.0 (SEC-004: SHA-Pin)
+        with:
+          php-version: "8.5"
+          tools: composer
+          coverage: none
+      # P24: nur der Download-Cache (nie vendor/), Key je PHP-Version.
+      - name: Composer Cache-Pfad
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+      - name: Composer Cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 (SEC-005: SHA-Pin)
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-dl-php8.5-${{ hashFiles('composer.lock') }}
+      - name: composer install
+        run: composer install --no-interaction --no-progress
+      - name: twig-cs-fixer
+        run: vendor/bin/twig-cs-fixer lint web/modules/custom web/themes/custom
+
+  # ── P21: ESLint fuer die Custom-JS (eslint.config.js) ──
+  js-lint:
+    name: "Lint: ESLint"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (SEC-003: SHA-Pin)
+        with:
+          persist-credentials: false
+      - name: Node 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0 (SHA-Pin)
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: npm ci
+        run: npm ci --ignore-scripts --no-fund
+      - name: ESLint (Errors blockieren, Warnungen nicht)
+        run: npm run lint:js
+
   # ── Static Analysis ──
   static:
     name: "Static: PHPStan + PHPCS + PHP Lint + Composer"
