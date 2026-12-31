@@ -102,7 +102,7 @@ final class GdprCenterController extends ControllerBase {
       '#items' => $items,
     ];
     $result = \Drupal::database()->query(
-      'SELECT type, message, timestamp FROM watchdog WHERE type LIKE :t ORDER BY timestamp DESC LIMIT 10',
+      'SELECT type, message, timestamp FROM {watchdog} WHERE type LIKE :t ORDER BY timestamp DESC LIMIT 10',
       [':t' => 'gdpr%']
     );
     $log_rows = [];

@@ -9,6 +9,7 @@ use Drupal\aeo_analytics\Service\ChatAnalyticsServiceInterface;
 use Drupal\aeo_hub\Exception\LlmException;
 use Drupal\aeo_hub\Service\LlmClientInterface;
 use Drupal\aeo_hub\Service\SitemapGeneratorInterface;
+use Drupal\Core\Database\DatabaseExceptionWrapper;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\KernelTests\KernelTestBase;
 use Symfony\Component\HttpFoundation\Request;
@@ -408,7 +409,24 @@ final class ChatReportPreWarmKernelTest extends KernelTestBase {
   public function testBrokenUtf8FallsBackToStatistics(): void {
     $old = $this->oldReport(30);
     $this->state()->set('aeo_chat_report_last_good', $old);
-    $this->setAnswer("Kaputt \xC3 hier");
+    $broken = "Kaputt \xC3 hier";
+    $database = $this->container->get('database');
+    if ($database->databaseType() !== 'sqlite') {
+      // MariaDB (Strict Mode) lehnt die Bytes in der Textspalte ab.
+      try {
+        $this->setAnswer($broken);
+        $this->fail('Kaputtes UTF-8 darf nicht gespeichert werden.');
+      }
+      catch (DatabaseExceptionWrapper $e) {
+        $this->assertStringContainsString('Incorrect string value', $e->getMessage());
+      }
+      // Den Fallback-Pfad des Service trotzdem pruefen: Spalte binaer machen.
+      $database->schema()->changeField('aeo_chat_log', 'answer', 'answer', [
+        'type' => 'blob',
+        'size' => 'big',
+      ]);
+    }
+    $this->setAnswer($broken);
 
     $report = $this->service()->generateBusinessReport(30, TRUE);
 

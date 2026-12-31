@@ -951,7 +951,7 @@ function aeo_challenges_update_8020(array &$sandbox): string {
   }
 
   // Post-Condition (AGENTS.md): die physische Spalte muss existieren.
-  $column = \Drupal::database()->query("SHOW COLUMNS FROM team_reward LIKE 'description'")->fetch();
+  $column = \Drupal::database()->query("SHOW COLUMNS FROM {team_reward} LIKE 'description'")->fetch();
   if ($column === FALSE) {
     throw new \RuntimeException('update_8020: DB-Spalte team_reward.description fehlt nach der Installation.');
   }

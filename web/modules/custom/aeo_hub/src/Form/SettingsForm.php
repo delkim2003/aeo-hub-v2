@@ -172,9 +172,9 @@ final class SettingsForm extends ConfigFormBase {
    * Submit handler for the cron trigger button.
    */
   public function submitFormRunCron(array &$form, FormStateInterface $form_state): void {
-    $queue_before = (int) \Drupal::database()->query('SELECT COUNT(*) FROM queue')->fetchField();
+    $queue_before = (int) \Drupal::database()->query('SELECT COUNT(*) FROM {queue}')->fetchField();
     \Drupal::service('cron')->run();
-    $queue_after = (int) \Drupal::database()->query('SELECT COUNT(*) FROM queue')->fetchField();
+    $queue_after = (int) \Drupal::database()->query('SELECT COUNT(*) FROM {queue}')->fetchField();
     $this->messenger()->addStatus($this->t('Cron ausgeführt. Queue-Items: vorher @before, nachher @after.', [
       '@before' => $queue_before,
       '@after' => $queue_after,

@@ -451,7 +451,7 @@ final class CreditService implements CreditServiceInterface {
       // Row-Lock gegen Doppel-Einloesung. 'FOR UPDATE' ist MySQL-spezifisch
       // (SQLite unterstuetzt es nicht) — nur auf MySQL anwenden.
       if ($this->database->driver() === 'mysql') {
-        $this->database->query('SELECT name FROM users_field_data WHERE uid = :uid FOR UPDATE', [':uid' => $userId])->fetchField();
+        $this->database->query('SELECT name FROM {users_field_data} WHERE uid = :uid FOR UPDATE', [':uid' => $userId])->fetchField();
       }
 
       // Doppel-Guard per direktem SQL, NICHT Entity-Query (E2E-Fund P3): die
@@ -460,7 +460,7 @@ final class CreditService implements CreditServiceInterface {
       // Cron, uid 0) sehen die eigenen pending-Einloesungen sonst nicht und
       // die Doppel-Einloesung geht durch.
       $existing = (int) $this->database->query(
-        'SELECT COUNT(*) FROM team_redemption WHERE user_id = :u AND reward_id = :r AND status = :s',
+        'SELECT COUNT(*) FROM {team_redemption} WHERE user_id = :u AND reward_id = :r AND status = :s',
         [':u' => $userId, ':r' => $rewardId, ':s' => 'pending']
       )->fetchField();
       if ($existing > 0) {
@@ -581,7 +581,7 @@ final class CreditService implements CreditServiceInterface {
       // zugehoerigen redeem_debit — FIFO rekonstruiert damit die konsumierten
       // Quellen; der Refund selbst verfaellt nie.
       $debit_id = (int) $this->database->query(
-        'SELECT id FROM team_credit WHERE redemption_id = :rid AND source = :src ORDER BY id DESC',
+        'SELECT id FROM {team_credit} WHERE redemption_id = :rid AND source = :src ORDER BY id DESC',
         [':rid' => $redemptionId, ':src' => 'redeem_debit']
       )->fetchField();
 

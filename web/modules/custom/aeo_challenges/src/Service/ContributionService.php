@@ -468,7 +468,7 @@ final class ContributionService implements ContributionServiceInterface {
       if ($credits > 0) {
         // Gleicher Row-Lock wie bei der Einloesung (nur MySQL).
         if ($this->database->driver() === 'mysql') {
-          $this->database->query('SELECT name FROM users_field_data WHERE uid = :uid FOR UPDATE', [':uid' => $booked_user])->fetchField();
+          $this->database->query('SELECT name FROM {users_field_data} WHERE uid = :uid FOR UPDATE', [':uid' => $booked_user])->fetchField();
         }
         $due = $credits;
         $credits = min($due, max(0, $this->creditService->getBalance($booked_user)));

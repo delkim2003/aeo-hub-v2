@@ -201,7 +201,7 @@ final class TeamerDashboardController extends ControllerBase {
           $args[':n' . $i] = (int) $p5nid;
         }
         $booked = array_map('intval', \Drupal::database()->query(
-          'SELECT ref_id FROM team_contribution WHERE ref_type = :t AND ref_id IN (' . implode(', ', $placeholders) . ')',
+          'SELECT ref_id FROM {team_contribution} WHERE ref_type = :t AND ref_id IN (' . implode(', ', $placeholders) . ')',
           $args
         )->fetchCol());
         foreach ($published_nids as $nid) {

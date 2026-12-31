@@ -48,7 +48,7 @@ final class ChallengeCompletionService implements ChallengeCompletionServiceInte
       // SCHRITT 1: Atomarer Statuswechsel per db_query (NICHT Entity-API).
       // Nur bei affected_rows == 1 weiter — verhindert Doppel-Bonus atomar.
       $statement = $this->database->prepareStatement(
-        "UPDATE team_challenge SET status = :status, completed_at = :completed_at WHERE id = :id AND status IN ('frozen', 'active')",
+        "UPDATE {team_challenge} SET status = :status, completed_at = :completed_at WHERE id = :id AND status IN ('frozen', 'active')",
         [],
         TRUE
       );
@@ -145,7 +145,7 @@ final class ChallengeCompletionService implements ChallengeCompletionServiceInte
    */
   private function loadContributors(int $challengeId): array {
     $rows = $this->database->query(
-      'SELECT user_id, COUNT(*) AS cnt FROM team_contribution WHERE challenge_id = :id GROUP BY user_id',
+      'SELECT user_id, COUNT(*) AS cnt FROM {team_contribution} WHERE challenge_id = :id GROUP BY user_id',
       [':id' => $challengeId]
     )->fetchAll();
 
