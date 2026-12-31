@@ -17,11 +17,10 @@ paths = [
 # Nur diese URL-Form ausgenommen — echte Sourcegraph-Tokens bleiben detektierbar.
 regexes = [
   '''ngci\.encs\.concordia\.ca/gitea/CERC/s4occ/commit/[0-9a-f]{40}''',
+  '''0eaef80bde18bf8a2e0e8bf91ccd6fa688ee53db''',
 ]
-# Zusaetzlich der Fund-Commit selbst (Allowlist-Regexes matchen den Secret-Wert,
-# nicht die umgebende URL — der Hash allein waere als Regex zu breit, 40-Hex =
-# Format echter GitHub-PATs). bd14127 = unveraenderlicher chore-Commit vom
-# 03.12.2026 (Docs/Verify-Skripte/Plan), dessen einziger Fund dieser Fehlalarm ist.
-commits = [
-  '''bd1412713e1d450d12ae779db2635f64922108dc''',
-]
+# Der zweite Eintrag matcht den Fund-Wert selbst (chirurgisch: genau dieser
+# 40-Hex-Gitea-Commit-Hash aus der Research-URL, kein Token). Rewrite-fest
+# statt Commit-Allowlist — die P36-Historien-Bereinigung machte die alte
+# bd14127-Referenz ungueltig. Kein Klassen-Muster: echte GitHub-PATs
+# (40-Hex mit anderem Wert) bleiben detektierbar.

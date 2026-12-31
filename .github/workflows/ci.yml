@@ -392,9 +392,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           base="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/deploy-releases.yml/runs?status=success&per_page=20" --jq "[.workflow_runs[] | select(.head_sha != \"${GITHUB_SHA}\") | .head_sha][0] // \"\"")"
-          if [ -z "${base}" ]; then base="$(git rev-parse "${GITHUB_SHA}~1")"; fi
-          git cat-file -e "${base}^{commit}"
-          echo "Update-Pfad: ${base} -> ${GITHUB_SHA}"
+          # P36-Folge: ein vergangener Deploy-SHA kann nach einem
+          # Historien-Rewrite unerreichbar sein — dann Parent nutzen.
+          if ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            base="$(git rev-parse "${GITHUB_SHA}~1")"
+            git cat-file -e "${base}^{commit}"
+            echo "Update-Pfad: ${base} -> ${GITHUB_SHA} (Fallback Parent)"
+          else
+            echo "Update-Pfad: ${base} -> ${GITHUB_SHA} (letzter Deploy)"
+          fi
           echo "BASE_SHA=${base}" >> "$GITHUB_ENV"
 
       - name: Alten Stand installieren
