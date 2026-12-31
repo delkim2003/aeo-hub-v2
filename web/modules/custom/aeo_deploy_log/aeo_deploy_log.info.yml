@@ -3,3 +3,5 @@ type: module
 description: 'Patch-/Deploy-Historie (PATCH-YYYY-MM-DD-NNN) verwalten und anzeigen.'
 core_version_requirement: ^10 || ^11
 package: AEO
+dependencies:
+  - drupal:options

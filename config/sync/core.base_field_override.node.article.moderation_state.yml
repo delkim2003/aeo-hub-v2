@@ -4,6 +4,7 @@ status: true
 dependencies:
   config:
     - node.type.article
+    - workflows.workflow.editorial
 _core:
   default_config_hash: generated
 id: node.article.moderation_state

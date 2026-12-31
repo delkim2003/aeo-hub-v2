@@ -15,6 +15,11 @@ targetEntityType: node
 bundle: howto
 mode: aeo_snippet
 content:
+  content_moderation_control:
+    settings: {  }
+    third_party_settings: {  }
+    weight: -20
+    region: content
   field_aeo_answer:
     type: basic_string
     label: above
@@ -29,6 +34,14 @@ content:
       link: true
     third_party_settings: {  }
     weight: 0
+    region: content
+  team_challenge_id:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 20
     region: content
 hidden:
   field_og_image: true

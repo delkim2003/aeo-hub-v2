@@ -1,0 +1,10 @@
+# Ueberlagert core/profiles/standard (gleicher Name, spaeterer Suchpfad gewinnt).
+# Grund: Das Core-Profil hat seit 11.5 ein hook_install() (Flag fuer die
+# Willkommensseite). Damit verweigert Drupal "site:install --existing-config".
+# Ein Profilwechsel in core.extension ist auf bestehenden Sites nicht erlaubt,
+# deshalb bleibt der Name "standard". Hier KEIN hook_install() ergaenzen.
+# Module und Themes kommen ausschliesslich aus config/sync/core.extension.yml.
+name: Standard
+type: profile
+description: 'AEO-Hub-Variante des Standard-Profils, installierbar aus config/sync.'
+core_version_requirement: ^11

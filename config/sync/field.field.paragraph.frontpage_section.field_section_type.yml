@@ -17,36 +17,5 @@ required: false
 translatable: true
 default_value: {  }
 default_value_callback: ''
-settings:
-  allowed_values:
-    -
-      value: products_cards
-      label: 'Produkte (Karten)'
-    -
-      value: products_merch
-      label: 'Produkte (Raster)'
-    -
-      value: products_merch_kompakt
-      label: 'Produkte (Raster kompakt)'
-    -
-      value: blog_list
-      label: 'Blog (Liste)'
-    -
-      value: blog_grid
-      label: 'Blog (Raster)'
-    -
-      value: blog_lead
-      label: 'Blog (Leitartikel + Raster)'
-    -
-      value: guide
-      label: Köder-Guide
-    -
-      value: features
-      label: Vorteile
-    -
-      value: promotions
-      label: Aktionen
-    -
-      value: instagram
-      label: Instagram
+settings: {  }
 field_type: list_string
