@@ -1,7 +1,7 @@
 #!/bin/bash
 # Perf-Messung Runde 2 — WAITING 254: Session-Lock vs. CPU vs. Varianz
 set -u
-cd ~/web
+cd ~/web || exit 1
 PHP="$HOME/bin/php"
 DRUSH="$PHP vendor/drush/drush/drush.php"
 BASE=https://www.watercraft-fishing.com

@@ -355,6 +355,8 @@ task('probe:post', function () {
     $markers = [];
     $rules = [];
     $public = [];
+    $render = [];
+    $renderMin = 0;
     $real200 = 0;
     $lines = file($expectationsFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     foreach ($lines as $line) {
@@ -379,6 +381,15 @@ task('probe:post', function () {
         // Format: public /user/login (Beta-frei: auf allen Hubs zwingend 200)
         if (preg_match('/^public\s+(.+)$/', $line, $m)) {
             $public[trim($m[1])] = true;
+            continue;
+        }
+        // Format: render /de <main (Rendering per Drush, hinter dem Beta-Gate)
+        if (preg_match('/^render\s+(\S+)\s+(.+)$/', $line, $m)) {
+            $render[$m[1]][] = trim($m[2]);
+            continue;
+        }
+        if (preg_match('/^render_min\s+(\d+)$/', $line, $m)) {
+            $renderMin = (int) $m[1];
             continue;
         }
         // Regel-Format: <hub-pattern>: <erlaubte Codes>
@@ -485,6 +496,8 @@ task('probe:post', function () {
     if ($real200 < $min200) {
         throw new \RuntimeException("PROBE FEHLGESCHLAGEN: nur {$real200} echte 200er mit Marker-Check, Minimum {$min200}.");
     }
+    // P42: anonym sind die Inhaltsseiten 403; deshalb auf dem Server rendern.
+    probe_render($domains, $render, $renderMin);
     writeln("probe:post — alle Proben bestanden (" . count($domains) * count($paths) . " Checks).");
 })->desc('HTTP-Proben vom Runner aus');
 
@@ -628,6 +641,48 @@ function rollback_keep_maintenance(string $deployPath): bool {
 }
 
 /**
+ * P42: Inhaltsproben per drush/probe-render.php, Mindestzahl echter 200er.
+ */
+function probe_render(array $domains, array $render, int $min): void {
+    if ($render === []) {
+        return;
+    }
+    $current = get('deploy_path') . '/current';
+    // Nur nach einem Rollback darf das Skript fehlen (Release vor P42).
+    if (get('render_optional', false) && !test("[ -f {$current}/drush/probe-render.php ]")) {
+        writeln('::warning::Rollback-Release ohne drush/probe-render.php — Render-Proben uebersprungen.');
+        return;
+    }
+    $php = 'export PATH="$HOME/bin:$PATH" PHP_INI_SCAN_DIR="$HOME/.cl.selector:/opt/alt/php85/link/conf"; cd ' . $current . ' && ~/bin/php -d memory_limit=512M vendor/drush/drush/drush.php';
+    $ok = 0;
+    foreach ($domains as $domain) {
+        // tackle leitet per 301 auf schnuere um, dort wird nichts gerendert.
+        if (str_contains($domain, '//tackle.')) {
+            continue;
+        }
+        foreach ($render as $path => $markers) {
+            $out = (string) run("$php --uri=" . escapeshellarg($domain) . " php:script probe-render --script-path={$current}/drush -- " . escapeshellarg($path));
+            $sep = strrpos($out, '---HTTP:');
+            $code = $sep === false ? '000' : trim(substr($out, $sep + 8));
+            if ($code !== '200') {
+                throw new \RuntimeException("RENDER-PROBE FEHLGESCHLAGEN: {$domain}{$path} → HTTP {$code}");
+            }
+            foreach ($markers as $marker) {
+                if (strpos(substr($out, 0, $sep), $marker) === false) {
+                    throw new \RuntimeException("RENDER-MARKER FEHLT: {$domain}{$path} → erwartet '{$marker}'");
+                }
+            }
+            $ok++;
+            writeln("Render OK: {$domain}{$path} → HTTP 200");
+        }
+    }
+    if ($ok < $min || $min < 1) {
+        throw new \RuntimeException("RENDER-PROBE FEHLGESCHLAGEN: {$ok} echte 200er, render_min {$min} (muss >= 1 sein).");
+    }
+    writeln("Render-Proben: {$ok} echte 200er (Minimum {$min}).");
+}
+
+/**
  * P9: Proben nach dem Rollback; FALSE = Alarm.
  */
 function rollback_probe(): bool {
@@ -635,6 +690,7 @@ function rollback_probe(): bool {
         return true;
     }
     try {
+        set('render_optional', true);
         invoke('probe:post');
         return true;
     }

@@ -676,6 +676,7 @@ require_once __DIR__ . '/includes/maintenance_watchdog.inc';
  * G2-Wartungsmodus-Watchdog: Beendet haengengebliebenen Wartungsmodus,
  * der von einem abgestorbenen Deploy-Prozess hinterlassen wurde.
  * Nur Deploy-Marker werden automatisch beendet, NIEMALS manuelle Wartung.
+ * Bei .dep/maintenance.hold bleibt die Wartung an (P35).
  *
  * Kein natives Return-Type (AGENTS.md Hook-Regel) — @return void dokumentiert
  * den Typ fuer PHPStan (missingType.return) ohne native Deklaration.
@@ -698,6 +699,10 @@ function aeo_hub_cron() {
   $markerPath = NULL;
   $searchPath = DRUPAL_ROOT;
   for ($i = 0; $i <= 5; $i++) {
+    // P35: hold = updatedb abgebrochen, DB halb migriert. Nie freischalten.
+    if (is_file($searchPath . '/.dep/maintenance.hold')) {
+      return;
+    }
     $candidate = $searchPath . '/.dep/maintenance.on';
     if (is_file($candidate)) {
       $markerPath = $candidate;

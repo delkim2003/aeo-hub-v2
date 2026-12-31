@@ -2,7 +2,7 @@
 # Perf-Messung AEO Hub V2 PROD — WAITING 254 Backend-Redirect-Zeiten
 # Serverseitige Messung (isoliert Client-Netz). Datum: 2026-11-11
 set -u
-cd ~/web
+cd ~/web || exit 1
 PHP="$HOME/bin/php"
 DRUSH="$PHP vendor/drush/drush/drush.php"
 BASE=https://www.watercraft-fishing.com

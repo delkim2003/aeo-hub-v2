@@ -32,3 +32,15 @@ public /teamer-anmeldung/
 path /user/login
 marker user-login-form
 public /user/login
+#
+# Render-Proben (P42): Seiten hinter dem Beta-Gate, per Drush auf dem Server
+# gerendert (drush/probe-render.php) auf www, boilies, schnuere. Zwingend 200.
+# Format: "render PFAD MARKER". CLI-Rendering hat kein JSON-LD (PHP_SAPI-Guard).
+render /de <main
+render /de page__main
+render /produkte page__main
+render /produkte/alle views-row
+render /sitemap.xml <urlset
+render /sitemap.xml <loc>
+# 4 Pfade x 3 Hubs
+render_min 12

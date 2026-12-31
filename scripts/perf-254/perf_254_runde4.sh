@@ -1,7 +1,7 @@
 #!/bin/bash
 # WAITING 254 Runde 4 — HTTP-Zeit der Teamer-Seiten (Philipps Arbeitsseiten) + Probe 2
 set -u
-cd ~/web
+cd ~/web || exit 1
 BASE=https://www.watercraft-fishing.com
 JAR=/tmp/perf_jar4_$$.txt
 ULI=$(~/bin/php vendor/drush/drush/drush.php user:login --uri=$BASE 2>/dev/null | grep -o 'https://[^ ]*' | tail -1)

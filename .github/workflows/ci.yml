@@ -74,8 +74,8 @@ jobs:
       - name: zizmor
         run: zizmor --offline .github/workflows/
       # Schwelle warning: info/style-Befunde sind Alt-Bestand und blockieren nicht.
-      - name: shellcheck (deploy/**/*.sh)
-        run: git ls-files -z 'deploy/*.sh' | xargs -0 shellcheck --severity=warning
+      - name: shellcheck (alle *.sh + githooks/)
+        run: git ls-files -z '*.sh' 'githooks/*' | xargs -0 shellcheck --severity=warning
 
   # ── P21: Twig-Stil der Custom-Templates ──
   twig-lint:
@@ -273,6 +273,7 @@ jobs:
         run: |
           composer install --working-dir=tools --no-interaction --no-progress
           bash deploy/sim/run_all.sh
+          bash deploy/sim/releases-sim/run_all.sh
 
   # ── P6: config/sync VOR PROD gegen MariaDB 10.11 installieren + importieren ──
   config-import:
@@ -327,6 +328,90 @@ jobs:
 
       - name: config:import
         run: vendor/bin/drush config:import --yes
+
+      - name: config:status (muss leer sein)
+        run: |
+          out="$(vendor/bin/drush config:status --format=json)"
+          echo "${out:-[]}"
+          test "$(echo "${out:-[]}" | jq 'length')" = "0"
+
+      - name: updatedb:status (muss leer sein)
+        run: |
+          out="$(vendor/bin/drush updatedb:status --format=json)"
+          echo "${out:-[]}"
+          test "$(echo "${out:-[]}" | jq 'length')" = "0"
+
+  # ── P37: Update-Pfad wie auf PROD: letzten Deploy-Stand installieren, dann updb + cim ──
+  update-path:
+    name: "Config: Update-Pfad ab letztem Deploy"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: drupal
+        ports:
+          - 3306:3306
+        options: >-
+          --tmpfs /var/lib/mysql
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (SEC-003: SHA-Pin)
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: PHP 8.5 + Composer
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2.41.0 (SEC-004: SHA-Pin)
+        with:
+          php-version: "8.5"
+          tools: composer
+          coverage: none
+
+      # P24: nur der Download-Cache (nie vendor/), Key je PHP-Version.
+      - name: Composer Cache-Pfad
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+      - name: Composer Cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 (SEC-005: SHA-Pin)
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-dl-php8.5-${{ hashFiles('composer.lock') }}
+
+      - name: Letzten Deploy-SHA ermitteln
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/deploy-releases.yml/runs?status=success&per_page=20" --jq "[.workflow_runs[] | select(.head_sha != \"${GITHUB_SHA}\") | .head_sha][0] // \"\"")"
+          if [ -z "${base}" ]; then base="$(git rev-parse "${GITHUB_SHA}~1")"; fi
+          git cat-file -e "${base}^{commit}"
+          echo "Update-Pfad: ${base} -> ${GITHUB_SHA}"
+          echo "BASE_SHA=${base}" >> "$GITHUB_ENV"
+
+      - name: Alten Stand installieren
+        run: |
+          git checkout --force --detach "${BASE_SHA}"
+          composer install --no-interaction --no-progress
+          cp deploy/tests/ci-settings-mariadb.php web/sites/default/settings.php
+          vendor/bin/drush site:install --existing-config --yes
+
+      # Reihenfolge wie drush:deploy in deploy/deployer/deploy.php.
+      - name: Neuen Stand auschecken, updatedb + config:import
+        run: |
+          git checkout --force --detach "${GITHUB_SHA}"
+          composer install --no-interaction --no-progress
+          vendor/bin/drush updatedb --yes --no-cache-clear
+          vendor/bin/drush config:import --yes
+          vendor/bin/drush cr
 
       - name: config:status (muss leer sein)
         run: |

@@ -34,6 +34,12 @@ if [ "$PATH_CNT" -eq 0 ] || [ "$PATH_CNT" -ne "$MARKER_CNT" ]; then
   FAIL=1
 fi
 
+# P42: Render-Proben inkl. Mindestzahl (4 Pfade x 3 Hubs)
+for p in /de /produkte /produkte/alle /sitemap.xml; do
+  grep -q "^render $p " "$EXP" || { echo "FAIL: $EXP: render $p fehlt"; FAIL=1; }
+done
+grep -q '^render_min 12$' "$EXP" || { echo "FAIL: $EXP: render_min 12 fehlt"; FAIL=1; }
+
 # Prüfe: kein hardcodiertes $paths = ['/de', ...] Array-Literal mehr
 if grep -A2 '^\s*\$paths\s*=\s*\[' "$DEPPHP" 2>/dev/null | grep -q "'/de'"; then
   echo "FAIL: deploy.php hat noch hardcodierte Pfad-Liste (\$paths = [...])"
