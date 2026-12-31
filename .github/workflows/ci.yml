@@ -185,6 +185,114 @@ jobs:
           composer install --working-dir=tools --no-interaction --no-progress
           bash deploy/sim/run_all.sh
 
+  # ── P6: config/sync VOR PROD gegen MariaDB 10.11 installieren + importieren ──
+  config-import:
+    name: "Config: Install + Import (MariaDB 10.11)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: drupal
+        ports:
+          - 3306:3306
+        options: >-
+          --tmpfs /var/lib/mysql
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (SEC-003: SHA-Pin)
+        with:
+          persist-credentials: false
+
+      - name: PHP 8.5 + Composer
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2.41.0 (SEC-004: SHA-Pin)
+        with:
+          php-version: "8.5"
+          tools: composer
+          coverage: none
+
+      - name: Composer Cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 (SEC-005: SHA-Pin)
+        with:
+          path: vendor
+          key: composer-lock-${{ hashFiles('composer.lock') }}
+
+      - name: composer install
+        run: composer install --no-interaction --no-progress
+
+      - name: CI-settings.php
+        run: cp deploy/tests/ci-settings-mariadb.php web/sites/default/settings.php
+
+      - name: site:install --existing-config
+        run: vendor/bin/drush site:install --existing-config --yes
+
+      - name: config:import
+        run: vendor/bin/drush config:import --yes
+
+      - name: config:status (muss leer sein)
+        run: |
+          out="$(vendor/bin/drush config:status --format=json)"
+          echo "${out:-[]}"
+          test "$(echo "${out:-[]}" | jq 'length')" = "0"
+
+      - name: updatedb:status (muss leer sein)
+        run: |
+          out="$(vendor/bin/drush updatedb:status --format=json)"
+          echo "${out:-[]}"
+          test "$(echo "${out:-[]}" | jq 'length')" = "0"
+
+  # ── P8: Kernel-Suite gegen die PROD-Datenbank (SQLite-Lauf bleibt in der Matrix) ──
+  kernel-mariadb:
+    name: "Test: Kernel PHP 8.5 + MariaDB 10.11"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: drupal
+        ports:
+          - 3306:3306
+        options: >-
+          --tmpfs /var/lib/mysql
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (SEC-003: SHA-Pin)
+        with:
+          persist-credentials: false
+
+      - name: PHP 8.5 + Composer
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2.41.0 (SEC-004: SHA-Pin)
+        with:
+          php-version: "8.5"
+          tools: composer
+          coverage: none
+
+      - name: Composer Cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0 (SEC-005: SHA-Pin)
+        with:
+          path: vendor
+          key: composer-lock-${{ hashFiles('composer.lock') }}
+
+      - name: composer install
+        run: composer install --no-interaction --no-progress
+
+      - name: PHPUnit Kernel (MariaDB)
+        env:
+          SIMPLETEST_DB: mysql://root:root@127.0.0.1:3306/drupal
+        run: vendor/bin/phpunit --testsuite kernel
+
   # ── PHP-Version Matrix (Tests) ──
   matrix:
     name: "Test: PHP ${{ matrix.php-version }}"
