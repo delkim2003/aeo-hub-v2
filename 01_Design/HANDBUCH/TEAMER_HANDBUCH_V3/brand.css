@@ -1,0 +1,39 @@
+@font-face { font-family: 'Bebas'; src: url('/mnt/projekte/aeo-hub-v2/web/teamer-anmeldung/fonts/bebasneue-400.woff2') format('woff2'); }
+@font-face { font-family: 'InterW'; src: url('/mnt/projekte/aeo-hub-v2/web/teamer-anmeldung/fonts/inter-variable.woff2') format('woff2'); font-weight: 100 900; }
+@page { size: A4; margin: 18mm 16mm; @bottom-right { content: counter(page) " / " counter(pages); font: 9pt 'InterW', sans-serif; color: #181d14; } }
+@page :first { margin: 0; @bottom-right { content: none; } }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html { background: #fff; }
+body { font: 10.5pt/1.45 'InterW', sans-serif; color: #181d14; margin: 0; padding: 0; max-width: none; }
+#title-block-header { display: none; }
+.cover { height: 297mm; width: 210mm; box-sizing: border-box; padding: 30mm 20mm; background: #316b00; color: #fff; display: flex; flex-direction: column; break-after: page; }
+.cover .marke, .cover .titel { font-family: 'Bebas', sans-serif; }
+.cover .marke { font-size: 30pt; letter-spacing: .25em; border-bottom: 2mm solid #66b032; padding-bottom: 4mm; }
+.cover .titel { font-size: 60pt; line-height: 1.02; margin-top: 60mm; }
+.cover .unter { font-size: 16pt; margin-top: 8mm; }
+.cover .stand { margin-top: auto; font-size: 12pt; }
+#TOC { break-after: page; }
+#toc-title { break-before: auto; }
+#TOC ul { list-style: none; padding: 0; }
+#TOC li { padding: 2.2mm 0; border-bottom: 1px solid #66b032; }
+#TOC a { color: #181d14; text-decoration: none; }
+h2 { font: 400 25pt/1.1 'Bebas', sans-serif; letter-spacing: .03em; background: #316b00; color: #fff; padding: 3mm 5mm 2mm; margin: 0 0 5mm; break-before: page; }
+h2:first-of-type, #toc-title { break-before: auto; }
+h3 { font-size: 12pt; color: #316b00; border-bottom: 1.5px solid #66b032; margin: 5mm 0 2.5mm; }
+h2, h3 { break-after: avoid; }
+p, li { orphans: 3; widows: 3; }
+a { color: #316b00; overflow-wrap: anywhere; }
+.anleitung { background: #f7fbec; border-left: 1.2mm solid #66b032; padding: 1mm 4mm; break-inside: avoid; }
+.anleitung ol { padding-left: 6mm; }
+.todo { border: 1.5px dashed #316b00; padding: 0 3mm; font-size: 9.5pt; break-inside: avoid; }
+figure { break-inside: avoid; margin: 5mm 0; text-align: center; }
+figure img { max-height: 150mm; width: auto; height: auto; max-width: 100%; display: block; margin: 0 auto; border: 1px solid #66b032; border-radius: 8px; box-sizing: border-box; }
+figure.zwei > div { display: flex; gap: 3mm; align-items: flex-start; }
+figure.zwei img { width: calc(50% - 1.5mm); }
+figcaption { font-size: 9pt; margin-top: 2mm; color: #316b00; }
+table { width: 100%; border-collapse: collapse; break-inside: avoid; font-size: 9.5pt; margin: 3mm 0; }
+thead { display: table-header-group; }
+th { background: #316b00; color: #fff; text-align: left; }
+th, td { border: 1px solid #66b032; padding: 1.5mm 2.5mm; vertical-align: top; }
+col { width: auto !important; }
+td:first-child { white-space: nowrap; }
