@@ -89,7 +89,8 @@ final class SubmissionFilesKernelTest extends KernelTestBase {
     $submission = $this->createRejectedSubmission([]);
 
     foreach (['images', 'video'] as $field_name) {
-      $values = ['challenge_id' => 0, 'text' => 'x', 'images' => [], 'video' => []];
+      $type = $field_name === 'video' ? 'video' : 'social_post';
+      $values = ['challenge_id' => 0, 'submission_type' => $type, 'text' => 'x', 'images' => [], 'video' => []];
       $values[$field_name] = [(int) $file->id()];
 
       $form = [];
@@ -131,6 +132,7 @@ final class SubmissionFilesKernelTest extends KernelTestBase {
 
     $form = [];
     $form_state = (new FormState())->setValues([
+      'submission_type' => 'social_post',
       'text' => 'x',
       'images' => [(int) $attached->id(), (int) $own->id()],
       'video' => [],

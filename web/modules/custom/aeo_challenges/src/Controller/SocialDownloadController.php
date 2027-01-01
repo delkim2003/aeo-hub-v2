@@ -295,6 +295,7 @@ final class SocialDownloadController extends ControllerBase implements Container
       $file->getFilename(),
       $text,
       $entry === '' ? (string) $this->t('Datei fehlt, nicht im ZIP') : '',
+      $submission->getTypeLabel(),
     ];
   }
 
@@ -320,6 +321,7 @@ final class SocialDownloadController extends ControllerBase implements Container
       'Originalname',
       'Textauszug',
       'Hinweis',
+      'Einreichungstyp',
     ]) . "\r\n";
     foreach ($rows as $row) {
       $cells = [];

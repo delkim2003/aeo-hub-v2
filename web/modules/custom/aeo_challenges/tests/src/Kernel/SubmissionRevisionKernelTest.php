@@ -147,7 +147,7 @@ final class SubmissionRevisionKernelTest extends KernelTestBase {
     $submission = $this->createSubmission([], (int) $challenge->id());
     $videos = $with_video ? [$this->createFile('clip.mp4', $this->mp4(45))] : [];
     $errors = $this->validateRevision($submission, [], $videos);
-    $this->assertStringContainsString($message, (string) ($errors['video'] ?? ''));
+    $this->assertStringContainsString($message, (string) ($errors['submission_type'] ?? ''));
   }
 
   /**
@@ -363,6 +363,7 @@ final class SubmissionRevisionKernelTest extends KernelTestBase {
   private function formState(TeamSocialSubmission $submission, array $images, array $videos): FormState {
     $id = static fn (FileInterface $file): int => (int) $file->id();
     $form_state = (new FormState())->setValues([
+      'submission_type' => $videos === [] ? 'social_post' : 'video',
       'text' => 'neuer Text',
       'images' => array_map($id, $images),
       'video' => array_map($id, $videos),

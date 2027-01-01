@@ -236,7 +236,13 @@ final class TeamerFlowKernelTest extends KernelTestBase {
     $form = $form_object->buildForm([], $form_state);
     $this->assertArrayNotHasKey((int) $over->id(), $form['challenge_id']['#options']);
 
-    $form_state->setValues(['challenge_id' => $over->id(), 'text' => 'Mein Beitrag', 'images' => [], 'video' => []]);
+    $form_state->setValues([
+      'challenge_id' => $over->id(),
+      'submission_type' => 'social_post',
+      'text' => 'Mein Beitrag',
+      'images' => [],
+      'video' => [],
+    ]);
     $form_object->validateForm($form, $form_state);
     $this->assertStringContainsString('beendet', (string) ($form_state->getErrors()['challenge_id'] ?? ''));
   }
@@ -250,6 +256,7 @@ final class TeamerFlowKernelTest extends KernelTestBase {
     $video = $this->createFile('clip.mp4');
     $form_state = (new FormState())->setValues([
       'challenge_id' => 0,
+      'submission_type' => 'video',
       'text' => 'Bild und Video',
       'images' => [(int) $image->id()],
       'video' => [(int) $video->id()],
@@ -277,6 +284,7 @@ final class TeamerFlowKernelTest extends KernelTestBase {
     $video = $this->createFile('neu.mp4');
 
     $form_state = $this->reviseThroughCache((int) $submission->id(), [
+      'submission_type' => 'video',
       'text' => 'neuer Text',
       'images' => [],
       'video' => [(int) $video->id()],

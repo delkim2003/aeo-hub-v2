@@ -52,6 +52,18 @@ function aeo_challenges_uninstall() {
 }
 
 /**
+ * Implements hook_install().
+ */
+function aeo_challenges_install(bool $is_syncing): void {
+  // Auf Bestandssystemen legt update_8006 den Schluessel an. Er verhindert
+  // Doppelbuchungen, auch bei parallelen Speichervorgaengen.
+  $schema = \Drupal::database()->schema();
+  if ($schema->tableExists('team_contribution') && !$schema->indexExists('team_contribution', 'team_contribution__ref_type__ref_id')) {
+    $schema->addUniqueKey('team_contribution', 'team_contribution__ref_type__ref_id', ['ref_type', 'ref_id']);
+  }
+}
+
+/**
  * Implements hook_schema().
  */
 function aeo_challenges_schema() {
@@ -1114,4 +1126,159 @@ function _aeo_challenges_orphan_copy_usage(): array {
     ->fetchCol();
   $existing = array_flip($existing);
   return array_values(array_filter($rows, static fn (array $row): bool => !isset($existing[$row['id']])));
+}
+
+/**
+ * Installiert team_social_submission.submission_type und befuellt Altzeilen.
+ *
+ * Direktes DB-Update, damit 'changed' unveraendert bleibt.
+ *
+ * @param array<string, mixed> $sandbox
+ *   The update sandbox.
+ *
+ * @return string
+ *   The update result message.
+ */
+function aeo_challenges_update_8024(array &$sandbox): string {
+  $database = \Drupal::database();
+  $schema = $database->schema();
+  if (!$schema->fieldExists('team_social_submission', 'submission_type')) {
+    $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('team_social_submission');
+    if (!isset($fields['submission_type'])) {
+      throw new \RuntimeException('update_8024: Feld submission_type fehlt in den Code-Definitionen.');
+    }
+    \Drupal::entityDefinitionUpdateManager()->installFieldStorageDefinition('submission_type', 'team_social_submission', 'aeo_challenges', $fields['submission_type']);
+  }
+
+  $empty = static fn () => $database->condition('OR')
+    ->isNull('submission_type')
+    ->condition('submission_type', '');
+  $ids = $database->select('team_social_submission', 's')
+    ->fields('s', ['id'])
+    ->condition($empty())
+    ->execute()
+    ->fetchCol();
+  if ($ids !== []) {
+    $database->update('team_social_submission')
+      ->fields(['submission_type' => 'video'])
+      ->condition($empty())
+      ->condition('video', 0, '>')
+      ->execute();
+    $database->update('team_social_submission')
+      ->fields(['submission_type' => 'social_post'])
+      ->condition($empty())
+      ->execute();
+  }
+  \Drupal::entityTypeManager()->getStorage('team_social_submission')->resetCache();
+
+  // Post-Condition (AGENTS.md): keine leere Zeile, kein Widerspruch zum Video.
+  $missing = (int) $database->select('team_social_submission', 's')
+    ->condition($empty())
+    ->countQuery()
+    ->execute()
+    ->fetchField();
+  $wrong = 0;
+  if ($ids !== []) {
+    $rows = $database->select('team_social_submission', 's')
+      ->fields('s', ['submission_type', 'video'])
+      ->condition('id', $ids, 'IN')
+      ->execute();
+    foreach ($rows as $row) {
+      $wrong += $row->submission_type === ((int) $row->video > 0 ? 'video' : 'social_post') ? 0 : 1;
+    }
+  }
+  if ($missing > 0 || $wrong > 0) {
+    throw new \RuntimeException('update_8024: ' . $missing . ' Zeilen ohne Typ, ' . $wrong . ' im Widerspruch zum Video.');
+  }
+  $sandbox['#finished'] = 1;
+
+  return (string) t('submission_type installiert, @count Einreichungen befüllt.', ['@count' => count($ids)]);
+}
+
+/**
+ * Legt field_autor_sortiment aus den Sync-YAMLs an (gleiche UUIDs).
+ *
+ * @param array<string, mixed> $sandbox
+ *   The update sandbox.
+ *
+ * @return string
+ *   The update result message.
+ */
+function aeo_challenges_update_8025(array &$sandbox): string {
+  $manager = \Drupal::entityTypeManager();
+  if ($manager->getStorage('node_type')->load('autor') === NULL) {
+    $sandbox['#finished'] = 1;
+    return (string) t('Kein Inhaltstyp autor, Feld nicht angelegt.');
+  }
+
+  $configs = [
+    'field_storage_config' => ['node.field_autor_sortiment', 'field.storage.node.field_autor_sortiment'],
+    'field_config' => ['node.autor.field_autor_sortiment', 'field.field.node.autor.field_autor_sortiment'],
+  ];
+  foreach ($configs as $entity_type_id => [$id, $name]) {
+    $storage = $manager->getStorage($entity_type_id);
+    if ($storage->load($id) !== NULL) {
+      continue;
+    }
+    $data = \Drupal::service('config.storage.sync')->read($name);
+    if (!is_array($data)) {
+      throw new \RuntimeException('update_8025: ' . $name . ' fehlt im Sync-Verzeichnis.');
+    }
+    $storage->createFromStorageRecord($data)->save();
+  }
+
+  // Post-Condition (AGENTS.md): beide Configs und beide Tabellen.
+  $schema = \Drupal::database()->schema();
+  foreach ($configs as $entity_type_id => [$id]) {
+    $storage = $manager->getStorage($entity_type_id);
+    $storage->resetCache([$id]);
+    if ($storage->load($id) === NULL) {
+      throw new \RuntimeException('update_8025: ' . $id . ' fehlt nach der Anlage.');
+    }
+  }
+  foreach (['node__field_autor_sortiment', 'node_revision__field_autor_sortiment'] as $table) {
+    if (!$schema->tableExists($table)) {
+      throw new \RuntimeException('update_8025: Tabelle ' . $table . ' fehlt.');
+    }
+  }
+  $sandbox['#finished'] = 1;
+
+  return (string) t('Feld field_autor_sortiment angelegt.');
+}
+
+/**
+ * Legt einmalig die aktive Challenge "Autoren-Profil" an.
+ *
+ * @param array<string, mixed> $sandbox
+ *   The update sandbox.
+ *
+ * @return string
+ *   The update result message.
+ */
+function aeo_challenges_update_8026(array &$sandbox): string {
+  $storage = \Drupal::entityTypeManager()->getStorage('team_challenge');
+  $find = static fn (): array => $storage->getQuery()
+    ->accessCheck(FALSE)
+    ->condition('content_types', 'profile')
+    ->execute();
+  if ($find() === []) {
+    $storage->create([
+      'title' => 'Autoren-Profil',
+      'description' => 'Fülle dein Autoren-Profil vollständig aus: Bio, Profilbild, mindestens ein Social-Kanal und deine Sortiments-Schwerpunkte.',
+      'status' => 'active',
+      'content_types' => 'profile',
+      'credits_per_unit' => 100,
+      'bonus_credits' => 0,
+      'target' => 1,
+    ])->save();
+  }
+
+  // Post-Condition (AGENTS.md): genau eine Profil-Challenge.
+  $count = count($find());
+  if ($count !== 1) {
+    throw new \RuntimeException('update_8026: ' . $count . ' Profil-Challenges statt 1.');
+  }
+  $sandbox['#finished'] = 1;
+
+  return (string) t('Challenge „Autoren-Profil“ vorhanden.');
 }

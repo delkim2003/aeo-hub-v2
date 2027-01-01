@@ -1279,18 +1279,6 @@ parameters:
 			path: web/modules/custom/aeo_challenges/aeo_challenges.module
 
 		-
-			message: '#^Function aeo_challenges_node_insert\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: web/modules/custom/aeo_challenges/aeo_challenges.module
-
-		-
-			message: '#^Function aeo_challenges_node_update\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: web/modules/custom/aeo_challenges/aeo_challenges.module
-
-		-
 			message: '#^Function aeo_challenges_toolbar_alter\(\) has parameter \$items with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1

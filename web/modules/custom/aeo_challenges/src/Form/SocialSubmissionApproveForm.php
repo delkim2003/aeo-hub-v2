@@ -9,6 +9,7 @@ use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
 use Drupal\aeo_challenges\Service\CreditServiceInterface;
 use Drupal\aeo_challenges\Service\NotificationServiceInterface;
 use Drupal\aeo_challenges\Service\StandardCompensation;
+use Drupal\aeo_challenges\Service\SubmissionValidator;
 use Drupal\aeo_challenges\SocialFileNaming;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
@@ -103,7 +104,28 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
     }
 
     $this->submission = $team_social_submission;
-    return parent::buildForm($form, $form_state);
+    $form = parent::buildForm($form, $form_state);
+
+    // Vor der Freigabe warnen: Ein nicht angenommener Typ bringt keine Credits.
+    $challenge_id = (int) $team_social_submission->get('challenge_id')->value;
+    $challenge = $challenge_id > 0
+      ? $this->entityTypeManager->getStorage('team_challenge')->load($challenge_id)
+      : NULL;
+    if ($challenge instanceof TeamChallenge
+      && !SubmissionValidator::acceptsContentType($challenge, $team_social_submission->getSubmissionType())) {
+      $form['type_warning'] = [
+        '#type' => 'container',
+        '#weight' => -10,
+        '#attributes' => ['class' => ['messages', 'messages--warning']],
+        'text' => [
+          '#plain_text' => (string) $this->t('Die Challenge „@title“ nimmt die Art „@type“ nicht an. Bei Freigabe werden keine Credits gutgeschrieben.', [
+            '@title' => $challenge->label(),
+            '@type' => $team_social_submission->getTypeLabel(),
+          ]),
+        ],
+      ];
+    }
+    return $form;
   }
 
   /**
@@ -113,14 +135,19 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
     if ($this->submission === NULL) {
       return $this->t('Einreichung freigeben');
     }
-    return $this->t('Einreichung #@id freigeben?', ['@id' => $this->submission->id()]);
+    return $this->t('Einreichung #@id (@type) freigeben?', [
+      '@id' => $this->submission->id(),
+      '@type' => $this->submission->getTypeLabel(),
+    ]);
   }
 
   /**
    * {@inheritdoc}
    */
   public function getDescription() {
-    return $this->t('Die Einreichung wird freigegeben und dem Teamer werden Credits gutgeschrieben (sofern die Challenge aktiv ist und der Content-Typ erlaubt ist).');
+    return $this->t('Art der Einreichung: @type. Die Einreichung wird freigegeben und dem Teamer werden Credits gutgeschrieben (sofern die Challenge aktiv ist und der Content-Typ erlaubt ist).', [
+      '@type' => $this->submission?->getTypeLabel() ?? '-',
+    ]);
   }
 
   /**
@@ -192,23 +219,15 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
         ]);
       }
       elseif ($challenge_open && $challenge instanceof TeamChallenge) {
-        // PATCH-V1: content_types beachten – 'social' für reine Bild-Einreichungen,
-        // 'video' für Einreichungen mit Video. Leeres content_types = alle Typen.
-        $type_allowed = TRUE;
-        if (!$challenge->get('content_types')->isEmpty()) {
-          $allowed = array_map('trim', explode(',', mb_strtolower((string) $challenge->get('content_types')->value)));
-          // Prüfen ob die Einreichung ein Video hat.
-          $has_video = !$this->submission->get('video')->isEmpty();
-          $expected_type = $has_video ? 'video' : 'social';
-          $type_allowed = in_array($expected_type, $allowed, TRUE);
-          if (!$type_allowed) {
-            $this->logger->warning('Challenge @cid: Content-Typ @expected ist nicht in content_types (@ct) – Einreichung @sid wird nicht gutgeschrieben.', [
-              '@cid' => $challenge_id,
-              '@expected' => $expected_type,
-              '@ct' => (string) $challenge->get('content_types')->value,
-              '@sid' => $submission_id,
-            ]);
-          }
+        // PATCH-V1: content_types beachten, massgeblich ist der gewaehlte Typ.
+        $type_allowed = SubmissionValidator::acceptsContentType($challenge, $this->submission->getSubmissionType());
+        if (!$type_allowed) {
+          $this->logger->warning('Challenge @cid: Content-Typ @expected ist nicht in content_types (@ct) – Einreichung @sid wird nicht gutgeschrieben.', [
+            '@cid' => $challenge_id,
+            '@expected' => $this->submission->getContentType(),
+            '@ct' => (string) $challenge->get('content_types')->value,
+            '@sid' => $submission_id,
+          ]);
         }
         $contribution_storage = $this->entityTypeManager->getStorage('team_contribution');
         $existing_ids = $contribution_storage->getQuery()
@@ -264,8 +283,7 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
         if ($challenge_id === 0) {
           // PATCH-2026-10-19-003: challenge-frei → Standardvergütung laut
           // Regelblatt, ohne Challenge-Bonus. Challenge-Entity unangetastet.
-          $type = $this->submission->get('video')->isEmpty() ? 'social' : 'video';
-          $credits = StandardCompensation::forType($type);
+          $credits = StandardCompensation::forType($this->submission->getContentType());
           $contribution_storage = $this->entityTypeManager->getStorage('team_contribution');
           $existing_ids = $contribution_storage->getQuery()
             ->accessCheck(FALSE)

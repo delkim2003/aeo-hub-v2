@@ -47,7 +47,7 @@ final class RulesController extends ControllerBase implements ContainerInjection
       [
         '#type' => 'html_tag',
         '#tag' => 'p',
-        '#value' => $this->t('Videos & Reels: Videos müssen 30–60 Sekunden lang sein, um als Reels verarbeitet werden zu können. Kürzere oder längere Videos kannst du einreichen (das System warnt dich), sie eignen sich aber nicht als Reels. Video-Challenges werden mit eigenen Credits gewertet.'),
+        '#value' => $this->t('Videos & Reels: Videos müssen 30–60 Sekunden lang sein, um als Reels verarbeitet werden zu können. Kürzere oder längere Videos kannst du einreichen (das System warnt dich), sie eignen sich aber nicht als Reels. Ein Video reichst du mit der Art „Video“ ein, Bilder kannst du zusätzlich mitgeben. In einer Challenge gilt deren Satz, ohne Challenge erhältst du 100 Credits.'),
       ],
       [
         '#type' => 'html_tag',
@@ -190,12 +190,22 @@ final class RulesController extends ControllerBase implements ContainerInjection
       [
         '#type' => 'html_tag',
         '#tag' => 'p',
-        '#value' => $this->t('Pro Datei-Upload kannst du Beiträge einreichen. Eine Rechte- und Fairness-Erklärung ist Pflicht. Doppelte Uploads (gleicher Datei-Hash) werden abgelehnt. Die Prüfung erfolgt binnen 2 Werktagen.'),
+        '#value' => $this->t('Beim Einreichen wählst du die Art: „Social-Beitrag“ (Bild oder Text, ohne Video) oder „Video“ (mit Videodatei). Ohne Challenge gelten 50 bzw. 100 Credits, in einer Challenge deren Satz. Beim Nachbessern kannst du die Art ändern. Eine Rechte- und Fairness-Erklärung ist Pflicht. Doppelte Uploads (gleicher Datei-Hash) werden abgelehnt. Die Prüfung erfolgt binnen 2 Werktagen.'),
       ],
       [
         '#type' => 'html_tag',
         '#tag' => 'p',
         '#value' => $this->t('Beispiel: Du lädst ein Foto hoch – der Datei-Hash wird gespeichert. Versuchst du, dieselbe Datei erneut hochzuladen, wird der Upload mit einem Hinweis auf den Doppel-Upload abgelehnt.'),
+      ],
+      [
+        '#type' => 'html_tag',
+        '#tag' => 'h2',
+        '#value' => $this->t('Profil-Bonus'),
+      ],
+      [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t('Für ein vollständiges Autoren-Profil erhältst du einmalig 100 Credits, solange die Challenge „Autoren-Profil“ läuft. Pflicht sind: Biografie (mindestens 100 Zeichen), Profilbild, mindestens ein Social-Kanal und mindestens ein Sortiments-Schwerpunkt. Das Profil muss nicht veröffentlicht sein. Der Bonus zählt nicht für den Mix-Bonus.'),
       ],
       [
         '#type' => 'html_tag',

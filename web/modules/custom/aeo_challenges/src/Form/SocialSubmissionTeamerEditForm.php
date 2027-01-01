@@ -116,6 +116,9 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
     // private Eigenschaften des Formular-Objekts sind dann leer.
     $form_state->set('submission_id', (int) $submission->id());
 
+    $form['submission_type'] = SocialSubmissionForm::typeElement();
+    $form['submission_type']['#default_value'] = $submission->getSubmissionType();
+
     $form['text'] = [
       '#type' => 'textarea',
       '#title' => $this->t('Text'),
@@ -138,9 +141,10 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
       '#default_value' => array_values(array_map(static fn ($item): int => (int) $item->get('target_id')->getValue(), iterator_to_array($submission->get('images')))),
     ];
 
-    $form['video'] = [
+    $form['video_wrapper'] = SocialSubmissionForm::videoWrapper();
+    $form['video_wrapper']['video'] = [
       '#type' => 'managed_file',
-      '#title' => $this->t('Video (optional)'),
+      '#title' => $this->t('Video'),
       '#upload_location' => SubmissionFiles::UPLOAD_LOCATION,
       '#description' => $this->t('MP4 oder MOV, max. 100 MB.'),
       '#upload_validators' => [
@@ -153,7 +157,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
     // PATCH-2026-10-15-026: "Auswahl entfernen" ohne Core-Ajax senden
     // (Muster aus SocialSubmissionForm).
     $form['images']['#after_build'][] = [SocialSubmissionForm::class, 'stripRemoveButtonAjax'];
-    $form['video']['#after_build'][] = [SocialSubmissionForm::class, 'stripRemoveButtonAjax'];
+    $form['video_wrapper']['video']['#after_build'][] = [SocialSubmissionForm::class, 'stripRemoveButtonAjax'];
 
     $form['actions'] = [
       '#type' => 'actions',
@@ -251,6 +255,7 @@ final class SocialSubmissionTeamerEditForm extends FormBase {
         throw new \RuntimeException('Einreichung nach Gate-Update nicht ladbar.');
       }
 
+      $sub->set('submission_type', $form_state->getValue('submission_type'));
       $sub->set('text', (string) $form_state->getValue('text'));
       $sub->set('images', $image_fids);
       $sub->set('video', $video_fids);

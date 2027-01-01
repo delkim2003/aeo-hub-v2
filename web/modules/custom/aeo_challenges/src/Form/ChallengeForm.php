@@ -49,7 +49,7 @@ final class ChallengeForm extends ContentEntityForm {
     }
 
     if (isset($form['content_types']['widget'][0]['value'])) {
-      $form['content_types']['widget'][0]['value']['#description'] = $this->t('Gültige Werte (durch Komma getrennt): autor, blog, event, faq, howto, localbusiness, page, promotion, social (Social-Einreichungen), video (Video-Einreichungen). Beispiel: blog,social — Leer = alle Typen zählen.');
+      $form['content_types']['widget'][0]['value']['#description'] = $this->t('Gültige Werte (durch Komma getrennt): autor, blog, event, faq, howto, localbusiness, page, promotion, social (Social-Einreichungen), video (Video-Einreichungen), profile (einmaliger Bonus für ein vollständiges Autoren-Profil). Beispiel: blog,social — Leer = alle Typen zählen.');
     }
 
     $form['tabs'] = [

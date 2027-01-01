@@ -138,7 +138,7 @@ function aeo_challenges_options_list_alter(array &$options, array $context): voi
   $ids = array_filter(array_keys($options), 'is_int');
   foreach (\Drupal::entityTypeManager()->getStorage('team_challenge')->loadMultiple($ids) as $id => $challenge) {
     if (!$challenge instanceof TeamChallenge
-      || ($challenge->isRunning($now) && $challenge->acceptsContentType($entity->bundle()))) {
+      || ($entity->bundle() !== 'autor' && $challenge->isRunning($now) && $challenge->acceptsContentType($entity->bundle()))) {
       continue;
     }
     if ((int) $id !== $stored) {
@@ -170,9 +170,32 @@ function _aeo_challenges_warn_outside_window(array $result, NodeInterface $node)
 }
 
 /**
+ * Bucht den Profil-Bonus beim Speichern eines Autoren-Profils.
+ *
+ * Laeuft unabhaengig vom Veroeffentlichungsstatus, Profile sind Entwuerfe.
+ */
+function _aeo_challenges_grant_profile_bonus(EntityInterface $entity): void {
+  // Ohne das Schwerpunkt-Feld ist kein Profil vollstaendig: dann auch keine
+  // Services laden (jedes neue Konto speichert ein Profil).
+  if (!$entity instanceof NodeInterface || $entity->bundle() !== 'autor' || !$entity->hasField('field_autor_sortiment')) {
+    return;
+  }
+  try {
+    \Drupal::service('aeo_challenges.profile_bonus')->grantIfComplete($entity);
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('aeo_challenges')->error('Profil-Bonus-Prüfung für Profil @nid fehlgeschlagen: @message', [
+      '@nid' => $entity->id(),
+      '@message' => $e->getMessage(),
+    ]);
+  }
+}
+
+/**
  * Implements hook_ENTITY_TYPE_insert() for nodes.
  */
-function aeo_challenges_node_insert(EntityInterface $entity) {
+function aeo_challenges_node_insert(EntityInterface $entity): void {
+  _aeo_challenges_grant_profile_bonus($entity);
   if (!$entity instanceof NodeInterface || !$entity->isPublished()) {
     return;
   }
@@ -195,7 +218,8 @@ function aeo_challenges_node_insert(EntityInterface $entity) {
  * Gutschrift nur beim Wechsel unpublished -> published. Unpublish loescht
  * nichts; Re-Publish erzeugt keine zweite Gutschrift (Idempotenz-Check).
  */
-function aeo_challenges_node_update(EntityInterface $entity) {
+function aeo_challenges_node_update(EntityInterface $entity): void {
+  _aeo_challenges_grant_profile_bonus($entity);
   if (!$entity instanceof NodeInterface || !$entity->isPublished()) {
     return;
   }
@@ -388,6 +412,15 @@ function aeo_challenges_mail($key, &$message, array $params) {
       ]);
       break;
 
+    case 'profile_bonus':
+      $message['subject'] = t('Profil-Bonus gutgeschrieben: @credits Credits', [
+        '@credits' => $params['credits'] ?? 0,
+      ]);
+      $message['body'][] = t('Dein Autoren-Profil ist vollständig. Dafür wurden dir einmalig @credits Credits gutgeschrieben. Dein Guthaben findest du unter „Meine Credits".', [
+        '@credits' => $params['credits'] ?? 0,
+      ]);
+      break;
+
     case 'social_submission_created':
       $message['subject'] = t('Neue Social-Einreichung');
       $message['body'][] = t('Ein Teamer hat neue Social-Inhalte eingereicht (Einreichung #@sid). Bitte prüfen: /admin/team-challenges/social-reviews', [
@@ -548,7 +581,7 @@ function aeo_challenges_apply_mix_bonus(): int {
   $rows = $db->query(
     'SELECT c.user_id AS uid, COUNT(DISTINCT c.ref_type) AS types, COALESCE(SUM(c.credits_awarded), 0) AS total
      FROM {team_contribution} c
-     WHERE c.created >= :a AND c.created <= :b AND c.user_id > 0
+     WHERE c.created >= :a AND c.created <= :b AND c.user_id > 0 AND c.ref_type <> \'profile\'
      GROUP BY c.user_id',
     [':a' => $month_start, ':b' => $month_end]
   )->fetchAll();

@@ -13,6 +13,7 @@ dependencies:
     - field.field.node.autor.field_autor_social_tiktok
     - field.field.node.autor.field_autor_social_twitter
     - field.field.node.autor.field_autor_social_youtube
+    - field.field.node.autor.field_autor_sortiment
     - field.field.node.autor.field_hub_reference
     - field.field.node.autor.field_og_image
     - image.style.max_1300x1300
@@ -20,6 +21,7 @@ dependencies:
   module:
     - image
     - link
+    - options
     - text
     - user
 id: node.autor.default
@@ -132,6 +134,13 @@ content:
       target: _blank
     third_party_settings: {  }
     weight: 11
+    region: content
+  field_autor_sortiment:
+    type: list_default
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 5
     region: content
   field_hub_reference:
     type: entity_reference_label

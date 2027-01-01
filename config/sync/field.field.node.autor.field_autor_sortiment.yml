@@ -1,0 +1,21 @@
+uuid: 5e7dff89-f493-46ed-bc50-926e41271728
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_autor_sortiment
+    - node.type.autor
+  module:
+    - options
+id: node.autor.field_autor_sortiment
+field_name: field_autor_sortiment
+entity_type: node
+bundle: autor
+label: Sortiments-Schwerpunkte
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

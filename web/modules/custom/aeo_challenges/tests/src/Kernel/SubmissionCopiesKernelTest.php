@@ -280,6 +280,7 @@ final class SubmissionCopiesKernelTest extends KernelTestBase {
     $submission = TeamSocialSubmission::create([
       'challenge_id' => $challenge->id(),
       'user_id' => $this->teamer->id(),
+      'submission_type' => 'video',
       'text' => 'Social',
       'status' => 'pending',
       'images' => [$this->createFile('private://social-submissions/foto' . $number . '.jpg')->id()],

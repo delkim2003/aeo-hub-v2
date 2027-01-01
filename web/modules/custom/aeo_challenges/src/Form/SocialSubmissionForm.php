@@ -6,6 +6,7 @@ namespace Drupal\aeo_challenges\Form;
 
 use Drupal\aeo_challenges\Entity\TeamChallenge;
 use Drupal\aeo_challenges\Service\NotificationServiceInterface;
+use Drupal\aeo_challenges\Service\StandardCompensation;
 use Drupal\aeo_challenges\Service\SubmissionFiles;
 use Drupal\aeo_challenges\Service\SubmissionValidator;
 use Drupal\Component\Datetime\TimeInterface;
@@ -100,8 +101,8 @@ final class SocialSubmissionForm extends FormBase {
       // (content_types leer = alle Typen, ungefiltert zeigen).
       $type_ok = TRUE;
       if (!$challenge->get('content_types')->isEmpty()) {
-        $cts = array_map('trim', explode(',', mb_strtolower((string) $challenge->get('content_types')->value)));
-        $type_ok = in_array('social', $cts, TRUE) || in_array('video', $cts, TRUE);
+        $type_ok = SubmissionValidator::acceptsContentType($challenge, 'social_post')
+          || SubmissionValidator::acceptsContentType($challenge, 'video');
       }
       if ($challenge->isRunning($now) && $type_ok) {
         $options[(int) $challenge->id()] = $challenge->label();
@@ -114,6 +115,8 @@ final class SocialSubmissionForm extends FormBase {
       '#options' => $options,
       '#default_value' => 0,
     ];
+
+    $form['submission_type'] = self::typeElement();
 
     $form['images'] = [
       '#type' => 'managed_file',
@@ -128,9 +131,10 @@ final class SocialSubmissionForm extends FormBase {
       ],
     ];
 
-    $form['video'] = [
+    $form['video_wrapper'] = self::videoWrapper();
+    $form['video_wrapper']['video'] = [
       '#type' => 'managed_file',
-      '#title' => $this->t('Video (optional)'),
+      '#title' => $this->t('Video'),
       '#upload_location' => SubmissionFiles::UPLOAD_LOCATION,
       '#description' => $this->t('MP4 oder MOV, max. 100 MB.'),
       '#upload_validators' => [
@@ -169,13 +173,47 @@ final class SocialSubmissionForm extends FormBase {
     // das replaceWith im DOM danebenlief und die Auswahl sichtbar blieb.
     // Ein normales Formular-POST rendert das Widget deterministisch neu.
     $form['images']['#after_build'][] = [static::class, 'stripRemoveButtonAjax'];
-    $form['video']['#after_build'][] = [static::class, 'stripRemoveButtonAjax'];
+    $form['video_wrapper']['video']['#after_build'][] = [static::class, 'stripRemoveButtonAjax'];
 
     $form['#attributes']['class'][] = 'social-submit-form';
     $form['#attached']['library'][] = 'aeo_challenges/social_submit_once';
     $form['#attached']['library'][] = 'aeo_challenges/admin_mobile';
 
     return $form;
+  }
+
+  /**
+   * Die Pflichtauswahl des Einreichungstyps, ohne Vorauswahl.
+   *
+   * @return array<string, mixed>
+   *   Das Radios-Element.
+   */
+  public static function typeElement(): array {
+    return [
+      '#type' => 'radios',
+      '#title' => t('Art der Einreichung'),
+      '#required' => TRUE,
+      '#options' => [
+        'social_post' => t('Social-Beitrag (Standard @credits Credits)', ['@credits' => StandardCompensation::forType('social')]),
+        'video' => t('Video (Standard @credits Credits)', ['@credits' => StandardCompensation::forType('video')]),
+      ],
+      '#description' => t('Mit laufender Challenge gilt der Challenge-Satz.'),
+    ];
+  }
+
+  /**
+   * Container des Video-Felds, sichtbar nur bei der Art "Video".
+   *
+   * @return array<string, mixed>
+   *   Das Container-Element.
+   */
+  public static function videoWrapper(): array {
+    return [
+      '#type' => 'container',
+      '#states' => [
+        'visible' => [':input[name="submission_type"]' => ['value' => 'video']],
+      ],
+    ];
   }
 
   /**
@@ -247,6 +285,7 @@ final class SocialSubmissionForm extends FormBase {
     $submission = $storage->create([
       'challenge_id' => $challenge_id,
       'user_id' => $uid,
+      'submission_type' => (string) $form_state->getValue('submission_type'),
       'text' => (string) $form_state->getValue('text'),
       'status' => 'pending',
       'terms_version' => 'v1',

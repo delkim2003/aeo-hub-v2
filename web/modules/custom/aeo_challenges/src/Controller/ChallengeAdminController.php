@@ -359,6 +359,7 @@ final class ChallengeAdminController extends ControllerBase implements Container
     $rows = [];
     foreach ($submissions as $submission) {
       $previews = [];
+      $previews[] = ['#markup' => '<div><strong>' . $this->t('Art: @type', ['@type' => $submission->getTypeLabel()]) . '</strong></div>'];
       $submissionId = (int) $submission->id();
       /** @var \Drupal\file\FileInterface $image */
       foreach ($submission->get('images')->referencedEntities() as $image) {

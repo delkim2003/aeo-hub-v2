@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\aeo_challenges\Service;
 
 use Drupal\aeo_challenges\Entity\TeamChallenge;
+use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
 use Drupal\aeo_challenges\VideoDuration;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -52,10 +53,20 @@ final class SubmissionValidator {
   ) {}
 
   /**
-   * Prueft die Dateien und die Challenge-Vorgaben eines Formulars.
+   * Ob die Challenge einen Einreichungstyp annimmt (leer = alle Typen).
+   *
+   * Gemeinsame Regel fuer Einreich-Formular, Pruefung und Freigabe.
+   */
+  public static function acceptsContentType(TeamChallenge $challenge, string $submission_type): bool {
+    return $challenge->acceptsContentType(TeamSocialSubmission::contentTypeFor($submission_type));
+  }
+
+  /**
+   * Prueft Typ, Dateien und die Challenge-Vorgaben eines Formulars.
    *
    * @param \Drupal\Core\Form\FormStateInterface $form_state
-   *   The form state with the values 'images' and 'video'.
+   *   The form state with the values 'submission_type', 'images', 'video' and
+   *   'text'.
    * @param \Drupal\aeo_challenges\Entity\TeamChallenge|null $challenge
    *   The challenge whose content types apply, if any.
    * @param int[] $attached_fids
@@ -80,32 +91,58 @@ final class SubmissionValidator {
       }
     }
 
-    if ($challenge !== NULL) {
-      // Beim Nachbessern ist die Challenge nicht mehr waehlbar.
-      $this->checkContentTypes($form_state, $challenge, $video_files !== [], $submission_id === 0);
+    $type = (string) $form_state->getValue('submission_type');
+    if (!isset(TeamSocialSubmission::TYPES[$type])) {
+      $form_state->setErrorByName('submission_type', $this->t('Bitte wähle, ob du einen Social-Beitrag oder ein Video einreichst.'));
+    }
+    else {
+      $this->checkTypeContent($form_state, $type);
+      if ($challenge !== NULL) {
+        // Beim Nachbessern ist die Challenge nicht mehr waehlbar.
+        $this->checkContentTypes($form_state, $challenge, $type, $submission_id === 0);
+      }
     }
     $this->warnVideoDuration($video_files);
     $this->rejectDuplicates($form_state, $files, $submission_id);
   }
 
   /**
-   * Cross-Validation Video und Challenge content_types (leer = alle Typen).
+   * Prueft, ob der Inhalt zum gewaehlten Typ passt.
    */
-  private function checkContentTypes(FormStateInterface $form_state, TeamChallenge $challenge, bool $has_video, bool $can_choose): void {
-    if ($challenge->get('content_types')->isEmpty()) {
+  private function checkTypeContent(FormStateInterface $form_state, string $type): void {
+    $is_fid = static fn (mixed $fid): bool => (int) $fid > 0;
+    $has_video = array_filter((array) $form_state->getValue('video'), $is_fid) !== [];
+    if ($type === 'video') {
+      if (!$has_video) {
+        $form_state->setErrorByName('video', $this->t('Für die Art „Video“ ist eine Videodatei erforderlich.'));
+      }
       return;
     }
-    $allowed = array_map('trim', explode(',', mb_strtolower((string) $challenge->get('content_types')->value)));
-    $args = ['@title' => $challenge->label()];
-    if ($has_video && !in_array('video', $allowed, TRUE)) {
-      $form_state->setErrorByName('video', $can_choose
-        ? $this->t('Diese Challenge (@title) akzeptiert keine Video-Einreichungen. Bitte wähle eine Challenge mit Video-Unterstützung.', $args)
-        : $this->t('Diese Challenge (@title) akzeptiert keine Video-Einreichungen. Bitte entferne das Video.', $args));
+    if ($has_video) {
+      $form_state->setErrorByName('submission_type', $this->t('Ein Social-Beitrag darf kein Video enthalten. Bitte wähle „Video“ oder entferne dort die Videodatei.'));
     }
-    elseif (!$has_video && !in_array('social', $allowed, TRUE)) {
-      $form_state->setErrorByName('video', $can_choose
+    elseif (array_filter((array) $form_state->getValue('images'), $is_fid) === [] && trim((string) $form_state->getValue('text')) === '') {
+      $form_state->setErrorByName('text', $this->t('Ein Social-Beitrag braucht ein Bild oder einen Text.'));
+    }
+  }
+
+  /**
+   * Cross-Validation Typ und Challenge content_types.
+   */
+  private function checkContentTypes(FormStateInterface $form_state, TeamChallenge $challenge, string $type, bool $can_choose): void {
+    if (self::acceptsContentType($challenge, $type)) {
+      return;
+    }
+    $args = ['@title' => $challenge->label()];
+    if ($type === 'video') {
+      $form_state->setErrorByName('submission_type', $can_choose
+        ? $this->t('Diese Challenge (@title) akzeptiert keine Video-Einreichungen. Bitte wähle eine Challenge mit Video-Unterstützung.', $args)
+        : $this->t('Diese Challenge (@title) akzeptiert keine Video-Einreichungen. Bitte wähle „Social-Beitrag“ und entferne das Video.', $args));
+    }
+    else {
+      $form_state->setErrorByName('submission_type', $can_choose
         ? $this->t('Diese Challenge (@title) akzeptiert nur Video-Einreichungen. Bitte lade ein Video hoch oder wähle eine andere Challenge.', $args)
-        : $this->t('Diese Challenge (@title) akzeptiert nur Video-Einreichungen. Bitte lade ein Video hoch.', $args));
+        : $this->t('Diese Challenge (@title) akzeptiert nur Video-Einreichungen. Bitte wähle „Video“ und lade ein Video hoch.', $args));
     }
   }
 

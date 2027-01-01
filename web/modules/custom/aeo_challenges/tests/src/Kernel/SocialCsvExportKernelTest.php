@@ -103,6 +103,9 @@ final class SocialCsvExportKernelTest extends KernelTestBase {
     $cells = str_getcsv($lines[1], ';', '"', '');
     $this->assertSame('max@example.com', $cells[1]);
     $this->assertSame($expected, $cells[7]);
+    $header = str_getcsv($lines[0], ';', '"', '');
+    $this->assertSame('Einreichungstyp', $header[9]);
+    $this->assertSame('Social-Beitrag', $cells[9]);
   }
 
   /**

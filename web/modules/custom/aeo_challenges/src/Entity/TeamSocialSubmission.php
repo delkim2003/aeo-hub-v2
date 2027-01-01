@@ -6,6 +6,7 @@ namespace Drupal\aeo_challenges\Entity;
 
 use Drupal\Core\Entity\ContentEntityBase;
 use Drupal\Core\Entity\EntityChangedTrait;
+use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
@@ -51,6 +52,51 @@ final class TeamSocialSubmission extends ContentEntityBase {
    * Marke der Aufbewahrungs-Loeschung: die Credit-Buchung wird nicht storniert.
    */
   public bool $retentionPurge = FALSE;
+
+  /**
+   * Die Einreichungstypen.
+   */
+  public const TYPES = ['social_post' => 'Social-Beitrag', 'video' => 'Video'];
+
+  /**
+   * Bildet einen Einreichungstyp auf den Challenge-Content-Typ ab.
+   */
+  public static function contentTypeFor(string $submission_type): string {
+    return $submission_type === 'video' ? 'video' : 'social';
+  }
+
+  /**
+   * Der gespeicherte Typ, ohne Wert aus der Videodatei abgeleitet.
+   */
+  public function getSubmissionType(): string {
+    $type = (string) $this->get('submission_type')->value;
+    if ($type !== '') {
+      return $type;
+    }
+    return $this->get('video')->isEmpty() ? 'social_post' : 'video';
+  }
+
+  /**
+   * Der Content-Typ fuer Challenge-Matching und Verguetung.
+   */
+  public function getContentType(): string {
+    return self::contentTypeFor($this->getSubmissionType());
+  }
+
+  /**
+   * Die Bezeichnung des Typs fuer Listen und Exporte.
+   */
+  public function getTypeLabel(): string {
+    return self::TYPES[$this->getSubmissionType()] ?? $this->getSubmissionType();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function preSave(EntityStorageInterface $storage): void {
+    parent::preSave($storage);
+    $this->set('submission_type', $this->getSubmissionType());
+  }
 
   /**
    * {@inheritdoc}
@@ -144,6 +190,16 @@ final class TeamSocialSubmission extends ContentEntityBase {
         'weight' => -30,
       ])
       ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
+    $fields['submission_type'] = BaseFieldDefinition::create('list_string')
+      ->setLabel(t('Einreichungstyp'))
+      ->setDescription(t('Social-Beitrag oder Video, vom Teamer gewählt.'))
+      ->setSetting('allowed_values', self::TYPES)
+      ->setDisplayOptions('view', [
+        'type' => 'list_default',
+        'weight' => -33,
+      ])
       ->setDisplayConfigurable('view', TRUE);
 
     $fields['status'] = BaseFieldDefinition::create('list_string')

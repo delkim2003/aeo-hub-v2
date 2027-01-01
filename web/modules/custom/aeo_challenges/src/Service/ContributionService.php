@@ -44,7 +44,8 @@ final class ContributionService implements ContributionServiceInterface {
   public function grantForPublishedNode(NodeInterface $node): array {
     $result = ['status' => 'skipped', 'contribution_id' => NULL, 'credits' => 0];
 
-    if (!$node->isPublished()) {
+    // Autoren-Profile bringen nur den Profil-Bonus (ProfileBonusService).
+    if (!$node->isPublished() || $node->bundle() === 'autor') {
       return $result;
     }
 

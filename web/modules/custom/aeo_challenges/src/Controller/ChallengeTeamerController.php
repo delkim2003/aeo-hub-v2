@@ -10,12 +10,14 @@ use Drupal\aeo_challenges\Form\RewardRedeemForm;
 use Drupal\aeo_challenges\Service\ChallengeProgressServiceInterface;
 use Drupal\aeo_challenges\Service\CreditServiceInterface;
 use Drupal\aeo_challenges\Service\NotificationServiceInterface;
+use Drupal\aeo_challenges\Service\ProfileBonusService;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
@@ -60,6 +62,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
     ChallengeProgressServiceInterface $progressService,
     NotificationServiceInterface $notificationService,
     TimeInterface $time,
+    private readonly ProfileBonusService $profileBonus,
   ) {
     $this->creditService = $creditService;
     $this->progressService = $progressService;
@@ -76,6 +79,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       $container->get('aeo_challenges.progress_service'),
       $container->get('aeo_challenges.notification_service'),
       $container->get('datetime.time'),
+      $container->get('aeo_challenges.profile_bonus'),
     );
   }
 
@@ -168,6 +172,10 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
         $label,
         min(100, $progress['percentage']),
       );
+      $progress_cell = ['#markup' => Markup::create($progressMarkup)];
+      if (ProfileBonusService::isProfileChallenge($challenge)) {
+        $progress_cell = $this->profileStatus();
+      }
       $rows[] = [
         ['data' => $challenge->label(), 'data-label' => (string) $this->t('Challenge')],
         ['data' => strip_tags(
@@ -183,7 +191,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
           '@mode' => (string) $challenge->get('bonus_mode')->value,
         ]), 'data-label' => (string) $this->t('Bonus')],
         ['data' => $lauf, 'data-label' => (string) $this->t('Läuft')],
-        ['data' => ['#markup' => Markup::create($progressMarkup)], 'data-label' => (string) $this->t('Fortschritt')],
+        ['data' => $progress_cell, 'data-label' => (string) $this->t('Fortschritt')],
       ];
     }
 
@@ -593,15 +601,7 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
       $challenge = $challengeStorage->load((int) $submission->get('challenge_id')->value);
       $challengeTitle = $challenge ? $challenge->label() : '#' . $submission->id();
 
-      if ((int) $submission->get('video')->target_id > 0) {
-        $type = 'Video';
-      }
-      elseif (!$submission->get('images')->isEmpty()) {
-        $type = 'Bild';
-      }
-      else {
-        $type = 'Text';
-      }
+      $type = $submission->getTypeLabel();
 
       if ($status === 'pending') {
         $statusLabel = '⏳ Prüfung';
@@ -672,6 +672,45 @@ final class ChallengeTeamerController extends ControllerBase implements Containe
         ],
         '#rows' => $rows,
         '#empty' => (string) $this->t('Noch keine Einreichungen.'),
+      ],
+    ];
+  }
+
+  /**
+   * Zeigt statt eines Zaehlers, was am eigenen Autoren-Profil noch fehlt.
+   *
+   * @return array<string, mixed>
+   *   Das Render-Array der Fortschritts-Zelle.
+   */
+  private function profileStatus(): array {
+    $uid = (int) $this->currentUser()->id();
+    if ($this->profileBonus->hasBonus($uid)) {
+      return ['#plain_text' => (string) $this->t('Profil-Bonus gutgeschrieben')];
+    }
+    $storage = $this->entityTypeManager()->getStorage('node');
+    $ids = $storage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('type', 'autor')
+      ->condition('uid', $uid)
+      ->sort('nid')
+      ->range(0, 1)
+      ->execute();
+    $node = $ids === [] ? NULL : $storage->load(reset($ids));
+    if (!$node instanceof NodeInterface) {
+      return ['#plain_text' => (string) $this->t('Dir ist noch kein Autoren-Profil zugeordnet.')];
+    }
+    $missing = $this->profileBonus->missingFields($node);
+    return [
+      'text' => [
+        '#plain_text' => $missing === []
+          ? (string) $this->t('Profil vollständig. Zum Gutschreiben einmal speichern.')
+          : (string) $this->t('Es fehlt: @fields.', ['@fields' => implode(', ', $missing)]),
+      ],
+      'link' => [
+        '#type' => 'link',
+        '#title' => $this->t('Profil bearbeiten'),
+        '#url' => Url::fromRoute('entity.node.edit_form', ['node' => $node->id()]),
+        '#prefix' => ' ',
       ],
     ];
   }

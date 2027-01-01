@@ -8,6 +8,8 @@ use Drupal\aeo_challenges\Entity\TeamChallenge;
 use Drupal\aeo_challenges\Entity\TeamCredit;
 use Drupal\aeo_challenges\Entity\TeamReward;
 use Drupal\Core\Field\BaseFieldDefinition;
+use Drupal\node\Entity\NodeType;
+use Symfony\Component\Yaml\Yaml;
 use Drupal\KernelTests\KernelTestBase;
 
 /**
@@ -173,6 +175,72 @@ final class UpdateHooksKernelTest extends KernelTestBase {
     $this->assertSame(['2'], array_map('strval', $database->query('SELECT user_id FROM {aeo_challenge_completions}')->fetchCol()));
     $this->assertSame(['50', '50'], array_map('strval', $database->query('SELECT amount FROM {team_credit}')->fetchCol()));
     $this->assertSame(1, $sandbox['#finished']);
+  }
+
+  /**
+   * Hook 8024: Altzeilen bekommen den Typ, ein zweiter Lauf aendert nichts.
+   */
+  public function testUpdate8024BackfillsSubmissionType(): void {
+    $this->installEntitySchema('team_social_submission');
+    $manager = $this->container->get('entity.definition_update_manager');
+    $manager->uninstallFieldStorageDefinition($manager->getFieldStorageDefinition('submission_type', 'team_social_submission'));
+    $database = $this->container->get('database');
+    $this->assertFalse($database->schema()->fieldExists('team_social_submission', 'submission_type'));
+    foreach ([1 => 7, 2 => NULL] as $id => $video) {
+      $database->insert('team_social_submission')
+        ->fields(['id' => $id, 'uuid' => 'u' . $id, 'video' => $video, 'changed' => 123])
+        ->execute();
+    }
+    $read = static fn (): array => $database->query('SELECT id, submission_type, changed FROM {team_social_submission} ORDER BY id')->fetchAll(\PDO::FETCH_NUM);
+
+    $sandbox = [];
+    aeo_challenges_update_8024($sandbox);
+    $this->assertSame(1, $sandbox['#finished']);
+    $expected = [['1', 'video', '123'], ['2', 'social_post', '123']];
+    $this->assertEquals($expected, $read());
+    aeo_challenges_update_8024($sandbox);
+    $this->assertEquals($expected, $read());
+  }
+
+  /**
+   * Hook 8025: Feld aus den Sync-YAMLs, gleiche UUIDs, wiederholbar.
+   */
+  public function testUpdate8025CreatesFieldFromSync(): void {
+    $this->installEntitySchema('node');
+    NodeType::create(['type' => 'autor', 'name' => 'Autor'])->save();
+    $sync = $this->container->get('config.storage.sync');
+    $files = [];
+    foreach (['field.storage.node.field_autor_sortiment', 'field.field.node.autor.field_autor_sortiment'] as $name) {
+      $data = Yaml::parseFile($this->root . '/../config/sync/' . $name . '.yml');
+      $sync->write($name, $data);
+      $files[$name] = $data;
+    }
+
+    $sandbox = [];
+    aeo_challenges_update_8025($sandbox);
+    aeo_challenges_update_8025($sandbox);
+    $this->assertSame(1, $sandbox['#finished']);
+    // Identisch zum YAML, sonst waere config:status nach dem Deploy nicht leer.
+    foreach ($files as $name => $data) {
+      $this->assertSame($data, $this->config($name)->getRawData(), $name);
+    }
+    $this->assertTrue($this->container->get('database')->schema()->tableExists('node__field_autor_sortiment'));
+  }
+
+  /**
+   * Hook 8026: genau eine Profil-Challenge, auch nach zweitem Lauf.
+   */
+  public function testUpdate8026CreatesProfileChallengeOnce(): void {
+    $sandbox = [];
+    aeo_challenges_update_8026($sandbox);
+    aeo_challenges_update_8026($sandbox);
+    $this->assertSame(1, $sandbox['#finished']);
+    $challenges = $this->container->get('entity_type.manager')->getStorage('team_challenge')->loadMultiple();
+    $this->assertCount(1, $challenges);
+    $challenge = reset($challenges);
+    $this->assertSame('profile', $challenge->get('content_types')->value);
+    $this->assertSame('active', $challenge->get('status')->value);
+    $this->assertSame(100, (int) $challenge->get('credits_per_unit')->value);
   }
 
 }

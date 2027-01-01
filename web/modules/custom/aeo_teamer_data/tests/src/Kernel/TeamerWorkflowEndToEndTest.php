@@ -805,6 +805,7 @@ final class TeamerWorkflowEndToEndTest extends KernelTestBase {
   private function submitSocial(TeamChallenge $challenge, array $images = [], ?FileInterface $video = NULL): FormState {
     return $this->runForm(SocialSubmissionForm::create($this->container), [
       'challenge_id' => (int) $challenge->id(),
+      'submission_type' => $video === NULL ? 'social_post' : 'video',
       'text' => 'Mein Fang',
       'images' => array_map(static fn (FileInterface $file): int => (int) $file->id(), $images),
       'video' => $video === NULL ? [] : [(int) $video->id()],
@@ -837,6 +838,7 @@ final class TeamerWorkflowEndToEndTest extends KernelTestBase {
   private function revise(TeamSocialSubmission $submission, FileInterface $image): void {
     $this->actAs($this->teamer);
     $state = $this->runForm(SocialSubmissionTeamerEditForm::create($this->container), [
+      'submission_type' => 'social_post',
       'text' => 'Nachgebessert',
       'images' => [(int) $image->id()],
       'video' => [],
