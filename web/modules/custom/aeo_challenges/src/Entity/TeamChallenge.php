@@ -237,7 +237,7 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
 
     $fields['content_types'] = BaseFieldDefinition::create('string_long')
       ->setLabel(t('Content-Typen'))
-      ->setDescription(t('Gültige Werte (durch Komma getrennt): autor, blog, event, faq, howto, localbusiness, page, promotion, social (Social-Einreichungen), video (Video-Einreichungen). Beispiel: blog,social — Leer = alle Typen zählen.'))
+      ->setDescription(t('Gültige Werte (durch Komma getrennt): blog, event, faq, howto, localbusiness, page, promotion, social (Social-Einreichungen), video (Video-Einreichungen), profile (einmaliger Profil-Bonus — nur allein verwenden). Beispiel: blog,social — Leer = alle Typen zählen.'))
       ->setDisplayOptions('form', [
         'type' => 'string_textarea',
         'weight' => 5,

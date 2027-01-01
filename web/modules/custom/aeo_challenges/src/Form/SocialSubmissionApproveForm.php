@@ -118,7 +118,7 @@ final class SocialSubmissionApproveForm extends ConfirmFormBase {
         '#weight' => -10,
         '#attributes' => ['class' => ['messages', 'messages--warning']],
         'text' => [
-          '#plain_text' => (string) $this->t('Die Challenge „@title“ nimmt die Art „@type“ nicht an. Bei Freigabe werden keine Credits gutgeschrieben.', [
+          '#markup' => $this->t('Die Challenge „@title“ nimmt die Art „@type“ nicht an. Bei Freigabe werden keine Credits gutgeschrieben.', [
             '@title' => $challenge->label(),
             '@type' => $team_social_submission->getTypeLabel(),
           ]),
