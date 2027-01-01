@@ -7,6 +7,8 @@ namespace Drupal\Tests\aeo_challenges\Kernel;
 use Drupal\aeo_challenges\Entity\TeamChallenge;
 use Drupal\aeo_challenges\Entity\TeamCredit;
 use Drupal\aeo_challenges\Entity\TeamReward;
+use Drupal\Core\Entity\EntityStorageInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\node\Entity\NodeType;
 use Symfony\Component\Yaml\Yaml;
@@ -203,18 +205,63 @@ final class UpdateHooksKernelTest extends KernelTestBase {
   }
 
   /**
+   * Hook 8024: widerspricht eine Zeile dem Video, bricht der Hook ab.
+   */
+  public function testUpdate8024FailsOnContradiction(): void {
+    $this->installEntitySchema('team_social_submission');
+    $database = $this->container->get('database');
+    $database->insert('team_social_submission')
+      ->fields(['id' => 1, 'uuid' => 'u1', 'video' => 7])
+      ->execute();
+
+    // Statt eines DB-Triggers (SQLite und MySQL unterscheiden sich in Syntax
+    // und Tabellenpraefix): Der Hook ruft zwischen Update und Post-Condition
+    // resetCache() auf. Ein Ersatz-Storage verfaelscht dort die Zeile.
+    $storage = $this->createMock(EntityStorageInterface::class);
+    $storage->expects($this->once())->method('resetCache')->willReturnCallback(
+      static function () use ($database): void {
+        $database->update('team_social_submission')->fields(['submission_type' => 'social_post'])->execute();
+      }
+    );
+    $manager = $this->createMock(EntityTypeManagerInterface::class);
+    $manager->method('getStorage')->willReturn($storage);
+    $original = $this->container->get('entity_type.manager');
+    $this->container->set('entity_type.manager', $manager);
+
+    try {
+      $this->assertHookFails('aeo_challenges_update_8024', '0 Zeilen ohne Typ, 1 im Widerspruch');
+    }
+    finally {
+      $this->container->set('entity_type.manager', $original);
+    }
+  }
+
+  /**
+   * Hook 8025: fehlt eine Feldtabelle, bricht der Hook ab.
+   */
+  public function testUpdate8025FailsWithoutTable(): void {
+    $this->prepareSortimentSync();
+    $sandbox = [];
+    aeo_challenges_update_8025($sandbox);
+    $this->container->get('database')->schema()->dropTable('node__field_autor_sortiment');
+    $this->assertHookFails('aeo_challenges_update_8025', 'Tabelle node__field_autor_sortiment fehlt');
+  }
+
+  /**
+   * Hook 8026: zwei Profil-Challenges brechen den Hook ab.
+   */
+  public function testUpdate8026FailsOnDuplicates(): void {
+    foreach (['A', 'B'] as $title) {
+      TeamChallenge::create(['title' => $title, 'target' => 1, 'credits_per_unit' => 100, 'content_types' => 'profile'])->save();
+    }
+    $this->assertHookFails('aeo_challenges_update_8026', '2 Profil-Challenges statt 1');
+  }
+
+  /**
    * Hook 8025: Feld aus den Sync-YAMLs, gleiche UUIDs, wiederholbar.
    */
   public function testUpdate8025CreatesFieldFromSync(): void {
-    $this->installEntitySchema('node');
-    NodeType::create(['type' => 'autor', 'name' => 'Autor'])->save();
-    $sync = $this->container->get('config.storage.sync');
-    $files = [];
-    foreach (['field.storage.node.field_autor_sortiment', 'field.field.node.autor.field_autor_sortiment'] as $name) {
-      $data = Yaml::parseFile($this->root . '/../config/sync/' . $name . '.yml');
-      $sync->write($name, $data);
-      $files[$name] = $data;
-    }
+    $files = $this->prepareSortimentSync();
 
     $sandbox = [];
     aeo_challenges_update_8025($sandbox);
@@ -241,6 +288,40 @@ final class UpdateHooksKernelTest extends KernelTestBase {
     $this->assertSame('profile', $challenge->get('content_types')->value);
     $this->assertSame('active', $challenge->get('status')->value);
     $this->assertSame(100, (int) $challenge->get('credits_per_unit')->value);
+  }
+
+  /**
+   * Legt Inhaltstyp autor an und fuellt das Sync-Verzeichnis fuer Hook 8025.
+   *
+   * @return array<string, array<string, mixed>>
+   *   Die YAML-Daten je Config-Name.
+   */
+  private function prepareSortimentSync(): array {
+    $this->installEntitySchema('node');
+    NodeType::create(['type' => 'autor', 'name' => 'Autor'])->save();
+    $sync = $this->container->get('config.storage.sync');
+    $files = [];
+    foreach (['field.storage.node.field_autor_sortiment', 'field.field.node.autor.field_autor_sortiment'] as $name) {
+      $data = Yaml::parseFile($this->root . '/../config/sync/' . $name . '.yml');
+      $sync->write($name, $data);
+      $files[$name] = $data;
+    }
+    return $files;
+  }
+
+  /**
+   * Der Hook wirft die Meldung und meldet sich nicht als fertig.
+   */
+  private function assertHookFails(callable $hook, string $message): void {
+    $sandbox = [];
+    try {
+      $hook($sandbox);
+      $this->fail('Der Hook haette abbrechen muessen.');
+    }
+    catch (\RuntimeException $e) {
+      $this->assertStringContainsString($message, $e->getMessage());
+    }
+    $this->assertArrayNotHasKey('#finished', $sandbox);
   }
 
 }
