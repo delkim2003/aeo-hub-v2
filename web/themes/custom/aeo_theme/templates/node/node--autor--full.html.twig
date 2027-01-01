@@ -54,6 +54,7 @@
           <li><a class="autor-detail__social-link" href="{{ youtube }}" target="_blank" rel="noopener noreferrer"><span>YouTube</span></a></li>
         {% endif %}
       </ul>
+      {% if node.field_autor_sortiment.value %}<div class="autor-detail__sortiment">{{ content.field_autor_sortiment }}</div>{% endif %}
       <div class="autor-detail__bio">{{ content.field_autor_bio }}</div>
     </div>
   </div>
@@ -180,6 +181,33 @@
   width: 14px;
   height: 14px;
   fill: currentColor;
+}
+/* Sortiment: Das Feld-Markup hat ohne Basis-Theme keine Klassen (Wrapper > Feld > Titel + Liste). */
+.autor-detail__sortiment > div > div:first-child {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #414939;
+}
+.autor-detail__sortiment > div > div + div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.autor-detail__sortiment > div > div + div > div {
+  padding: 6px 14px;
+  background: rgba(212, 168, 83, 0.2);
+  border: 1px solid rgba(24, 29, 20, 0.3);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #181d14;
 }
 .autor-detail__divider {
   height: 1px;
