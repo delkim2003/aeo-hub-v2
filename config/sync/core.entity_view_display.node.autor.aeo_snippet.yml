@@ -57,6 +57,7 @@ hidden:
   field_autor_social_tiktok: true
   field_autor_social_twitter: true
   field_autor_social_youtube: true
+  field_autor_sortiment: true
   field_og_image: true
   langcode: true
   links: true
