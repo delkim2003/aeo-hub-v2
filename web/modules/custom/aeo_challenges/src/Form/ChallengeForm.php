@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\aeo_challenges\Form;
 
+use Drupal\aeo_challenges\Entity\TeamChallenge;
 use Drupal\Core\Entity\ContentEntityForm;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -130,6 +131,14 @@ final class ChallengeForm extends ContentEntityForm {
       if ($cpu_value !== '' && (int) $cpu_value < 0) {
         $form_state->setErrorByName('credits_per_unit', $this->t('Credits pro Einheit dürfen nicht negativ sein.'));
       }
+    }
+
+    // 'profile' ist ein Einmal-Bonus und laesst sich nicht mit Typen mischen.
+    $content_types = $form_state->getValue('content_types');
+    $content_types = is_array($content_types) ? ($content_types[0]['value'] ?? '') : $content_types;
+    $types = TeamChallenge::parseContentTypes((string) $content_types);
+    if (count($types) > 1 && in_array('profile', $types, TRUE)) {
+      $form_state->setErrorByName('content_types', $this->t('‚profile‘ darf nur allein stehen. Bitte die anderen Typen entfernen oder eine eigene Challenge anlegen.'));
     }
 
     return $this->entity;

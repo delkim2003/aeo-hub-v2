@@ -359,8 +359,22 @@ final class TeamChallenge extends ContentEntityBase implements EntityOwnerInterf
    *   Der Content-Typ, zum Beispiel 'blog'.
    */
   public function acceptsContentType(string $type): bool {
-    $types = mb_strtolower(trim((string) $this->get('content_types')->value));
-    return $types === '' || in_array(mb_strtolower($type), array_map('trim', explode(',', $types)), TRUE);
+    $types = self::parseContentTypes((string) $this->get('content_types')->value);
+    return $types === [] || in_array(mb_strtolower($type), $types, TRUE);
+  }
+
+  /**
+   * Zerlegt die kommagetrennte Liste aus content_types.
+   *
+   * @param string $value
+   *   Der Feldwert, zum Beispiel ' Blog, social,'.
+   *
+   * @return string[]
+   *   Kleingeschrieben, ohne Leereintraege und Doppelte.
+   */
+  public static function parseContentTypes(string $value): array {
+    $types = array_map('trim', explode(',', mb_strtolower($value)));
+    return array_values(array_unique(array_filter($types, static fn (string $type): bool => $type !== '')));
   }
 
   /**

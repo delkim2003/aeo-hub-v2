@@ -56,8 +56,8 @@ final class ProfileBonusService {
    * Ein leeres content_types (alle Typen) zaehlt nicht.
    */
   public static function isProfileChallenge(TeamChallenge $challenge): bool {
-    $types = explode(',', mb_strtolower((string) $challenge->get('content_types')->value));
-    return in_array('profile', array_map('trim', $types), TRUE);
+    $types = TeamChallenge::parseContentTypes((string) $challenge->get('content_types')->value);
+    return in_array('profile', $types, TRUE);
   }
 
   /**
