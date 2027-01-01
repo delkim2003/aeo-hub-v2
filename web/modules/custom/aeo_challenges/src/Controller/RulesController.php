@@ -205,7 +205,7 @@ final class RulesController extends ControllerBase implements ContainerInjection
       [
         '#type' => 'html_tag',
         '#tag' => 'p',
-        '#value' => $this->t('Für ein vollständiges Autoren-Profil erhältst du einmalig 100 Credits, solange die Challenge „Autoren-Profil“ läuft. Pflicht sind: Biografie (mindestens 100 Zeichen), Profilbild, mindestens ein Social-Kanal und mindestens ein Sortiments-Schwerpunkt. Das Profil muss nicht veröffentlicht sein. Er zählt in der Rangliste als Beitrag. Der Bonus zählt nicht für den Mix-Bonus.'),
+        '#value' => $this->t('Für ein vollständiges Autoren-Profil erhältst du einmalig 100 Credits, solange die Challenge „Autoren-Profil“ läuft. Pflicht sind: Biografie (mindestens 100 Zeichen), Profilbild, mindestens ein Social-Kanal und mindestens ein Sortiments-Schwerpunkt. Das Profil muss nicht veröffentlicht sein. Der Bonus zählt in der Rangliste als Beitrag, aber nicht für den Mix-Bonus.'),
       ],
       [
         '#type' => 'html_tag',

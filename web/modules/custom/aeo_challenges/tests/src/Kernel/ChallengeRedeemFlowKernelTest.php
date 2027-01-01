@@ -201,4 +201,33 @@ final class ChallengeRedeemFlowKernelTest extends KernelTestBase {
     $this->assertEquals(0, \Drupal::service('aeo_challenges.credit_service')->getBalance((int) $user->id()));
   }
 
+  /**
+   * F2 (Re-Audit): content_types nur aus Kommas gilt wie leer, alle Typen.
+   */
+  public function testCommaOnlyContentTypesAcceptsAllBundles(): void {
+    $user = User::create(['name' => 'comma_user']);
+    $user->save();
+    $challenge = TeamChallenge::create([
+      'title' => 'Komma-Challenge',
+      'target' => 2,
+      'credits_per_unit' => 10,
+      'status' => 'active',
+      'content_types' => ',',
+    ]);
+    $challenge->save();
+
+    $node = Node::create([
+      'type' => 'blog',
+      'title' => 'Beitrag bei Komma-Liste',
+      'uid' => $user->id(),
+      'status' => 1,
+      'team_challenge_id' => ['target_id' => $challenge->id()],
+    ]);
+    $node->save();
+
+    $result = \Drupal::service('aeo_challenges.contribution')->grantForPublishedNode($node);
+    $this->assertContains($result['status'], ['granted', 'exists']);
+    $this->assertEquals(10, \Drupal::service('aeo_challenges.credit_service')->getBalance((int) $user->id()));
+  }
+
 }

@@ -314,13 +314,17 @@ final class UpdateHooksKernelTest extends KernelTestBase {
    */
   private function assertHookFails(callable $hook, string $message): void {
     $sandbox = [];
+    $caught = NULL;
     try {
       $hook($sandbox);
-      $this->fail('Der Hook haette abbrechen muessen.');
     }
     catch (\RuntimeException $e) {
-      $this->assertStringContainsString($message, $e->getMessage());
+      $caught = $e;
     }
+    if ($caught === NULL) {
+      $this->fail('Der Hook haette abbrechen muessen.');
+    }
+    $this->assertStringContainsString($message, $caught->getMessage());
     $this->assertArrayNotHasKey('#finished', $sandbox);
   }
 
