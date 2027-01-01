@@ -8,6 +8,7 @@ use Drupal\aeo_challenges\Controller\ChallengeTeamerController;
 use Drupal\aeo_challenges\Entity\TeamChallenge;
 use Drupal\aeo_challenges\Service\CreditServiceInterface;
 use Drupal\aeo_challenges\Service\ProfileBonusService;
+use Drupal\Component\Datetime\TimeInterface;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\file\Entity\File;
@@ -197,6 +198,72 @@ final class ProfileBonusKernelTest extends KernelTestBase {
     $this->assertFalse($service->grantIfComplete($profile));
     $this->assertSame(0, $this->contributionCount());
     $this->assertSame([], $this->sentMails());
+    $this->assertSame(1, $this->profileErrorCount());
+  }
+
+  /**
+   * Im Bestenlisten-Zaehler ist der Profil-Bonus ein Beitrag.
+   */
+  public function testProfileBonusCountsAsContribution(): void {
+    $this->createChallenge();
+    $this->saveProfile($this->completeValues());
+    $board = $this->container->get('aeo_challenges.leaderboard_service');
+    foreach ([$board->getLeaderboard(), $board->getWeeklyLeaderboard()] as $entries) {
+      $this->assertCount(1, $entries);
+      $this->assertSame(100, $entries[0]['credits']);
+      $this->assertSame(1, $entries[0]['contributions']);
+    }
+  }
+
+  /**
+   * Das erste Konto (uid 1) bekommt nichts, auch mit Teamer-Rolle.
+   */
+  public function testUserOneGetsNothing(): void {
+    $root = User::load(1);
+    $root->addRole('content_editor');
+    $root->save();
+    $this->assertSame(1, (int) $root->id());
+    $this->assertTrue($root->hasRole('content_editor'));
+    $this->createChallenge();
+    $this->saveProfile(['uid' => 1] + $this->completeValues());
+    $this->assertSame([], $this->credits());
+    $this->assertSame(0, $this->contributionCount());
+  }
+
+  /**
+   * Ein paralleler Speichervorgang gewinnt: nichts doppelt, kein Fehlerlog.
+   */
+  public function testLostRaceIsSilent(): void {
+    // Erst das Profil, dann die Challenge: der Node-Hook bucht so nichts.
+    $profile = $this->saveProfile($this->completeValues());
+    $this->createChallenge();
+    // Reihenfolgen-Abhaengigkeit: Der erste Aufruf von getRequestTime() in
+    // grantIfComplete() liegt nach hasBonus() und vor der Transaktion (in
+    // findRunningChallenge()). Dort entsteht die konkurrierende Buchung. Liest
+    // der Service die Zeit frueher, muss dieser Test angepasst werden.
+    $calls = 0;
+    $time = $this->createMock(TimeInterface::class);
+    $time->method('getRequestTime')->willReturnCallback(function () use (&$calls): int {
+      if ($calls++ === 0) {
+        $this->insertContribution('profile', (int) $this->teamer->id(), 100);
+      }
+      return time();
+    });
+    $service = new ProfileBonusService(
+      $this->container->get('entity_type.manager'),
+      $this->container->get('database'),
+      $this->container->get('aeo_challenges.credit_service'),
+      $time,
+      $this->container->get('logger.channel.aeo_challenges'),
+      $this->container->get('aeo_challenges.notification_service'),
+    );
+    $this->assertFalse($service->grantIfComplete($profile));
+    // Mehr als ein Aufruf: der Service kam bis zum Speichern.
+    $this->assertGreaterThan(1, $calls);
+    $this->assertSame(1, $this->contributionCount());
+    $this->assertSame([], $this->credits());
+    $this->assertSame([], $this->sentMails());
+    $this->assertSame(0, $this->profileErrorCount());
   }
 
   /**
@@ -348,6 +415,17 @@ final class ProfileBonusKernelTest extends KernelTestBase {
   private function credits(): array {
     $rows = $this->container->get('database')->query('SELECT user_id, amount, source FROM {team_credit} ORDER BY id')->fetchAll();
     return array_map(static fn (object $row): array => [(int) $row->user_id, (int) $row->amount, (string) $row->source], $rows);
+  }
+
+  /**
+   * Anzahl der Fehlerlogs zum Profil-Bonus.
+   */
+  private function profileErrorCount(): int {
+    return (int) $this->container->get('database')->select('watchdog', 'w')
+      ->condition('message', 'Profil-Bonus für User%', 'LIKE')
+      ->countQuery()
+      ->execute()
+      ->fetchField();
   }
 
   /**

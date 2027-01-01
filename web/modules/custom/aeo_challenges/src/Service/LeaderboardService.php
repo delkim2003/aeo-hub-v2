@@ -58,6 +58,7 @@ final class LeaderboardService {
       return $entries;
     }
 
+    // Zaehlt alle ref_type, auch den Profil-Bonus ('profile') als Beitrag.
     $contribution_query = $this->database->select('team_contribution', 'tc');
     $contribution_query->fields('tc', ['user_id']);
     $contribution_query->addExpression('COUNT(*)', 'cnt');
@@ -108,6 +109,7 @@ final class LeaderboardService {
       ];
     }
 
+    // Zaehlt alle ref_type, auch den Profil-Bonus ('profile') als Beitrag.
     $contribution_query = $this->database->select('team_contribution', 'tc');
     $contribution_query->join('users_field_data', 'u', 'tc.user_id = u.uid');
     $contribution_query->fields('u', ['uid', 'name']);
