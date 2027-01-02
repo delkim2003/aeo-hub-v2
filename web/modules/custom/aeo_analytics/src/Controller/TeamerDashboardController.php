@@ -242,6 +242,12 @@ final class TeamerDashboardController extends ControllerBase {
       '#url' => Url::fromRoute('aeo_challenges.leaderboard'),
       '#attributes' => ['class' => ['button']],
     ];
+    $build['challenges']['password_link'] = [
+      '#type' => 'link',
+      '#title' => '🔐 Passwort ändern →',
+      '#url' => Url::fromRoute('entity.user.edit_form', ['user' => $user->id()]),
+      '#attributes' => ['class' => ['button']],
+    ];
     $build['challenges']['termine_link'] = [
       '#type' => 'link',
       '#title' => '📅 Teamer-Termine →',
