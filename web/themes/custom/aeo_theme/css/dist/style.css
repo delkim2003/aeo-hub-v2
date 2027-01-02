@@ -216,7 +216,7 @@ h1, h2, h3 {
 .login-page__link:hover { color: var(--aeo-primary, #316b00); }
 
 /* Drupal-User-Login-Formular (gescoped auf Login-Seite) */
-.login-page .user-login-form { text-align: left; }
+.login-page .user-login-form, .login-page .user-pass { text-align: left; }
 .login-page .form-item { margin: 0 0 20px; }
 .login-page .form-item label { display: block; margin-bottom: 8px; font-family: var(--hub-body-font); font-size: 14px; font-weight: 600; color: var(--aeo-on-surface, #181d14); }
 .login-page .form-item label .form-required { color: var(--aeo-primary, #316b00); }

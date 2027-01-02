@@ -1445,6 +1445,13 @@ function aeo_theme_theme_suggestions_page__front_alter(array &$suggestions, arra
  * deshalb reicht page__front_alter allein nicht für die Auflösung.
  */
 function aeo_theme_theme_suggestions_page_alter(array &$suggestions, array $variables): void {
+  // Passwort anfordern (user.pass) und Einmal-Link (user.reset*) teilen sich
+  // ein Template im Look der Login-Seite.
+  $route_name = \Drupal::routeMatch()->getRouteName();
+  if (in_array($route_name, ['user.pass', 'user.reset', 'user.reset.form'], TRUE)) {
+    $suggestions[] = 'page__user__password';
+    return;
+  }
   if (!in_array('page__front', $suggestions, TRUE)) {
     // Community-Landingpage: Alias /community → page--community.
     // Alias-basiert statt Pfad-Regex: /de/community (Sprachpräfix, so rendert
