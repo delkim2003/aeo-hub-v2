@@ -131,7 +131,7 @@ final class ProfileBonusService {
     if ($this->missingFields($node) !== [] || $this->hasBonus($uid)) {
       return FALSE;
     }
-    $challenge = $this->findRunningChallenge();
+    $challenge = $this->selectedProfileChallenge($node) ?? $this->findRunningChallenge();
     $credits = $challenge === NULL ? 0 : (int) $challenge->get('credits_per_unit')->value;
     if ($challenge === NULL || $credits <= 0) {
       return FALSE;
@@ -167,6 +167,23 @@ final class ProfileBonusService {
 
     $this->notifyAfterCommit($uid, $credits);
     return TRUE;
+  }
+
+  /**
+   * Die im Profil gewaehlte Challenge, falls gueltig.
+   *
+   * NULL ohne Auswahl oder bei ungueltiger Auswahl.
+   */
+  private function selectedProfileChallenge(NodeInterface $node): ?TeamChallenge {
+    if (!$node->hasField('team_challenge_id') || $node->get('team_challenge_id')->isEmpty()) {
+      return NULL;
+    }
+    $challenge = $this->entityTypeManager->getStorage('team_challenge')
+      ->load((int) $node->get('team_challenge_id')->target_id);
+    return $challenge instanceof TeamChallenge
+      && self::isProfileChallenge($challenge)
+      && $challenge->isRunning($this->time->getRequestTime())
+      ? $challenge : NULL;
   }
 
   /**

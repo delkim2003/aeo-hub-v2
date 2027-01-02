@@ -15,6 +15,7 @@ use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\aeo_challenges\Entity\TeamChallenge;
 use Drupal\aeo_challenges\Entity\TeamSocialSubmission;
+use Drupal\aeo_challenges\Service\ProfileBonusService;
 use Drupal\node\NodeInterface;
 
 /**
@@ -137,8 +138,14 @@ function aeo_challenges_options_list_alter(array &$options, array $context): voi
   $now = \Drupal::time()->getRequestTime();
   $ids = array_filter(array_keys($options), 'is_int');
   foreach (\Drupal::entityTypeManager()->getStorage('team_challenge')->loadMultiple($ids) as $id => $challenge) {
-    if (!$challenge instanceof TeamChallenge
-      || ($entity->bundle() !== 'autor' && $challenge->isRunning($now) && $challenge->acceptsContentType($entity->bundle()))) {
+    if (!$challenge instanceof TeamChallenge) {
+      continue;
+    }
+    // Profile zaehlen nur fuer ausdrueckliche Profil-Challenges.
+    $accepts = $entity->bundle() === 'autor'
+      ? ProfileBonusService::isProfileChallenge($challenge)
+      : $challenge->acceptsContentType($entity->bundle());
+    if ($accepts && $challenge->isRunning($now)) {
       continue;
     }
     if ((int) $id !== $stored) {
